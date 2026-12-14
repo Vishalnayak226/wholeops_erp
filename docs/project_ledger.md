@@ -44,6 +44,15 @@ Started as a static, client-side HTML dashboard. Brand/Style data lived in a moc
 > This file carries the project genesis/architecture sections plus SS 63 onward.
 > Append new Stage sections here as usual.
 
+## 670. "push & commit" / "deploy 0.46.0 to app and minn" / "57 push pending" / "if push push it if skip skip it" / "yes push the snapshot branch" - 0.46.0 live on app and minn, 0.47.0 on main, the tree on a snapshot branch (2026-12-14/15, ask 543, Push and commit [a43842]; release click, `docs/generated/manuals-manifest.json`, two `docs/user` pages)
+
+- **0.46.0 (543.1):** the first Release run stopped at G7 because ask 542 had moved `docs/user` to `docs/manuals` and the manuals manifest still listed the two old pages. Its two paths were repointed and the rerun went green: 714d453, GitHub run 49346083894 passed and moved main.
+- **Deploy (543.3):** `Invoke-Deploy.ps1 -Yes` waited for that run and went live on app and minn at 23:28. 0 migrations, signature OK, disk 38%.
+- **The 57 (543.2, 543.4):** VS Code's count of the changes made after 0.46.0's snapshot, including the two old `docs/user` pages, deleted on the owner's word. A second Release took all 61 files with nothing held (c747e57, 0.47.0). All 14 GitHub jobs passed and moved main at 00:45. Not deployed. Only 544.2's POS fix, begun after the snapshot, stays in the tree for ask 544.
+- **Snapshot (543.5):** the owner asked for another way for GitHub to hold all the code. `snapshot/2026-12-14` (9c330a0) holds the whole tree on 714d453: it was built through a scratch index and passed a secret-pattern scan, and no workflow runs for it. Running the release itself on GitHub is still a decision for later.
+- **Archive:** after the run, nine Done items moved to the archive's sub-modules: 536.1, 536.2, 329.3, 522.1, 542.1 and 543.1-543.4.
+- Item ids: micro_checklist 543.1-543.5 and the ask 543 run header.
+
 ## 669. "Check minn works after the deploy" - minn healthy on 0.45.0; one older POS dialog bug recorded (2026-12-14, ask 544, Push and deploy all changes [5fd739]; no repo code)
 
 - **Server side (prod-read, read-only):** health 200 and 0.45.0 (616d556d). The log since the 07:01 UTC restart is clean; SB-019 (no Shopify webhook secret) is an old start-up warning. No minn error row since 12-10; every async job Succeeded, and 540.1's storage snapshot ran once and skipped itself (no storage billing rate). The 11:02 UTC report pack (18 reports) ran with rows. No prints, API-key calls or 5xx since the restart.
