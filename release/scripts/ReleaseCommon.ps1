@@ -91,6 +91,82 @@ function Invoke-Native {
     return , @($out)
 }
 
+# 526.1: the clicks always talk to GitHub as the account that owns the repository
+# (config.json "githubAccount", else the owner in origin's URL), whatever account `gh`
+# or Git Credential Manager has active. On 2026-12-13 a second GitHub account, signed
+# in for another project, left Credential Manager holding two GitHub accounts, and a
+# push with nobody there to pick one stopped at "could not read Username" (525.1); a
+# `gh auth switch` would have sent the clicks' gh calls to the other account the same
+# way. For this process and every program it starts:
+#  - GH_TOKEN is that account's token from gh's own sign-in store, so every gh call
+#    uses it (GH_TOKEN wins over gh's active account);
+#  - git's helpers for https://github.com are reset to `gh auth git-credential` (what
+#    `gh auth setup-git` writes, but only in this process's environment), so fetch
+#    and push use the same token and nothing prompts. Credential Manager is never
+#    asked: Windows keeps one github.com sign-in there, and the other project's
+#    account (read-only on this repository) took it on 2026-12-13 (530.8).
+# Then it proves the account may push (API rights, and a --dry-run push that sends
+# nothing) before any gate runs. -NeedWorkflow (Release, when the release changes
+# .github/workflows) also needs GitHub's 'workflow' right on that token: without it
+# GitHub refuses the push after every gate has run (530.8: the trial push of 530's
+# release.yml). Returns '' when all is well, else what is wrong and the fix.
+# -ReadOnly (Deploy) skips the push proof.
+$script:GitHubAccount = ''
+$script:GitConfigBase = $null
+function Get-GitHubTokenScopes([string]$Token) {
+    try {
+        $r = Invoke-WebRequest -Uri 'https://api.github.com/user' -Headers @{ Authorization = "token $Token"; 'User-Agent' = 'erp-release' } -TimeoutSec 20 -ErrorAction Stop
+        return @("$($r.Headers['X-OAuth-Scopes'])" -split ',\s*' | Where-Object { $_ })
+    } catch { return $null }
+}
+function Use-ReleaseGitHubAccount {
+    param([string]$Account = '', [switch]$ReadOnly, [switch]$NeedWorkflow)
+    $gh = Get-Command 'gh' -CommandType Application -ErrorAction SilentlyContinue | Select-Object -First 1
+    if (-not $gh) { return 'gh (GitHub CLI) is not on PATH - install it from https://cli.github.com, then "gh auth login"' }
+    $origin = "$(& git -C $script:RepoRoot remote get-url origin 2>$null)".Trim()
+    if ($origin -notmatch 'github\.com[:/]+([^/]+)/([^/]+?)(\.git)?/?$') { return "origin '$origin' is not a GitHub repository" }
+    $slug = "$($Matches[1])/$($Matches[2])"
+    if (-not $Account) { $Account = $Matches[1] }
+    # A token already in the environment would choose the account by itself.
+    Remove-Item Env:GH_TOKEN, Env:GITHUB_TOKEN, Env:GH_ENTERPRISE_TOKEN, Env:GITHUB_ENTERPRISE_TOKEN -ErrorAction SilentlyContinue
+    $token = "$(& $gh.Source auth token --hostname github.com --user $Account 2>$null)".Trim()
+    if ($LASTEXITCODE -ne 0 -or -not $token) {
+        return "GitHub account $Account is not signed in to gh on this computer - run ""gh auth login"" and sign in as $Account (other accounts may stay signed in; no switch needed)"
+    }
+    $env:GH_TOKEN = $token
+    $env:GIT_TERMINAL_PROMPT = '0'   # never wait on a prompt nobody sees
+    $env:GCM_INTERACTIVE = 'never'
+    # GIT_CONFIG_COUNT/KEY_n/VALUE_n is config given on every git command line in this
+    # process tree. Entries already there are kept; ours are written after them, once.
+    if ($null -eq $script:GitConfigBase) { $script:GitConfigBase = if ("$env:GIT_CONFIG_COUNT" -match '^\d+$') { [int]$env:GIT_CONFIG_COUNT } else { 0 } }
+    $helper = "!'$($gh.Source -replace '\\', '/')' auth git-credential"
+    $pairs = @(
+        @('credential.https://github.com.helper', ''),       # empty = drop the helpers set so far (Credential Manager)
+        @('credential.https://github.com.helper', $helper),
+        @('credential.https://github.com.username', $Account))
+    for ($i = 0; $i -lt $pairs.Count; $i++) {
+        $n = $script:GitConfigBase + $i
+        Set-Item "Env:GIT_CONFIG_KEY_$n" $pairs[$i][0]
+        Set-Item "Env:GIT_CONFIG_VALUE_$n" $pairs[$i][1]
+    }
+    $env:GIT_CONFIG_COUNT = "$($script:GitConfigBase + $pairs.Count)"
+    if ($NeedWorkflow) {
+        $scopes = Get-GitHubTokenScopes $token
+        if ($null -eq $scopes) { return "GitHub does not answer for $Account's gh sign-in - check the network, or sign in again with ""gh auth login"" as $Account" }
+        if ($scopes -notcontains 'workflow') { return "this release changes .github/workflows, and $Account's gh sign-in lacks GitHub's 'workflow' right, so GitHub would refuse the push after every gate - run ""gh auth refresh -h github.com -s workflow"" once and sign in as $Account in the browser, then Release again" }
+    }
+    $perm = "$(& $gh.Source api "repos/$slug" --jq '.permissions.push' 2>&1)".Trim()
+    if ($LASTEXITCODE -ne 0) { return "GitHub does not answer as $Account for $slug - check the network, or sign in again with ""gh auth login"" as $Account ($perm)" }
+    if (-not $ReadOnly) {
+        if ($perm -ne 'true') { return "GitHub account $Account may not push to $slug - give it write access, or set ""githubAccount"" in release\config.json to an account that has it" }
+        # A branch name nobody uses: --dry-run checks the sign-in and the rights and sends nothing.
+        $out = @(& git -C $script:RepoRoot push --dry-run --porcelain origin 'HEAD:refs/heads/erp-push-check-526' 2>&1 | ForEach-Object { "$_" })
+        if ($LASTEXITCODE -ne 0) { return "git cannot push to $slug as $Account - $((($out | Select-Object -Last 3) -join ' ').Replace($token, '<token>'))" }
+    }
+    $script:GitHubAccount = $Account
+    return ''
+}
+
 # Tables a migration may seed without touching anything a client entered:
 # record-type definitions, permissions, approval rules, number series.
 $script:MetadataTables = @('doctype_meta', 'doctype_fields', 'role_permissions', 'approval_rules',

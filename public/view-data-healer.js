@@ -28,6 +28,12 @@ adoptCss('data-healer-css', `
 .heal-strip.heal-steady { animation: none; }
 @keyframes heal-strip-in { from { opacity: 0; } to { opacity: 1; } }
 .heal-strip .btn { padding: 4px 12px; }
+/* 370.5: a phone or 200% zoom keeps the strip to one line, its action first;
+   the heals slide sideways, so the page keeps its rows. */
+@media (max-width: 760px), (max-height: 520px) {
+  .heal-strip { flex-wrap: nowrap; overflow-x: auto; white-space: nowrap; scrollbar-width: none; padding: 6px 12px; gap: 12px; }
+  .heal-strip > :last-child { order: -1; flex-shrink: 0; }
+}
 .heal-panel { display: flex; flex-direction: row; flex-wrap: wrap; align-items: center; justify-content: flex-start; gap: 8px 16px; padding: 12px 16px; margin-bottom: 12px; }
 .heal-alias-input { width: 100%; min-width: 9.5em; max-width: 220px; }
 .heal-empty { padding: 16px; margin: 0; }

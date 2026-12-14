@@ -94,6 +94,10 @@ Support calls go wrong when these two are treated as the same button at two stre
 
 > **Deploy note.** Lazy view modules are versioned by `VIEW_MODULE_VERSION` in `public/app.js`, which must be kept **in step with `index.html`'s `app.js?v=N` and `db.js?v=N`** on every release. Release gate G4 bumps all three. Before Stage 53.17 the lazy modules had no cache-busting at all, so the shell could update while the screens a user actually looks at kept running the previous deploy's code. A module loads another with its own `?v=` (`import('./x.js' + new URL(import.meta.url).search)`), never a static `import`, and a test fails on any unstamped script (297.1). Open tabs then reload themselves at the next safe moment (admin guide C.2.1).
 
+#### B.3.0.6a POS, Goods Receipt and Returns on a phone or at 200% zoom (370.5)
+
+Nothing to set up. Below 760 px wide or 520 px tall (a phone, or a 1366x768 screen at 200% zoom), the POS, its Return tab, Goods Receipt and Returns move the boxes used less into one **Details** button and keep each item row to one line, so the items start on the first screen (User Guide, getting started, *Any window size, any zoom*). Fields keep their names, so nothing a till saves or prints changes. On every size, Goods Receipt's **ASN**, **Rejected / damaged** and **Weight & size** open as popups; a catch-weight item turns **Weight & size** amber. When staff say a box is "missing" on a phone, it is under **Details**.
+
 #### B.3.0.7 Stock locations — what sells, store by store (Stage 85.B)
 
 **Inventory → Stock Locations** (Super Admin). Stock inside a store sits in named locations; this is the master that names them, says which sell and says which each store uses. It is part of the ERP, not the WMS: a client without the warehouse module has all of it.

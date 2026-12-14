@@ -195,4 +195,51 @@ func TestTransferOrderDispatchReceiveLifecycle(t *testing.T) {
 			t.Fatalf("expected a TRN-0259 ValidationError, got: %v", err)
 		}
 	})
+
+	// 507.3: Receive by TO number (`all: true` on /transfer/receive) takes
+	// TransferOpenLines and receives them with keep_open, so a transfer that
+	// was partly received already must still finish Received, all stock in.
+	t.Run("receive all takes what is still in transit and completes the transfer", func(t *testing.T) {
+		cleanup()
+		if _, err := db.DB.Exec("INSERT INTO "+schema+".inventory_availability (sku, location_code, on_hand, available) VALUES ($1, $2, 100, 100)", sku, fromWH); err != nil {
+			t.Fatalf("seed availability: %v", err)
+		}
+		seedOrder(toID, "Approved", []map[string]interface{}{{"sku": sku, "qty": 30}})
+		if err := DispatchTransferOrder(tenantID, toID, "system"); err != nil {
+			t.Fatalf("dispatch: %v", err)
+		}
+		if _, err := ReceiveTransferOrderLines(tenantID, toID, "system", TransferReceiptRequest{
+			Lines: []TransferReceiptLine{{Sku: sku, Qty: 10}}, KeepOpen: true}); err != nil {
+			t.Fatalf("first partial receive: %v", err)
+		}
+
+		open, status, err := TransferOpenLines(tenantID, toID)
+		if err != nil {
+			t.Fatalf("TransferOpenLines: %v", err)
+		}
+		if status != "Partially Received" || len(open) != 1 || open[0].Sku != sku || open[0].Qty != 20 {
+			t.Fatalf("expected 20 of %s still in transit on a Partially Received transfer, got status %q lines %+v", sku, status, open)
+		}
+		res, err := ReceiveTransferOrderLines(tenantID, toID, "system", TransferReceiptRequest{Lines: open, KeepOpen: true})
+		if err != nil {
+			t.Fatalf("receive all: %v", err)
+		}
+		if res.Status != "Received" {
+			t.Fatalf("expected the transfer Received after receiving everything in transit, got %q", res.Status)
+		}
+
+		var srcInTransit, destOnHand int
+		if err := db.DB.QueryRow("SELECT in_transit FROM "+schema+".inventory_availability WHERE sku=$1 AND location_code=$2", sku, fromWH).Scan(&srcInTransit); err != nil {
+			t.Fatalf("query source: %v", err)
+		}
+		if err := db.DB.QueryRow("SELECT on_hand FROM "+schema+".inventory_availability WHERE sku=$1 AND location_code=$2", sku, toWH).Scan(&destOnHand); err != nil {
+			t.Fatalf("query dest: %v", err)
+		}
+		if srcInTransit != 0 || destOnHand != 30 {
+			t.Fatalf("expected in_transit=0 and 30 at the destination, got in_transit=%d dest on_hand=%d", srcInTransit, destOnHand)
+		}
+		if again, _, _ := TransferOpenLines(tenantID, toID); len(again) != 0 {
+			t.Fatalf("expected nothing left in transit, got %+v", again)
+		}
+	})
 }

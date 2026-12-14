@@ -39,8 +39,9 @@ Create `.local/CONNECTOR_CREDENTIALS.local.json` (the git-ignored private-notes 
 ```json
 {
   "Shopify": {
-    "access_token": "shpat_...",
-    "shop_domain": "your-dev-store.myshopify.com"
+    "shop_domain": "your-dev-store.myshopify.com",
+    "client_id": "...",
+    "client_secret": "..."
   },
   "BigCommerce": {
     "access_token": "...",
@@ -55,7 +56,7 @@ Create `.local/CONNECTOR_CREDENTIALS.local.json` (the git-ignored private-notes 
 }
 ```
 
-Field names match exactly what each connector reads (`cred["..."]` in `engines/connector_shopify.go` / `connector_bigcommerce.go` / `connector_magento.go`) — nothing is renamed or reshaped in between.
+Field names match exactly what each connector reads (`cred["..."]` in `engines/connector_shopify.go` / `connector_bigcommerce.go` / `connector_magento.go`) — nothing is renamed or reshaped in between. Shopify takes the Dev Dashboard app's `client_id` and `client_secret` (the ERP fetches the 24-hour token itself, 381.2); an older custom app's fixed token goes as `access_token` instead. An item code with slashes (a design's items) is fine: the script escapes it.
 
 ## Procedure
 

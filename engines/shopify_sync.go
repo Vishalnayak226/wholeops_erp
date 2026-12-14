@@ -808,6 +808,7 @@ func LinkShopifyBySKU(ctx context.Context, tenantID, channel, actor string) (lin
 func PushShopifyPrices(ctx context.Context, tenantID, channel string, force bool) (sent int, err error) {
 	started := time.Now()
 	var running *ShopifyPriceJob
+	var bulkOff error // 405.3 (ask 533): the job was refused, so the prices went one product at a time
 	defer func() {
 		st, note := "Success", err
 		switch {
@@ -815,6 +816,8 @@ func PushShopifyPrices(ctx context.Context, tenantID, channel string, force bool
 			st = "Failed"
 		case running != nil:
 			st, note = "Running", fmt.Errorf("Shopify is applying %d prices as one job (%s)", running.Variants, running.ID)
+		case bulkOff != nil:
+			note = bulkOff
 		}
 		recordChannelSyncRun(tenantID, channel, "Price Push", st, sent, 0, started, note)
 	}()
@@ -861,8 +864,12 @@ func PushShopifyPrices(ctx context.Context, tenantID, channel string, force bool
 	}
 	if changed > shopifyBulkPriceMin {
 		n, job, jerr := startShopifyPriceJob(ctx, tenantID, channel, cred, byProduct)
-		running = job
-		return sent + n, jerr
+		if !shopifyBulkDenied(jerr) {
+			running = job
+			return sent + n, jerr
+		}
+		// An app without bulk access still gets its prices, the slower way.
+		bulkOff = fmt.Errorf("%d prices went one product at a time: Shopify refused the price job, as the app's Bulk mutations access is off (Dev Dashboard, the app, Settings, Access requests)", changed)
 	}
 	conn := shopifyConn()
 	for product, vs := range byProduct {
@@ -1013,10 +1020,27 @@ func PushShopifyStock(ctx context.Context, tenantID, channel string, full bool, 
 			names = append(names, n)
 		}
 		sort.Strings(names)
-		return len(updates), shopifyError(fmt.Sprintf("%d quantities sent; none to %s: Shopify has deactivated it. Test connection, map the store to an active location under Stores, and Save",
-			len(updates), strings.Join(names, ", ")))
+		return len(updates), &ShopifyDeadLocationError{Sent: len(updates), Names: names}
 	}
 	return len(updates), nil
+}
+
+// ShopifyDeadLocationError is a stock send that reached every active location
+// but met one Shopify has deactivated (400.4). The run still fails naming it;
+// the Send button answers it as done with Notice (533.2, ask 534).
+type ShopifyDeadLocationError struct {
+	Sent  int
+	Names []string // "<location name> (store <code>)"
+}
+
+func (e *ShopifyDeadLocationError) Error() string {
+	return fmt.Sprintf("%d quantities sent; none to %s: Shopify has deactivated it. Test connection, map the store to an active location under Stores, and Save",
+		e.Sent, strings.Join(e.Names, ", "))
+}
+
+// Notice is the short line the page shows under the count.
+func (e *ShopifyDeadLocationError) Notice() string {
+	return fmt.Sprintf("Not sent to %s: Shopify has deactivated it. Map the store to an active location under Stores.", strings.Join(e.Names, ", "))
 }
 
 // ShopifyMismatch is one item at one location where Shopify and the ERP

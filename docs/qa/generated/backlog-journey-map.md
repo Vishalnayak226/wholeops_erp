@@ -7,7 +7,7 @@
 > **Generated 2026-09-10.** This page is produced from `docs/micro_checklist.md` open items, `docs/product/erp-build-checklist.md` JRN table, for this source revision.
 > It is not release or tenant assurance. Hand edits are lost on the next run - change the source instead.
 
-BLD-002: the 211 open checklist items reconciled into the business journeys they serve. Acceptance environment for every journey: Chromium at three viewports, en-IN, tenant tiers Small / Mid / Large (BLD-002 §9). Reference configurations: REF-RETAIL-IN (PIM, OMS, CRM) and REF-WAREHOUSE-IN (WMS, procurement, OMS); a journey in neither is deferred until a customer needs it, which is its exclusion rationale. Item IDs are kept as they are in the checklist.
+BLD-002: the 182 open checklist items reconciled into the business journeys they serve. Acceptance environment for every journey: Chromium at three viewports, en-IN, tenant tiers Small / Mid / Large (BLD-002 §9). Reference configurations: REF-RETAIL-IN (PIM, OMS, CRM) and REF-WAREHOUSE-IN (WMS, procurement, OMS); a journey in neither is deferred until a customer needs it, which is its exclusion rationale. Item IDs are kept as they are in the checklist.
 
 | Journey | Reference configuration | Owner | Open | Needs decision | Blocked |
 |---|---|---|---:|---:|---:|
@@ -31,14 +31,14 @@ BLD-002: the 211 open checklist items reconciled into the business journeys they
 | JRN-18 expenses | deferred - outside both | Finance/employee owner; existing expenses scope | 0 | 0 | 0 |
 | JRN-19 projects/service | deferred - outside both | Service/project owner; Experimental scope preserved | 0 | 0 | 0 |
 | JRN-20 reports/analysis | REF-RETAIL-IN, REF-WAREHOUSE-IN | Data/finance/QA; 26.10/47.10 | 0 | 0 | 0 |
-| JRN-21 platform/integrations | REF-RETAIL-IN, REF-WAREHOUSE-IN | Integrator/security; Stage 38/49.8 | 2 | 0 | 0 |
+| JRN-21 platform/integrations | REF-RETAIL-IN, REF-WAREHOUSE-IN | Integrator/security; Stage 38/49.8 | 0 | 0 | 0 |
 | JRN-22 identity/approval/audit | REF-RETAIL-IN, REF-WAREHOUSE-IN | Tenant admin/security; 47.1/47.7/Stage 49 | 37 | 2 | 34 |
 | JRN-23 knowledge/implementation | REF-RETAIL-IN, REF-WAREHOUSE-IN | Documentation/implementation; Stage 39/47.15/48.7 | 5 | 0 | 5 |
-| Cross-journey acceptance and audits | - | - | 37 | 1 | 28 |
+| Cross-journey acceptance and audits | - | - | 34 | 1 | 25 |
 | Engineering housekeeping | - | - | 1 | 0 | 1 |
-| Unmapped - place these stages | - | - | 109 | 9 | 33 |
+| Unmapped - place these stages | - | - | 85 | 8 | 26 |
 
-**Unmapped:** Stage 143 (2), Stage 146 (5), Stage 154 (2), Stage 162 (1), Stage 176 (1), Stage 177 (2), Stage 184 (1), Stage 185 (1), Stage 194 (1), Stage 203 (2), Stage 212 (1), Stage 213 (2), Stage 214 (1), Stage 251 (1), Stage 254 (1), Stage 255 (1), Stage 258 (1), Stage 267 (4), Stage 269 (1), Stage 275 (2), Stage 286 (1), Stage 289 (1), Stage 290 (1), Stage 292 (4), Stage 295 (1), Stage 297 (1), Stage 310 (2), Stage 313 (1), Stage 315 (1), Stage 316 (2), Stage 320 (2), Stage 323 (1), Stage 328 (1), Stage 329 (2), Stage 332 (1), Stage 340 (1), Stage 348 (1), Stage 352 (1), Stage 353 (3), Stage 370 (5), Stage 377 (3), Stage 384 (1), Stage 390 (1), Stage 398 (1), Stage 402 (4), Stage 403 (1), Stage 405 (1), Stage 407 (2), Stage 409 (2), Stage 411 (2), Stage 412 (2), Stage 415 (1), Stage 441 (2), Stage 442 (2), Stage 443 (1), Stage 444 (1), Stage 450 (1), Stage 452 (1), Stage 453 (1), Stage 472 (1), Stage 484 (1), Stage 486 (1), Stage 489 (1), Stage 505 (1), Stage 507 (3), Stage 509 (3), Stage 510 (1), Stage 513 (1) - add each to `stageJourney` in `cmd/gendocs/journeys.go`.
+**Unmapped:** Stage 143 (2), Stage 146 (2), Stage 154 (1), Stage 176 (1), Stage 177 (2), Stage 184 (1), Stage 185 (1), Stage 194 (1), Stage 203 (2), Stage 213 (2), Stage 214 (1), Stage 251 (1), Stage 254 (1), Stage 255 (1), Stage 258 (1), Stage 267 (4), Stage 269 (1), Stage 275 (2), Stage 286 (1), Stage 289 (1), Stage 290 (1), Stage 292 (4), Stage 310 (1), Stage 313 (1), Stage 320 (1), Stage 323 (1), Stage 328 (1), Stage 329 (1), Stage 332 (1), Stage 340 (1), Stage 348 (1), Stage 352 (1), Stage 370 (4), Stage 384 (1), Stage 390 (1), Stage 398 (1), Stage 402 (2), Stage 405 (1), Stage 409 (2), Stage 411 (2), Stage 412 (1), Stage 415 (1), Stage 441 (2), Stage 442 (2), Stage 444 (1), Stage 450 (1), Stage 453 (1), Stage 484 (1), Stage 489 (1), Stage 505 (1), Stage 509 (3), Stage 530 (9), Stage 537 (2), Stage 541 (1) - add each to `stageJourney` in `cmd/gendocs/journeys.go`.
 
 ## JRN-01 POS/store
 
@@ -77,11 +77,6 @@ BLD-002: the 211 open checklist items reconciled into the business journeys they
 ## JRN-15 CRM/loyalty
 
 - **101.3.1** Senders *(blocked)*
-
-## JRN-21 platform/integrations
-
-- **56.6** Prove multi-tenant hosting end to end — this is the item that makes the money
-- **56.10** Stand up the backup job itself on Railway
 
 ## JRN-22 identity/approval/audit
 
@@ -150,14 +145,11 @@ BLD-002: the 211 open checklist items reconciled into the business journeys they
 - **73.C.5** Remove the throwaway client `batchc55f` *(blocked)*
 - **50.12** SaaS and separately sellable modules *(decision)*
 - **47.9** Representative-volume performance laboratory and enforced budgets *(blocked)*
-- **47.18** Server-space and dependency budget ledger *(blocked)*
 - **50.14** Lightweight server and frontend proof
 - **55.2** Shared shell/list/form/Help contract
 - **47.14** Human-language, state clarity and action-oriented product shell *(blocked)*
 - **50.13** UI and accessibility acceptance *(blocked)*
 - **50.19** Scoped release and customer handoff *(blocked)*
-- **134.11** Railway staging *(blocked)*
-- **50.15** Recovery, operations, privacy and security acceptance *(blocked)*
 - **74.U.1** Carry the BRD's §10 cases into the UAT run sheet as each module ships: *(blocked)*
 - **74.U.2** Add E2E-01..16 to 47.17.1's reference journeys and `docs/operations/uat_run_sheet.md`:
 - **47.17** Reference-journey assurance and release evidence pack *(blocked)*
@@ -178,21 +170,10 @@ BLD-002: the 211 open checklist items reconciled into the business journeys they
 ## Unmapped
 
 - **409.3** minn's items carry no colour, polish, size or weight, so the tag prints none *(decision)*
-- **315.1** minn: why Combination IDs jump from I00284 to I00895
 - **415.2** Set up on app, test, then disassociate
-- **146.5.12** Typed product relationships *(blocked)*
-- **316.1** Bulk purchase upload accepts the client's bills and fixes them itself
-- **316.2** Rows to fix download says nothing to fix while bills failed
-- **320.1** Bulk PO upload: one click takes the stock to the store that bills it
 - **320.2** After the upload, "Print stickers?" prints every received bill's stickers at once
-- **507.1** Simple transfers: one setting, on or off
-- **507.2** New Transfer loads from current stock, a GRN, an ST or a TI
-- **507.3** TI quickly: load the TO and receive it in one go
 - **323.30** Optimal allocator, only if measured *(blocked)*
 - **146.3.9** Weighing scale at pack *(blocked)*
-- **510.3** Setting: open the till by itself at the first sale
-- **403.10** Gift cards and store credit on the web shop
-- **486.9** Send store sales and segments back to Meta *(decision)*
 - **398.2** Owner: webhook in Razorpay, then one test payment *(blocked)*
 - **340.9** File GSTR-1 and GSTR-3B through a GSP, and fetch GSTR-2B *(blocked)*
 - **176.7** Finite capacity scheduling *(blocked)*
@@ -202,7 +183,6 @@ BLD-002: the 211 open checklist items reconciled into the business journeys they
 - **411.1** A refused template read never prints the built-in label
 - **411.2** Sticker Printing never opens blank
 - **441.1** A sticker print never needs a second read of its template
-- **452.1** minn: "Sticker did not print" still shows
 - **484.1** minn: stickers fail with "StretchDIBits failed: The segment is already unlocked"
 - **328.1** minn's jewellery tag: barcode must end before the fold line
 - **409.2** minn's tag: standard upright text, D: and C: labels
@@ -212,12 +192,10 @@ BLD-002: the 211 open checklist items reconciled into the business journeys they
 - **509.3** minn: the HSR bill on 4x6 labels on the Y468BT
 - **267.5** Device and provider acceptance round *(blocked)*
 - **154.2** Fix: roll held straight, then Printer preset on Jewellery *(blocked)*
-- **154.5** Printer preset: Turn (°) - straighten a print that comes out tilted on the tag *(blocked)*
 - **184.1** A new sticker printer works without knowing its language *(blocked)*
 - **194.1** Line up a sticker printer in 3 taps, by the user alone
 - **203.1** Print asks once to install PrintBridge
 - **203.6** Code-signing certificate, so Windows does not warn at the first download
-- **212.1** "Did not print" in seconds when PrintBridge is down
 - **251.2** The first print on a printer asks how it came out
 - **269.1** LD0801: a blank line across the print *(blocked)*
 - **275.2** Fix from photo: a greyed-out button says why
@@ -226,51 +204,43 @@ BLD-002: the 211 open checklist items reconciled into the business journeys they
 - **258.5** PrintBridge and QZ Tray on one computer *(blocked)*
 - **289.3** Release, then close the LD0801 round *(decision)*
 - **310.1** minn: stickers print on the store PC's DP27
-- **310.2** A store-default printer this computer does not have asks for this computer's own
 - **441.2** PrintBridge is ready before the first sticker Print
-- **443.1** PrintBridge install is offered once per browser, stickers included
 - **444.1** A test server never offers the PrintBridge install; a live client site keeps 441.2
 - **213.1** Change the print for this one document before it prints
 - **213.5** One switch maps the rest *(decision)*
-- **146.5.1** Shopify gets the approved PIM content *(blocked)*
 - **405.3** A big price change reaches Shopify in one job *(decision)*
-- **407.1** Two Shopify stock layouts, chosen per channel *(blocked)*
-- **407.2** Shopify locations made and linked by the ERP *(blocked)*
-- **412.1** CRM sends its customer groups and discount codes to Shopify *(decision)*
-- **412.2** SHOPIFY-TEST is removed when testing ends
-- **146.4.1** A real Unicommerce integration *(blocked)*
+- **412.2** SHOPIFY-TEST is removed when testing ends *(blocked)*
+- **537.1** Shopify orders need the app's protected customer data access *(blocked)*
+- **537.2** Test connection and the order pull name the missing customer-data access *(decision)*
 - **146.5.2** Marketplace templates from their own file, per category, with validation *(blocked)*
-- **402.6** Myntra PPMP API *(blocked)*
 - **402.7** Live test on the owner's Amazon seller account *(blocked)*
-- **402.8** Every other marketplace *(blocked)*
 - **402.15** Settlements read from the marketplace *(blocked)*
 - **185.3** Razorpay payment links *(blocked)*
 - **384.2** BharatPe live API (BharatPeX) *(blocked)*
-- **332.18** Hops reach the channel *(blocked)*
+- **332.18** Hops reach the channel
 - **370.10** Blank client to first purchase, receipt and sale without a developer
-- **162.17** MFA tiers: when to require? *(decision)*
 - **370.14** Cheaper server: metering and protected till writes
 - **267.7** Keep speed while the 267 items land
-- **297.5** 1 lakh users
 - **329.3** The full run on this laptop
-- **329.6.1** Trim the partial indexes no live client uses *(blocked)*
 - **313.4** Grow the server only where the load test points *(blocked)*
-- **513.4** Checked on app, guides say it
-- **377.4** A tap on a left-menu module keeps its menu open on a phone
 - **370.6** Role Home lists assigned actions; Back restores where you were
-- **353.3** Phone top bar and menu drawer
-- **377.3** A phone behaves like the desktop app on every screen
-- **370.5** Compact screen pilot on POS, GRN and Returns
-- **353.2** Each screen fits between Safari's bars and scrolls smoothly on a phone
-- **353.1** iPhone does not zoom in when a box is tapped
-- **377.1** A tap on a list's code or number works the first time on a phone
 - **177.3** Deploy waits for the GitHub run *(blocked)*
 - **177.5** The click's own gates must take about a minute *(blocked)*
 - **450.3** The release commit names a held ask as held
 - **489.7** After the deploy, minn works
+- **530.2** GitHub Actions under 2,000 minutes a month
+- **530.3** CI skips records-only pushes to main
+- **530.4** Browser budgets and journeys start only after the tests pass
+- **530.5** Tests in 4 shards instead of 16
+- **530.6** One budget job per profile
+- **530.7** Lighter browser budgets (owner's decision) *(decision)*
+- **530.8** Pushes go through gh's Vishalnayak226 token only *(blocked)*
+- **530.9** Build once per run
+- **541.1** Release 0.45.0 to app and minn
 - **267.6** One evidence pack for what runs where *(blocked)*
 - **290.2** Point-in-time recovery: archive the write-ahead log *(blocked)*
 - **370.15** System health page an admin can act on
+- **530.1** Make the GitHub repository private once development is done
 - **292.2** Last task: tidy every folder and the root *(decision)*
 - **292.3** Last task: code hygiene
 - **292.4** Three check rounds, then close
@@ -280,9 +250,7 @@ BLD-002: the 211 open checklist items reconciled into the business journeys they
 - **453.4** Read production logs and tables without a permission stop
 - **254.1** Guide presses Sign In itself when Edge filled the saved login
 - **214.1** Guide `journey`: the whole store journey, watched and recorded at human speed
-- **295.2** Hide Guide's badge on a walk
 - **143.3** The same file on minn *(decision)*
 - **267.4** One organisation cycle through the screens, by real roles
-- **472.11** SOP videos: variants, truck loading and 3PL billing chapters
 - **390.1** ERP training for the owner, live in chat
 - **292.1** Last task: streamline all documentation

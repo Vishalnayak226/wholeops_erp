@@ -44,7 +44,7 @@ func TestStage5517aMarketingConsent(t *testing.T) {
 	if _, err := ProvisionTenantSchema(tenantID, schemaName, "0.1.0-test"); err != nil {
 		t.Fatalf("ProvisionTenantSchema: %v", err)
 	}
-	raw, _ := json.Marshal(map[string]interface{}{"code": "CUST-CN", "name": "Asha", "date_of_birth": time.Now().AddDate(-30, 0, 0).Format("2006-01-02"), "consent_whatsapp": true, "consent_sms": true})
+	raw, _ := json.Marshal(map[string]interface{}{"code": "CUST-CN", "name": "Asha", "date_of_birth": time.Now().In(BusinessLocation()).AddDate(-30, 0, 0).Format("2006-01-02"), "consent_whatsapp": true, "consent_sms": true})
 	if _, err := db.DB.Exec("INSERT INTO "+schemaName+".documents (id, doctype, data, status, created_by) VALUES ('CUST-CN', 'Customer', $1, 'Active', 'system')", raw); err != nil {
 		t.Fatal(err)
 	}

@@ -13,7 +13,7 @@ const TRADE_DOCS_QUERY = new URL(import.meta.url).search;
 const tradeDocsReady = import('./trade-docs.js' + TRADE_DOCS_QUERY);
 // Stage 68: the transaction-screen bar's shared pieces, same version.
 const { txnContext, txnMoney, txnRestorePane, txnPageTitle, txnNewButton, txnDone, txnPageOf, txnOnPage, txnPagedSection,
-  txnStockFromTo, mountStockFromTo, readStockFromTo, sessionStore, txnPopGroups } = await import('./txn-screen.js' + TRADE_DOCS_QUERY);
+  txnStockFromTo, mountStockFromTo, readStockFromTo, sessionStore, txnPopGroups, txnCompact } = await import('./txn-screen.js' + TRADE_DOCS_QUERY);
 // 276.5: a row's main action plus a "⋯" menu for the rest.
 const { rowMenu } = await import('./row-actions.js' + TRADE_DOCS_QUERY);
 // 276.2: each user chooses the list's columns.
@@ -3193,7 +3193,10 @@ async function renderGRNWorkbenchView(container) {
 
     <div class="txn-pane" data-pane="new">
     <div class="txn-head">
-      ${autoNumberField('GRN Number', 'GRN', '100%')}
+      <!-- 370.5: on a small window the GRN number, the receiving location and
+           the vendor invoice open from one Details button (txnCompact); it
+           turns amber while a required box in it is empty. -->
+      ${autoNumberField('GRN Number', 'GRN', '100%').replace('<div class=', '<div data-compact="Details" class=')}
       <!-- Stage 94.2: the vendor first; their open POs then show to tick. -->
       <div class="form-group">
         <label class="form-label" for="grn-vendor">Vendor</label>
@@ -3207,38 +3210,40 @@ async function renderGRNWorkbenchView(container) {
         <button class="btn btn-outline" id="grn-load-po-btn" type="button">Add PO &amp; Load Items</button>
       </div>
       <div class="form-group hidden" id="grn-before-po-box"></div>
-      <div class="form-group">
+      <div class="form-group" data-compact="Details">
         <label class="form-label" for="grn-location">Receiving Location</label>
         <input type="text" id="grn-location" class="form-input" autocomplete="off">
       </div>
       <!-- Stage 62: the vendor's invoice. Its amount is a control total - the
            lines below carry the invoice price; any difference is shown, never
            a reason to hold the receipt. -->
-      <div class="form-group">
+      <div class="form-group" data-compact="Details">
         <label class="form-label" for="grn-inv-no">Vendor Invoice No<span class="required">*</span></label>
         <input type="text" id="grn-inv-no" class="form-input" autocomplete="off">
       </div>
-      <div class="form-group">
+      <div class="form-group" data-compact="Details">
         <label class="form-label" for="grn-inv-date">Invoice Date<span class="required">*</span></label>
         <input type="date" id="grn-inv-date" class="form-input">
       </div>
-      <div class="form-group">
+      <div class="form-group" data-compact="Details">
         <label class="form-label" for="grn-inv-amount">Invoice Total (incl. GST)<span class="required">*</span></label>
         <input type="number" id="grn-inv-amount" class="form-input num" min="0" step="0.01">
       </div>
-      <div class="form-group hidden" id="grn-memo-box">
+      <div class="form-group hidden" id="grn-memo-box" data-compact="Details">
         <label class="form-label" for="grn-memo">Memo stock</label>
         <select id="grn-memo" class="form-select"><option value="">No</option><option value="Yes">Yes</option></select>
       </div>
       <!-- Stage 26.5.1: ASN capture ahead of a GRN - an optional prefill
-           source alongside the PO one, same "Load Items from X" pattern. -->
-      <div class="form-group">
-        <label class="form-label" for="grn-asn">ASN Reference (optional)</label>
-        <input type="text" id="grn-asn" class="form-input" autocomplete="off">
-      </div>
-      <div class="form-group txn-head-btn">
-        <button class="btn btn-outline" id="grn-load-asn-btn" type="button">Load Items from ASN</button>
-      </div>
+           source alongside the PO one, same "Load Items from X" pattern.
+           370.5: it opens from its own button, so the head keeps to the PO. -->
+      <details class="txn-pop" id="grn-asn-pop" data-pop-title="Load from an ASN">
+        <summary>ASN</summary>
+        <div class="form-group">
+          <label class="form-label" for="grn-asn">ASN Reference</label>
+          <input type="text" id="grn-asn" class="form-input" autocomplete="off">
+        </div>
+        <button class="btn btn-outline" id="grn-load-asn-btn" type="button" data-pop-close>Load Items from ASN</button>
+      </details>
     </div>
     <div id="grn-po-chips" class="grn-po-chips"></div>
     <div id="grn-po-note" class="txn-hint"></div>
@@ -3258,27 +3263,66 @@ async function renderGRNWorkbenchView(container) {
         <label class="form-label" for="grn-line-received">Received Qty</label>
         <input type="number" id="grn-line-received" class="form-input" min="0">
       </div>
-      <div class="form-group">
-        <label class="form-label" for="grn-line-rejected">Rejected Qty</label>
-        <input type="number" id="grn-line-rejected" class="form-input" min="0" value="0">
-      </div>
-      <div class="form-group txn-entry-wide">
-        <label class="form-label" for="grn-line-reject-reason">Rejection Reason</label>
-        <input type="text" id="grn-line-reject-reason" class="form-input" placeholder="required if rejected > 0">
-      </div>
       <!-- Stage 26.5.2: QC sampling's third bucket - damaged is tracked
            separately from rejected, each with its own required reason, and
-           each posts to a different inventory_availability bucket. -->
-      <div class="form-group">
-        <label class="form-label" for="grn-line-damaged">Damaged Qty</label>
-        <input type="number" id="grn-line-damaged" class="form-input" min="0" value="0">
-      </div>
-      <div class="form-group txn-entry-wide">
-        <label class="form-label" for="grn-line-damage-reason">Damage Reason</label>
-        <input type="text" id="grn-line-damage-reason" class="form-input" placeholder="required if damaged > 0">
-      </div>
+           each posts to a different inventory_availability bucket. 370.5: in
+           a popup; the lines grid below has both columns too. -->
+      <details class="txn-pop" id="grn-setaside-pop" data-pop-title="Rejected and damaged">
+        <summary>Rejected / damaged</summary>
+        <div class="txn-head">
+          <div class="form-group">
+            <label class="form-label" for="grn-line-rejected">Rejected Qty</label>
+            <input type="number" id="grn-line-rejected" class="form-input" min="0" value="0">
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="grn-line-reject-reason">Rejection Reason</label>
+            <input type="text" id="grn-line-reject-reason" class="form-input" placeholder="required if rejected > 0">
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="grn-line-damaged">Damaged Qty</label>
+            <input type="number" id="grn-line-damaged" class="form-input" min="0" value="0">
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="grn-line-damage-reason">Damage Reason</label>
+            <input type="text" id="grn-line-damage-reason" class="form-input" placeholder="required if damaged > 0">
+          </div>
+        </div>
+      </details>
+      <!-- Stage 42.3.7: catch weight (required for an is_catch_weight item) and
+           optional dimensions, offered for every line. 370.5: in a popup; a
+           catch-weight item turns its button amber and the note says why. -->
+      <details class="txn-pop" id="grn-weight-pop" data-pop-title="Weight and size">
+        <summary>Weight &amp; size</summary>
+        <div id="grn-weight-row" class="txn-head">
+          <div class="form-group">
+            <label class="form-label" for="grn-line-weight">Actual Weight</label>
+            <input type="number" id="grn-line-weight" class="form-input" min="0" step="0.01">
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="grn-line-weight-uom">Weight UOM</label>
+            <input type="text" id="grn-line-weight-uom" class="form-input" placeholder="kg" autocomplete="off">
+          </div>
+          <div class="form-group txn-entry-narrow">
+            <label class="form-label" for="grn-line-length">L</label>
+            <input type="number" id="grn-line-length" class="form-input" min="0" step="0.01">
+          </div>
+          <div class="form-group txn-entry-narrow">
+            <label class="form-label" for="grn-line-width">W</label>
+            <input type="number" id="grn-line-width" class="form-input" min="0" step="0.01">
+          </div>
+          <div class="form-group txn-entry-narrow">
+            <label class="form-label" for="grn-line-height">H</label>
+            <input type="number" id="grn-line-height" class="form-input" min="0" step="0.01">
+          </div>
+          <div class="form-group txn-entry-narrow">
+            <label class="form-label" for="grn-line-dim-uom">Dim UOM</label>
+            <input type="text" id="grn-line-dim-uom" class="form-input" placeholder="cm" autocomplete="off">
+          </div>
+        </div>
+      </details>
       <button class="btn btn-outline" id="grn-add-line-btn" type="button">Add Line</button>
     </div>
+    <div id="grn-weight-note" class="txn-hint"></div>
 
     <!-- Stage 42.1.4: batch/lot capture at receipt, its own row; hidden for
          an item that is not batch-tracked (populateGRNBatchRow below). -->
@@ -3311,35 +3355,6 @@ async function renderGRNWorkbenchView(container) {
       </div>
       <div id="grn-serial-note" class="txn-hint"></div>
     </div>
-    <!-- Stage 42.3.7: catch weight (required for an is_catch_weight item) and
-         optional dimensions, offered for every line. -->
-    <div id="grn-weight-row" class="txn-entry">
-      <div class="form-group">
-        <label class="form-label" for="grn-line-weight">Actual Weight</label>
-        <input type="number" id="grn-line-weight" class="form-input" min="0" step="0.01">
-      </div>
-      <div class="form-group">
-        <label class="form-label" for="grn-line-weight-uom">Weight UOM</label>
-        <input type="text" id="grn-line-weight-uom" class="form-input" placeholder="kg" autocomplete="off">
-      </div>
-      <div class="form-group txn-entry-narrow">
-        <label class="form-label" for="grn-line-length">L</label>
-        <input type="number" id="grn-line-length" class="form-input" min="0" step="0.01">
-      </div>
-      <div class="form-group txn-entry-narrow">
-        <label class="form-label" for="grn-line-width">W</label>
-        <input type="number" id="grn-line-width" class="form-input" min="0" step="0.01">
-      </div>
-      <div class="form-group txn-entry-narrow">
-        <label class="form-label" for="grn-line-height">H</label>
-        <input type="number" id="grn-line-height" class="form-input" min="0" step="0.01">
-      </div>
-      <div class="form-group txn-entry-narrow">
-        <label class="form-label" for="grn-line-dim-uom">Dim UOM</label>
-        <input type="text" id="grn-line-dim-uom" class="form-input" placeholder="cm" autocomplete="off">
-      </div>
-      <div id="grn-weight-note" class="txn-hint"></div>
-    </div>
     <div class="txn-grid"><div id="grn-lines-list"></div></div>
     </div>
 
@@ -3366,6 +3381,7 @@ async function renderGRNWorkbenchView(container) {
   docHasField('GRN', 'memo_stock').then(on => document.getElementById('grn-memo-box')?.classList.toggle('hidden', !on));
   mountChargeRows('grn-charges', kept?.charges || '');
   txnPopGroups(screen); // 410.1: the challan and transport open in a popup
+  txnCompact(screen); // 370.5: a small window moves the GRN number and location into Details
   // 410.4: the PO box lists the picked vendor's pending POs only, and opens on
   // that list as soon as the vendor is picked; picking one loads it.
   document.getElementById('grn-vendor').addEventListener('change', () => {
@@ -4124,6 +4140,7 @@ async function addGRNLine() {
   if (widthEl) widthEl.value = '';
   if (heightEl) heightEl.value = '';
   if (dimUomEl) dimUomEl.value = '';
+  txnPopGroups(document.getElementById('grn-screen')); // 370.5: recount the emptied popups
   populateGRNBatchRow();
   renderGRNLinesList();
 }
@@ -4197,6 +4214,7 @@ async function populateGRNBatchRow() {
   const weightEl = document.getElementById('grn-line-weight');
   const weightNote = document.getElementById('grn-weight-note');
   if (weightEl) weightEl.placeholder = catchWeight ? 'required for this item' : 'optional';
+  document.getElementById('grn-weight-pop')?.classList.toggle('txn-pop-warn', !!catchWeight); // 370.5
   if (weightNote) {
     weightNote.innerHTML = catchWeight
       ? `<b>${escapeHTMLText(sku)}</b> is a catch weight item &mdash; the actual weight is required.`

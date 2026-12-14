@@ -155,7 +155,7 @@ func TestLocationCostCenterMadeLinkedAndPosted(t *testing.T) {
 		t.Errorf("a document naming its store under 'store' should be tagged %q, got %q", tag+"-CCJP", got)
 	}
 	// The Cost Center P&L names each short code.
-	today := time.Now().Format("2006-01-02")
+	today := BusinessToday() // 525.2: the business's day
 	pl, err := GetCostCenterPL("default", today, today)
 	if err != nil {
 		t.Fatal(err)

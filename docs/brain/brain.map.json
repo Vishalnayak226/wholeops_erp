@@ -1126,7 +1126,8 @@
         "engines/shopify_modules.go",
         "engines/shopify_locations.go",
         "engines/shopify_price_job.go",
-        "engines/shopify_crm_push.go"
+        "engines/shopify_crm_push.go",
+        "engines/shopify_order_move.go"
       ]
     },
     {

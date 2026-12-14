@@ -112,7 +112,7 @@ func TestStage146311AgeSourceAndMarkdown(t *testing.T) {
 	// Ledger says both arrived 5 days ago (not due); I-PLAIN's dated barcode says 28 days ago.
 	f.backdate(t, "I-PLAIN", 5)
 	f.backdate(t, "I-OPT", 5)
-	f.insert("BC-1", "ItemBarcode", "Active", map[string]interface{}{"kind": "Dated", "item_code": "I-PLAIN", "received_on": time.Now().AddDate(0, 0, -28).Format("2006-01-02"), "grns": []interface{}{"G-A1"}})
+	f.insert("BC-1", "ItemBarcode", "Active", map[string]interface{}{"kind": "Dated", "item_code": "I-PLAIN", "received_on": time.Now().In(BusinessLocation()).AddDate(0, 0, -28).Format("2006-01-02"), "grns": []interface{}{"G-A1"}})
 	if err := SetSetting(f.tenant, SettingAgeInspection, "true", "test"); err != nil {
 		t.Fatal(err)
 	}

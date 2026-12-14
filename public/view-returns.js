@@ -35,7 +35,7 @@ const RETURN_ACTIONS_BY_STATUS = {
 const RETURN_DISPOSITIONS = ['Sellable', 'Damaged', 'Repairable', 'Missing', 'Wrong-Item', 'Rejected'];
 
 // Stage 68: the transaction-screen bar's shared pieces, same version.
-const { txnContext, txnStockFromTo, mountStockFromTo, readStockFromTo } = await import('./txn-screen.js' + new URL(import.meta.url).search);
+const { txnContext, txnStockFromTo, mountStockFromTo, readStockFromTo, txnCompact } = await import('./txn-screen.js' + new URL(import.meta.url).search);
 
 // 267.1: the work queue is paged on the server. Each filter is the status
 // group the list is asked for (a repeated status filter matches any of them);
@@ -103,6 +103,7 @@ async function renderReturnsView(root) {
     </div>
   `;
   root.appendChild(panel);
+  txnCompact(panel); // 370.5: one-line rows on a small window
 
   // 267.1: the filter and search stay as they were left; the page starts
   // again at the first.

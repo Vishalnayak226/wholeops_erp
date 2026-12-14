@@ -86,7 +86,7 @@ func TestStage49106bThresholdSplittingReport(t *testing.T) {
 	if row := find(map[string]string{"band_pct": "3"}); row != nil {
 		t.Errorf("within 3%% of the limit only one record qualifies, got %v", row)
 	}
-	today := time.Now().Format("2006-01-02")
+	today := BusinessToday() // 525.2: the report reads the business's day
 	if row := find(map[string]string{"from": "2020-01-01", "to": "2020-01-31"}); row != nil {
 		t.Errorf("a range without the day still showed %v", row)
 	}

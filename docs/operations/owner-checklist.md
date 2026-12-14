@@ -9,7 +9,7 @@ audience: [product-owner]
 applies_to: source documentation; current working tree
 authority: canonical
 confidentiality: internal
-last_verified: 2026-12-01
+last_verified: 2026-12-13
 review_by: 2027-01-15
 supersedes: none
 superseded_by: none
@@ -46,7 +46,7 @@ Only you can do these. Claude builds everything else.
 
 ## 1. Keys and accounts
 
-- [ ] **Alerts to your phone** (5 minutes). *26.2.2, 50.15, 267.6*
+- [x] **Alerts to your phone** (5 minutes). *26.2.2, 50.15, 267.6* - done 2026-12-13: server alerts reach your Telegram bot (test alert delivered, ask 520).
   1. Take the token and chat id of the Telegram bot that sends you release notices.
   2. Add to the server file: `OPS_ALERT_WEBHOOK_URL=https://api.telegram.org/bot<token>/sendMessage?chat_id=<chat id>`
   3. Restart (step 4 above). Claude then sends a test alert to your phone.
@@ -61,7 +61,7 @@ Only you can do these. Claude builds everything else.
   1. Tell Claude which client bills the others (Claude sets `SAAS_BILLING_TENANT`).
   2. Razorpay: add the webhook `/api/v1/integration/razorpay/subscription-webhook?tenant_id=<that client>` for the `subscription.*` events, and add a settlement bank account.
   3. Give Claude your company's GSTIN for the invoices.
-- [ ] **Shopify** (15 minutes; full steps in the [admin guide](../guides/admin-guide-finance-integrations-and-go-live.md), section B.3.20). *26.2.1, 99.8.1, 146.5.1, 146.5.12, 332.18, 381.2*
+- [ ] **Shopify** (15 minutes; full steps in the [admin guide](../guides/admin-guide-finance-integrations-and-go-live.md), section B.3.20). *26.2.1, 99.8.1, 146.5.1, 146.5.12, 332.18*
   1. Shopify Dev Dashboard (`dev.shopify.com`), in the organisation that owns the shop: **Apps › Create app**.
   2. **Versions › Create a version**: paste the scopes from B.3.20 step 1, leave the App URL as it is, **Release**.
   3. **Install app** on the shop and approve Shopify's permission page. Copy the app's **Client ID** and **Client secret**.
@@ -111,7 +111,7 @@ Only you can do these. Claude builds everything else.
 
 Send Claude a photo of each print.
 
-- [ ] **LD0801 jewellery sticker.** Print one sticker and one full row. *154.2, 154.5, 286.1, 289.3*
+- [ ] **LD0801 jewellery sticker.** Print one sticker and one full row. *154.2, 286.1, 289.3*
 - [ ] **Y468BT.** Print **Test alignment** once, then one GRN label. *137.3, 143.6*
 - [ ] **Tags on a roll.** One Square and one Ring jewellery tag, and the four Seznik tags (one is 100x14.3). In the print dialog, check the paper size stays as set. *106.2, 113.3, 119.1, 119.4*
 - [ ] **TSC or Zebra.** One test print through PrintBridge. *58.7, 55.19, 106.3, 98.5.2*
@@ -137,7 +137,7 @@ Send Claude a photo of each print.
 
 These run in "report only" mode first. After the quiet time, say the word.
 
-- [ ] **On or after 10 December:** say "switch on MFA" (two-step login by role). *162.17*
+- [x] **On or after 10 December:** say "switch on MFA" (two-step login by role). Done 2026-12-13: Enforce on app and minn. *162.17*
 - [ ] **For a week after each deploy:** let Claude watch errors, speed and queues and write it up. *47.17.6*
 - [ ] **After a real client has run for a week:** let Claude measure the background-job load. *176.7, 73.4.5*
 

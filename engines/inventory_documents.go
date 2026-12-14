@@ -478,7 +478,9 @@ func CreateMRPChange(tenantID string, in MRPChangeInput, userID string) (string,
 	if effective == "" {
 		effective = today
 	}
-	when, err := time.ParseInLocation("2006-01-02", effective, time.Local)
+	// 525.2: midnight of the business's day - time.Local is UTC on the server,
+	// which started a scheduled MRP at 05:30 IST.
+	when, err := time.ParseInLocation("2006-01-02", effective, BusinessLocation())
 	if err != nil {
 		return "", "", &ValidationError{Code: "GLOBAL-0002", SubFor: "Effective date", Message: "enter the date the new MRP starts"}
 	}

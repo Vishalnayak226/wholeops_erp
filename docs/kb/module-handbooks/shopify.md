@@ -58,8 +58,11 @@ the next send.
    `read_shopify_payments_payouts` for payouts, `write_locations` for the
    ERP to make locations, `write_customers` and `write_discounts` for CRM's
    segments and coupon codes); **Release**. **Install app**
-   and approve it on Shopify's page. Copy the **Client ID** and **Client
-   secret** from **Settings**. Set the shop's store currency to Indian rupee
+   and approve it on Shopify's page. In **Settings → Access requests**, click
+   **Enable bulk mutations** (big price changes go as one job). There too,
+   request **Protected customer data** with the name, email, phone and
+   address fields: without it Shopify refuses every order read. Copy the
+   **Client ID** and **Client secret** from **Settings**. Set the shop's store currency to Indian rupee
    (INR): the ERP sends rupee prices, and a new store starts in US dollars.
 2. In the ERP: **Setup ▸ PIM ▸ Channel → + New** (without PIM: **Setup ▸
    OMS**, or **Setup ▸ CRM** with CRM alone) with Platform **Shopify**,
@@ -99,11 +102,14 @@ limit, and removing one stops only that module. To take one away:
 - Every sync interval (15 minutes by default): new and changed orders, changed
   prices, changed stock per location. Once a day: all stock, payouts.
 - More than 500 changed prices go as one Shopify job. A job still running
-  is collected by the next sync; no other price goes until it ends.
+  is collected by the next sync; no other price goes until it ends. With
+  the app's bulk mutations off (they lapse after 31 days without a job),
+  the prices go one product at a time and the run says so.
 - An item Shopify does not stock at a mapped location is stocked there at
   its first stock send.
 - A mapped location Shopify has deactivated gets no stock; the others still
-  do, and the send names it: **Test connection**, map the store to an active
+  do, and the send names it under the count (its sync run shows Failed):
+  **Test connection**, map the store to an active
   location under **Stores**, **Save**.
 - One location: Shopify gets the ticked stores' stock added up (a store short
   of stock counts as 0, the buffer comes off once), and only those stores ship
@@ -116,6 +122,9 @@ limit, and removing one stops only that module. To take one away:
   waits in **OMS → Channel changes**; do it by hand, then **Done**.
 - Dispatched here: Shopify gets the fulfilment with carrier and tracking.
   Cancelled here: cancelled there. RTO here: tagged there.
+- Moved here to another store (a store rejects the pick, or a person moves
+  it): Shopify's fulfilment moves to that store's location. One location:
+  nothing moves. A store with no Shopify location: noted on the order.
 - Refunded in Shopify after invoicing: a Customer Return is raised here, against the bill holding the refunded items (one bill per parcel), once however often Shopify sends it.
 - Shopify Payments payouts: settlement lines, reconciled with the orders; fees
   to the fees account.

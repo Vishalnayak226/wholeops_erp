@@ -147,6 +147,7 @@ func BillingReview(tenantID, owner, start, end string) (*BillingReviewResult, er
 	if err != nil {
 		return nil, err
 	}
+	capturedKeys := map[string]bool{} // 540.3: storage already captured for this period is not "still to capture"
 	for _, c := range charges {
 		line := ChargeReviewLine{CapturedChargeInfo: c}
 		var raw []byte
@@ -177,6 +178,7 @@ func BillingReview(tenantID, owner, start, end string) (*BillingReviewResult, er
 		}
 		line.Explanation += fmt.Sprintf(" → net %s; tax %g%% = %s; total %s", amt2(c.NetAmount), c.TaxRate, amt2(c.TaxAmount), amt2(c.TotalAmount))
 		out.Captured += c.TotalAmount
+		capturedKeys[c.EventKey] = true
 		if c.InvoiceID == "" {
 			out.NotInvoiced += c.TotalAmount
 		}
@@ -199,7 +201,9 @@ func BillingReview(tenantID, owner, start, end string) (*BillingReviewResult, er
 			out.Exceptions = append(out.Exceptions, BillingException{Kind: "Missing storage days", Ref: r.RateCode,
 				Detail: fmt.Sprintf("%s at %s: %d of %d day(s) have a balance snapshot - the bill covers only those days", r.RateCode, r.LocationCode, r.SnapshotDays, periodDays)})
 		}
-		out.StorageToBill += r.TotalAmount
+		if !capturedKeys["StoragePeriod:"+r.RateCode+":"+start+":"+end] { // the key CaptureStorageCharges writes
+			out.StorageToBill += r.TotalAmount
+		}
 		out.Storage = append(out.Storage, row)
 	}
 	out.Captured, out.NotInvoiced, out.StorageToBill = roundTo2(out.Captured), roundTo2(out.NotInvoiced), roundTo2(out.StorageToBill)

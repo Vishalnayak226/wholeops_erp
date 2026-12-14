@@ -1550,6 +1550,10 @@ window.openDynamicModal = async function(existingRecord, createDefaults = {}) {
   editingDocVersion = isEdit && typeof existingRecord.version === 'number' ? existingRecord.version : null;
   title.textContent = `${isEdit ? 'Edit' : 'New'} ${getDoctypeLabel(currentDoctype)}`;
   body.innerHTML = '';
+  // 540.2: the body element outlives each form, so a form's "already wired"
+  // mark must go with its fields, or the next Item form opens unwired.
+  // (sectionHook stays: it marks a listener on the body itself.)
+  delete body.dataset.itemForm; delete body.dataset.itemNameForm; delete body.dataset.itemTypeForm;
   if (currentDoctype === 'CycleCountLine' && !isEdit) {
     const note = document.createElement('p');
     note.className = 'form-group-wide';

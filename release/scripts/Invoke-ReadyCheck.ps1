@@ -291,7 +291,9 @@ try {
         $bad = @(); $seen = @()
         $trackerLines = [IO.File]::ReadAllLines($tracker)
         foreach ($id in $Items) {
-            $hit = Select-String -LiteralPath $tracker -SimpleMatch "**$id " | Select-Object -First 1
+            # An item's id is bold with its title ("**47.9 Title**") or alone ("**47.9.1** Title"); 531 found the second unread.
+            $idMarks = @("**$id ", "**$id**")
+            $hit = Select-String -LiteralPath $tracker -SimpleMatch $idMarks | Select-Object -First 1
             # A wrapped item carries its status on its last line: read its indented continuation
             # lines, up to a sub-bullet, the next item or a heading (ask 422).
             $text = if ($hit) {
@@ -302,7 +304,7 @@ try {
                 $body -join ' '
             }
             $status = if ($hit) { if ($text -match '.*\*Status: ([^*]+)\*') { $Matches[1].Trim() } else { '(no status)' } }
-                      elseif (Select-String -LiteralPath $archive -SimpleMatch "**$id " -Quiet) { 'Done (archived)' } else { $null }
+                      elseif (Select-String -LiteralPath $archive -SimpleMatch $idMarks -Quiet) { 'Done (archived)' } else { $null }
             if (-not $status) { $bad += "$id not found" }
             elseif ($status -match '^(Not started|Needs decision|Blocked|\(no status\))') { $bad += "$id $status" }
             $seen += "$id $status"

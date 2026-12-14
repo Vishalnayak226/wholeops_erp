@@ -712,3 +712,72 @@ re-print with who, when, how many and why.”
 “Print labels from the receipt itself. Choose Goods Receipt and the printer,
 then pick the document: its labels open in a preview at once, one for each
 accepted unit. Print there. The run is logged against the receipt.”
+
+## Item attribute
+
+“The ways your items vary, such as colour or size, are item attributes. Under
+Setup, Item Attribute, choose New, give it a label and choose Select as its
+value type. Add its values one at a time: type Red and choose Add, then Blue.
+Save. Every item can now pick its colour from that list.”
+
+## Design
+
+“A design is the thing your designer drew, kept as one record. Under Setup,
+Product Family, choose New, type the family name and set it Active. Save: the
+system gives the design its Design ID.”
+
+## Combinations
+
+“Each version of a design that you sell is its own item, called a combination.
+Choose New Item, pick the item name, type the name and barcode, HSN, GST and
+cost. In Family choose the design, then pick the colour. Save: the item gets its
+own Combination ID. Do the same for the second colour. Each combination has its
+own stock, price and barcode.”
+
+## Pack for loading
+
+“Before a parcel can go on a truck it is picked, packed, weighed, booked with
+the courier, billed and put on a manifest, as in the pick, pack and dispatch
+chapter. The manifest waits on Manifests until its parcels are loaded.”
+
+## Trailer
+
+“Each trailer or truck that loads at your doors is set up once. Under Setup,
+Trailer, choose New, type the carrier, choose the trailer type and type the
+number plate. Save. The trailer is Active.”
+
+## Truck loading
+
+“At the door, open WMS, Loading. Pick the dock door, the trailer and the
+manifest, type how many cartons you expect, and choose Open New Load. Scan each
+parcel's label as it goes on the trailer. When every parcel is scanned choose
+Complete Load, type the pallets out and in, and choose Record Exchange and
+Depart. Print Bill of Lading prints the paper; hand the manifest over to the
+courier on Manifests.”
+
+## 3PL client
+
+“A 3PL client is a business whose goods you store. They are billed like any
+customer, so set them up under Setup, Customer. Their customer code is how the
+warehouse marks their goods.”
+
+## Client putaway
+
+“A client's goods are put away like any stock, on WMS, Putaway: the bin, the
+item by its barcode and the quantity, plus one more box, Owner, with the
+client's code. Choose Put Away. Those units now belong to the client.”
+
+## Storage rate
+
+“What a client pays to store goods is set once per client and warehouse. Under
+Setup, Storage Billing Rate, choose New, type the client's code as Owner and the
+warehouse as Location, then the storage rate per unit per day and the handling
+rate per task. Set it Active and save.”
+
+## Storage billing
+
+“The system counts every client's stock once a day. To bill a client, open WMS,
+Warehouse Billing, type the client's code and choose Review: storage for the
+period is the units counted each day times the rate. Choose Capture storage
+charges, then Raise invoice. The invoice is posted like any credit sale to the
+client, and each charge shows the invoice it went on.”

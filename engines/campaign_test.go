@@ -44,7 +44,7 @@ func TestCampaignTriggersAndROI(t *testing.T) {
 
 	t.Run("birthday campaign matches today's month-day and is idempotent per day", func(t *testing.T) {
 		cleanup()
-		todayMMDD := time.Now().Format("01-02")
+		todayMMDD := time.Now().In(BusinessLocation()).Format("01-02") // 525.2: the business's day, as erp_today() reads it
 		seedDoc(bdayCustID, "Customer", map[string]interface{}{
 			"code": bdayCustID, "name": "Birthday Customer", "date_of_birth": "1990-" + todayMMDD, "consent_whatsapp": true,
 		}, "Active")
@@ -124,7 +124,7 @@ func TestCampaignTriggersAndROI(t *testing.T) {
 	// channel has no consent to check, so it sends nothing.
 	t.Run("no consent on the campaign's channel, or no channel, sends nothing", func(t *testing.T) {
 		cleanup()
-		todayMMDD := time.Now().Format("01-02")
+		todayMMDD := time.Now().In(BusinessLocation()).Format("01-02") // 525.2
 		seedDoc(bdayCustID, "Customer", map[string]interface{}{
 			"code": bdayCustID, "name": "Birthday Customer", "date_of_birth": "1990-" + todayMMDD, "consent_whatsapp": true, "consent_sms": false,
 		}, "Active")

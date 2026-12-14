@@ -980,6 +980,96 @@
       "file": "media/label-reprint.webm",
       "status": "ready",
       "fixture_contract": "labels-printed"
+    },
+    {
+      "id": "item_attribute_setup",
+      "title": "Set up an item attribute and its values",
+      "script": "Item attribute",
+      "actor": "Administrator",
+      "file": "media/item-attribute-setup.webm",
+      "status": "ready",
+      "fixture_contract": "none"
+    },
+    {
+      "id": "design_setup",
+      "title": "Set up a design",
+      "script": "Design",
+      "actor": "Administrator",
+      "file": "media/design-setup.webm",
+      "status": "ready",
+      "fixture_contract": "none"
+    },
+    {
+      "id": "combination_items",
+      "title": "Make two combinations of a design",
+      "script": "Combinations",
+      "actor": "Administrator",
+      "file": "media/combination-items.webm",
+      "status": "ready",
+      "fixture_contract": "item-name-attribute-design"
+    },
+    {
+      "id": "pack_for_loading",
+      "title": "Pick, pack and put a parcel on a manifest",
+      "script": "Pack for loading",
+      "actor": "Warehouse",
+      "file": "media/pack-for-loading.webm",
+      "status": "ready",
+      "fixture_contract": "released-order-task"
+    },
+    {
+      "id": "trailer_setup",
+      "title": "Set up a trailer",
+      "script": "Trailer",
+      "actor": "Warehouse owner",
+      "file": "media/trailer-setup.webm",
+      "status": "ready",
+      "fixture_contract": "none"
+    },
+    {
+      "id": "truck_load",
+      "title": "Load a trailer at a dock door and let it go",
+      "script": "Truck loading",
+      "actor": "Warehouse",
+      "file": "media/truck-load.webm",
+      "status": "ready",
+      "fixture_contract": "manifest-door-trailer"
+    },
+    {
+      "id": "threepl_client_setup",
+      "title": "Set up a 3PL client",
+      "script": "3PL client",
+      "actor": "Administrator",
+      "file": "media/threepl-client-setup.webm",
+      "status": "ready",
+      "fixture_contract": "none"
+    },
+    {
+      "id": "owner_putaway",
+      "title": "Put away a client's goods as theirs",
+      "script": "Client putaway",
+      "actor": "Warehouse",
+      "file": "media/owner-putaway.webm",
+      "status": "ready",
+      "fixture_contract": "bin-item-client"
+    },
+    {
+      "id": "storage_rate_setup",
+      "title": "Set a client's storage rate",
+      "script": "Storage rate",
+      "actor": "Warehouse owner",
+      "file": "media/storage-rate-setup.webm",
+      "status": "ready",
+      "fixture_contract": "client-warehouse"
+    },
+    {
+      "id": "storage_billing_run",
+      "title": "Capture and invoice a client's storage",
+      "script": "Storage billing",
+      "actor": "Warehouse owner",
+      "file": "media/storage-billing-run.webm",
+      "status": "ready",
+      "fixture_contract": "client-stock-rate"
     }
   ],
   "areas": [
@@ -1071,6 +1161,20 @@
       "end": "End: the main image and a gallery photo are on the item, each in its role.",
       "segments": [
         "media_bulk_upload"
+      ]
+    },
+    {
+      "id": "variants",
+      "number": "1.5",
+      "title": "Variants - one design, sold in two colours",
+      "actor": "Administrator",
+      "start": "Start: a design comes in more than one colour, and each colour is sold and stocked on its own.",
+      "end": "End: the design and its two combinations, each an item with its own colour, barcode and Combination ID.",
+      "segments": [
+        "item_name_setup",
+        "item_attribute_setup",
+        "design_setup",
+        "combination_items"
       ]
     },
     {
@@ -1345,6 +1449,37 @@
       "segments": [
         "planning_policy_setup",
         "planning_run"
+      ]
+    },
+    {
+      "id": "truck_loading",
+      "number": "3.10",
+      "title": "Truck loading - scan the parcels onto a trailer at a door",
+      "actor": "Warehouse and warehouse owner",
+      "start": "Start: an order is packed, billed and on a manifest; the courier's trailer is at the door.",
+      "end": "End: the parcel is scanned onto the trailer, the load is complete and the trailer has departed.",
+      "segments": [
+        "oms_manual_order",
+        "pack_for_loading",
+        "dock_door_setup",
+        "trailer_setup",
+        "truck_load"
+      ]
+    },
+    {
+      "id": "threepl_billing",
+      "number": "3.11",
+      "title": "3PL billing - store a client's goods and invoice the storage",
+      "actor": "Administrator, warehouse and warehouse owner",
+      "start": "Start: the warehouse stores another business's goods and charges them by the day.",
+      "end": "End: the client's storage is captured from the daily stock counts and invoiced to them.",
+      "segments": [
+        "threepl_client_setup",
+        "location_check",
+        "bin_zone_setup",
+        "owner_putaway",
+        "storage_rate_setup",
+        "storage_billing_run"
       ]
     },
     {

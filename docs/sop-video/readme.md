@@ -9,7 +9,7 @@ audience: [trainers, operators, administrators]
 applies_to: 2026-10-05 local training edition
 authority: proposed-policy
 confidentiality: internal
-last_verified: 2026-12-07
+last_verified: 2026-12-14
 review_by: 2027-02-16
 supersedes: none
 superseded_by: none
@@ -30,11 +30,11 @@ the player shows them on every chapter and step.
 They are the building blocks: one clip is reused by every chapter that needs that
 step (the vendor setup clip sits in six chapters), the player plays them one by
 one, and a changed screen means re-recording only its clip. `output/` holds the
-47 whole chapters joined from those clips with start, step and end cards: the
+50 whole chapters joined from those clips with start, step and end cards: the
 files to watch straight through or hand to a client.
-As of 2026-12-07 (ask 472) there are **47 chapters in 9 areas**. 59 clips are kept from the
+As of 2026-12-14 (ask 540) there are **50 chapters in 9 areas**. 59 clips are kept from the
 0.27.0 recording, 5 were re-recorded because finished development changed the
-step, and 44 are new. [coverage.md](coverage.md) has the per-chapter sign-off list, what is
+step, 44 are new, and 10 more (ask 540) film variants, truck loading and 3PL billing. [coverage.md](coverage.md) has the per-chapter sign-off list, what is
 not filmed and why, and how to upload the chapters. This is still a **draft training
 edition**: the clips come from a disposable training database, and no business owner has
 signed a chapter off. `output/all-ready.webm` is the

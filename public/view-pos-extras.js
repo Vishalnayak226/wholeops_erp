@@ -47,7 +47,9 @@ export function renderPOSReturnPanel(panel) {
         <label class="form-label" for="pos-return-order-id">Bill, order, AWB or mobile</label>
         <input type="text" id="pos-return-order-id" class="form-input" placeholder="Scan the bill or AWB, or type the order no. / mobile" autocomplete="off">
       </div>
-      <div class="form-group">
+      <!-- 370.5: on a small window the bill date, the return location and
+           Upload open from one Details button (txnCompact in view-pos.js). -->
+      <div class="form-group" data-compact="Details">
         <label class="form-label" for="pos-return-date">Bill date</label>
         <input type="date" id="pos-return-date" class="form-input">
       </div>
@@ -55,7 +57,7 @@ export function renderPOSReturnPanel(panel) {
         <label class="s-90ffdf"><input type="checkbox" id="pos-return-all-stores"> All my stores</label>
         <button class="btn btn-outline" id="pos-return-lookup-btn" type="button">Find Bill</button>
       </div>
-      <div class="form-group">
+      <div class="form-group" data-compact="Details">
         <label class="form-label" for="pos-return-location-display">Return Location</label>
         <input type="text" id="pos-return-location-display" class="form-input" placeholder="Search by store name or code" autocomplete="off">
         <input type="hidden" id="pos-return-location" value="${cfgEsc(posLocation)}">
@@ -63,7 +65,7 @@ export function renderPOSReturnPanel(panel) {
       <div class="pos-return-total">
         <span>Refund if all accepted <b id="pos-return-total">0.00</b></span>
         <button class="btn btn-outline" id="pos-return-all-btn" type="button" disabled>Return all</button>
-        <button class="btn btn-outline" id="pos-return-upload-btn" type="button" title="Return quantities from a CSV (Barcode, Qty) for this bill's items">Upload</button>
+        <button class="btn btn-outline" id="pos-return-upload-btn" type="button" data-compact="Details" title="Return quantities from a CSV (Barcode, Qty) for this bill's items">Upload</button>
         <button class="btn btn-primary" id="pos-return-submit-btn" type="button" disabled>Raise Return</button>
       </div>
     </div>

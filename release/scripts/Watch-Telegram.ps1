@@ -103,13 +103,25 @@ if (-not (Test-Path -LiteralPath $SettingsPath)) {
 if ($Install) {
     # 442.4: a logon task runs the desk hidden. The app alias keeps its path when the Store
     # updates PowerShell; the running pwsh's own path does not.
+    # 522.1: Windows 11 hands a console program to Windows Terminal, which ignores
+    # -WindowStyle Hidden and showed the desk's window at every logon. A headless conhost
+    # gives pwsh a console with no window at all.
     $pwsh = Join-Path $env:LOCALAPPDATA 'Microsoft/WindowsApps/pwsh.exe'
     if (-not (Test-Path -LiteralPath $pwsh)) { $pwsh = (Get-Process -Id $PID).Path }
-    $action = New-ScheduledTaskAction -Execute $pwsh -Argument ('-NoProfile -WindowStyle Hidden -File "{0}"' -f $PSCommandPath) -WorkingDirectory $Repo
+    $conhost = Join-Path $env:WINDIR 'System32/conhost.exe'
+    $action = New-ScheduledTaskAction -Execute $conhost -Argument ('--headless "{0}" -NoProfile -WindowStyle Hidden -File "{1}"' -f $pwsh, $PSCommandPath) -WorkingDirectory $Repo
     $trigger = New-ScheduledTaskTrigger -AtLogOn -User ([Security.Principal.WindowsIdentity]::GetCurrent().Name)
     $settings = New-ScheduledTaskSettingsSet -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries -ExecutionTimeLimit ([TimeSpan]::Zero) -MultipleInstances IgnoreNew -RestartCount 3 -RestartInterval (New-TimeSpan -Minutes 5)
     Register-ScheduledTask -TaskName $TaskName -Action $action -Trigger $trigger -Settings $settings -Description 'ERP Telegram desk (ask 442): release\scripts\Watch-Telegram.ps1' -Force | Out-Null
-    if (-not (Get-DeskPid)) { Start-ScheduledTask -TaskName $TaskName }
+    # A desk already running keeps the old start (and its window): restart it the new way.
+    # Its state is saved every loop, and running turns outlive it.
+    $d = Get-DeskPid
+    if ($d) {
+        Stop-Process -Id $d -Force
+        Remove-Item -LiteralPath $LockPath -Force -ErrorAction SilentlyContinue
+        for ($i = 0; $i -lt 20 -and (Get-ScheduledTask -TaskName $TaskName).State -eq 'Running'; $i++) { Start-Sleep -Milliseconds 500 }
+    }
+    Start-ScheduledTask -TaskName $TaskName
     Write-Host "The Telegram desk starts at every logon and is starting now. Send your bot /help." -ForegroundColor Green
     exit 0
 }
@@ -590,7 +602,10 @@ try {
     }
     Invoke-DeskSafely { Watch-DeskBoard }   # the first start only learns the cards
     Write-DeskLog "desk started (pid $PID)"
-    Send-Tg "ERP desk is on. $(@($State.turns).Count) turns running, $(@($State.queue).Count) waiting. /help" | Out-Null
+    # 522.1: at logon the desk can start before the network is up. "Desk is on" goes out
+    # after the first poll that reaches Telegram, so it is not lost.
+    $announced = $false
+    $downSince = Get-Date
     $nextWatch = (Get-Date).AddSeconds(60)
     while ($true) {
         try {
@@ -610,10 +625,17 @@ try {
                     Invoke-DeskSafely { Receive-DeskMessage @($one) }
                 }
             }
+            if ($polls -gt 1) { Write-DeskLog ('Telegram reached again after {0:N0} s' -f ((Get-Date) - $downSince).TotalSeconds) }
             $polls = 0
+            if (-not $announced) {
+                $announced = $true
+                Send-Tg "ERP desk is on. $(@($State.turns).Count) turns running, $(@($State.queue).Count) waiting. /help" | Out-Null
+            }
         } catch {
+            # One line when Telegram goes out of reach (no network yet, Wi-Fi drop), one
+            # when it is back; the retries in between stay quiet (522.1).
             $polls++
-            Write-DeskLog "poll failed: $($_.Exception.Message)"
+            if ($polls -eq 1) { $downSince = Get-Date; Write-DeskLog "poll failed: $($_.Exception.Message)" }
             Start-Sleep -Seconds ([Math]::Min(60, 5 * $polls))
         }
         foreach ($g in @($Pending.Keys)) {

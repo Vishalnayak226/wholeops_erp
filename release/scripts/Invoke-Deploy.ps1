@@ -64,6 +64,10 @@ Set-StayAwake   # 489.4: no idle sleep while the deploy waits on GitHub or the h
 try {
 # ---------------------------------------------------------------- D0 preflight
 Write-Gate 'D0 What is being deployed'
+# 526.1: gh (D0f's run checks) and git fetch use the repository's GitHub account, whatever account is active.
+$ghWhy = Use-ReleaseGitHubAccount -Account "$($cfg.githubAccount)" -ReadOnly
+if ($ghWhy) { Stop-Deploy $ghWhy }
+Note "GitHub as $script:GitHubAccount for gh and git"
 Invoke-Git @('fetch', '-q', 'origin') | Out-Null
 $lastPath = Join-Path $reportDir 'last-release.json'
 $last = if (Test-Path $lastPath) { Get-Content $lastPath -Raw | ConvertFrom-Json } else { $null }

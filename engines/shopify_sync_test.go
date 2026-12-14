@@ -3,6 +3,7 @@ package engines
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"strings"
 	"testing"
@@ -130,6 +131,11 @@ func TestStage999ShopifySync(t *testing.T) {
 	n, err := PushShopifyStock(ctx, tenantID, ch, true, nil)
 	if err == nil || n != 2 || !strings.Contains(err.Error(), "Old shop (store "+store+")") {
 		t.Errorf("deactivated location: %d %v", n, err)
+	}
+	// 533.2 (ask 534): the Send button answers it as done with a notice.
+	var dead *ShopifyDeadLocationError
+	if !errors.As(err, &dead) || dead.Sent != 2 || !strings.Contains(dead.Notice(), "Old shop (store "+store+")") || strings.Contains(dead.Notice(), "connection") {
+		t.Errorf("a deactivated location is a notice on a done send: %#v", err)
 	}
 	for _, call := range f.seen["stock"][before:] {
 		for _, raw := range call["input"].(map[string]interface{})["quantities"].([]interface{}) {

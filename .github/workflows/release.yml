@@ -109,44 +109,102 @@ jobs:
           pkgs=$(go list -f '{{if or .TestGoFiles .XTestGoFiles}}{{.ImportPath}}{{end}}' ./... | grep -v -x -e wholeops_erp/engines -e wholeops_erp/internal/server)
           go test -p 1 -count=1 -timeout 40m $pkgs
 
-  tests:
-    name: Tests ${{ matrix.shard }}/16
+  # 530.9 (owner, 2026-12-13: under 2,000 Actions minutes a month, free only):
+  # the programs are compiled once and one empty database is migrated once, here.
+  # The shards, the budgets, the journeys and the evidence job download them
+  # instead of each compiling (~60-75 s) and migrating (~50 s): about 15 minutes
+  # less a run, ~3 minutes longer before the tests start. The guards and the
+  # checks still build their own and start at once, so a missed registration
+  # still stops the run in minutes. The tar keeps the programs executable (an
+  # artifact alone drops the mode). The database goes on as its data folder,
+  # copied after a clean stop, never as a pg_dump: a restore re-prints an index's
+  # IN (...) filter, and TestStage47MasterSearchUsesTrigramIndex compares that
+  # text with the one Go builds, so it would fail on a restored database. The
+  # folder also carries 177.6's no-flush settings (postgresql.auto.conf).
+  build:
+    name: Build once
     runs-on: ubuntu-24.04
-    timeout-minutes: 45
-    strategy:
-      fail-fast: false # every failing test is reported in one run, not only the first
-      matrix:
-        shard: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16]
-    services:
-      postgres:
-        image: postgres:16
-        env:
-          POSTGRES_USER: postgres
-          POSTGRES_DB: wholeops_erp
-          POSTGRES_HOST_AUTH_METHOD: trust
-          TZ: Asia/Kolkata
-        ports: ['5435:5432']
-        options: --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 20
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0 (pinned)
       - uses: actions/setup-go@40f1582b2485089dde7abd97c1529aa768e1baff # v5.6.0 (pinned)
         with:
           go-version: '1.27.5'
-      # 177.6: this database is thrown away when the job ends, so it need not
-      # survive a crash - no flush to disk on each commit or checkpoint.
-      - name: Database tuned for a throwaway run
-        run: docker exec "${{ job.services.postgres.id }}" psql -U postgres -c "ALTER SYSTEM SET fsync = off" -c "ALTER SYSTEM SET synchronous_commit = off" -c "ALTER SYSTEM SET full_page_writes = off" -c "SELECT pg_reload_conf()"
-      - name: Migrate an empty database
-        run: go build -o /tmp/erp-server ./cmd/server && /tmp/erp-server -migrate
-      - name: Compile the test programs
-        run: go test -c -o /tmp/engines.test ./engines && go test -c -o /tmp/server.test ./internal/server
+      - name: Start an empty database (it sets itself up while the programs compile)
+        run: |
+          mkdir -p /tmp/pgdata
+          docker run -d --name pg -e POSTGRES_USER=postgres -e POSTGRES_DB=wholeops_erp -e POSTGRES_HOST_AUTH_METHOD=trust -e TZ=Asia/Kolkata -v /tmp/pgdata:/var/lib/postgresql/data -p 5435:5432 postgres:16
+      - name: Compile the programs and the test programs
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/build
+          go build -o /tmp/build/erp-server ./cmd/server
+          go build -o /tmp/build/minttoken ./cmd/minttoken
+          go build -o /tmp/build/journeylab ./cmd/journeylab
+          go test -c -o /tmp/build/engines.test ./engines
+          go test -c -o /tmp/build/server.test ./internal/server
+      - name: Migrate the database and pack the build
+        run: |
+          set -euo pipefail
+          # over TCP: the image's first-start server listens on the socket only
+          ok=; for i in $(seq 1 90); do if docker exec pg pg_isready -h 127.0.0.1 -U postgres -q; then ok=1; break; fi; sleep 1; done
+          [ -n "$ok" ] || { docker logs pg; echo "::error::the database did not start"; exit 1; }
+          # 177.6: thrown away after the run, so no flush to disk on each commit or checkpoint
+          docker exec pg psql -U postgres -c "ALTER SYSTEM SET fsync = off" -c "ALTER SYSTEM SET synchronous_commit = off" -c "ALTER SYSTEM SET full_page_writes = off" -c "SELECT pg_reload_conf()"
+          /tmp/build/erp-server -migrate
+          docker stop -t 120 pg # a clean stop: the folder is a consistent database
+          sudo tar -C /tmp/pgdata --numeric-owner -czf /tmp/build/pgdata.tgz .
+          sudo chown "$(id -u):$(id -g)" /tmp/build/pgdata.tgz
+          tar -C /tmp/build -czf /tmp/build.tgz .
+          ls -l /tmp/build /tmp/build.tgz
+      - name: Hand the build to the other jobs
+        uses: actions/upload-artifact@4cec3d8aa04e39d1a68397de0c4cd6fb9dce8ec1 # v4.6.2 (pinned)
+        with:
+          name: build
+          path: /tmp/build.tgz
+          retention-days: 1
+          compression-level: 0 # already gzipped
+          if-no-files-found: error
+
+  # 530.5 (owner, 2026-12-13: under 2,000 Actions minutes a month, free only): 4
+  # shards, not 16. Each shard spends ~2.3 minutes migrating and compiling for ~1.5
+  # minutes of tests at 16, so 12 fewer setups save ~20 minutes a run; a shard now
+  # takes ~8 minutes. The split by last run's times is the same.
+  # 530.9: the shard takes the build job's test programs and migrated database.
+  tests:
+    name: Tests ${{ matrix.shard }}/4
+    needs: [build]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false # every failing test is reported in one run, not only the first
+      matrix:
+        shard: [1, 2, 3, 4]
+    permissions:
+      contents: read
+      actions: read # only to fetch the build job's programs
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0 (pinned)
+      # The database is the build job's, already migrated and already set for a
+      # throwaway run (177.6), started from its data folder.
+      - name: The build job's programs and migrated database
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh run download "$GITHUB_RUN_ID" --repo "$GITHUB_REPOSITORY" -n build -D /tmp/dl
+          mkdir -p /tmp/build && tar -C /tmp/build -xzf /tmp/dl/build.tgz
+          sudo mkdir -p /tmp/pgdata && sudo tar -C /tmp/pgdata --numeric-owner -xzpf /tmp/build/pgdata.tgz
+          docker run -d --name pg -e POSTGRES_USER=postgres -e POSTGRES_HOST_AUTH_METHOD=trust -e TZ=Asia/Kolkata -v /tmp/pgdata:/var/lib/postgresql/data -p 5435:5432 postgres:16
+          ok=; for i in $(seq 1 90); do if docker exec pg pg_isready -h 127.0.0.1 -U postgres -q; then ok=1; break; fi; sleep 1; done
+          [ -n "$ok" ] || { docker logs pg; echo "::error::the migrated database did not start"; exit 1; }
       - name: engines share
         shell: pwsh
-        run: ./release/scripts/Invoke-TestShard.ps1 -Exe /tmp/engines.test -Dir engines -Shard ${{ matrix.shard }} -Shards 16 -OutDir /tmp/shard
+        run: ./release/scripts/Invoke-TestShard.ps1 -Exe /tmp/build/engines.test -Dir engines -Shard ${{ matrix.shard }} -Shards 4 -OutDir /tmp/shard
       - name: internal/server share
         if: success() || failure()
         shell: pwsh
-        run: ./release/scripts/Invoke-TestShard.ps1 -Exe /tmp/server.test -Dir internal/server -Shard ${{ matrix.shard }} -Shards 16 -OutDir /tmp/shard
+        run: ./release/scripts/Invoke-TestShard.ps1 -Exe /tmp/build/server.test -Dir internal/server -Shard ${{ matrix.shard }} -Shards 4 -OutDir /tmp/shard
       - name: Keep test times and logs
         if: always()
         uses: actions/upload-artifact@4cec3d8aa04e39d1a68397de0c4cd6fb9dce8ec1 # v4.6.2 (pinned)
@@ -174,27 +232,26 @@ jobs:
   # --part i/3, ~5 minutes each instead of ~11 for the three), and --merge puts
   # each profile back together. GitHub starts 20 jobs at a time here, so a few
   # jobs wait for the first tests to finish.
+  # 530.4/530.6 (owner, 2026-12-13: under 2,000 Actions minutes a month, free only):
+  # the budgets and the journeys start only after the guards, checks and tests pass
+  # - a run whose tests fail stopped at ~130 minutes, now ~45 - and each profile's
+  # three runs go one after another in one job: one Playwright install and one
+  # server start instead of three, ~25 minutes less a run, ~17 minutes per profile.
+  # The parts and the evidence job's --merge are as before.
+  # 530.9: the server and minttoken come from the build job, and so does the
+  # database, started from its migrated data folder instead of migrating again.
   budgets:
-    name: Browser budgets ${{ matrix.profile }} ${{ matrix.part }}/3
+    name: Browser budgets ${{ matrix.profile }}
+    needs: [build, guards, checks, tests]
     runs-on: ubuntu-24.04
-    timeout-minutes: 35
+    timeout-minutes: 50
     strategy:
       fail-fast: false
       matrix:
         profile: [desktop-cable, throttled-4x, phone-low, phone-2g]
-        part: [1, 2, 3]
     permissions:
       contents: read
-    services:
-      postgres:
-        image: postgres:16
-        env:
-          POSTGRES_USER: postgres
-          POSTGRES_DB: wholeops_erp
-          POSTGRES_HOST_AUTH_METHOD: trust
-          TZ: Asia/Kolkata
-        ports: ['5435:5432']
-        options: --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 20
+      actions: read # only to fetch the build job's programs
     env:
       PORT: '8740'
       HOST: 127.0.0.1
@@ -202,36 +259,44 @@ jobs:
       ERP_DISABLE_EXTERNAL_SIDE_EFFECTS: '1'
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0 (pinned)
-      - uses: actions/setup-go@40f1582b2485089dde7abd97c1529aa768e1baff # v5.6.0 (pinned)
-        with:
-          go-version: '1.27.5'
       - name: Start the candidate on a throwaway database
         id: start
         continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
           mkdir -p /tmp/part
-          go build -o /tmp/erp-server ./cmd/server
-          go build -o /tmp/minttoken ./cmd/minttoken
-          /tmp/erp-server -migrate
-          nohup /tmp/erp-server > "/tmp/part/erp-server-${{ matrix.profile }}-${{ matrix.part }}.log" 2>&1 &
+          gh run download "$GITHUB_RUN_ID" --repo "$GITHUB_REPOSITORY" -n build -D /tmp/dl
+          mkdir -p /tmp/build && tar -C /tmp/build -xzf /tmp/dl/build.tgz
+          mv /tmp/build/erp-server /tmp/build/minttoken /tmp/
+          sudo mkdir -p /tmp/pgdata && sudo tar -C /tmp/pgdata --numeric-owner -xzpf /tmp/build/pgdata.tgz
+          docker run -d --name pg -e POSTGRES_USER=postgres -e POSTGRES_HOST_AUTH_METHOD=trust -e TZ=Asia/Kolkata -v /tmp/pgdata:/var/lib/postgresql/data -p 5435:5432 postgres:16
+          ok=; for i in $(seq 1 90); do if docker exec pg pg_isready -h 127.0.0.1 -U postgres -q; then ok=1; break; fi; sleep 1; done
+          [ -n "$ok" ] || { docker logs pg; echo "::error::the migrated database did not start"; exit 1; }
+          nohup /tmp/erp-server > "/tmp/part/erp-server-${{ matrix.profile }}.log" 2>&1 &
           echo "SERVER_PID=$!" >> "$GITHUB_ENV"
           for i in $(seq 1 60); do
             if curl -fsS -o /dev/null "http://127.0.0.1:$PORT/api/v1/health"; then exit 0; fi
             sleep 2
           done
-          echo "::error::the server did not answer on port $PORT"; tail -50 "/tmp/part/erp-server-${{ matrix.profile }}-${{ matrix.part }}.log"; exit 1
-      - name: Browser budgets, ${{ matrix.profile }} run ${{ matrix.part }}/3 (perf-budget.cjs)
+          echo "::error::the server did not answer on port $PORT"; tail -50 "/tmp/part/erp-server-${{ matrix.profile }}.log"; exit 1
+      - name: Browser budgets, ${{ matrix.profile }} runs 1-3 (perf-budget.cjs)
         if: steps.start.outcome == 'success'
         continue-on-error: true
-        timeout-minutes: 25
+        timeout-minutes: 40
         run: |
-          set -euo pipefail
+          set -uo pipefail
           # Playwright stays a CI tool (dependency ledger): installed into the
           # runner's home, where capture-screenshots.js resolves it, never committed.
-          (cd ~ && npm install --no-save --no-package-lock --no-audit --no-fund playwright@1.64.1 && npx --no-install playwright install --with-deps chromium)
-          for i in $(seq 1 6); do /tmp/minttoken manager1 "Store Manager"; echo; done > /tmp/tokens.txt
-          node docs/qa/perf-budget.cjs --base "http://127.0.0.1:$PORT" --tokens /tmp/tokens.txt --profiles "${{ matrix.profile }}" --part "${{ matrix.part }}/3" --no-server --ratchet --out "/tmp/part/perf-${{ matrix.profile }}-${{ matrix.part }}.json"
+          (cd ~ && npm install --no-save --no-package-lock --no-audit --no-fund playwright@1.64.1 && npx --no-install playwright install --with-deps chromium) || exit 1
+          rc=0
+          for p in 1 2 3; do
+            # fresh tokens for each run, as each run had its own job before 530.6
+            for i in $(seq 1 6); do /tmp/minttoken manager1 "Store Manager"; echo; done > /tmp/tokens.txt
+            node docs/qa/perf-budget.cjs --base "http://127.0.0.1:$PORT" --tokens /tmp/tokens.txt --profiles "${{ matrix.profile }}" --part "$p/3" --no-server --ratchet --out "/tmp/part/perf-${{ matrix.profile }}-$p.json" || { echo "::warning::${{ matrix.profile }} run $p/3 failed"; rc=1; }
+          done
+          exit $rc
       - name: Stop the server
         if: always()
         run: kill "${SERVER_PID:-0}" 2>/dev/null || true
@@ -239,28 +304,19 @@ jobs:
         if: always()
         uses: actions/upload-artifact@4cec3d8aa04e39d1a68397de0c4cd6fb9dce8ec1 # v4.6.2 (pinned)
         with:
-          name: perf-part-${{ matrix.profile }}-${{ matrix.part }}
+          name: perf-part-${{ matrix.profile }}
           path: /tmp/part/
           retention-days: 14
           if-no-files-found: ignore
 
   journeys:
     name: Journeys
+    needs: [build, guards, checks, tests] # 530.4: only after the tests pass
     runs-on: ubuntu-24.04
     timeout-minutes: 35
     permissions:
       contents: read
-      actions: read # only to fetch the last run's evidence (its first-pass day)
-    services:
-      postgres:
-        image: postgres:16
-        env:
-          POSTGRES_USER: postgres
-          POSTGRES_DB: wholeops_erp
-          POSTGRES_HOST_AUTH_METHOD: trust
-          TZ: Asia/Kolkata
-        ports: ['5435:5432']
-        options: --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 20
+      actions: read # the last run's evidence (its first-pass day) and the build job's programs
     env:
       PORT: '8740'
       HOST: 127.0.0.1
@@ -268,9 +324,6 @@ jobs:
       ERP_DISABLE_EXTERNAL_SIDE_EFFECTS: '1'
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0 (pinned)
-      - uses: actions/setup-go@40f1582b2485089dde7abd97c1529aa768e1baff # v5.6.0 (pinned)
-        with:
-          go-version: '1.27.5'
       - name: Last run's evidence (first-pass day)
         continue-on-error: true
         env:
@@ -289,12 +342,18 @@ jobs:
       - name: Start the candidate on a throwaway database
         id: start
         continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
           mkdir -p /tmp/journey-src
-          go build -o /tmp/erp-server ./cmd/server
-          go build -o /tmp/journeylab ./cmd/journeylab
-          /tmp/erp-server -migrate
+          gh run download "$GITHUB_RUN_ID" --repo "$GITHUB_REPOSITORY" -n build -D /tmp/dl
+          mkdir -p /tmp/build && tar -C /tmp/build -xzf /tmp/dl/build.tgz
+          mv /tmp/build/erp-server /tmp/build/journeylab /tmp/
+          sudo mkdir -p /tmp/pgdata && sudo tar -C /tmp/pgdata --numeric-owner -xzpf /tmp/build/pgdata.tgz
+          docker run -d --name pg -e POSTGRES_USER=postgres -e POSTGRES_HOST_AUTH_METHOD=trust -e TZ=Asia/Kolkata -v /tmp/pgdata:/var/lib/postgresql/data -p 5435:5432 postgres:16
+          ok=; for i in $(seq 1 90); do if docker exec pg pg_isready -h 127.0.0.1 -U postgres -q; then ok=1; break; fi; sleep 1; done
+          [ -n "$ok" ] || { docker logs pg; echo "::error::the migrated database did not start"; exit 1; }
           nohup /tmp/erp-server > /tmp/journey-src/erp-server.log 2>&1 &
           echo "SERVER_PID=$!" >> "$GITHUB_ENV"
           for i in $(seq 1 60); do
@@ -338,23 +397,14 @@ jobs:
     name: Browser budgets and journeys
     needs: [budgets, journeys]
     # A part's own step failures are judged here, by release/gate-policy.json;
-    # only a cancelled run skips the judge.
-    if: ${{ !cancelled() }}
+    # only a cancelled run skips the judge - and, since 530.4, a run whose tests
+    # failed, where the budgets and journeys never started.
+    if: ${{ !cancelled() && needs.budgets.result != 'skipped' && needs.journeys.result != 'skipped' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 25
     permissions:
       contents: read
-      actions: read # the last run's evidence and this run's parts
-    services:
-      postgres:
-        image: postgres:16
-        env:
-          POSTGRES_USER: postgres
-          POSTGRES_DB: wholeops_erp
-          POSTGRES_HOST_AUTH_METHOD: trust
-          TZ: Asia/Kolkata
-        ports: ['5435:5432']
-        options: --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 20
+      actions: read # the last run's evidence, this run's parts and the build job's programs
     env:
       PORT: '8740'
       HOST: 127.0.0.1
@@ -397,14 +447,22 @@ jobs:
         run: |
           mkdir -p release/evidence
           if [ -f /tmp/journey-part/journey.json ]; then cp /tmp/journey-part/journey.json release/evidence/; echo "journey record from this run"; else echo "::warning::the journeys job left no record; the carried one stands"; fi
+      # 530.9: the build job's server, minttoken and migrated database. Go stays
+      # in this job for the judge and perf-budget.cjs's gate record (go run).
       - name: Start the candidate on a throwaway database
         id: start
         continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          go build -o /tmp/erp-server ./cmd/server
-          go build -o /tmp/minttoken ./cmd/minttoken
-          /tmp/erp-server -migrate
+          gh run download "$GITHUB_RUN_ID" --repo "$GITHUB_REPOSITORY" -n build -D /tmp/dl
+          mkdir -p /tmp/build && tar -C /tmp/build -xzf /tmp/dl/build.tgz
+          mv /tmp/build/erp-server /tmp/build/minttoken /tmp/
+          sudo mkdir -p /tmp/pgdata && sudo tar -C /tmp/pgdata --numeric-owner -xzpf /tmp/build/pgdata.tgz
+          docker run -d --name pg -e POSTGRES_USER=postgres -e POSTGRES_HOST_AUTH_METHOD=trust -e TZ=Asia/Kolkata -v /tmp/pgdata:/var/lib/postgresql/data -p 5435:5432 postgres:16
+          ok=; for i in $(seq 1 90); do if docker exec pg pg_isready -h 127.0.0.1 -U postgres -q; then ok=1; break; fi; sleep 1; done
+          [ -n "$ok" ] || { docker logs pg; echo "::error::the migrated database did not start"; exit 1; }
           nohup /tmp/erp-server > /tmp/erp-server.log 2>&1 &
           echo "SERVER_PID=$!" >> "$GITHUB_ENV"
           for i in $(seq 1 60); do

@@ -193,7 +193,9 @@ func RunStockAgeInspections(tenantID string) (int, error) {
 			return filed, err
 		}
 		rows.Close()
-		rows, err = db.DB.Query(fmt.Sprintf(`SELECT data->>'item_id', data->>'warehouse_id', max(created_at) FROM %s.documents
+		// 525.2: the receipt's business date - the session clock (UTC on the
+		// server) put a receipt after 00:00 IST a day earlier.
+		rows, err = db.DB.Query(fmt.Sprintf(`SELECT data->>'item_id', data->>'warehouse_id', public.erp_local_date(max(created_at))::text FROM %s.documents
 			WHERE doctype = 'StockLedgerEntry' AND data->>'item_id' = ANY($1) AND COALESCE((data->>'qty')::numeric, 0) > 0
 			GROUP BY 1, 2`, schema), pq.Array(skus))
 		if err != nil {
@@ -203,12 +205,11 @@ func RunStockAgeInspections(tenantID string) (int, error) {
 		source := map[string]string{}
 		dated := datedReceiptDays(schema, skus) // receipt-date barcode first
 		for rows.Next() {
-			var s, l string
-			var last time.Time
+			var s, l, last string
 			if rows.Scan(&s, &l, &last) != nil || !held[s+"\x00"+l] {
 				continue
 			}
-			day, src := localDateString(last), ageSourceLedger
+			day, src := last, ageSourceLedger
 			if d, ok := dated[s+"\x00"+l]; ok {
 				day, src = d, ageSourceBarcode
 			}

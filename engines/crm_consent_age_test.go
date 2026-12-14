@@ -44,7 +44,7 @@ func TestCRMUnder18GetsNoOffers(t *testing.T) {
 	e.mockSender(CRMChannelSMS, "accept")
 	offer := e.template(CRMChannelSMS, CRMPurposeMarketing, "Hi {{customer.first_name|there}}, new arrivals are in.")
 	service := e.template(CRMChannelSMS, CRMPurposeService, "Your bill is ready.")
-	now := time.Now()
+	now := time.Now().In(BusinessLocation()) // 525.2: the business's day, as erp_today() reads it
 	// -16 and -28 years keep today's month and day, 29 Feb included.
 	child, childPhone := e.customer("Kiran Child", map[string]interface{}{"date_of_birth": now.AddDate(-16, 0, 0).Format("2006-01-02"), "consent_sms": true})
 	adult, adultPhone := e.customer("Asha Adult", map[string]interface{}{"date_of_birth": now.AddDate(-28, 0, 0).Format("2006-01-02"), "consent_sms": true})

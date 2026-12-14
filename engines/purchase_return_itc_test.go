@@ -4,7 +4,6 @@ import (
 	"encoding/json"
 	"strings"
 	"testing"
-	"time"
 	"wholeops_erp/db"
 )
 
@@ -20,7 +19,7 @@ func TestPurchaseReturnReversesClaimedInputGST(t *testing.T) {
 	if err != nil {
 		t.Fatalf("schema: %v", err)
 	}
-	today := time.Now().Format("2006-01-02")
+	today := BusinessToday() // 525.2: the business's day
 
 	// setup builds one PO (10 x 100 + 18% GST) and a GRN accepting all 10,
 	// under its own ids, and returns helpers bound to them.

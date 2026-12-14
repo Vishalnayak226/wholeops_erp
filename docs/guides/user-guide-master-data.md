@@ -540,7 +540,7 @@ An update can bring a value that new records get as they are saved, such as the 
 
 While a heal waits:
 
-- A strip at the bottom of every screen names it and how many records it will fix (*Item aliases · 120 to heal*). It cannot be closed. If you can run the heal, **Fix now** opens it; otherwise it says *Ask your admin*.
+- A strip at the bottom of every screen names it and how many records it will fix (*Item aliases · 120 to heal*). It cannot be closed. If you can run the heal, **Fix now** opens it; otherwise it says *Ask your admin*. On a phone or at 200% zoom the strip keeps to one line with **Fix now** (or *Ask your admin*) first; slide it sideways to read the rest (370.5).
 - The list of the records it covers (Items and Item Names, for Item aliases) shows it at the top with **Run heal** and **Review**.
 - Those records do not save. If you can run the heal, Save offers to run it first: say yes and the save goes on. Otherwise you are told to ask your admin.
 - Bills, GRNs, POS and every other screen work as usual.

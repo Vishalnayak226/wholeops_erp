@@ -3,7 +3,7 @@
 // Shared app services and offline-queue boot helpers remain in the shell.
 
 // Stage 68: the transaction-screen bar's shared pieces, same version.
-const { txnContext, txnTabs, txnRestorePane, sessionStore, txnStockFromTo, mountStockFromTo, readStockFromTo } = await import('./txn-screen.js' + new URL(import.meta.url).search);
+const { txnContext, txnTabs, txnRestorePane, sessionStore, txnStockFromTo, mountStockFromTo, readStockFromTo, txnCompact } = await import('./txn-screen.js' + new URL(import.meta.url).search);
 
 // ---------------------------------------------------------------------------
 // Stage 53: a standard retail till. One working store (Stage 85.A5, locked
@@ -110,12 +110,12 @@ function renderPOSView(container) {
           <div id="pos-customer-note" class="txn-hint">Walk-in &mdash; no customer attached.</div>
         </div>
         <!-- Ask 215.2: a buyer GSTIN makes it a B2B bill (view-pos-customer.js). -->
-        <div class="form-group">
+        <div class="form-group" data-compact="Details">
           <label class="form-label" for="pos-gstin">GSTIN</label>
           <input type="text" id="pos-gstin" class="form-input pos-gstin" placeholder="B2B only" autocomplete="off" maxlength="15" spellcheck="false">
           <button type="button" id="pos-gstin-note" class="txn-hint pos-gstin-note hidden"></button>
         </div>
-        <div class="form-group">
+        <div class="form-group" data-compact="Details">
           <label class="form-label" for="pos-remarks">Remarks</label>
           <input id="pos-remarks" class="form-input" maxlength="200" placeholder="Optional" autocomplete="off">
         </div>
@@ -132,7 +132,9 @@ function renderPOSView(container) {
           <div id="pos-tender-group"><input type="number" min="0" step="0.01" id="pos-cash-tendered"></div>
         </div>
       </div>
-      <div class="pos-customer-actions">
+      <!-- 370.5: on a small window the GSTIN, Remarks, these buttons and
+           Search by open from one Details button (txnCompact). -->
+      <div class="pos-customer-actions" data-compact="Details">
         <button class="btn btn-outline btn-sm" id="pos-customer-walkin-btn" type="button" title="The customer will not give a number - bill to the store's walk-in customer">Walk-in</button>
         <button class="btn btn-outline btn-sm" id="pos-customer-new-btn" type="button" title="Add a customer standing at the counter">+ New Customer</button>
         <button class="btn btn-outline btn-sm hidden" id="pos-advance-use-btn" type="button" title="Pay this bill from the customer's advance first">Use advance</button>
@@ -146,7 +148,7 @@ function renderPOSView(container) {
 
       <div class="txn-entry">
         <!-- Ask 363.4: every word in every field (All), or one field or attribute. -->
-        <div class="form-group txn-entry-wide">
+        <div class="form-group txn-entry-wide" data-compact="Details">
           <label class="form-label" for="pos-search-by">Search by</label>
           <select id="pos-search-by" class="form-input"><option value="all">All</option></select>
         </div>
@@ -211,6 +213,7 @@ function renderPOSView(container) {
   `;
   container.appendChild(panel);
   mountStockFromTo(panel);
+  txnCompact(panel);
 
   // Stage 85.C6: the box's "+ Create" opens the phone-first form, never the
   // generic quick-create (name + status, no mobile). The form attaches the
@@ -304,7 +307,7 @@ function renderPOSView(container) {
   returnPane.id = 'pos-return-pane';
   returnPane.dataset.pane = 'return';
   panel.appendChild(returnPane);
-  posExtras().then(m => { if (returnPane.isConnected) m.renderPOSReturnPanel(returnPane); }, () => {});
+  posExtras().then(m => { if (returnPane.isConnected) { m.renderPOSReturnPanel(returnPane); txnCompact(returnPane); } }, () => {});
   // Stage 85.D3: the Advance tab (view-pos-customer.js).
   const advancePane = document.createElement('div');
   advancePane.className = 'txn-pane hidden';

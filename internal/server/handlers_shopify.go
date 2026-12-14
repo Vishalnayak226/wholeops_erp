@@ -3,6 +3,7 @@ package server
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"io"
 	"net/http"
@@ -187,7 +188,14 @@ func handleShopifyAction(w http.ResponseWriter, r *http.Request) {
 	case "stock":
 		var n int
 		n, err = engines.PushShopifyStock(ctx, tenantID, channel, req.Full, req.SKUs)
-		out = map[string]int{"sent": n}
+		res := map[string]interface{}{"sent": n}
+		// 533.2 (ask 534): the active locations got their stock; a deactivated
+		// one is a notice on a done send, not a connection error.
+		var dead *engines.ShopifyDeadLocationError
+		if errors.As(err, &dead) {
+			res["notice"], err = dead.Notice(), nil
+		}
+		out = res
 	case "pull":
 		var p, f int
 		p, f, err = engines.PullShopifyOrders(ctx, tenantID, channel)

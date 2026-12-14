@@ -352,8 +352,8 @@ Reached via the **Procurement** flyout → **Goods Receipt**. **This is the scre
 
 1. The screen opens on the list of receipts, with tabs for receipts waiting at each step. Click **+ New Goods Receipt** (or **Receive goods** on the approved PO's row, which opens it with the PO already loaded).
 2. Pick the **Vendor**; the **Purchase Order** box lists only that vendor's pending POs. Pick each PO this delivery is for (or type a PO number and click **Add PO & Load Items**). Every open line appears in the table with its **Ordered Qty**.
-   - If the vendor sent an ASN ahead of the delivery (§15C), enter the **ASN Reference** and click **Load Items from ASN** instead — same result, prefilled from what the vendor said was coming.
-   - **Add Line** adds a line by hand for anything that arrived but wasn't ordered.
+   - If the vendor sent an ASN ahead of the delivery (§15C), click **ASN**, enter the **ASN Reference** and click **Load Items from ASN** instead — same result, prefilled from what the vendor said was coming.
+   - **Add Line** adds a line by hand for anything that arrived but wasn't ordered. Its rejected and damaged quantities open from **Rejected / damaged** beside it, its weight and size from **Weight & size**.
 3. For each line, enter what actually turned up:
    - **Received** — what arrived (scanning an item already on the receipt counts one more). If the vendor's bill differs, change **Invoice Qty** and **Invoice Rate** too.
    - **Rejected Qty** and **Rejection Reason** — what you refused (wrong item, wrong spec).

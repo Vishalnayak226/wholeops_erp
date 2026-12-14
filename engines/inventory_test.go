@@ -74,7 +74,7 @@ func TestMRPChangeAppliesNowAndSchedules(t *testing.T) {
 		t.Error("a change to the MRP the item already has was accepted")
 	}
 
-	tomorrow := time.Now().AddDate(0, 0, 1).Format("2006-01-02")
+	tomorrow := time.Now().In(BusinessLocation()).AddDate(0, 0, 1).Format("2006-01-02")
 	later, status, err := CreateMRPChange("default", MRPChangeInput{EffectiveDate: tomorrow, Lines: []MRPChangeLine{{SKU: s88iSKU, NewMRP: 150}}}, "tester")
 	if err != nil || status != "Scheduled" {
 		t.Fatalf("tomorrow's change: %s %s %v", later, status, err)

@@ -32,6 +32,7 @@ type fakeShopify struct {
 	bulkStatus string
 	bulkGone   int
 	bulkRefuse map[string]bool
+	bulkDenied bool // ask 533: the app has no Bulk mutations access
 	mu         sync.Mutex
 	seen       map[string][]map[string]interface{} // operation -> variables sent
 }
@@ -97,6 +98,10 @@ func (f *fakeShopify) handler(t *testing.T) http.HandlerFunc {
 			data = `{"stagedUploadsCreate":{"stagedTargets":[{"url":"http://` + r.Host + `/bulk-upload","resourceUrl":null,"parameters":[{"name":"key","value":"tmp/bulk/prices.jsonl"},{"name":"Content-Type","value":"text/jsonl"}]}],"userErrors":[]}}`
 		case strings.Contains(q, "bulkOperationRunMutation"):
 			f.record("bulkRun", req.Variables)
+			if f.bulkDenied { // as the owner's dev shop answered (ask 533)
+				_, _ = w.Write([]byte(`{"errors":[{"message":"Access denied for bulkOperationRunMutation field. Required access: see https://shopify.dev/docs/apps/build/apis/graphql-admin/bulk-operations/imports#enabling-access-to-bulk-operations.","extensions":{"code":"ACCESS_DENIED"}}]}`))
+				return
+			}
 			if req.Variables["path"] != "tmp/bulk/prices.jsonl" || !strings.Contains(fmt.Sprint(req.Variables["mutation"]), "productVariantsBulkUpdate") {
 				data = `{"bulkOperationRunMutation":{"bulkOperation":null,"userErrors":[{"field":["stagedUploadPath"],"message":"Invalid staged upload path"}]}}`
 				break

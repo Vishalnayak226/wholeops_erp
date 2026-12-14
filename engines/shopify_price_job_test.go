@@ -188,4 +188,23 @@ func TestShopifyBulkPriceJob(t *testing.T) {
 	if got := sentAt(); got["S4053-1"] != 530 {
 		t.Errorf("what the failed job finished counts as sent: %v", got)
 	}
+
+	// Ask 533: an app without Shopify's Bulk mutations access (the dev shop's
+	// answer) still gets its prices, one call a product, and the run says why.
+	reprice(40)
+	f.bulkStatus, f.bulkDenied = "", true
+	jobs, calls := count("bulkRun"), count("prices")
+	n, err = PushShopifyPrices(ctx, tenantID, ch, false)
+	if err != nil || n != 6 || count("bulkRun") != jobs+1 || count("prices") != calls+3 {
+		t.Fatalf("a refused job's prices go one product at a time: %d %v (%d jobs, %d product calls)", n, err, count("bulkRun")-jobs, count("prices")-calls)
+	}
+	if got := sentAt(); got["S4053-1"] != 540 || got["S4053-6"] != 545 {
+		t.Errorf("the prices sent one by one count as sent: %v", got)
+	}
+	if st, note := lastRun(); st != "Success" || !strings.Contains(note, "one product at a time") || !strings.Contains(note, "Bulk mutations") {
+		t.Errorf("the run says the job was refused and how to switch it on: %s %q", st, note)
+	}
+	if ShopifyRunningPriceJob(tenantID, ch) != nil {
+		t.Errorf("a refused job is not kept")
+	}
 }

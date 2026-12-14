@@ -12,6 +12,8 @@
   "quietMinutes": 10,
   "testTimeout": "70m",
   "flakyReruns": 2,
+  "githubAccount": "Vishalnayak226",
+  "_githubAccount": "526.1: the GitHub account every gh call and git fetch/push of the clicks uses, whatever account gh or Git Credential Manager has active. It must be signed in to gh (gh auth login; other accounts may stay signed in). Empty = the owner in origin's URL.",
   "testsOn": "github",
   "_testsOn": "github (item 177): build, vet and the full tests run on GitHub after the push to candidate/<version>; main moves only when they pass. local: run them on this laptop (Release.cmd -LocalTests does the same for one run)."
 }

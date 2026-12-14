@@ -183,7 +183,8 @@ func newGoLiveCtx(tenantID string) (*goLiveCtx, error) {
 	if err != nil {
 		return nil, err
 	}
-	c := &goLiveCtx{tenantID: tenantID, schema: schema, today: time.Now(), scope: scope, raw: map[string]lineResult{}}
+	// 525.2: the business's day - on a UTC server time.Now() read yesterday until 05:30 IST, so a waiver ending today passed and the trial balance missed the night's postings.
+	c := &goLiveCtx{tenantID: tenantID, schema: schema, today: time.Now().In(BusinessLocation()), scope: scope, raw: map[string]lineResult{}}
 	c.recs, err = loadGoLiveRecords(schema)
 	return c, err
 }

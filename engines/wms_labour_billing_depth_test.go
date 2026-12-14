@@ -4,7 +4,6 @@ import (
 	"encoding/json"
 	"fmt"
 	"testing"
-	"time"
 	"wholeops_erp/db"
 )
 
@@ -37,7 +36,7 @@ func TestStage42_6LabourBillingDepth(t *testing.T) {
 	owner, location, bin, item := "OWNER-"+suffix, "WH-"+suffix, "BIN-"+suffix, "SKU-"+suffix
 	opCode, elementCode, allowanceCode, travelCode, standardCode := "OP-"+suffix, "EL-"+suffix, "AL-"+suffix, "TR-"+suffix, "STD-"+suffix
 	shiftCode, scheduleCode, chargeCode, manualChargeCode, rateCode := "SH-"+suffix, "WS-"+suffix, "CC-"+suffix, "MC-"+suffix, "SR-"+suffix
-	today := time.Now().Format("2006-01-02")
+	today := BusinessToday() // 525.2: the business's day
 	invoiceID := "INV-CHG-" + stage42ShortHash("CapturedCharges:"+owner+":"+today+":"+today)
 	t.Cleanup(func() {
 		// This package's tests share the local dev database. Remove only the

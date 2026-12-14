@@ -283,24 +283,28 @@ type ownerLocationSkuQty struct {
 // location and SKU at once - what CaptureStorageBalanceSnapshot needs to
 // write one row per scope per day. Same combined-source union, grouped
 // rather than filtered to one owner: the explicit bin_stock_owner breakdown,
-// plus the legacy whole-bin fallback for any (bin, sku, condition) slice
-// bin_stock_owner has no row for.
+// plus the whole-bin fallback for any (bin, sku, condition) slice
+// bin_stock_owner has no row for: the bin's own owner, else the owner its
+// warehouse is dedicated to (implicitBinOwnerQ's rule; 540.1 - putaway into a
+// dedicated warehouse records no slice, so without it that client's stock was
+// never counted and its storage never billed).
 func ownerLocationSkuBalances(schema string) ([]ownerLocationSkuQty, error) {
 	rows, err := db.DB.Query(fmt.Sprintf(`
 		SELECT owner, location, sku, SUM(q) FROM (
 			SELECT owner_id AS owner, location_code AS location, sku, qty AS q
 			FROM %s.bin_stock_owner WHERE condition = 'Good'
 			UNION ALL
-			SELECT b.data->>'owner_id' AS owner, bs.location_code AS location, bs.sku, bs.qty AS q
+			SELECT COALESCE(NULLIF(b.data->>'owner_id',''), wo.owner_id) AS owner, bs.location_code AS location, bs.sku, bs.qty AS q
 			FROM %s.bin_stock bs
-			`+binDocJoin(false, "b", "bs")+`
-			WHERE bs.condition = 'Good' AND COALESCE(b.data->>'owner_id','') <> ''
+			`+binDocJoin(true, "b", "bs")+`
+			LEFT JOIN %s.warehouse_owner wo ON wo.location_code = bs.location_code
+			WHERE bs.condition = 'Good' AND COALESCE(NULLIF(b.data->>'owner_id',''), wo.owner_id, '') <> ''
 			  AND NOT EXISTS (
 				SELECT 1 FROM %s.bin_stock_owner bso
 				WHERE bso.bin_code = bs.bin_code AND bso.sku = bs.sku AND bso.condition = bs.condition
 			  )
 		) combined
-		GROUP BY owner, location, sku`, schema, schema, schema, schema))
+		GROUP BY owner, location, sku`, schema, schema, schema, schema, schema))
 	if err != nil {
 		return nil, err
 	}

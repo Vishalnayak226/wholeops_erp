@@ -470,6 +470,9 @@ func hopTask(tenantID, taskID string, req hopRequest) (*HopResult, error) {
 	}
 	LogAuditEvent(tenantID, req.actor, action, "SUCCESS", fmt.Sprintf("Order %s: %s at %s (%s) - %s",
 		firstNonEmpty(orderID, "-"), taskID, from, reason.Label, res.Message))
+	if res.Outcome == HopOutcomeHopped && orderID != "" {
+		queueShopifyHop(tenantID, schema, orderID, res.NewTasks) // 332.18: Shopify ships it from the new store too
+	}
 	return res, nil
 }
 

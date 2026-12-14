@@ -272,7 +272,7 @@ export async function renderShopifyPage(root, channel, from) {
   }));
   const send = (path, body, label) => (e) => busy(e.currentTarget, async () => {
     const r = await call(`${base}/do/${path}`, body);
-    if (r) out(`<p>${label}: ${r.sent ?? r.processed ?? r.lines ?? 0}${r.failed ? ` (${r.failed} failed)` : ''}.</p>${r.job ? `<p>Shopify is applying ${r.job.variants} prices in one job.</p>` : ''}`);
+    if (r) out(`<p>${label}: ${r.sent ?? r.processed ?? r.lines ?? 0}${r.failed ? ` (${r.failed} failed)` : ''}.</p>${r.job ? `<p>Shopify is applying ${r.job.variants} prices in one job.</p>` : ''}${r.notice ? `<div class="login-error">${esc(r.notice)}</div>` : ''}`);
   });
   $('shp-prices').addEventListener('click', send('prices', {}, 'Prices sent'));
   $('shp-prices-all').addEventListener('click', send('prices', { full: true }, 'Prices sent'));
@@ -319,7 +319,7 @@ export async function renderShopifyPage(root, channel, from) {
       if (!skus.length) { showToast('Tick the items to send.', { variant: 'info' }); return; }
       await busy(ev.currentTarget, async () => {
         const res = await call(`${base}/do/stock`, { skus });
-        if (res) showToast(`Sent ${res.sent} quantity(ies).`, { variant: 'success' });
+        if (res) showToast(`Sent ${res.sent} quantity(ies).${res.notice ? ` ${res.notice}` : ''}`, { variant: res.notice ? 'warning' : 'success' });
       });
     });
   }));

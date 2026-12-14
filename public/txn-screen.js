@@ -344,44 +344,118 @@ export function txnPopGroups(root) {
   if (!root) return;
   // Called again (after fields were filled by code), it recounts.
   root.querySelectorAll('details.txn-pop[data-pop]').forEach(d => d.txnRecount?.());
-  root.querySelectorAll('details.txn-pop:not([data-pop])').forEach(d => {
-    d.dataset.pop = '1';
-    d.open = false;
-    const summary = d.querySelector(':scope > summary');
-    if (!summary) return;
-    // data-pop-title names a popup whose button text changes (a status chip).
-    const title = d.dataset.popTitle || summary.textContent.trim();
-    const body = document.createElement('div');
-    body.className = 'txn-pop-body';
-    body.setAttribute('role', 'dialog');
-    body.setAttribute('aria-label', title);
-    body.innerHTML = '<div class="txn-pop-head"><h3 class="modal-title"></h3><button type="button" class="btn btn-primary btn-sm" data-pop-done>Done</button></div>';
-    body.querySelector('h3').textContent = title;
-    [...d.childNodes].filter(n => n !== summary).forEach(n => body.appendChild(n));
-    d.appendChild(body);
-    const count = document.createElement('span');
-    count.className = 'txn-pop-count';
-    summary.appendChild(count);
-    // A line table (charges) counts its rows; a set of fields, those filled.
-    const table = body.querySelector('input[type=hidden][name]');
-    const recount = () => {
-      let n = 0;
-      try { const rows = JSON.parse(table ? table.value || '[]' : 'null'); if (Array.isArray(rows)) n = rows.length; } catch (_) { n = 0; }
-      if (!table) {
-        n = [...body.querySelectorAll('input:not([type=hidden]):not([type=checkbox]), select, textarea')]
-          .filter(el => String(el.value || '').trim()).length;
-      }
-      count.textContent = n ? String(n) : '';
-    };
-    const close = () => { d.open = false; summary.focus(); };
-    body.querySelector('[data-pop-done]').addEventListener('click', close);
-    d.addEventListener('toggle', () => {
-      if (d.open) body.querySelector('input:not([type=hidden]), select, textarea')?.focus();
-      else recount();
-    });
-    d.addEventListener('keydown', e => { if (e.key === 'Escape' && d.open) { e.stopPropagation(); close(); } });
-    body.addEventListener('input', recount);
-    d.txnRecount = recount;
-    recount();
+  root.querySelectorAll('details.txn-pop:not([data-pop])').forEach(txnPopSetup);
+}
+
+// txnPopSetup turns one <details class="txn-pop"> into its button and popup.
+function txnPopSetup(d) {
+  d.dataset.pop = '1';
+  d.open = false;
+  const summary = d.querySelector(':scope > summary');
+  if (!summary) return;
+  // data-pop-title names a popup whose button text changes (a status chip).
+  const title = d.dataset.popTitle || summary.textContent.trim();
+  const body = document.createElement('div');
+  body.className = 'txn-pop-body';
+  body.setAttribute('role', 'dialog');
+  body.setAttribute('aria-label', title);
+  body.innerHTML = '<div class="txn-pop-head"><h3 class="modal-title"></h3><button type="button" class="btn btn-primary btn-sm" data-pop-done>Done</button></div>';
+  body.querySelector('h3').textContent = title;
+  [...d.childNodes].filter(n => n !== summary).forEach(n => body.appendChild(n));
+  d.appendChild(body);
+  const count = document.createElement('span');
+  count.className = 'txn-pop-count';
+  summary.appendChild(count);
+  // A line table (charges) counts its rows; a set of fields, those filled.
+  // 370.5: a number left at 0 (Rejected Qty) is not a value.
+  const table = body.querySelector('input[type=hidden][name]');
+  const recount = () => {
+    let n = 0;
+    try { const rows = JSON.parse(table ? table.value || '[]' : 'null'); if (Array.isArray(rows)) n = rows.length; } catch (_) { n = 0; }
+    if (!table) {
+      n = [...body.querySelectorAll('input:not([type=hidden]):not([type=checkbox]), select, textarea')]
+        .filter(el => { const v = String(el.value || '').trim(); return v && !(el.type === 'number' && Number(v) === 0); }).length;
+    }
+    count.textContent = n ? String(n) : '';
+  };
+  const close = () => { d.open = false; summary.focus(); };
+  body.querySelector('[data-pop-done]').addEventListener('click', close);
+  // 370.5: a button that starts work of its own (Load Items, Gift Card)
+  // closes the popup once its own click has run.
+  body.addEventListener('click', e => {
+    const b = e.target.closest('button');
+    if (b && !b.matches('[data-pop-done]') && b.closest('[data-pop-close]')) setTimeout(() => { d.open = false; });
   });
+  d.addEventListener('toggle', () => {
+    // 370.5: the compact Details holds buttons too; a phone keyboard waits for a tap.
+    if (d.open) { if (!d.classList.contains('txn-compact-pop')) body.querySelector('input:not([type=hidden]), select, textarea')?.focus(); }
+    else recount();
+  });
+  d.addEventListener('keydown', e => { if (e.key === 'Escape' && d.open) { e.stopPropagation(); close(); } });
+  body.addEventListener('input', recount);
+  d.txnRecount = recount;
+  recount();
+}
+
+// txnCompact (370.5, the compact screen): on a small window - a phone, or a
+// desktop at 200% zoom - the fields and buttons marked data-compact move into
+// one Details popup (txnPopGroups above), so the item grid starts on the
+// first screen. On a wide window they go back where they were. Elements keep
+// their ids and listeners, so the screen reads and saves them as before.
+// data-compact="<title>" names the popup; the popup ends the row that held
+// the first marked element. While the window is small the screen carries
+// .txn-compact, which the compact rules in txn-screen.css hang on, so only a
+// screen that calls this changes. A screen calls it once its markup is in place.
+export const TXN_COMPACT_QUERY = '(max-width: 760px), (max-height: 520px)';
+export function txnCompact(root) {
+  if (!root || root.dataset.compactReady) return;
+  root.dataset.compactReady = '1';
+  const items = [...root.querySelectorAll('[data-compact]')];
+  const groups = new Map();
+  items.forEach(el => {
+    const title = el.dataset.compact || 'Details';
+    if (!groups.has(title)) groups.set(title, []);
+    const mark = document.createComment('compact');
+    el.before(mark);
+    groups.get(title).push({ el, mark });
+  });
+  const pops = [...groups].map(([title, list]) => {
+    const d = document.createElement('details');
+    d.className = 'txn-pop txn-compact-pop';
+    d.dataset.popTitle = title;
+    d.dataset.popClose = '';
+    d.hidden = true;
+    d.innerHTML = '<summary></summary>';
+    d.querySelector('summary').textContent = title;
+    list[0].mark.parentElement.appendChild(d);
+    txnPopSetup(d);
+    return { d, list };
+  });
+  // A required box left empty inside turns the button amber, so the save's
+  // "required" message points somewhere the user can see.
+  const warn = d => d.classList.toggle('txn-pop-warn', !d.hidden && [...d.querySelectorAll('.form-group')]
+    .some(g => g.querySelector('.required') && !String(g.querySelector('input:not([type=hidden]), select, textarea')?.value || '').trim()));
+  pops.forEach(({ d }) => {
+    d.addEventListener('input', () => warn(d));
+    d.addEventListener('toggle', () => warn(d));
+  });
+  const mq = window.matchMedia(TXN_COMPACT_QUERY);
+  const apply = () => {
+    for (const { d, list } of pops) {
+      const body = d.querySelector('.txn-pop-body');
+      if (mq.matches) {
+        list.forEach(({ el }) => body.appendChild(el));
+        d.hidden = false;
+      } else {
+        d.open = false;
+        d.hidden = true;
+        list.forEach(({ el, mark }) => mark.after(el));
+      }
+      d.txnRecount?.();
+      warn(d);
+    }
+    root.classList.toggle('txn-compact', mq.matches);
+  };
+  apply();
+  mq.addEventListener('change', () => { if (root.isConnected) apply(); });
 }

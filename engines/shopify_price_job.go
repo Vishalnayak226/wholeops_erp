@@ -37,6 +37,14 @@ var (
 	shopifyPriceJobActor = "system:job:shopify_prices"
 )
 
+// shopifyBulkDenied: Shopify refuses a bulk job when the app has no bulk
+// mutation access, which is switched on in its Dev Dashboard (Settings,
+// Access requests) and lapses after 31 days without a job (ask 533). The
+// prices then go one product at a time instead.
+func shopifyBulkDenied(err error) bool {
+	return err != nil && strings.Contains(err.Error(), "Access denied for bulkOperationRunMutation")
+}
+
 // ShopifyPriceJob is a bulk price job Shopify is running for a channel.
 type ShopifyPriceJob struct {
 	ID       string `json:"id"`

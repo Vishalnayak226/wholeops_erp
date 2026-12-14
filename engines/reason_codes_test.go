@@ -32,8 +32,8 @@ func TestStage74_1_1ReasonCodes(t *testing.T) {
 			t.Fatalf("insert: %v", err)
 		}
 	}
-	yesterday := time.Now().AddDate(0, 0, -1).Format("2006-01-02")
-	tomorrow := time.Now().AddDate(0, 0, 1).Format("2006-01-02")
+	yesterday := time.Now().In(BusinessLocation()).AddDate(0, 0, -1).Format("2006-01-02")
+	tomorrow := time.Now().In(BusinessLocation()).AddDate(0, 0, 1).Format("2006-01-02")
 	ins("TEST741-OLD", "Active", map[string]interface{}{"description": "Retired", "category": ReasonGRNRejection, "effective_to": yesterday})
 	ins("TEST741-FUTURE", "Active", map[string]interface{}{"description": "Not yet", "category": ReasonGRNRejection, "effective_from": tomorrow})
 	ins("TEST741-OFF", "Inactive", map[string]interface{}{"description": "Off", "category": ReasonGRNRejection})

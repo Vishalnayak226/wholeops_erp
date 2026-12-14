@@ -573,7 +573,7 @@ func TestBLD027MeteringAndQuota(t *testing.T) {
 
 	// Document snapshot: a re-run refreshes the day, it does not add to it.
 	var day string
-	_ = db.DB.QueryRow(`SELECT CURRENT_DATE::text`).Scan(&day)
+	_ = db.DB.QueryRow(`SELECT public.erp_today()::text`).Scan(&day) // 525.2: the business's day, not the session's
 	for i := 0; i < 3; i++ {
 		insert(fmt.Sprintf("C-M%d", i), "Customer", "Active", "system", map[string]interface{}{"code": fmt.Sprintf("C-M%d", i), "name": "m"})
 	}

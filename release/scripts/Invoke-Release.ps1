@@ -16,7 +16,7 @@ hand, in the same order. It commits and pushes only when every gate passes.
 Where the tests run (item 177.1, user 2026-11-14): on GitHub's machines. The
 click commits the release and pushes it to candidate/<version>. The Release
 workflow (.github/workflows/release.yml) builds that commit, runs the whole
-suite in 16 shards, and moves main to it only when every job passes; Deploy.cmd
+suite in 4 shards, and moves main to it only when every job passes; Deploy.cmd
 waits for that. -LocalTests (or config.json "testsOn": "local") runs G8 and G10
 here instead and pushes main itself, as before.
 
@@ -142,11 +142,15 @@ foreach ($tool in @('git', 'node', 'pwsh', 'graphify')) {
     if (-not (Get-Command $tool -ErrorAction SilentlyContinue)) { Stop-Release "$tool is not on PATH" }
 }
 foreach ($p in @($go, $gofmt, $cfg.psql)) { if (-not (Test-Path $p)) { Stop-Release "not found: $p (release\config.json)" } }
+# 526.1 (was 177.1's "gh signed in"): every gh call and every git fetch/push in this click
+# talks to GitHub as the repository's account, whatever account gh or Credential Manager
+# has active, and the account is proved able to push before anything else runs.
+# 530.8: a release that changes .github/workflows needs GitHub's 'workflow' right on that token.
+$wfChanged = @(@(& git -C $repo diff --name-only origin/main -- .github/workflows 2>$null) + @(& git -C $repo ls-files --others --exclude-standard -- .github/workflows 2>$null) | Where-Object { $_ })
+$ghWhy = Use-ReleaseGitHubAccount -Account "$($cfg.githubAccount)" -NeedWorkflow:($wfChanged.Count -gt 0)
+if ($ghWhy) { Stop-Release $ghWhy }
+Note "GitHub as $script:GitHubAccount for gh and git (its token; a --dry-run push passed$(if ($wfChanged.Count) { "; may push the $($wfChanged.Count) changed workflow file(s)" }))"
 if ($onGitHub) {
-    # 177.1: the tests run on GitHub, so the push to candidate/<version> and the wait need gh signed in.
-    if (-not (Get-Command 'gh' -ErrorAction SilentlyContinue)) { Stop-Release 'gh (GitHub CLI) is not on PATH - install it, or run with -LocalTests' }
-    & gh auth status 2>&1 | Out-Null
-    if ($LASTEXITCODE -ne 0) { Stop-Release 'gh is not signed in - run "gh auth login", or run with -LocalTests' }
     # 204.1: GitHub's Linux runner has no TEMP or USERPROFILE. 0.25.0's run died loading
     # ReleaseCommon.ps1 there, before any test ran. Load it here the same way.
     $probe = "`$ErrorActionPreference = 'Stop'; Remove-Item Env:TEMP, Env:TMP, Env:USERPROFILE -ErrorAction SilentlyContinue; . '$PSScriptRoot/ReleaseCommon.ps1'"
@@ -1106,7 +1110,7 @@ function Get-DbUrl([string]$name) { "postgres://$($cfg.pgUser)@$($cfg.pgHost):$(
 if ($onGitHub) {
     # 177.1: the GitHub run migrates an empty database and runs every test of this
     # exact commit. Here the split's times are only brought up to date from the
-    # last GitHub run's shards, so its 16 shards stay even.
+    # last GitHub run's shards, so its 4 shards stay even (530.5).
     $ranCount = 'on GitHub'
     $times = Read-TestTimes $testTimesPath
     Push-Location $repo   # gh finds the GitHub repository from the folder's origin
@@ -1422,7 +1426,7 @@ $rcResults = if ($onGitHub) {
     # 177.2: build, vet and tests run on GitHub after the push; main moves only when they pass there.
     # 47.9.4 / 47.17.2 (ask 241): release.yml's evidence job runs the browser budgets and the
     # journeys on the candidate and judges them; promote needs it. The record says deferred.
-    @('-result', 'build=github (release.yml, before main moves)', '-result', 'vet=github (release.yml, before main moves)', '-result', 'tests=github (release.yml: every package, 16 shards)', '-result', "smoke=$smokeResult", '-github-kinds', 'browser_budget,journey')
+    @('-result', 'build=github (release.yml, before main moves)', '-result', 'vet=github (release.yml, before main moves)', '-result', 'tests=github (release.yml: every package, 4 shards)', '-result', "smoke=$smokeResult", '-github-kinds', 'browser_budget,journey')
 } else {
     @('-result', 'build=pass', '-result', 'vet=pass', '-result', "tests=pass ($ranCount engines+server tests, $($state.flaky.Count) flaky)", '-result', "smoke=$smokeResult")
 }

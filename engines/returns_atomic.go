@@ -423,7 +423,10 @@ func ResolveReturnEligibility(tenantID, originalOrderID string) (*ReturnEligibil
 		return out, nil
 	}
 	if !saleDate.IsZero() {
-		out.SaleDate = saleDate.Format("2006-01-02")
+		// 525.2: the business's date, not the database session's - on a UTC
+		// server a bill rung up 00:00-05:30 IST read as yesterday, so the
+		// till refused to cancel it as "not today's bill".
+		out.SaleDate = saleDate.In(BusinessLocation()).Format("2006-01-02")
 	}
 	out.WithinWindow = saleDate.IsZero() || timeSinceDays(saleDate) <= out.WindowDays
 	out.Interstate = originalSaleWasInterstate(tenantID, originalOrderID)

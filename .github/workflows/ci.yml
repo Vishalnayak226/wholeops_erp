@@ -4,6 +4,23 @@ on:
   push:
     branches: [main]
     tags: ['v*']
+    # 530.3 (owner, 2026-12-13: under 2,000 Actions minutes a month): a push that
+    # holds only the records commit's files - the three records, the code map and
+    # the docs made from them - runs nothing here. Its code passed its release run
+    # (release.yml) and the next Release checks the generated docs again (G7).
+    # ~44 minutes a push, ~700 a month. A push with any other file runs as before;
+    # tags are never filtered by paths.
+    paths-ignore:
+      - 'docs/micro_checklist.md'
+      - 'docs/project_ledger.md'
+      - 'docs/ai_handover.md'
+      - 'docs/archive/**'
+      - 'docs/brain/**'
+      - 'docs/generated/**'
+      - 'docs/kb/**'
+      - 'docs/qa/generated/**'
+      - 'internal/kb/content/**'
+      - 'release/evidence/**'
   pull_request:
     branches: [main]
   workflow_dispatch: {}

@@ -9,11 +9,11 @@ audience: [product, engineering, QA, implementation]
 applies_to: Wholeops 0.34.0 (commit 1fb6c06) and every rerun after a screen, speed or cost change
 authority: proposed-policy
 confidentiality: internal
-last_verified: 2026-12-02
-review_by: 2027-03-02
+last_verified: 2026-12-13
+review_by: 2027-03-13
 supersedes: none
 superseded_by: none
-verification_scope: Guide `scorecard` suite on a local scratch copy of 0.34.0 (wholeops_erp_inspect), byRole journey, pace 0.25, at 1366x768, 683x384 (1366x768 at 200% zoom) and Guide's phone (390x664, touch); one run per size
+verification_scope: Guide `scorecard` suite on a local scratch copy of 0.34.0 (wholeops_erp_inspect), byRole journey, pace 0.25, at 1366x768, 683x384 (1366x768 at 200% zoom) and Guide's phone (390x664, touch); one run per size; the compact pilot (370.5) rerun on 0.44.0 and its working tree on 2026-12-13
 ---
 
 # Task scorecard
@@ -114,6 +114,31 @@ Found while measuring:
 
 - **New Transfer at 200% zoom and on the phone (370.25):** the Add Line click timed out after 8 s and Dispatch on the screen left the transfer Approved, so Guide made, approved and dispatched the setup transfer by API. Desktop worked. The three timed tasks do not include the transfer.
 - **Test customer:** the scratch copy's Cashier role predates 55.5a, so `POST /api/v1/doc/Customer` was refused (403) and the admin added the test customer. Setup only; a client set up after 55.5a lets the Cashier add one.
+
+## Compact pilot (370.5), 2026-12-13
+
+POS, its Return tab, Goods Receipt and Returns on a small window (`txnCompact`, below 760 px wide or
+520 px tall): the boxes used less go behind one **Details** button, item rows keep to one line, a
+mouse at 200% zoom drops the 44 px finger-size minimum, and the heal strip keeps to one line. On
+every size Goods Receipt's ASN, Rejected / damaged and Weight & size open as popups. Same suite, roles
+and data. Before: 0.44.0 for 200% zoom (run 20261213-005914), 0.39.0 for desktop and phone (runs of
+2026-12-05). After: the working tree (runs 20261213-015934, -020450, -020930).
+
+| Grid | Desktop before → after | 200% zoom before → after | Phone before → after |
+|---|---|---|---|
+| POS: cart | 2 → 4 (starts 577 → 459 px; mostly 476.1) | 0 → 0 (starts 648 → 380 px, rows 116 → 63 px) | 0 → 0 (starts 1297 → 575 px, rows 116 → 63 px) |
+| POS: return lines | 5 → 5 | 0 → 0 (starts 448 → 347 px, rows 100 → 47 px) | 0 → 2 (starts 720 → 499 px) |
+| GRN: lines | 1 → 2 (starts 669 → 526 px) | 0 → 0 (starts 898 → 531 px, rows 82 → 47 px) | 0 → 0 (starts 1734 → 810 px) |
+| GRN: steps | 7 → 7 | 0 → 0 (starts 439 → 390 px, rows 164 → 60 px) | 0 → 0 (starts 709 → 561 px) |
+| Returns: list | 6 → 6 | 0 → 3 (rows 103 → 40 px) | 1 → 6 |
+
+- Every task done unaided at every size, 0 findings, nothing scrolled sideways.
+- Clicks: desktop unchanged (24, 7, 20). At 200% zoom and on the phone PO to GRN takes 30, because
+  Guide opens and closes **Details** for each of the three invoice boxes; a person filling all three
+  in one opening takes 26.
+- In these runs the development banner (30 px, never on app or minn) and the scratch copy's heal
+  strip sit on the first screen; without the banner the POS return lines at 200% zoom and the POS cart
+  on the phone would show their first row.
 
 ## What people still measure
 

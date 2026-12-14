@@ -340,6 +340,45 @@ details.txn-pop > .txn-pop-body {
 
 .txn-grid .txn-hint { padding: 6px 12px; }
 
+/* --- 370.5: the compact screen ----------------------------------------------
+   txnCompact (txn-screen.js) puts .txn-compact on a screen while the window is
+   small (TXN_COMPACT_QUERY: a phone, or a desktop at 200% zoom) and moves its
+   data-compact fields into one Details popup. These rules make the rest
+   smaller, so the item grid starts on the first screen. */
+.txn-screen.txn-compact { gap: 6px; padding-top: 8px; }
+.txn-compact .txn-pane { gap: 6px; }
+.txn-compact .txn-title { font-size: 14px; }
+/* Who and where: the top bar's store button and the menu's user line say it. */
+.txn-compact .txn-bar > .txn-ctx { display: none; }
+.txn-compact .txn-bar { gap: 4px 10px; min-height: 0; }
+/* The totals keep to one line and slide sideways rather than add rows. */
+.txn-compact .txn-sum { flex-wrap: nowrap; overflow-x: auto; white-space: nowrap; scrollbar-width: none; }
+.txn-compact .txn-sum .txn-total { padding-left: 10px; }
+/* The head is one wrapping row; a popup button sits beside the boxes. */
+.txn-compact .txn-head { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 6px 8px; }
+.txn-compact .txn-head > .form-group { flex: 1 1 110px; min-width: 0; }
+.txn-compact .txn-head > details.txn-pop,
+.txn-compact .txn-head > .txn-head-btn { flex: 0 0 auto; }
+.txn-compact .txn-head > .form-group > .txn-hint { display: none; }
+.txn-compact .txn-entry .form-group { flex-basis: 90px; }
+.txn-compact .txn-entry .form-group.txn-entry-main { flex: 1 1 150px; }
+.txn-compact .pos-session { padding: 2px 8px; gap: 6px; }
+.txn-compact .pos-session .btn { padding: 2px 8px; font-size: 12px; }
+/* A narrow window gives every control a finger-size 44px (styles.css, under
+   820px). A mouse at 200% zoom does not need it; a touch screen keeps it. */
+@media (pointer: fine) {
+  .txn-compact :is(.btn, .form-input, .form-select) { min-height: 0; }
+}
+/* A grid row stays one line high; a wide grid scrolls sideways inside itself.
+   The item's detail lines too (453.1 lets them wrap on a wide screen). */
+.txn-compact .txn-grid th,
+.txn-compact .txn-grid td,
+.txn-compact .txn-grid .item-identity { white-space: nowrap; }
+/* The Details popup: its fields one per row, its buttons side by side. */
+.txn-compact-pop > .txn-pop-body { flex-flow: row wrap; align-items: flex-end; }
+.txn-compact-pop > .txn-pop-body > :not(button) { flex: 1 0 100%; }
+.txn-compact-pop > .txn-pop-body > span:empty { display: none; }
+
 /* --- Per-screen touches ------------------------------------------------------ */
 .txn-head .jv-narration { grid-column: span 2; }
 

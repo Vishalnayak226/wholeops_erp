@@ -19,9 +19,51 @@ applies_to: source registries; not release acceptance
 
 # Release notes
 
-Generated from `docs/project_ledger.md`'s own Stage sections - the newest **238** of **485** entries as of this build. Each excerpt is that section's own opening paragraph, not a rewritten summary, so it reads like an engineering build log because that is what it is. Older entries, and the full detail behind any entry, including what was verified and how, are in the ledger itself.
+Generated from `docs/project_ledger.md`'s own Stage sections - the newest **235** of **504** entries as of this build. Each excerpt is that section's own opening paragraph, not a rewritten summary, so it reads like an engineering build log because that is what it is. Older entries, and the full detail behind any entry, including what was verified and how, are in the ledger itself.
+
+## 2026-12-14
+
+**"Build next 20 open items which no one is working now" / "SKip non buildable" / "test by me" / "Donot mix with stocker marter or other" - of 221 open items only two needed nobody else: 472.11's three SOP chapters are filmed and CI builds once per run; filming found three app bugs, all fixed** *(ask 540, Open items backlog queue [0119fe]; docs/sop-video, .github/workflows/release.yml, engines/wms_storage_snapshot.go, engines/wms_owner_stock.go, engines/wms_labour_explain.go, public/view-documents.js)*
+
+**"yes keep SHOPIFY-TEST and run the five tests" - PIM content and product relations verified live on the dev shop; Shopify follows an order hop; orders blocked on Shopify's protected customer data** *(asks 536 and 537, OMS Shopify marketplace sync readiness [a11ad1]; engines/shopify_order_move.go, engines/oms_hop.go, scripts/verify-connector-live.ps1)*
+
+**"i checked on iphone good but no funcntinality" / "erp full not reqd only anantyics mayb be required" / "all working" / "modules functinality wise" - the six iPhone items closed on the owner's check; on a phone, analytics only** *(ask 538, Micro checklist closure [e19317]; no repo code)*
+
+**"bulk mutations enabled, yes to 533.2 notice" - a deactivated Shopify location is now a notice on a done stock send; the bulk price job is still refused for the app *test*** *(ask 534, Micro_checklist.md remaining items [cad51f]; engines/shopify_sync.go, internal/server/handlers_shopify.go, public/view-shopify.js)*
+
+**"Close as much as checklist possible" - 64 closed items moved to the archive, 154.5 closed on its own condition, and the Shopify cluster found unblocked** *(ask 535, Micro checklist closure [e19317]; no repo code)*
 
 ## 2026-12-13
+
+**"go dev shop" - Shopify locations made and both stock layouts run live; a refused price job now still sends the prices** *(ask 533, Micro_checklist.md remaining items [cad51f]; engines/shopify_sync.go, shopify_price_job.go)*
+
+**"Make checklist all 0 to be completed. Make as many as possible to make 0" - 14 items closed on evidence, local walks and the owner's answers; the rest waits on the owner** *(ask 532, Micro_checklist.md remaining items [cad51f])*
+
+**"All recommended approved" - CRM to Shopify run on the dev shop; eight items left out by the owner's choice** *(ask 531, ERP micro checklist development; no repo code)*
+
+**"run both heals on minn" - minn's 500.3 and 472.6 heals run** *(ask 529, Release and push all [cd5b8e])*
+
+**"Why i can see open points in checklist finsih all" / "make it 0" - the night-window test failures fixed, four of them real app faults** *(ask 527, ERP micro checklist development)*
+
+**"See if erp is hampered" / "yes fix the commit name inside erp" - ERP keeps its push account and commit name** *(ask 528, Release and push all [cd5b8e])*
+
+**"make release scripts always use Vishalnayak226 and make it foolprof unbrekable" - the clicks pin their GitHub account** *(ask 526, Release and push all [cd5b8e])*
+
+**"Make it aligned" - this repo pushes as Vishalnayak226 after a second GitHub account** *(ask 525, Release and push all [cd5b8e])*
+
+**"All recommended approved" / "& Update checklist" - MFA Enforce on app and minn; Simple transfers and till auto-open on for minn** *(ask 524, ERP micro checklist development; live config only, no repo code)*
+
+**"Complete all developement" (UI, SEC, RPT, ASQ, MFG, PIM, PROC, INV, WMS, OMS, POS, CRM, FIN) - the compact screen pilot on POS, GRN and Returns; the MFA tier read** *(ask 519, ERP micro checklist development)*
+
+**"clean which is not required" - C: from 89.8 to 91.4 GB free** *(outside the repo, ask 523, C drive cleanup after release [54911b]; 523.1 Done)*
+
+After 521.1 the owner asked to clean what it had kept but nothing needs. Two scratch databases with no live owner were dumped to `~/erp-scratch-archive/2026-12-13/` and dropped; finished asks' %TEMP% folders, three stale Guide builds, the old gopls cache, an unused Hugging Face download cache and the Recycle Bin went. Training copy 390, the Telegram desk, release caches, Guide's live folders, Playwright and the owner's apps stay. The number was first written as 522, which the Telegram desk ask had already taken. Detail in 523.1.
+
+**"Fix this" / "WHy it is starting eveytime after login?" - the Telegram desk starts with no window** *(ask 522, Micro_checklist.md in ERP docs [06779b]; 522.1 Done)*
+
+**"Do the needful" - the old master ids heal run on app; prod alerts now reach the owner's Telegram** *(ask 520, Release and push all [cd5b8e])*
+
+**"Can c be cleaned up" - C: from 82.3 to 89.8 GB free** *(outside the repo, ask 521, C drive cleanup after release [54911b]; 521.1 Done)*
 
 **"release & push all" / "Release" - release 0.44.0 live on app and minn** *(ask 518, Release and push all [cd5b8e])*
 
@@ -514,52 +556,4 @@ The roadmap records the POS cancellation retry and legacy-bin Heal attribution f
 **PrintBridge in its own public repository, the build signs it once a certificate exists, and Test alignment on paper** *(PrintBridge repo + build script + real print, ask 218; released in 0.26.0)*
 
 **Data Healer rule in the constitution, and Guide's key set live** *(constitution + PR template + production config, ask 216; released in 0.26.0)*
-
-## 2026-11-15
-
-**Screens hold still when you type or click - every screen walked, all three roles** *(front end + guide + Guide suite, ask 200; released in 0.26.0)*
-
-**Switch paper, template and printer for one print - at Print, the till and Reprint; profiles by B2B / B2C and user** *(code + migration + tests + guides, ask 213; released in 0.26.0)*
-
-**Data Healer > Past names: change an item's name on documents already made, without SQL** *(code + tests + guides, ask 211 with 201.4; released in 0.26.0)*
-
-**PrintBridge: "did not print" in seconds, no wake-box, and a security review - agent 0.3.2** *(ERP + PrintBridge agent + tests + guides, asks 209 and 212; released in 0.26.0)*
-
-**Help opens the Knowledge Center at your screen's lesson: What, Why, Use case, How, with pictures** *(front end + KB + guides, ask 210; released in 0.26.0)*
-
-**Data Healer: one-time fixes old records catch up through, starting with Item aliases** *(code + migration + tests + guides, ask 207; released in 0.26.0)*
-
-**System Errors becomes a fix list: real faults only, one row per fault, Copy for fix and Resolve** *(code + migration + tests + guides, ask 206; released in 0.26.0)*
-
-**Each screen's short code beside its name in the sidebar menus** *(front end + guides, ask 208; released in 0.26.0)*
-
-**API access for every module, limited by module access - research and plan** *(plan only, ask 205; released in 0.26.0)*
-
-**"Push all and deploy all" - release 0.25.0 once every session was done, deployed to app and minn** *(release + deploy + pipeline fixes, ask 204)*
-
-**"Build everything. All approved" - every buildable open item: SaaS packages and billing, passkeys, tax rules from official sources, Unicommerce, the role checks Guide found, and the owner checklist** *(code + tests + guides + docs, ask 193; shipped in 0.25.0, §379)*
-
-**OMS picks and packs by typed SKU without a barcode; Guide runs PO → GRN → transfer → bill on app** *(code + tests + guide + Guide suites, asks 197 and 198; released in 0.25.0, 53af64d)*
-
-**A short item alias on stickers, the item name from Category + Type, and combinations named by their item name** *(code + migration + tests + guides, asks 199 and 201; released by 0.25.0)*
-
-**A short code for every menu screen, and a switch to turn codes off for a client** *(code + tests + guides, ask 202; released in 0.25.0, 7c43c56)*
-
-**"Build all recommended" - search on very large masters, the panic button off Activity Log, the cold-load gate re-run and three more connected-organisation journeys** *(code + tests + guides + docs, ask 192; NOT COMMITTED)*
-
-**"start building all next 40 itms" + "all recomennded approved" - 37 buildable items: the Customer-create migration, CI that always tests, jobs capabilities, a strict style CSP, a second-replica job test, an API access page, and the doc and walk items** *(code + tests + guides + docs, ask 191; NOT COMMITTED)*
-
-## 2026-11-14
-
-**"Build above pending all approved" - what ask 178 left open: Forgot password from the sign-in screen, a second-admin document's own APPROV code, the ten doclint findings that stop release G7, 57.26's browser walk, and the approved dead-code list where its files were free** *(code + tests + guides + KB, session erp-0f, ask 186; NOT COMMITTED)*
-
-**"Clean up" + "Build half and give me a prompt to build rest 50%(now)" - the first half of ask 187: the local dev data cleaned up, guard tests first, a faster test database on GitHub, a certificate check at deploy, a security-change acknowledgement at release, and every hook naming who it acts for** *(release scripts + CI + code + tests + SDK, session erp-e0, ask 187; NOT COMMITTED)*
-
-**"Build half and give me a prompt to build rest 50%(now)" - the second half of ask 187: QA, UI, Docs and TEN items sorted into buildable, gated and decision; the re-code tool's guide paragraph, sections that keep their rows while they reload, a camelCase field-name fix, and the open decisions with a recommended answer** *(code + tests + guides, session erp-ba, ask 188; NOT COMMITTED)*
-
-**"Build all untouched next 30 items" - PIM, PROC, INV, PRT, CHN, DATA and CFG: a media rule exception that a second person approves, master merges through approval, a registers step on the setup path, till number series for offline bills, one badge per setup-path step, and three decisions with a recommended answer** *(code + tests + migrations + guides, session erp-fa, ask 179; NOT COMMITTED)*
-
-**"C is getting filled. See what we can clean up" - C: from 22.6 GB to 48.7 GB free** *(machine clean-up, no code, ask 181)*
-
-**"I got the new printer, guide test in now" - the new label printer does not take TSPL** *(test only, no code, ask 182)*
 

@@ -9,7 +9,7 @@ audience: [engineering, operations]
 applies_to: source after release 0.18.0; re-measure on every release that changes what a transaction writes
 authority: canonical
 confidentiality: internal
-last_verified: 2026-10-28
+last_verified: 2026-12-13
 review_by: 2026-12-28
 supersedes: none
 superseded_by: none
@@ -83,6 +83,22 @@ From the measured means (sale 13.1 KB, return 12.1 KB, receipt line 1.2 KB, post
 | Large (`100k` shape) | 40 | 5,000 | 72 MB | 2.2 GB | 26 GB | 209 GB |
 
 Nothing transactional is swept today, so these are also the database sizes after that long, plus the masters.
+
+## Production check (2026-12-13)
+
+Read-only, on the live server (item 47.18.2, ask 532). Rows are each document's own row (`pg_column_size`), not the 17.8 rows a sale writes, so compare them with the heap columns above, not the totals.
+
+| Client | Kind | Count | Row p50 | Row p95 | Per day (last 30 days) |
+|---|---|---:|---:|---:|---:|
+| minn | purchase order | 61 | 1,372 B | 1,892 B | 1.4 |
+| minn | transfer order | 18 | 1,684 B | 11,212 B | 0.6 |
+| minn | bill (POSCart) | 5 | 1,892 B | 1,892 B | 0.2 |
+| app | purchase order | 45 | 1,140 B | 1,892 B | 0.4 |
+| app | bill (POSCart) | 19 | 1,404 B | 1,924 B | 0.3 |
+| minn | audit row | 18,018 | 313 B | 513 B | 568 |
+| app | audit row | 33,875 | 413 B | 552 B | 470 |
+
+The whole database is 157 MB (app 84 MB, minn 55 MB, shared 1 MB). Both clients are far below the Small profile: audit rows, not documents, are most of each day's growth (about 0.2 MB a day each). Measure again once a client bills daily.
 
 ## Hot data and retention
 

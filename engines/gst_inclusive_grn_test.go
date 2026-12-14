@@ -298,8 +298,8 @@ func TestStage130ScheduledItemTaxChange(t *testing.T) {
 	if _, err := ProvisionTenantSchema(tenantID, schemaName, "0.1.0-test"); err != nil {
 		t.Fatalf("ProvisionTenantSchema: %v", err)
 	}
-	yesterday := time.Now().AddDate(0, 0, -1).Format("2006-01-02")
-	tomorrow := time.Now().AddDate(0, 0, 1).Format("2006-01-02")
+	yesterday := time.Now().In(BusinessLocation()).AddDate(0, 0, -1).Format("2006-01-02")
+	tomorrow := time.Now().In(BusinessLocation()).AddDate(0, 0, 1).Format("2006-01-02")
 	for id, from := range map[string]string{"TAX-DUE": yesterday, "TAX-LATER": tomorrow} {
 		raw, _ := json.Marshal(map[string]interface{}{"code": id, "name": id, "hsn_code": "7113", "tax_treatment": "Taxable", "gst_rate": 3.0,
 			"tax_change_from": from, "tax_change_gst_rate": 5.0})

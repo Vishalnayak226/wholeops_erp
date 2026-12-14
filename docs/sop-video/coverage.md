@@ -9,7 +9,7 @@ audience: [trainers, product, QA, engineering]
 applies_to: local ERP working tree on 2026-12-07 (release 0.39.0 and the till Payment step, 476.1)
 authority: historical
 confidentiality: internal
-last_verified: 2026-12-07
+last_verified: 2026-12-14
 review_by: 2027-03-05
 supersedes: none
 superseded_by: none
@@ -17,7 +17,7 @@ superseded_by: none
 
 # Video coverage register
 
-As of 2026-12-07 (ask 472) the library has **47 chapters and 108 step clips**, in 9 areas,
+As of 2026-12-14 (ask 540) the library has **50 chapters and 118 step clips**, in 9 areas,
 numbered in watching order (ask 473).
 
 - **59 clips are kept from the 0.27.0 recording.** Each was compared with the same step run
@@ -34,7 +34,10 @@ numbered in watching order (ask 473).
     gate pass.
 - **44 clips are new**, recorded on 0.39.0 against a fresh training database set up by
   `tools/seed.cjs`. They make 22 new chapters, covering every topic this register listed as not
-  recorded except the seven below.
+  recorded except seven.
+- **10 more clips are new (ask 540, 472.11)**, recorded on 2026-12-14 against a fresh training
+  database. They make three of those seven into chapters: 1.5 Variants, 3.10 Truck loading and
+  3.11 3PL billing. The four still not filmed are listed below.
 
 Every chapter is a **draft** until its reviewer signs it off. The videos have no voice: each step's
 narration is shown as text (owner, 2026-12-05). Recording found and fixed app defects:
@@ -43,6 +46,9 @@ narration is shown as text (owner, 2026-12-05). Recording found and fixed app de
 - 472.8: Cycle Count Variance missing from reason categories.
 - 472.9: the Media Library ZIP upload dropping its file.
 - 472.10: Product Family and PIM Product Group missing from Setup and showing the wrong titles.
+
+- 540.1: a 3PL client's stock was never counted, so its storage was never billed.
+- 540.2: a second New Item in the same session opened the plain item form.
 
 472.6 is open, waiting on a decision. See docs/micro_checklist.md.
 
@@ -58,6 +64,7 @@ open functional defect is not signed off.
 | 1.2 | PIM | 6 | 6 kept | Merchandiser | |
 | 1.3 | Company setup | 3 | 3 new | Administrator + qualified CA | |
 | 1.4 | Product photos | 1 | 1 new | Merchandiser | |
+| 1.5 | Variants | 4 | 3 new, 1 kept | Merchandiser | |
 | 2.1 | Purchase requisition | 2 | 2 kept | Buyer | |
 | 2.2 | Request for quotation | 4 | 1 re-recorded, 3 kept | Buyer | |
 | 2.3 | Purchase order | 7 | 1 re-recorded, 6 kept | Buyer + approver | |
@@ -77,6 +84,8 @@ open functional defect is not signed off.
 | 3.7 | Stock valuation | 1 | 1 new | Account Head + qualified CA | |
 | 3.8 | Inbound appointment | 3 | 3 new | Warehouse owner | |
 | 3.9 | Planning | 2 | 2 new | Planner | |
+| 3.10 | Truck loading | 5 | 3 new, 2 kept | Warehouse owner | |
+| 3.11 | 3PL billing | 6 | 4 new, 2 kept | Warehouse owner + Account Head | |
 | 4.1 | Point of sale | 3 | 1 re-recorded, 2 kept | Cashier + Account Head | |
 | 4.2 | Offers | 5 | 1 re-recorded, 4 kept | Merchandiser | |
 | 4.3 | Loyalty points | 5 | 4 new, 1 kept | Commercial owner | |
@@ -106,9 +115,6 @@ open functional defect is not signed off.
 
 | Topic | Why | Next |
 |---|---|---|
-| Variants (designs and combinations) | Can be filmed. Needs design attributes and a combination item set up first. | 472.11 |
-| Truck loading | Can be filmed. Needs a packed, manifested parcel that has not left yet, and a trailer. | 472.11 |
-| 3PL storage billing | Can be filmed. Needs a storage billing rate and a billing run. | 472.11 |
 | Label design | Drawn on the canvas editor; too fragile to script. | Record by hand. |
 | Publish to a channel | Needs a live channel connector; outside calls are off on the training database. | When a test channel exists. |
 | Connector diagnosis and retry | Needs a failing outside connector; simulated delivery stays off. | When a test connector exists. |

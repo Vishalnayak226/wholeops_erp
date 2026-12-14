@@ -253,6 +253,9 @@ func Run() {
 	// but the job's key carries the month, so each tenant's depreciation job
 	// runs once a calendar month on the runner above.
 	engines.StartAssetDepreciationScheduler(workerCtx, 1*time.Hour)
+	// 540.1: each WMS client's stock counted once a business day, what
+	// 3PL storage charges are billed on (the key carries the day).
+	engines.StartStorageSnapshotScheduler(workerCtx, 1*time.Hour)
 
 	// Start Campaign Worker (Stage 26.7.4) - daily-granularity scan for
 	// Active campaigns whose birthday/lapsed-customer trigger newly

@@ -55,6 +55,68 @@ async function showOrderRow(page, h, orderId, status, message) {
   await h.note(message);
 }
 
+// Stage 88.2 retired the Fulfillment screen: a released order is worked on
+// the Order Management steps Pick -> Pack -> Ship. The training business has
+// one courier set up for every pincode (CourierServiceArea SOP-ALL-PIN), so
+// Pack books it; Make manifest groups the booked parcel. Shared by the online
+// order (which hands it over at once) and truck loading (which loads it onto a
+// trailer first, 472.11). Returns the manifest id.
+async function pickPackAndManifest(page, h, state) {
+  const o = state.oms_order;
+  await h.open('/#/view/oms:pick', 'In the warehouse: a released order waits on Pick, at the location holding its stock.');
+  const pickRow = page.locator('#view-root tbody tr').filter({ hasText: o.customer }).filter({ has: page.locator('[data-pick-act="scan"]') }).first();
+  await outlineRow(page, h, pickRow, `The pick task for ${o.customer}: how many units to pick and how long it has waited.`);
+  await h.step('Choose Pick. The scan panel lists what to pick.', () => pickRow.locator('[data-pick-act="scan"]').click());
+  const scanPanel = page.locator('.oms-scan-panel');
+  await scanPanel.locator('[data-scan-lines] tbody tr').first().waitFor();
+  // The line shows the item's name; a scanner reads its barcode (147.2).
+  const sku = state.item.barcode;
+  // One scan is one unit: scan until the step offers its next move.
+  const scanUntil = async (step, done) => {
+    for (let i = 0; i < 8 && !(await page.locator(done).count()); i++) {
+      await h.post(`/api/v1/wms/${step}-scan`, async () => {
+        await h.type('.oms-scan-panel [data-scan-input]', sku);
+        await page.keyboard.press('Enter');
+      });
+      await page.waitForTimeout(900);
+    }
+    await page.locator(done).first().waitFor();
+  };
+  await h.step(`Scan each unit as it comes off the shelf. Here its barcode, ${sku}, is typed into the scan box; the Picked count goes up with each scan.`,
+    () => scanUntil('pick', '[data-to-pack]'), '.oms-scan-panel [data-scan-input]');
+  await h.step('Every line is picked. Go to Pack.', () => page.locator('[data-to-pack]').click(), '[data-to-pack]');
+  await page.locator('.oms-scan-panel', { hasText: 'Packing' }).waitFor();
+  await h.step('At the packing bench, scan each unit into the box.', () => scanUntil('pack', '[data-pack-finish]'), '.oms-scan-panel [data-scan-input]');
+  await h.step('Weigh the parcel, 0.8 kg, and tick that the bill and documents are in the box.', async () => {
+    await h.type('[data-pack-weight]', '0.8');
+    await page.locator('[data-pack-docs]').check();
+  }, '.oms-pack-finish');
+  await h.step('Pack, bill and label: the box is closed, its GST bill is made, and the courier for the delivery pincode is booked.', () =>
+    h.post('/api/v1/marketplace/logistics/book', () => page.locator('[data-pack-finish]').click()), '[data-pack-finish]');
+  await page.locator('[data-to-ship]').waitFor();
+  const done = page.locator('.oms-pack-steps');
+  await done.evaluate(e => { e.scrollIntoView({ block: 'center' }); e.style.outline = '3px solid #f6c85f'; e.style.outlineOffset = '3px'; });
+  await h.note(`Done: ${(await done.innerText()).split('\n').map(s => s.trim()).filter(Boolean).join(' · ')}. The bill goes in the box.`);
+  // A packed parcel joins a manifest only once its label is printed
+  // (Stage 35.4.3); opening the label is what records the print.
+  await h.step('Print label: the label opens with the courier and the AWB. Print it and stick it on the box.', async () => {
+    await page.locator('[data-print-label]').click();
+    await page.locator('#shipping-label-modal').waitFor();
+    await page.waitForTimeout(1800);
+  }, '[data-print-label]');
+  await page.locator('#shipping-label-modal .modal-footer .btn-secondary').click();
+  await page.locator('#shipping-label-modal').waitFor({ state: 'detached' });
+  // Ask 300 split Ship into one page per job: Ship books a courier Pack could
+  // not, Make manifest groups booked parcels, Manifests takes the gate pass
+  // and the handover, On the way tracks them.
+  await h.open('/#/view/oms:manifest', 'Pack already booked the courier, so the parcel waits on Make manifest (Order Management › Fulfilment).');
+  const carrier = page.locator('[data-manifest-carrier]').first();
+  await carrier.waitFor();
+  const made = await h.step('The booked parcels are grouped by courier and location. Make the manifest: the list the courier signs for.', () =>
+    h.post('/api/v1/marketplace/logistics/manifest', () => carrier.click()), '[data-manifest-carrier]');
+  return made.manifest_id;
+}
+
 // Every POS chapter starts at the right shop: the till works at the store
 // chosen in the top bar. Skipped when the login already works there; a login
 // tied to one store has no switch to press.
@@ -460,65 +522,11 @@ module.exports = {
     return `Manual order ${ref} created and Released to Pick`;
   },
 
-  // Stage 88.2 retired the Fulfillment screen: a released order is worked on
-  // the Order Management steps Pick -> Pack -> Ship. The training business has
-  // one courier set up for every pincode (CourierServiceArea SOP-ALL-PIN), so
-  // Pack books it; Make manifest and Manifests do the rest.
+  // Pick, pack and manifest (pickPackAndManifest), then Manifests does the rest.
   fulfillment_dispatch: async (page, h, state) => {
     if (!state.oms_order?.id) throw new Error('Record oms_manual_order first.');
     const o = state.oms_order;
-    await h.open('/#/view/oms:pick', 'In the warehouse: a released order waits on Pick, at the location holding its stock.');
-    const pickRow = page.locator('#view-root tbody tr').filter({ hasText: o.customer }).filter({ has: page.locator('[data-pick-act="scan"]') }).first();
-    await outlineRow(page, h, pickRow, `The pick task for ${o.customer}: how many units to pick and how long it has waited.`);
-    await h.step('Choose Pick. The scan panel lists what to pick.', () => pickRow.locator('[data-pick-act="scan"]').click());
-    const scanPanel = page.locator('.oms-scan-panel');
-    await scanPanel.locator('[data-scan-lines] tbody tr').first().waitFor();
-    // The line shows the item's name; a scanner reads its barcode (147.2).
-    const sku = state.item.barcode;
-    // One scan is one unit: scan until the step offers its next move.
-    const scanUntil = async (step, done) => {
-      for (let i = 0; i < 8 && !(await page.locator(done).count()); i++) {
-        await h.post(`/api/v1/wms/${step}-scan`, async () => {
-          await h.type('.oms-scan-panel [data-scan-input]', sku);
-          await page.keyboard.press('Enter');
-        });
-        await page.waitForTimeout(900);
-      }
-      await page.locator(done).first().waitFor();
-    };
-    await h.step(`Scan each unit as it comes off the shelf. Here its barcode, ${sku}, is typed into the scan box; the Picked count goes up with each scan.`,
-      () => scanUntil('pick', '[data-to-pack]'), '.oms-scan-panel [data-scan-input]');
-    await h.step('Every line is picked. Go to Pack.', () => page.locator('[data-to-pack]').click(), '[data-to-pack]');
-    await page.locator('.oms-scan-panel', { hasText: 'Packing' }).waitFor();
-    await h.step('At the packing bench, scan each unit into the box.', () => scanUntil('pack', '[data-pack-finish]'), '.oms-scan-panel [data-scan-input]');
-    await h.step('Weigh the parcel, 0.8 kg, and tick that the bill and documents are in the box.', async () => {
-      await h.type('[data-pack-weight]', '0.8');
-      await page.locator('[data-pack-docs]').check();
-    }, '.oms-pack-finish');
-    await h.step('Pack, bill and label: the box is closed, its GST bill is made, and the courier for the delivery pincode is booked.', () =>
-      h.post('/api/v1/marketplace/logistics/book', () => page.locator('[data-pack-finish]').click()), '[data-pack-finish]');
-    await page.locator('[data-to-ship]').waitFor();
-    const done = page.locator('.oms-pack-steps');
-    await done.evaluate(e => { e.scrollIntoView({ block: 'center' }); e.style.outline = '3px solid #f6c85f'; e.style.outlineOffset = '3px'; });
-    await h.note(`Done: ${(await done.innerText()).split('\n').map(s => s.trim()).filter(Boolean).join(' · ')}. The bill goes in the box.`);
-    // A packed parcel joins a manifest only once its label is printed
-    // (Stage 35.4.3); opening the label is what records the print.
-    await h.step('Print label: the label opens with the courier and the AWB. Print it and stick it on the box.', async () => {
-      await page.locator('[data-print-label]').click();
-      await page.locator('#shipping-label-modal').waitFor();
-      await page.waitForTimeout(1800);
-    }, '[data-print-label]');
-    await page.locator('#shipping-label-modal .modal-footer .btn-secondary').click();
-    await page.locator('#shipping-label-modal').waitFor({ state: 'detached' });
-    // Ask 300 split Ship into one page per job: Ship books a courier Pack could
-    // not, Make manifest groups booked parcels, Manifests takes the gate pass
-    // and the handover, On the way tracks them.
-    await h.open('/#/view/oms:manifest', 'Pack already booked the courier, so the parcel waits on Make manifest (Order Management › Fulfilment).');
-    const carrier = page.locator('[data-manifest-carrier]').first();
-    await carrier.waitFor();
-    const made = await h.step('The booked parcels are grouped by courier and location. Make the manifest: the list the courier signs for.', () =>
-      h.post('/api/v1/marketplace/logistics/manifest', () => carrier.click()), '[data-manifest-carrier]');
-    const mid = made.manifest_id;
+    const mid = await pickPackAndManifest(page, h, state);
     await h.open('/#/view/oms:manifests', `Manifest ${mid} is on Manifests, waiting for its vehicle.`);
     const gp = page.locator(`[data-gp-new="${mid}"]`);
     await gp.waitFor();
@@ -2760,5 +2768,256 @@ module.exports = {
     await h.step('Back to Print history.', () => page.locator('[data-act="txnShowPane"][data-act-args*="sticker-print:list"]').first().click());
     await showRow(page, h, 'Label torn in handling', 'Re-printed: one label, by whom, when and why.');
     return `1 label re-printed for ${state.item.name}, reason kept`;
+  },
+
+  // --- 472.11: variants -------------------------------------------------------
+  // An item attribute with its values, a design (a Product Family record) and
+  // two combinations of it: each an Item in the design with its own colour,
+  // barcode and Combination ID.
+  item_attribute_setup: async (page, h, state) => {
+    const label = `SOP Colour ${state.tag}`;
+    await h.open('/#/setup/ItemAttribute', 'The ways your items vary - colour, size - are item attributes, set up once (Setup, Item Attribute).');
+    await h.step('Choose New.', () => page.locator('#doc-create-button').click(), '#doc-create-button');
+    await page.locator('#dynamic-modal.open').waitFor();
+    const f = n => `#dyn-field-ItemAttribute-${n}`;
+    if (await page.locator(f('code')).isEditable().catch(() => false)) await h.step('A short code.', () => h.type(f('code'), `COLOUR-${slug(state.tag).toUpperCase()}`), f('code'));
+    await h.step(`Label: ${label}. Value type: Select, so each item picks its value from a list.`, async () => {
+      await h.type(f('label'), label);
+      await page.locator(f('value_type')).selectOption('Select');
+    }, f('label'));
+    const addBox = '#dynamic-modal .value-add input';
+    for (const v of ['Red', 'Blue']) {
+      await h.step(`Add its values one at a time: ${v}, then Add.`, async () => {
+        await h.type(addBox, v);
+        await page.locator('#dynamic-modal .value-add button').click();
+      }, addBox);
+    }
+    await page.locator('#dynamic-modal .value-chips .value-chip', { hasText: 'Blue' }).waitFor();
+    if (await page.locator(f('status')).count()) await page.locator(f('status')).selectOption('Active');
+    await h.step('Save.', () => h.saveDoc('ItemAttribute'), '#dynamic-modal-form button[type="submit"]');
+    await showRow(page, h, label, `${label} is saved: an item can now be Red or Blue.`);
+    state.variant_attr = { label };
+    return `Item attribute saved: ${label} (Red, Blue)`;
+  },
+
+  design_setup: async (page, h, state) => {
+    const design = `SOP Kurta Design ${state.tag}`;
+    await h.open('/#/setup/ProductFamily', 'A design is the thing your designer drew: one design, one record (Setup, Product Family).');
+    await h.step('Choose New.', () => page.locator('#doc-create-button').click(), '#doc-create-button');
+    await page.locator('#dynamic-modal.open').waitFor();
+    const f = n => `#dyn-field-ProductFamily-${n}`;
+    if (await page.locator(f('code')).isEditable().catch(() => false)) await h.step('A short code.', () => h.type(f('code'), `KURTA-${slug(state.tag).toUpperCase()}`), f('code'));
+    await h.step(`Family name: ${design}.`, () => h.type(f('name'), design), f('name'));
+    if (await page.locator(f('status')).count()) await h.step('Status: Active.', () => page.locator(f('status')).selectOption('Active'), f('status'));
+    const reply = await h.step('Save. The system gives the design its Design ID.', () => h.saveDoc('ProductFamily'), '#dynamic-modal-form button[type="submit"]');
+    const id = reply.code || reply.id;
+    await showRow(page, h, design, `${design} is saved as design ${id}.`);
+    state.design = { name: design, id };
+    return `Design saved: ${design} (${id})`;
+  },
+
+  combination_items: async (page, h, state) => {
+    if (!state.item_name?.name || !state.design?.name || !state.variant_attr?.label) throw new Error('Record item_name_setup, item_attribute_setup and design_setup first.');
+    await h.open('/#/setup/Item', 'Each version of the design you sell - a combination - is its own item: the same design, its own colour.');
+    const f = n => `#dyn-field-Item-${n}`;
+    // A link field is a search box or, for a short list, a dropdown.
+    const choose = async (sel, option) => {
+      const el = page.locator(sel);
+      if (!(await el.evaluate(e => e.tagName === 'SELECT'))) return pick(page, h, sel, option, option);
+      const value = await el.evaluate((e, o) => ([...e.options].find(x => x.textContent.includes(o)) || {}).value, option);
+      if (!value) throw new Error(`${option} is not offered in ${sel}`);
+      await el.selectOption(value);
+    };
+    const made = [];
+    for (const colour of ['Red', 'Blue']) {
+      const name = `SOP Kurta ${colour} ${state.tag}`;
+      const barcode = `SOP-KU-${colour.toUpperCase()}-${slug(state.tag).toUpperCase()}`;
+      await h.step(made.length ? 'New Item again, for the second colour.' : 'Choose New Item.', () => page.locator('#doc-create-button').click(), '#doc-create-button');
+      await page.locator('#dynamic-modal.open').waitFor();
+      await h.step(`Item name, picked from the list: ${state.item_name.name}.`, () => choose(f('item_name'), state.item_name.name), f('item_name'));
+      await h.step(`Name: ${name}.`, () => h.type(f('name'), name), f('name'));
+      await h.step(`Barcode: ${barcode}.`, () => h.type(f('barcode'), barcode), f('barcode'));
+      await h.step('HSN 9999 and GST 18 percent; standard cost 10.', async () => {
+        await h.type(f('hsn_code'), '9999');
+        await h.type(f('gst_rate'), '18');
+        await h.type(f('standard_cost'), '10');
+      }, f('hsn_code'));
+      await h.step(`Family: the design, ${state.design.name}. This is what makes the item a version of it.`,
+        () => choose(f('family'), state.design.name), f('family'));
+      const attr = page.locator('#dynamic-modal .item-attr-grid .form-group').filter({ hasText: state.variant_attr.label }).locator('select').first();
+      await attr.waitFor();
+      await h.step(`${state.variant_attr.label}: ${colour}.`, async () => {
+        await attr.evaluate(e => { e.scrollIntoView({ block: 'center' }); e.style.outline = '3px solid #f6c85f'; });
+        await attr.selectOption(colour);
+      });
+      const reply = await h.step('Save. The item gets its own Combination ID.', () => h.saveDoc('Item'), '#dynamic-modal-form button[type="submit"]');
+      made.push({ name, id: reply.code || reply.id, barcode, colour });
+    }
+    await showRow(page, h, made[0].name, `${made[0].name} is combination ${made[0].id}: ${state.design.name} in Red.`);
+    await showRow(page, h, made[1].name, `${made[1].name} is combination ${made[1].id}: the same design in Blue, with its own stock, price and barcode.`);
+    state.combinations = made;
+    return `Design ${state.design.id}: combinations ${made.map(m => m.id).join(' and ')}`;
+  },
+
+  // --- 472.11: truck loading ----------------------------------------------------
+  // The parcel is packed and on a manifest; at a dock door it is scanned onto a
+  // trailer, the load is completed and the trailer departs.
+  pack_for_loading: async (page, h, state) => {
+    if (!state.oms_order?.id) throw new Error('Record oms_manual_order first.');
+    const mid = await pickPackAndManifest(page, h, state);
+    await h.open('/#/view/oms:manifests', `Manifest ${mid} is on Manifests. Before it leaves, the warehouse loads its parcels onto a trailer.`);
+    const row = page.locator('#view-root tr', { has: page.locator(`[data-gp-new="${mid}"]`) }).first();
+    await outlineRow(page, h, row, `Manifest ${mid}: packed, billed and labelled, and not yet left.`);
+    state.loading = { manifest_id: mid };
+    return `Order ${state.oms_order.ref} packed onto manifest ${mid}, waiting to load`;
+  },
+
+  trailer_setup: async (page, h, state) => {
+    const plate = 'KA01CD5678';
+    await h.open('/#/setup/Trailer', 'Each trailer or truck that loads at your doors is set up once (Setup, Trailer).');
+    await h.step('Choose New.', () => page.locator('#doc-create-button').click(), '#doc-create-button');
+    await page.locator('#dynamic-modal.open').waitFor();
+    const f = n => `#dyn-field-Trailer-${n}`;
+    if (await page.locator(f('code')).isEditable().catch(() => false)) await h.step('A short code.', () => h.type(f('code'), `TRL-${slug(state.tag).toUpperCase()}`), f('code'));
+    await h.step(`Carrier: Blue Dart. Type: Dry Van. Number plate: ${plate}.`, async () => {
+      await h.type(f('carrier'), 'Blue Dart');
+      await page.locator(f('trailer_type')).selectOption('Dry Van');
+      await h.type(f('license_plate'), plate);
+    }, f('carrier'));
+    if (await page.locator(f('status')).count()) await page.locator(f('status')).selectOption('Active');
+    const reply = await h.step('Save.', () => h.saveDoc('Trailer'), '#dynamic-modal-form button[type="submit"]');
+    const code = reply.code || reply.id;
+    await showRow(page, h, plate, `Trailer ${code} (${plate}) is Active.`);
+    state.trailer = { code, plate };
+    return `Trailer ${code} saved`;
+  },
+
+  truck_load: async (page, h, state) => {
+    if (!state.loading?.manifest_id || !state.dock_door?.code || !state.trailer?.code) throw new Error('Record pack_for_loading, dock_door_setup and trailer_setup first.');
+    const mid = state.loading.manifest_id;
+    await h.open('/#/view/loading-dock', 'At the door: open a load for the trailer, scan each parcel onto it, then let it go (WMS, Loading).');
+    await h.step('Open loads and the parcels ready to load are listed at the top.', () => page.waitForTimeout(800), '#load-open-list');
+    await h.step(`Dock door: ${state.dock_door.code}.`, () => pick(page, h, '#load-dock-door', state.dock_door.code, state.dock_door.code), '#load-dock-door');
+    await h.step(`Trailer: ${state.trailer.code}.`, () => pick(page, h, '#load-trailer', state.trailer.code, state.trailer.code), '#load-trailer');
+    await h.step(`Manifest: ${mid}. Only its parcels can go on this load.`, () => pick(page, h, '#load-manifest', mid, mid), '#load-manifest');
+    await h.step('Expected cartons: 1.', () => h.type('#load-expected-count', '1'), '#load-expected-count');
+    const opened = await h.step('Open New Load.', () => h.post('/api/v1/wms/loading/create', () => page.locator('#load-create-btn').click()), '#load-create-btn');
+    await page.locator('#load-scan-input').waitFor();
+    // The parcel's code is on its label; the screen lists what is still to load.
+    const pkg = await page.evaluate(async id => {
+      const r = await apiFetch('/api/v1/wms/outbound-work');
+      const w = r && r.ok ? await r.json() : {};
+      return ((w.ready_to_load || []).find(p => p.manifest_id === id) || {}).id || '';
+    }, mid);
+    if (!pkg) throw new Error(`No parcel of manifest ${mid} is ready to load.`);
+    await h.step(`Scan the parcel's label as it goes on the trailer: ${pkg}.`, () => h.post('/api/v1/wms/loading/scan', async () => {
+      await h.type('#load-scan-input', pkg);
+      await page.keyboard.press('Enter');
+    }), '#load-scan-input');
+    await page.locator('#loading-body tbody tr', { hasText: pkg }).waitFor();
+    await h.step('It is on the load. Complete Load once every parcel is scanned.', () => h.post('/api/v1/wms/loading/complete', () => page.locator('#load-complete-btn').click()), '#load-complete-btn');
+    await page.locator('#load-depart-btn').waitFor();
+    await h.step('Pallets out 1, pallets in 0: the exchange with the driver.', async () => {
+      await h.type('#load-pallets-out', '1');
+      await h.type('#load-pallets-in', '0');
+    }, '#load-pallets-out');
+    await h.step('Record Exchange & Depart: the trailer has left the door.', () => h.post('/api/v1/wms/loading/depart', () => page.locator('#load-depart-btn').click()), '#load-depart-btn');
+    const summary = page.locator('#loading-body .table-panel').first();
+    await summary.getByText('Departed').waitFor();
+    await summary.evaluate(e => { e.scrollIntoView({ block: 'center' }); e.style.outline = '3px solid #f6c85f'; e.style.outlineOffset = '3px'; });
+    await h.note(`Departed: 1 carton on trailer ${state.trailer.code}. Print Bill of Lading prints its paper; on Manifests, hand ${mid} over to the courier.`);
+    state.loading.load_id = opened.loading_task_id;
+    return `Manifest ${mid} loaded onto trailer ${state.trailer.code} at ${state.dock_door.code}; departed`;
+  },
+
+  // --- 472.11: 3PL storage billing ----------------------------------------------
+  // A client whose goods the warehouse stores: put away as theirs, a storage
+  // rate, then the month's storage captured and invoiced.
+  threepl_client_setup: async (page, h, state) => {
+    const name = `SOP 3PL Client ${state.tag}`;
+    await h.open('/#/setup/Customer', 'A 3PL client - a business whose goods you store - is billed like any customer, so set them up as one (Setup, Customer).');
+    await h.step('Choose New Customer.', () => page.locator('#doc-create-button').click(), '#doc-create-button');
+    await page.locator('#dynamic-modal.open').waitFor();
+    await h.step(`Name: ${name}.`, () => h.type('#dyn-field-Customer-name', name), '#dyn-field-Customer-name');
+    const reply = await h.step('Save.', () => h.saveDoc('Customer'), '#dynamic-modal-form button[type="submit"]');
+    const id = reply.code || reply.id;
+    await showRow(page, h, name, `${name} is customer ${id}: that code is how the warehouse marks their goods.`);
+    state.threepl = { name, id };
+    return `3PL client saved: ${name} (${id})`;
+  },
+
+  owner_putaway: async (page, h, state) => {
+    if (!state.bin || !state.item?.name || !state.threepl?.id) throw new Error('Record bin_zone_setup, item_setup and threepl_client_setup first.');
+    await h.open('/#/view/putaway', 'The client\'s goods are put away like any stock, with one more box: whose they are (WMS, Putaway).');
+    await h.step(`Bin: ${state.bin}.`, () => pick(page, h, '#putaway-bin', state.bin.slice(0, 6), state.bin), '#putaway-bin');
+    await h.step(`Item: scan its barcode. The list shows ${state.item.name}.`, () => pickItem(page, h, '#putaway-sku', state.item), '#putaway-sku');
+    await h.step('Quantity: 20.', () => h.type('#putaway-qty', '20'), '#putaway-qty');
+    await h.step(`Owner: the client's code, ${state.threepl.id}.`, () => h.type('#putaway-owner', state.threepl.id), '#putaway-owner');
+    await h.step('Put Away.', () => h.post('/api/v1/wms/putaway', () => page.locator('#putaway-submit-btn').click()), '#putaway-submit-btn');
+    await page.locator('#toast-container .toast-success').first().waitFor();
+    await h.note(`20 of ${state.item.name} in bin ${state.bin} now belong to ${state.threepl.name}.`);
+    return `20 units put away for ${state.threepl.name}`;
+  },
+
+  storage_rate_setup: async (page, h, state) => {
+    if (!state.threepl?.id || !state.location?.id) throw new Error('Record threepl_client_setup first; seed.cjs sets the warehouse.');
+    const code = `SOP-STORE-${slug(state.tag).toUpperCase()}`;
+    await h.open('/#/setup/StorageBillingRate', 'What a client pays to store goods is set once per client and warehouse (Setup, Storage Billing Rate).');
+    await h.step('Choose New.', () => page.locator('#doc-create-button').click(), '#doc-create-button');
+    await page.locator('#dynamic-modal.open').waitFor();
+    const f = n => `#dyn-field-StorageBillingRate-${n}`;
+    const fill = async (n, v) => {
+      const el = page.locator(f(n));
+      if (await el.evaluate(e => e.tagName === 'SELECT')) await el.selectOption(v);
+      else await h.type(f(n), v);
+    };
+    if (await page.locator(f('code')).isEditable().catch(() => false)) await h.step(`Rate code: ${code}.`, () => h.type(f('code'), code), f('code'));
+    await h.step(`Owner: the client, ${state.threepl.id}. Location: the warehouse, ${state.location.id}.`, async () => {
+      await fill('owner_id', state.threepl.id);
+      await fill('location_code', state.location.id);
+    }, f('owner_id'));
+    await h.step('Storage: 2.00 per unit per day. Handling: 0 per task.', async () => {
+      await h.type(f('storage_rate_per_unit_per_day'), '2');
+      await h.type(f('handling_rate_per_task'), '0');
+    }, f('storage_rate_per_unit_per_day'));
+    if (await page.locator(f('status')).count()) await page.locator(f('status')).selectOption('Active');
+    const reply = await h.step('Save.', () => h.saveDoc('StorageBillingRate'), '#dynamic-modal-form button[type="submit"]');
+    const saved = reply.code || code;
+    await showRow(page, h, state.threepl.id, `Rate ${saved}: ${state.threepl.name} pays 2.00 a unit a day at ${state.location.name}.`);
+    state.storage_rate = { code: saved };
+    return `Storage rate saved: 2.00 per unit per day for ${state.threepl.name}`;
+  },
+
+  storage_billing_run: async (page, h, state) => {
+    if (!state.threepl?.id || !state.storage_rate) throw new Error('Record owner_putaway and storage_rate_setup first.');
+    await h.open('/#/view/warehouse-cockpit:billing', 'Bill the client: review the period, capture the storage, raise the invoice (WMS, Warehouse Billing).');
+    // The system counts each client's stock once a day (540.1); the film takes
+    // today's count now instead of waiting for the day's job.
+    const counted = await page.evaluate(async () => {
+      const r = await apiFetch('/api/v1/wms/billing/storage/snapshot', { method: 'POST', body: '{}' });
+      return r && r.ok;
+    });
+    if (!counted) throw new Error('The day\'s stock count could not be taken.');
+    await h.step(`Owner: ${state.threepl.id}. The period is this month so far.`, () => h.type('#bl-owner', state.threepl.id), '#bl-owner');
+    await h.step('Review.', () => page.locator('#bl-run').click(), '#bl-run');
+    await page.locator('#bl-capture').waitFor();
+    const storage = page.locator('#bl-result table').last();
+    await storage.evaluate(e => { e.scrollIntoView({ block: 'center' }); e.style.outline = '3px solid #f6c85f'; e.style.outlineOffset = '3px'; });
+    await h.note('Storage for the period: the units counted each day, times the rate, times the days counted. The system counts every client\'s stock once a day.');
+    await h.step('Capture storage charges for the period.', async () => {
+      await page.locator('#bl-capture').click();
+      await h.post('/api/v1/wms/billing/storage/capture', () => confirmDialog(page));
+    }, '#bl-capture');
+    await page.locator('#bl-invoice:not([disabled])').waitFor();
+    const invoice = await h.step('Raise invoice: it is posted like any credit sale to the client.', async () => {
+      await page.locator('#bl-invoice').click();
+      return h.post('/api/v1/wms/billing/invoices', () => confirmDialog(page));
+    }, '#bl-invoice');
+    await page.waitForTimeout(1500);
+    const charges = page.locator('#bl-result table').first();
+    await charges.evaluate(e => { e.scrollIntoView({ block: 'center' }); e.style.outline = '3px solid #f6c85f'; e.style.outlineOffset = '3px'; });
+    await h.note(`Invoiced: ${invoice.invoice_id || 'the invoice'} for ${Number(invoice.total_amount || 0).toFixed(2)}. Each charge shows the invoice it went on, and it ages as a receivable.`);
+    state.threepl.invoice = invoice.invoice_id;
+    return `Storage invoiced to ${state.threepl.name}: ${invoice.invoice_id || ''} (${Number(invoice.total_amount || 0).toFixed(2)})`;
   },
 };

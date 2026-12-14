@@ -188,14 +188,14 @@ func TestStage49173PacksNeverPassWithoutEvidenceAndSignOffRules(t *testing.T) {
 		t.Fatalf("after evidence: %+v", l)
 	}
 	// a waiver needs a reason and a future date within a year
-	tomorrow := time.Now().AddDate(0, 0, 1).Format("2006-01-02")
+	tomorrow := time.Now().In(BusinessLocation()).AddDate(0, 0, 1).Format("2006-01-02")
 	if err := WaiveGoLiveLine(tenantID, "rto-rpo", "", tomorrow, "asha"); goLiveCode(err) != "GLOBAL-9113" {
 		t.Errorf("no reason: %v", err)
 	}
-	if err := WaiveGoLiveLine(tenantID, "rto-rpo", "agreed later", time.Now().AddDate(0, 0, -1).Format("2006-01-02"), "asha"); goLiveCode(err) != "GLOBAL-9113" {
+	if err := WaiveGoLiveLine(tenantID, "rto-rpo", "agreed later", time.Now().In(BusinessLocation()).AddDate(0, 0, -1).Format("2006-01-02"), "asha"); goLiveCode(err) != "GLOBAL-9113" {
 		t.Errorf("past expiry: %v", err)
 	}
-	if err := WaiveGoLiveLine(tenantID, "rto-rpo", "agreed later", time.Now().AddDate(2, 0, 0).Format("2006-01-02"), "asha"); goLiveCode(err) != "GLOBAL-9113" {
+	if err := WaiveGoLiveLine(tenantID, "rto-rpo", "agreed later", time.Now().In(BusinessLocation()).AddDate(2, 0, 0).Format("2006-01-02"), "asha"); goLiveCode(err) != "GLOBAL-9113" {
 		t.Errorf("expiry beyond a year: %v", err)
 	}
 	if err := WaiveGoLiveLine(tenantID, "incident-contacts", "not needed", tomorrow, "asha"); goLiveCode(err) != "GLOBAL-9113" {
@@ -256,7 +256,7 @@ func TestStage49173SignerCannotEvidenceTheirOwnCriticalLine(t *testing.T) {
 	if l := goLiveLineByIDIn(p, "hardened-deploy"); l == nil || l.Severity != LineCritical || l.State != LinePass {
 		t.Fatalf("the line under test must be a passing Critical line: %+v", l)
 	}
-	tomorrow := time.Now().AddDate(0, 0, 2).Format("2006-01-02")
+	tomorrow := time.Now().In(BusinessLocation()).AddDate(0, 0, 2).Format("2006-01-02")
 	for _, l := range p.Lines {
 		if goLiveBlocks(l) {
 			if err := WaiveGoLiveLine(tenantID, l.ID, "accepted for the pilot", tomorrow, "ravi"); err != nil {

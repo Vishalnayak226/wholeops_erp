@@ -27,7 +27,7 @@ func TestStage5517LoyaltyOverview(t *testing.T) {
 			t.Fatalf("insert %s: %v", id, err)
 		}
 	}
-	today := time.Now()
+	today := time.Now().In(BusinessLocation()) // 525.2: the business's day, as erp_today() reads it
 	day := func(d int) string { return today.AddDate(0, 0, d).Format("2006-01-02") }
 	insert("CUST-OV", "Customer", "Active", map[string]interface{}{"code": "CUST-OV", "name": "Asha", "date_of_birth": today.AddDate(-30, 0, 0).Format("2006-01-02"), "consent_whatsapp": true})
 	insert("CUST-OV2", "Customer", "Active", map[string]interface{}{"code": "CUST-OV2", "name": "Ravi", "date_of_birth": today.AddDate(-25, 0, 0).Format("2006-01-02")})

@@ -85,6 +85,7 @@ var workerOwner = map[string]string{
 	"StartMonthCloseWorker":               "finance",   // 340.4, hourly; off until finance.month_close_auto
 	"StartBankAutoPostWorker":             "finance",   // 340.13, hourly; off until finance.bank_autopost
 	"StartAccountingExceptionWorker":      "finance",   // 340.14, hourly; off until finance.exceptions_auto
+	"StartStorageSnapshotScheduler":       "wms",       // 540.1, hourly; counts only for a client with a storage billing rate
 }
 
 // claimSafeWorkers may run on every server: they claim each unit of work

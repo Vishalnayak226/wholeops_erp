@@ -63,6 +63,9 @@ $ErrorActionPreference = "Stop"
 $headers = @{ Authorization = "Bearer $Token"; "Content-Type" = "application/json" }
 $stamp = Get-Date -Format "yyyyMMddHHmmss"
 $channelCode = "VERIFY-$Platform-$stamp".ToUpper()
+# A design's items have slashes in their codes (Design/HO/26-27/000004-Red-S),
+# so the code is escaped wherever it sits in a URL path (ask 537).
+$itemPath = [uri]::EscapeDataString($ItemCode)
 
 function Redact($fields) {
     $out = @{}
@@ -86,18 +89,18 @@ $platformCreds.PSObject.Properties | ForEach-Object { $credFields[$_.Name] = $_.
 Write-Host "Loaded credential fields for ${Platform}: $((Redact $credFields).Keys -join ', ') (values redacted)" -ForegroundColor DarkGray
 
 # 1. Look up the disposable item's category (required for the ChannelCategoryMap step below).
-$item = Invoke-RestMethod -Uri "$BaseUrl/api/v1/doc/Item/$ItemCode" -Headers $headers -Method Get
+$item = Invoke-RestMethod -Uri "$BaseUrl/api/v1/doc/Item/$itemPath" -Headers $headers -Method Get
 if (-not $item.category) { throw "Item '$ItemCode' has no category set - fill it in via the PIM Workbench first." }
 Write-Host "Using item '$ItemCode' (category: $($item.category))" -ForegroundColor Cyan
 
 # 2. Create the disposable Channel.
-$channelBody = @{ id = $channelCode; platform = $Platform; default_locale = "en"; name = "Stage 17.11 live verification ($Platform)" } | ConvertTo-Json
+$channelBody = @{ id = $channelCode; code = $channelCode; platform = $Platform; channel_type = "Website"; enabled = "Yes"; default_locale = "en"; name = "Stage 17.11 live verification ($Platform)" } | ConvertTo-Json
 Invoke-RestMethod -Uri "$BaseUrl/api/v1/doc/Channel" -Headers $headers -Method Post -Body $channelBody | Out-Null
 Write-Host "Created disposable channel '$channelCode'" -ForegroundColor Green
 
 try {
     # 3. Map the item's category to the new channel (CheckPublishReadiness requires this).
-    $mapBody = @{ id = "$channelCode-CATMAP"; channel = $channelCode; erp_category = $item.category } | ConvertTo-Json
+    $mapBody = @{ id = "$channelCode-CATMAP"; code = "$channelCode-CATMAP"; channel = $channelCode; erp_category = $item.category; channel_category = $item.category } | ConvertTo-Json
     Invoke-RestMethod -Uri "$BaseUrl/api/v1/doc/ChannelCategoryMap" -Headers $headers -Method Post -Body $mapBody | Out-Null
 
     # 4. Save the real platform credentials against the channel (encrypted at rest - engines/connector.go).
@@ -105,7 +108,7 @@ try {
     Write-Host "Saved credentials for channel '$channelCode'" -ForegroundColor Green
 
     # 5. Readiness check BEFORE touching the real platform.
-    $completeness = Invoke-RestMethod -Uri "$BaseUrl/api/v1/pim/completeness/$ItemCode`?channel=$channelCode&locale=en" -Headers $headers -Method Get
+    $completeness = Invoke-RestMethod -Uri "$BaseUrl/api/v1/pim/completeness/$itemPath`?channel=$channelCode&locale=en" -Headers $headers -Method Get
     if ($completeness.score -lt 100) {
         Write-Host "Item is not 100% ready for this channel (score $($completeness.score)):" -ForegroundColor Red
         $completeness.missing_fields | ForEach-Object { Write-Host "  - $_" -ForegroundColor Yellow }
@@ -138,7 +141,9 @@ try {
     }
 } finally {
     if (-not $SkipCleanup) {
-        Write-Host "Cleaning up disposable Channel/ChannelCategoryMap..." -ForegroundColor DarkGray
+        Write-Host "Cleaning up disposable Channel/ChannelCategoryMap and its saved login..." -ForegroundColor DarkGray
+        # The saved login is a secret: Disconnect removes it with the channel's queued jobs (ask 537).
+        try { Invoke-RestMethod -Uri "$BaseUrl/api/v1/integrations/credentials/disconnect" -Headers $headers -Method Post -Body (@{ kind = "channel"; code = $channelCode } | ConvertTo-Json) | Out-Null } catch {}
         try { Invoke-RestMethod -Uri "$BaseUrl/api/v1/doc/ChannelCategoryMap/$channelCode-CATMAP" -Headers $headers -Method Delete | Out-Null } catch {}
         try { Invoke-RestMethod -Uri "$BaseUrl/api/v1/doc/Channel/$channelCode" -Headers $headers -Method Delete | Out-Null } catch {}
         Write-Host "Done. The disposable Item/ProductContent from the prerequisite step were NOT touched - remove those yourself if they were only for this test." -ForegroundColor DarkGray

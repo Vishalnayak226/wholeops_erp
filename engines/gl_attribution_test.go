@@ -4,7 +4,6 @@ import (
 	"strings"
 	"sync"
 	"testing"
-	"time"
 	"wholeops_erp/db"
 )
 
@@ -21,7 +20,7 @@ func TestGLPostingAttributionStampsActorAndReportsFilterOnIt(t *testing.T) {
 	}
 	cleanup()
 	defer cleanup()
-	today := time.Now().Format("2006-01-02")
+	today := BusinessToday() // 525.2: postings are dated by the business's day
 	post := func(id string) {
 		t.Helper()
 		if err := PostDoubleEntry(tenantID, "TestGLAttribution", id, map[string]int64{"1100": 500}, map[string]int64{"4100": 500}, "", ""); err != nil {

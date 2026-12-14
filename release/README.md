@@ -144,7 +144,9 @@ output and never stops a release or a deploy.
 
 Text the same bot from your phone and a Claude session on this laptop works on it. The
 answer comes back in the chat. The desk is `release\scripts\Watch-Telegram.ps1`. It runs
-hidden from a logon task and obeys only your private chat with the bot.
+from a logon task with no window (a headless `conhost`, because Windows Terminal ignores
+`-WindowStyle Hidden`, 522.1) and obeys only your private chat with the bot. Started
+before the network is up, it waits quietly and sends "ERP desk is on" once Telegram answers.
 
 | You send | What happens |
 |---|---|
@@ -187,13 +189,24 @@ not to main. Before the push it runs the guard tests on the laptop (335.1).
 database on GitHub's machines and runs every test of that exact commit. Its first job
 runs the guard tests (`guard-tests.txt`: tests that read the code and registers, in
 seconds) and cancels the whole run when one fails (177.7). Then engines and
-internal/server in 16 shards split by last run's times (`test-times.json`, the same
+internal/server in 4 shards split by last run's times (`test-times.json`, the same
 split as the laptop's G10), the other packages in one job. A failed test is rerun
-alone twice; a pass then counts as flaky. Beside the tests, each run of each
-browser-budget profile (`perf-budget.cjs --profiles <one> --part <i>/3 --no-server`)
-and the seven journeys (`journeylab journey`) run in their own jobs, each on its own
-fresh candidate server, side by side (335.3: one after another they took ~45 minutes;
-365.7: one job per run takes ~5 minutes, a profile's three runs in one job took ~11).
+alone twice; a pass then counts as flaky. Once the guards, checks and tests pass,
+each browser-budget profile (its three runs, `perf-budget.cjs --profiles <one> --part
+<i>/3 --no-server`, one after another) and the seven journeys (`journeylab journey`)
+run in their own jobs, each on its own fresh candidate server, side by side.
+**Minutes (530, owner 2026-12-13: free only, under 2,000 a month):** 16 shards and one
+job per budget run (335.3, 365.7) were faster to wait for but cost ~160 minutes a
+passing run; 4 shards, one job per profile, and the browser checks only after the tests
+cost ~120, and a run whose tests fail stops at ~45 instead of ~130. The wait for a
+passing run is ~30 minutes. `ci.yml` skips a push that holds only the records commit's
+files (530.3). One **Build once** job compiles the server, `minttoken`, `journeylab` and
+the two test programs and migrates one empty database; the shards, the budget jobs, the
+journeys and the evidence job download them instead of each compiling and migrating
+(530.9, ~15 minutes less a run, ~3 minutes longer before the tests start). The database
+travels as its data folder, copied after a clean stop and started in each job with
+`docker run`, never as a `pg_dump`: a restore re-prints an index's `IN (...)` filter,
+and `TestStage47MasterSearchUsesTrigramIndex` compares that text.
 The evidence job joins the parts (`perf-budget.cjs --merge`: each profile's runs put
 back together, one server probe over every URL they called, the ratchet and the gate
 record; a profile missing a run is not recorded), takes the journeys' record, and judges both with
@@ -216,6 +229,7 @@ A release problem these did not catch is a missing gate: add it to
 | G0a Lock | one release at a time: `reports\release.lock` (pid + start time) taken atomically, freed on every exit; a lock whose process is gone is taken over | 2026-10-26: two queued runs went G0-G10 side by side and each stopped at G11 on the other's `index.lock` |
 | G0a Stay awake | the Release and Deploy clicks ask Windows not to sleep while they run (`Set-StayAwake` in `ReleaseCommon.ps1`; the screen may still turn off) | 489.4 (2026-12-08): the laptop slept for idleness at 06:45 in the middle of release 489's G10 and woke at 08:25; Go's 60-minute test timer counted the time asleep and killed a passing internal/server part |
 | G0 Preflight | on main, nothing staged, not behind origin, Postgres up | 2026-10-18/19: sessions still writing files during a release |
+| G0 / D0 GitHub account | first thing in both clicks: `Use-ReleaseGitHubAccount` (`ReleaseCommon.ps1`) takes the token of `config.json`'s `githubAccount` (Vishalnayak226) from gh's sign-in store and gives it to every `gh` call (`GH_TOKEN`) and every git fetch/push (git's GitHub sign-in becomes `gh auth git-credential` for that run only; Credential Manager is never asked, nothing prompts), whatever account gh or Credential Manager has active. Release then proves the push (API rights, a `--dry-run` push that sends nothing) and, when the release changes `.github/workflows`, that the token has GitHub's `workflow` right; **stops** in seconds with the fix (`gh auth login`, or `gh auth refresh -h github.com -s workflow`, as that account). The repo's own `.git/config` sends plain pushes through the same token by name | 525.1/526.1 (2026-12-13): a second GitHub account signed in for another project left Credential Manager with two accounts, and a push with nobody to pick one stopped at "could not read Username". 530.8: that account then took Windows' single github.com sign-in (it may only read this repo), and gh's token lacked `workflow`, so the trial push of 530's `release.yml` was refused - G13 would have failed after 30 minutes of gates |
 | G0 Handover budget | `docs/ai_handover.md` (unless held) has at most 150 lines, as doclint's handover-budget rule wants; **stops** before the quiet wait and names the fix (move released §6 entries, word for word, to the newest dated file under `docs/archive/handovers/`); counted again on the snapshot right after it is copied | 351.7 (2026-11-30): the 09:31 click stopped at G7 doclint, 4 minutes in, on a 151-line handover page; 2026-12-08 01:41: an entry written during the quiet wait took the page over after G0 counted it |
 | G0 Quiet tree | **waits** until no file that ships (held paths, deletions and the records every session writes - tracker, its archive, ledger, handover - skipped) changed in the last `quietMinutes` (config 10, `-QuietMinutes`), printing the newest busy files every 2 min. After one such window, what is still being written is **held for this run**, a whole ask at a time: every file of the board card that names a busy file (a file on no card alone). The report and the phone name each held ask and any held file another card also changes; `hold.txt` is not touched, so the next release looks again. A dry run does not wait. Runs before G0b, so no session is held while it waits | 351.5 (2026-11-30): the click stopped at 09:26 on two tracker/handover status lines written a minute before; 428.4 (0.35.0, 2026-12-02): ask 427 was written from 18:02 to 18:20, so the wait ran to its 30-min cap and the release never started |
 | G0 GitHub runner load | with tests on GitHub: `ReleaseCommon.ps1` loads in a child `pwsh` with `TEMP`/`TMP`/`USERPROFILE` removed, as on the Linux runner; **stops** if it fails | 204.1 (2026-11-15): 0.25.0's GitHub run died on `Join-Path $env:TEMP` in `ReleaseCommon.ps1` before any test ran; the push had already happened |
@@ -279,9 +293,9 @@ After a release, the session commits the three working records (and D6s code map
 The release notes, the Knowledge Center and the backlog map are made from the ledger
 and the tracker, so stage the records first, then run
 `pwsh release\scripts\Update-RecordsDocs.ps1`: it regenerates the Content docs in a
-worktree of HEAD plus the staged records and stages the outputs that changed. Without
-them ci.ymls *Generated documentation* check fails on main until the next release
-(232.1). Deploys D0a treats those outputs like the records.
+worktree of HEAD plus the staged records and stages the outputs that changed, so the
+next Release's G7 finds them current (232.1). A push of only these files no longer runs
+`ci.yml` at all (530.3). Deploys D0a treats those outputs like the records.
 
 ## Server cleanup
 

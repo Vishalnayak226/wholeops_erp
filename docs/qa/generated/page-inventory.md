@@ -379,7 +379,7 @@ Owners: not in the plan's table. Live inspection: not recorded.
 | GET | `/api/v1/store-app/receive/{kind}/{id}` | `handleStoreAppReceiveDocument` |  | signed-in: inventory.default | every signed-in role | `IsModuleEnabled`, `StoreAppReceiveDocument` | `engines/custom_orders_stage148_36_test.go` +4 |
 | GET | `/api/v1/store-app/receive` | `handleStoreAppReceiveList` |  | signed-in: inventory.default | every signed-in role | `StoreAppReceiveList`, `IsModuleEnabled` | `engines/custom_orders_stage148_36_test.go` +4 |
 | GET | `/api/v1/store-app/sources` | `handleStoreAppSources` | inventory | signed-in: inventory.default | every signed-in role | `StoreAppStockSources` | **none** |
-| POST | `/api/v1/transfer/receive` | `handleReceiveTransferOrder` | inventory | signed-in: inventory.default | every signed-in role | `TransferOpenLines`, `ReceiveTransferOrderLines` | `engines/atomicity_commands_test.go` +7 |
+| POST | `/api/v1/transfer/receive` | `handleReceiveTransferOrder` | inventory | signed-in: inventory.default | every signed-in role | `TransferOpenLines`, `ReceiveTransferOrderLines` | `engines/atomicity_commands_test.go` +8 |
 | POST | `/api/v1/transfer/submit` | `handleSubmitTransferOrder` | inventory | signed-in: inventory.default | every signed-in role | `SubmitTransferOrderForApproval` | `engines/transfer_lifecycle_test.go` |
 
 ### `public/store/store-today.js`
@@ -891,7 +891,7 @@ Owners: M25, M26. Live inspection: not recorded.
 | GET | `/api/v1/dashboards/custom` | `handleCustomDashboards` | reports | signed-in: reports.default | every signed-in role | `ListCustomDashboards`, `SaveCustomDashboard` | `engines/dashboard_custom_test.go` +1 |
 | POST | `/api/v1/dashboards/custom` | `handleCustomDashboards` | reports | signed-in: reports.default | every signed-in role | `ListCustomDashboards`, `SaveCustomDashboard` | `engines/dashboard_custom_test.go` +1 |
 | GET | `/api/v1/dashboards/datasets` | `handleDashboardDatasets` | reports | signed-in: reports.default | every signed-in role | `ListDashboardDatasets`, `RoleSeesMoney` +2 | `engines/auth_sessions_test.go` +9 |
-| POST | `/api/v1/dashboards/export` | `handleDashboardExport` | reports | signed-in: reports.default | every signed-in role | `DashboardDatasetByKey`, `RunDatasetQuery` +2 | `engines/acquirer_upi_statements_test.go` +52 |
+| POST | `/api/v1/dashboards/export` | `handleDashboardExport` | reports | signed-in: reports.default | every signed-in role | `DashboardDatasetByKey`, `RunDatasetQuery` +2 | `engines/acquirer_upi_statements_test.go` +58 |
 | GET | `/api/v1/dashboards/home` | `handleHomeDashboard` | reports | signed-in: reports.default | every signed-in role | `HomeDashboardFor` | `engines/dashboard_custom_test.go` |
 | POST | `/api/v1/dashboards/query` | `handleDashboardQuery` | reports | signed-in: reports.default | every signed-in role | `RunDatasetQuery` | `internal/server/security_read_only_test.go` +5 |
 | ANY | `/api/v1/doc/{doctype}` | `handleGenericDoc` |  | signed-in: doc.default | every signed-in role | `SupplierCodeForUser`, `ModuleForDoctype` +110 | `internal/server/action_only_status_test.go` +228 |
@@ -2375,7 +2375,7 @@ Owners: M01, M30. Live inspection: not recorded.
 | Method | Route | Handler | Gate | Capability | Roles | Command | Tests |
 |---|---|---|---|---|---|---|---|
 | POST | `/api/v1/admin/setup-workbook/apply` | `handleSetupWorkbookApply` |  | admin: admin.setup-workbook | Super Admin, Admin, Setup Operator | `ReadXLSX`, `GetDocTypeMeta` +3 | `internal/server/setup_workbook_test.go` +25 |
-| GET | `/api/v1/admin/setup-workbook/export` | `handleSetupWorkbookExport` |  | admin: admin.setup-workbook | Super Admin, Admin, Setup Operator | `BusinessToday` | `internal/server/security_ops_test.go` +48 |
+| GET | `/api/v1/admin/setup-workbook/export` | `handleSetupWorkbookExport` |  | admin: admin.setup-workbook | Super Admin, Admin, Setup Operator | `BusinessToday` | `internal/server/security_ops_test.go` +54 |
 | POST | `/api/v1/admin/setup-workbook/preview` | `handleSetupWorkbookPreview` |  | admin: admin.setup-workbook | Super Admin, Admin, Setup Operator | `ReadXLSX`, `GetDocTypeMeta` | `internal/server/setup_workbook_test.go` +25 |
 | GET | `/api/v1/admin/setup-workbook/runs/{id}/file` | `handleSetupWorkbookRunFile` |  | admin: admin.setup-workbook | Super Admin, Admin, Setup Operator | `GetSetupWorkbookRun`, `GetSetupWorkbookRunFile` | `internal/server/setup_operator_test.go` |
 | GET | `/api/v1/admin/setup-workbook/runs/{id}` | `handleSetupWorkbookRun` |  | admin: admin.setup-workbook | Super Admin, Admin, Setup Operator | `GetSetupWorkbookRun` | `internal/server/setup_operator_test.go` |
@@ -2508,7 +2508,7 @@ Owners: not in the plan's table. Live inspection: not recorded.
 | POST | `/api/v1/finance/tds/certificates` | `handleOpenTDSCertificate` |  | signed-in: finance.post | Super Admin, Admin, Administrator, Accounts Payable, Accounts Receivable, Accountant | `OpenTDSCertificate` | `engines/tds_vendor_returns_test.go` |
 | POST | `/api/v1/finance/tds/deposit/{id}/challan` | `handleRecordTDSChallan` |  | signed-in: finance.post | Super Admin, Admin, Administrator, Accounts Payable, Accounts Receivable, Accountant | `RecordTDSChallan` | `engines/tds_vendor_returns_test.go` |
 | POST | `/api/v1/finance/tds/deposit` | `handleCreateTDSDeposit` |  | signed-in: finance.post | Super Admin, Admin, Administrator, Accounts Payable, Accounts Receivable, Accountant | `CreateTDSDeposit` | `engines/tds_vendor_returns_test.go` |
-| GET | `/api/v1/finance/tds/due` | `handleTDSDue` |  | signed-in: finance.default | every signed-in role | `TDSDueList`, `BusinessToday` | `engines/acquirer_upi_statements_test.go` +46 |
+| GET | `/api/v1/finance/tds/due` | `handleTDSDue` |  | signed-in: finance.default | every signed-in role | `TDSDueList`, `BusinessToday` | `engines/acquirer_upi_statements_test.go` +52 |
 
 ### `public/view-transfer-allocation.js`
 
@@ -2534,7 +2534,7 @@ Owners: M07, M10, M20. Live inspection: not recorded.
 | POST | `/api/v1/transfer/cancel` | `handleCancelTransferOrder` | inventory | signed-in: inventory.default | every signed-in role | `CancelTransferOrder` | `engines/posted_stays_posted_test.go` +3 |
 | GET | `/api/v1/transfer/detail` | `handleTransferDetail` | inventory | signed-in: inventory.default | every signed-in role | `GetTransferDetail` | **none** |
 | POST | `/api/v1/transfer/dispatch` | `handleDispatchTransferOrder` | inventory | signed-in: inventory.default | every signed-in role | `DispatchTransferOrderOpts` | `internal/server/admission_till_write_test.go` +1 |
-| POST | `/api/v1/transfer/receive` | `handleReceiveTransferOrder` | inventory | signed-in: inventory.default | every signed-in role | `TransferOpenLines`, `ReceiveTransferOrderLines` | `engines/atomicity_commands_test.go` +7 |
+| POST | `/api/v1/transfer/receive` | `handleReceiveTransferOrder` | inventory | signed-in: inventory.default | every signed-in role | `TransferOpenLines`, `ReceiveTransferOrderLines` | `engines/atomicity_commands_test.go` +8 |
 | POST | `/api/v1/transfer/return` | `handleReturnTransferToSource` | inventory | signed-in: inventory.default | every signed-in role | `ReturnTransferToSource` | `engines/inventory_transit_posting_test.go` +1 |
 | POST | `/api/v1/transfer/submit` | `handleSubmitTransferOrder` | inventory | signed-in: inventory.default | every signed-in role | `SubmitTransferOrderForApproval` | `engines/transfer_lifecycle_test.go` |
 | POST | `/api/v1/wms/cartonization/suggest` | `handleCartonizationSuggest` | wms | signed-in: wms.default | every signed-in role | `SuggestCartonization` | `engines/wms_enterprise_test.go` |
@@ -2675,8 +2675,8 @@ Owners: M08–M11. Live inspection: not recorded.
 |---|---|---|---|---|---|---|---|
 | ANY | `/api/v1/doc/{doctype}` | `handleGenericDoc` |  | signed-in: doc.default | every signed-in role | `SupplierCodeForUser`, `ModuleForDoctype` +110 | `internal/server/action_only_status_test.go` +228 |
 | POST | `/api/v1/wms/billing/invoices` | `handleCapturedChargeInvoice` | wms | signed-in: wms.default | every signed-in role | `GenerateInvoiceFromCapturedCharges` | `engines/wms_labour_billing_depth_test.go` |
-| GET | `/api/v1/wms/billing/review` | `handleBillingReview` | wms | signed-in: wms.default | every signed-in role | `BillingReview` | `engines/wms_outbound_work_test.go` |
-| POST | `/api/v1/wms/billing/storage/capture` | `handleCaptureStorageCharges` | wms | signed-in: wms.default | every signed-in role | `CaptureStorageCharges` | `engines/wms_labour_billing_depth_test.go` |
+| GET | `/api/v1/wms/billing/review` | `handleBillingReview` | wms | signed-in: wms.default | every signed-in role | `BillingReview` | `engines/wms_outbound_work_test.go` +1 |
+| POST | `/api/v1/wms/billing/storage/capture` | `handleCaptureStorageCharges` | wms | signed-in: wms.default | every signed-in role | `CaptureStorageCharges` | `engines/wms_labour_billing_depth_test.go` +1 |
 | GET | `/api/v1/wms/labor/plan` | `handleLaborPlan` | wms | signed-in: wms.default | every signed-in role | `GetLaborPlan` | `engines/wms_labour_billing_depth_test.go` |
 | GET | `/api/v1/wms/labor/standard-preview` | `handleLaborStandardPreview` | wms | signed-in: wms.default | every signed-in role | `ExplainLaborStandard` | `engines/wms_outbound_work_test.go` |
 
@@ -2751,7 +2751,7 @@ Settings → Configuration renders the settings registry by module, through the 
 |---|---|---|---|---|---|---|---|
 | GET | `/api/v1/admin/settings` | `handleGetSettings` |  | admin: admin.settings | Super Admin, Admin, Setup Operator | `RoleHasCapability`, `ListSettingsWithValues` +1 | `internal/server/security_read_only_test.go` +5 |
 | PUT | `/api/v1/admin/settings` | `handleUpdateSettings` |  | admin: admin.settings | Super Admin, Admin, Setup Operator | `RoleHasCapability`, `SettingIsAdminOnly` +2 | `internal/server/security_read_only_test.go` +155 |
-| POST | `/api/v1/shopify/{channel}/settings` | `handleShopifySettings` |  | signed-in: oms.default | every signed-in role | `SaveShopifySettings` | `engines/channel_listings_test.go` +5 |
+| POST | `/api/v1/shopify/{channel}/settings` | `handleShopifySettings` |  | signed-in: oms.default | every signed-in role | `SaveShopifySettings` | `engines/channel_listings_test.go` +6 |
 
 | Module | Settings |
 |---|---|
@@ -2962,7 +2962,7 @@ Integration, device, webhook or customer-link routes, calls built in a way the s
 | POST | `/api/v1/orders/{id}/release-to-fulfillment` | `handleReleaseOrderToFulfillment` | oms | signed-in: oms.default | every signed-in role | `ReleaseOrderToFulfillment` | `engines/moving_cost_pieces_test.go` +10 |
 | POST | `/api/v1/orders/{id}/split` | `handleSplitOrder` | oms | signed-in: oms.default | every signed-in role | `SplitOrder` | `engines/oms_console_test.go` |
 | POST | `/api/v1/orders/{id}/switch-facility` | `handleSwitchOrderFacility` | oms | signed-in: oms.default | every signed-in role | `SwitchOrderFacility` | `engines/inventory_wms_step6_test.go` +1 |
-| POST | `/api/v1/pim/channels/{code}/credentials` | `handleSaveChannelCredential` | pim | signed-in: pim.default | every signed-in role | `SaveChannelCredential` | `engines/channel_bigcommerce_redelivery_test.go` +21 |
+| POST | `/api/v1/pim/channels/{code}/credentials` | `handleSaveChannelCredential` | pim | signed-in: pim.default | every signed-in role | `SaveChannelCredential` | `engines/channel_bigcommerce_redelivery_test.go` +22 |
 | POST | `/api/v1/pim/channels/{code}/pull-state` | `handlePIMChannelPullState` | pim | signed-in: pim.default | every signed-in role | `ResolvePIMBulkTargetIDs`, `BulkPullChannelState` | `engines/parity_foundations_test.go` |
 | POST | `/api/v1/pim/import-schedules/{id}/rotate-hook-token` | `handlePIMImportScheduleRotateHookToken` | pim | signed-in: pim.default | every signed-in role | `RotatePIMImportHookToken` | **none** |
 | POST | `/api/v1/pim/import/hook` | `handlePIMImportHook` | pim | public: pim.default | anyone | `ResolvePIMImportScheduleByHookToken`, `PIMImportScheduleRunAs` +4 | `engines/import_controls_test.go` +4 |
@@ -3005,7 +3005,7 @@ Integration, device, webhook or customer-link routes, calls built in a way the s
 | POST | `/api/v1/shopify/{channel}/do/{action}` | `handleShopifyAction` |  | signed-in: oms.default | every signed-in role | `LoadShopifyCredential`, `CheckShopifyChannel` +12 | `engines/channel_listings_test.go` +8 |
 | GET | `/api/v1/shopify/{channel}/links` | `handleShopifyLinks` |  | signed-in: oms.default | every signed-in role | `ListShopifyLinks` | `engines/channel_listings_test.go` +2 |
 | GET | `/api/v1/shopify/{channel}/mismatch` | `handleShopifyMismatch` |  | signed-in: oms.default | every signed-in role | `ShopifyStockMismatch` | `engines/shopify_sync_test.go` |
-| POST | `/api/v1/shopify/{channel}/settings` | `handleShopifySettings` |  | signed-in: oms.default | every signed-in role | `SaveShopifySettings` | `engines/channel_listings_test.go` +5 |
+| POST | `/api/v1/shopify/{channel}/settings` | `handleShopifySettings` |  | signed-in: oms.default | every signed-in role | `SaveShopifySettings` | `engines/channel_listings_test.go` +6 |
 | POST | `/api/v1/transfer/allocation/decide` | `handleTransferAllocationDecide` | inventory | signed-in: inventory.default | every signed-in role | `DecideAllocationRun` | `engines/transfer_allocation_test.go` |
 | GET | `/api/v1/transfer/allocation/grn-sheet` | `handleTransferAllocationGRNSheet` | inventory | signed-in: inventory.default | every signed-in role | `GetGRNAllocationSheet`, `WriteXLSXBook` | `engines/import_migration_test.go` +4 |
 | POST | `/api/v1/transfer/cancel-lines` | `handleCancelTransferLines` | inventory | signed-in: inventory.default | every signed-in role | `CancelTransferLines` | `engines/po_line_control_test.go` |
@@ -3016,8 +3016,8 @@ Integration, device, webhook or customer-link routes, calls built in a way the s
 | POST | `/api/v1/wms/batch/status` | `handleBatchStatus` | wms | signed-in: wms.default | every signed-in role | `SetBatchStatus` | `engines/traceability_test.go` |
 | GET | `/api/v1/wms/billing/charges` | `handleCapturedCharges` | wms | signed-in: wms.default | every signed-in role | `ListCapturedCharges`, `CaptureManualCharge` | `engines/wms_labour_billing_depth_test.go` +1 |
 | POST | `/api/v1/wms/billing/charges` | `handleCapturedCharges` | wms | signed-in: wms.default | every signed-in role | `ListCapturedCharges`, `CaptureManualCharge` | `engines/wms_labour_billing_depth_test.go` +1 |
-| GET | `/api/v1/wms/billing/storage` | `handleStorageBillingV2` | wms | signed-in: wms.default | every signed-in role | `GetStorageBillingV2` | `engines/wms_labour_billing_depth_test.go` |
-| POST | `/api/v1/wms/billing/storage/snapshot` | `handleStorageBalanceSnapshot` | wms | signed-in: wms.default | every signed-in role | `CaptureStorageBalanceSnapshot` | `engines/wms_labour_billing_depth_test.go` |
+| GET | `/api/v1/wms/billing/storage` | `handleStorageBillingV2` | wms | signed-in: wms.default | every signed-in role | `GetStorageBillingV2` | `engines/wms_labour_billing_depth_test.go` +1 |
+| POST | `/api/v1/wms/billing/storage/snapshot` | `handleStorageBalanceSnapshot` | wms | signed-in: wms.default | every signed-in role | `CaptureStorageBalanceSnapshot` | `engines/wms_labour_billing_depth_test.go` +1 |
 | GET | `/api/v1/wms/bin-replenishment/demand-driven` | `handleDemandDrivenReplenishmentSuggestions` | wms | signed-in: wms.default | every signed-in role | `GetDemandDrivenReplenishmentSuggestions` | `engines/wms_inventory_control_depth_test.go` |
 | GET | `/api/v1/wms/bin-replenishment/dynamic-pickface` | `handleDynamicPickFaceSuggestions` | wms | signed-in: wms.default | every signed-in role | `GetDynamicPickFaceSuggestions` | **none** |
 | POST | `/api/v1/wms/bin-replenishment/dynamic-pickface/apply` | `handleApplyDynamicPickFaceMinMax` | wms | signed-in: wms.default | every signed-in role | `ApplyDynamicPickFaceMinMax` | **none** |
