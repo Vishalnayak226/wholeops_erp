@@ -1,3 +1,5 @@
+// server: holds and resumes a bill at the till.
+
 package server
 
 import (

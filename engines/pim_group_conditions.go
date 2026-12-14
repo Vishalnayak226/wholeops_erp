@@ -1,3 +1,5 @@
+// engines: typed attribute conditions for a dynamic product group.
+
 package engines
 
 import (

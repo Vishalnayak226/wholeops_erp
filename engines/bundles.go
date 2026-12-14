@@ -1,3 +1,5 @@
+// engines: sellable stock of kits and virtual bundles, worked out from their components.
+
 package engines
 
 import (

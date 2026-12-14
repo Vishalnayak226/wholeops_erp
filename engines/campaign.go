@@ -1,3 +1,5 @@
+// engines: campaign definitions (birthday and lapsed-customer triggers) and the communication log.
+
 package engines
 
 import (

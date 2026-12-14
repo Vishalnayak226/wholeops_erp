@@ -1,3 +1,5 @@
+// engines: return dispositions - a return drives the next document.
+
 package engines
 
 import (

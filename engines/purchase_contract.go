@@ -1,3 +1,5 @@
+// engines: blanket and rate contracts with release orders.
+
 package engines
 
 import (
@@ -101,8 +103,6 @@ func orBlank(v interface{}) interface{} {
 	}
 	return v
 }
-
-func sameSku(a, b string) bool { return strings.EqualFold(strings.TrimSpace(a), strings.TrimSpace(b)) }
 
 // validatePurchaseContractSave is the contract's own save rule, run at
 // ValidateTransactionalRules (the generic record form and an import both pass it).

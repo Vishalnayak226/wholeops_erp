@@ -1,3 +1,5 @@
+// engines: the Pending gate - online orders wait until released.
+
 package engines
 
 import (

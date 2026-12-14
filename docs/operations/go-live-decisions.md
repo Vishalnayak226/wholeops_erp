@@ -16,7 +16,7 @@ superseded_by: none
 verification_scope: metadata and lifecycle classification; domain acceptance pending
 ---
 
-> Historical decision worksheet, last updated in August 2026. Preserve its decisions and execution context; its status and portal instructions are not current deployment acceptance. Use the [delivery workbook](../implementation/delivery-workbook.md), [service procedures](service-operations.md) and [live backlog](../micro_checklist.md) for current work. Store actual contacts and credentials in the approved restricted system.
+> Historical decision worksheet, last updated in August 2026. Preserve its decisions and execution context; its status and portal instructions are not current deployment acceptance. Use the [delivery workbook](../onboarding/delivery-workbook.md), [service procedures](service-operations.md) and [live backlog](../micro_checklist.md) for current work. Store actual contacts and credentials in the approved restricted system.
 
 # Go-Live Decisions — Worksheet & Execution Guide
 

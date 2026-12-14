@@ -1,3 +1,5 @@
+// engines: a bank line nothing in the books matches becomes an entry to approve.
+
 package engines
 
 import (

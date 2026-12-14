@@ -1,3 +1,5 @@
+// engines: privilege-change safety for a role's record-type grants.
+
 package engines
 
 import (

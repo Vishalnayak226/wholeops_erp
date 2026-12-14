@@ -1,3 +1,5 @@
+// server: bank statement import and the bank's payment response file.
+
 package server
 
 import (

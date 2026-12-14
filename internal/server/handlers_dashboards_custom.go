@@ -1,3 +1,5 @@
+// server: custom dashboards' datasets and queries, cut by the viewer's stores and money access.
+
 package server
 
 import (

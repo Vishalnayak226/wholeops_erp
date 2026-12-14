@@ -1,3 +1,5 @@
+// engines: RFM segmentation, points liability and Customer 360 reports.
+
 package engines
 
 import (

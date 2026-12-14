@@ -1,3 +1,5 @@
+// engines: a stored baseline for the slow-query evidence.
+
 package engines
 
 import (

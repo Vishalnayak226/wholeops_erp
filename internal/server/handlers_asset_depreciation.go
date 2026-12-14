@@ -1,3 +1,5 @@
+// server: runs asset depreciation now and previews a disposal.
+
 package server
 
 import (

@@ -1,3 +1,5 @@
+// engines: generates a batch of coupons with the same terms and unguessable codes.
+
 package engines
 
 // 397.3: Generate makes N coupons with the same terms in one go, each with an

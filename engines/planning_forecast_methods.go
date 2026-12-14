@@ -1,3 +1,5 @@
+// engines: simple forecast methods in plain Go.
+
 package engines
 
 // Item 323.18 (asks 323 and 331, decision D7): simple forecast methods in

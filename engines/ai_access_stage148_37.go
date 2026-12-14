@@ -1,3 +1,5 @@
+// engines: read-only access for AI assistants (module ai_access, off by default).
+
 package engines
 
 import (

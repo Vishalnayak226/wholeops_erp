@@ -1,3 +1,6 @@
+// synthtenant: -sandbox makes a scratch database with every migration and a small synthetic
+// client, the one command a new developer runs.
+
 package main
 
 import (

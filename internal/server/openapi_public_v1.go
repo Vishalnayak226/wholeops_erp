@@ -1,3 +1,5 @@
+// server: generates the public API's OpenAPI document from the route table.
+
 package server
 
 import (

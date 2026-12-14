@@ -1,3 +1,5 @@
+// server: payroll runs, payslip posting and employee loans.
+
 package server
 
 import (

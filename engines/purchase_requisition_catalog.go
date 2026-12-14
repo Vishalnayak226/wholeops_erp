@@ -1,3 +1,5 @@
+// engines: the server-side values of a new purchase requisition, such as its number.
+
 package engines
 
 import (

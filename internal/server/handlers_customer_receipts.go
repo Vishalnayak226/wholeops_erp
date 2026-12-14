@@ -1,3 +1,5 @@
+// server: back-office receipts across a customer's invoices, with bank, TDS and advances.
+
 package server
 
 import (

@@ -1,3 +1,5 @@
+// engines: OAuth2 client credentials for integrations, beside API keys.
+
 package engines
 
 import (

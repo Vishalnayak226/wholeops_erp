@@ -1,3 +1,5 @@
+// server: manual loyalty point adjustments, voucher overview and coupon generation.
+
 package server
 
 import (

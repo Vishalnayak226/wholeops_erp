@@ -75,7 +75,6 @@ const (
 	bBullet
 	bCode
 	bTable
-	bGap
 	bPage
 	bContents
 )
@@ -86,7 +85,6 @@ type block struct {
 	spans []Span
 	text  string
 	table Table
-	gap   float64
 }
 
 // Doc collects a document's content; Bytes lays it out.
@@ -131,9 +129,6 @@ func (d *Doc) Code(text string) { d.blocks = append(d.blocks, block{kind: bCode,
 // Table adds a table; it carries on over pages and repeats its header row.
 func (d *Doc) Table(t Table) { d.blocks = append(d.blocks, block{kind: bTable, table: t}) }
 
-// Gap adds vertical space, in points.
-func (d *Doc) Gap(points float64) { d.blocks = append(d.blocks, block{kind: bGap, gap: points}) }
-
 // PageBreak starts a new page (nothing happens at the top of a page).
 func (d *Doc) PageBreak() { d.blocks = append(d.blocks, block{kind: bPage}) }
 
@@ -176,8 +171,6 @@ func (d *Doc) layout() *layout {
 			l.code(b.text)
 		case bTable:
 			l.table(b.table)
-		case bGap:
-			l.space(b.gap)
 		case bPage:
 			if !l.top() {
 				l.newPage()

@@ -1,3 +1,6 @@
+// engines: day limits around purchasing and transfers, such as a PO's expected delivery date (each
+// 0 = off).
+
 package engines
 
 import (

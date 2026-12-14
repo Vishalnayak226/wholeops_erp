@@ -1,3 +1,5 @@
+// server: intercompany transactions and their posting.
+
 package server
 
 import (

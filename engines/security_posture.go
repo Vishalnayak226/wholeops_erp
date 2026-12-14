@@ -1,3 +1,6 @@
+// engines: the security posture, one investigation trail by correlation id, and the signed
+// forensic pack.
+
 package engines
 
 import (

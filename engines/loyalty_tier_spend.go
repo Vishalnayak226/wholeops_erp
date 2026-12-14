@@ -1,3 +1,5 @@
+// engines: a customer's tier spend kept as a running total.
+
 package engines
 
 import (

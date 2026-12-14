@@ -1,3 +1,5 @@
+// engines: smart migration - imports a client's exports from the system they are leaving.
+
 package engines
 
 // 419.4-419.6 Smart migration: a client's exports from the system they are

@@ -1,3 +1,5 @@
+// server: the promise date for a quantity of an item on a new order line.
+
 package server
 
 import (

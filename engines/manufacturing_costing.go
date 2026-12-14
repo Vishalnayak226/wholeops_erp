@@ -1,3 +1,5 @@
+// engines: what a production order records and costs as it runs.
+
 package engines
 
 import (

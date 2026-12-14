@@ -1,3 +1,6 @@
+// engines: what sits around an API key beyond its calls - the module check, sharing rules and
+// usage records.
+
 package engines
 
 import (
@@ -9,7 +12,6 @@ import (
 	"encoding/json"
 	"fmt"
 	"log"
-	"sort"
 	"strings"
 	"sync"
 	"time"
@@ -896,13 +898,6 @@ func AlertPublicAPIFault(tenantID, path string, status int, correlationID string
 	apiFaultAlerts.last[tenantID] = time.Now()
 	apiFaultAlerts.Unlock()
 	SendOpsAlert("high", "public-api", fmt.Sprintf("company %s: %s answered %d (correlation %s)", tenantID, path, status, correlationID))
-}
-
-// SortedDocumentEvents lists the event verbs in a stable order for the spec.
-func SortedDocumentEvents() []string {
-	out := append([]string(nil), APIDocumentEvents...)
-	sort.Strings(out)
-	return out
 }
 
 // DocumentEventsWanted is the cheap gate in front of the document handler: it

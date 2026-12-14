@@ -1,3 +1,5 @@
+// engines: effective-dated product changes applied on their day.
+
 package engines
 
 import (

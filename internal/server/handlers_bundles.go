@@ -1,3 +1,5 @@
+// server: a product bundle's availability and its assembly into stock.
+
 package server
 
 import (

@@ -17,7 +17,7 @@ superseded_by: none
 
 # Running the service
 
-Platform operators start here; tenant administrators use the [tenant admin manual](../user/tenant-admin-manual.html). Choose the approved environment and deployment record before running commands.
+Platform operators start here; tenant administrators use the [tenant admin manual](../manuals/tenant-admin-manual.html). Choose the approved environment and deployment record before running commands.
 
 | I need to… | Section |
 |---|---|

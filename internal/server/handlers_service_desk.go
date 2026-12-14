@@ -1,3 +1,5 @@
+// server: the read-only service desk and project context.
+
 package server
 
 import (

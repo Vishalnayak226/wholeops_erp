@@ -1,3 +1,5 @@
+// engines: decides every waiting approval the approver ticked as one batch.
+
 package engines
 
 import (

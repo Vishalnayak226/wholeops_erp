@@ -1,3 +1,5 @@
+// server: serves one product image to a marketplace holding its signed address.
+
 package server
 
 import (

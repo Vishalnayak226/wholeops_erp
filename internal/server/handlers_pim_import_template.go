@@ -1,3 +1,5 @@
+// server: PIM import templates and their preview.
+
 package server
 
 import (

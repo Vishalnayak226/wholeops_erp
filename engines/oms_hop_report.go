@@ -1,3 +1,5 @@
+// engines: the hop report - per store, pick tasks that came by a hop and their outcome.
+
 package engines
 
 // Ask 343 (332.13): the hop report.

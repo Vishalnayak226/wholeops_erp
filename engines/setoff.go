@@ -1,3 +1,5 @@
+// engines: set-off between a party's customer and vendor balances.
+
 package engines
 
 import (

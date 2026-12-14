@@ -1,3 +1,5 @@
+// engines: what one bill earns under the earn rules.
+
 package engines
 
 import (

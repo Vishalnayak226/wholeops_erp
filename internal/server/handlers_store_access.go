@@ -1,3 +1,5 @@
+// server: store access per role and user, and the working store.
+
 package server
 
 import (

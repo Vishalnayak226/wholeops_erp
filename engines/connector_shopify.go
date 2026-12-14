@@ -1,3 +1,5 @@
+// engines: the Shopify catalogue connector over the Admin GraphQL API.
+
 package engines
 
 import (

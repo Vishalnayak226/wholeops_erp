@@ -1,3 +1,5 @@
+// SOP videos: the browser actions for each recorded step.
+
 'use strict';
 
 const { showRow, showRowById, newItem, slug } = require('./scene-helpers.cjs');

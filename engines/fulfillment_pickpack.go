@@ -1,3 +1,5 @@
+// engines: separate, scan-checked pick and pack steps for a fulfilment task.
+
 package engines
 
 import (

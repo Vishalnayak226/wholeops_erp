@@ -1,3 +1,5 @@
+// server: the API access screen's routes for keys and what they may reach.
+
 package server
 
 import (

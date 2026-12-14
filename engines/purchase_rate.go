@@ -1,3 +1,5 @@
+// engines: keeps an item's purchase rate current from its matched bill.
+
 package engines
 
 import (

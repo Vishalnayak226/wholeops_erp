@@ -1,3 +1,5 @@
+// engines: lost sales and substitutions recorded at the till.
+
 package engines
 
 // Item 323.17 (ask 331, D11): lost sales and substitutions at the till. When a

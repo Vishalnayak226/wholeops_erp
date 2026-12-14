@@ -1,3 +1,5 @@
+// server: a PO's ordered-to-paid view, and short-closing or cancelling it.
+
 package server
 
 import (

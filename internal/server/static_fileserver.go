@@ -1,3 +1,5 @@
+// server: serves public/ with no directory listing.
+
 package server
 
 import (

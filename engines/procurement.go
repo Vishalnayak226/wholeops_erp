@@ -1,3 +1,5 @@
+// engines: converts an approved purchase requisition into a purchase order.
+
 package engines
 
 import (

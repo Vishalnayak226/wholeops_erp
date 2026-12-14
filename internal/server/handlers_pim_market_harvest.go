@@ -1,3 +1,5 @@
+// server: the market-price harvester and its runs.
+
 package server
 
 import (

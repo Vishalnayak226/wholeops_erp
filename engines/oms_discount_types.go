@@ -1,3 +1,5 @@
+// engines: discount types on orders that come through the OMS.
+
 package engines
 
 import (

@@ -1,3 +1,6 @@
+// engines: the cashier-adds-customers heal - lets an older client's Cashier role add customers at
+// the till.
+
 package engines
 
 import (

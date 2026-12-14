@@ -1,3 +1,5 @@
+// installcheck: free disk space on Linux and macOS, for the disk check.
+
 //go:build !windows
 
 package main

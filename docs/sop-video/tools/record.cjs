@@ -1,3 +1,5 @@
+// SOP videos: records one step's clip by driving the browser against a loopback test ERP.
+
 'use strict';
 const fs = require('node:fs');
 const path = require('node:path');

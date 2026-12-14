@@ -1,3 +1,5 @@
+// engines: turns aged stock into a draft markdown plan.
+
 package engines
 
 import (

@@ -1,3 +1,5 @@
+// engines: who saved a connector credential, when it was last used, and its optional expiry.
+
 package engines
 
 import (

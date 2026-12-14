@@ -1,3 +1,5 @@
+// server: compresses responses and caches static files.
+
 package server
 
 import (

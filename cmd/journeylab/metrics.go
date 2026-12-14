@@ -1,3 +1,6 @@
+// journeylab: pure arithmetic for the evidence (percentiles, error counts), kept apart so every
+// figure can be unit-tested.
+
 package main
 
 import (

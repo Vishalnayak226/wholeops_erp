@@ -1,3 +1,6 @@
+// engines: audit evidence - independently signed events and checkpoints, and verification of the
+// chain.
+
 package engines
 
 import (

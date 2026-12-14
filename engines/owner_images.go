@@ -1,3 +1,5 @@
+// engines: images for a design and each of its combination ids.
+
 package engines
 
 import (

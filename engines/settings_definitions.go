@@ -1,3 +1,5 @@
+// engines: the setting definitions.
+
 package engines
 
 import "fmt"

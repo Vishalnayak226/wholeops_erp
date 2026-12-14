@@ -1,3 +1,5 @@
+// engines: explicit meaning for each field, so code never guesses a field's role from its name.
+
 package engines
 
 import "strings"

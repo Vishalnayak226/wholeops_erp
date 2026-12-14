@@ -1,3 +1,5 @@
+// engines: finance exceptions - every gap in the books has an owner and a deadline.
+
 package engines
 
 // Item 340.14 (ask 340, blueprint EX-01..EX-05, OR-03): every gap in the

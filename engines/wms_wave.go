@@ -1,3 +1,5 @@
+// engines: waves and wave templates.
+
 package engines
 
 import (

@@ -1,3 +1,5 @@
+// SOP videos: checks the manifest, narrations and clip files agree before a chapter is assembled.
+
 'use strict';
 const fs = require('node:fs');
 const path = require('node:path');

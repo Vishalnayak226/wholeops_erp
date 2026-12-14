@@ -1,3 +1,6 @@
+// journeylab: kills the server mid-import (313.3) and checks the import finishes with nothing lost
+// or doubled.
+
 package main
 
 import (

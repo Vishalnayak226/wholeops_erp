@@ -1,3 +1,5 @@
+// engines: the markdown calendar - planned price cuts between two dates.
+
 package engines
 
 import (

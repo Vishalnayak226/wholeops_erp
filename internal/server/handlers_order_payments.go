@@ -1,3 +1,5 @@
+// server: one payment move on an order (capture, refund, chargeback).
+
 package server
 
 import (

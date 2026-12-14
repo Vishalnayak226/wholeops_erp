@@ -1,3 +1,5 @@
+// engines: a returned gift reverses the promotional expense its sale charged.
+
 package engines
 
 import (

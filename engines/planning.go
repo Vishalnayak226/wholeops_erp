@@ -1,3 +1,5 @@
+// engines: planning basics - forecasting, reorder points, pegging and capacity.
+
 package engines
 
 import (

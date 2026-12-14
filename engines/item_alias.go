@@ -1,3 +1,5 @@
+// engines: the item alias - the printed name, generated from the item's own fields.
+
 package engines
 
 import (

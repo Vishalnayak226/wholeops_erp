@@ -1,3 +1,6 @@
+// engines: gives a client its product attributes from the attribute library, which the client can
+// then switch off.
+
 package engines
 
 import (

@@ -1,3 +1,5 @@
+// server: a staged import, upload, check, preview, approve, commit and reconcile.
+
 package server
 
 import (

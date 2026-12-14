@@ -1,3 +1,5 @@
+// engines: what a cashier sees about a known customer at the till.
+
 package engines
 
 import (

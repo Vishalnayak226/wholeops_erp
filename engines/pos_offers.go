@@ -1,3 +1,5 @@
+// engines: the till's offer evaluator.
+
 package engines
 
 import (

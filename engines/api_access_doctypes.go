@@ -1,3 +1,6 @@
+// engines: which document types an API key may reach, and whether it may read only or read and
+// write each one.
+
 package engines
 
 // API access: which document types a key may reach (205.6). Every document type

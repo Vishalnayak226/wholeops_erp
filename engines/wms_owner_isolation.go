@@ -1,3 +1,5 @@
+// engines: keeps each owner's stock apart in a mixed-owner (3PL) warehouse.
+
 package engines
 
 import (

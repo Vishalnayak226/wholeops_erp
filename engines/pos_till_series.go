@@ -1,3 +1,5 @@
+// engines: an offline till's own bill number series.
+
 package engines
 
 import (

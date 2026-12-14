@@ -1,3 +1,5 @@
+// server: where each error code is explained in the in-app help.
+
 package server
 
 import (

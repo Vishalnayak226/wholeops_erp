@@ -1,3 +1,6 @@
+// engines: add-ons installed from a versioned manifest - who made one, what it may touch, and
+// installing, upgrading and removing it.
+
 package engines
 
 import (

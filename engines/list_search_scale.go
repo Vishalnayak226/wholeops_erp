@@ -1,3 +1,5 @@
+// engines: how a list search tells a big record set from a small one and searches each.
+
 package engines
 
 import (

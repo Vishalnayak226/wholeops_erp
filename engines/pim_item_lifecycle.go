@@ -1,3 +1,5 @@
+// engines: the product lifecycle - launch, active, phase-out and end of life.
+
 package engines
 
 import (

@@ -1,3 +1,5 @@
+// engines: Shopify as a full SDK connector - orders, stock, prices and fulfilment.
+
 package engines
 
 import (

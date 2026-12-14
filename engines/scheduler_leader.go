@@ -1,3 +1,5 @@
+// engines: one scheduler leader per database.
+
 package engines
 
 import (

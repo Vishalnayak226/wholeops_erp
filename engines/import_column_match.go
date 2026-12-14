@@ -1,3 +1,5 @@
+// engines: recognises an import file's columns instead of needing exact field names.
+
 package engines
 
 import (

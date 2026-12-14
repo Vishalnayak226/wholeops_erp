@@ -1,3 +1,6 @@
+// server: a migration from another system, read whole, recognised, then loaded through staged
+// imports.
+
 package server
 
 import (

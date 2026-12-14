@@ -1,3 +1,5 @@
+// engines: presets for the systems a client may be moving from.
+
 package engines
 
 // 419.9: the systems a client may be moving from. A preset knows a system's

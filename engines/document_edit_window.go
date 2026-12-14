@@ -1,3 +1,5 @@
+// engines: the edit window - how long after creation a document may still be edited.
+
 package engines
 
 import (

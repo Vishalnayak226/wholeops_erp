@@ -1,3 +1,5 @@
+// engines: digital-shelf drift - where a channel listing no longer matches the item master.
+
 package engines
 
 import (

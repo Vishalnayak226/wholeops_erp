@@ -1,3 +1,5 @@
+// engines: customer advances - money paid now for a later purchase.
+
 package engines
 
 import (

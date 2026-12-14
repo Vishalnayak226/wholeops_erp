@@ -1,3 +1,5 @@
+// server: the API docs as a PDF to share, made from the same spec as the Docs page.
+
 package server
 
 import (

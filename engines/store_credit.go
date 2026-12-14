@@ -1,3 +1,5 @@
+// engines: store credit - a return's money kept for the customer's next purchase.
+
 package engines
 
 import (

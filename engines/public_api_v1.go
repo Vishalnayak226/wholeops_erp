@@ -1,3 +1,5 @@
+// engines: the public API's read model - what a public response may contain.
+
 package engines
 
 import (

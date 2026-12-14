@@ -1,3 +1,6 @@
+// engines: the KPI contract - every dashboard figure says what it counts, over what period and
+// against what target.
+
 package engines
 
 import (

@@ -1,3 +1,5 @@
+// server: files a vendor onboarding request for approval.
+
 package server
 
 import (

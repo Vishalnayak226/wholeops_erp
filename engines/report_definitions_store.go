@@ -1,3 +1,6 @@
+// engines: store reports - stock by the store's own locations and customers sharing a mobile
+// number.
+
 package engines
 
 import (

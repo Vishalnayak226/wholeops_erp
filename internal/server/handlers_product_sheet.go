@@ -1,3 +1,5 @@
+// server: the wide product sheet, previewed first, then imported whole or not at all.
+
 package server
 
 import (

@@ -1,3 +1,6 @@
+// engines: deferred revenue, prepaid expense amortisation, recurring billing and price-list
+// versions.
+
 package engines
 
 import (

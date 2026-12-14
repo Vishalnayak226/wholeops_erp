@@ -1,3 +1,5 @@
+// engines: the closing stock of every item at every location, one row a day.
+
 package engines
 
 // Item 323.4 (asks 323 and 331): the closing stock of every item at every
@@ -24,17 +26,6 @@ import (
 )
 
 const PlanningPositionRebuildJob = "planning.position_rebuild"
-
-// SnapshotDailyPosition writes today's position for every item and location
-// (upsert, so it can run as often as the worker ticks). Rebuilt rows for today
-// are replaced too: the live book is better than the ledger's sum.
-func SnapshotDailyPosition(tenantID string) (int64, error) {
-	schema, err := db.GetTenantSchema(tenantID)
-	if err != nil {
-		return 0, err
-	}
-	return snapshotDailyPosition(schema)
-}
 
 func snapshotDailyPosition(schema string) (int64, error) {
 	res, err := db.DB.Exec(fmt.Sprintf(`

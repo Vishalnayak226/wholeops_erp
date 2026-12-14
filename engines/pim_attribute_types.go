@@ -1,3 +1,5 @@
+// engines: attribute types, and checking a value against its attribute's definition.
+
 package engines
 
 import (

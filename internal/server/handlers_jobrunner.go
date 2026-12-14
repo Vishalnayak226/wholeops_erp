@@ -1,3 +1,5 @@
+// server: lists, retries and cancels background jobs.
+
 package server
 
 import (

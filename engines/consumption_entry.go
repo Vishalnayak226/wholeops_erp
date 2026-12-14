@@ -1,3 +1,5 @@
+// engines: consumption entries - stock consumed with no sale to hang it on.
+
 package engines
 
 import (

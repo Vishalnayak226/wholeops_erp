@@ -59,7 +59,7 @@ try {
     Assert-ReadOnly 'go' @('run', './cmd/gendocs', '-check') $false
     Assert-ReadOnly 'go' @('run', './cmd/genkb', '-check') $false
     $release = (Get-Content -LiteralPath 'internal/server/VERSION' -Raw).Trim()
-    Assert-ReadOnly 'go' @('run', './cmd/genkb', '-manuals', 'docs/governance/manual-selection.json', '-release', $release, '-out', 'docs/user', '-check') $false
+    Assert-ReadOnly 'go' @('run', './cmd/genkb', '-manuals', 'docs/governance/manual-selection.json', '-release', $release, '-out', 'docs/manuals', '-check') $false
     # gendocs never writes without an explicit staging root.
     Assert-ReadOnly 'go' @('run', './cmd/gendocs') $true
     # surfacescan: -check reads only, and -out to %TEMP% must keep working,
@@ -82,7 +82,7 @@ try {
     }
     Assert-ReadOnly 'pwsh' @('-NoProfile', '-File', 'docs/update-docs.ps1', '-Group', 'Content', '-Check') $null
     Assert-ReadOnly 'go' @('run', './cmd/brainmap', '-check') $null
-    foreach ($rel in @('docs/guides/error-codes.md', 'internal/kb/content/articles/report-catalog.html', 'docs/brain/brain-map.md', 'docs/user/user-manual.html', 'docs/security/attack_surface.json')) {
+    foreach ($rel in @('docs/guides/error-codes.md', 'internal/kb/content/articles/report-catalog.html', 'docs/brain/brain-map.md', 'docs/manuals/user-manual.html', 'docs/security/attack_surface.json')) {
         Add-Content -LiteralPath $rel -Value 'Intentional drift fixture.'
     }
     Assert-ReadOnly 'pwsh' @('-NoProfile', '-File', 'docs/guides/update-guides.ps1', '-Check') $true
@@ -91,7 +91,7 @@ try {
     Assert-ReadOnly 'pwsh' @('-NoProfile', '-File', 'docs/update-docs.ps1', '-Check') $true
     Assert-ReadOnly 'go' @('run', './cmd/gendocs', '-check') $true
     Assert-ReadOnly 'go' @('run', './cmd/genkb', '-check') $true
-    Assert-ReadOnly 'go' @('run', './cmd/genkb', '-manuals', 'docs/governance/manual-selection.json', '-release', $release, '-out', 'docs/user', '-check') $true
+    Assert-ReadOnly 'go' @('run', './cmd/genkb', '-manuals', 'docs/governance/manual-selection.json', '-release', $release, '-out', 'docs/manuals', '-check') $true
     Assert-ReadOnly 'go' @('run', './cmd/brainmap', '-check') $true
     Assert-ReadOnly 'go' @('run', './cmd/surfacescan', '-check') $true
     # Restore the KB drift so the next two fail for their own reason.

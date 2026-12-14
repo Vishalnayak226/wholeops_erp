@@ -1,3 +1,6 @@
+// engines: file-based sales channels - orders and stock exchanged as files until an API connector
+// is plugged in.
+
 package engines
 
 import (

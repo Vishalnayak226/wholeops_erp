@@ -1,3 +1,5 @@
+// engines: re-inspection of stock by its age, by rule per category.
+
 package engines
 
 import (

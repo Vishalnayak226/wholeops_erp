@@ -1,3 +1,5 @@
+// engines: bulk catalogue translation into locale and channel overrides.
+
 package engines
 
 import (

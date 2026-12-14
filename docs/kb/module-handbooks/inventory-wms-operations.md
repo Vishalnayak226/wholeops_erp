@@ -87,7 +87,7 @@ created here, and there is no separate "capture" step before it.
    leave it blank (`PrepareGRNReceipt`, Stage 30.2.1) — it's a required
    field on the document, so this default exists specifically so a clerk
    who filled in the PO doesn't have to retype where it ships to.
-3. Optionally enter an **ASN Reference** and click **Load Items from ASN**
+3. Optionally click **ASN**, enter an **ASN Reference** and click **Load Items from ASN**
    instead — a receipt can be pre-filled from either source.
 4. Per line: **SKU**, **Ordered Qty**, **Received Qty**, then the QC split —
    **Rejected Qty** (+ a **Rejection Reason**, required once rejected > 0) and

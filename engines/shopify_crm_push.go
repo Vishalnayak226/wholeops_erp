@@ -1,3 +1,5 @@
+// engines: sends CRM customer groups and coupon codes to Shopify.
+
 package engines
 
 // 412.1: CRM sends its customer groups and coupon codes to Shopify. Until

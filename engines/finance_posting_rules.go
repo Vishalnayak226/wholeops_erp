@@ -1,3 +1,5 @@
+// engines: the posting rules - which accounts each document posts to.
+
 package engines
 
 // Item 340.16 (ask 340, blueprint PR-01..PR-05): the posting rules are

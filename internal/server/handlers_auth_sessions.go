@@ -1,3 +1,5 @@
+// server: sign-out that ends the session on the server, so a copied token stops working.
+
 package server
 
 import (

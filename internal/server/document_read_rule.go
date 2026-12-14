@@ -1,3 +1,5 @@
+// server: the read and write rules for sessions limited to their own records of a doctype.
+
 package server
 
 import (

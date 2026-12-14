@@ -1,3 +1,5 @@
+// engines: product content assist, worked out locally with no outside service.
+
 package engines
 
 import (

@@ -1,3 +1,5 @@
+// server: an import job's failed rows, summary, download and resume.
+
 package server
 
 import (

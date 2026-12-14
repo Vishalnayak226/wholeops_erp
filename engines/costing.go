@@ -1,3 +1,5 @@
+// engines: costing and stock valuation, including landed-cost allocation.
+
 package engines
 
 import (

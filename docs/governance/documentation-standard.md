@@ -258,7 +258,7 @@ show: PO>GRN, GRN
 
 ## Curated manuals and screenshots
 
-The [manual portal](../user/manuals.md) links reading/print editions generated
+The [manual portal](../manuals/manuals.md) links reading/print editions generated
 from canonical KB topics through `manual-selection.json`. The content pipeline
 stages and hashes both manuals; no additional manual assets enter the server.
 Internal topic links and heading IDs are namespaced for the combined edition.

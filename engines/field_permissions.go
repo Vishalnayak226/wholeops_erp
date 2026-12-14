@@ -1,3 +1,5 @@
+// engines: field permissions - which roles may see or change each sensitive field.
+
 package engines
 
 import (

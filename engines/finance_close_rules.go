@@ -1,3 +1,6 @@
+// engines: month close rules - close tasks by rule, a trial-balance snapshot and a reopen scoped
+// to one area.
+
 package engines
 
 import (

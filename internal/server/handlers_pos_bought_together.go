@@ -1,3 +1,5 @@
+// server: up to three items often bought with the one in the cart, for the till.
+
 package server
 
 import (

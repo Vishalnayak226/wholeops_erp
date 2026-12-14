@@ -1,3 +1,5 @@
+// engines: loyalty - the points ledger, earning and redeeming.
+
 package engines
 
 import (

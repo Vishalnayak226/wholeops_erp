@@ -1,3 +1,6 @@
+// gendocs: writes the data dictionary from the database structure only (never rows or secrets), so
+// table docs match the schema.
+
 package main
 
 import (

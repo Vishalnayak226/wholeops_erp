@@ -1,3 +1,6 @@
+// journeylab: the soak's disturbances and checks, outbox drain after a restart, token churn, a
+// month boundary.
+
 package main
 
 import (

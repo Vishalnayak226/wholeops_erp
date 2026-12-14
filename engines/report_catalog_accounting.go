@@ -1,3 +1,5 @@
+// engines: catalogue reports for accounting.
+
 package engines
 
 import (

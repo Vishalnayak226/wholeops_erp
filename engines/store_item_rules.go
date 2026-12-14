@@ -1,3 +1,5 @@
+// engines: whether an item is sellable and stocked at each store.
+
 package engines
 
 import (

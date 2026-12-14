@@ -1,3 +1,5 @@
+// engines: mirrored fields - keeps two fields that hold the same value in step.
+
 package engines
 
 import (

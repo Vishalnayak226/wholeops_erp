@@ -1,3 +1,6 @@
+// server: the command key on commands that create money or stock records, so a retried request
+// never posts twice.
+
 package server
 
 import (

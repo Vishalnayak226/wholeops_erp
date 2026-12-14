@@ -1,3 +1,5 @@
+// engines: what a completed till sale does - stock, ledger and GST posting, and loyalty.
+
 package engines
 
 import (

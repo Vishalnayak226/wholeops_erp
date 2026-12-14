@@ -1,3 +1,5 @@
+// server: the route-capability registry, the right each route needs.
+
 package server
 
 import (

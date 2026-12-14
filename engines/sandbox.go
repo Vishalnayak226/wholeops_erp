@@ -1,3 +1,5 @@
+// engines: a self-service sandbox tenant for integrators.
+
 package engines
 
 import (

@@ -1,3 +1,5 @@
+// engines: was yesterday normal - each store's day against its usual.
+
 package engines
 
 import (

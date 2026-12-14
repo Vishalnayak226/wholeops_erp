@@ -1,3 +1,5 @@
+// engines: the allowed status transitions for each document type.
+
 package engines
 
 import (

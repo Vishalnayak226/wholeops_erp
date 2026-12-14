@@ -1,3 +1,5 @@
+// engines: the data behind the setup guidance.
+
 package engines
 
 import (

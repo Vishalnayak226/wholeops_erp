@@ -118,8 +118,8 @@ try {
         } | Sort-Object)
         $sources['kb'] = @('docs/kb/**/*.md', 'internal/kb/*.go', 'cmd/genkb/main.go')
         $generators['kb'] = 'cmd/genkb'
-        Run-Go @('run', './cmd/genkb', '-source', $kbSource, '-manuals', (Join-Path $repoRoot 'docs/governance/manual-selection.json'), '-release', $release, '-out', (Join-Path $stage 'docs/user'))
-        $sets['manuals'] = @(Get-ChildItem -LiteralPath (Join-Path $stage 'docs/user') -File | ForEach-Object { 'docs/user/' + $_.Name } | Sort-Object)
+        Run-Go @('run', './cmd/genkb', '-source', $kbSource, '-manuals', (Join-Path $repoRoot 'docs/governance/manual-selection.json'), '-release', $release, '-out', (Join-Path $stage 'docs/manuals'))
+        $sets['manuals'] = @(Get-ChildItem -LiteralPath (Join-Path $stage 'docs/manuals') -File | ForEach-Object { 'docs/manuals/' + $_.Name } | Sort-Object)
         $sources['manuals'] = @('docs/governance/manual-selection.json', 'docs/kb/**/*.md', 'internal/kb/*.go', 'internal/server/VERSION', 'cmd/genkb/main.go')
         $generators['manuals'] = 'cmd/genkb'
     }

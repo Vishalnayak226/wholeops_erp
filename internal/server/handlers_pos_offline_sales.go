@@ -1,3 +1,5 @@
+// server: checks sales rung up offline before they post.
+
 package server
 
 // Stage 49.5.6a: offline sales are validated before they post. handleCheckout

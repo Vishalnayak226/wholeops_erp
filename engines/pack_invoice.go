@@ -1,3 +1,5 @@
+// engines: makes a sales invoice from a completed pack.
+
 package engines
 
 import (

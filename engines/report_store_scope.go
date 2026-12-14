@@ -1,3 +1,5 @@
+// engines: store scope on every report run.
+
 package engines
 
 import (

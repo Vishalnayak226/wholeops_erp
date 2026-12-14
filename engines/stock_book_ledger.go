@@ -1,3 +1,5 @@
+// engines: finds drift between the stock book and the stock ledger so it can be settled.
+
 package engines
 
 import (

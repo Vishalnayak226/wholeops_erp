@@ -1,3 +1,5 @@
+// engines: a resumable upload in pieces of at most 1 MiB.
+
 package engines
 
 import (

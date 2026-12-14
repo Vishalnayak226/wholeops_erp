@@ -1,3 +1,5 @@
+// server: physical inventory and the cycle-count plan.
+
 package server
 
 import (

@@ -1,3 +1,5 @@
+// engines: remembers a trusted device after a correct authenticator code.
+
 package engines
 
 import (

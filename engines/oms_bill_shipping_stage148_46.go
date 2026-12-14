@@ -1,3 +1,5 @@
+// engines: an OMS bill carries the order's shipping charge.
+
 package engines
 
 import (

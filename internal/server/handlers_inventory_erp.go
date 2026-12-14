@@ -1,3 +1,5 @@
+// server: the Inventory module's dashboard, stock view and MRP change.
+
 package server
 
 import (

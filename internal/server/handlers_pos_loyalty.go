@@ -1,3 +1,5 @@
+// server: the one-time code and manager approval a till redemption needs before the sale.
+
 package server
 
 import (

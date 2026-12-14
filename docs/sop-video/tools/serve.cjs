@@ -1,3 +1,5 @@
+// SOP videos: the loopback player server, with byte ranges so the videos can seek.
+
 'use strict';
 const fs = require('node:fs');
 const http = require('node:http');

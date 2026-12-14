@@ -1,3 +1,5 @@
+// engines: converts an OMS order into one bill per package.
+
 package engines
 
 import (

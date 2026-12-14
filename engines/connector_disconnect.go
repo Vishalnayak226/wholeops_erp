@@ -1,3 +1,6 @@
+// engines: disconnects a connector - removes its credential and the state that would keep calling
+// the provider.
+
 package engines
 
 import (

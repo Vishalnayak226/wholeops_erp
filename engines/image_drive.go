@@ -1,3 +1,5 @@
+// engines: each client's own image drive, an S3-compatible bucket for product images.
+
 package engines
 
 import (

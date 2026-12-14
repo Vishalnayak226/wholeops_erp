@@ -1,3 +1,5 @@
+// engines: the bin-code heal - makes each bin code name one bin across the business.
+
 package engines
 
 import (

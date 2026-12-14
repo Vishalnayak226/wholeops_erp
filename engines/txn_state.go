@@ -1,3 +1,5 @@
+// engines: one set of transaction states, and one place to resolve exceptions.
+
 package engines
 
 import (

@@ -1,3 +1,5 @@
+// engines: a custom dashboard's scheduled email, carrying its charts as well as the data.
+
 package engines
 
 import (

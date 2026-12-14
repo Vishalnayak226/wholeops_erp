@@ -1,3 +1,6 @@
+// gendocs: adds each screen's business commands and their tests to the page inventory, so a change
+// shows which tests to run.
+
 package main
 
 import (

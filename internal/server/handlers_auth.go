@@ -1,3 +1,5 @@
+// server: sign-in and the MFA enrol, activate and verify steps.
+
 package server
 
 import (

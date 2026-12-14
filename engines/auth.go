@@ -1,3 +1,6 @@
+// engines: sign-in tokens - issuing, signing and parsing session tokens and the secret they are
+// signed with.
+
 package engines
 
 import (

@@ -1,3 +1,5 @@
+// engines: ready-made journeys - welcome, thank-you, birthday, anniversary and others.
+
 package engines
 
 import (

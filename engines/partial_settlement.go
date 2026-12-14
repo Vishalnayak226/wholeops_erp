@@ -1,3 +1,5 @@
+// engines: part-settlement of receivables and payables, and credit notes against an invoice.
+
 package engines
 
 import (

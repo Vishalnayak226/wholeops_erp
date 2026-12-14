@@ -1,3 +1,5 @@
+// engines: report column filters and sort.
+
 package engines
 
 import (

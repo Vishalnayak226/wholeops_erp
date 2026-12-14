@@ -1,3 +1,6 @@
+// SOP videos: tests the manifest and player, derived from the manifest so they hold as chapters
+// are added.
+
 'use strict';
 const test = require('node:test');
 const assert = require('node:assert/strict');

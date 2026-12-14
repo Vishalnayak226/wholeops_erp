@@ -1,3 +1,5 @@
+// engines: encrypts the security evidence pack with a passphrase.
+
 package engines
 
 import (

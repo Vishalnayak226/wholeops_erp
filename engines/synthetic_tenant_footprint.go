@@ -1,3 +1,5 @@
+// engines: bytes per business transaction, measured on a synthetic tenant.
+
 package engines
 
 import (

@@ -1,3 +1,6 @@
+// reset_mfa: clears a locked-out user's MFA from the host shell, with an audit row, for when no
+// admin can do it in the app.
+
 package main
 
 // 24.38: host-shell access to run this tool at all is an inherent,

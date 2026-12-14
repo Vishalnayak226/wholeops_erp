@@ -1,3 +1,5 @@
+// engines: the audit log and system error log, with the audit chain check.
+
 package engines
 
 import (

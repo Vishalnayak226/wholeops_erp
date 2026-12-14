@@ -1,3 +1,5 @@
+// engines: what erasure and correction reach beyond the customer record.
+
 package engines
 
 import (

@@ -1,3 +1,5 @@
+// server: Settings > Migration history, the old system's past documents posted up to the cut-over.
+
 package server
 
 import (

@@ -1,3 +1,5 @@
+// engines: switches off the login of an employee who has left.
+
 package engines
 
 import (

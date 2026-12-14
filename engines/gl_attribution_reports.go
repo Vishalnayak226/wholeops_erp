@@ -1,3 +1,5 @@
+// engines: the general journal and the reports on who posted each ledger line and from what.
+
 package engines
 
 import (

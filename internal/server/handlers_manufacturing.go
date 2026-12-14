@@ -1,3 +1,5 @@
+// server: partial production completion, scrap and related manufacturing actions.
+
 package server
 
 import (

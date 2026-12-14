@@ -1,3 +1,5 @@
+// engines: the connector SDK - the descriptor and capabilities every channel connector declares.
+
 package engines
 
 import (

@@ -1,3 +1,5 @@
+// server: Settings > Add-ons, installing and approving a partner's add-on and handing it a key.
+
 package server
 
 import (

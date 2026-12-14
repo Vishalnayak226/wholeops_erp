@@ -1,3 +1,6 @@
+// securityscan: compares the live routes and jobs to the approved attack-surface profile, so
+// unexpected exposure blocks a release.
+
 package securityscan
 
 import (

@@ -1,3 +1,5 @@
+// server: the transfer order lifecycle around dispatch, receipt and approval.
+
 package server
 
 import (

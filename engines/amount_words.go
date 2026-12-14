@@ -1,3 +1,5 @@
+// engines: amount in words for printed documents, in the Indian numbering system.
+
 package engines
 
 import (

@@ -1,3 +1,5 @@
+// engines: registers every report into the report catalogue.
+
 package engines
 
 import (

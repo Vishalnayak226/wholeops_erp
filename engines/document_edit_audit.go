@@ -1,3 +1,5 @@
+// engines: one signed edit audit row per record change, whichever way the change arrives.
+
 package engines
 
 import (

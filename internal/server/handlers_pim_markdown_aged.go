@@ -1,3 +1,5 @@
+// server: drafts a markdown plan per store from its aged stock.
+
 package server
 
 import (

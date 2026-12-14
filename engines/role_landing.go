@@ -1,3 +1,5 @@
+// engines: where a role lands after sign-in, and unfinished sidebar entries.
+
 package engines
 
 import (

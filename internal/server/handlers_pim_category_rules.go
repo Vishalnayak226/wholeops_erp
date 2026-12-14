@@ -1,3 +1,5 @@
+// server: a category's attribute rules and the import of the workbook's rules.
+
 package server
 
 import (

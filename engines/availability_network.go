@@ -1,3 +1,5 @@
+// engines: available quantity of a SKU across the store and warehouse network, for a manual order.
+
 package engines
 
 import (

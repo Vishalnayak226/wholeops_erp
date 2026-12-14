@@ -1,3 +1,6 @@
+// server: builds every download's Content-Disposition header, so a file name can never inject
+// headers or paths.
+
 package server
 
 import "strings"

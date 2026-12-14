@@ -1,3 +1,5 @@
+// server: reads and corrects a batch's or serial's attributes, with history.
+
 package server
 
 import (

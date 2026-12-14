@@ -1,3 +1,5 @@
+// server: the warehouse task spine, next task and its transitions.
+
 package server
 
 import (

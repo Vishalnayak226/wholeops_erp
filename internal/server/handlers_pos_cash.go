@@ -1,3 +1,5 @@
+// server: till cash movements, shift handover and the drawer's position.
+
 package server
 
 import (

@@ -1,3 +1,5 @@
+// server: deployment and backup status codes for the operations screens.
+
 package server
 
 import (

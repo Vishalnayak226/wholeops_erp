@@ -1,3 +1,5 @@
+// engines: Code 128 barcode symbology, written from the public pattern table.
+
 package engines
 
 import (

@@ -1,3 +1,6 @@
+// gendocs: writes docs/security/command-catalog.md, every economic command with what the code says
+// about it, so reviewers see each one.
+
 package main
 
 import (

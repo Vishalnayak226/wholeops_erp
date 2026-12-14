@@ -1,3 +1,6 @@
+// engines: barcode policy - where barcodes are generated (variant level) and how they are
+// numbered.
+
 package engines
 
 import (

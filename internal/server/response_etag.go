@@ -1,3 +1,5 @@
+// server: sends a large, rarely changing answer once, then revalidates it.
+
 package server
 
 import (

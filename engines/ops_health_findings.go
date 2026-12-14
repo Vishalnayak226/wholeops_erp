@@ -1,3 +1,5 @@
+// engines: what an operator must act on, listed on the Control Panel.
+
 package engines
 
 import (

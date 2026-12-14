@@ -1,3 +1,5 @@
+// engines: keeps security logs for at least 180 days.
+
 package engines
 
 import (

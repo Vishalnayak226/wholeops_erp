@@ -1,3 +1,5 @@
+// server: consumption entries and gift cards as stored value.
+
 package server
 
 import (

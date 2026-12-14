@@ -1,3 +1,5 @@
+// engines: connector setup guidance - the credentials each platform needs and where to find them.
+
 package engines
 
 import "strings"

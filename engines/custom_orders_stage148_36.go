@@ -1,3 +1,5 @@
+// engines: the custom-order configurator - a made-to-order piece priced from the day's rates.
+
 package engines
 
 import (

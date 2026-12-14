@@ -1,3 +1,5 @@
+// engines: the robotics, conveyor and scale integration API.
+
 package engines
 
 import (

@@ -1,3 +1,5 @@
+// journeylab: the runner that drives journeys step by step and records each call as evidence.
+
 package main
 
 import (

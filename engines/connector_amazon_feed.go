@@ -1,3 +1,5 @@
+// engines: Amazon stock and price feeds, priced from the channel's price list.
+
 package engines
 
 // 402.2: Amazon's stock and price. Each listing's stock goes with its price

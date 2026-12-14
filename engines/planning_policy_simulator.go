@@ -1,3 +1,5 @@
+// engines: the policy simulator - what another policy would do before a planner switches.
+
 package engines
 
 // Item 323.29 (ask 331): the policy simulator. Before a planner switches an

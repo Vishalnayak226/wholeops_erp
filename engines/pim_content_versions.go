@@ -1,3 +1,5 @@
+// engines: product content version snapshots.
+
 package engines
 
 import (

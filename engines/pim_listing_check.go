@@ -1,3 +1,6 @@
+// engines: checks a listing for problems before sending it, and records the marketplace's own
+// findings.
+
 package engines
 
 import (

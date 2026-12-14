@@ -1,3 +1,5 @@
+// engines: sends approved PIM content to Shopify (off by default).
+
 package engines
 
 import (

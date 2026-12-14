@@ -1,3 +1,5 @@
+// engines: an approver sends a document back to its sender with a note, instead of rejecting it.
+
 package engines
 
 import (

@@ -1,3 +1,5 @@
+// engines: free and total disk space on Unix.
+
 //go:build !windows
 
 package engines

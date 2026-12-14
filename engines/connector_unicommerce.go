@@ -1,3 +1,5 @@
+// engines: the Unicommerce (Uniware) connector.
+
 package engines
 
 import (

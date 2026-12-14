@@ -1,3 +1,5 @@
+// engines: a PIM task with an attribute checklist.
+
 package engines
 
 import (

@@ -1,3 +1,6 @@
+// gendocs: the scorecard's drill pass rate over time, read from the dated restore-drill and
+// assessment records.
+
 package main
 
 import (

@@ -1,3 +1,5 @@
+// server: self-service MFA recovery codes and device migration.
+
 package server
 
 import (

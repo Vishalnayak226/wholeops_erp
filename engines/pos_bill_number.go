@@ -1,3 +1,5 @@
+// engines: the till bill number, issued by the server per store when the sale is finalised.
+
 package engines
 
 import (

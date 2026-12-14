@@ -1,3 +1,5 @@
+// engines: the one rule every upload passes before anything reads it.
+
 package engines
 
 import (

@@ -1,3 +1,5 @@
+// engines: the setup path - the order a new client's masters are set up in.
+
 package engines
 
 import (

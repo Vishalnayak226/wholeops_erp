@@ -1,3 +1,6 @@
+// SOP videos: joins a chapter's clips with start, step and end cards into one WebM, named by its
+// number and title.
+
 'use strict';
 const fs = require('node:fs');
 const path = require('node:path');

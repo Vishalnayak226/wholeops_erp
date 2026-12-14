@@ -1,3 +1,6 @@
+// gendocs: builds the release notes from the project ledger's sections, so there is no second,
+// hand-kept changelog to drift.
+
 package main
 
 // Stage 39.10 - release notes generated from the ledger's own Stage

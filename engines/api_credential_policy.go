@@ -1,3 +1,6 @@
+// engines: one identity per integration and purpose, and the credential rotation policy (both off
+// by default).
+
 package engines
 
 import (

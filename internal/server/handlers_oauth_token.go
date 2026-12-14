@@ -1,3 +1,5 @@
+// server: the OAuth2 client-credentials token for the public API.
+
 package server
 
 import (

@@ -1,3 +1,5 @@
+// engines: a store-limited user moves stock only at their own stores.
+
 package engines
 
 import (

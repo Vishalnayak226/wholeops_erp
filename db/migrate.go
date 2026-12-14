@@ -1,3 +1,6 @@
+// db: applies the embedded migrations in name order and records each file's checksum, so a changed
+// shipped migration is caught.
+
 package db
 
 import (

@@ -1,3 +1,5 @@
+// engines: sales invoices - posting, settling and cancelling.
+
 package engines
 
 import (

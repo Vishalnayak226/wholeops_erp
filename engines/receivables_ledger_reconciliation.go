@@ -1,3 +1,5 @@
+// engines: the receivables sub-ledger against the ledger, invoice by invoice.
+
 package engines
 
 import (

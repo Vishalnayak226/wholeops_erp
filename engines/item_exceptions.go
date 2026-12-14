@@ -1,3 +1,5 @@
+// engines: the item exception queue - one record per thing a store manager must sort out.
+
 package engines
 
 import (

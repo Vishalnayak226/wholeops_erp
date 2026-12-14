@@ -1,3 +1,5 @@
+// server: completes a project milestone and runs a month's project revenue.
+
 package server
 
 import (

@@ -1,3 +1,5 @@
+// engines: a staged import inside PostgreSQL - check, transform, then load.
+
 package engines
 
 import (

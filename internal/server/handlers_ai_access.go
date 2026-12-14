@@ -1,3 +1,5 @@
+// server: read-only routes for AI assistants, behind the public API's whole chain of checks.
+
 package server
 
 import (

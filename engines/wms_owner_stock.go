@@ -1,3 +1,5 @@
+// engines: multi-owner stock segregation.
+
 package engines
 
 import (

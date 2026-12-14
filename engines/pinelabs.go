@@ -1,3 +1,5 @@
+// engines: Pine Labs card terminals - credentials, transactions and reconciliation.
+
 package engines
 
 import (

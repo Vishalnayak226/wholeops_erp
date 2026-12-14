@@ -1,3 +1,5 @@
+// engines: product groups - fixed lists and filter-based groups of products.
+
 package engines
 
 import (

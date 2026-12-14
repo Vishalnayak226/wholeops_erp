@@ -1,3 +1,5 @@
+// server: the first curated public API handlers, thin over their projections.
+
 package server
 
 import (

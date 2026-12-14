@@ -1,3 +1,5 @@
+// engines: CRM data as dashboard datasets for custom dashboards.
+
 package engines
 
 // Stage 101.7.1 on Stage 100: the CRM's data as dashboard datasets, so a

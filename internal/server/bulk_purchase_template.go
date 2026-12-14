@@ -1,3 +1,6 @@
+// server: builds the bulk purchase template from this organisation's own stores, vendors and lists
+// each time it is downloaded.
+
 package server
 
 import (

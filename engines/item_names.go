@@ -1,3 +1,5 @@
+// engines: item names - category and product type, under which designs hang.
+
 package engines
 
 import (

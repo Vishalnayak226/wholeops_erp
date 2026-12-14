@@ -1,3 +1,5 @@
+// engines: what one item at one location needs, and how stock is allocated between them.
+
 package engines
 
 // Items 323.11 and 323.25 (asks 323 and 331, decisions D5 and D9): what one

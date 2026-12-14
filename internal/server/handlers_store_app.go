@@ -1,3 +1,5 @@
+// server: the store app's sign-in, store switch and approvals.
+
 package server
 
 import (

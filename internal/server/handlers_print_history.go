@@ -1,3 +1,5 @@
+// server: the print history and reprint requests for every kind of print.
+
 package server
 
 import (

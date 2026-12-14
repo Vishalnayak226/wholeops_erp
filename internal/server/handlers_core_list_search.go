@@ -1,3 +1,5 @@
+// server: list and search on very large masters, kept fast with the right indexes.
+
 package server
 
 import (

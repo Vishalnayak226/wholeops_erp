@@ -1,3 +1,5 @@
+// server: marketplace settlement and payment reconciliation.
+
 package server
 
 import (

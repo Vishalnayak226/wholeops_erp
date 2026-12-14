@@ -1,3 +1,5 @@
+// engines: Ask falls back to the client's own AI.
+
 package engines
 
 // Item 496.12 (ask 496, smarter ERP phase 6; owner's decision D1, 2026-12-09):

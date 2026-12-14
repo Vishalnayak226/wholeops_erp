@@ -1,3 +1,5 @@
+// server: the GSTR-1 JSON download and the GSTR-2B import and match (files only, no portal calls).
+
 package server
 
 import (

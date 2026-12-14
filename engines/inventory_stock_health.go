@@ -1,3 +1,5 @@
+// engines: stock health - every item and location the latest planning run covered, with its state.
+
 package engines
 
 // Item 323.24 (ask 331): stock health. Every item x location the latest

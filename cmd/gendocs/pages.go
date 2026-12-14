@@ -1,3 +1,6 @@
+// gendocs: writes the page inventory, every screen file with its routes, roles and API calls, the
+// map screen audits work from.
+
 package main
 
 import (

@@ -1,3 +1,6 @@
+// server: role templates, the separation-of-duties catalog and the why-allowed / why-denied
+// preview.
+
 package server
 
 import (

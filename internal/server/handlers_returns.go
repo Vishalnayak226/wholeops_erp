@@ -1,3 +1,5 @@
+// server: creates customer returns and courier RTOs and checks return eligibility.
+
 package server
 
 import (

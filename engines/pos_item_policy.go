@@ -1,3 +1,5 @@
+// engines: the till's item-policy checks on each line.
+
 package engines
 
 import (

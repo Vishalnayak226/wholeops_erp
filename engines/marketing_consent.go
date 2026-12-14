@@ -1,3 +1,5 @@
+// engines: marketing consent - no consent, no SMS or WhatsApp.
+
 package engines
 
 import (

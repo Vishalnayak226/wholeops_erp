@@ -1,3 +1,5 @@
+// server: store stock locations and moving stock between them.
+
 package server
 
 import (

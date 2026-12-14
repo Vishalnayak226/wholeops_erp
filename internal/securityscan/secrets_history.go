@@ -1,3 +1,6 @@
+// securityscan: the secret scan beyond the working tree, recent commits on every ref and the
+// strings in a built binary.
+
 package securityscan
 
 import (

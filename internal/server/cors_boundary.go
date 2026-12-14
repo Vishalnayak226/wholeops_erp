@@ -1,3 +1,6 @@
+// server: the cross-origin boundary; bearer tokens authorise the API, so other sites cannot act
+// for a signed-in user.
+
 package server
 
 import (

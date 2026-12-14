@@ -1,3 +1,5 @@
+// engines: assortments - which items a store or channel carries.
+
 package engines
 
 import (

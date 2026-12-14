@@ -1,3 +1,5 @@
+// server: the planner's supply proposals, generated, listed and approved into POs or transfers.
+
 package server
 
 import (

@@ -1,3 +1,5 @@
+// server: an item's purchase-rate history and the vendor scorecard.
+
 package server
 
 import (

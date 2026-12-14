@@ -1,3 +1,5 @@
+// engines: the finance checks that feed the guided setup.
+
 package engines
 
 import (

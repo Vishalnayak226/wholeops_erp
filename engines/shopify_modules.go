@@ -1,3 +1,5 @@
+// engines: what the Shopify link does for each of PIM, OMS and CRM a client holds.
+
 package engines
 
 import (

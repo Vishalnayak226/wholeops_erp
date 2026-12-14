@@ -1,3 +1,5 @@
+// engines: AWS Signature Version 4 for S3-compatible storage.
+
 package engines
 
 import (

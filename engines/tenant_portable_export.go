@@ -1,3 +1,5 @@
+// engines: a portable export of one client and its import into a new one.
+
 package engines
 
 // 50.12 / BLD-030 (ask 193): a portable, versioned export of one client and a

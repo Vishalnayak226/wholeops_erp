@@ -1,3 +1,5 @@
+// server: the client's Meta ad accounts, admin only, since each holds a Meta token.
+
 package server
 
 import (

@@ -2,7 +2,7 @@
   "schema_version": 1,
   "generator": "cmd/genkb",
   "generator_version": "stage48-v1",
-  "release": "0.45.0",
+  "release": "0.46.0",
   "scope": "repository registries; not deployed-release or tenant assurance",
   "schema": "source registries",
   "tenant": "none",
@@ -262,7 +262,7 @@
     },
     {
       "path": "internal/kb/content/articles/inventory-wms-operations.html",
-      "sha256": "4e7580bfd1328c20f79f9fb4d8cf941acc07d17382e04e998a1ca4e06406993c",
+      "sha256": "79f14b1d07ecf3171633943f57a91b984332e654ab1220fd3dc815f0a5d94d5f",
       "sources": [
         "docs/kb/**/*.md",
         "internal/kb/*.go",
@@ -442,7 +442,7 @@
     },
     {
       "path": "internal/kb/content/articles/procurement.html",
-      "sha256": "568e623c7b90f3f4b67b7fa079062bb09ccb0ec3431129d13f6c011424a9cd73",
+      "sha256": "143d738a0f137d70e30c6e127e9b6202e6a4b9be5c3b548a4a73559d51559c04",
       "sources": [
         "docs/kb/**/*.md",
         "internal/kb/*.go",
@@ -496,7 +496,7 @@
     },
     {
       "path": "internal/kb/content/articles/release-notes.html",
-      "sha256": "0568791a18ff7a4ee70f44c1eb588b039f1547d77549e4f837defc9b8332b367",
+      "sha256": "d5b41a99c97c97bd8fd0a41f6c7490e49a1a9a1807e0ddfc4e10299f4f1d1502",
       "sources": [
         "docs/kb/**/*.md",
         "internal/kb/*.go",

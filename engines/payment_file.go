@@ -1,3 +1,5 @@
+// engines: the bank payment file for an executed payment proposal.
+
 package engines
 
 import (

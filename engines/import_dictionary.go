@@ -1,3 +1,5 @@
+// engines: the column dictionary that goes with a CSV import template.
+
 package engines
 
 import (

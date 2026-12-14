@@ -1,3 +1,5 @@
+// engines: the segment builder (AND and OR groups of conditions) and static lists.
+
 package engines
 
 import (

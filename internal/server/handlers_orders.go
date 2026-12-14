@@ -1,3 +1,5 @@
+// server: creates sales orders through the order engine, and places or releases holds.
+
 package server
 
 import (

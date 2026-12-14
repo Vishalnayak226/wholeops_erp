@@ -1,3 +1,5 @@
+// server: the rest of the store app's calls, each a thin wrapper over an engines function.
+
 package server
 
 import (

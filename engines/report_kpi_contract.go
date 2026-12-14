@@ -1,3 +1,5 @@
+// engines: the basis a report's figures rest on, by its catalogue category.
+
 package engines
 
 import (

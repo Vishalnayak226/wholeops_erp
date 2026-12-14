@@ -1,3 +1,5 @@
+// server: voucher redemption and loyalty tier rules.
+
 package server
 
 import (

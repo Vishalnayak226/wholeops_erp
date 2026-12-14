@@ -1,3 +1,5 @@
+// engines: issues document numbers from their series.
+
 package engines
 
 import (

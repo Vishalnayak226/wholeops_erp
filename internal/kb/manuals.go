@@ -1,3 +1,6 @@
+// kb: builds the printable user and admin manuals in docs/manuals from the same help topics, so
+// there is no second book to edit.
+
 package kb
 
 // Manuals reuse the KB renderer and content. They are repository reading/print
@@ -25,7 +28,7 @@ type ManualSelection struct {
 	Manuals       []Manual `json:"manuals"`
 }
 
-// BuildManuals returns HTML filenames relative to docs/user. Every selected
+// BuildManuals returns HTML filenames relative to docs/manuals. Every selected
 // topic must exist exactly once. No approval or verification date is inferred.
 func BuildManuals(result *BuildResult, sourceRoot, selectionPath, release string) (map[string][]byte, error) {
 	// Keep documentation-only regular expressions out of server package init.

@@ -1,3 +1,5 @@
+// engines: a synthetic tenant's receipts in batches.
+
 package engines
 
 import (

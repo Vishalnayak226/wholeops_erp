@@ -1,3 +1,5 @@
+// engines: the fail-fast production configuration check at start-up.
+
 package engines
 
 import (

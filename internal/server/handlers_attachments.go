@@ -1,3 +1,5 @@
+// server: document attachments, such as expense receipts, with the parent record's access rules.
+
 package server
 
 import (

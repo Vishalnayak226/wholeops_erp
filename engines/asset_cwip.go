@@ -1,3 +1,6 @@
+// engines: capital work in progress - collects bills against a draft asset until it is
+// capitalised.
+
 package engines
 
 import (

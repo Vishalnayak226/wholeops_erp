@@ -1,3 +1,6 @@
+// releasegate: collects the release record's facts from git and the migration files (commit
+// ancestry, migration checksums).
+
 package releasegate
 
 import (

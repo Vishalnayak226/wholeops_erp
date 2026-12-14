@@ -1,3 +1,5 @@
+// engines: channel publishing - the queue and worker that publish products to each channel.
+
 package engines
 
 import (

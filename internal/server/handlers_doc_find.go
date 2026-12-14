@@ -1,3 +1,5 @@
+// server: finds which record type holds a document number, for Ctrl+K and scanned printouts.
+
 package server
 
 import (

@@ -1,3 +1,5 @@
+// server: PO pricing preview, printed copy and sending to the vendor.
+
 package server
 
 import (

@@ -1,3 +1,5 @@
+// server: a channel's listings, pulled, linked by SKU or barcode and switched on or off for stock.
+
 package server
 
 import (

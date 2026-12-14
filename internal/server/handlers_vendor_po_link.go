@@ -1,3 +1,5 @@
+// server: the vendor's signed PO link, where the link itself is the credential.
+
 package server
 
 import (

@@ -1,3 +1,5 @@
+// engines: the sticker layout set by the roll loaded in a printer.
+
 package engines
 
 import (

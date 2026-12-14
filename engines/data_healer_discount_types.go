@@ -1,3 +1,5 @@
+// engines: the discount-types heal - splits older bills' discounts by kind.
+
 package engines
 
 import (

@@ -1,3 +1,5 @@
+// engines: print profiles - copies, paper, default template and footer for each kind of document.
+
 package engines
 
 import (

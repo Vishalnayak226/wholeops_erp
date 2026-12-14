@@ -1,3 +1,5 @@
+// engines: cleaned demand history per business day.
+
 package engines
 
 // Item 323.16 (asks 323 and 331): cleaned demand history.
@@ -147,9 +149,6 @@ type demandSeries struct {
 	Qty           []float64
 	Flag          []byte
 }
-
-// day is the date of index i.
-func (s *demandSeries) day(i int) time.Time { return s.Start.AddDate(0, 0, i) }
 
 // index is the position of a date, or -1 outside the series.
 func (s *demandSeries) index(d time.Time) int {

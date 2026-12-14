@@ -1,3 +1,5 @@
+// engines: finds an item by SKU on any of its three accepted identifiers.
+
 package engines
 
 import (

@@ -302,8 +302,8 @@ Receiving now knows what is coming.”
 
 ## Receipt from ASN
 
-“Start the receipt from the purchase order as usual, then type the ASN and choose
-Load Items from ASN: the lines become what the vendor shipped. Count what is
+“Start the receipt from the purchase order as usual, then choose ASN, type the
+ASN and choose Load Items from ASN: the lines become what the vendor shipped. Count what is
 really on the truck and correct any line that differs. Key the vendor's invoice,
 then verify, check prices, enter the MRP and post. The PO keeps any units not
 received open.”

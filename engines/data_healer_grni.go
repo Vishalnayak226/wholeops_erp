@@ -1,3 +1,6 @@
+// engines: the GRNI heal - moves what older goods receipts left in accounts payable to Goods
+// Received Not Invoiced.
+
 package engines
 
 import (

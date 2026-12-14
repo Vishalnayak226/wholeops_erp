@@ -1,3 +1,5 @@
+// engines: payment states on an order.
+
 package engines
 
 // Stage 73.4.2.3: payment states on an order. payment_status stays the one

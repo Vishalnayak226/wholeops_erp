@@ -1,3 +1,6 @@
+// journeylab: the safety rules; the tool posts real documents, so it refuses any target that is
+// not plainly a local scratch one.
+
 package main
 
 import (

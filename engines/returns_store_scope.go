@@ -1,3 +1,5 @@
+// engines: a return or refund is decided only at one of the user's stores.
+
 package engines
 
 import (

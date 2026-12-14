@@ -1,3 +1,5 @@
+// engines: spreads a till bill's bill-level figures across its lines.
+
 package engines
 
 import (

@@ -1,3 +1,5 @@
+// engines: asks once which printer each transaction prints on, and remembers it.
+
 package engines
 
 import (

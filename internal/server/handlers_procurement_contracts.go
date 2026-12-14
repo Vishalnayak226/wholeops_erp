@@ -1,3 +1,5 @@
+// server: blanket and rate contracts and service entry sheets.
+
 package server
 
 import (

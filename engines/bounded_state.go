@@ -1,3 +1,6 @@
+// engines: the written bounds on every store of security and operational state, which a test
+// checks.
+
 package engines
 
 import (

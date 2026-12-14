@@ -1,3 +1,5 @@
+// engines: the legal clocks of a security notification decision.
+
 package engines
 
 import "time"

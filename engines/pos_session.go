@@ -1,3 +1,5 @@
+// engines: the cashier session and its cash variance on close.
+
 package engines
 
 import (

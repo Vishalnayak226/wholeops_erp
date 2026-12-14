@@ -1,3 +1,5 @@
+// engines: a minimal .xlsx reader.
+
 package engines
 
 import (

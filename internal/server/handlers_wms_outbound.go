@@ -1,3 +1,5 @@
+// server: waves, sortation, cartonization and packing checks.
+
 package server
 
 import (

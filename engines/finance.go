@@ -1,3 +1,6 @@
+// engines: finance basics - rupee and paise conversion, double-entry posting and the trial
+// balance.
+
 package engines
 
 import (

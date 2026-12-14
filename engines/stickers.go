@@ -1,3 +1,5 @@
+// engines: sticker and label data for each item.
+
 package engines
 
 import (

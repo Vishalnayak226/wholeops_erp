@@ -1,3 +1,5 @@
+// engines: the structure graph - legal entities, tax registrations, locations and warehouses.
+
 package engines
 
 import (

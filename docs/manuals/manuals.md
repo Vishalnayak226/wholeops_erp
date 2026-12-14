@@ -49,6 +49,6 @@ unique sections and published links have passed parity review. The
 remain inputs to customer-approved procedures. Generation has not completed that
 migration or authorized deleting any legacy guide.
 
-Use the [customer operating procedure template](../implementation/operating-procedure-template.md)
+Use the [customer operating procedure template](../onboarding/operating-procedure-template.md)
 to record local roles, controls, reconciliation and approval while linking the
 canonical product task instead of maintaining another walkthrough copy.

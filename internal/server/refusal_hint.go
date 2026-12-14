@@ -1,3 +1,5 @@
+// server: a plain hint for a refusal that has no code of its own.
+
 package server
 
 import "strings"

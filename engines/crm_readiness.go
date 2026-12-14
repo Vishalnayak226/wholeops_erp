@@ -1,3 +1,5 @@
+// engines: whether WhatsApp and SMS are ready to send, checked before a campaign.
+
 package engines
 
 import (

@@ -1,3 +1,5 @@
+// server: builds the Setup Workbook file, blank or with this organisation's setup.
+
 package server
 
 import (

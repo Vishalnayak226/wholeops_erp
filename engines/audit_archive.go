@@ -1,3 +1,5 @@
+// engines: archives signed audit evidence out of the live tables and verifies the archive later.
+
 package engines
 
 import (

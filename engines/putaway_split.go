@@ -1,3 +1,5 @@
+// engines: splits a put-away that fits no single bin across several.
+
 package engines
 
 import (

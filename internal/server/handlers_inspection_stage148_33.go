@@ -1,3 +1,5 @@
+// server: inspection results for held lots, from the store app.
+
 package server
 
 import (

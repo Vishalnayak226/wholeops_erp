@@ -1,3 +1,5 @@
+// engines: part-matches a bank statement line with the book entries that add up to it.
+
 package engines
 
 import (

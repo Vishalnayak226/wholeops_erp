@@ -1,3 +1,5 @@
+// engines: two master records may not differ only in letter case.
+
 package engines
 
 import (

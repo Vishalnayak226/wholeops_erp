@@ -1,3 +1,5 @@
+// engines: the GSTR-1 JSON file the GST portal accepts.
+
 package engines
 
 import (

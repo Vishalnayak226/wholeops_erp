@@ -1,3 +1,5 @@
+// engines: PIM transform rules - functions that change attribute values in bulk.
+
 package engines
 
 import (

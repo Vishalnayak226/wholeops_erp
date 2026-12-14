@@ -1,3 +1,5 @@
+// server: customer merge and CRM segment sync.
+
 package server
 
 import (

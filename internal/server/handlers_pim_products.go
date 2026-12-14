@@ -1,3 +1,5 @@
+// server: PIM's Products list and one product's page, read only.
+
 package server
 
 import (

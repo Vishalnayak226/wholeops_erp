@@ -1,3 +1,5 @@
+// engines: the open-to-buy gate on the planning run's purchases.
+
 package engines
 
 // Item 323.27 (ask 331): the open-to-buy gate on the planning run's purchases.

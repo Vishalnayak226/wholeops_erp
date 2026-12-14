@@ -1,3 +1,6 @@
+// engines: re-checks a signed-in user's live state (active, role, password change) on each
+// request.
+
 package engines
 
 import (

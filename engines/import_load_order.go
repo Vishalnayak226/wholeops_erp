@@ -1,3 +1,6 @@
+// engines: checks that an import's referenced records exist, and in what order to load record
+// types.
+
 package engines
 
 import (

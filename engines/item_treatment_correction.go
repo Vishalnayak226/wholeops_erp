@@ -1,3 +1,5 @@
+// engines: corrects an item's treatment after it already has stock.
+
 package engines
 
 import (

@@ -1,3 +1,5 @@
+// engines: CRM events - what journeys react to, written where the thing happens.
+
 package engines
 
 import (

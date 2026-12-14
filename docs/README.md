@@ -9,7 +9,7 @@ audience: [everyone]
 applies_to: repository navigation
 authority: navigation
 confidentiality: internal
-last_verified: 2026-10-19
+last_verified: 2026-12-14
 review_by: 2027-01-19
 supersedes: none
 superseded_by: none
@@ -32,7 +32,7 @@ The [folder map](#folder-map) at the end explains what every folder holds.
 | Find the right report | [Report catalog](guides/report-catalog.md) |
 | Print stickers, labels and documents | [Printing setup](guides/silent-printing-setup.md) |
 | Look up a term or abbreviation | [Glossary](kb/reference/glossary.md), [abbreviations](kb/reference/abbreviations.md), [FAQ](kb/reference/faq.md) |
-| Print or read the whole manual offline | [User manual](user/user-manual.html) |
+| Print or read the whole manual offline | [User manual](manuals/user-manual.html) |
 
 The same help topics open inside the app from **Help** on every screen.
 
@@ -43,11 +43,20 @@ The same help topics open inside the app from **Help** on every screen.
 | Configure the company, stores, users, roles and approvals | [Admin guide](guides/admin-guide.md), [Admin SOP](guides/admin-sop.md) |
 | Set an organisation up for purchase orders, step by step | [PO setup guide](guides/po-setup-guide.md) |
 | Understand who can approve what | [Security and approvals](kb/module-handbooks/security-approvals.md) |
-| Print or read the admin manual offline | [Tenant admin manual](user/tenant-admin-manual.html) |
-| Bring in a new customer and their data | [Onboarding workbook](implementation/onboarding-workbook.md), [data handbook](data/data-handbook.md) |
-| Plan cutover, training and support | [Delivery workbook](implementation/delivery-workbook.md) |
+| Print or read the admin manual offline | [Tenant admin manual](manuals/tenant-admin-manual.html) |
+| Bring in a new customer and their data | [Onboarding workbook](onboarding/onboarding-workbook.md), [data handbook](data/data-handbook.md) |
+| Plan cutover, training and support | [Delivery workbook](onboarding/delivery-workbook.md) |
 | Run acceptance tests before go-live | [UAT checklist](guides/uat-checklist.md), [UAT run sheet](operations/uat-run-sheet.md) |
 | Set up and test WhatsApp and SMS journeys | [CRM journeys setup](operations/crm-journeys-setup.md) |
+
+## I support customers
+
+| I want to… | Read |
+|---|---|
+| Fix what a customer reports | [Troubleshooting](kb/troubleshooting/troubleshooting-index.md), [all error codes](guides/error-codes.md), [FAQ](kb/reference/faq.md) |
+| Walk a customer through their job | [Role journeys](kb/role-journeys/role-journeys-overview.md), [User SOP](guides/user-sop.md), [video SOPs](sop-video/readme.md) |
+| Know what changed in the last release | [Release notes](kb/reference/release-notes.md) |
+| Handle an outage, or the first weeks after go-live | [Incident runbook](operations/incident-runbook.md), [hypercare plan](operations/hypercare-plan.md) |
 
 ## I build or change the ERP
 
@@ -66,6 +75,17 @@ The same help topics open inside the app from **Help** on every screen.
 | Let an outside developer build a client-only extension | [Extension hooks checklist](engineering/extension-hooks-checklist.md) |
 | Keep the GitHub repository locked down | [GitHub security checklist](engineering/github-security-checklist.md) |
 
+## I lead engineering (CTO, engineering head)
+
+| I want to… | Read |
+|---|---|
+| Know the rules and who enforces them | [CONTRIBUTING.md](../CONTRIBUTING.md) (Article 10 lists each check) |
+| See the system in one picture | [Current architecture](architecture/current-architecture.md), [decisions](architecture/decisions/decision-register.md) |
+| Know how a release is checked and shipped | [Release gates](../release/README.md) |
+| See test and task health | [Task scorecard](qa/task-scorecard.md), [page inventory](qa/generated/page-inventory.md) |
+| See the security posture | [Security scorecard](qa/generated/security-scorecard.md), [security overview](security/README.md) |
+| Plan server capacity | [Storage forecast](operations/storage-forecast.md), [browser budgets](operations/browser-performance-budgets.md) |
+
 ## I run the servers
 
 | I want to… | Read |
@@ -77,10 +97,13 @@ The same help topics open inside the app from **Help** on every screen.
 | Prove a marketplace or courier connector works | [Live connector verification](operations/connector-live-verification.md) |
 | Scope a penetration test | [Pentest scope](operations/pentest-scope.md) |
 
-## I decide what gets built
+## I run the company or decide what gets built (CEO, product)
 
 | I want to… | Read |
 |---|---|
+| Know what is waiting on me | [Owner checklist](operations/owner-checklist.md) |
+| Know what shipped, and when | [Release notes](kb/reference/release-notes.md) |
+| Tell a customer how safe their data is | [Security assurance statement](qa/generated/security-assurance-statement.md) |
 | Know why the product exists and where it is going | [Vision](product/vision.md), [roadmap](product/roadmap.md) |
 | Know what is supported today | [Capability catalog](generated/capability-catalog.md), [requirements traceability](generated/requirements-traceability.md) |
 | Read the requirements | [Business requirements](requirements/business-requirements.md), [product requirements](requirements/product-requirements.md), [non-functional requirements](requirements/nonfunctional-requirements.md) |
@@ -112,9 +135,9 @@ Nothing there describes the system as it is today.
 |---|---|
 | `guides/` | The user and admin guides, SOPs, UAT checklist, error codes, report catalog, printing setup |
 | `kb/` | Help topics shown inside the app (built into the server) |
-| `user/` | Printable user and admin manuals, generated from `kb/` |
+| `manuals/` | Printable user and admin manuals, generated from `kb/` |
 | `sop-video/` | Video walk-throughs of common tasks |
-| `implementation/` | Workbooks for bringing a new customer live |
+| `onboarding/` | Workbooks for bringing a new customer live |
 | `product/` | Vision, roadmap, capability register, feature plans, `research/` and the sales deck and overview in `sales-pitch/` |
 | `requirements/` | Business, product, control and non-functional requirements, one page per module in `modules/` |
 | `architecture/` | How the system is built, design specifications and `decisions/` |

@@ -1,3 +1,5 @@
+// server: the silent-printing routes the local PrintBridge agent uses.
+
 package server
 
 import (

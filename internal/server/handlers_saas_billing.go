@@ -1,3 +1,5 @@
+// server: the platform's SaaS subscription, its webhook and package changes.
+
 package server
 
 import (

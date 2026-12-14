@@ -1,3 +1,5 @@
+// db: opens the database pool with set bounds and runs each tenant's work in its own schema.
+
 package db
 
 import (

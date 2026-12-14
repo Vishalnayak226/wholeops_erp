@@ -1,3 +1,5 @@
+// server: names the browser files' build on every API reply, so a stale page knows to reload.
+
 package server
 
 import (

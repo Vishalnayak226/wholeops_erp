@@ -1,3 +1,5 @@
+// server: previews or creates aisle, rack, shelf and bin masters from ranges.
+
 package server
 
 import (

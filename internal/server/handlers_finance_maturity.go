@@ -1,3 +1,5 @@
+// server: bank reconciliation, payment proposals and their execution.
+
 package server
 
 import (

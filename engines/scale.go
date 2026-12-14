@@ -1,3 +1,5 @@
+// engines: scale test data, allowed only in a scale sandbox.
+
 package engines
 
 import (

@@ -1,3 +1,6 @@
+// engines: the location level heal - maps older locations to store, warehouse or head office
+// level.
+
 package engines
 
 import "fmt"

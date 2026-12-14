@@ -1,3 +1,5 @@
+// engines: the facility hierarchy and copying a facility.
+
 package engines
 
 import (

@@ -1,3 +1,6 @@
+// kb: the generated help, embedded in the binary so it is served only to signed-in users, never
+// from public/.
+
 package kb
 
 import (

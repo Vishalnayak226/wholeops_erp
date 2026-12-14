@@ -1,3 +1,5 @@
+// engines: serial inquiry and full movement history reports.
+
 package engines
 
 // Stage 42.1.9 - serial inquiry + full movement history, registered as

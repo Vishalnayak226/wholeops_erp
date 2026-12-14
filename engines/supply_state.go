@@ -1,3 +1,5 @@
+// engines: vendor state is required, so GST on a purchase is always right.
+
 package engines
 
 import (

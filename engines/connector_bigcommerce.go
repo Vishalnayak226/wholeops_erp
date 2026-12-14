@@ -1,3 +1,5 @@
+// engines: the BigCommerce connector over its REST v3 catalogue API.
+
 package engines
 
 import (

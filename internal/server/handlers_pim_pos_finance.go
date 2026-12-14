@@ -1,3 +1,6 @@
+// server: CSV bulk import, channel credentials, the BigCommerce webhook and POS checkout and
+// availability.
+
 package server
 
 import (

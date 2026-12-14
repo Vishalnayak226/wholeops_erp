@@ -1,3 +1,6 @@
+// engines: store clienteling - custom-order, arrival, alteration and follow-up tasks for store
+// staff.
+
 package engines
 
 import (

@@ -1,3 +1,5 @@
+// engines: the fields a link picker searches, so a record is found by what identifies it.
+
 package engines
 
 import "strings"

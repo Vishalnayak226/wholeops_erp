@@ -1,3 +1,6 @@
+// server: the go-live scope, structure graph and the finance, cutover and go-live packs (admin
+// only).
+
 package server
 
 import (

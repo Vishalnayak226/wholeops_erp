@@ -1,3 +1,5 @@
+// engines: reserves a piece for a named customer with no order behind it.
+
 package engines
 
 import (

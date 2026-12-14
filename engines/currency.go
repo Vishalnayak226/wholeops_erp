@@ -1,3 +1,5 @@
+// engines: currencies - a currency's id is its ISO code.
+
 package engines
 
 import (

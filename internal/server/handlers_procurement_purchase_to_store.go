@@ -1,3 +1,5 @@
+// server: Purchase to Store, a file becomes a draft PO and the job walks it to the store.
+
 package server
 
 import (

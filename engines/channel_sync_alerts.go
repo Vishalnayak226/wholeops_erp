@@ -1,3 +1,5 @@
+// engines: alerts when a channel sync fails, with credentials masked out of the message.
+
 package engines
 
 import (

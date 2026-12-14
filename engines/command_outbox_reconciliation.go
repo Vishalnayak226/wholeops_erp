@@ -1,3 +1,5 @@
+// engines: reconciles stored commands with the outbox events they should have written.
+
 package engines
 
 import (

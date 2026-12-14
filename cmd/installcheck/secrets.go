@@ -1,3 +1,5 @@
+// installcheck: checks the env file's required secrets hold real random values, not placeholders.
+
 package main
 
 import (

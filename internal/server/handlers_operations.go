@@ -1,3 +1,5 @@
+// server: fixed assets, expenses, store fulfilment and other operations routes.
+
 package server
 
 import (

@@ -1,3 +1,5 @@
+// engines: sends the outbox's emails.
+
 package engines
 
 import (

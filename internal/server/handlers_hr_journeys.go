@@ -1,3 +1,5 @@
+// server: guided HR journeys, onboarding steps and grievance access.
+
 package server
 
 import (

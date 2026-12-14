@@ -1,3 +1,5 @@
+// server: the per-command idempotency audit behind the generated idempotency page.
+
 package server
 
 import (

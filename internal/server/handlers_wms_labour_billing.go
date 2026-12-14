@@ -1,3 +1,5 @@
+// server: labour plans and captured warehouse charges.
+
 package server
 
 import (

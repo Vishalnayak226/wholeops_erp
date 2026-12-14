@@ -1,3 +1,5 @@
+// engines: Reports › Ask - answers a user's question from the reports.
+
 package engines
 
 // Ask (items 348.1 and 348.2, user 2026-11-29: "Any query by user should be

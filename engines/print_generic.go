@@ -1,3 +1,5 @@
+// engines: the generic print layout every transaction gets.
+
 package engines
 
 import (

@@ -1,3 +1,6 @@
+// engines: the sales-channel connector framework - pushing products to a platform and recording
+// the result.
+
 package engines
 
 import (

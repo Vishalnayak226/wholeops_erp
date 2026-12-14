@@ -1,3 +1,6 @@
+// server: Settings > Data Healer, listing and running the one-time fixes old records catch up
+// through.
+
 package server
 
 import (

@@ -1,3 +1,6 @@
+// engines: payment-provider round trips at the till - initiated, authorised, posted, failed or
+// voided.
+
 package engines
 
 import (

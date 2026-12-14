@@ -1,3 +1,6 @@
+// engines: document types - their fields, validation and the one save path every document goes
+// through.
+
 package engines
 
 import (

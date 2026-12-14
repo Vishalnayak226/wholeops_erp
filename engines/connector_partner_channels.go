@@ -1,3 +1,5 @@
+// engines: connectors for partner-only marketplace and quick-commerce APIs.
+
 package engines
 
 import (

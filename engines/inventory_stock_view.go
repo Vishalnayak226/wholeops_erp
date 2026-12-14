@@ -1,3 +1,5 @@
+// engines: the stock view - design number, SKU, barcode and item name with stock by location.
+
 package engines
 
 import (

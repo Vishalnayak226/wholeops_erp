@@ -1,3 +1,5 @@
+// engines: goods receipt in steps - arrival, count, check and put-away on one GRN.
+
 package engines
 
 import (
@@ -217,15 +219,6 @@ type GRNChild struct {
 	Status   string `json:"status"` // Open | Posted
 	PostedAt string `json:"posted_at,omitempty"`
 	PostedBy string `json:"posted_by,omitempty"`
-}
-
-func grnAnyChildPosted(data map[string]interface{}) bool {
-	for _, c := range grnChildren(data) {
-		if c.Status == GRNStepPosted {
-			return true
-		}
-	}
-	return false
 }
 
 // grnLineInclPrice is a GST-inclusive line's unit price incl. GST (Stage

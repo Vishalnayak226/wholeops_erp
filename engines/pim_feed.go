@@ -1,3 +1,5 @@
+// engines: product feeds - an export template, a product group, a format and a destination.
+
 package engines
 
 import (

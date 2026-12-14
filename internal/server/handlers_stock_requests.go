@@ -1,3 +1,5 @@
+// server: stock requests between locations, sent for approval and filled by transfer.
+
 package server
 
 import (

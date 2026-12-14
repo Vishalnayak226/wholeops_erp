@@ -1,3 +1,5 @@
+// engines: the back-order list - pending sales lines with no reserved stock, summed per SKU.
+
 package engines
 
 import (

@@ -1,3 +1,5 @@
+// engines: the agreed price for a row of the PO's design grid.
+
 package engines
 
 import (

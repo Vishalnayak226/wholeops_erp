@@ -1,3 +1,5 @@
+// server: saves and deletes a user's dashboard layouts.
+
 package server
 
 import (

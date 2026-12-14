@@ -1,3 +1,5 @@
+// server: the server's entry point, database start, background workers and every route.
+
 package server
 
 import (

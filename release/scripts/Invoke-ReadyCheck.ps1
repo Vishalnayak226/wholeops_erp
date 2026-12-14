@@ -352,8 +352,12 @@ try {
     # -------------------------------------------------------------- gofmt
     if ($goFiles.Count) {
         $gofmt = Join-Path (Split-Path (Get-Command go).Source -Parent) 'gofmt.exe'
-        $r = Invoke-Step $root $gofmt (@('-l') + $goFiles)
-        $unformatted = @($r.out | Where-Object { $_ })
+        # 542.5: in batches - an ask of 1,100+ Go files overran Windows' 32K command line.
+        $unformatted = @()
+        for ($i = 0; $i -lt $goFiles.Count; $i += 150) {
+            $r = Invoke-Step $root $gofmt (@('-l') + @($goFiles[$i..([Math]::Min($i + 149, $goFiles.Count - 1))]))
+            $unformatted += @($r.out | Where-Object { $_ })
+        }
         if ($unformatted.Count) { Add-Step 'gofmt' 'fail' "not formatted: $($unformatted -join ', ')" } else { Add-Step 'gofmt' 'pass' "$($goFiles.Count) file(s)" }
     } else { Add-Step 'gofmt' 'skip' 'no Go files' }
 
@@ -396,6 +400,7 @@ try {
     # runs too - the tests whose own body names it, or every test of a file that names it
     # outside a test (a helper or a list). The ask's own test files ran above.
     $bases = @($Files | Where-Object { $_ -notlike '*_test.go' -and $deleted -notcontains $_ } | ForEach-Object { ($_ -split '/')[-1] } | Sort-Object -Unique)
+    $readerFailed = @{}   # dir -> the reader tests that failed there (542.6)
     if ($bases.Count) {
         $readers = @{}
         $readerFiles = @()
@@ -439,7 +444,7 @@ try {
                 $out += $r.out
                 if ($r.code -ne 0) { $code = $r.code; $failed += @($r.out | Where-Object { $_ -match '^--- FAIL: (\w+)' } | ForEach-Object { ($_ -split '\s+')[2] }) }
             }
-            if ($code -ne 0) { Add-Step 'readers' 'fail' ("$d`: $(if ($failed.Count) { 'failed ' + ($failed -join ', ') } else { "exit $code" }) - tests that read this ask's files") $out }
+            if ($code -ne 0) { $readerFailed[$d] = @($failed); Add-Step 'readers' 'fail' ("$d`: $(if ($failed.Count) { 'failed ' + ($failed -join ', ') } else { "exit $code" }) - tests that read this ask's files") $out }
             else { Add-Step 'readers' 'pass' "$d`: $($names.Count) test(s) that read this ask's files" }
         }
     }
@@ -458,7 +463,10 @@ try {
                 Copy-Item -LiteralPath (Join-Path $repo "$(& git -C $repo rev-parse --git-path index)".Trim()) -Destination $scratchIndex -Force
                 $env:GIT_INDEX_FILE = $scratchIndex
                 $present = @($Files | Where-Object { $deleted -notcontains $_ })
-                if ($present.Count -and $env:GIT_INDEX_FILE -eq $scratchIndex) { & git -C $repo add -f -- @present 2>&1 | Out-Null }
+                if ($present.Count -and $env:GIT_INDEX_FILE -eq $scratchIndex) {
+                    # 542.5: in batches, as gofmt above
+                    for ($i = 0; $i -lt $present.Count; $i += 150) { & git -C $repo add -f -- @($present[$i..([Math]::Min($i + 149, $present.Count - 1))]) 2>&1 | Out-Null }
+                }
             }
             $r = Invoke-Step $root 'go' @('test', '-count=1', '-run', '^TestNoUnreviewedCommittedSecret$', './internal/securityscan/')
             if ($r.code -ne 0) { Add-Step 'secrets' 'fail' 'a secret-shaped value in this ask''s files, or a reviewed count out of date (TestNoUnreviewedCommittedSecret)' $r.out }
@@ -483,6 +491,7 @@ try {
     }
 
     # -------------------------------------------------------------- guards
+    $sharedOnly = @()
     if ($SkipGuards) { Add-Step 'guards' 'skip' '-SkipGuards' }
     else {
         $r = Invoke-Step $root 'pwsh' @('-NoProfile', '-File', (Join-Path $root 'release/scripts/Invoke-GuardTests.ps1'), '-Root', $root)
@@ -545,6 +554,20 @@ try {
                     else { Add-Step 'guards' 'warn' (($why -join ' - ') + $how) }
                 }
             }
+        }
+    }
+
+    # 542.6: the readers run on the shared database too. A reader failure whose every test
+    # is a guard the step above found "failing only on the shared database" passed on one
+    # migrated from empty with this ask's files, so it is another ask's migration, not this
+    # ask's change (ask 542: TestAPIAccessEveryDoctypeClassed and another ask's Model / Size).
+    foreach ($d in @($readerFailed.Keys)) {
+        $names = @($readerFailed[$d])
+        if (-not $names.Count -or @($names | Where-Object { $sharedOnly -notcontains "$d $_ failed" }).Count) { continue }
+        $st = $steps | Where-Object { $_.name -eq 'readers' -and $_.result -eq 'fail' -and $_.detail.StartsWith("$d`:") } | Select-Object -First 1
+        if ($st) {
+            $st.result = 'warn'; $st.detail += ' - each a guard failing only on the shared database (it passed on one migrated from empty)'
+            Write-Output ('{0,-4} {1,-9} {2}' -f 'WARN', 'readers', $st.detail); $log.Add("## readers - WARN (was FAIL above) $($st.detail)")
         }
     }
 

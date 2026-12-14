@@ -1,3 +1,5 @@
+// server: answers a question about the business from the user's own reports.
+
 package server
 
 import (

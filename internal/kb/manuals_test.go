@@ -88,7 +88,7 @@ func TestCuratedRepositoryManualsHaveResolvableLocalLinks(t *testing.T) {
 				t.Errorf("%s unresolved repository topic %s", name, target)
 			} else if !strings.Contains(target, ":") && !strings.HasPrefix(target, "/") {
 				file, _, _ := strings.Cut(target, "#")
-				if _, err := os.Stat(filepath.Join(root, "docs", "user", filepath.FromSlash(file))); err != nil {
+				if _, err := os.Stat(filepath.Join(root, "docs", "manuals", filepath.FromSlash(file))); err != nil {
 					t.Errorf("%s missing local target %s", name, file)
 				}
 			}

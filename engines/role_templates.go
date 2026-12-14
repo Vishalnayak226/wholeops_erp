@@ -1,3 +1,5 @@
+// engines: safe role templates built from real tasks.
+
 package engines
 
 import (

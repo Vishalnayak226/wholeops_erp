@@ -1,3 +1,5 @@
+// server: opening balances from Tally, previewed first, then sent for approval.
+
 package server
 
 import (

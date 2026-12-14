@@ -1,3 +1,5 @@
+// server: the route half of the page and action-to-role inventory.
+
 package server
 
 import (

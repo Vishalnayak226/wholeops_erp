@@ -1,3 +1,5 @@
+// engines: stock kept per store and per location inside it.
+
 package engines
 
 import (

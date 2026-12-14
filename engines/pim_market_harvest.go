@@ -1,3 +1,5 @@
+// engines: the Myntra market-price harvester - fetches and keeps the pages.
+
 package engines
 
 import (

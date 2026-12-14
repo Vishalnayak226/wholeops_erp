@@ -1,3 +1,5 @@
+// engines: corrects a piece's attributes, such as purity and weight, after the receipt.
+
 package engines
 
 import (

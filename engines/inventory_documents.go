@@ -1,3 +1,5 @@
+// engines: Inventory as a module - its dashboard, the stock adjustment and the MRP change.
+
 package engines
 
 import (

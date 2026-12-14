@@ -1,3 +1,5 @@
+// engines: catches a duplicate tender at checkout.
+
 package engines
 
 import (

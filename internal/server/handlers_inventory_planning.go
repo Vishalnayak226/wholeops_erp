@@ -1,3 +1,5 @@
+// server: the network planning run and its review.
+
 package server
 
 import (

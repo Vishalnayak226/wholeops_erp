@@ -1,3 +1,6 @@
+// journeylab: the HTTP client a journey signs in and calls the API with, as a person would,
+// signing in again when the token expires.
+
 package main
 
 import (

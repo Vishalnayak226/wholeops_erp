@@ -1,3 +1,5 @@
+// engines: the catalogue columns most reports share.
+
 package engines
 
 import (

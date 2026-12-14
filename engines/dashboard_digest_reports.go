@@ -1,3 +1,5 @@
+// engines: a report widget in a dashboard's scheduled email.
+
 package engines
 
 import "encoding/json"

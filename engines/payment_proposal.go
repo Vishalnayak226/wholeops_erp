@@ -1,3 +1,5 @@
+// engines: payment proposals - which vendor invoices to pay, and their execution.
+
 package engines
 
 import (

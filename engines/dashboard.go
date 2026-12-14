@@ -1,3 +1,5 @@
+// engines: role dashboards with saved layouts and scheduled digests.
+
 package engines
 
 import (

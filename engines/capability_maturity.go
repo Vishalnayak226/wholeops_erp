@@ -1,3 +1,6 @@
+// engines: capability maturity per configuration - how ready each business process is with the
+// settings in use.
+
 package engines
 
 import (

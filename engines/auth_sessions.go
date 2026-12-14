@@ -1,3 +1,5 @@
+// engines: server-side sessions - every session token is recorded so it can be listed and revoked.
+
 package engines
 
 import (

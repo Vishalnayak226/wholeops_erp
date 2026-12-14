@@ -1,3 +1,5 @@
+// server: receives Content Security Policy reports, keeping no page or source URLs.
+
 package server
 
 import (

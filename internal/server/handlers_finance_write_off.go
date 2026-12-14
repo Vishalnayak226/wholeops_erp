@@ -1,3 +1,5 @@
+// server: sends what is still open on a sales invoice to Approvals as a write-off.
+
 package server
 
 import (

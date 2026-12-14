@@ -1,3 +1,5 @@
+// server: records every inbound webhook refusal and repeat for the detection sweep.
+
 package server
 
 import (

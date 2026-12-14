@@ -1,3 +1,5 @@
+// engines: PIM's Products list - every product from goods receipt to publishing, for data entry.
+
 package engines
 
 import (

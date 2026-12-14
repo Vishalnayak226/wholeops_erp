@@ -1,3 +1,5 @@
+// engines: goods received before their PO, matched to the PO when it is raised.
+
 package engines
 
 import (

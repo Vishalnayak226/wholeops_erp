@@ -1,3 +1,6 @@
+// server: the readiness check, separate from health, so a load balancer waits for a server that
+// can serve.
+
 package server
 
 import (

@@ -1,3 +1,5 @@
+// engines: the event outbox, written in the same transaction as the change.
+
 package engines
 
 import (

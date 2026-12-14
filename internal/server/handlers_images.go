@@ -1,3 +1,5 @@
+// server: the client's image drive and design and combination images.
+
 package server
 
 import (

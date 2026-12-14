@@ -1,3 +1,6 @@
+// engines: card and UPI clearing - empties the card and UPI clearing accounts when the acquirer
+// settles the till's bills.
+
 package engines
 
 import (

@@ -1,3 +1,5 @@
+// engines: a B2B bill at the till - a buyer GSTIN makes it a B2B tax invoice.
+
 package engines
 
 import (

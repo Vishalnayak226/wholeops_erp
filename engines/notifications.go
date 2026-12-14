@@ -1,3 +1,5 @@
+// engines: customer and order notification templates, dispatch and delivery status.
+
 package engines
 
 import (

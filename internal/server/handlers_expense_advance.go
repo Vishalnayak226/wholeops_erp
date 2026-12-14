@@ -1,3 +1,5 @@
+// server: pays an employee advance.
+
 package server
 
 import (

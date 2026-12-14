@@ -1,3 +1,5 @@
+// engines: one invoice per customer per period.
+
 package engines
 
 import (

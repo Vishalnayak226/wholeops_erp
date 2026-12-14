@@ -1,3 +1,5 @@
+// engines: one wide product sheet - item fields, attributes and content in one CSV.
+
 package engines
 
 import (

@@ -1,3 +1,5 @@
+// engines: makes a stored photo as small as it can be while it still looks the same.
+
 package engines
 
 import (

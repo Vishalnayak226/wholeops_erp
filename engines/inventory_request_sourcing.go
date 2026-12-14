@@ -1,3 +1,5 @@
+// engines: the sourcing engine behind stock requests - ranks which location should send each item.
+
 package engines
 
 // Item 324.2 (ask 324): the sourcing engine behind stock requests. For each

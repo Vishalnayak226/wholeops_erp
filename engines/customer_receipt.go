@@ -1,3 +1,5 @@
+// engines: customer receipts against invoices and as advances.
+
 package engines
 
 import (

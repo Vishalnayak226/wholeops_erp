@@ -1,3 +1,5 @@
+// engines: the media library - product images and files.
+
 package engines
 
 import (

@@ -1,3 +1,6 @@
+// engines: move before you buy - suggests moving stock from a store with too much to one that is
+// short.
+
 package engines
 
 import (

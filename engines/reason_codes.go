@@ -1,3 +1,5 @@
+// engines: one governed reason-code catalogue.
+
 package engines
 
 import (

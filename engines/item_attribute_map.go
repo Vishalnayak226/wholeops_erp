@@ -1,3 +1,5 @@
+// engines: product attributes mapped to the item's type.
+
 package engines
 
 import (

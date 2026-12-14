@@ -1,3 +1,5 @@
+// engines: safe CSV export - cells a spreadsheet would run as a formula are neutralised.
+
 package engines
 
 import "io"

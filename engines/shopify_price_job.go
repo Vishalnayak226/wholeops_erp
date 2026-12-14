@@ -1,3 +1,5 @@
+// engines: sends a big price change to Shopify as one bulk job.
+
 package engines
 
 // Item 405.3: a big price change reaches Shopify in one job. Above about 500

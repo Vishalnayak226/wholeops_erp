@@ -1,3 +1,5 @@
+// engines: checks the day an offline till sale posts on against its own clock.
+
 package engines
 
 import "time"

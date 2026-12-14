@@ -1,3 +1,6 @@
+// engines: the one outbound HTTP call every commerce connector makes, with its timeouts and
+// logging.
+
 package engines
 
 import (

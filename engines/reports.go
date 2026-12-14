@@ -1,3 +1,6 @@
+// engines: core reports - current stock, sales register, vendor ledger, PO commitments and
+// receivables ageing.
+
 package engines
 
 import (

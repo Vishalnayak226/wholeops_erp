@@ -1,3 +1,5 @@
+// engines: the server's own file store for product media, thumbnails and documents.
+
 package engines
 
 import (

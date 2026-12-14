@@ -1,3 +1,5 @@
+// engines: explains a labour standard and billing so a supervisor can check it.
+
 package engines
 
 import (

@@ -1,3 +1,5 @@
+// engines: the module catalogue and each client's module entitlements.
+
 package engines
 
 import (

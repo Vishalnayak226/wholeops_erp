@@ -1,3 +1,5 @@
+// server: the supplier portal, where a supplier acts only for their own vendor record.
+
 package server
 
 import (

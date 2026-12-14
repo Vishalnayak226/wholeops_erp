@@ -1,3 +1,6 @@
+// journeylab: reconciliation evidence, ledger, stock, subledger and audit checks run with the
+// product's own engines.
+
 package main
 
 import (

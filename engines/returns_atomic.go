@@ -1,3 +1,5 @@
+// engines: one atomic, replay-safe return, refund and exchange model.
+
 package engines
 
 import (

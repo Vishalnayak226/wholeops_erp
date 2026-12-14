@@ -96,9 +96,22 @@ courier for every pincode (so Pack books it), puts `manager1` at the warehouse
 shop, adds `controller1` (a second top-level account in the Accounts department:
 a journal voucher's approver is never its maker), and starts the run state with
 the clips' tag, *Nov 2026 A*. A re-recorded step then shows the same names as
-the clips around it. Sign in as each persona with its own storage-state file:
-the journal voucher approval as `controller1`, other approvals as `manager1`,
-till steps as `cashier1`, everything else as `admin`. On a fresh database `cashier1` still has
+the clips around it. A full pass records the segments in the order of
+`project.json`'s `segments` list, which is the order each step's fixtures are
+made in. Chapter order is not: it puts `user_setup` before `department_setup`
+and 55 of 118 steps fail (57.12a). Even in that order, two chains need a record
+of their own, as their clips were made: `asn_create` needs an approved PO with
+nothing received (`grn_post` has received the first in full, and `po_create`
+after the variants chapter opens the variant grid instead), and
+`pack_for_loading` needs an order not yet shipped (run `oms_manual_order` again).
+Sign in as each persona with its own storage-state file:
+the journal voucher approval as `controller1`, other approvals and the appraisal
+review as `manager1` (never their maker), the return refund as `admin` (the seed
+puts no manager at the shop), till steps as `cashier1`, everything else as
+`admin`. A storage-state file made from a minted token needs
+`erp_printbridge_seen` in its local storage, as on a computer that has had
+PrintBridge; without it every sticker print stops on Install PrintBridge
+(441.2). On a fresh database `cashier1` still has
 the shipped password and `controller1` the first password the seed prints once;
 each must set its own at first sign-in (178.1): do that once before recording. The videos have no voice (owner, 2026-12-05): each
 step's narration is the `## <script>` paragraph in [scripts.md](scripts.md) that

@@ -1,3 +1,5 @@
+// engines: customer householding and merge, lifetime value, cohort and churn analytics.
+
 package engines
 
 import (

@@ -1,3 +1,6 @@
+// gendocs: writes the backlog journey map, each open checklist item filed under its business
+// journey, so open work is seen by journey.
+
 package main
 
 import (

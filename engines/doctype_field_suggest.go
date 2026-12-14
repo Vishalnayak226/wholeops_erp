@@ -1,3 +1,5 @@
+// engines: suggestions for a text box that names another record, report, user or GL account.
+
 package engines
 
 // Ask 350 (items 350.1, 350.2): a plain text box on a record form that names

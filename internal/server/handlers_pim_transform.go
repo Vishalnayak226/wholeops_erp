@@ -1,3 +1,5 @@
+// server: lists the active PIM transform rules and the functions they may use.
+
 package server
 
 import (

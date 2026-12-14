@@ -1,3 +1,5 @@
+// engines: the e-invoice provider boundary (IRP) behind which each provider sits.
+
 package engines
 
 import (

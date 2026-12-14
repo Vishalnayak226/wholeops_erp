@@ -1,3 +1,5 @@
+// server: FX revaluation and reports in a presentation currency.
+
 package server
 
 import (

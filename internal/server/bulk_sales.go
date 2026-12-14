@@ -1,3 +1,5 @@
+// server: Sales from one Excel file, customers and invoices read into sales invoices.
+
 package server
 
 import (

@@ -9,10 +9,10 @@ Every part of this system, grouped into brain regions, wired by the call graph g
 
 | | |
 |---|---|
-| Graph built from commit | `1acbfca8` |
-| Brain redrawn | source graph 1acbfca8 |
+| Graph built from commit | `c0d9b454` |
+| Brain redrawn | source graph c0d9b454 |
 | Regions / lobes | 38 / 8 |
-| Files in the working tree | 3775 (2932 of them parsed into the graph) |
+| Files in the working tree | 3778 (2932 of them parsed into the graph) |
 | Files claimed by a region | **100.0%** |
 | Symbols in the graph | 34848 |
 | Cross-region relationships | 14487 extracted (95% inferred) + 8 declared by hand |
@@ -39,9 +39,9 @@ flowchart LR
   n_business["Functional Lobes — Business Operations<br/><small>800 files · 10124 symbols</small>"]
   n_peripheral["Peripheral Nerves — Integrations<br/><small>130 files · 2349 symbols</small>"]
   n_autonomic["Autonomic — Background & Reflexes<br/><small>30 files · 358 symbols</small>"]
-  n_memory["Hippocampus — Written Memory<br/><small>551 files · 6714 symbols</small>"]
+  n_memory["Hippocampus — Written Memory<br/><small>553 files · 6714 symbols</small>"]
   n_motor["Motor Cortex — Build & Delivery<br/><small>91 files · 502 symbols</small>"]
-  n_verification["Cerebellum — Verification<br/><small>1141 files · 5549 symbols</small>"]
+  n_verification["Cerebellum — Verification<br/><small>1142 files · 5549 symbols</small>"]
   n_business -->|4980| n_brainstem
   n_business -->|790| n_autonomic
   n_brainstem -->|651| n_business
@@ -104,9 +104,9 @@ flowchart LR
 | **Functional Lobes — Business Operations** | The specialised areas. Each one owns a domain and can be licensed on its own. | 16 | 800 | 10124 | 3965 |
 | **Peripheral Nerves — Integrations** | Contact with the outside world: storefronts, payment terminals, marketing clouds, third-party extensions. | 3 | 130 | 2349 | 20 |
 | **Autonomic — Background & Reflexes** | Runs without anyone asking it to: outbox drain, pollers, alerting, scheduled sweeps. | 2 | 30 | 358 | 39 |
-| **Hippocampus — Written Memory** | What this project knows about itself: the backlog, the ledger, the guides, the handover note. | 2 | 551 | 6714 | 321 |
+| **Hippocampus — Written Memory** | What this project knows about itself: the backlog, the ledger, the guides, the handover note. | 2 | 553 | 6714 | 321 |
 | **Motor Cortex — Build & Delivery** | How the system actually moves: build, migrate, promote, back up, restore. | 1 | 91 | 502 | 0 |
-| **Cerebellum — Verification** | Balance and correction. Kept out of the wiring diagrams on purpose — tests touch everything, so drawing them would grey out every real edge. | 1 | 1141 | 5549 | 0 |
+| **Cerebellum — Verification** | Balance and correction. Kept out of the wiring diagrams on purpose — tests touch everything, so drawing them would grey out every real edge. | 1 | 1142 | 5549 | 0 |
 
 ## 2. Region map
 
@@ -165,7 +165,7 @@ flowchart LR
   end
   subgraph n_g_memory ["Hippocampus — Written Memory"]
     direction TB
-    n_docs_memory["Project Documentation<br/><small>544 files · 6594 symbols</small>"]
+    n_docs_memory["Project Documentation<br/><small>546 files · 6594 symbols</small>"]
     n_brain["The Brain Map (this)<br/><small>7 files · 120 symbols</small>"]
   end
   subgraph n_g_motor ["Motor Cortex — Build & Delivery"]
@@ -535,7 +535,7 @@ flowchart LR
   end
   subgraph n_g_memory ["Hippocampus — Written Memory"]
     direction TB
-    n_docs_memory["Project Documentation<br/><small>544 files · 6594 symbols</small>"]
+    n_docs_memory["Project Documentation<br/><small>546 files · 6594 symbols</small>"]
     n_brain["The Brain Map (this)<br/><small>7 files · 120 symbols</small>"]
   end
   subgraph n_g_motor ["Motor Cortex — Build & Delivery"]
@@ -1131,11 +1131,11 @@ flowchart LR
 | [Extension Platform](#extension-platform) | Peripheral Nerves — Integrations | 47 | 805 | → Error & Message Catalog (95) |
 | [Event Outbox & Async Job Runner](#event-outbox--async-job-runner) | Autonomic — Background & Reflexes | 12 | 136 | ← Product Information (PIM) (37) |
 | [Logging, Alerting & Notifications](#logging-alerting--notifications) | Autonomic — Background & Reflexes | 18 | 222 | ← Finance & General Ledger (99) |
-| [Project Documentation](#project-documentation) | Hippocampus — Written Memory | 544 | 6594 | ← The Brain Map (this) (318) |
+| [Project Documentation](#project-documentation) | Hippocampus — Written Memory | 546 | 6594 | ← The Brain Map (this) (318) |
 | [The Brain Map (this)](#the-brain-map-this) | Hippocampus — Written Memory | 7 | 120 | → Project Documentation (318) |
 | [Build, Deploy & Operate](#build-deploy--operate) | Motor Cortex — Build & Delivery | 91 | 502 | → Identity, RBAC & MFA (16) |
 | [Security Baseline & Attack Surface](#security-baseline--attack-surface) | Brainstem — Kernel | 59 | 523 | → Logging, Alerting & Notifications (55) |
-| [Test Suite](#test-suite) | Cerebellum — Verification | 1141 | 5549 | — |
+| [Test Suite](#test-suite) | Cerebellum — Verification | 1142 | 5549 | — |
 
 ## 5. Region detail
 
@@ -4380,7 +4380,7 @@ The big 3 (micro_checklist / project_ledger / ai_handover) plus the guides, SOPs
 - ← **Tenancy, Packaging & Settings** — 3 relationships, 3 inferred
 - ← **Extension Platform** — 2 relationships, 2 inferred
 
-<details><summary>544 files</summary>
+<details><summary>546 files</summary>
 
 - [CONTRIBUTING.md](../../CONTRIBUTING.md)
 - [README.md](../../README.md)
@@ -4519,9 +4519,6 @@ The big 3 (micro_checklist / project_ledger / ai_handover) plus the guides, SOPs
 - [docs/guides/user-guide-store-app-and-help.md](../../docs/guides/user-guide-store-app-and-help.md)
 - [docs/guides/user-guide.md](../../docs/guides/user-guide.md)
 - [docs/guides/user-sop.md](../../docs/guides/user-sop.md)
-- [docs/implementation/delivery-workbook.md](../../docs/implementation/delivery-workbook.md)
-- [docs/implementation/onboarding-workbook.md](../../docs/implementation/onboarding-workbook.md)
-- [docs/implementation/operating-procedure-template.md](../../docs/implementation/operating-procedure-template.md)
 - [docs/kb/admin-operations/add-ons.md](../../docs/kb/admin-operations/add-ons.md)
 - [docs/kb/admin-operations/audit-trail.md](../../docs/kb/admin-operations/audit-trail.md)
 - [docs/kb/admin-operations/backup-and-restore.md](../../docs/kb/admin-operations/backup-and-restore.md)
@@ -4620,7 +4617,13 @@ The big 3 (micro_checklist / project_ledger / ai_handover) plus the guides, SOPs
 - [docs/legal/document-register.md](../../docs/legal/document-register.md)
 - [docs/legal/privacy-applicability.md](../../docs/legal/privacy-applicability.md)
 - [docs/legal/templates/developer-agreement.md](../../docs/legal/templates/developer-agreement.md)
+- [docs/manuals/manuals.md](../../docs/manuals/manuals.md)
+- [docs/manuals/tenant-admin-manual.html](../../docs/manuals/tenant-admin-manual.html)
+- [docs/manuals/user-manual.html](../../docs/manuals/user-manual.html)
 - [docs/micro_checklist.md](../../docs/micro_checklist.md)
+- [docs/onboarding/delivery-workbook.md](../../docs/onboarding/delivery-workbook.md)
+- [docs/onboarding/onboarding-workbook.md](../../docs/onboarding/onboarding-workbook.md)
+- [docs/onboarding/operating-procedure-template.md](../../docs/onboarding/operating-procedure-template.md)
 - [docs/operations/backup-restore.md](../../docs/operations/backup-restore.md)
 - [docs/operations/browser-performance-budgets.md](../../docs/operations/browser-performance-budgets.md)
 - [docs/operations/ca-confirmation-pack.md](../../docs/operations/ca-confirmation-pack.md)
@@ -4816,7 +4819,6 @@ The big 3 (micro_checklist / project_ledger / ai_handover) plus the guides, SOPs
 - [docs/test-docs-safety.ps1](../../docs/test-docs-safety.ps1)
 - [docs/update-checklist-map.ps1](../../docs/update-checklist-map.ps1)
 - [docs/update-docs.ps1](../../docs/update-docs.ps1)
-- [docs/user/manuals.md](../../docs/user/manuals.md)
 - [docs/user/tenant-admin-manual.html](../../docs/user/tenant-admin-manual.html)
 - [docs/user/user-manual.html](../../docs/user/user-manual.html)
 - [engines/help_feedback.go](../../engines/help_feedback.go)
@@ -5113,7 +5115,7 @@ Every *_test.go in the tree plus the shared test-DB fixture. Deliberately exclud
 - `newMC1481()` — [engines/moving_cost_test.go](../../engines/moving_cost_test.go#L26) · degree 120
 - `stage140Tenant()` — [engines/guide_enhancement_till_close_test.go](../../engines/guide_enhancement_till_close_test.go#L12) · degree 80
 
-<details><summary>1141 files</summary>
+<details><summary>1142 files</summary>
 
 - [cmd/doclint/capabilities_test.go](../../cmd/doclint/capabilities_test.go)
 - [cmd/doclint/external_test.go](../../cmd/doclint/external_test.go)
@@ -6014,6 +6016,7 @@ Every *_test.go in the tree plus the shared test-DB fixture. Deliberately exclud
 - [internal/releasegate/gate_schedule_test.go](../../internal/releasegate/gate_schedule_test.go)
 - [internal/releasegate/gate_test.go](../../internal/releasegate/gate_test.go)
 - [internal/releasegate/restore_drill_script_test.go](../../internal/releasegate/restore_drill_script_test.go)
+- [internal/repolayout/headers_test.go](../../internal/repolayout/headers_test.go)
 - [internal/repolayout/layout_test.go](../../internal/repolayout/layout_test.go)
 - [internal/securityscan/bypass_test.go](../../internal/securityscan/bypass_test.go)
 - [internal/securityscan/compliance_matrix_test.go](../../internal/securityscan/compliance_matrix_test.go)
@@ -6261,10 +6264,10 @@ Every *_test.go in the tree plus the shared test-DB fixture. Deliberately exclud
 
 ## 6. What the brain does not know yet
 
-Nothing — every one of the 3775 files in the working tree is claimed by a region (100.0% coverage). When that stops being true, the unclaimed files get listed here and `update-brain.ps1 -Check` fails, which is the signal to add a `match` pattern (or a whole new region) to `brain.map.json`.
+Nothing — every one of the 3778 files in the working tree is claimed by a region (100.0% coverage). When that stops being true, the unclaimed files get listed here and `update-brain.ps1 -Check` fails, which is the signal to add a `match` pattern (or a whole new region) to `brain.map.json`.
 
 Two other things the brain is honest about not seeing:
 
-- **2932 of 3775 files are parsed into the call graph.** The rest — `.sql` migrations, JSON industry profiles, PowerShell, CI config, Markdown — are filed into regions by path, but contribute no symbols or edges, because graphify has no extractor for them. A region can therefore be substantial and still show few symbols.
+- **2932 of 3778 files are parsed into the call graph.** The rest — `.sql` migrations, JSON industry profiles, PowerShell, CI config, Markdown — are filed into regions by path, but contribute no symbols or edges, because graphify has no extractor for them. A region can therefore be substantial and still show few symbols.
 - **2711 graph nodes are external type references** (`sql.Tx`, `context.Context` and friends) with no source file of their own. They belong to no region by design.
 

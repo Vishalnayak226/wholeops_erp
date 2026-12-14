@@ -1,3 +1,5 @@
+// server: the Shopify setup page and its actions.
+
 package server
 
 import (

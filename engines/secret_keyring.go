@@ -1,3 +1,5 @@
+// engines: a rotation-capable AES-256-GCM keyring for secrets.
+
 package engines
 
 import (

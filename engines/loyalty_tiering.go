@@ -1,3 +1,5 @@
+// engines: loyalty tiers, accrual and points expiry.
+
 package engines
 
 import (

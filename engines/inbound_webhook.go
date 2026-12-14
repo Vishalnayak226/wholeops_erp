@@ -1,3 +1,6 @@
+// engines: what every inbound webhook shares - signature check, the replay store and its audit
+// rows.
+
 package engines
 
 import (

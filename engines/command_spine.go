@@ -1,3 +1,5 @@
+// engines: the command spine - the one way a new economic document posts.
+
 package engines
 
 import (

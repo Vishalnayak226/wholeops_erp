@@ -1,3 +1,5 @@
+// server: holds a serial piece for a customer.
+
 package server
 
 import (

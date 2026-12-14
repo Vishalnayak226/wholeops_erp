@@ -1,3 +1,6 @@
+// server: the operator opens a client from the Control Panel with their own sign-in, never the
+// client's password.
+
 package server
 
 import (

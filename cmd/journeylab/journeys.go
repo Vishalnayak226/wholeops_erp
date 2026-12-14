@@ -1,3 +1,6 @@
+// journeylab: the journeys, each a person's path over the real API in their own role, ending with
+// reconciliation.
+
 package main
 
 import (

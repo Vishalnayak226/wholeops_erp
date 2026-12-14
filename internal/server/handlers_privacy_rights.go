@@ -1,3 +1,5 @@
+// server: data-subject requests, from request to completion.
+
 package server
 
 import (

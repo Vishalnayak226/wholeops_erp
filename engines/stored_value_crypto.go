@@ -1,3 +1,5 @@
+// engines: encrypts gift card numbers.
+
 package engines
 
 import (

@@ -1,3 +1,5 @@
+// engines: deterministic synthetic tenants for the performance lab.
+
 package engines
 
 import (

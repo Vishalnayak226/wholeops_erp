@@ -1,3 +1,5 @@
+// engines: barcode length per client and per category.
+
 package engines
 
 import (
@@ -68,10 +70,6 @@ type barcodeCategories struct {
 	byID   map[string]bool
 	byCode map[string]string // code -> id
 	byName map[string]string // lower-cased name -> id
-}
-
-func loadBarcodeCategories(q healQuerier, schema string) (*barcodeCategories, error) {
-	return loadBarcodeMaster(q, schema, "Category")
 }
 
 func loadBarcodeMaster(q healQuerier, schema, doctype string) (*barcodeCategories, error) {

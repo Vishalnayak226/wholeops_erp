@@ -1,3 +1,5 @@
+// engines: optional help text on a document field.
+
 package engines
 
 // Stage 47.13.2: optional help text on a doctype field - a few words saying

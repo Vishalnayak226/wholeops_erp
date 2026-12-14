@@ -1,3 +1,5 @@
+// server: per-tenant host names, so each client has its own address.
+
 package server
 
 // Stage 44: per-tenant hostnames - <slug>.<TENANT_BASE_DOMAIN> selects a

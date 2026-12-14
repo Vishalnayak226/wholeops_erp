@@ -1,3 +1,5 @@
+// engines: the platform data console - every table, readable by the platform operator.
+
 package engines
 
 import (

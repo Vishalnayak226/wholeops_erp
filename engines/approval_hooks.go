@@ -1,3 +1,6 @@
+// engines: the registry where engines act on an approval decision, instead of each editing
+// DecideApproval.
+
 package engines
 
 import "sync"

@@ -1,3 +1,5 @@
+// engines: one owner per warehouse, enforced.
+
 package engines
 
 import (

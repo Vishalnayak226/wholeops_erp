@@ -1,3 +1,6 @@
+// engines: the guards around a marketplace channel's sync - order pull keeps its place, stock push
+// sends only changes, and each channel has one health state.
+
 package engines
 
 // 402.10-402.13 (blueprint IN-02, IN-03, IP-01, IP-02, IP-04, IP-05, RL-04,

@@ -1,3 +1,5 @@
+// engines: RFM and lifecycle stages, worked out from the bills when asked.
+
 package engines
 
 import (

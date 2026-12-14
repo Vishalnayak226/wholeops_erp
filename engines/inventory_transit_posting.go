@@ -1,3 +1,5 @@
+// engines: stock in transit in the ledger, and GST on a transfer between two registrations.
+
 package engines
 
 // Item 340.17 (ask 340): stock in transit in the ledger, and the GST on a

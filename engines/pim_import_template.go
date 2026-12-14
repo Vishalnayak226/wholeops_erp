@@ -1,3 +1,5 @@
+// engines: PIM import templates - a supplier's own column names mapped to our fields.
+
 package engines
 
 import (

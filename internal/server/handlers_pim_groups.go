@@ -1,3 +1,5 @@
+// server: resolves a product group's members, static or dynamic, through one read.
+
 package server
 
 import (

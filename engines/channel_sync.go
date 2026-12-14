@@ -1,3 +1,6 @@
+// engines: pausing order pull or stock push on one channel, and holding a stock push that would
+// empty the shop.
+
 package engines
 
 import (

@@ -1,3 +1,5 @@
+// engines: store opening hours, used when routing online orders.
+
 package engines
 
 import (

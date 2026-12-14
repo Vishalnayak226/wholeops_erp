@@ -1,3 +1,5 @@
+// server: plain wording for catalog rows the old spreadsheet left vague.
+
 package server
 
 // Stage 47.14.4 - floor wording for spreadsheet catalog rows.

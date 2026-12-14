@@ -1,3 +1,5 @@
+// engines: PO line control - per-line settings carried inside the PO's own lines.
+
 package engines
 
 import (

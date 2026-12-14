@@ -1,3 +1,5 @@
+// server: the public API's route table.
+
 package server
 
 import (

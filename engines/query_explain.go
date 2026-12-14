@@ -1,3 +1,5 @@
+// engines: EXPLAIN ANALYZE for one statement the platform operator picks.
+
 package engines
 
 import (

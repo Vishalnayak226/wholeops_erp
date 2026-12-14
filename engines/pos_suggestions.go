@@ -1,3 +1,5 @@
+// engines: suggestions for every search at the till - item, customer and salesman.
+
 package engines
 
 // Ask 346.14 (user, 2026-11-29: "I need in pos everything suggestive ... each

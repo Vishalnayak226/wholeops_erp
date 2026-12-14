@@ -1,3 +1,5 @@
+// engines: makes a sales invoice once a sales order has fully shipped.
+
 package engines
 
 import (

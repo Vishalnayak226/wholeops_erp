@@ -1,3 +1,5 @@
+// engines: market intelligence - competitor prices against our own.
+
 package engines
 
 import (

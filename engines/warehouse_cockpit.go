@@ -1,3 +1,5 @@
+// engines: the warehouse cockpit - one operational console.
+
 package engines
 
 import (

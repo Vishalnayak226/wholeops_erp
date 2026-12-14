@@ -1,3 +1,5 @@
+// engines: scheduled reports and digests people can see and control.
+
 package engines
 
 import (

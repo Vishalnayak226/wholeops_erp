@@ -1,3 +1,6 @@
+// gendocs: writes the help reference articles (error codes, reports, phone rules) from the lists
+// the code owns, so help never drifts.
+
 package main
 
 // The Knowledge Center's generated articles (Stage 39.16 / 39.17).

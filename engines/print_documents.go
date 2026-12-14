@@ -1,3 +1,5 @@
+// engines: one print-data shape for every transaction a print template is designed for.
+
 package engines
 
 import (

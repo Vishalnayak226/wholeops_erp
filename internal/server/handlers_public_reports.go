@@ -1,3 +1,5 @@
+// server: the public Reports API, the catalog and one report's rows through a key.
+
 package server
 
 import (

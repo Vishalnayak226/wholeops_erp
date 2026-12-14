@@ -1,3 +1,5 @@
+// engines: the store app's scan an item.
+
 package engines
 
 import (

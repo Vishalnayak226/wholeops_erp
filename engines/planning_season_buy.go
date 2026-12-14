@@ -1,3 +1,5 @@
+// engines: the one-time season buy for an item with no reorder.
+
 package engines
 
 // Item 323.28 (ask 331): the one-time season buy. For an item bought once for

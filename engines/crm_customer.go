@@ -1,3 +1,5 @@
+// engines: one customer page - profile, purchases, points and preferences.
+
 package engines
 
 import (

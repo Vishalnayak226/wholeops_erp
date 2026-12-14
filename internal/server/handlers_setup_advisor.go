@@ -1,3 +1,5 @@
+// server: setup status and localization, behind the setup guidance.
+
 package server
 
 import (

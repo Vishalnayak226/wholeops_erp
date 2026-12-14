@@ -1,3 +1,5 @@
+// server: the allocation sheet for a posted goods receipt.
+
 package server
 
 import (

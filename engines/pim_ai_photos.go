@@ -1,3 +1,6 @@
+// engines: AI product photos made from a design's or item's own photo through the client's AI
+// portal.
+
 package engines
 
 import (

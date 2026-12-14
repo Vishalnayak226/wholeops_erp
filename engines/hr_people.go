@@ -1,3 +1,5 @@
+// engines: positions, reporting lines and a manager's team.
+
 package engines
 
 import (

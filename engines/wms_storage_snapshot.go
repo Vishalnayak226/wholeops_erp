@@ -1,3 +1,6 @@
+// WMS storage snapshot: the hourly scheduler and job that take each 3PL client's
+// daily stock count, so storage can be billed (item 540.1).
+
 package engines
 
 import (

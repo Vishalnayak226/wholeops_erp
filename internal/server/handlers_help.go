@@ -1,3 +1,5 @@
+// server: serves the in-app help to signed-in users only.
+
 package server
 
 import (

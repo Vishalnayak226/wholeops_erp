@@ -1,3 +1,5 @@
+// engines: every person belongs to a department.
+
 package engines
 
 import (

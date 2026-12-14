@@ -1,3 +1,6 @@
+// engines: admin-assisted password reset - an admin sets a one-time password the user must change
+// at next sign-in.
+
 package engines
 
 import (

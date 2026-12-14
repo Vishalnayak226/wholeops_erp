@@ -1,3 +1,5 @@
+// engines: resets a client's data.
+
 package engines
 
 import (

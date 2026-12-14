@@ -1,3 +1,5 @@
+// engines: the per-document facts the task inbox's approvals part needs.
+
 package engines
 
 import (

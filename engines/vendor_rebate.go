@@ -1,3 +1,5 @@
+// engines: volume rebates from vendors (off by default).
+
 package engines
 
 import (

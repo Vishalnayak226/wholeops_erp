@@ -1,3 +1,6 @@
+// pdftext: the three standard PDF fonts and their widths, so documents lay out text without
+// embedding a font.
+
 package pdftext
 
 import "strings"

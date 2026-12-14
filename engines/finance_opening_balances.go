@@ -1,3 +1,5 @@
+// engines: opening balances loaded once from the old system's books, such as Tally.
+
 package engines
 
 import (

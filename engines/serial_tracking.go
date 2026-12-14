@@ -1,3 +1,5 @@
+// engines: the serial number register.
+
 package engines
 
 import (

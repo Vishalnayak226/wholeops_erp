@@ -1,3 +1,5 @@
+// server: the public Actions API, a reviewed list of screen actions run as the key's owner.
+
 package server
 
 import (
@@ -5,7 +7,6 @@ import (
 	"encoding/json"
 	"io"
 	"net/http"
-	"sort"
 	"strings"
 
 	"wholeops_erp/engines"
@@ -139,14 +140,4 @@ func handlePublicAction(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 	a.Handler(w, owner)
-}
-
-// publicActionKeys lists "<module>/<action>" in a stable order, for the spec.
-func publicActionKeys() []string {
-	out := make([]string, 0, len(publicActions))
-	for _, a := range publicActions {
-		out = append(out, a.Module+"/"+a.Action)
-	}
-	sort.Strings(out)
-	return out
 }

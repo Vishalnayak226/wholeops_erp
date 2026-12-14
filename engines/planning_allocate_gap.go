@@ -1,3 +1,5 @@
+// engines: measures how far the greedy allocation falls short of the best one.
+
 package engines
 
 // Item 323.30 (ask 379): the measurement the optimal allocator waits on.

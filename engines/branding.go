@@ -1,3 +1,6 @@
+// engines: a client's own brand in the app - name, logo and colours, as a mode the platform
+// operator sets.
+
 package engines
 
 import (

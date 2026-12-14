@@ -1,3 +1,5 @@
+// kb: drift guards that catch help naming screens or error codes the app no longer has.
+
 package kb
 
 // Stage 39.8 - drift guards beyond 39.7's build-staleness check. 39.7 already

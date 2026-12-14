@@ -1,3 +1,5 @@
+// engines: a shareable, read-only catalogue link for a product group.
+
 package engines
 
 import (

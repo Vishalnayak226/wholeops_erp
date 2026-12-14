@@ -1,3 +1,5 @@
+// engines: split tender at the till, and refunds back to the tender a sale was paid with.
+
 package engines
 
 import (

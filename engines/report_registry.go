@@ -1,3 +1,5 @@
+// engines: the report framework - definitions, filters and running a report.
+
 package engines
 
 import (

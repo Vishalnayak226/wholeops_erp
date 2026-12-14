@@ -1,3 +1,5 @@
+// engines: the rules a coupon follows.
+
 package engines
 
 import (
@@ -354,15 +356,6 @@ func voucherAmountPaise(v Voucher, basePaise int64) (int64, error) {
 		d = 0
 	}
 	return d, nil
-}
-
-// voucherWorstCase is the most one use of the coupon can give: the flat
-// value or the Rs cap; 0 when a % coupon has no cap (no limit to state).
-func voucherWorstCase(discountType string, value, maxDiscount float64) float64 {
-	if discountType == "Flat" {
-		return value
-	}
-	return maxDiscount
 }
 
 type sqlQueryer interface {

@@ -1,3 +1,6 @@
+// supplychain: vendored JavaScript and CSS in public/ need a ledger entry with a checksum, like
+// any other dependency.
+
 package supplychain
 
 import (

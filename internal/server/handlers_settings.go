@@ -1,3 +1,5 @@
+// server: the module-by-module Settings screen, every setting and this client's values.
+
 package server
 
 import (

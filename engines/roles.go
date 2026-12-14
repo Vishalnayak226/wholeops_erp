@@ -1,3 +1,5 @@
+// engines: roles - full access, super admin and canonical role names.
+
 package engines
 
 import "strings"

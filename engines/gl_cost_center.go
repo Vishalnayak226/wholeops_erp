@@ -1,3 +1,5 @@
+// engines: cost centre, profit centre and intercompany postings and reports.
+
 package engines
 
 import (

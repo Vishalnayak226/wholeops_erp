@@ -1,3 +1,6 @@
+// webasset: serves public/ with comments dropped from scripts and stylesheets (item 283.1); every
+// other file passes through untouched.
+
 package webasset
 
 import (

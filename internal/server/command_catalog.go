@@ -1,3 +1,5 @@
+// server: read-only views of the route registry for the generated command catalog.
+
 package server
 
 import (

@@ -1,3 +1,6 @@
+// supplychain: the architecture exception gate; a dependency or process added after the gate
+// opened needs a ledger entry with evidence.
+
 package supplychain
 
 import (

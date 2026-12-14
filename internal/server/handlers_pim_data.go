@@ -1,3 +1,6 @@
+// server: marketplace templates loaded from the marketplace's own file, and design-level attribute
+// values.
+
 package server
 
 import (

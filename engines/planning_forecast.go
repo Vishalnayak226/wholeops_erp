@@ -1,3 +1,5 @@
+// engines: the demand forecast, one store cluster at a time.
+
 package engines
 
 // Items 323.18 and 323.19 (asks 323 and 331, decision D7): the forecast.

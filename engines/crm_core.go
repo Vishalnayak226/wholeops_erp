@@ -1,3 +1,6 @@
+// engines: the CRM's core - which roles see customer contact details, and masking them for the
+// rest.
+
 package engines
 
 import (

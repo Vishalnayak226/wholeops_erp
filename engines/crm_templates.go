@@ -1,3 +1,5 @@
+// engines: message templates, versioned per channel and language.
+
 package engines
 
 import (

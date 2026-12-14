@@ -1,3 +1,5 @@
+// server: the PO's Add design panel and the design matrix.
+
 package server
 
 import (

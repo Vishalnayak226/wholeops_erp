@@ -278,6 +278,7 @@ jobs:
           mv /tmp/build/erp-server /tmp/build/minttoken /tmp/
           sudo mkdir -p /tmp/pgdata && sudo tar -C /tmp/pgdata --numeric-owner -xzpf /tmp/build/pgdata.tgz
           export AUDIT_SIGNING_KEY="$(cat /tmp/build/audit_signing_key)" # the run's one audit key (see Build once)
+          echo "::add-mask::$AUDIT_SIGNING_KEY" # 542.4: kept out of the later steps' logs
           echo "AUDIT_SIGNING_KEY=$AUDIT_SIGNING_KEY" >> "$GITHUB_ENV" # and for the later steps (journeylab's restore check)
           docker run -d --name pg -e POSTGRES_USER=postgres -e POSTGRES_HOST_AUTH_METHOD=trust -e TZ=Asia/Kolkata -v /tmp/pgdata:/var/lib/postgresql/data -p 5435:5432 postgres:16
           ok=; for i in $(seq 1 90); do if docker exec pg pg_isready -h 127.0.0.1 -U postgres -q; then ok=1; break; fi; sleep 1; done
@@ -297,7 +298,15 @@ jobs:
           set -uo pipefail
           # Playwright stays a CI tool (dependency ledger): installed into the
           # runner's home, where capture-screenshots.js resolves it, never committed.
-          (cd ~ && npm install --no-save --no-package-lock --no-audit --no-fund playwright@1.64.1 && npx --no-install playwright install --with-deps chromium) || exit 1
+          # 542.2: --with-deps runs apt-get update over every source, and a runner's own
+          # Microsoft source can refuse it (403, "no longer signed"). Nothing here uses it.
+          sudo grep -l packages.microsoft.com /etc/apt/sources.list.d/* 2>/dev/null | xargs -r sudo rm -f
+          ok=
+          for t in 1 2 3; do
+            if (cd ~ && npm install --no-save --no-package-lock --no-audit --no-fund playwright@1.64.1 && npx --no-install playwright install --with-deps chromium); then ok=1; break; fi
+            echo "::warning::browser install try $t of 3 failed"; sleep 20
+          done
+          [ -n "$ok" ] || { echo "::error::the browser did not install"; exit 1; }
           rc=0
           for p in 1 2 3; do
             # fresh tokens for each run, as each run had its own job before 530.6
@@ -316,6 +325,13 @@ jobs:
           path: /tmp/part/
           retention-days: 14
           if-no-files-found: ignore
+      - name: The part has its results
+        # 542.2: the steps above carry on past a failure so the part still goes up;
+        # a profile with no results must still show red, not leave the judge a gap.
+        if: always()
+        run: |
+          if ls /tmp/part/perf-${{ matrix.profile }}-*.json >/dev/null 2>&1; then exit 0; fi
+          echo "::error::${{ matrix.profile }} made no budget results (see the steps above), so this run records no browser budget evidence"; exit 1
 
   journeys:
     name: Journeys
@@ -360,6 +376,7 @@ jobs:
           mv /tmp/build/erp-server /tmp/build/journeylab /tmp/
           sudo mkdir -p /tmp/pgdata && sudo tar -C /tmp/pgdata --numeric-owner -xzpf /tmp/build/pgdata.tgz
           export AUDIT_SIGNING_KEY="$(cat /tmp/build/audit_signing_key)" # the run's one audit key (see Build once)
+          echo "::add-mask::$AUDIT_SIGNING_KEY" # 542.4: kept out of the later steps' logs
           echo "AUDIT_SIGNING_KEY=$AUDIT_SIGNING_KEY" >> "$GITHUB_ENV" # and for the later steps (journeylab's restore check)
           docker run -d --name pg -e POSTGRES_USER=postgres -e POSTGRES_HOST_AUTH_METHOD=trust -e TZ=Asia/Kolkata -v /tmp/pgdata:/var/lib/postgresql/data -p 5435:5432 postgres:16
           ok=; for i in $(seq 1 90); do if docker exec pg pg_isready -h 127.0.0.1 -U postgres -q; then ok=1; break; fi; sleep 1; done
@@ -471,6 +488,7 @@ jobs:
           mv /tmp/build/erp-server /tmp/build/minttoken /tmp/
           sudo mkdir -p /tmp/pgdata && sudo tar -C /tmp/pgdata --numeric-owner -xzpf /tmp/build/pgdata.tgz
           export AUDIT_SIGNING_KEY="$(cat /tmp/build/audit_signing_key)" # the run's one audit key (see Build once)
+          echo "::add-mask::$AUDIT_SIGNING_KEY" # 542.4: kept out of the later steps' logs
           echo "AUDIT_SIGNING_KEY=$AUDIT_SIGNING_KEY" >> "$GITHUB_ENV" # and for the later steps (journeylab's restore check)
           docker run -d --name pg -e POSTGRES_USER=postgres -e POSTGRES_HOST_AUTH_METHOD=trust -e TZ=Asia/Kolkata -v /tmp/pgdata:/var/lib/postgresql/data -p 5435:5432 postgres:16
           ok=; for i in $(seq 1 90); do if docker exec pg pg_isready -h 127.0.0.1 -U postgres -q; then ok=1; break; fi; sleep 1; done
@@ -494,7 +512,11 @@ jobs:
           # 30 tokens (365.4): the probe is sequential and paced at 50 calls a minute per
           # token (the limiter keys on the session), so more tokens only cut the waiting.
           for i in $(seq 1 30); do /tmp/minttoken manager1 "Store Manager"; echo; done > /tmp/tokens.txt
-          node docs/qa/perf-budget.cjs --merge "$parts" --base "http://127.0.0.1:$PORT" --tokens /tmp/tokens.txt --ratchet --out /tmp/evidence-src/perf.json --record-gate .
+          rc=0
+          node docs/qa/perf-budget.cjs --merge "$parts" --base "http://127.0.0.1:$PORT" --tokens /tmp/tokens.txt --ratchet --out /tmp/evidence-src/perf.json --record-gate . | tee /tmp/perf-merge.log || rc=$?
+          # 542.3: the judge only sees the file it is given; name here why this run recorded none
+          if reason=$(grep -o 'gate evidence: not recorded - .*' /tmp/perf-merge.log); then echo "::error::browser budget evidence ${reason#gate evidence: }"; fi
+          exit $rc
       - name: Judge the evidence (release/gate-policy.json)
         if: always()
         run: |

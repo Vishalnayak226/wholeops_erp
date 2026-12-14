@@ -1,3 +1,6 @@
+// engines: names who made each record change, so the audit row written by the database trigger
+// carries the actor.
+
 package engines
 
 import (

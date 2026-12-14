@@ -1,3 +1,5 @@
+// engines: gift card breakage - money left on an expired card (off by default).
+
 package engines
 
 // Ask 403 (item 403.7): a gift card that expires with money left on it.

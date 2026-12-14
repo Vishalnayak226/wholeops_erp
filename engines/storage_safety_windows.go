@@ -1,3 +1,5 @@
+// engines: free and total disk space on Windows.
+
 //go:build windows
 
 package engines

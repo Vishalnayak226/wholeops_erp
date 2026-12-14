@@ -1,3 +1,5 @@
+// engines: builds a register report from a declaration.
+
 package engines
 
 import (

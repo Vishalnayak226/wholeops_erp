@@ -1,3 +1,5 @@
+// server: PIM enrichment and quality actions, translations and content assist.
+
 package server
 
 import (

@@ -1,3 +1,5 @@
+// engines: multiple legal entities and intercompany transactions.
+
 package engines
 
 import (

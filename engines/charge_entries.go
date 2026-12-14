@@ -1,3 +1,6 @@
+// engines: what happens to a charge after the receipt - the carrier's bill, the vendor's own bill
+// and returns.
+
 package engines
 
 import (

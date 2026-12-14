@@ -1,3 +1,5 @@
+// server: period close tasks, controlled reopen and the bank reconciliation workbench.
+
 package server
 
 import (

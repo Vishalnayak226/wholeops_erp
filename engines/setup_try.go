@@ -1,3 +1,5 @@
+// engines: Try it on the guided setup - a trial run before the first real one.
+
 package engines
 
 import (

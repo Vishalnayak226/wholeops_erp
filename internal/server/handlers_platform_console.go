@@ -1,3 +1,5 @@
+// server: the platform data console for the operator, with what it hides and refuses.
+
 package server
 
 import (

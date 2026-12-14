@@ -1,3 +1,5 @@
+// server: digital asset depth, media transform presets and renditions.
+
 package server
 
 import (

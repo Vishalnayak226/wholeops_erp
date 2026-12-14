@@ -1,3 +1,5 @@
+// server: finds or adds the customer at the till.
+
 package server
 
 import (

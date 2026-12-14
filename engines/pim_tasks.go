@@ -1,3 +1,5 @@
+// engines: the PIM task engine - work on a product owned by a named person.
+
 package engines
 
 import (

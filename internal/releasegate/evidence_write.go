@@ -1,3 +1,6 @@
+// releasegate: writes one evidence run to release/evidence/<kind>.json, keeping the day the kind
+// first passed.
+
 package releasegate
 
 import (

@@ -1,3 +1,5 @@
+// engines: the folder that holds the server's generated keys.
+
 package engines
 
 import (

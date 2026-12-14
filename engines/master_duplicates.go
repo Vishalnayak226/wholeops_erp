@@ -1,3 +1,5 @@
+// engines: finds duplicate suppliers and items and picks the record to keep.
+
 package engines
 
 import (

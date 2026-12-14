@@ -1,3 +1,5 @@
+// engines: a stable public image address for marketplace feeds.
+
 package engines
 
 import (

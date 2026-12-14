@@ -1,3 +1,5 @@
+// engines: moves existing clients onto the safe role templates.
+
 package engines
 
 import (

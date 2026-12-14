@@ -1,3 +1,5 @@
+// engines: the bill for goods received before their PO waits as a draft until the PO is matched.
+
 package engines
 
 // Stage 148.49: a posted receipt of goods that came before their PO has a bill

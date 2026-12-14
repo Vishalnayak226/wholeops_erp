@@ -1,3 +1,5 @@
+// engines: after a store switch, lists show only that store's transactions.
+
 package engines
 
 import (

@@ -1,3 +1,5 @@
+// server: passkeys as a phishing-resistant second factor.
+
 package server
 
 import (

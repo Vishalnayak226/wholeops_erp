@@ -1,3 +1,5 @@
+// engines: a minimal .xlsx writer.
+
 package engines
 
 import (

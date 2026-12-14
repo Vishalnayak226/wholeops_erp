@@ -1,3 +1,5 @@
+// engines: nothing a sandbox client does may leave the server.
+
 package engines
 
 import (

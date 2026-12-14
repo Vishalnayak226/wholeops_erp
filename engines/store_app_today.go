@@ -1,3 +1,5 @@
+// engines: the store manager's Today - what their stores have sold so far.
+
 package engines
 
 import (

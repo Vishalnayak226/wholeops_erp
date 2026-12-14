@@ -1,3 +1,5 @@
+// engines: the System Errors screen - every unresolved system fault.
+
 package engines
 
 import (

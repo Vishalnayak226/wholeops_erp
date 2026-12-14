@@ -1,3 +1,6 @@
+// engines: the audit trail report - every record change, sign-in, print and export in a client's
+// account.
+
 package engines
 
 import (

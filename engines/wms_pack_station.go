@@ -1,3 +1,5 @@
+// engines: pack stations and pack templates.
+
 package engines
 
 import (

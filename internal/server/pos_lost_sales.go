@@ -1,3 +1,5 @@
+// server: records "asked, not in stock" at the till.
+
 package server
 
 // Item 323.17 (ask 331): "Asked, not in stock" at the till

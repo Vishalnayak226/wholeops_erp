@@ -1,3 +1,5 @@
+// engines: dimensions on a journal line, and the dimensions each account range requires.
+
 package engines
 
 import (

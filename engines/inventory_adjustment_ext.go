@@ -1,3 +1,6 @@
+// engines: the rest of the stock adjustment - lines by bin, lot and serial, its snapshot and its
+// reversal.
+
 package engines
 
 import (

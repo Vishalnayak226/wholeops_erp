@@ -1,3 +1,6 @@
+// server: item search by name, code, design number and combination, used across screens and the
+// till.
+
 package server
 
 import (

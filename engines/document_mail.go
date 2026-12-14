@@ -1,3 +1,5 @@
+// engines: emails a document to a vendor or customer in their template.
+
 package engines
 
 import (

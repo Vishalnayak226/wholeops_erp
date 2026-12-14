@@ -1,3 +1,5 @@
+// engines: supplier onboarding and approved-vendor-only sourcing.
+
 package engines
 
 import (

@@ -1,3 +1,6 @@
+// gendocs: writes the security assurance statement from the assessment and lessons registers, so
+// it says only what the records show.
+
 package main
 
 import (

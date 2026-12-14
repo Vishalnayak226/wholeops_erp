@@ -1,3 +1,5 @@
+// engines: drop-ship - an item sold from its vendor and shipped by them straight to the customer.
+
 package engines
 
 import (

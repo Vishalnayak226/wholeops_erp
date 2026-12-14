@@ -1,3 +1,5 @@
+// engines: image positions per sales channel.
+
 package engines
 
 import (

@@ -1,3 +1,5 @@
+// engines: what a planner adds to the forecast, such as events that lift demand over their dates.
+
 package engines
 
 // Items 323.20-323.22 (asks 323 and 331): what a planner adds to the model.

@@ -1,3 +1,5 @@
+// server: answers whether a production order can be issued before anyone presses Issue Material.
+
 package server
 
 import (

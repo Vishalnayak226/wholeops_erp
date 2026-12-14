@@ -1,3 +1,5 @@
+// engines: item release approval - new items need approval before they can be traded.
+
 package engines
 
 import (

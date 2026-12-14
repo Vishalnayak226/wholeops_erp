@@ -1,3 +1,5 @@
+// engines: a white catalogue photo made by cutting the product out of its real photo.
+
 package engines
 
 import (

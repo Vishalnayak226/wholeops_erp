@@ -1,3 +1,5 @@
+// engines: the stock position a reorder suggestion compares, not just what is on the shelf.
+
 package engines
 
 import (

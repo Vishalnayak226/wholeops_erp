@@ -1,3 +1,6 @@
+// tenantctl: the operator's tool for a tenant's life: provision, inspect, suspend, resume,
+// deprovision, purge and prove the purge.
+
 package main
 
 // tenantctl - Stage 49.1.5's operator entry point for the tenant lifecycle:

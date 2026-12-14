@@ -1,3 +1,6 @@
+// engines: charge codes that cost themselves - the charge master and the rules that put a charge
+// on receipt lines.
+
 package engines
 
 import (

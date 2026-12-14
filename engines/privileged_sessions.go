@@ -1,3 +1,5 @@
+// engines: records sign-ins by full-access users.
+
 package engines
 
 import (

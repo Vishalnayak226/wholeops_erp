@@ -1,3 +1,5 @@
+// server: assortment bulk add, the markdown calendar and listing drift.
+
 package server
 
 import (

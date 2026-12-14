@@ -1,3 +1,5 @@
+// engines: uploads lines into a transaction from a barcode and quantity file.
+
 package engines
 
 import (

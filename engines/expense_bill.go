@@ -1,3 +1,5 @@
+// engines: a vendor's bill with no PO, such as rent, repairs, freight and services.
+
 package engines
 
 import (

@@ -1,3 +1,5 @@
+// engines: sends typed product relations to Shopify as recommendation metafields.
+
 package engines
 
 import (

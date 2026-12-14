@@ -1,3 +1,5 @@
+// server: putaway, pick lists, transfer packing and cycle-count reconciliation.
+
 package server
 
 import (

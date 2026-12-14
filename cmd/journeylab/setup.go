@@ -1,3 +1,6 @@
+// journeylab: creates the fixed scratch master data the journeys need, reusing what a previous run
+// left.
+
 package main
 
 import (

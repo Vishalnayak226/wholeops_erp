@@ -1,3 +1,5 @@
+// engines: customers at the till, found and added by phone number.
+
 package engines
 
 import (

@@ -1,3 +1,5 @@
+// engines: posting a stepped goods receipt, the quick path and correcting after posting.
+
 package engines
 
 import (

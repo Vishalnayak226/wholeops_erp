@@ -1,3 +1,5 @@
+// journeylab: reads the database's query and transaction counters for the evidence file.
+
 package main
 
 import (

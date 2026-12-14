@@ -1,3 +1,5 @@
+// engines: MRP rules - margin bands that set the printed MRP.
+
 package engines
 
 import (

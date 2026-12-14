@@ -1,3 +1,5 @@
+// engines: what the ERP sends Shopify and when, and what it takes in.
+
 package engines
 
 import (

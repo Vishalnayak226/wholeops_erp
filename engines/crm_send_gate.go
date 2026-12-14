@@ -1,3 +1,5 @@
+// engines: the send gate every marketing message passes - consent, quiet hours and budgets.
+
 package engines
 
 import (

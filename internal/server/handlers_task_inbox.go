@@ -1,3 +1,5 @@
+// server: the inbox, a viewer's approvals, order-desk queues and catalog tasks in one list.
+
 package server
 
 import (

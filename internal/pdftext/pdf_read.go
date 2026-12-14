@@ -1,3 +1,6 @@
+// pdftext: reads back the text of a PDF this package wrote, so tests can check what a document
+// says.
+
 package pdftext
 
 import (

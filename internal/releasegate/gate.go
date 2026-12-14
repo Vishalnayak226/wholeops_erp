@@ -437,7 +437,9 @@ func CheckEvidence(kind string, ev *Evidence, pol EvidencePolicy, today time.Tim
 		case !isHexCommit(ev.Commit):
 			problem = "no commit recorded"
 		case !isAncestor(ev.Commit):
-			problem = "commit " + short(ev.Commit) + " is not in this release's history (evidence for another commit)"
+			// 542.3: in CI this is a file carried from an earlier run, so say that
+			// this run recorded none of its own - its own step says why.
+			problem = "commit " + short(ev.Commit) + " is not in this release's history: the file is evidence for another commit, so this run recorded none of its own"
 		case ev.Result != "pass":
 			problem = fmt.Sprintf("the run on %s did not pass (result %q)", ev.Date, ev.Result)
 		}

@@ -1,3 +1,5 @@
+// server: RFQ lines and invitations, comparable quotes and award to a PO.
+
 package server
 
 import (

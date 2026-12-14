@@ -1,3 +1,5 @@
+// engines: the printer-name heal - gives older printers a readable name beside the system name.
+
 package engines
 
 import (

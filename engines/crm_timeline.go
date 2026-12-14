@@ -1,3 +1,5 @@
+// engines: one timeline per customer - bills, returns, orders, points, vouchers and messages.
+
 package engines
 
 import (

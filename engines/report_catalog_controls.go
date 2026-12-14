@@ -1,3 +1,5 @@
+// engines: control totals for the catalogue's money reports.
+
 package engines
 
 import (

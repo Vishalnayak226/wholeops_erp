@@ -1,3 +1,5 @@
+// engines: recruitment - job openings and applicants through their stages.
+
 package engines
 
 import (

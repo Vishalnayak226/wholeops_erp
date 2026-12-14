@@ -1,3 +1,6 @@
+// engines: a sales channel's own product listings, pulled through its connector and matched to our
+// SKUs.
+
 package engines
 
 import (

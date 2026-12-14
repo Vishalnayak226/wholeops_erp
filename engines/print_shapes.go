@@ -1,3 +1,5 @@
+// engines: print shapes - the standard layout of each transaction's print.
+
 package engines
 
 import (

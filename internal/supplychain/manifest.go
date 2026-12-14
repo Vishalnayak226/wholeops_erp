@@ -1,3 +1,6 @@
+// supplychain: the release manifest, commit, builder, dependencies and file hashes, tracing one
+// build from source to production.
+
 package supplychain
 
 import (

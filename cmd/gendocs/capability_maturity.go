@@ -1,3 +1,6 @@
+// gendocs: writes docs/product/capability-maturity.md from the code's capability maturity
+// registry, so the page cannot drift from the code.
+
 package main
 
 import (

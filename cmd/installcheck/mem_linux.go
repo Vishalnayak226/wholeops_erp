@@ -1,3 +1,5 @@
+// installcheck: total memory on Linux, for the memory check.
+
 //go:build linux
 
 package main

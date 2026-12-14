@@ -1,3 +1,5 @@
+// engines: stewardship of product attributes - who owns each one.
+
 package engines
 
 import (

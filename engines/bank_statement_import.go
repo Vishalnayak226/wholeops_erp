@@ -1,3 +1,5 @@
+// engines: imports a CSV or MT940 bank statement file as statement lines on one bank account.
+
 package engines
 
 import (

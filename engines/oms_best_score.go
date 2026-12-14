@@ -1,3 +1,5 @@
+// engines: the Best Score allocation strategy for online orders.
+
 package engines
 
 // Ask 343 (332.12): the Best Score allocation strategy.

@@ -1,3 +1,5 @@
+// engines: sale reconciliation - one sale balances quantity, stock ledger, availability and money.
+
 package engines
 
 import (

@@ -1,3 +1,5 @@
+// engines: swaps an unshipped order line for its item's substitute.
+
 package engines
 
 // Stage 73.4.2.5: swap an unshipped order line for its item's set substitute

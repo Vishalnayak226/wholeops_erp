@@ -1,3 +1,6 @@
+// server: B2B pricing, the price for an invoice line, margin release, price endings and the flags
+// list.
+
 package server
 
 import (

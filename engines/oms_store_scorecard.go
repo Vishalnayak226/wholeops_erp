@@ -1,3 +1,5 @@
+// engines: the store scorecard - stores that reject many pick tasks rank lower.
+
 package engines
 
 // Ask 343 (332.14): the store scorecard.

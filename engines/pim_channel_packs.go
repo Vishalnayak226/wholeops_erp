@@ -1,3 +1,5 @@
+// engines: channel packs - ready-made feed setups for Shopify, Amazon and Myntra.
+
 package engines
 
 import (

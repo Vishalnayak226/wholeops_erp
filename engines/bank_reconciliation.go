@@ -1,3 +1,6 @@
+// engines: bank reconciliation - matches statement lines to book entries and lists what is left on
+// each side.
+
 package engines
 
 import (

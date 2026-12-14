@@ -1,3 +1,5 @@
+// engines: re-evaluates loyalty tiers before an earn and once a day.
+
 package engines
 
 import (

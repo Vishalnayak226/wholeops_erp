@@ -1,3 +1,5 @@
+// server: forgets every remembered browser for My Profile's MFA.
+
 package server
 
 import (

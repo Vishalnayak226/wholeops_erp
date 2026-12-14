@@ -1,3 +1,6 @@
+// engines: the Data Healer's rename tool - changes an item's name on past documents, Super Admin
+// only.
+
 package engines
 
 import (

@@ -1,3 +1,5 @@
+// engines: prints a sticker run from a GRN or a transfer order.
+
 package engines
 
 import (

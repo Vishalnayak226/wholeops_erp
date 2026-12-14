@@ -1,3 +1,6 @@
+// db: brings every client schema up to tenant_default's shape, so a client provisioned earlier is
+// never missing a table.
+
 package db
 
 // Stage 64.1: bring every client schema up to tenant_default's shape.

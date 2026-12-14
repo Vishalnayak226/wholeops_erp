@@ -1,3 +1,5 @@
+// engines: the hopping engine - moves a pick task to the next store when one cannot fill it.
+
 package engines
 
 // Ask 332 (items 332.1-332.8; it builds 325.1 and 325.2): the hopping engine.

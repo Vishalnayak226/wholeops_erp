@@ -1,3 +1,5 @@
+// engines: what the till and the messages say about a member's points.
+
 package engines
 
 import (

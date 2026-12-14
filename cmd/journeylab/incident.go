@@ -1,3 +1,5 @@
+// journeylab: journey J7, back up, restore elsewhere, prove the copy whole and time it.
+
 package main
 
 import (

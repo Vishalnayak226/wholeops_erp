@@ -1,3 +1,5 @@
+// engines: scope rules - which stores and records a user reaches, apart from role capability.
+
 package engines
 
 import (

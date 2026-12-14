@@ -1,3 +1,5 @@
+// engines: business-rule validation of master data codes.
+
 package engines
 
 import (

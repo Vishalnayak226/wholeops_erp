@@ -1,3 +1,5 @@
+// engines: each ledger line names the document line it came from.
+
 package engines
 
 import (

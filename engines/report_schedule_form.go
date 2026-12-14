@@ -1,3 +1,5 @@
+// engines: a scheduled report's start date, time of day and repeat.
+
 package engines
 
 import (

@@ -1,3 +1,5 @@
+// engines: catalogue reports for procurement and goods receipts.
+
 package engines
 
 import (

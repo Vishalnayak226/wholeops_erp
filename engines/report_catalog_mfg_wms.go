@@ -1,3 +1,5 @@
+// engines: catalogue reports for manufacturing and the warehouse.
+
 package engines
 
 import (

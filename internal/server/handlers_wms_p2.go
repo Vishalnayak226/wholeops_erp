@@ -1,3 +1,5 @@
+// server: receives robotics events for the warehouse.
+
 package server
 
 import (

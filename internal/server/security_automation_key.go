@@ -1,3 +1,5 @@
+// server: Guide's hidden automation key, checked by its hash.
+
 package server
 
 // 195.1: Guide's hidden key. Guide, the owner's own test robot, sends a secret

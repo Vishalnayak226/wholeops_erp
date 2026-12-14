@@ -1,3 +1,5 @@
+// engines: the synthetic, resettable sandbox.
+
 package engines
 
 import (

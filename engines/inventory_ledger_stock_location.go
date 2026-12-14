@@ -1,3 +1,5 @@
+// engines: the store and the location of each stock ledger line, shown apart.
+
 package engines
 
 import (

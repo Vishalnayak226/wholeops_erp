@@ -1,3 +1,6 @@
+// engines: loyalty depth - pending points, CRM vouchers reserved and redeemed on orders, and
+// points taken back on a return.
+
 package engines
 
 import (

@@ -1,3 +1,5 @@
+// engines: the report catalogue arranged by the business question each report answers.
+
 package engines
 
 // Stage 55.20: the report catalog organised by the business question each

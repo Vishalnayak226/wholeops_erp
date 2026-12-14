@@ -1,3 +1,5 @@
+// engines: the store app's stock work - low stock and receiving by scanning.
+
 package engines
 
 import (

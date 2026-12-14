@@ -1,3 +1,5 @@
+// engines: the business's own day and time zone, whatever the server clock says.
+
 package engines
 
 import (

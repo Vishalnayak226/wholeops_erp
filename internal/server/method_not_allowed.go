@@ -1,3 +1,5 @@
+// server: answers a request with the wrong method in the API's error envelope.
+
 package server
 
 import (

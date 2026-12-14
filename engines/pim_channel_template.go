@@ -1,3 +1,6 @@
+// engines: a marketplace template per channel and channel category, loaded from the marketplace's
+// own file.
+
 package engines
 
 import (

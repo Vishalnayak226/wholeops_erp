@@ -1,3 +1,6 @@
+// engines: the master-id heal - moves old master record ids to their codes, by each client's
+// choice.
+
 package engines
 
 import (

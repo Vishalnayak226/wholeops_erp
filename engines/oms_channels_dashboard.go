@@ -1,3 +1,5 @@
+// engines: the OMS channels dashboard - stock listed, revenue and orders per channel.
+
 package engines
 
 // 405.5: the OMS Channels dashboard - one row per channel: stock listed

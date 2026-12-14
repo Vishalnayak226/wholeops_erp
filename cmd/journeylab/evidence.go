@@ -1,3 +1,6 @@
+// journeylab: builds and writes the run's evidence file, including the browser suite's
+// accessibility results.
+
 package main
 
 import (

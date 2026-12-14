@@ -1,3 +1,5 @@
+// engines: moves stock from one bin to another.
+
 package engines
 
 import (

@@ -1,3 +1,5 @@
+// server: decides a ticked list of waiting approvals as one batch.
+
 package server
 
 import (

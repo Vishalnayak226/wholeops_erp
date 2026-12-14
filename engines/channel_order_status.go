@@ -1,3 +1,5 @@
+// engines: maps a channel's order statuses to ours and sends status changes back to the channel.
+
 package engines
 
 import (

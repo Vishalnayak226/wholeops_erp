@@ -1,3 +1,5 @@
+// server: goods receipt in steps, each step with its own right.
+
 package server
 
 import (

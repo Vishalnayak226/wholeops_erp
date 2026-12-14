@@ -1,3 +1,5 @@
+// installcheck: total memory on systems other than Linux and Windows, for the memory check.
+
 //go:build !linux && !windows
 
 package main

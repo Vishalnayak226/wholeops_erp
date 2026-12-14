@@ -1,3 +1,5 @@
+// engines: every transaction's lines as CSV or Excel.
+
 package engines
 
 import (

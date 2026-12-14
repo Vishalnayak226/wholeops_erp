@@ -1,3 +1,5 @@
+// engines: PIM export templates - which columns leave, in what order and format.
+
 package engines
 
 import (

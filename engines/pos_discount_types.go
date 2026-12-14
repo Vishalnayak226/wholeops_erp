@@ -1,3 +1,5 @@
+// engines: tracks each kind of discount on a till bill.
+
 package engines
 
 import (

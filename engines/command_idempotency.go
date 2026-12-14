@@ -1,3 +1,6 @@
+// engines: command idempotency - a repeated command key returns the first result instead of acting
+// twice.
+
 package engines
 
 import (

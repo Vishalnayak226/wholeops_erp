@@ -1,3 +1,5 @@
+// engines: credit control on orders - a customer's exposure against their credit limit.
+
 package engines
 
 import (

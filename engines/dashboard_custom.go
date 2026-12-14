@@ -1,3 +1,5 @@
+// engines: custom dashboards - a grid of widgets, each a chart or a number over a dataset.
+
 package engines
 
 import (

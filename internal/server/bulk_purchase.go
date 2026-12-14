@@ -1,3 +1,6 @@
+// server: the Bulk Purchase Upload, one Excel file of vendors, purchases and bills read into POs,
+// receipts and bills.
+
 package server
 
 import (

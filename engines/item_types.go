@@ -1,3 +1,5 @@
+// engines: item types - product, accessory, non-asset and free items.
+
 package engines
 
 import (

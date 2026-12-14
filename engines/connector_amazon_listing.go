@@ -1,3 +1,5 @@
+// engines: builds an Amazon listing from its product type's own schema.
+
 package engines
 
 import (

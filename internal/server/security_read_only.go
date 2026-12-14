@@ -1,3 +1,5 @@
+// server: read-only mode, refusing every change while an admin has it on.
+
 package server
 
 import (

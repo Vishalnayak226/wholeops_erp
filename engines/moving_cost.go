@@ -1,3 +1,5 @@
+// engines: moving average cost of goods, following the stock in hand.
+
 package engines
 
 import (

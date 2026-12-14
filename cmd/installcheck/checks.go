@@ -1,3 +1,6 @@
+// installcheck: the checks run before the first tenant on a new host; each answers one question an
+// installer would otherwise learn the hard way.
+
 package main
 
 import (

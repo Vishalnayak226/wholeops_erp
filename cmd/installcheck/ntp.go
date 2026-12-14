@@ -1,3 +1,6 @@
+// installcheck: asks a public time server how far this clock is off, because tokens, audit times
+// and day filters need a correct clock.
+
 package main
 
 import (

@@ -1,3 +1,5 @@
+// engines: put-away rules by item, design or category.
+
 package engines
 
 import (

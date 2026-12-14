@@ -1,3 +1,5 @@
+// server: the public records API, any document type the key's module grant covers, as its owner.
+
 package server
 
 import (

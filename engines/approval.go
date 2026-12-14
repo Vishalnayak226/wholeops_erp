@@ -1,3 +1,6 @@
+// engines: the maker-checker approval engine - submit, decide and route a document through its
+// approval rules.
+
 package engines
 
 import (

@@ -1,3 +1,5 @@
+// server: admin management of users and role permissions.
+
 package server
 
 import (

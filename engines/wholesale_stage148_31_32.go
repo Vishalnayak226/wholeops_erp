@@ -1,10 +1,11 @@
+// engines: wholesale selling (off by default).
+
 package engines
 
 import (
 	"fmt"
 	"strings"
 	"time"
-	"wholeops_erp/db"
 )
 
 // Stages 148.31 / 148.32: wholesale selling (module wholesale, off by default,
@@ -103,11 +104,6 @@ func wsCustomer(tenantID, id string) map[string]interface{} {
 		return nil
 	}
 	return data
-}
-
-func wsSchema(tenantID string) string {
-	schema, _ := db.GetTenantSchema(tenantID)
-	return schema
 }
 
 // wsInstalment is one "qty@date" piece of an order line.

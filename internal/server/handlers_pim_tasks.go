@@ -1,3 +1,5 @@
+// server: PIM tasks and their workflow.
+
 package server
 
 import (

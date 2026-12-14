@@ -1,3 +1,5 @@
+// engines: inspection by rule on goods receipts.
+
 package engines
 
 import (

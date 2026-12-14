@@ -1,3 +1,5 @@
+// server: a client's own brand and logo, shown on the sign-in page too.
+
 package server
 
 import (

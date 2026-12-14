@@ -1,3 +1,6 @@
+// server: the error response writers every API error goes through, so each error carries one
+// catalog code and a clear message.
+
 package server
 
 import (

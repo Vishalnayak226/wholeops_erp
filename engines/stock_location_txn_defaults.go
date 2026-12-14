@@ -1,3 +1,5 @@
+// engines: the stock location each transaction moves stock from and to, chosen per transaction.
+
 package engines
 
 import (

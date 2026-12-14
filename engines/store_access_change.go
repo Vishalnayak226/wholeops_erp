@@ -1,3 +1,5 @@
+// engines: a store-access change goes through the same evidence and preview as a role change.
+
 package engines
 
 import (

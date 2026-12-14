@@ -135,3 +135,5 @@ On 2026-10-19 (checklist Stage 97) the docs folder was reorganised. Paths below 
 | `../scripts/verify_connector_live.ps1` | renamed to [`../scripts/verify-connector-live.ps1`](../../scripts/verify-connector-live.ps1) (2026-11-11, item 160.1) |
 | `../db/*.sql` | the 388 migrations moved into [`../db/migrations/`](../../db/migrations/), names unchanged (2026-11-11, item 103.3) |
 | stage-named Go files | 454 renamed by what they do; old to new in [`archive/renamed-files-2026-11-11.md`](renamed-files-2026-11-11.md) (2026-11-11, item 103.3) |
+| `implementation/` | renamed to [`onboarding/`](../onboarding/), the customer go-live workbooks; files unchanged (2026-12-14, item 292.1) |
+| `user/` | renamed to [`manuals/`](../manuals/), the printable user and admin manuals; files unchanged (2026-12-14, item 292.1) |

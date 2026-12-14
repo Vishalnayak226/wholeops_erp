@@ -1,3 +1,5 @@
+// server: login-abuse controls on top of the per-address limit and account lock.
+
 package server
 
 import (

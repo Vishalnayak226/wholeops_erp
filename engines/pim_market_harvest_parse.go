@@ -1,3 +1,5 @@
+// engines: reads the harvested Myntra pages and writes market-price observations.
+
 package engines
 
 import (

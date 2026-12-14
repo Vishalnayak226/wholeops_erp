@@ -1,3 +1,5 @@
+// engines: closes a bin or zone to receipts only or to picks only.
+
 package engines
 
 import (

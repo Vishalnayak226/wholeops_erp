@@ -1,3 +1,5 @@
+// db: stops a query in Postgres when the user who asked for it walks away.
+
 package db
 
 import (

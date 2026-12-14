@@ -1,3 +1,5 @@
+// engines: the security event classes and their recording.
+
 package engines
 
 import (

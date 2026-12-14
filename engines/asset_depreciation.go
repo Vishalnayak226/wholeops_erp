@@ -1,3 +1,5 @@
+// engines: posts fixed-asset depreciation to the ledger month by month.
+
 package engines
 
 import (

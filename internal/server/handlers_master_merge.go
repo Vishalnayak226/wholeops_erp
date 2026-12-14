@@ -1,3 +1,5 @@
+// server: merges a duplicate supplier or item, with history and undo (admin only).
+
 package server
 
 import (

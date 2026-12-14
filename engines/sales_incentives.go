@@ -1,3 +1,5 @@
+// engines: sales incentives - a share of each sold line's margin (off by default).
+
 package engines
 
 import (

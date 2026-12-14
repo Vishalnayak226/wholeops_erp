@@ -1,3 +1,5 @@
+// engines: Amazon FBA stock - orders Amazon ships from its own warehouse take no stock from ours.
+
 package engines
 
 // 402.9: FBA stock. Amazon keeps FBA stock in its own warehouse and ships

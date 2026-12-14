@@ -1,3 +1,5 @@
+// server: My Profile, own account, own permissions and password change.
+
 package server
 
 import (

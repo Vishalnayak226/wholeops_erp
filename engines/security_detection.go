@@ -1,3 +1,5 @@
+// engines: security detections over the security events in the audit log.
+
 package engines
 
 import (

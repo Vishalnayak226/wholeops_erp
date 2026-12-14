@@ -1,3 +1,5 @@
+// The public catalog share page: shows a shared product catalog to someone with its link.
+
 (function () {
   function escapeHTML(s) {
     return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {

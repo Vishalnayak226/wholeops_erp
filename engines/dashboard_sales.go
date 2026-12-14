@@ -1,3 +1,6 @@
+// engines: the sales dashboards - numbers and charts for each sales channel and for all of them
+// together.
+
 package engines
 
 import (

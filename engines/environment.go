@@ -1,3 +1,5 @@
+// engines: one explicit switch for whether this server is production or a test environment.
+
 package engines
 
 import (

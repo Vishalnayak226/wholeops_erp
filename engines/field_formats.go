@@ -1,3 +1,6 @@
+// engines: field formats - phone numbers, email addresses, PIN codes and other values checked by
+// shape.
+
 package engines
 
 import (

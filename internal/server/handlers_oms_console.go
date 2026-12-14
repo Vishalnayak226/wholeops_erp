@@ -1,3 +1,5 @@
+// server: the OMS Console's order list, detail, bulk actions and saved views.
+
 package server
 
 import (

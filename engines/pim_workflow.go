@@ -1,3 +1,5 @@
+// engines: the PIM workflow engine - the stages a product passes through while it is made ready.
+
 package engines
 
 import (

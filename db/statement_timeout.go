@@ -1,3 +1,6 @@
+// db: an optional statement timeout, set per tenant transaction, so one runaway query cannot hold
+// the database.
+
 package db
 
 import (

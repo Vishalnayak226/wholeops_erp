@@ -1,3 +1,5 @@
+// engines: the handheld work queue.
+
 package engines
 
 import (

@@ -1,3 +1,5 @@
+// server: the CRM platform's routes (/api/v1/crm/...), each a thin edge of an engines function.
+
 package server
 
 import (

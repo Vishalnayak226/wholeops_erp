@@ -1,3 +1,5 @@
+// engines: project revenue recognition (off by default).
+
 package engines
 
 import (

@@ -1,3 +1,5 @@
+// engines: dated loyalty schemes - spend per point for a set of stores over a date window.
+
 package engines
 
 import (

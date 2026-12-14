@@ -1,3 +1,5 @@
+// engines: the general background job runner, with retries and a dead-letter queue.
+
 package engines
 
 import (

@@ -1,3 +1,5 @@
+// engines: background workers that do less idle work.
+
 package engines
 
 import (

@@ -7,14 +7,14 @@
 > **Generated 2026-09-10.** This page is produced from `docs/micro_checklist.md` open items, `docs/product/erp-build-checklist.md` JRN table, for this source revision.
 > It is not release or tenant assurance. Hand edits are lost on the next run - change the source instead.
 
-BLD-002: the 180 open checklist items reconciled into the business journeys they serve. Acceptance environment for every journey: Chromium at three viewports, en-IN, tenant tiers Small / Mid / Large (BLD-002 §9). Reference configurations: REF-RETAIL-IN (PIM, OMS, CRM) and REF-WAREHOUSE-IN (WMS, procurement, OMS); a journey in neither is deferred until a customer needs it, which is its exclusion rationale. Item IDs are kept as they are in the checklist.
+BLD-002: the 178 open checklist items reconciled into the business journeys they serve. Acceptance environment for every journey: Chromium at three viewports, en-IN, tenant tiers Small / Mid / Large (BLD-002 §9). Reference configurations: REF-RETAIL-IN (PIM, OMS, CRM) and REF-WAREHOUSE-IN (WMS, procurement, OMS); a journey in neither is deferred until a customer needs it, which is its exclusion rationale. Item IDs are kept as they are in the checklist.
 
 | Journey | Reference configuration | Owner | Open | Needs decision | Blocked |
 |---|---|---|---:|---:|---:|
 | JRN-01 POS/store | REF-RETAIL-IN | Store/finance; 47.2–47.4/47.6, Stage 31 | 5 | 1 | 4 |
 | JRN-02 OMS/order-to-cash | REF-RETAIL-IN, REF-WAREHOUSE-IN | OMS/operations; Stage 35 | 1 | 0 | 1 |
 | JRN-03 returns/refunds | REF-RETAIL-IN | Finance/store; 47.3/49.5 | 0 | 0 | 0 |
-| JRN-04 inventory | REF-RETAIL-IN, REF-WAREHOUSE-IN | Inventory controller; Stage 36/47.5 | 11 | 0 | 9 |
+| JRN-04 inventory | REF-RETAIL-IN, REF-WAREHOUSE-IN | Inventory controller; Stage 36/47.5 | 10 | 0 | 9 |
 | JRN-05 WMS | REF-WAREHOUSE-IN | Warehouse owner; Stage 36/47.6 | 0 | 0 | 0 |
 | JRN-06 warehouse billing/3PL | REF-WAREHOUSE-IN | Warehouse/finance; 47.5; mixed owner excluded | 0 | 0 | 0 |
 | JRN-07 source-to-pay | REF-WAREHOUSE-IN | Buyer/AP; Stage 37/procurement | 1 | 0 | 1 |
@@ -34,11 +34,11 @@ BLD-002: the 180 open checklist items reconciled into the business journeys they
 | JRN-21 platform/integrations | REF-RETAIL-IN, REF-WAREHOUSE-IN | Integrator/security; Stage 38/49.8 | 0 | 0 | 0 |
 | JRN-22 identity/approval/audit | REF-RETAIL-IN, REF-WAREHOUSE-IN | Tenant admin/security; 47.1/47.7/Stage 49 | 37 | 2 | 34 |
 | JRN-23 knowledge/implementation | REF-RETAIL-IN, REF-WAREHOUSE-IN | Documentation/implementation; Stage 39/47.15/48.7 | 5 | 0 | 5 |
-| Cross-journey acceptance and audits | - | - | 34 | 1 | 25 |
+| Cross-journey acceptance and audits | - | - | 30 | 1 | 25 |
 | Engineering housekeeping | - | - | 1 | 0 | 1 |
-| Unmapped - place these stages | - | - | 83 | 8 | 25 |
+| Unmapped - place these stages | - | - | 86 | 6 | 26 |
 
-**Unmapped:** Stage 143 (2), Stage 146 (2), Stage 154 (1), Stage 176 (1), Stage 177 (2), Stage 184 (1), Stage 185 (1), Stage 194 (1), Stage 203 (2), Stage 213 (2), Stage 214 (1), Stage 251 (1), Stage 254 (1), Stage 255 (1), Stage 258 (1), Stage 267 (4), Stage 269 (1), Stage 275 (2), Stage 286 (1), Stage 289 (1), Stage 290 (1), Stage 292 (4), Stage 310 (1), Stage 313 (1), Stage 320 (1), Stage 323 (1), Stage 328 (1), Stage 329 (1), Stage 332 (1), Stage 340 (1), Stage 348 (1), Stage 352 (1), Stage 370 (4), Stage 384 (1), Stage 390 (1), Stage 398 (1), Stage 402 (2), Stage 405 (1), Stage 409 (2), Stage 411 (2), Stage 412 (1), Stage 415 (1), Stage 441 (2), Stage 442 (2), Stage 444 (1), Stage 450 (1), Stage 453 (1), Stage 484 (1), Stage 489 (1), Stage 505 (1), Stage 509 (3), Stage 530 (8), Stage 537 (2) - add each to `stageJourney` in `cmd/gendocs/journeys.go`.
+**Unmapped:** Stage 143 (2), Stage 146 (2), Stage 154 (1), Stage 176 (1), Stage 177 (2), Stage 184 (1), Stage 185 (1), Stage 194 (1), Stage 203 (2), Stage 213 (2), Stage 214 (1), Stage 251 (1), Stage 254 (1), Stage 255 (1), Stage 258 (1), Stage 267 (4), Stage 269 (1), Stage 275 (2), Stage 286 (1), Stage 289 (1), Stage 290 (1), Stage 292 (3), Stage 310 (1), Stage 313 (1), Stage 320 (1), Stage 323 (1), Stage 328 (1), Stage 329 (1), Stage 332 (1), Stage 340 (1), Stage 348 (1), Stage 352 (1), Stage 370 (4), Stage 384 (1), Stage 390 (1), Stage 398 (1), Stage 402 (2), Stage 405 (1), Stage 409 (2), Stage 411 (2), Stage 412 (1), Stage 415 (1), Stage 441 (2), Stage 442 (2), Stage 444 (1), Stage 450 (1), Stage 453 (1), Stage 484 (1), Stage 489 (1), Stage 505 (1), Stage 509 (3), Stage 530 (7), Stage 537 (2), Stage 542 (4), Stage 543 (1) - add each to `stageJourney` in `cmd/gendocs/journeys.go`.
 
 ## JRN-01 POS/store
 
@@ -58,7 +58,6 @@ BLD-002: the 180 open checklist items reconciled into the business journeys they
 - **106.2** Square and Ring label designs from the client's old PRN files *(blocked)*
 - **113.3** A ready design for the Seznik 100 × 14.3 tag *(blocked)*
 - **119.1** Four Seznik built-ins: horizontal × 1, horizontal × 3, vertical × 1, vertical × 3 *(blocked)*
-- **58.7** Physical printer check
 - **119.4** A clean browser print *(blocked)*
 - **137.3** Alignment set once per printer
 - **137.4** One PrintBridge installer from the ERP *(blocked)*
@@ -141,12 +140,10 @@ BLD-002: the 180 open checklist items reconciled into the business journeys they
 - **74.4.7** GST Compliance workbench and reconciliation *(blocked)*
 - **73.4.5** Manufacturing / quality: *(blocked)*
 - **55.18** Service/projects *(blocked)*
-- **55.19** Stickers/printing
 - **73.C.5** Remove the throwaway client `batchc55f` *(blocked)*
 - **50.12** SaaS and separately sellable modules *(decision)*
 - **47.9** Representative-volume performance laboratory and enforced budgets *(blocked)*
 - **50.14** Lightweight server and frontend proof
-- **55.2** Shared shell/list/form/Help contract
 - **47.14** Human-language, state clarity and action-oriented product shell *(blocked)*
 - **50.13** UI and accessibility acceptance *(blocked)*
 - **50.19** Scoped release and customer handoff *(blocked)*
@@ -154,10 +151,8 @@ BLD-002: the 180 open checklist items reconciled into the business journeys they
 - **74.U.2** Add E2E-01..16 to 47.17.1's reference journeys and `docs/operations/uat_run_sheet.md`:
 - **47.17** Reference-journey assurance and release evidence pack *(blocked)*
 - **50.17** Validate implemented ERP breadth end to end *(blocked)*
-- **55.0F** Functional audit and repair gate
 - **55.22** Cross-module acceptance
 - **74.5.7** Pilot gates *(blocked)*
-- **57.12** Full-ERP walkthrough video with segment-level re-recording
 - **57.12a** SOP videos to the client - kept open for the end (user, 2026-10-17)
 - **50.16** Finish existing Stage 48 *(blocked)*
 - **74.0.1** Decisions DEC-01-DEC-22 *(blocked)*
@@ -169,7 +164,7 @@ BLD-002: the 180 open checklist items reconciled into the business journeys they
 
 ## Unmapped
 
-- **409.3** minn's items carry no colour, polish, size or weight, so the tag prints none *(decision)*
+- **409.3** minn's items carry no colour, polish, size or weight, so the tag prints none *(blocked)*
 - **415.2** Set up on app, test, then disassociate
 - **320.2** After the upload, "Print stickers?" prints every received bill's stickers at once
 - **323.30** Optimal allocator, only if measured *(blocked)*
@@ -233,14 +228,16 @@ BLD-002: the 180 open checklist items reconciled into the business journeys they
 - **530.4** Browser budgets and journeys start only after the tests pass
 - **530.5** Tests in 4 shards instead of 16
 - **530.6** One budget job per profile
-- **530.7** Lighter browser budgets (owner's decision) *(decision)*
-- **530.9** Build once per run
+- **530.7** Lighter browser budgets (owner's decision)
+- **542.2** A budget job with no results fails
+- **542.3** Say why the budget evidence was not recorded
+- **542.4** Mask the run's audit key in the jobs that read it
+- **543.1** Commit and push the tree as the next release
 - **267.6** One evidence pack for what runs where *(blocked)*
 - **290.2** Point-in-time recovery: archive the write-ahead log *(blocked)*
 - **370.15** System health page an admin can act on
 - **530.1** Make the GitHub repository private once development is done
 - **292.2** Last task: tidy every folder and the root *(decision)*
-- **292.3** Last task: code hygiene
 - **292.4** Three check rounds, then close
 - **352.4** One instruction resumes every session after the usage limit
 - **442.1** Text the Telegram bot; a Claude session works on it and answers there
@@ -252,3 +249,4 @@ BLD-002: the 180 open checklist items reconciled into the business journeys they
 - **267.4** One organisation cycle through the screens, by real roles
 - **390.1** ERP training for the owner, live in chat
 - **292.1** Last task: streamline all documentation
+- **542.1** The owner's answers on the items ask 540 could not build (2026-12-14)

@@ -1,3 +1,5 @@
+// server: runs PIM export templates and rotates catalog share links.
+
 package server
 
 import (

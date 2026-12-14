@@ -1,3 +1,5 @@
+// server: the Setup Workbook, configure an organisation from one Excel file.
+
 package server
 
 import (

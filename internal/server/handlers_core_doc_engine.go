@@ -1,3 +1,6 @@
+// server: the generic document API (/api/v1/doc/:doctype) with its permission checks, labels and
+// numbering.
+
 package server
 
 import (

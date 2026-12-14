@@ -1,3 +1,6 @@
+// doclint: checks the capability register rows and writes the capability and traceability pages
+// from them, so one register stays the source.
+
 package main
 
 import (

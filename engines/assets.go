@@ -1,3 +1,5 @@
+// engines: the fixed asset register - each asset with its accumulated depreciation and net block.
+
 package engines
 
 import (

@@ -1,3 +1,5 @@
+// engines: imports channel orders once each, under a lock keyed on the channel's own order id.
+
 package engines
 
 import (

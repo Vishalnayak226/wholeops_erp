@@ -1,3 +1,5 @@
+// engines: merges a duplicate supplier or item into the record kept.
+
 package engines
 
 import (

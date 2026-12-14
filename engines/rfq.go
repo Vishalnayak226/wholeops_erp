@@ -1,3 +1,5 @@
+// engines: vendor quotes against an RFQ and choosing the winning one.
+
 package engines
 
 import (

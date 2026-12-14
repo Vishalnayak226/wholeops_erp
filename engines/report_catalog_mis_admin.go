@@ -1,3 +1,5 @@
+// engines: catalogue reports for management, master data, audit and integrations.
+
 package engines
 
 import (

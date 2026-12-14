@@ -1,3 +1,5 @@
+// engines: makes the Shopify locations a channel needs and links them to our stores.
+
 package engines
 
 import (

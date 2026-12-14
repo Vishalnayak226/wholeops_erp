@@ -1,3 +1,6 @@
+// engines: the Online selling page - each SKU's stock switch, store, price and last stock push on
+// every channel.
+
 package engines
 
 // 405.4: the Online selling page - a row per SKU and a column per channel,

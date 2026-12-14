@@ -1,3 +1,6 @@
+// engines: accounting periods - open, close and reopen a period, with the close round and its
+// unsigned close tasks.
+
 package engines
 
 import (

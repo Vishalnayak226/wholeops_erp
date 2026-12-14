@@ -1,3 +1,5 @@
+// engines: encrypts and decrypts saved sales-channel credentials.
+
 package engines
 
 import (

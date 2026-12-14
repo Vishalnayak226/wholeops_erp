@@ -1,3 +1,6 @@
+// server: the one document handler, publishing each saved document's event after the save
+// succeeds.
+
 package server
 
 import (

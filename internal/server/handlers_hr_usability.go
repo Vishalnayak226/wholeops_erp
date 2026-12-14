@@ -1,3 +1,5 @@
+// server: leave balance and the asset lifecycle view for HR forms.
+
 package server
 
 import (

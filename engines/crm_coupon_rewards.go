@@ -1,3 +1,5 @@
+// engines: coupons the CRM gives out by itself, such as a coupon on purchase.
+
 package engines
 
 import (

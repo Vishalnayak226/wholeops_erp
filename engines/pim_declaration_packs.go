@@ -1,3 +1,5 @@
+// engines: declaration packs - the declaration fields a category's products must carry.
+
 package engines
 
 import (
@@ -63,16 +65,6 @@ var declarationPacks = func() map[string]DeclarationPackDef {
 	}
 	return out
 }()
-
-// DeclarationPackList returns the shipped packs, by id.
-func DeclarationPackList() []DeclarationPackDef {
-	out := make([]DeclarationPackDef, 0, len(declarationPacks))
-	for _, p := range declarationPacks {
-		out = append(out, p)
-	}
-	sort.Slice(out, func(i, j int) bool { return out[i].ID < out[j].ID })
-	return out
-}
 
 // ValidateDeclarationPack is the save check: a shipped pack, a reviewer, the
 // evidence, and a last day no earlier than the effective date.

@@ -1,3 +1,5 @@
+// engines: stock locations inside a store - saleable and non-saleable.
+
 package engines
 
 import (

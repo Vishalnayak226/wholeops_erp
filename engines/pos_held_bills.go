@@ -1,3 +1,5 @@
+// engines: holds and resumes a till bill.
+
 package engines
 
 import (

@@ -1,3 +1,5 @@
+// engines: the HSN and SAC code catalogue.
+
 package engines
 
 import (

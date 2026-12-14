@@ -1,3 +1,5 @@
+// engines: finds duplicate customers and merges them.
+
 package engines
 
 import (

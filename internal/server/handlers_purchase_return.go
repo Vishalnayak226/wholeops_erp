@@ -1,3 +1,5 @@
+// server: purchase returns, their context and posting.
+
 package server
 
 import (

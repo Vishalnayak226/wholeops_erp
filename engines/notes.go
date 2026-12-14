@@ -1,3 +1,5 @@
+// engines: posting debit and credit notes and the GST they book.
+
 package engines
 
 import (

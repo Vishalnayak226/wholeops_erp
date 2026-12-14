@@ -1,3 +1,6 @@
+// gendocs: writes the security scorecard, each row read from the file that holds its evidence and
+// judged by its date.
+
 package main
 
 import (

@@ -1,3 +1,6 @@
+// kb: the help builder, turns docs/kb Markdown into HTML fragments, a menu index and a search
+// index, with the standard library only.
+
 package kb
 
 import (

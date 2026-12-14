@@ -1,3 +1,5 @@
+// engines: where each catalogue report stands.
+
 package engines
 
 import (

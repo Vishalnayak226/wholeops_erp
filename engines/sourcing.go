@@ -1,3 +1,5 @@
+// engines: finds the location with the most sellable stock for an order.
+
 package engines
 
 import (

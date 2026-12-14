@@ -1,3 +1,5 @@
+// engines: the standard offer types and the conditions that limit them.
+
 package engines
 
 import (

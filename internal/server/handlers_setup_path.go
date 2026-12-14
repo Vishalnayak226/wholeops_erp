@@ -1,3 +1,5 @@
+// server: the setup path, core masters in dependency order with what is done.
+
 package server
 
 import (

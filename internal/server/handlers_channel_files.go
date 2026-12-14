@@ -1,3 +1,5 @@
+// server: channels that run on files, order reports in, stock and dispatch sheets out.
+
 package server
 
 import (

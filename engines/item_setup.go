@@ -1,3 +1,5 @@
+// engines: item setup - fields asked once at creation and filled from the organisation's defaults.
+
 package engines
 
 import (

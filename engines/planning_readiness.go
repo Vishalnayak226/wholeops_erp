@@ -1,3 +1,5 @@
+// engines: whether the stock data is good enough to plan on.
+
 package engines
 
 // Item 323.3 (asks 323 and 331): is the stock data good enough to plan on?

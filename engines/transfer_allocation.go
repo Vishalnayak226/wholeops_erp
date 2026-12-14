@@ -1,3 +1,5 @@
+// engines: one allocation upload makes one transfer per store.
+
 package engines
 
 import (

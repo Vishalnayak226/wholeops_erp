@@ -1,3 +1,5 @@
+// server: lot putaway, lot consumption at pick and lot holds.
+
 package server
 
 import (

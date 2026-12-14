@@ -1,3 +1,6 @@
+// server: records an error that breaks a screen in a user's browser, so it is fixed without the
+// user reporting it.
+
 package server
 
 import (

@@ -1,3 +1,5 @@
+// engines: emergency controls for the first minutes of an incident.
+
 package engines
 
 import (

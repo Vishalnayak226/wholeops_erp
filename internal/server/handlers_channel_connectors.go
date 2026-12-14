@@ -1,3 +1,5 @@
+// server: channel connector descriptors and saved credentials, never showing a secret.
+
 package server
 
 import (

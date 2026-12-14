@@ -1,3 +1,5 @@
+// engines: inventory - the append-only stock ledger and stock levels.
+
 package engines
 
 import (

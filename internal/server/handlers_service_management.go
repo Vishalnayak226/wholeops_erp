@@ -1,3 +1,5 @@
+// server: service tickets, assignment and their lifecycle.
+
 package server
 
 import (

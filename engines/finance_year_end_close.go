@@ -1,3 +1,5 @@
+// engines: the year-end close - carries profit and loss into equity.
+
 package engines
 
 import (

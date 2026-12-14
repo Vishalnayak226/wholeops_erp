@@ -1,3 +1,5 @@
+// server: the custom-order configurator, its choices, price preview and save.
+
 package server
 
 import (

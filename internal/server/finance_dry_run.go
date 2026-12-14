@@ -1,3 +1,5 @@
+// server: shows what a waiting document would post, or has posted, without posting it.
+
 package server
 
 import (

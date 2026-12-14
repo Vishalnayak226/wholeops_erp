@@ -1,3 +1,5 @@
+// engines: one guard for every outbound call to an address a client typed.
+
 package engines
 
 import (

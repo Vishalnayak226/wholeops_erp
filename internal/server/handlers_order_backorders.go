@@ -1,3 +1,5 @@
+// server: retries every order waiting for stock, oldest first.
+
 package server
 
 import (

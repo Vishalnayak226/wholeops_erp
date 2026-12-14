@@ -1,3 +1,6 @@
+// engines: files attached to a document, such as expense receipts, with their size and type
+// checks.
+
 package engines
 
 import (

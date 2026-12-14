@@ -1,3 +1,6 @@
+// journeylab: the soak, a light journey repeated for hours while the database and server restart,
+// to catch slow leaks and lost work.
+
 package main
 
 import (

@@ -1,3 +1,6 @@
+// engines: makes the older Shopify, BigCommerce and Magento catalogue connectors visible through
+// the SDK.
+
 package engines
 
 import (

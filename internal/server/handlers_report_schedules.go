@@ -1,3 +1,5 @@
+// server: report schedules and a report's recent runs.
+
 package server
 
 import (

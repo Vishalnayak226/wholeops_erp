@@ -1,3 +1,5 @@
+// engines: the Discounts by type report.
+
 package engines
 
 import (

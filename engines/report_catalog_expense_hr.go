@@ -1,3 +1,5 @@
+// engines: catalogue reports for expenses and HR.
+
 package engines
 
 import (

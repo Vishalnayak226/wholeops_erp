@@ -1,3 +1,5 @@
+// server: keeps warehouse floor actions inside the caller's stores.
+
 package server
 
 import (

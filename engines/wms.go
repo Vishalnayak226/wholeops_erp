@@ -1,3 +1,5 @@
+// engines: warehouse basics - put-away, pick lists and condition tracking.
+
 package engines
 
 import (

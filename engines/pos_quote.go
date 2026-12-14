@@ -1,3 +1,5 @@
+// engines: the server's price quote for a till line.
+
 package engines
 
 import (

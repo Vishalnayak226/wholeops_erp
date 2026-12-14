@@ -1,3 +1,5 @@
+// server: the reason codes usable today for one action, for a screen's reason picker.
+
 package server
 
 import (

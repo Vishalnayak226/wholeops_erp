@@ -1,3 +1,5 @@
+// engines: the datasets behind custom dashboards - what each one reads and who may see it.
+
 package engines
 
 import (

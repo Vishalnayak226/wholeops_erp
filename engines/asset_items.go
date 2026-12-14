@@ -1,3 +1,6 @@
+// engines: non-sellable asset records kept in Fixed Assets for custody and depreciation, not in
+// the product catalogue.
+
 package engines
 
 import (

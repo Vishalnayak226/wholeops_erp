@@ -1,3 +1,5 @@
+// engines: catalogue reports for OMS, PIM and CRM.
+
 package engines
 
 import (

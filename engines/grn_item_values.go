@@ -1,3 +1,5 @@
+// engines: item values asked at the goods receipt, such as weight and purity.
+
 package engines
 
 import (

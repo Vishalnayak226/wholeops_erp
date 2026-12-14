@@ -1,3 +1,6 @@
+// engines: the industry attribute library the platform keeps, from which each client gets its
+// product attributes.
+
 package engines
 
 import (

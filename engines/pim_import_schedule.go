@@ -1,3 +1,5 @@
+// engines: scheduled PIM imports, by a folder scan or an inbound webhook.
+
 package engines
 
 import (

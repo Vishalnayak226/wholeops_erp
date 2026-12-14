@@ -1,3 +1,5 @@
+// server: previews or performs a product merge (admin or a role that may delete Items).
+
 package server
 
 import (

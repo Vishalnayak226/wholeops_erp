@@ -1,3 +1,5 @@
+// engines: reads each cell the way the exporting system wrote it, such as dates and amounts.
+
 package engines
 
 import (

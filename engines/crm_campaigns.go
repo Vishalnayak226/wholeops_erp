@@ -1,3 +1,5 @@
+// engines: CRM campaigns that send, their results, and hold-out groups.
+
 package engines
 
 import (

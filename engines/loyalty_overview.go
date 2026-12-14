@@ -1,3 +1,5 @@
+// engines: vouchers and campaigns in words for the Loyalty screen.
+
 package engines
 
 import (

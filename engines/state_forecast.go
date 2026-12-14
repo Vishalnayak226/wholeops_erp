@@ -1,3 +1,5 @@
+// engines: a multi-year forecast of the bounded stores, read from a tenant's own data.
+
 package engines
 
 import (

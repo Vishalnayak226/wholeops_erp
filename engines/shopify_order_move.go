@@ -1,3 +1,5 @@
+// engines: tells Shopify when an order hops to another store.
+
 package engines
 
 // 332.18: a hop reaches Shopify. When an order hops (a store rejects its pick

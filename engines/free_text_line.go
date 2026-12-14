@@ -1,3 +1,5 @@
+// engines: a sales invoice line with no stock item, naming the income account it credits.
+
 package engines
 
 import (

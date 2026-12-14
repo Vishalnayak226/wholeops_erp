@@ -1,3 +1,5 @@
+// engines: migration of the old system's past documents as history.
+
 package engines
 
 // 419.8 (ask 437): full history. A migration run of its own kind posts the old

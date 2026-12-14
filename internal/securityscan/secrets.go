@@ -1,3 +1,6 @@
+// securityscan: the committed-secret scan of the working tree, keys, tokens and passwords that
+// must never be in the repository.
+
 package securityscan
 
 import (

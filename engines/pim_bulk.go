@@ -1,3 +1,5 @@
+// engines: bulk edit of product documents, up to the set limit.
+
 package engines
 
 import (

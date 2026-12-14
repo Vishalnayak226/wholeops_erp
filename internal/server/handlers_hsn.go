@@ -1,3 +1,5 @@
+// server: suggests HSN codes for the item being named.
+
 package server
 
 import (

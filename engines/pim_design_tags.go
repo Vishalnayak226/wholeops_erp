@@ -1,3 +1,5 @@
+// engines: adds or removes tags on many products' content in one go.
+
 package engines
 
 import (

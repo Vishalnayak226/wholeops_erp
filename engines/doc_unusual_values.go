@@ -1,3 +1,6 @@
+// engines: warns before a save when a value is far from its own history (a warning, never a
+// refusal).
+
 package engines
 
 import (

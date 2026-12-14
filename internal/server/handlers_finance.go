@@ -1,3 +1,5 @@
+// server: journal vouchers, created, reversed and generated.
+
 package server
 
 import (

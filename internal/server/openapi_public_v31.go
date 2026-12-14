@@ -1,3 +1,5 @@
+// server: the per-company and per-key OpenAPI 3.1 document and its Postman export.
+
 package server
 
 import (

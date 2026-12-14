@@ -1,3 +1,6 @@
+// releasegate: the release-candidate record, what the candidate is and what was checked, bound to
+// its exact commit and tree.
+
 package releasegate
 
 import (

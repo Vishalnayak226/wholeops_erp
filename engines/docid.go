@@ -1,3 +1,5 @@
+// engines: collision-free document ids.
+
 package engines
 
 import (

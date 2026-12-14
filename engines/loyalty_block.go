@@ -1,3 +1,5 @@
+// engines: a blocked loyalty member neither earns nor redeems.
+
 package engines
 
 import (

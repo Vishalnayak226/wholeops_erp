@@ -1,3 +1,5 @@
+// engines: an offer's item lists uploaded from a CSV.
+
 package engines
 
 import (

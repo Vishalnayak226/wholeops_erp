@@ -1,3 +1,5 @@
+// engines: the slotting and re-slotting optimiser.
+
 package engines
 
 import (

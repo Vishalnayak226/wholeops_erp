@@ -1,3 +1,5 @@
+// engines: design-level attribute values that its variants share.
+
 package engines
 
 import (

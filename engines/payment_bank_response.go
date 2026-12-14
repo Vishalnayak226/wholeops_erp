@@ -1,3 +1,5 @@
+// engines: reads the bank's response file for a payment file.
+
 package engines
 
 import (

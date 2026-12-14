@@ -1,3 +1,5 @@
+// server: the item master's setup, field rules and attributes.
+
 package server
 
 import (

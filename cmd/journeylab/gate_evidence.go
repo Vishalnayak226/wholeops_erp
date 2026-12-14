@@ -1,3 +1,5 @@
+// journeylab: turns a finished run of all seven journeys into the release gate's journey evidence.
+
 package main
 
 import (

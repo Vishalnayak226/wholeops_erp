@@ -1,3 +1,5 @@
+// engines: a masked copy of a client in a new sandbox client.
+
 package engines
 
 import (

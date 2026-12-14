@@ -1,3 +1,5 @@
+// engines: one correlation id carried from an HTTP request into the work it starts.
+
 package engines
 
 import "context"

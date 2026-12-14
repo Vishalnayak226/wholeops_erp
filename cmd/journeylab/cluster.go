@@ -1,3 +1,6 @@
+// journeylab: a private, throwaway Postgres cluster for the soak, so restarting the database never
+// touches a shared one.
+
 package main
 
 import (

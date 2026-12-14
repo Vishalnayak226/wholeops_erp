@@ -1,3 +1,6 @@
+// server: RFQ quote comparison, sticker printing, payroll export and the PIM dashboard and bulk
+// edit.
+
 package server
 
 import (

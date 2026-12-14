@@ -14,7 +14,7 @@ import (
 // Item 48.7.7: the Knowledge Center and the manuals generated from it are usable by keyboard and
 // screen-reader users, read as plain English, are ready for translation and are found in two
 // decisions. These checks run on what ships: the embedded index and article HTML, and the
-// generated manuals under docs/user/.
+// generated manuals under docs/manuals/.
 
 var (
 	a11yHeading  = regexp.MustCompile(`<h([1-6])[ >]`)
@@ -113,19 +113,19 @@ func TestKnowledgeCenterIsAccessibleAndFindable(t *testing.T) {
 
 	// The docs portal: manuals.md opens each manual, and each manual's contents list links every
 	// topic in it - pick a manual, pick a topic.
-	userDir := filepath.Join("..", "..", "docs", "user")
+	userDir := filepath.Join("..", "..", "docs", "manuals")
 	portal, err := os.ReadFile(filepath.Join(userDir, "manuals.md"))
 	if err != nil {
 		t.Fatalf("read the manuals portal: %v", err)
 	}
 	manuals, err := filepath.Glob(filepath.Join(userDir, "*.html"))
 	if err != nil || len(manuals) == 0 {
-		t.Fatalf("no generated manuals under docs/user (%v); run docs/update-docs.ps1 -Group Content", err)
+		t.Fatalf("no generated manuals under docs/manuals (%v); run docs/update-docs.ps1 -Group Content", err)
 	}
 	for _, path := range manuals {
 		name := filepath.Base(path)
 		if !strings.Contains(string(portal), "]("+name+")") {
-			t.Errorf("docs/user/manuals.md does not link %s", name)
+			t.Errorf("docs/manuals/manuals.md does not link %s", name)
 		}
 		raw, err := os.ReadFile(path)
 		if err != nil {

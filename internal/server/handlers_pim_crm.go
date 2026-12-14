@@ -1,3 +1,6 @@
+// server: a marketplace's ready-made feed layout on a channel, and the CRM's readiness check and
+// test connection.
+
 package server
 
 import (

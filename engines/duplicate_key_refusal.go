@@ -1,3 +1,5 @@
+// engines: turns a duplicate-key error from a save into a refusal the user can act on.
+
 package engines
 
 import (

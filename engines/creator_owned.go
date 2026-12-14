@@ -1,3 +1,6 @@
+// engines: records that belong to whoever created them, such as scheduled reports and dashboard
+// digests.
+
 package engines
 
 import "fmt"

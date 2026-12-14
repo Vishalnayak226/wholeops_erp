@@ -1,3 +1,6 @@
+// engines: platform support sign-in - the operator opens a client's account by a handoff, not a
+// shared login.
+
 package engines
 
 import (

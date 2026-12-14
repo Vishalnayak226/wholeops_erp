@@ -1,3 +1,5 @@
+// server: recruitment, login at onboarding, certificate expiry and people analytics.
+
 package server
 
 import (

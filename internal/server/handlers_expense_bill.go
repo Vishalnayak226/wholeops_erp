@@ -1,3 +1,5 @@
+// server: bills with no PO, made and linked here rather than by a plain save.
+
 package server
 
 import (

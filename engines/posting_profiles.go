@@ -1,3 +1,5 @@
+// engines: posting profiles - the accounts each economic event posts to.
+
 package engines
 
 import (

@@ -1,3 +1,6 @@
+// engines: generates warehouse bins from aisle, rack, shelf and bin ranges, and their pick
+// sequence.
+
 package engines
 
 import (

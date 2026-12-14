@@ -1,3 +1,5 @@
+// engines: small purchasing conveniences, each off until set.
+
 package engines
 
 import (

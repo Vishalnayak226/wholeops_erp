@@ -1,3 +1,5 @@
+// engines: a KPI's live confidence, lowered while its data has open problems.
+
 package engines
 
 import (

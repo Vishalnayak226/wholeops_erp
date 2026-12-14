@@ -1,3 +1,5 @@
+// engines: PIM - attribute values, completeness, the workbench and item variant codes.
+
 package engines
 
 import (

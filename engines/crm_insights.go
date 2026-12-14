@@ -1,3 +1,6 @@
+// engines: CRM insights - customer numbers for the main dashboard and decisions from customer
+// data.
+
 package engines
 
 import (

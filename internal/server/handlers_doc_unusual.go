@@ -1,3 +1,5 @@
+// server: warns before a save when a value is far from its own history.
+
 package server
 
 import (

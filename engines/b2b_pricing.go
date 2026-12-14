@@ -1,3 +1,5 @@
+// engines: B2B pricing - a customer's price list fills blank prices on business sales documents.
+
 package engines
 
 import (
@@ -101,12 +103,6 @@ func parseB2BRows(raw string) []b2bPriceRow {
 			quota: b2bRowNum(it["quota_qty"]), karat: b2bRowNum(it["karat"]), weightFrom: b2bRowNum(it["weight_from"]), weightTo: b2bRowNum(it["weight_to"])})
 	}
 	return out
-}
-
-// extended says a row uses a key only the B2B resolver understands. The plain
-// ResolvePriceForSKU lookup (POS and contract lists) skips such rows.
-func (r b2bPriceRow) extended() bool {
-	return r.minQty > 1 || r.quota > 0 || r.karat > 0 || r.weightFrom > 0 || r.weightTo > 0 || r.design != "" || r.category != ""
 }
 
 type b2bItemAttrs struct {

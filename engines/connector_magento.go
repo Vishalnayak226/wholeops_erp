@@ -1,3 +1,5 @@
+// engines: the Magento Open Source and Adobe Commerce connector.
+
 package engines
 
 import (

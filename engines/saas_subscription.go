@@ -1,3 +1,5 @@
+// engines: the platform's own SaaS subscription, billed through Razorpay.
+
 package engines
 
 import (

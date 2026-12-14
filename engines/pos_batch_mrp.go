@@ -1,3 +1,5 @@
+// engines: the till charges the MRP of the batch the stock came in on.
+
 package engines
 
 import (

@@ -1,3 +1,5 @@
+// engines: keeps legal entities apart in planning and stock-request sourcing.
+
 package engines
 
 // Item 323.7 (asks 323 and 331, decision D4): legal entities stay apart.

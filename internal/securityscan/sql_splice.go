@@ -1,3 +1,6 @@
+// securityscan: finds queries that splice a value into SQL text instead of passing it as a
+// parameter.
+
 package securityscan
 
 import (

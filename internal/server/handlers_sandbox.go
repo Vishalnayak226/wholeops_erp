@@ -1,3 +1,5 @@
+// server: self-service sandbox tenants for integrators (Super Admin).
+
 package server
 
 import (

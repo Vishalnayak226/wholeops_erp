@@ -1,3 +1,5 @@
+// engines: bank movements that post themselves by rule.
+
 package engines
 
 import (

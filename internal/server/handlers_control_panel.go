@@ -1,3 +1,6 @@
+// server: the platform operator's one page, every client with its status, modules, version and
+// activity.
+
 package server
 
 import (

@@ -1,3 +1,5 @@
+// server: the handheld work queue and piece code minting.
+
 package server
 
 import (

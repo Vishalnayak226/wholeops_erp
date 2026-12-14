@@ -1,3 +1,6 @@
+// journeylab: E8 sends each economic command twice with the same key, as a client retrying after a
+// timeout, and checks both answers match.
+
 package main
 
 import (

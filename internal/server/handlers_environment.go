@@ -1,3 +1,6 @@
+// server: the environment banner, telling the screen whether this instance makes real outside
+// calls.
+
 package server
 
 import (

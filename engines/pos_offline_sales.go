@@ -1,3 +1,5 @@
+// engines: offline till sales, validated on a screen before they post.
+
 package engines
 
 // Stage 49.5.6a (user, 2026-10-28: "There will be a validation of offline

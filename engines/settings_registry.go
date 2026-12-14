@@ -1,3 +1,5 @@
+// engines: the settings framework, module by module.
+
 package engines
 
 import (

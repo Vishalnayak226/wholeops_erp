@@ -1,3 +1,5 @@
+// engines: stock locations on each line of stock movements and transfers.
+
 package engines
 
 import (

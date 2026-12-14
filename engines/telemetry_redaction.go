@@ -1,3 +1,5 @@
+// engines: one redaction point for telemetry and support data.
+
 package engines
 
 import "strings"

@@ -1,3 +1,5 @@
+// engines: a staged import of any size that never fails part-way.
+
 package engines
 
 import (

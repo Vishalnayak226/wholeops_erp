@@ -1,3 +1,5 @@
+// engines: a stock ledger line keeps the UOM and rates it was posted at.
+
 package engines
 
 import (

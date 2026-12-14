@@ -1,3 +1,6 @@
+// journeylab: load mode (297.5), many named users sign in through the real limiter and work at a
+// steady pace, to measure the server under load.
+
 package main
 
 // load.go - the load mode (297.5). N named users - four in five cashiers, the

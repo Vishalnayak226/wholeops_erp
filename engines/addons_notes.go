@@ -1,3 +1,5 @@
+// engines: an add-on's note on a record, such as a packaging inspection on a goods receipt.
+
 package engines
 
 // 370.20: an add-on's note on a record. The first add-on built on it is a

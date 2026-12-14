@@ -1,3 +1,5 @@
+// engines: the fields on each document that hold a location reference.
+
 package engines
 
 import (

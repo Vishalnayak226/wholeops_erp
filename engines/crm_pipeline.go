@@ -1,3 +1,5 @@
+// engines: the business-buyer pipeline - leads, owners, stages and deals.
+
 package engines
 
 import (

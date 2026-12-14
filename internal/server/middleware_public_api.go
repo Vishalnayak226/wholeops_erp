@@ -1,3 +1,5 @@
+// server: the public API boundary, a second middleware with its own checks.
+
 package server
 
 import (

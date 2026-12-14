@@ -1,3 +1,5 @@
+// server: field-format rules the screens read at start, and master code clean-up.
+
 package server
 
 import (

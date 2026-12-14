@@ -1,3 +1,6 @@
+// doclint: checks external links without ever requesting local, private or metadata addresses, so
+// a scheduled check cannot reach our own network.
+
 package main
 
 import (

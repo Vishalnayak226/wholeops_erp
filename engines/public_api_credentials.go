@@ -1,3 +1,5 @@
+// engines: public API credentials and the small, stable scope catalogue.
+
 package engines
 
 import (

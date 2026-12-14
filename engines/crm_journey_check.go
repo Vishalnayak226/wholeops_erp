@@ -1,3 +1,5 @@
+// engines: checks step by step whether a journey can send, before it is switched on.
+
 package engines
 
 import (

@@ -1,3 +1,5 @@
+// engines: warehouse setup helpers, such as making a bin's zone.
+
 package engines
 
 import (

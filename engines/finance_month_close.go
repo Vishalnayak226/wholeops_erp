@@ -1,3 +1,5 @@
+// engines: the month close - checks run by themselves and one approval closes the month.
+
 package engines
 
 import (

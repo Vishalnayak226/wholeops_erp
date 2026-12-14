@@ -489,8 +489,8 @@ message naming the PO's age and the configured window.
    **Tracking Number** and **Expected Date**.
 3. Add each **SKU** with its **Expected Qty** and click **Add Line**.
 4. Click **Save ASN**.
-5. When the goods arrive, enter the ASN number in **ASN Reference** on the
-   goods receipt and click **Load Items from ASN**.
+5. When the goods arrive, click **ASN** on the goods receipt, enter the ASN
+   number in **ASN Reference** and click **Load Items from ASN**.
 
 ### Gate entry
 

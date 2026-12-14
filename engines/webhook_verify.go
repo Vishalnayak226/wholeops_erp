@@ -1,3 +1,5 @@
+// engines: checks an inbound webhook's signature against a shared secret.
+
 package engines
 
 import (

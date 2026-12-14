@@ -1,3 +1,5 @@
+// engines: bin stock that tracks reality.
+
 package engines
 
 import (

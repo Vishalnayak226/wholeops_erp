@@ -1,3 +1,5 @@
+// journeylab: reads a process's CPU time and memory from /proc, for the soak's resource figures.
+
 //go:build !windows
 
 package main

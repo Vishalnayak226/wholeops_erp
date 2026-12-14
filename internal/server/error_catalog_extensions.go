@@ -1,3 +1,6 @@
+// server: error codes added in source, kept outside the generated catalog so a rebuild cannot
+// erase them.
+
 package server
 
 // Source-owned additions to the historical spreadsheet catalog. Keep these

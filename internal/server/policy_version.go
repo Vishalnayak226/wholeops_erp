@@ -1,3 +1,5 @@
+// server: the authorisation policy's version, stamped on each security event.
+
 package server
 
 import (

@@ -1,3 +1,5 @@
+// engines: posting groups - the accounts sales revenue, cost of goods and receipts post to.
+
 package engines
 
 import (
@@ -294,12 +296,6 @@ func ControlAccounts(q rowsQueryer, schema, base string) []string {
 		log.Printf("ControlAccounts: rows: %v", err)
 	}
 	return out
-}
-
-// ControlAccountsArray is ControlAccounts as a Postgres text[] literal, for
-// "account_code = ANY($n)".
-func ControlAccountsArray(q rowsQueryer, schema, base string) string {
-	return pqStringArray(ControlAccounts(q, schema, base))
 }
 
 // controlAccountsIn is ControlAccounts as a SQL subquery, for a reader's

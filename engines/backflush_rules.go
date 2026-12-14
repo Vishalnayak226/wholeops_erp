@@ -1,3 +1,5 @@
+// engines: sales-triggered consumption - a sale consumes the materials its backflush rule names.
+
 package engines
 
 import (

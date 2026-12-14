@@ -1,3 +1,5 @@
+// server: previews which offers apply as the cart changes, and imports offer item lists.
+
 package server
 
 import (

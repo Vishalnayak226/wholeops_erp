@@ -82,7 +82,7 @@
       "disposition": "keep"
     },
     {
-      "prefix": "docs/implementation/",
+      "prefix": "docs/onboarding/",
       "type": "reference",
       "status": "draft",
       "owner": "implementation-owner",
@@ -106,7 +106,7 @@
       "disposition": "keep"
     },
     {
-      "prefix": "docs/user/",
+      "prefix": "docs/manuals/",
       "type": "reference",
       "status": "draft",
       "owner": "documentation-maintainer",
@@ -122,7 +122,7 @@
       "disposition": "keep"
     },
     {
-      "prefix": "docs/user/tenant-admin-manual.html",
+      "prefix": "docs/manuals/tenant-admin-manual.html",
       "type": "generated",
       "status": "active",
       "owner": "documentation-maintainer",
@@ -130,7 +130,7 @@
       "disposition": "keep"
     },
     {
-      "prefix": "docs/user/user-manual.html",
+      "prefix": "docs/manuals/user-manual.html",
       "type": "generated",
       "status": "active",
       "owner": "documentation-maintainer",

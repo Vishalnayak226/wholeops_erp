@@ -1,3 +1,5 @@
+// engines: UPC and EAN generation and GS1 check-digit validation.
+
 package engines
 
 import (

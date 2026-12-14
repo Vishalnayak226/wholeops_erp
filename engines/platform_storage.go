@@ -1,3 +1,5 @@
+// engines: keeps storage small - logs trimmed in small batches and old audit rows archived.
+
 package engines
 
 // Item 407.3 (ask 407, approved in ask 412): "need everywhere least space" /

@@ -1,3 +1,6 @@
+// engines: how long each record type keeps its personal data, read by the personal-data sweep and
+// erasure.
+
 package engines
 
 import (

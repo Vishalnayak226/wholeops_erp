@@ -1,3 +1,5 @@
+// engines: catalogue reports for inventory.
+
 package engines
 
 import (

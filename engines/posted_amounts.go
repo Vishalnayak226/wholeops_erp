@@ -1,3 +1,5 @@
+// engines: once a document has posted, the figures it posted from are fixed.
+
 package engines
 
 import (

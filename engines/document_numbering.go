@@ -1,3 +1,5 @@
+// engines: document numbering - the series each document type draws its number from.
+
 package engines
 
 import (

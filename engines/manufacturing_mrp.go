@@ -1,3 +1,6 @@
+// engines: manufacturing depth - active BOMs, scrap, partial completion, rework, MRP suggestions
+// and actual cost.
+
 package engines
 
 import (
@@ -269,14 +272,6 @@ func workCenterDailyCapacityMins(tenantID, workCenterID string) (float64, error)
 		return 0, err
 	}
 	return numFromInterface(d["capacity_hours_per_day"]) * 60, nil
-}
-
-// ConfirmOperation marks one routing operation confirmed with no quantity, time
-// or operator - the original call. Stage 170.10's ConfirmOperationRecorded
-// (manufacturing_costing.go) does the work; this stays for callers with nothing
-// to record.
-func ConfirmOperation(tenantID, orderID string, seq int, actorUserID string) (capacityWarning string, err error) {
-	return ConfirmOperationRecorded(tenantID, orderID, seq, actorUserID, OperationConfirmation{})
 }
 
 // finishProductionQty posts a batch of finished goods (and any BOM-

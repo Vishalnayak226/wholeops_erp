@@ -1,3 +1,5 @@
+// engines: extension hooks - outside endpoints called on document events.
+
 package engines
 
 import (

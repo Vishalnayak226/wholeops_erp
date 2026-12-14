@@ -1,3 +1,5 @@
+// server: the shared request envelope every API request passes through once.
+
 package server
 
 import (

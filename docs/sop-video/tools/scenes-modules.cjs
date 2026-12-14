@@ -2067,13 +2067,15 @@ module.exports = {
     if (!(poTotal > 0)) throw new Error('No grand total on the PO row.');
     await h.step('Choose Receive goods on its row.', () => poRow.getByRole('button', { name: 'Receive goods' }).click());
     await page.locator('#grn-lines-list tbody tr').first().waitFor({ timeout: 15000 });
-    await h.step(`ASN Reference: ${state.asn.number}, then Load Items from ASN. The lines become what the vendor shipped: 90.`, async () => {
-      await h.type('#grn-asn', state.asn.id);
-      await page.keyboard.press('Escape');
+    // 370.5 (0.45.0): the ASN box opens from its own ASN button.
+    await h.step(`Choose ASN, enter the ASN Reference: ${state.asn.number}, then Load Items from ASN. The lines become what the vendor shipped: 90.`, async () => {
+      await page.locator('#grn-asn-pop > summary').click();
+      // Picked from the list: Escape would close the ASN box too.
+      await pick(page, h, '#grn-asn', state.asn.id, state.asn.id);
       await page.locator('#grn-load-asn-btn').click();
       await page.locator('#grn-lines-list tbody tr').first().waitFor({ timeout: 15000 });
       await page.waitForTimeout(800);
-    }, '#grn-asn');
+    }, '#grn-asn-pop');
     await h.note('Count what is really on the truck. Here it matches the ASN: 90 units, 10 short of the PO.');
     const total = Math.round(poTotal * 90) / 100;
     const invoiceNo = `INV-${slug(state.tag).toUpperCase()}-ASN-${String(number).split('/').pop()}`;

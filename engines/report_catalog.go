@@ -1,3 +1,5 @@
+// engines: the report catalogue built from the owner's report spreadsheets.
+
 package engines
 
 import (

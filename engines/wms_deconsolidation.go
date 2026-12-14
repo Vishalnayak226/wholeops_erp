@@ -1,3 +1,5 @@
+// engines: deconsolidation - splits a received handling unit across outbound ones.
+
 package engines
 
 import (

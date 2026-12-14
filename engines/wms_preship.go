@@ -1,3 +1,5 @@
+// engines: pre-ship checks - the last gate before dispatch.
+
 package engines
 
 import (

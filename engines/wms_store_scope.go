@@ -1,3 +1,5 @@
+// engines: store scope on warehouse and shipping floor actions.
+
 package engines
 
 import (

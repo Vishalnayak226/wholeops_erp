@@ -1,3 +1,5 @@
+// engines: per-category attribute rules and their inheritance down the category tree.
+
 package engines
 
 import (

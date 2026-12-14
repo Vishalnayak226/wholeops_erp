@@ -1,3 +1,5 @@
+// engines: the segregation-of-duties conflict catalogue and its preview for administrators.
+
 package engines
 
 import (

@@ -1,3 +1,5 @@
+// server: what one slow or oversized client can hold of the server.
+
 package server
 
 import (

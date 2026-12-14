@@ -1,3 +1,5 @@
+// engines: negative stock allowed or refused per product type.
+
 package engines
 
 import (

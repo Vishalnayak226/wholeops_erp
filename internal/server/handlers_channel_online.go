@@ -1,3 +1,5 @@
+// server: Online selling (a row per SKU, a column per channel) and the OMS Channels dashboard.
+
 package server
 
 // 405.4 Online selling (a row per SKU, a column per channel, the stock

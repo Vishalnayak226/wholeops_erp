@@ -1,3 +1,5 @@
+// engines: inbound work an operator can pick from a list.
+
 package engines
 
 import (

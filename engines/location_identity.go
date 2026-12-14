@@ -1,3 +1,5 @@
+// engines: a new location's suggested short code and identity fields.
+
 package engines
 
 import (

@@ -1,3 +1,6 @@
+// server: pairs the Purchase sheet's bill numbers with the Bills sheet the way a person reads
+// them, so small typing differences still match.
+
 package server
 
 // 316.1: the Purchase sheet's bill numbers are paired with the Bills sheet the

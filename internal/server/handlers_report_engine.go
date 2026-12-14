@@ -1,3 +1,5 @@
+// server: the report catalog and running a report.
+
 package server
 
 import (

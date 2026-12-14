@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "source_commit": "c0d9b454d58fb3fa1c6cfb60b08834a84284c8ae",
+  "source_commit": "90b1ac56525d8a7cbd8cd88f23d2cec2abbc4bd3",
   "captured_on": "2026-12-14",
   "scope": "working tree; provisional owners; not a release approval or pre-migration baseline",
   "documents": [
@@ -246,9 +246,9 @@
       "confidentiality": "internal",
       "disposition": "keep",
       "last_commit": "ac90ccdc 2026-12-08",
-      "worktree_status": "clean",
-      "bytes": 18029,
-      "sha256": "56482f0a89edf24272beddf1cf457796dd45a2ae038056f6831eb43a98d22de5",
+      "worktree_status": "modified",
+      "bytes": 18175,
+      "sha256": "a365daddf6ff5b4def78be2cf43dc5475259119f80360d24e7bab837e89f75ac",
       "inbound_links": [
         "docs/brain/brain-map.md"
       ]
@@ -285,9 +285,9 @@
       "confidentiality": "internal",
       "disposition": "keep",
       "last_commit": "7f5fadfa 2026-09-11",
-      "worktree_status": "clean",
-      "bytes": 6146,
-      "sha256": "1f16c628b403ef724eae3026caa7773ec718799bbb9f7c851fd046a25f485470",
+      "worktree_status": "modified",
+      "bytes": 6297,
+      "sha256": "0253411b81ec10174920c6d2237006c200a52af3f644a0330466cf958dd3a671",
       "inbound_links": [
         "docs/brain/brain-map.md"
       ]
@@ -361,9 +361,9 @@
       "confidentiality": "internal",
       "disposition": "keep",
       "last_commit": "1c026d10 2026-11-12",
-      "worktree_status": "clean",
-      "bytes": 9194,
-      "sha256": "e7b1073f1dedb81741e747fcb8af91471a8d604dee56da2f6133ec20ae8b85b6",
+      "worktree_status": "modified",
+      "bytes": 9332,
+      "sha256": "5a3915d0e6b1921beff11823d64b32332887e3092b35cad72f6b7bb190d7a2f6",
       "inbound_links": [
         "docs/brain/brain-map.md"
       ]
@@ -399,9 +399,9 @@
       "confidentiality": "internal",
       "disposition": "keep",
       "last_commit": "ac90ccdc 2026-12-08",
-      "worktree_status": "clean",
-      "bytes": 3065,
-      "sha256": "99a074668ea9bf0f809f94a6c9eaf900c85ce5402a34752de597a7dd3ad0f2f1",
+      "worktree_status": "modified",
+      "bytes": 3210,
+      "sha256": "e04ce5e00d8b8989aa2a1eeac38eac3d15f351012867a497cd42e75a8a4180a1",
       "inbound_links": [
         "docs/brain/brain-map.md"
       ]
@@ -437,9 +437,9 @@
       "confidentiality": "internal",
       "disposition": "keep",
       "last_commit": "ac90ccdc 2026-12-08",
-      "worktree_status": "clean",
-      "bytes": 60574,
-      "sha256": "1845c45f95e258a648d39ce6577eaa2e209884d62817ab1bfc3be129fd2de6b4",
+      "worktree_status": "modified",
+      "bytes": 60715,
+      "sha256": "b1747a4671bbae0152392c4037054f7b80f351b48268338f0f2eecd356a1be57",
       "inbound_links": [
         "docs/brain/brain-map.md"
       ]
@@ -475,9 +475,9 @@
       "confidentiality": "internal",
       "disposition": "keep",
       "last_commit": "ac90ccdc 2026-12-08",
-      "worktree_status": "clean",
-      "bytes": 11468,
-      "sha256": "857963de00bd5b9814fa5520a11ca81b63940b8cbd514e76a27f5551a769c870",
+      "worktree_status": "modified",
+      "bytes": 11601,
+      "sha256": "b6036335a5213d4d340c1e8e6d9e1e0af2bbb80f0e454cbd0cd7c7d10dad0042",
       "inbound_links": [
         "docs/brain/brain-map.md"
       ]
@@ -532,9 +532,9 @@
       "confidentiality": "internal",
       "disposition": "keep",
       "last_commit": "9a008cf2 2026-10-27",
-      "worktree_status": "clean",
-      "bytes": 8174,
-      "sha256": "8d11a227ea35e952c0d50629b9824b24644ab457504fe655d9fa2905f4b722e8",
+      "worktree_status": "modified",
+      "bytes": 8314,
+      "sha256": "ef5b3c4f34a36350eee23ac086635ac7a5861b14841fe639ea67c643442f99f7",
       "inbound_links": [
         "docs/brain/brain-map.md"
       ]
@@ -570,9 +570,9 @@
       "confidentiality": "internal",
       "disposition": "keep",
       "last_commit": "ac90ccdc 2026-12-08",
-      "worktree_status": "clean",
-      "bytes": 17928,
-      "sha256": "1d35086e301d00113af54a5b2b5491b047af61427cd6b911d0dba7f49a05375c",
+      "worktree_status": "modified",
+      "bytes": 18067,
+      "sha256": "67fd3dcee833f81bb9e91f49986f0506b42e24d80feac9b5d19babaa826d8dd1",
       "inbound_links": [
         "docs/brain/brain-map.md"
       ]
@@ -627,9 +627,9 @@
       "confidentiality": "internal",
       "disposition": "keep",
       "last_commit": "ac90ccdc 2026-12-08",
-      "worktree_status": "clean",
-      "bytes": 16380,
-      "sha256": "7f36e3adb0e2debdea0adfb8b32f9c252a4a3701f087f6466c42196fc049fade",
+      "worktree_status": "modified",
+      "bytes": 16512,
+      "sha256": "cc15458554f636da5a6666d56f3ae086ebda8212124667d5cf414d61fa5d1026",
       "inbound_links": [
         "docs/brain/brain-map.md"
       ]
@@ -665,9 +665,9 @@
       "confidentiality": "internal",
       "disposition": "keep",
       "last_commit": "ac90ccdc 2026-12-08",
-      "worktree_status": "clean",
-      "bytes": 4436,
-      "sha256": "cfa06c9174c9c9f63d4218fe8affe332ec6e6e03e038dd1b9443014bc85019f7",
+      "worktree_status": "modified",
+      "bytes": 4566,
+      "sha256": "0e54be8c660b8d0b6014c5ef10c39a50679f4d11d2f0ccd8f114a51a3b45ab7d",
       "inbound_links": [
         "docs/brain/brain-map.md"
       ]
@@ -684,9 +684,9 @@
       "confidentiality": "internal",
       "disposition": "keep",
       "last_commit": "1e470cc4 2026-12-02",
-      "worktree_status": "clean",
-      "bytes": 5852,
-      "sha256": "2a60e2ec73e5e7676443c9025d23ef3d1217953a585c8051319d1ea8536bc28f",
+      "worktree_status": "modified",
+      "bytes": 5982,
+      "sha256": "6878698bdce4fd0b6fef56226306aa16d73582d52a2967b038bccddafb534858",
       "inbound_links": [
         "docs/brain/brain-map.md"
       ]
@@ -722,9 +722,9 @@
       "confidentiality": "internal",
       "disposition": "keep",
       "last_commit": "ac90ccdc 2026-12-08",
-      "worktree_status": "clean",
-      "bytes": 9743,
-      "sha256": "dbdb1a5c1871f17403e9565948a903a186c4131f738fc62d5c8e9f8c3c692845",
+      "worktree_status": "modified",
+      "bytes": 9866,
+      "sha256": "4ab71f902043d8d26dab971591d2a740cb39f1ad886bfc53ede00f751f7bbd6e",
       "inbound_links": [
         "docs/brain/brain-map.md"
       ]
@@ -741,9 +741,9 @@
       "confidentiality": "internal",
       "disposition": "keep",
       "last_commit": "1c026d10 2026-11-12",
-      "worktree_status": "clean",
-      "bytes": 2821,
-      "sha256": "ddae676ec64d0d5988ba73d9a7fb3b24e75ca8dfad3d368c2c9655f610c7b23a",
+      "worktree_status": "modified",
+      "bytes": 2938,
+      "sha256": "8a479e7baaf6b0d58ac6e3f7d4c294c6bd142f2cbc157fbbff6ff59fcf0b879d",
       "inbound_links": [
         "docs/brain/brain-map.md"
       ]
@@ -808,8 +808,8 @@
       "inbound_links": [
         "docs/README.md",
         "docs/brain/brain-map.md",
-        "docs/operations/service-operations.md",
-        "docs/user/manuals.md"
+        "docs/manuals/manuals.md",
+        "docs/operations/service-operations.md"
       ],
       "metadata": {
         "applies_to": "source documentation; scoped release acceptance required",
@@ -843,11 +843,11 @@
       "disposition": "rebuild",
       "review_by": "2027-01-19",
       "superseded_by": "none",
-      "last_verified": "2026-10-19",
+      "last_verified": "2026-12-14",
       "last_commit": "1e470cc4 2026-12-02",
-      "worktree_status": "clean",
-      "bytes": 9004,
-      "sha256": "8d319f245da2c060810893696a25dd79d8f16bfefbb1ea3dcb4f02768ad2a21f",
+      "worktree_status": "modified",
+      "bytes": 10783,
+      "sha256": "7139e782ef1badf789087920ab0252ad750d4e31c192c03a6481bc13bfba398f",
       "inbound_links": [
         "CONTRIBUTING.md",
         "README.md",
@@ -864,7 +864,7 @@
         "authority": "navigation",
         "confidentiality": "internal",
         "doc_id": "DOC-NAV-001",
-        "last_verified": "2026-10-19",
+        "last_verified": "2026-12-14",
         "owner": "documentation-maintainer",
         "review_by": "2027-01-19",
         "status": "active",
@@ -889,10 +889,10 @@
       "review_by": "2026-12-12",
       "superseded_by": "none",
       "last_verified": "2026-11-12",
-      "last_commit": "c0d9b454 2026-12-14",
-      "worktree_status": "clean",
-      "bytes": 56255,
-      "sha256": "7084b3f118409fac6a00e2927eafd782c2c1c6f8d0a20d7c88051e89201c3715",
+      "last_commit": "90b1ac56 2026-12-14",
+      "worktree_status": "modified",
+      "bytes": 58696,
+      "sha256": "9b63fea57d5dfde1139f02efcc79d1d44a032f8511db43f42b4b39ce9150d550",
       "inbound_links": [
         "CONTRIBUTING.md",
         "README.md",
@@ -1531,9 +1531,9 @@
       "bytes": 12471,
       "sha256": "28918f4925ae052c131c81e3e15b190c41ece2ba0f91203ca901cca34ce7c58a",
       "inbound_links": [
+        "docs/archive/micro_checklist_closed_stages.md",
         "docs/archive/readme.md",
         "docs/brain/brain-map.md",
-        "docs/micro_checklist.md",
         "docs/product/erp-build-checklist.md",
         "docs/product/erp-functional-verification-plan-2026-10-04.md",
         "docs/project_ledger.md"
@@ -2570,10 +2570,10 @@
       "authority": "historical",
       "confidentiality": "internal",
       "disposition": "keep",
-      "last_commit": "c0d9b454 2026-12-14",
-      "worktree_status": "clean",
-      "bytes": 3166799,
-      "sha256": "5aa982aa79dd8bd6b70e15d062e4159063005cc6d2a16d5d9cbc3a0f4868cd8d",
+      "last_commit": "90b1ac56 2026-12-14",
+      "worktree_status": "modified",
+      "bytes": 3186898,
+      "sha256": "bae954eb148068ff22c543b3a8b1113568aea76909595e77e991038363329ae0",
       "inbound_links": [
         "docs/archive/micro_checklist_closed_stages.md",
         "docs/archive/readme.md",
@@ -2620,9 +2620,9 @@
       "superseded_by": "none",
       "last_verified": "2026-10-19",
       "last_commit": "7d59685a 2026-11-24",
-      "worktree_status": "clean",
-      "bytes": 14834,
-      "sha256": "4fd9a4faf3e699a1cf0d9bd6d5a363057aac8cc5a19f49acc1f7ea396d1c7844",
+      "worktree_status": "modified",
+      "bytes": 15106,
+      "sha256": "595efd1cca36458f0cbe2b878fcc1472b3ff53c59ce7c3f024b0bb195347ba51",
       "inbound_links": [
         "README.md",
         "docs/README.md",
@@ -2747,10 +2747,10 @@
       "authority": "projection",
       "confidentiality": "internal",
       "disposition": "keep",
-      "last_commit": "c0d9b454 2026-12-14",
+      "last_commit": "616d556d 2026-12-14",
       "worktree_status": "modified",
-      "bytes": 460890,
-      "sha256": "1d4ac67dded60d0bc1400894066a816e8cf9aeed300d3f49598c94b99582ca1f",
+      "bytes": 461113,
+      "sha256": "44a8f6db8dc4e629868379955f0d63f6d1ca78c262bcf09775ae0b757aa67c32",
       "inbound_links": [
         "docs/archive/readme.md",
         "docs/brain/README.md",
@@ -2768,10 +2768,10 @@
       "authority": "projection",
       "confidentiality": "internal",
       "disposition": "keep",
-      "last_commit": "c0d9b454 2026-12-14",
+      "last_commit": "616d556d 2026-12-14",
       "worktree_status": "modified",
-      "bytes": 294529,
-      "sha256": "cd77c04799d8b453621cb5392dcac2652e971e903c1df334e9546743e5e260f0",
+      "bytes": 294630,
+      "sha256": "e3aae0e3dc72366060782868aafe0f69eaabeb5419174cb36b2299d58c91179d",
       "inbound_links": [
         "docs/brain/README.md",
         "docs/brain/brain-map.md"
@@ -2862,10 +2862,10 @@
         "docs/brain/brain-map.md",
         "docs/data/data-handbook.md",
         "docs/data/generated/dictionary.md",
-        "docs/implementation/delivery-workbook.md",
-        "docs/implementation/onboarding-workbook.md",
         "docs/legal/document-register.md",
-        "docs/legal/privacy-applicability.md"
+        "docs/legal/privacy-applicability.md",
+        "docs/onboarding/delivery-workbook.md",
+        "docs/onboarding/onboarding-workbook.md"
       ],
       "metadata": {
         "applies_to": "approved tenant master-data domains, migration packages, retention decisions and dictionary projections",
@@ -2970,7 +2970,7 @@
         "docs/README.md",
         "docs/ai_handover.md",
         "docs/brain/brain-map.md",
-        "docs/user/manuals.md"
+        "docs/manuals/manuals.md"
       ],
       "metadata": {
         "applies_to": "isolated development checkout",
@@ -3128,10 +3128,10 @@
       "authority": "projection",
       "confidentiality": "internal",
       "disposition": "keep",
-      "last_commit": "c0d9b454 2026-12-14",
+      "last_commit": "616d556d 2026-12-14",
       "worktree_status": "modified",
       "bytes": 1023,
-      "sha256": "223e033cb90ca97b5a6eb93a264c597020daf070bde98c2478beac5dedeccbcc",
+      "sha256": "ce341bb5f4bf9219a27dec8c72715baf6ce455bd2c0bffc1712145754dd3cea1",
       "inbound_links": [
         "docs/brain/brain-map.md"
       ]
@@ -3173,6 +3173,7 @@
         "docs/brain/brain-map.md",
         "docs/data/data-handbook.md",
         "docs/governance/authority-matrix.md",
+        "docs/manuals/manuals.md",
         "docs/product/releases/0.1.0-development.md",
         "docs/product/research/market-intelligence.md",
         "docs/product/research/oms-benchmark.md",
@@ -3193,8 +3194,7 @@
         "docs/requirements/modules/returns.md",
         "docs/requirements/modules/service.md",
         "docs/requirements/modules/wms.md",
-        "docs/requirements/product-requirements.md",
-        "docs/user/manuals.md"
+        "docs/requirements/product-requirements.md"
       ]
     },
     {
@@ -3208,10 +3208,10 @@
       "authority": "projection",
       "confidentiality": "internal",
       "disposition": "keep",
-      "last_commit": "1acbfca8 2026-12-13",
+      "last_commit": "90b1ac56 2026-12-14",
       "worktree_status": "clean",
       "bytes": 1021,
-      "sha256": "7ffd9177e3a57c11592d4e8ea4ce88ea23544d3d6f7f4a8f8d5acee381f037ce",
+      "sha256": "328f2f9e45577197826d264d44c5aa298bbb91107855b3e54454df9113169881",
       "inbound_links": [
         "docs/brain/brain-map.md"
       ]
@@ -3227,10 +3227,10 @@
       "authority": "projection",
       "confidentiality": "internal",
       "disposition": "keep",
-      "last_commit": "c0d9b454 2026-12-14",
-      "worktree_status": "clean",
+      "last_commit": "90b1ac56 2026-12-14",
+      "worktree_status": "modified",
       "bytes": 10081,
-      "sha256": "7efa4028d3944f021954c742844df895cefb5ca61e41cfd5daf20ce0d9f88b1d",
+      "sha256": "ffc6569de7fabf55b8e270ff1459760c0f58ce953b0aa1258e82d169812da8d2",
       "inbound_links": [
         "docs/brain/brain-map.md"
       ]
@@ -3246,10 +3246,10 @@
       "authority": "projection",
       "confidentiality": "internal",
       "disposition": "keep",
-      "last_commit": "c0d9b454 2026-12-14",
-      "worktree_status": "clean",
+      "last_commit": "90b1ac56 2026-12-14",
+      "worktree_status": "modified",
       "bytes": 27464,
-      "sha256": "34e4bd7d311cc0e326c6e5dcd0b161d47ed6860477fec978963368801ca3ff91",
+      "sha256": "059a3aee784cd79723571d49e3dce34bf072468478c7e4776914a712dfd41b9a",
       "inbound_links": [
         "docs/brain/brain-map.md"
       ]
@@ -3266,9 +3266,9 @@
       "confidentiality": "internal",
       "disposition": "keep",
       "last_commit": "c0d9b454 2026-12-14",
-      "worktree_status": "clean",
-      "bytes": 1010,
-      "sha256": "a7e106b7caeba288ff0d0b94b08ca09e09627793fa413e75a9823d3d919d16cc",
+      "worktree_status": "modified",
+      "bytes": 1016,
+      "sha256": "6e999e014ec6ffecb0af9725b7f01b1d16a456208fcc89373f6a261048bed410",
       "inbound_links": [
         "docs/brain/brain-map.md"
       ]
@@ -3325,9 +3325,9 @@
       "superseded_by": "none",
       "last_verified": "2026-09-06",
       "last_commit": "1c026d10 2026-11-12",
-      "worktree_status": "clean",
-      "bytes": 3113,
-      "sha256": "e4b78f96a7ca917f2f00a9d8cef0cdea7579d391a0bd066208ac152c4b060716",
+      "worktree_status": "modified",
+      "bytes": 3109,
+      "sha256": "853300e0cbc1ecb5885ffc7ad1de9e2d4ef801bf59a0dcf2ab55a22b066f7f1c",
       "inbound_links": [
         "docs/architecture/industry-profiles.md",
         "docs/archive/audits/durability-audit-2026-07-31.md",
@@ -3406,9 +3406,9 @@
       "superseded_by": "none",
       "last_verified": "2026-12-08",
       "last_commit": "ac90ccdc 2026-12-08",
-      "worktree_status": "clean",
-      "bytes": 15328,
-      "sha256": "c09b12d1ac2fd6a9d9a0d5eb558227b4cc9e0ed87073681e672e68b3d719fe8e",
+      "worktree_status": "modified",
+      "bytes": 15331,
+      "sha256": "6aecab102d47c6679045527eca819fa36c48117fb9eff3202c3015e2208fcc4c",
       "inbound_links": [
         "CONTRIBUTING.md",
         "docs/README.md",
@@ -3512,7 +3512,7 @@
       "sha256": "3ae1b1a44994c744b181bd093ca390ca60db22d65af3879e9d0f804edcf26e6e",
       "inbound_links": [
         "docs/brain/brain-map.md",
-        "docs/user/manuals.md"
+        "docs/manuals/manuals.md"
       ]
     },
     {
@@ -3527,9 +3527,9 @@
       "confidentiality": "internal",
       "disposition": "keep",
       "last_commit": "1c026d10 2026-11-12",
-      "worktree_status": "clean",
-      "bytes": 9506,
-      "sha256": "775cb316ecacd1cb9a21d699bd5b9c2184ef67b088b749a22807327032a4326f",
+      "worktree_status": "modified",
+      "bytes": 9511,
+      "sha256": "3c62e52303cd9b8b88ed61c18b897d4bac491ddcfa635b150159f086dd396122",
       "inbound_links": [
         "docs/brain/brain-map.md",
         "docs/governance/documentation-standard.md"
@@ -3557,8 +3557,8 @@
       "inbound_links": [
         "CONTRIBUTING.md",
         "docs/brain/brain-map.md",
-        "docs/implementation/onboarding-workbook.md",
         "docs/legal/privacy-applicability.md",
+        "docs/onboarding/onboarding-workbook.md",
         "docs/product/roadmap.md",
         "docs/product/wholeops-outsider-plan-2026-10-23.md",
         "docs/qa/control-and-device-matrix.md",
@@ -4232,8 +4232,8 @@
         "docs/guides/silent-printing-setup.md",
         "docs/guides/uat-checklist.md",
         "docs/guides/user-sop.md",
-        "docs/security/README.md",
-        "docs/user/manuals.md"
+        "docs/manuals/manuals.md",
+        "docs/security/README.md"
       ],
       "metadata": {
         "applies_to": "source documentation; scoped release acceptance required",
@@ -4279,8 +4279,8 @@
         "docs/guides/admin-guide.md",
         "docs/guides/po-setup-guide.md",
         "docs/guides/user-sop.md",
-        "docs/implementation/operating-procedure-template.md",
-        "docs/user/manuals.md"
+        "docs/manuals/manuals.md",
+        "docs/onboarding/operating-procedure-template.md"
       ],
       "metadata": {
         "applies_to": "source documentation; scoped release acceptance required",
@@ -5228,7 +5228,7 @@
         "docs/guides/user-guide-selling-and-stock.md",
         "docs/guides/user-guide-store-app-and-help.md",
         "docs/guides/user-sop.md",
-        "docs/user/manuals.md"
+        "docs/manuals/manuals.md"
       ],
       "metadata": {
         "applies_to": "source documentation; scoped release acceptance required",
@@ -5273,8 +5273,8 @@
         "docs/brain/brain-map.md",
         "docs/guides/admin-sop.md",
         "docs/guides/user-guide.md",
-        "docs/implementation/operating-procedure-template.md",
-        "docs/user/manuals.md"
+        "docs/manuals/manuals.md",
+        "docs/onboarding/operating-procedure-template.md"
       ],
       "metadata": {
         "applies_to": "source documentation; scoped release acceptance required",
@@ -5292,132 +5292,6 @@
         "title": "User SOP — Step-by-Step Procedures",
         "type": "template",
         "verification_scope": "metadata and lifecycle classification; domain acceptance pending"
-      }
-    },
-    {
-      "path": "docs/implementation/delivery-workbook.md",
-      "doc_id": "IMPL-DEL-001",
-      "title": "Discovery, cutover and support handoff workbook",
-      "type": "template",
-      "status": "draft",
-      "owner": "implementation-owner",
-      "ownership": "authored-role; acceptance not implied",
-      "audience": "[engineering, operations, implementation, QA, domain reviewers]",
-      "authority": "proposed-policy",
-      "confidentiality": "internal",
-      "disposition": "keep",
-      "review_by": "2026-10-09",
-      "superseded_by": "none",
-      "last_verified": "2026-09-09",
-      "last_commit": "455f4f9c 2026-10-19",
-      "worktree_status": "clean",
-      "bytes": 2444,
-      "sha256": "cd80b55918fad14d75f6c137b4828a22a6c2905586aa021ff14edb840ca9991c",
-      "inbound_links": [
-        "docs/README.md",
-        "docs/brain/brain-map.md",
-        "docs/operations/go-live-decisions.md"
-      ],
-      "metadata": {
-        "applies_to": "source release 0.1.0; configuration-specific acceptance required",
-        "approvers": "[implementation-owner]",
-        "audience": "[engineering, operations, implementation, QA, domain reviewers]",
-        "authority": "proposed-policy",
-        "confidentiality": "internal",
-        "doc_id": "IMPL-DEL-001",
-        "last_verified": "2026-09-09",
-        "owner": "implementation-owner",
-        "review_by": "2026-10-09",
-        "status": "draft",
-        "superseded_by": "none",
-        "supersedes": "none",
-        "title": "Discovery, cutover and support handoff workbook",
-        "type": "template"
-      }
-    },
-    {
-      "path": "docs/implementation/onboarding-workbook.md",
-      "doc_id": "DOC-IMPL-001",
-      "title": "Tenant implementation and cutover workbook",
-      "type": "template",
-      "status": "draft",
-      "owner": "implementation-owner",
-      "ownership": "authored-role; acceptance not implied",
-      "audience": "[implementation, tenant-admins, business-owners]",
-      "authority": "proposed-policy",
-      "confidentiality": "internal",
-      "disposition": "keep",
-      "review_by": "2026-10-07",
-      "superseded_by": "none",
-      "last_verified": "2026-09-07",
-      "last_commit": "455f4f9c 2026-10-19",
-      "worktree_status": "clean",
-      "bytes": 2664,
-      "sha256": "894fa570cf1c9789f4919dfb7594496b2fd3dc573f5574cedcd260741f0fca16",
-      "inbound_links": [
-        "docs/README.md",
-        "docs/brain/brain-map.md",
-        "docs/governance/authority-matrix.md",
-        "docs/implementation/delivery-workbook.md",
-        "docs/implementation/operating-procedure-template.md"
-      ],
-      "metadata": {
-        "applies_to": "one customer and approved configuration",
-        "approvers": "[tenant-owner, data-owner, operations-owner, qa-owner]",
-        "audience": "[implementation, tenant-admins, business-owners]",
-        "authority": "proposed-policy",
-        "confidentiality": "internal",
-        "doc_id": "DOC-IMPL-001",
-        "last_verified": "2026-09-07",
-        "owner": "implementation-owner",
-        "review_by": "2026-10-07",
-        "status": "draft",
-        "superseded_by": "none",
-        "supersedes": "none",
-        "title": "Tenant implementation and cutover workbook",
-        "type": "template"
-      }
-    },
-    {
-      "path": "docs/implementation/operating-procedure-template.md",
-      "doc_id": "DOC-IMPL-002",
-      "title": "Customer operating procedure template",
-      "type": "template",
-      "status": "draft",
-      "owner": "implementation-owner",
-      "ownership": "authored-role; acceptance not implied",
-      "audience": "[implementation-consultant, tenant-administrator, process-owner]",
-      "authority": "proposed-policy",
-      "confidentiality": "internal",
-      "disposition": "keep",
-      "review_by": "2026-10-08",
-      "superseded_by": "none",
-      "last_verified": "2026-09-08",
-      "last_commit": "1c026d10 2026-11-12",
-      "worktree_status": "clean",
-      "bytes": 3985,
-      "sha256": "6fa873f437f88e899d4db48bf8b55869635b4103b713a0ba86bc566830b35937",
-      "inbound_links": [
-        "docs/brain/brain-map.md",
-        "docs/implementation/delivery-workbook.md",
-        "docs/implementation/onboarding-workbook.md",
-        "docs/user/manuals.md"
-      ],
-      "metadata": {
-        "applies_to": "one customer, role, workflow and accepted release configuration",
-        "approvers": "[tenant-owner, process-owner, qa-owner]",
-        "audience": "[implementation-consultant, tenant-administrator, process-owner]",
-        "authority": "proposed-policy",
-        "confidentiality": "internal",
-        "doc_id": "DOC-IMPL-002",
-        "last_verified": "2026-09-08",
-        "owner": "implementation-owner",
-        "review_by": "2026-10-08",
-        "status": "draft",
-        "superseded_by": "none",
-        "supersedes": "none",
-        "title": "Customer operating procedure template",
-        "type": "template"
       }
     },
     {
@@ -7017,9 +6891,9 @@
       "superseded_by": "none",
       "last_verified": "2026-11-15",
       "last_commit": "88637ef0 2026-11-28",
-      "worktree_status": "clean",
-      "bytes": 37032,
-      "sha256": "832410525cc785abd98189b653a30314e722a0affb04c78800e0b69b5afcebfc",
+      "worktree_status": "modified",
+      "bytes": 37047,
+      "sha256": "6d0f59835758f2b0bb82d02b90f40409efa111e6c59f645b826ffa845a810cea",
       "inbound_links": [
         "docs/brain/brain-map.md",
         "docs/generated/requirements-traceability.md",
@@ -7628,9 +7502,9 @@
       "superseded_by": "none",
       "last_verified": "2026-12-03",
       "last_commit": "ac90ccdc 2026-12-08",
-      "worktree_status": "clean",
-      "bytes": 45407,
-      "sha256": "45964bb941d053e197c61edd2f198c69ed22ac923f9ec4fbb3b1ad970a4542f5",
+      "worktree_status": "modified",
+      "bytes": 45422,
+      "sha256": "5a5c31048e0f0021152318d85349d741caa391eb011f70234d271b36494b53fc",
       "inbound_links": [
         "docs/brain/brain-map.md",
         "docs/generated/requirements-traceability.md",
@@ -7738,9 +7612,9 @@
       "inbound_links": [
         "docs/brain/brain-map.md",
         "docs/generated/requirements-traceability.md",
-        "docs/implementation/operating-procedure-template.md",
         "docs/kb/module-handbooks/oms-order-management.md",
-        "docs/kb/module-handbooks/pos-operations.md"
+        "docs/kb/module-handbooks/pos-operations.md",
+        "docs/onboarding/operating-procedure-template.md"
       ],
       "metadata": {
         "applies_to": "source release 0.1.0; Stage 47.4 return workflow",
@@ -8631,11 +8505,12 @@
       "confidentiality": "internal",
       "disposition": "keep",
       "last_verified": "2026-09-10",
-      "last_commit": "c0d9b454 2026-12-14",
-      "worktree_status": "clean",
-      "bytes": 61896,
-      "sha256": "e0979672e9f28b823a9d0e20d4fe3cf2f25de50e2dcd7e7c6eaf6b8eb58de2d2",
+      "last_commit": "90b1ac56 2026-12-14",
+      "worktree_status": "modified",
+      "bytes": 61927,
+      "sha256": "8106835a07fa81e5ae511c8bd4ea633014325d7eb7bebac112ec74fb3a669d61",
       "inbound_links": [
+        "docs/README.md",
         "docs/brain/brain-map.md"
       ],
       "metadata": {
@@ -9174,8 +9049,8 @@
         "docs/README.md",
         "docs/brain/brain-map.md",
         "docs/governance/authority-matrix.md",
-        "docs/implementation/onboarding-workbook.md",
-        "docs/kb/getting-started/using-task-help.md"
+        "docs/kb/getting-started/using-task-help.md",
+        "docs/onboarding/onboarding-workbook.md"
       ],
       "metadata": {
         "applies_to": "source documentation; scoped release acceptance required",
@@ -9609,6 +9484,89 @@
       }
     },
     {
+      "path": "docs/manuals/manuals.md",
+      "doc_id": "DOC-USER-001",
+      "title": "User and administrator manuals",
+      "type": "reference",
+      "status": "draft",
+      "owner": "documentation-maintainer",
+      "ownership": "authored-role; acceptance not implied",
+      "audience": "[end-user, tenant-administrator, implementation-consultant]",
+      "authority": "navigation",
+      "confidentiality": "internal",
+      "disposition": "keep",
+      "review_by": "2026-10-08",
+      "superseded_by": "none",
+      "last_verified": "2026-09-08",
+      "last_commit": "uncommitted",
+      "worktree_status": "untracked",
+      "bytes": 2625,
+      "sha256": "e225356e8cdc39e53b8dc61d848dcd75a2f6704b4d5f39a1ac18efbbe671d6d9",
+      "inbound_links": [
+        "docs/brain/brain-map.md",
+        "docs/governance/documentation-standard.md"
+      ],
+      "metadata": {
+        "applies_to": "source release 0.1.0; repository reading and print editions",
+        "approvers": "[product-owner, implementation-owner]",
+        "audience": "[end-user, tenant-administrator, implementation-consultant]",
+        "authority": "navigation",
+        "confidentiality": "internal",
+        "doc_id": "DOC-USER-001",
+        "last_verified": "2026-09-08",
+        "owner": "documentation-maintainer",
+        "review_by": "2026-10-08",
+        "status": "draft",
+        "superseded_by": "none",
+        "supersedes": "none",
+        "title": "User and administrator manuals",
+        "type": "reference"
+      }
+    },
+    {
+      "path": "docs/manuals/tenant-admin-manual.html",
+      "title": "tenant-admin-manual.html",
+      "type": "reference",
+      "status": "draft",
+      "owner": "documentation-maintainer",
+      "ownership": "provisional-role",
+      "audience": "maintainers",
+      "authority": "canonical",
+      "confidentiality": "internal",
+      "disposition": "keep",
+      "last_commit": "uncommitted",
+      "worktree_status": "untracked",
+      "bytes": 105095,
+      "sha256": "2a1d79b5cdb118fccf875c592ee242fdb0c6ea6c220d747ecb80c24df85cb19e",
+      "inbound_links": [
+        "docs/README.md",
+        "docs/brain/brain-map.md",
+        "docs/manuals/manuals.md",
+        "docs/operations/service-operations.md"
+      ]
+    },
+    {
+      "path": "docs/manuals/user-manual.html",
+      "title": "user-manual.html",
+      "type": "reference",
+      "status": "draft",
+      "owner": "documentation-maintainer",
+      "ownership": "provisional-role",
+      "audience": "maintainers",
+      "authority": "canonical",
+      "confidentiality": "internal",
+      "disposition": "keep",
+      "last_commit": "uncommitted",
+      "worktree_status": "untracked",
+      "bytes": 206382,
+      "sha256": "23c489f513c2b9041fd9a12a9621bd7efc24e367a9ce5d3a4e37bc589b5c008f",
+      "inbound_links": [
+        "docs/README.md",
+        "docs/brain/brain-map.md",
+        "docs/manuals/manuals.md"
+      ]
+    },
+    {
       "path": "docs/micro_checklist.md",
       "doc_id": "DOC-2FAE52A175",
       "title": "In-House ERP: Micro-Checklist \u0026 Build Tracker",
@@ -9623,10 +9581,10 @@
       "review_by": "2026-10-09",
       "superseded_by": "none",
       "last_verified": "2026-09-09",
-      "last_commit": "c0d9b454 2026-12-14",
-      "worktree_status": "clean",
-      "bytes": 837585,
-      "sha256": "277ee2e463ecfcd3dc4a993dee5a7695ad60bf3f58d77fd8fcf1766e671ed424",
+      "last_commit": "90b1ac56 2026-12-14",
+      "worktree_status": "modified",
+      "bytes": 829833,
+      "sha256": "6a6fbfac969363bc18c766fde3ebfcfc13706974184744dbf6cdede0f1436748",
       "inbound_links": [
         "CONTRIBUTING.md",
         "README.md",
@@ -9674,6 +9632,132 @@
         "title": "In-House ERP: Micro-Checklist \u0026 Build Tracker",
         "type": "reference",
         "verification_scope": "metadata and lifecycle classification; domain acceptance pending"
+      }
+    },
+    {
+      "path": "docs/onboarding/delivery-workbook.md",
+      "doc_id": "IMPL-DEL-001",
+      "title": "Discovery, cutover and support handoff workbook",
+      "type": "template",
+      "status": "draft",
+      "owner": "implementation-owner",
+      "ownership": "authored-role; acceptance not implied",
+      "audience": "[engineering, operations, implementation, QA, domain reviewers]",
+      "authority": "proposed-policy",
+      "confidentiality": "internal",
+      "disposition": "keep",
+      "review_by": "2026-10-09",
+      "superseded_by": "none",
+      "last_verified": "2026-09-09",
+      "last_commit": "uncommitted",
+      "worktree_status": "untracked",
+      "bytes": 2444,
+      "sha256": "cd80b55918fad14d75f6c137b4828a22a6c2905586aa021ff14edb840ca9991c",
+      "inbound_links": [
+        "docs/README.md",
+        "docs/brain/brain-map.md",
+        "docs/operations/go-live-decisions.md"
+      ],
+      "metadata": {
+        "applies_to": "source release 0.1.0; configuration-specific acceptance required",
+        "approvers": "[implementation-owner]",
+        "audience": "[engineering, operations, implementation, QA, domain reviewers]",
+        "authority": "proposed-policy",
+        "confidentiality": "internal",
+        "doc_id": "IMPL-DEL-001",
+        "last_verified": "2026-09-09",
+        "owner": "implementation-owner",
+        "review_by": "2026-10-09",
+        "status": "draft",
+        "superseded_by": "none",
+        "supersedes": "none",
+        "title": "Discovery, cutover and support handoff workbook",
+        "type": "template"
+      }
+    },
+    {
+      "path": "docs/onboarding/onboarding-workbook.md",
+      "doc_id": "DOC-IMPL-001",
+      "title": "Tenant implementation and cutover workbook",
+      "type": "template",
+      "status": "draft",
+      "owner": "implementation-owner",
+      "ownership": "authored-role; acceptance not implied",
+      "audience": "[implementation, tenant-admins, business-owners]",
+      "authority": "proposed-policy",
+      "confidentiality": "internal",
+      "disposition": "keep",
+      "review_by": "2026-10-07",
+      "superseded_by": "none",
+      "last_verified": "2026-09-07",
+      "last_commit": "uncommitted",
+      "worktree_status": "untracked",
+      "bytes": 2664,
+      "sha256": "894fa570cf1c9789f4919dfb7594496b2fd3dc573f5574cedcd260741f0fca16",
+      "inbound_links": [
+        "docs/README.md",
+        "docs/brain/brain-map.md",
+        "docs/governance/authority-matrix.md",
+        "docs/onboarding/delivery-workbook.md",
+        "docs/onboarding/operating-procedure-template.md"
+      ],
+      "metadata": {
+        "applies_to": "one customer and approved configuration",
+        "approvers": "[tenant-owner, data-owner, operations-owner, qa-owner]",
+        "audience": "[implementation, tenant-admins, business-owners]",
+        "authority": "proposed-policy",
+        "confidentiality": "internal",
+        "doc_id": "DOC-IMPL-001",
+        "last_verified": "2026-09-07",
+        "owner": "implementation-owner",
+        "review_by": "2026-10-07",
+        "status": "draft",
+        "superseded_by": "none",
+        "supersedes": "none",
+        "title": "Tenant implementation and cutover workbook",
+        "type": "template"
+      }
+    },
+    {
+      "path": "docs/onboarding/operating-procedure-template.md",
+      "doc_id": "DOC-IMPL-002",
+      "title": "Customer operating procedure template",
+      "type": "template",
+      "status": "draft",
+      "owner": "implementation-owner",
+      "ownership": "authored-role; acceptance not implied",
+      "audience": "[implementation-consultant, tenant-administrator, process-owner]",
+      "authority": "proposed-policy",
+      "confidentiality": "internal",
+      "disposition": "keep",
+      "review_by": "2026-10-08",
+      "superseded_by": "none",
+      "last_verified": "2026-09-08",
+      "last_commit": "uncommitted",
+      "worktree_status": "untracked",
+      "bytes": 3985,
+      "sha256": "6fa873f437f88e899d4db48bf8b55869635b4103b713a0ba86bc566830b35937",
+      "inbound_links": [
+        "docs/brain/brain-map.md",
+        "docs/manuals/manuals.md",
+        "docs/onboarding/delivery-workbook.md",
+        "docs/onboarding/onboarding-workbook.md"
+      ],
+      "metadata": {
+        "applies_to": "one customer, role, workflow and accepted release configuration",
+        "approvers": "[tenant-owner, process-owner, qa-owner]",
+        "audience": "[implementation-consultant, tenant-administrator, process-owner]",
+        "authority": "proposed-policy",
+        "confidentiality": "internal",
+        "doc_id": "DOC-IMPL-002",
+        "last_verified": "2026-09-08",
+        "owner": "implementation-owner",
+        "review_by": "2026-10-08",
+        "status": "draft",
+        "superseded_by": "none",
+        "supersedes": "none",
+        "title": "Customer operating procedure template",
+        "type": "template"
       }
     },
     {
@@ -9750,6 +9834,7 @@
       "bytes": 6818,
       "sha256": "56d55b3e3dc63f412575c3766549adaa202b9b83a6eeb5026f3fea93da612859",
       "inbound_links": [
+        "docs/README.md",
         "docs/brain/brain-map.md",
         "docs/guides/admin-guide-security-and-operations.md"
       ],
@@ -9917,9 +10002,9 @@
       "superseded_by": "none",
       "last_verified": "2026-09-09",
       "last_commit": "1e470cc4 2026-12-02",
-      "worktree_status": "clean",
-      "bytes": 50536,
-      "sha256": "9ae10e3dc952453c9761d4381f1dbfb195afa3f4181fb6fd0535973fce48126f",
+      "worktree_status": "modified",
+      "bytes": 50532,
+      "sha256": "b96e3bcf6b7699d47a2996b0accd6d3c6e3bdca14d6632e3487af43ad18c8573",
       "inbound_links": [
         "deploy/README.md",
         "docs/README.md",
@@ -10146,6 +10231,7 @@
       "bytes": 16374,
       "sha256": "d44f419ce4e4a12790c5e1565782f091c7e6ba950f9273e57749aad5bcff36ca",
       "inbound_links": [
+        "docs/README.md",
         "docs/architecture/decisions/decision-register.md",
         "docs/brain/brain-map.md",
         "docs/micro_checklist.md",
@@ -10342,9 +10428,9 @@
       "superseded_by": "none",
       "last_verified": "2026-10-26",
       "last_commit": "1e470cc4 2026-12-02",
-      "worktree_status": "clean",
-      "bytes": 12974,
-      "sha256": "838bb295f2951bc414114dfc612d532908497b76319e7375d65ef99a6ebf3416",
+      "worktree_status": "modified",
+      "bytes": 12977,
+      "sha256": "b91659bdcd796247fcb74bd40a19647f687f0ec38f1815cc2126e1b3bd206e96",
       "inbound_links": [
         "docs/README.md",
         "docs/ai_handover.md",
@@ -10396,6 +10482,7 @@
       "bytes": 12366,
       "sha256": "58a3077fe89ecbc30612f2fe651dd4cb2403ce27c847c0faff058e721f19396a",
       "inbound_links": [
+        "docs/README.md",
         "docs/brain/brain-map.md",
         "docs/operations/service-operations.md"
       ],
@@ -12305,10 +12392,10 @@
       "authority": "historical",
       "confidentiality": "internal",
       "disposition": "keep",
-      "last_commit": "c0d9b454 2026-12-14",
-      "worktree_status": "clean",
-      "bytes": 1680563,
-      "sha256": "f4176064269753eafe8a5515ec65d8366635e344a4d0ee5ef3973897d301e486",
+      "last_commit": "90b1ac56 2026-12-14",
+      "worktree_status": "modified",
+      "bytes": 1686033,
+      "sha256": "d8ce99567ce9cb18d38fe1bc99e659fbc1c908e96873cdd2b9676f82d334df95",
       "inbound_links": [
         "CONTRIBUTING.md",
         "README.md",
@@ -12672,10 +12759,10 @@
       "authority": "canonical",
       "confidentiality": "internal",
       "disposition": "keep",
-      "last_commit": "c0d9b454 2026-12-14",
+      "last_commit": "616d556d 2026-12-14",
       "worktree_status": "modified",
-      "bytes": 156206,
-      "sha256": "afabb37b02113ccf3fadf05f5a0537d86f866054397a0641ff8f0350c5167939",
+      "bytes": 162435,
+      "sha256": "7a9efdf3c146150676dfcc8f98283d4a8d09107153f51f896b3e3ba62aff114c",
       "inbound_links": [
         "docs/brain/brain-map.md"
       ]
@@ -12776,10 +12863,10 @@
       "authority": "projection",
       "confidentiality": "internal",
       "disposition": "keep",
-      "last_commit": "c0d9b454 2026-12-14",
-      "worktree_status": "clean",
-      "bytes": 16466,
-      "sha256": "8e23cca27ab9b9a79a5610de60daba245e6aa6e1e62dab55b5373fdba06157fc",
+      "last_commit": "90b1ac56 2026-12-14",
+      "worktree_status": "modified",
+      "bytes": 16361,
+      "sha256": "fe5bbb28ce6ae7a63120b8a6a64a9516d7aecc9ed43caafce2cbb3441446bc75",
       "inbound_links": [
         "docs/brain/brain-map.md"
       ]
@@ -12800,6 +12887,7 @@
       "bytes": 412173,
       "sha256": "19895ddb1759baddab4ed50b2ce5cbe9cf0cbf33bef2fcffedbc193ad2afd69d",
       "inbound_links": [
+        "docs/README.md",
         "docs/brain/brain-map.md",
         "docs/engineering/developer-setup.md",
         "docs/qa/verification-strategy.md"
@@ -12817,11 +12905,12 @@
       "confidentiality": "internal",
       "disposition": "keep",
       "last_commit": "c0d9b454 2026-12-14",
-      "worktree_status": "clean",
+      "worktree_status": "modified",
       "bytes": 3055,
-      "sha256": "ca4f5083e49b7cc050e5374eca98d6a3226acdd2fe32f84a6430e5f28fac7ac7",
+      "sha256": "7c101c3a323c6815f6175383d93ccf9dd4bbda37a9b8d7b508b9f4a9050b68a7",
       "inbound_links": [
         "SECURITY.md",
+        "docs/README.md",
         "docs/brain/brain-map.md",
         "docs/security/assessment-register.md",
         "docs/security/customer-security-pack.md",
@@ -12844,6 +12933,7 @@
       "bytes": 4379,
       "sha256": "cb155237915dd5ce9d92c58aa0181e294c8015c495ad7911f845441bd7c6570c",
       "inbound_links": [
+        "docs/README.md",
         "docs/brain/brain-map.md",
         "docs/qa/generated/security-assurance-statement.md",
         "docs/security/assessment-register.md",
@@ -13559,6 +13649,7 @@
       "bytes": 9757,
       "sha256": "2be44089b29d06745e3700faac1db91076b18dd3fb5665f1757dfca33623f52e",
       "inbound_links": [
+        "docs/README.md",
         "docs/brain/brain-map.md",
         "docs/product/wholeops-improvement-roadmap.md"
       ],
@@ -14525,7 +14616,7 @@
       "sha256": "bd22a9e3de3a4ab33f886b122163588b8f0bb3c3bbd1f421add0e9b1bed0aa76",
       "inbound_links": [
         "docs/brain/brain-map.md",
-        "docs/implementation/onboarding-workbook.md",
+        "docs/onboarding/onboarding-workbook.md",
         "docs/requirements/control-requirements.md"
       ],
       "metadata": {
@@ -14719,9 +14810,9 @@
       "confidentiality": "internal",
       "disposition": "keep",
       "last_commit": "c0d9b454 2026-12-14",
-      "worktree_status": "clean",
-      "bytes": 231289,
-      "sha256": "0d7abe605e396221abd929377923b1cf46013297d6270865bc0be4ab64dd678e",
+      "worktree_status": "modified",
+      "bytes": 231291,
+      "sha256": "9b14e21edc76c9a1ef9c339d125ee1995daf9bebadf9ac9ab4033198b7a3501b",
       "inbound_links": [
         "docs/brain/brain-map.md",
         "docs/security/README.md",
@@ -15886,14 +15977,14 @@
       "superseded_by": "none",
       "last_verified": "2026-12-14",
       "last_commit": "c0d9b454 2026-12-14",
-      "worktree_status": "clean",
-      "bytes": 6355,
-      "sha256": "defafe10677e909749445e3a6b9be5d2f4b2453912cfc82d23d1bee9e4e006cf",
+      "worktree_status": "modified",
+      "bytes": 7265,
+      "sha256": "eddfa626fe45b703d3f760a03bee054eca52c067ab24f3631924d47eb6c1a34d",
       "inbound_links": [
         "docs/README.md",
+        "docs/archive/micro_checklist_closed_stages.md",
         "docs/brain/brain-map.md",
         "docs/guides/user-guide.md",
-        "docs/micro_checklist.md",
         "docs/project_ledger.md"
       ],
       "metadata": {
@@ -15929,9 +16020,9 @@
       "superseded_by": "none",
       "last_verified": "2026-11-17",
       "last_commit": "c0d9b454 2026-12-14",
-      "worktree_status": "clean",
-      "bytes": 32276,
-      "sha256": "bd1b015b7206b8cb53ddc37d1936546f2a0005ad0bb00f1d055a6c3e62050d5a",
+      "worktree_status": "modified",
+      "bytes": 32288,
+      "sha256": "df58e708a48f390ebae50941e6a330a07067d6bbe0ed34b596c21f60ebb5dfa5",
       "inbound_links": [
         "docs/brain/brain-map.md",
         "docs/sop-video/readme.md"
@@ -15965,9 +16056,9 @@
       "confidentiality": "internal",
       "disposition": "rebuild",
       "last_commit": "ac90ccdc 2026-12-08",
-      "worktree_status": "clean",
-      "bytes": 7931,
-      "sha256": "db428043af075d71c284632b33585d6530ac3e08872d8b9eb0fd4f729054f00e",
+      "worktree_status": "modified",
+      "bytes": 8051,
+      "sha256": "c83c860c5cc931430ec7bbecf8c1a0f2ab4e260dc34fa1f2c78379eca56f5f16",
       "inbound_links": [
         "docs/brain/brain-map.md"
       ]
@@ -15984,9 +16075,9 @@
       "confidentiality": "internal",
       "disposition": "rebuild",
       "last_commit": "6a094cee 2026-12-12",
-      "worktree_status": "clean",
-      "bytes": 10015,
-      "sha256": "3ff81f0459412b4495c3781ad5ac9a4662f1166dea679c7a799dfc5d9e90542d",
+      "worktree_status": "modified",
+      "bytes": 10107,
+      "sha256": "a17c6ebf99f29ec22d247e653441650e9a2b64100f0520d57391904b0a3d0909",
       "inbound_links": [
         "docs/brain/brain-map.md"
       ]
@@ -16022,9 +16113,9 @@
       "confidentiality": "internal",
       "disposition": "rebuild",
       "last_commit": "c0d9b454 2026-12-14",
-      "worktree_status": "clean",
-      "bytes": 221413,
-      "sha256": "49610d848e5517addd6973a1cf493920dec2c686ce03a54f63dcd24dda03af11",
+      "worktree_status": "modified",
+      "bytes": 221610,
+      "sha256": "71f26a5442c1277a819f5da472735fc07df3e0b07d3e6a7a51e3483102e991b3",
       "inbound_links": [
         "docs/brain/brain-map.md"
       ]
@@ -16041,9 +16132,9 @@
       "confidentiality": "internal",
       "disposition": "rebuild",
       "last_commit": "ac90ccdc 2026-12-08",
-      "worktree_status": "clean",
-      "bytes": 16833,
-      "sha256": "6120cff4fd3072702f51880e0d9d0912bf270d6cb234425471efc0b82fab9854",
+      "worktree_status": "modified",
+      "bytes": 16893,
+      "sha256": "e83d708ab5cc1928783a61ed88431f0944fa03b6263fc928915e80061f4d6b4a",
       "inbound_links": [
         "docs/brain/brain-map.md"
       ]
@@ -16079,9 +16170,9 @@
       "confidentiality": "internal",
       "disposition": "rebuild",
       "last_commit": "ce1ff7c4 2026-10-15",
-      "worktree_status": "clean",
-      "bytes": 2042,
-      "sha256": "b3eb4d1c275888d763f400a8c91a5478a02f2eda4cd36c5e4c875f4ce8aa6ade",
+      "worktree_status": "modified",
+      "bytes": 2127,
+      "sha256": "e85761bdd5084e855e6c0acfe23be213e244acf66fa1a87776d473917f6b5bc8",
       "inbound_links": [
         "docs/brain/brain-map.md"
       ]
@@ -16098,9 +16189,9 @@
       "confidentiality": "internal",
       "disposition": "rebuild",
       "last_commit": "ac90ccdc 2026-12-08",
-      "worktree_status": "clean",
-      "bytes": 4465,
-      "sha256": "a9536ced492c4e90e2345249c0afe93d9df7edc9f9012282ba91af81cb6fbfb5",
+      "worktree_status": "modified",
+      "bytes": 4565,
+      "sha256": "2449484315ead6fae67867c1895302a8fae3203861b57842b5acf0618872ac1c",
       "inbound_links": [
         "docs/brain/brain-map.md"
       ]
@@ -16117,9 +16208,9 @@
       "confidentiality": "internal",
       "disposition": "rebuild",
       "last_commit": "ac90ccdc 2026-12-08",
-      "worktree_status": "clean",
-      "bytes": 4029,
-      "sha256": "e4635df040f1b94e9686fee03b3d3c415ad310a1e2040843fa3e640ae110b9c3",
+      "worktree_status": "modified",
+      "bytes": 4141,
+      "sha256": "c132cff9298c83bf0d5b032b73271394364c146761472c02f37dd60358be0cce",
       "inbound_links": [
         "docs/brain/brain-map.md"
       ]
@@ -16193,9 +16284,9 @@
       "confidentiality": "internal",
       "disposition": "rebuild",
       "last_commit": "1c026d10 2026-11-12",
-      "worktree_status": "clean",
-      "bytes": 7824,
-      "sha256": "7c49bfd0490e91738e243d87ddf4a99ff0d3eab14ff717ced3738bb917431478",
+      "worktree_status": "modified",
+      "bytes": 7833,
+      "sha256": "e98b247ffe5fd1d78cfaeb6a375ff6220fcb9e38fd0820c5a8a5131eeafae6b5",
       "inbound_links": [
         "docs/brain/brain-map.md",
         "docs/engineering/developer-setup.md"
@@ -16232,73 +16323,30 @@
       "confidentiality": "internal",
       "disposition": "rebuild",
       "last_commit": "ac90ccdc 2026-12-08",
-      "worktree_status": "clean",
-      "bytes": 13402,
-      "sha256": "d222932008a373bc8949c1c1662df75a2f01390d3777364eea1edce37cb9a826",
+      "worktree_status": "modified",
+      "bytes": 13411,
+      "sha256": "cbb26fc108c9264be03b36116402b0b24014c5b9f2bb734205ce9e8a851f7b46",
       "inbound_links": [
         "docs/brain/brain-map.md"
       ]
-    },
-    {
-      "path": "docs/user/manuals.md",
-      "doc_id": "DOC-USER-001",
-      "title": "User and administrator manuals",
-      "type": "reference",
-      "status": "draft",
-      "owner": "documentation-maintainer",
-      "ownership": "authored-role; acceptance not implied",
-      "audience": "[end-user, tenant-administrator, implementation-consultant]",
-      "authority": "navigation",
-      "confidentiality": "internal",
-      "disposition": "keep",
-      "review_by": "2026-10-08",
-      "superseded_by": "none",
-      "last_verified": "2026-09-08",
-      "last_commit": "1c026d10 2026-11-12",
-      "worktree_status": "clean",
-      "bytes": 2629,
-      "sha256": "3d584569309e2192cec177e50338a5c9550700190c0d2e3772ea5de2c650f018",
-      "inbound_links": [
-        "docs/brain/brain-map.md",
-        "docs/governance/documentation-standard.md"
-      ],
-      "metadata": {
-        "applies_to": "source release 0.1.0; repository reading and print editions",
-        "approvers": "[product-owner, implementation-owner]",
-        "audience": "[end-user, tenant-administrator, implementation-consultant]",
-        "authority": "navigation",
-        "confidentiality": "internal",
-        "doc_id": "DOC-USER-001",
-        "last_verified": "2026-09-08",
-        "owner": "documentation-maintainer",
-        "review_by": "2026-10-08",
-        "status": "draft",
-        "superseded_by": "none",
-        "supersedes": "none",
-        "title": "User and administrator manuals",
-        "type": "reference"
-      }
     },
     {
       "path": "docs/user/tenant-admin-manual.html",
       "title": "tenant-admin-manual.html",
       "type": "reference",
       "status": "draft",
-      "owner": "documentation-maintainer",
+      "owner": "engineering-owner",
       "ownership": "provisional-role",
       "audience": "maintainers",
-      "authority": "canonical",
+      "authority": "navigation",
       "confidentiality": "internal",
-      "disposition": "keep",
+      "disposition": "rebuild",
       "last_commit": "c0d9b454 2026-12-14",
       "worktree_status": "clean",
       "bytes": 105095,
       "sha256": "060147157b276a8f99f5af1fc0a3e25cd43762b6463ea6b970c20abb65d02065",
       "inbound_links": [
-        "docs/README.md",
-        "docs/brain/brain-map.md",
-        "docs/operations/service-operations.md",
-        "docs/user/manuals.md"
+        "docs/brain/brain-map.md"
       ]
     },
     {
@@ -16306,20 +16354,18 @@
       "title": "user-manual.html",
       "type": "reference",
       "status": "draft",
-      "owner": "documentation-maintainer",
+      "owner": "engineering-owner",
       "ownership": "provisional-role",
       "audience": "maintainers",
-      "authority": "canonical",
+      "authority": "navigation",
       "confidentiality": "internal",
-      "disposition": "keep",
+      "disposition": "rebuild",
       "last_commit": "c0d9b454 2026-12-14",
       "worktree_status": "clean",
       "bytes": 206354,
       "sha256": "d276b790302aeea442e8d9152a735702f2f04343e622ec37634cdab294bb2c96",
       "inbound_links": [
-        "docs/README.md",
-        "docs/brain/brain-map.md",
-        "docs/user/manuals.md"
+        "docs/brain/brain-map.md"
       ]
     },
     {
@@ -16947,9 +16993,9 @@
       "confidentiality": "internal",
       "disposition": "keep",
       "last_commit": "88637ef0 2026-11-28",
-      "worktree_status": "clean",
-      "bytes": 49548,
-      "sha256": "4e7580bfd1328c20f79f9fb4d8cf941acc07d17382e04e998a1ca4e06406993c",
+      "worktree_status": "modified",
+      "bytes": 49576,
+      "sha256": "79f14b1d07ecf3171633943f57a91b984332e654ab1220fd3dc815f0a5d94d5f",
       "inbound_links": [
         "docs/brain/brain-map.md"
       ]
@@ -17327,9 +17373,9 @@
       "confidentiality": "internal",
       "disposition": "keep",
       "last_commit": "ac90ccdc 2026-12-08",
-      "worktree_status": "clean",
-      "bytes": 61610,
-      "sha256": "568e623c7b90f3f4b67b7fa079062bb09ccb0ec3431129d13f6c011424a9cd73",
+      "worktree_status": "modified",
+      "bytes": 61638,
+      "sha256": "143d738a0f137d70e30c6e127e9b6202e6a4b9be5c3b548a4a73559d51559c04",
       "inbound_links": [
         "docs/brain/brain-map.md"
       ]
@@ -17440,10 +17486,10 @@
       "authority": "projection",
       "confidentiality": "internal",
       "disposition": "keep",
-      "last_commit": "c0d9b454 2026-12-14",
-      "worktree_status": "clean",
-      "bytes": 74744,
-      "sha256": "57c5bc99942d9fba9271f2190d00ab839a8bc5f3d794345a6a798e762ecb4b5e",
+      "last_commit": "90b1ac56 2026-12-14",
+      "worktree_status": "modified",
+      "bytes": 74791,
+      "sha256": "d5b41a99c97c97bd8fd0a41f6c7490e49a1a9a1807e0ddfc4e10299f4f1d1502",
       "inbound_links": [
         "docs/brain/brain-map.md"
       ]
@@ -18268,6 +18314,7 @@
       "inbound_links": [
         "CONTRIBUTING.md",
         "deploy/README.md",
+        "docs/README.md",
         "docs/brain/brain-map.md"
       ],
       "metadata": {

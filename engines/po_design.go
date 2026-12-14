@@ -1,3 +1,5 @@
+// engines: creates designs and their combinations from inside the PO.
+
 package engines
 
 import (

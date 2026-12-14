@@ -1,3 +1,5 @@
+// server: the stewardship register's read side; changes go through the approval engine.
+
 package server
 
 import (

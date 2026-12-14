@@ -1,3 +1,5 @@
+// engines: raises a credit note when an order is cancelled after it was invoiced.
+
 package engines
 
 import (

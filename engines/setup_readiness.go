@@ -1,3 +1,5 @@
+// engines: setup readiness, judged by more than row counts.
+
 package engines
 
 import (

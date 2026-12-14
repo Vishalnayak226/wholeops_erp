@@ -1,3 +1,5 @@
+// engines: copies photos saved on the server's disk to the client's image drive.
+
 package engines
 
 import (

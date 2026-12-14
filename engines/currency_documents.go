@@ -1,3 +1,5 @@
+// engines: transaction and functional currency on financial documents.
+
 package engines
 
 import (

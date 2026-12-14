@@ -1,3 +1,5 @@
+// engines: bin rules - one item per bin, and home bins per SKU.
+
 package engines
 
 import (

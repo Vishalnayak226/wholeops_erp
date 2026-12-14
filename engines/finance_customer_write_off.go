@@ -1,3 +1,5 @@
+// engines: writes off what a customer will never pay.
+
 package engines
 
 import (

@@ -1,3 +1,5 @@
+// server: the client admin's Security pane, posture and trail.
+
 package server
 
 import (

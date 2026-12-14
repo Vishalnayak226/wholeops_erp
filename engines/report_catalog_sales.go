@@ -1,3 +1,5 @@
+// engines: catalogue reports for sales and the till.
+
 package engines
 
 import (

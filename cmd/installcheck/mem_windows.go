@@ -1,3 +1,5 @@
+// installcheck: total memory on Windows, for the memory check.
+
 //go:build windows
 
 package main

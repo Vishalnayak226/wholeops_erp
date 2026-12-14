@@ -1,3 +1,5 @@
+// engines: a payment run waits for approval before money leaves the bank.
+
 package engines
 
 import (

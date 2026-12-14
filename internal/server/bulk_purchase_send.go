@@ -1,3 +1,6 @@
+// server: sends each received bill's stock on to the store that sells it, when Send to is chosen
+// at Apply.
+
 package server
 
 // Ask 320.1: one upload takes a bill's stock all the way to the store that

@@ -19,9 +19,11 @@ applies_to: source registries; not release acceptance
 
 # Release notes
 
-Generated from `docs/project_ledger.md`'s own Stage sections - the newest **235** of **505** entries as of this build. Each excerpt is that section's own opening paragraph, not a rewritten summary, so it reads like an engineering build log because that is what it is. Older entries, and the full detail behind any entry, including what was verified and how, are in the ledger itself.
+Generated from `docs/project_ledger.md`'s own Stage sections - the newest **233** of **506** entries as of this build. Each excerpt is that section's own opening paragraph, not a rewritten summary, so it reads like an engineering build log because that is what it is. Older entries, and the full detail behind any entry, including what was verified and how, are in the ledger itself.
 
 ## 2026-12-14
+
+**"1& 3 done" / "I started in other thread, is it same or do you want other push" / "Ask me" / "Anything else" / "Do everything today" / "Lets wrap up the project developement" - every waiting item asked and answered; every source file opens with a header; the SOP library passes on a fresh database, one clip re-recorded** *(ask 542, Open items backlog queue [0119fe]; .github/workflows/release.yml, internal/repolayout/headers_test.go, internal/releasegate/gate.go, release/scripts/Invoke-ReadyCheck.ps1, docs/onboarding, docs/manuals, docs/sop-video, 1,186 source-file headers)*
 
 **"Push and deploy all. Don't ask permission again. All approved" / "Release 45 version" - release 0.45.0 live on app and minn** *(ask 541, Push and deploy all changes [5fd739])*
 
@@ -550,10 +552,4 @@ The roadmap records the POS cancellation retry and legacy-bin Heal attribution f
 **"Start next all open next 20 items" - till fixes, B2B till bill IRN, report business day, wrong password keeps you signed in** *(POS + e-invoice + reports + sign-in, ask 220; not committed)*
 
 **"Push all and deploy" - release 0.26.0, deployed to app and minn** *(release + deploy + cold-core and test fixes, ask 219)*
-
-**Every transaction screen has its own lesson, and every module a picture** *(KB handbooks + KB build + guides + Guide suites, ask 217; released in 0.26.0)*
-
-**Best-practice POS: B2B bill, GST cash/PAN rules, three discounts, every standard offer, Sales History, online bills and returns at the till** *(code + migration + tests + guides + Guide suites, ask 215; released in 0.26.0)*
-
-**PrintBridge in its own public repository, the build signs it once a certificate exists, and Test alignment on paper** *(PrintBridge repo + build script + real print, ask 218; released in 0.26.0)*
 

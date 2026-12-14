@@ -1,3 +1,5 @@
+// engines: the optional security-event export to an outside destination.
+
 package engines
 
 import (

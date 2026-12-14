@@ -1,3 +1,6 @@
+// securityscan: the no-bypass scan, finds magic users, universal passwords, skipped MFA and
+// similar back doors in code, migrations, scripts and docs.
+
 package securityscan
 
 import (

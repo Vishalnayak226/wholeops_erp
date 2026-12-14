@@ -1,3 +1,5 @@
+// engines: brand-restricted dealers - limits a dealer to a list of brands on sales documents.
+
 package engines
 
 import (

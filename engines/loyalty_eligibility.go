@@ -1,3 +1,5 @@
+// engines: items that cannot be paid for with points.
+
 package engines
 
 import (

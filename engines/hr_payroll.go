@@ -1,3 +1,5 @@
+// engines: payroll - salary structures, payslips and their posting.
+
 package engines
 
 import (

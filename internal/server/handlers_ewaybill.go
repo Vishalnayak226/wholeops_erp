@@ -1,3 +1,5 @@
+// server: the e-way bills workbench and its actions.
+
 package server
 
 import (

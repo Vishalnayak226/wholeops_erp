@@ -1,3 +1,5 @@
+// server: issues and manages public API keys and OAuth clients.
+
 package server
 
 import (

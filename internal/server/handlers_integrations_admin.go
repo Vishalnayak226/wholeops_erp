@@ -1,3 +1,6 @@
+// server: older integrations (Unicommerce, Pine Labs, CleverTap), integration logs, tenant
+// provisioning and feature flags.
+
 package server
 
 import (

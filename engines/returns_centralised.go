@@ -1,3 +1,5 @@
+// engines: centralised store returns - a bill sold at one store returned at another.
+
 package engines
 
 // Stage 77.8 (85.E4): a centralised store return. With returns.centralised on,

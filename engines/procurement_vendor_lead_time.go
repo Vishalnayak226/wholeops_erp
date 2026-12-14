@@ -1,3 +1,5 @@
+// engines: vendor lead time as measured from receipts.
+
 package engines
 
 // Item 323.5 (asks 323 and 331): vendor lead time as measured, not as typed.

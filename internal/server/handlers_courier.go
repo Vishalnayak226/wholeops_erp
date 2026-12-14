@@ -1,3 +1,5 @@
+// server: courier credentials and AWB allocation, never showing a secret.
+
 package server
 
 import (

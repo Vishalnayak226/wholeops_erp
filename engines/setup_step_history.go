@@ -1,3 +1,5 @@
+// engines: each guided-setup step's state history.
+
 package engines
 
 import (

@@ -1,3 +1,5 @@
+// server: the inbound queue and the yard check-in and door actions.
+
 package server
 
 import (

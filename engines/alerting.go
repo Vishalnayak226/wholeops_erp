@@ -1,3 +1,6 @@
+// engines: operations alerts - posts to a Slack-compatible incoming webhook when something needs a
+// person.
+
 package engines
 
 import (

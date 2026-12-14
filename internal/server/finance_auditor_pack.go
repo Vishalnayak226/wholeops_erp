@@ -1,3 +1,5 @@
+// server: the auditor's zip for a financial year, for the CA.
+
 package server
 
 import (

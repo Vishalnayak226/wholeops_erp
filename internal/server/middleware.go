@@ -1,3 +1,5 @@
+// server: the API middleware every request passes, identity, tenant, access and limits.
+
 package server
 
 import (
@@ -420,12 +422,6 @@ func (l *tenantConcurrencyLimiter) acquire(tenantID string, heavy bool) bool {
 // up to the cap plus priorityReserve.
 func (l *tenantConcurrencyLimiter) acquireClass(tenantID string, heavy, priority bool) bool {
 	return l.acquireClassGlobal(tenantID, heavy, priority, perTenantMaxConcurrentRequestsFor(tenantID), globalMaxConcurrentRequests())
-}
-
-// acquireClassLimit is acquireClass against a cap the caller already read;
-// nothing under the lock touches the database.
-func (l *tenantConcurrencyLimiter) acquireClassLimit(tenantID string, heavy, priority bool, limit int) bool {
-	return l.acquireClassGlobal(tenantID, heavy, priority, limit, 0)
 }
 
 // acquireClassGlobal adds the server-wide guard (BLD-029). With globalCap > 0

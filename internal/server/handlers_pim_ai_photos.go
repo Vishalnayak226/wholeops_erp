@@ -1,3 +1,5 @@
+// server: AI product photos on the client's own OpenRouter account.
+
 package server
 
 import (

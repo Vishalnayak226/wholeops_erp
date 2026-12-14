@@ -1,3 +1,6 @@
+// engines: the threshold-split guard - catches one purchase split into several to stay under an
+// approval limit.
+
 package engines
 
 import (
