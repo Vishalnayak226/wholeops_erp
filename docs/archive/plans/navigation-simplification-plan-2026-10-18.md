@@ -2,7 +2,7 @@
 doc_id: DOC-PRODUCT-NAVIGATION-SIMPLIFICATION-PLAN
 title: Navigation and module plan - OMS, CRM, Inventory and WMS apart (2026-10-18)
 type: reference
-status: draft
+status: archived
 owner: product-owner
 approvers: [product-owner]
 audience: [product, engineering]

@@ -11,12 +11,12 @@ environment otherwise has its own fully separate database
 data isolation, without needing 3 separate Postgres clusters on one dev box.
 
 Usage:
-  .\promote.ps1 -From dev -To test                  promote dev's current HEAD to test
-  .\promote.ps1 -From test -To live                  promote test's current HEAD to live
-  .\promote.ps1 -To live -TenantScope acme-corp      per-client patch - notes it in the deployments row (the actual
+  .\scripts\promote.ps1 -From dev -To test                  promote dev's current HEAD to test
+  .\scripts\promote.ps1 -From test -To live                  promote test's current HEAD to live
+  .\scripts\promote.ps1 -To live -TenantScope acme-corp      per-client patch - notes it in the deployments row (the actual
                                                        per-tenant *config* toggle still happens via the module/feature-flag
                                                        APIs, not this script - see the note in migrations_stage14c_pipeline.sql)
-  .\promote.ps1 -Rollback -Env test                  re-checkout and restart test's previous recorded commit
+  .\scripts\promote.ps1 -Rollback -Env test                  re-checkout and restart test's previous recorded commit
 #>
 
 param(
@@ -35,13 +35,13 @@ param(
 )
 
 $ErrorActionPreference = "Stop"
-$RepoRoot = $PSScriptRoot
+$RepoRoot = Split-Path -Parent $PSScriptRoot   # this script sits in scripts/ (292.2)
 $PgBin = "$env:USERPROFILE\pg-portable\pgsql\bin"
 $GoBin = "$env:USERPROFILE\go-portable\go\bin"
 $PgPort = 5435
 $ControlPlaneDb = "wholeops_erp"
 
-$envConfig = Get-Content (Join-Path $RepoRoot "environments.json") -Raw | ConvertFrom-Json
+$envConfig = Get-Content (Join-Path $PSScriptRoot "environments.json") -Raw | ConvertFrom-Json
 
 function Get-WorktreePath($envName) {
     $cfg = $envConfig.$envName

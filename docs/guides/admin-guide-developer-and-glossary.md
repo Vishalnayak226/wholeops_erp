@@ -25,12 +25,12 @@ Part 6 of 6 of the [Admin Guide](admin-guide.md). Previous: [Security events and
 ### D.1 Deployment (`promote.ps1`)
 
 ```powershell
-.\promote.ps1 -From dev -To test     # promote dev's current commit to test
-.\promote.ps1 -From test -To live    # promote test's current commit to live
-.\promote.ps1 -Rollback -Env live    # roll back to the previous known-good deployment
+.\scripts\promote.ps1 -From dev -To test     # promote dev's current commit to test
+.\scripts\promote.ps1 -From test -To live    # promote test's current commit to live
+.\scripts\promote.ps1 -Rollback -Env live    # roll back to the previous known-good deployment
 ```
 
-`promote.ps1` refuses to promote a "dirty" (uncommitted) tree, runs the full build/vet/test gate first and refuses to promote on any failure, applies any pending database migrations to the target, and records every promotion (and rollback) in a `deployments` table — `.\manage.ps1 fleet-status` reads from that table.
+`promote.ps1` refuses to promote a "dirty" (uncommitted) tree, runs the full build/vet/test gate first and refuses to promote on any failure, applies any pending database migrations to the target, and records every promotion (and rollback) in a `deployments` table — `.\scripts\manage.ps1 fleet-status` reads from that table.
 
 ### D.2 Building and Testing
 

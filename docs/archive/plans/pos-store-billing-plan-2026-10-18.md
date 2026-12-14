@@ -2,7 +2,7 @@
 doc_id: DOC-PRODUCT-STAGE85-POS-STORE-BILLING-PLAN
 title: Stage 85 plan - POS billing for a real store, store access, store stock locations, customer advance
 type: reference
-status: approved
+status: archived
 owner: product-owner
 approvers: [product-owner]
 audience: [product, engineering]

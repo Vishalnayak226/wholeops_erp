@@ -1,7 +1,7 @@
 // Stage 139 (user, 2026-10-26): "We have to build erp shorcuts ... & Need
 // report number as wel & Tell what else can be done for trasaction and access
 // transaction to make user's life easy", then "Build all of the above".
-// Plan: docs/product/shortcuts-plan-2026-10-26.md. One box and one key set:
+// Plan: docs/archive/plans/shortcuts-plan-2026-10-26.md. One box and one key set:
 //
 //  * The top-bar search is the Ctrl+K box. It moved here from app.js (cold
 //    core) and now also finds reports by number (R1001), short codes (PO, PO+,

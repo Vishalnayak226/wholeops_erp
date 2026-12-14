@@ -40,7 +40,7 @@ If any of these aren't already installed on the machine you're setting up, downl
 Open PowerShell, navigate to the repository folder, and run:
 
 ```powershell
-.\manage.ps1
+.\scripts\manage.ps1
 ```
 
 This opens an interactive menu. Choose **1) Start** — it starts the database, waits for it to be ready, then starts the ERP server. Choose **4) Status** any time to see what's currently running.
@@ -49,7 +49,7 @@ Once it says running, open a web browser and go to `http://localhost:8080`. You'
 
 ### A.4 Stopping the system
 
-From the same menu, choose **2) Stop**. Or run `.\manage.ps1 stop` directly. This is safe to do any time — it shuts down cleanly.
+From the same menu, choose **2) Stop**. Or run `.\scripts\manage.ps1 stop` directly. This is safe to do any time — it shuts down cleanly.
 
 ### A.5 The single most important safety rule
 
@@ -65,20 +65,20 @@ Run these from the repository root in PowerShell:
 
 | Command | What it does |
 |---|---|
-| `.\manage.ps1` | Interactive menu (safest option if unsure). |
-| `.\manage.ps1 start` | Start database + server. |
-| `.\manage.ps1 stop` | Stop server + database. |
-| `.\manage.ps1 restart` | Stop then start. |
-| `.\manage.ps1 status` | Show what's currently running and its port. |
-| `.\manage.ps1 logs` | Show the last lines of the server and database logs. |
-| `.\manage.ps1 release` | Rebuild the server as an optimized, smaller binary (stops the server first if running; does not restart it — run `start` after). |
-| `.\manage.ps1 backup` | Back up every environment's database (see §C.3). |
-| `.\manage.ps1 restore -Env <env> -File <path>` | Restore a database from a backup — destructive, requires typed confirmation (see §C.3). |
-| `.\manage.ps1 fleet-status` | One-shot report across dev/test/live: which are up, their version, last deployment. |
+| `.\scripts\manage.ps1` | Interactive menu (safest option if unsure). |
+| `.\scripts\manage.ps1 start` | Start database + server. |
+| `.\scripts\manage.ps1 stop` | Stop server + database. |
+| `.\scripts\manage.ps1 restart` | Stop then start. |
+| `.\scripts\manage.ps1 status` | Show what's currently running and its port. |
+| `.\scripts\manage.ps1 logs` | Show the last lines of the server and database logs. |
+| `.\scripts\manage.ps1 release` | Rebuild the server as an optimized, smaller binary (stops the server first if running; does not restart it — run `start` after). |
+| `.\scripts\manage.ps1 backup` | Back up every environment's database (see §C.3). |
+| `.\scripts\manage.ps1 restore -Env <env> -File <path>` | Restore a database from a backup — destructive, requires typed confirmation (see §C.3). |
+| `.\scripts\manage.ps1 fleet-status` | One-shot report across dev/test/live: which are up, their version, last deployment. |
 
 Add `-Env test` or `-Env live` to target an environment other than the default (`dev`) — see §D for what environments are.
 
-On Windows the server answers on this computer only (`http://localhost:<port>`), so Windows Firewall does not ask "allow public and private networks?" each time a new build starts. `installcheck` tries its ports on this computer only too, so its Go tests (*test.test*) do not ask either (445.1). To open it from another device on your network, such as a phone testing the POS, set `$env:HOST = "0.0.0.0"` before `.\manage.ps1 start` and choose **Allow** when Windows asks. On a Linux server, `HOST` works as before (see `deploy/erp.env.example`).
+On Windows the server answers on this computer only (`http://localhost:<port>`), so Windows Firewall does not ask "allow public and private networks?" each time a new build starts. `installcheck` tries its ports on this computer only too, so its Go tests (*test.test*) do not ask either (445.1). To open it from another device on your network, such as a phone testing the POS, set `$env:HOST = "0.0.0.0"` before `.\scripts\manage.ps1 start` and choose **Allow** when Windows asks. On a Linux server, `HOST` works as before (see `deploy/erp.env.example`).
 
 ### B.2 User and Role Management
 

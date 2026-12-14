@@ -32,7 +32,7 @@ place under the same middleware.
   private application API and are not made public by this work.
 - Every endpoint is curated and registered deliberately. The internal route count is not an API
   surface. **Changed by ask 224 (owner decisions D1-D14 of
-  [the API access plan](../product/api-access-all-modules-plan-2026-11-15.md), approved 2026-11-16):**
+  [the API access plan](../archive/plans/api-access-all-modules-plan-2026-11-15.md), approved 2026-11-16):**
   a *module key* reaches every document type its modules cover through one records route, each
   type classed read-write, read-only or never (`engines/api_access_doctypes.go`).
 - An integration authenticates with an opaque API key and never submits a username/password or

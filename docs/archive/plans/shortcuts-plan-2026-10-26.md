@@ -2,7 +2,7 @@
 doc_id: DOC-PRODUCT-SHORTCUTS-PLAN
 title: ERP shortcuts plan
 type: reference
-status: approved
+status: archived
 owner: product-owner
 approvers: [product-owner]
 audience: [product, engineering]

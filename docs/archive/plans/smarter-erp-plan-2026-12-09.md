@@ -2,7 +2,7 @@
 doc_id: DOC-PRODUCT-SMARTER-ERP-PLAN
 title: Smarter ERP plan
 type: reference
-status: approved
+status: archived
 owner: product-owner
 approvers: [product-owner]
 audience: [product, engineering]
@@ -22,7 +22,7 @@ it smarter ("think out of box"). This is that plan. **The owner approved it on 2
 (D1-D5 as recommended below). The three passes come first; then the phases are built in order,
 as items 496.6 (Phase 1) to 496.12 (Phase 6); Phase 3 is two items.
 
-**What "smarter" means here.** The [vision](vision.md) promises fewer operational errors and
+**What "smarter" means here.** The [vision](../../product/vision.md) promises fewer operational errors and
 less reconciliation. So a smart feature must do one of three things: catch a mistake before it
 is saved, tell a person what needs them today, or prepare the next document so they only check
 it. It suggests, warns or drafts. A person still confirms anything that moves money or stock,

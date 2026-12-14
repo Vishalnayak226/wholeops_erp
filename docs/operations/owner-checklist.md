@@ -38,7 +38,7 @@ Only you can do these. Claude builds everything else.
 
 §1 and §2 ask you to add lines to `/etc/erp/erp.env` on the server.
 
-1. Open PowerShell and sign in: `ssh <server>` (the `target` the Deploy click uses, in `environments.json`).
+1. Open PowerShell and sign in: `ssh <server>` (the `target` the Deploy click uses, in `release/config.json`).
 2. Run `sudo nano /etc/erp/erp.env`.
 3. Add the lines the step gives at the end. Save with Ctrl+O, Enter, then Ctrl+X.
 4. Only if the step says so, run `sudo systemctl restart erp` (a few seconds; do it at a quiet hour).

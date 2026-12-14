@@ -27,6 +27,7 @@ for that, start at the [documentation portal](../README.md).
 | `handovers/` | Earlier AI handover snapshots (the current one is [`ai_handover.md`](../ai_handover.md)) |
 | `audits/` | Dated audits, reviews, verification evidence and their raw data files; on-demand permission snapshots land in `audits/permissions/` |
 | `legacy/` | Specifications, plans and architecture papers that newer documents have replaced |
+| `plans/` | Dated product plans whose work is built: every item they list is closed |
 
 ## Rules
 
@@ -137,3 +138,5 @@ On 2026-10-19 (checklist Stage 97) the docs folder was reorganised. Paths below 
 | stage-named Go files | 454 renamed by what they do; old to new in [`archive/renamed-files-2026-11-11.md`](renamed-files-2026-11-11.md) (2026-11-11, item 103.3) |
 | `implementation/` | renamed to [`onboarding/`](../onboarding/), the customer go-live workbooks; files unchanged (2026-12-14, item 292.1) |
 | `user/` | renamed to [`manuals/`](../manuals/), the printable user and admin manuals; files unchanged (2026-12-14, item 292.1) |
+| `../manage.ps1`, `../promote.ps1`, `../environments.json` | moved from the root into [`../scripts/`](../../scripts/); run them as `.\scripts\manage.ps1` and `.\scripts\promote.ps1` (2026-12-14, item 292.2) |
+| `product/*-plan-<date>.md` (12 plans) | moved to [`plans/`](plans/) once every item they list was closed: API access, bulk purchase upload, D365 playlist gaps, GRN in steps, navigation, OMS hopping, POS B2B and offers, POS store billing, Setup Workbook, shortcuts, smarter ERP, submenus. The 11 with open items stay in [`product/`](../product/) (2026-12-14, item 292.1) |

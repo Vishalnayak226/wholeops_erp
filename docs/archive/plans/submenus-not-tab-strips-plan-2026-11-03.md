@@ -2,7 +2,7 @@
 doc_id: DOC-PRODUCT-SUBMENUS-PLAN
 title: Every page its own submenu entry plan
 type: reference
-status: draft
+status: archived
 owner: product-owner
 approvers: [product-owner]
 audience: [product, engineering]

@@ -2,7 +2,7 @@
 doc_id: DOC-PRODUCT-D365-PLAYLIST-GAP-PLAN
 title: D365 F&O playlist gap plan
 type: reference
-status: draft
+status: archived
 owner: product-owner
 approvers: [product-owner]
 audience: [product, engineering]

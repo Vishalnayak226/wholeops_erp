@@ -25,8 +25,8 @@ verification_scope: metadata and lifecycle classification; domain acceptance pen
 Restore is intentionally destructive and environment-specific:
 
 ```powershell
-.\manage.ps1 stop -Env test
-.\manage.ps1 restore -Env test -File .\backups\test\wholeops_erp_test_YYYYMMDDTHHMMSSZ.dump.enc
+.\scripts\manage.ps1 stop -Env test
+.\scripts\manage.ps1 restore -Env test -File .\backups\test\wholeops_erp_test_YYYYMMDDTHHMMSSZ.dump.enc
 ```
 
 The command refuses to restore while the target ERP server is listening and requires the exact confirmation `RESTORE <environment>`. A `.enc` file is transparently decrypted to a temp file, restored via `pg_restore --clean --if-exists --no-owner`, then the temp file is deleted; start the environment only after the command reports success.
@@ -34,21 +34,21 @@ The command refuses to restore while the target ERP server is listening and requ
 For a documented, non-interactive restore, pass that same exact value explicitly rather than bypassing confirmation:
 
 ```powershell
-.\manage.ps1 restore -Env test -File .\backups\dev\wholeops_erp_YYYYMMDDTHHMMSSZ.dump.enc -ConfirmRestore "RESTORE test"
+.\scripts\manage.ps1 restore -Env test -File .\backups\dev\wholeops_erp_YYYYMMDDTHHMMSSZ.dump.enc -ConfirmRestore "RESTORE test"
 ```
 
 ## Automated monthly restore drill
 
-`.\manage.ps1 restore-drill` (Stage 12.2, 2026-07-20) is the "perform a restore drill monthly" instruction turned into a real, scriptable action: it always restores the **newest dev backup** into `test` (stopping `test`'s ERP server first if it's running), runs the same sanity checks the first manual drill used (`public.tenants` / `tenant_default.doctype_meta` row counts), and appends a result line to [`restore-drill-log.md`](restore-drill-log.md) — pass or fail, with the failure reason if it didn't. It refuses to ever target `live`. On failure it also pings `OPS_ALERT_WEBHOOK_URL` the same way a failed `backup` does.
+`.\scripts\manage.ps1 restore-drill` (Stage 12.2, 2026-07-20) is the "perform a restore drill monthly" instruction turned into a real, scriptable action: it always restores the **newest dev backup** into `test` (stopping `test`'s ERP server first if it's running), runs the same sanity checks the first manual drill used (`public.tenants` / `tenant_default.doctype_meta` row counts), and appends a result line to [`restore-drill-log.md`](restore-drill-log.md) — pass or fail, with the failure reason if it didn't. It refuses to ever target `live`. On failure it also pings `OPS_ALERT_WEBHOOK_URL` the same way a failed `backup` does.
 
 ## Registering the schedule
 
-`.\manage.ps1 register-schedule` registers two Windows Scheduled Tasks via `schtasks.exe` — `ERP-DailyBackup` (daily, 02:00) and `ERP-MonthlyRestoreDrill` (1st of the month, 03:00) — turning the recipe below into one command. Run it once per machine (idempotent — re-running just overwrites the existing task definitions). Verify with `schtasks /Query /TN ERP-DailyBackup` or `taskschd.msc`.
+`.\scripts\manage.ps1 register-schedule` registers two Windows Scheduled Tasks via `schtasks.exe` — `ERP-DailyBackup` (daily, 02:00) and `ERP-MonthlyRestoreDrill` (1st of the month, 03:00) — turning the recipe below into one command. Run it once per machine (idempotent — re-running just overwrites the existing task definitions). Verify with `schtasks /Query /TN ERP-DailyBackup` or `taskschd.msc`.
 
 Equivalent manual recipe, if you'd rather create the tasks by hand: a task running as the account owning the portable PostgreSQL installation, with **Start in** set to the repository root and this invocation:
 
 ```powershell
-powershell.exe -NoProfile -ExecutionPolicy Bypass -File "$env:ERP_REPO_ROOT/manage.ps1" backup
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File "$env:ERP_REPO_ROOT/scripts/manage.ps1" backup
 ```
 
 Review the task result and the newest `.dump.enc`/`.sha256` sidecars after every run.
@@ -281,7 +281,7 @@ TENANT_SCHEMA=tenant_acme /opt/erp/deploy/backup.sh      # or: backup.sh --tenan
 ```
 
 ```powershell
-.\manage.ps1 export-tenant -TenantSchema tenant_acme      # Windows/dev, same encryption + sidecar
+.\scripts\manage.ps1 export-tenant -TenantSchema tenant_acme      # Windows/dev, same encryption + sidecar
 ```
 
 Both refuse a schema name that does not match `tenant_<something>` **and** one that does not actually exist — `pg_dump --schema` does not fail on a schema matching nothing, it silently produces an empty dump, which is a far worse outcome than an error. Retention pruning is scoped by filename prefix, so a one-off tenant export never ages out the nightly whole-database backups, and vice versa.

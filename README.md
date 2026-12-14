@@ -47,11 +47,11 @@ The rules for where things live and how they are named are in **[CONTRIBUTING.md
 ├── deploy/                # What runs on the production host: service unit, Caddy, backup/restore, deploy
 ├── release/               # The three release clicks (Release, Deploy, Cleanup) and their gates
 ├── scripts/               # Developer and operations helpers still in use
+│   ├── manage.ps1         #   start/stop Postgres + the server on a dev machine; `release` builds bin/erp-server.exe
+│   ├── promote.ps1        #   promote a commit between the local dev/test/live environments
+│   └── environments.json  #   the dev/test/live registry both scripts read
 ├── extension-sdk/         # The contract for outside extension developers
 ├── .github/               # CI, pull request template, CODEOWNERS
-├── manage.ps1             # Start/stop Postgres + the server on a dev machine; `release` builds bin/erp-server.exe
-├── promote.ps1            # Promote a commit between the local dev/test/live environments
-├── environments.json      # The dev/test/live registry read by manage.ps1 and promote.ps1
 └── go.mod / go.sum, Dockerfile, docker-compose.yml, railway.json
 ```
 
@@ -67,7 +67,7 @@ For which file belongs to which part of the system, see **[docs/brain/README.md]
 
 ### Running Locally
 
-**Easiest way (Windows/PowerShell):** `.\manage.ps1` — a single script to start/stop/restart Postgres + the Go server together, with a status check and log viewer. Run it with no argument for an interactive menu, or `.\manage.ps1 start` / `stop` / `restart` / `status` / `logs` / `release` directly. `release` rebuilds `bin/erp-server.exe` stripped (`-ldflags="-s -w"`, ~30% smaller) for actual deployment — regular `start` uses the unstripped dev build.
+**Easiest way (Windows/PowerShell):** `.\scripts\manage.ps1` — a single script to start/stop/restart Postgres + the Go server together, with a status check and log viewer. Run it with no argument for an interactive menu, or `.\scripts\manage.ps1 start` / `stop` / `restart` / `status` / `logs` / `release` directly. `release` rebuilds `bin/erp-server.exe` stripped (`-ldflags="-s -w"`, ~30% smaller) for actual deployment — regular `start` uses the unstripped dev build.
 
 **Manual way:**
 ```bash
