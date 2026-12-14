@@ -4866,8 +4866,8 @@
     {
       "id": "release-0.45.0",
       "label": "release 0.45.0",
-      "recorded_at": "2026-12-14T04:24:36Z",
-      "commit": "1acbfca8ba39261a35b7c73449b0fed7120facd2",
+      "recorded_at": "2026-12-14T05:39:37Z",
+      "commit": "c0d9b454d58fb3fa1c6cfb60b08834a84284c8ae",
       "root": ".",
       "metrics": {
         "backup.seconds_to_verified_restore": {

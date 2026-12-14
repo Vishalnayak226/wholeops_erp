@@ -151,7 +151,13 @@ jobs:
           [ -n "$ok" ] || { docker logs pg; echo "::error::the database did not start"; exit 1; }
           # 177.6: thrown away after the run, so no flush to disk on each commit or checkpoint
           docker exec pg psql -U postgres -c "ALTER SYSTEM SET fsync = off" -c "ALTER SYSTEM SET synchronous_commit = off" -c "ALTER SYSTEM SET full_page_writes = off" -c "SELECT pg_reload_conf()"
-          /tmp/build/erp-server -migrate
+          # One audit signing key for the whole run (ask 542). With none set, each job's server
+          # makes its own, so a row signed while migrating here would not verify in the jobs
+          # that start the server on this database: 0.45.0's journeys all failed on "1 unverifiable".
+          key=$(openssl rand -hex 16) # 32 characters: the keyring takes exactly 32 bytes
+          echo "::add-mask::$key"
+          printf '%s' "$key" > /tmp/build/audit_signing_key
+          AUDIT_SIGNING_KEY="$key" /tmp/build/erp-server -migrate
           docker stop -t 120 pg # a clean stop: the folder is a consistent database
           sudo tar -C /tmp/pgdata --numeric-owner -czf /tmp/build/pgdata.tgz .
           sudo chown "$(id -u):$(id -g)" /tmp/build/pgdata.tgz
@@ -271,6 +277,8 @@ jobs:
           mkdir -p /tmp/build && tar -C /tmp/build -xzf /tmp/dl/build.tgz
           mv /tmp/build/erp-server /tmp/build/minttoken /tmp/
           sudo mkdir -p /tmp/pgdata && sudo tar -C /tmp/pgdata --numeric-owner -xzpf /tmp/build/pgdata.tgz
+          export AUDIT_SIGNING_KEY="$(cat /tmp/build/audit_signing_key)" # the run's one audit key (see Build once)
+          echo "AUDIT_SIGNING_KEY=$AUDIT_SIGNING_KEY" >> "$GITHUB_ENV" # and for the later steps (journeylab's restore check)
           docker run -d --name pg -e POSTGRES_USER=postgres -e POSTGRES_HOST_AUTH_METHOD=trust -e TZ=Asia/Kolkata -v /tmp/pgdata:/var/lib/postgresql/data -p 5435:5432 postgres:16
           ok=; for i in $(seq 1 90); do if docker exec pg pg_isready -h 127.0.0.1 -U postgres -q; then ok=1; break; fi; sleep 1; done
           [ -n "$ok" ] || { docker logs pg; echo "::error::the migrated database did not start"; exit 1; }
@@ -351,6 +359,8 @@ jobs:
           mkdir -p /tmp/build && tar -C /tmp/build -xzf /tmp/dl/build.tgz
           mv /tmp/build/erp-server /tmp/build/journeylab /tmp/
           sudo mkdir -p /tmp/pgdata && sudo tar -C /tmp/pgdata --numeric-owner -xzpf /tmp/build/pgdata.tgz
+          export AUDIT_SIGNING_KEY="$(cat /tmp/build/audit_signing_key)" # the run's one audit key (see Build once)
+          echo "AUDIT_SIGNING_KEY=$AUDIT_SIGNING_KEY" >> "$GITHUB_ENV" # and for the later steps (journeylab's restore check)
           docker run -d --name pg -e POSTGRES_USER=postgres -e POSTGRES_HOST_AUTH_METHOD=trust -e TZ=Asia/Kolkata -v /tmp/pgdata:/var/lib/postgresql/data -p 5435:5432 postgres:16
           ok=; for i in $(seq 1 90); do if docker exec pg pg_isready -h 127.0.0.1 -U postgres -q; then ok=1; break; fi; sleep 1; done
           [ -n "$ok" ] || { docker logs pg; echo "::error::the migrated database did not start"; exit 1; }
@@ -460,6 +470,8 @@ jobs:
           mkdir -p /tmp/build && tar -C /tmp/build -xzf /tmp/dl/build.tgz
           mv /tmp/build/erp-server /tmp/build/minttoken /tmp/
           sudo mkdir -p /tmp/pgdata && sudo tar -C /tmp/pgdata --numeric-owner -xzpf /tmp/build/pgdata.tgz
+          export AUDIT_SIGNING_KEY="$(cat /tmp/build/audit_signing_key)" # the run's one audit key (see Build once)
+          echo "AUDIT_SIGNING_KEY=$AUDIT_SIGNING_KEY" >> "$GITHUB_ENV" # and for the later steps (journeylab's restore check)
           docker run -d --name pg -e POSTGRES_USER=postgres -e POSTGRES_HOST_AUTH_METHOD=trust -e TZ=Asia/Kolkata -v /tmp/pgdata:/var/lib/postgresql/data -p 5435:5432 postgres:16
           ok=; for i in $(seq 1 90); do if docker exec pg pg_isready -h 127.0.0.1 -U postgres -q; then ok=1; break; fi; sleep 1; done
           [ -n "$ok" ] || { docker logs pg; echo "::error::the migrated database did not start"; exit 1; }
