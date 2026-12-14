@@ -108,10 +108,10 @@ user can do any task by following them.
 | `extension-sdk/` | The contract for outside extension developers |
 | `.github/` | CI, pull request template, CODEOWNERS |
 
-**The repository root holds only these files:** `README.md`, `CONTRIBUTING.md`, `SECURITY.md`,
-`go.mod`, `go.sum`, `Dockerfile`, `docker-compose.yml`, `railway.json`, `environments.json`,
-`manage.ps1`, `promote.ps1`, `.gitignore`, `.gitattributes` and `.dockerignore`. Anything else
-goes in a folder.
+**The repository root holds only what a tool reads from there:** `README.md`, `CONTRIBUTING.md`,
+`SECURITY.md`, `go.mod`, `go.sum`, `Dockerfile`, `docker-compose.yml`, `railway.json`,
+`.gitignore`, `.gitattributes` and `.dockerignore`. Anything else goes in a folder; the
+developer scripts `manage.ps1` and `promote.ps1` and their `environments.json` sit in `scripts/`.
 
 **Local-only folders** are git-ignored and never committed:
 
@@ -123,8 +123,6 @@ goes in a folder.
 - `graphify-out/`
 - `.claude/`
 - `skill-observations/`
-- `CLAUDE.md`
-- `Open-ERP.cmd`
 
 Scratch files go in `%TEMP%`, never in the tree.
 
@@ -191,6 +189,9 @@ numbers belong in the tracker, not in file names. There are two exceptions:
 
 - `go build ./...`, `go vet ./...` and `go test -p 1 ./...` must pass. The `-p 1` matters:
   test packages share one database, so they run one at a time.
+- Every source file opens with a short comment saying what it does and why it exists: Go,
+  PowerShell, shell and Python files, and the JavaScript in `public/` and `docs/sop-video/tools/`.
+  Test files say what they check in their own comments; vendored libraries are left as they are.
 - Tests check business rules and real failure cases, not just that code runs.
   - An economic command (money, stock or ledger) tests replay, concurrency, partial failure
     and reconciliation.
@@ -259,6 +260,7 @@ These are the product owner's rules for every screen, dialog and panel:
 | Rule | Checked by | Runs in |
 |---|---|---|
 | Root allowlist, no stage-named files, name casing, no committed builds or secrets | `go test ./internal/repolayout/` | CI, release G10 |
+| Every source file opens with a header comment (Article 6) | `go test ./internal/repolayout/` (`headers_test.go`) | CI, release G10 |
 | Build, vet, tests | `go build`, `go vet`, `go test -p 1 ./...` | CI, release G8 and G10 |
 | Doc links, front matter, review dates | `go run ./cmd/doclint -strict` | CI, release G7 |
 | Generated pages not hand-edited | `pwsh docs/update-docs.ps1 -Check` | CI, release G7 |
@@ -290,3 +292,4 @@ Those are checked in review against this file.
 | 2026-11-16 | Article 5: records made before a change catch up through a Heal (Settings › Data Healer), never at deploy. Article 10 and the pull request template gained its check. Approved by the owner ("all ok", item 207.5, ask 216). |
 | 2026-11-26 | Article 1: `public/` is still served from disk with no build step, but the server drops comments from scripts and stylesheets as it sends them, about a fifth of what a browser downloads. Article 10 gained its row. Approved by the owner ("All recommended approved", item 283.1, ask 285). |
 | 2026-11-27 | Article 7: one page, one job. Each function is its own page with its own sidebar entry, and a module's tiles and queues sit on its Home. Approved by the owner ("All recomened", item 284.4, ask 300). |
+| 2026-12-14 | Article 3: the root keeps only what a tool reads from there. `manage.ps1`, `promote.ps1` and `environments.json` moved to `scripts/`, and the local-only list lost `CLAUDE.md` and `Open-ERP.cmd`, which now sit in `.claude/` and `.local/`. Article 6 states the header-comment rule and Article 10 gained its row. Approved by the owner ("All approved", items 292.2 and 292.3, ask 542). |

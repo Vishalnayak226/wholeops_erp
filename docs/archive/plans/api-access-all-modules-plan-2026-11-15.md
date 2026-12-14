@@ -2,7 +2,7 @@
 doc_id: DOC-PRODUCT-API-ACCESS-PLAN
 title: API access for every module plan
 type: reference
-status: in-review
+status: archived
 owner: product-owner
 approvers: [product-owner]
 audience: [product, engineering]
@@ -23,8 +23,8 @@ Items are in `docs/micro_checklist.md` under **CHN › Public API, webhooks & ex
 
 ## What exists today (researched 2026-11-15)
 
-- **The screen** ([view-api-access.js](../../public/view-api-access.js)) issues an API key or an OAuth client, shows the secret once, rotates, revokes and lists recent calls. Only an Admin can use it (`requireHRAdmin` in [handlers_public_api_admin.go](../../internal/server/handlers_public_api_admin.go)).
-- **The public API** (`/api/public/v1`, [routes_public_api_v1.go](../../internal/server/routes_public_api_v1.go)) has five endpoints: list items, get one item, stock for one SKU, order status, notification delivery receipt. AI access adds five more of its own behind the `ai_access` module.
+- **The screen** ([view-api-access.js](../../../public/view-api-access.js)) issues an API key or an OAuth client, shows the secret once, rotates, revokes and lists recent calls. Only an Admin can use it (`requireHRAdmin` in [handlers_public_api_admin.go](../../../internal/server/handlers_public_api_admin.go)).
+- **The public API** (`/api/public/v1`, [routes_public_api_v1.go](../../../internal/server/routes_public_api_v1.go)) has five endpoints: list items, get one item, stock for one SKU, order status, notification delivery receipt. AI access adds five more of its own behind the `ai_access` module.
 - **The screen offers 8 scopes, and 4 of them unlock nothing.** `orders:write`, `pim:read`, `pim:write` and `webhooks:manage` have no endpoint behind them. A key holding only those can call nothing.
 - **What to keep (it is good):** a separate public middleware (credential → scope → per-minute and daily limits → `Idempotency-Key` required on every write → traffic log), the shared error envelope, the tenant module gate, an OpenAPI spec generated from the route table, auto-revoke of unused keys, and one active key per purpose.
 - **Gaps:**
@@ -36,7 +36,7 @@ Items are in `docs/micro_checklist.md` under **CHN › Public API, webhooks & ex
   - Webhooks fire on about 10 events, none of them for documents.
   - About 280 document types in 23 modules cannot be reached.
 - **Why "every module" is affordable:**
-  - Every record a screen saves goes through one document engine (`/api/v1/doc/{doctype}`, `handleGenericDoc` in [handlers_core_doc_engine.go](../../internal/server/handlers_core_doc_engine.go)). It already applies role rights, store scope, field rules, approval gating, numbering, the "made only on its own page" guards and audit.
+  - Every record a screen saves goes through one document engine (`/api/v1/doc/{doctype}`, `handleGenericDoc` in [handlers_core_doc_engine.go](../../../internal/server/handlers_core_doc_engine.go)). It already applies role rights, store scope, field rules, approval gating, numbering, the "made only on its own page" guards and audit.
   - Every document type belongs to a module (`doctype_meta.module_key`).
   - Every internal route's capability is already named after its module (oms, wms, finance, pim, procurement and so on).
 
@@ -228,7 +228,7 @@ API access › New API access
 
 **Why:** *"Make a documentation and well to share from here."*
 
-- **205.17 A spec for each company and each key.** OpenAPI 3.1 built from the route table, the document schemas, actions, reports and events, filtered to the key's modules. The existing generator ([openapi_public_v1.go](../../internal/server/openapi_public_v1.go)) is extended rather than replaced.
+- **205.17 A spec for each company and each key.** OpenAPI 3.1 built from the route table, the document schemas, actions, reports and events, filtered to the key's modules. The existing generator ([openapi_public_v1.go](../../../internal/server/openapi_public_v1.go)) is extended rather than replaced.
 - **205.18 The docs viewer** (Settings › API access › **Docs**).
   - Grouped by module.
   - Each endpoint: its purpose in one line, parameters, an example request and response, snippets to copy, and its errors with their fixes.
@@ -269,7 +269,7 @@ API access › New API access
   - The admin guide's API access section is rewritten.
   - The user guide gets *Share your module's API*.
   - KB articles: getting started, sign-in, records, actions, reports, webhooks, errors and retries, limits.
-  - [public-api-v1.md](../api/public-api-v1.md), the error codes and UAT 10B are updated.
+  - [public-api-v1.md](../../api/public-api-v1.md), the error codes and UAT 10B are updated.
   - A live walk on app after the release.
 
 ## Interfaces (build contract, ask 224)
@@ -316,7 +316,7 @@ D1-D14 were approved as recommended on 2026-11-16 (ask 224). The screen and the 
 
 - A key never does more than its owner can do on the screens, and only in ticked modules the company has enabled.
 - One engine: no second save path and no second validation (Article 1, "fix it once").
-- Migrations are additive only. Old keys, old scopes and the five v1 endpoints keep working ([compatibility policy](../api/compatibility-policy.md)).
+- Migrations are additive only. Old keys, old scopes and the five v1 endpoints keep working ([compatibility policy](../../api/compatibility-policy.md)).
 - Every exposed route is classified in the route capabilities, and the attack surface is regenerated (G6).
 - Screens: title only, short text, list first, no spinners, fits any window size.
 - Build and test only what changed, one heavy job at a time (first principle).

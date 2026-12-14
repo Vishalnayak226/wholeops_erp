@@ -14,15 +14,15 @@ import (
 
 // rootEntries is the root allowlist from CONTRIBUTING.md Article 3. Anything
 // else belongs in a folder. Local-only entries (bin/, .local/, logs/,
-// backups/, media_store/, graphify-out/, CLAUDE.md, ...) are git-ignored, so
-// the file listing below never contains them.
+// backups/, media_store/, graphify-out/, .claude/, ...) are git-ignored, so
+// the file listing below never contains them. manage.ps1, promote.ps1 and
+// environments.json moved to scripts/ (item 292.2, 2026-12-14).
 var rootEntries = map[string]bool{
 	".dockerignore": true, ".gitattributes": true, ".github": true, ".gitignore": true,
 	"CONTRIBUTING.md": true, "Dockerfile": true, "README.md": true, "SECURITY.md": true,
 	"cmd": true, "db": true, "deploy": true, "docker-compose.yml": true, "docs": true,
-	"engines": true, "environments.json": true, "extension-sdk": true, "go.mod": true,
-	"go.sum": true, "internal": true, "manage.ps1": true, "promote.ps1": true,
-	"public": true, "railway.json": true, "release": true, "scripts": true,
+	"engines": true, "extension-sdk": true, "go.mod": true, "go.sum": true,
+	"internal": true, "public": true, "railway.json": true, "release": true, "scripts": true,
 }
 
 // neverCommitted are file types that are always a build output or a secret,

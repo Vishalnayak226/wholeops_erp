@@ -17,7 +17,7 @@ import (
 	"github.com/lib/pq"
 )
 
-// Item 496.6 (ask 496, smarter ERP phase 1; docs/product/smarter-erp-plan-2026-12-09.md):
+// Item 496.6 (ask 496, smarter ERP phase 1; docs/archive/plans/smarter-erp-plan-2026-12-09.md):
 // catch the mistake before it is saved. Just before a save the screen asks
 // whether a value is far from its own history and shows the answer as
 // "Save anyway?". It is a warning, never a refusal: nothing here stops a save,

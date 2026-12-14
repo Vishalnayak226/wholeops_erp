@@ -86,12 +86,12 @@ Four triggers, deliberately not everything that gets logged (to avoid alert fati
 
 | What | Where |
 |---|---|
-| Server stdout/stderr (dev) | `logs/erp-server.out.log`, `logs/erp-server.err.log` (repo root) — `.\manage.ps1 logs` tails all three |
+| Server stdout/stderr (dev) | `logs/erp-server.out.log`, `logs/erp-server.err.log` (repo root) — `.\scripts\manage.ps1 logs` tails all three |
 | Server stdout/stderr (test/live) | Same filenames under that environment's worktree (`environments.json` → `worktree` path) |
 | Postgres log | `logs/postgres.log` |
 | Application error/panic trace | `system_error_logs` table, per tenant schema — query directly or via the Activity Log UI (integration log query/retry endpoints, `engines/logs.go` + `engines/outbox.go`) |
 | Audit trail (document changes, approvals) | `audit_logs` table, per tenant schema (`engines/logs.go`'s `LogAuditEvent`) |
-| Deployment history | `public.deployments` table — `.\manage.ps1 fleet-status` shows the latest per environment; `promote.ps1`'s `Record-Deployment` writes every promotion/rollback |
+| Deployment history | `public.deployments` table — `.\scripts\manage.ps1 fleet-status` shows the latest per environment; `promote.ps1`'s `Record-Deployment` writes every promotion/rollback |
 | Correlation id | Every panic response body and `system_error_logs` row carries one (`Resolved-Correlation-ID` header) — use it to jump from a user-reported error to its exact server-side trace |
 
 ---
@@ -102,15 +102,15 @@ This project has no Docker/container deployment path (reverted by explicit decis
 
 **Roll back a bad promotion to `test` or `live`:**
 ```powershell
-.\promote.ps1 -Rollback -Env live
+.\scripts\promote.ps1 -Rollback -Env live
 ```
 Re-checks-out and restarts that environment's previous recorded-passing commit (from `public.deployments`), and records the rollback itself as a new deployment row.
 
 **Roll back a bad database change** (only after the app-level rollback above, if the bad deploy also wrote bad data):
 ```powershell
-.\manage.ps1 stop -Env live
-.\manage.ps1 restore -Env live -File .\backups\live\<latest-good>.dump -ConfirmRestore "RESTORE live"
-.\manage.ps1 start -Env live
+.\scripts\manage.ps1 stop -Env live
+.\scripts\manage.ps1 restore -Env live -File .\backups\live\<latest-good>.dump -ConfirmRestore "RESTORE live"
+.\scripts\manage.ps1 start -Env live
 ```
 See `docs/operations/backup-restore.md` for the full restore procedure and the confirmation-string safety gate.
 

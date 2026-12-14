@@ -60,8 +60,8 @@ Restore is intentionally destructive and always scoped to one named
 environment:
 
 ```powershell
-.\manage.ps1 stop -Env test
-.\manage.ps1 restore -Env test -File .\backups\test\wholeops_erp_test_YYYYMMDDTHHMMSSZ.dump.enc
+.\scripts\manage.ps1 stop -Env test
+.\scripts\manage.ps1 restore -Env test -File .\backups\test\wholeops_erp_test_YYYYMMDDTHHMMSSZ.dump.enc
 ```
 
 The command refuses to run while that environment's server is still
@@ -70,14 +70,14 @@ before it touches anything. For a scripted, non-interactive restore, pass
 that same confirmation string explicitly rather than trying to bypass it:
 
 ```powershell
-.\manage.ps1 restore -Env test -File <path> -ConfirmRestore "RESTORE test"
+.\scripts\manage.ps1 restore -Env test -File <path> -ConfirmRestore "RESTORE test"
 ```
 
 Start the environment again only after the command reports success.
 
 ## The monthly restore drill
 
-`.\manage.ps1 restore-drill` turns "perform a restore drill monthly" into a
+`.\scripts\manage.ps1 restore-drill` turns "perform a restore drill monthly" into a
 real, scriptable action rather than a note on a calendar: it restores the
 **newest dev backup** into `test` (stopping `test` first if it is running),
 runs the same sanity checks a manual drill would — real row counts on
@@ -89,7 +89,7 @@ backup does, if alerting is configured (see
 
 ### Registering the schedule
 
-`.\manage.ps1 register-schedule` registers two Windows Scheduled Tasks in one
+`.\scripts\manage.ps1 register-schedule` registers two Windows Scheduled Tasks in one
 step — a daily backup at 02:00 and a monthly restore drill on the 1st at
 03:00. It is idempotent: running it again just replaces the existing task
 definitions rather than duplicating them. Verify a task exists with
@@ -103,7 +103,7 @@ handing a customer their own data, or for a scoped safety copy before a risky
 fix.
 
 ```powershell
-.\manage.ps1 export-tenant -TenantSchema tenant_acme
+.\scripts\manage.ps1 export-tenant -TenantSchema tenant_acme
 ```
 
 This refuses a schema name that is not shaped like `tenant_<something>`
@@ -139,7 +139,7 @@ actually works, so it does not take that on faith.
 ## Troubleshooting
 
 **A restore is refused with the server still listening.** Stop that
-environment first (`.\manage.ps1 stop -Env <env>`) — a restore never runs
+environment first (`.\scripts\manage.ps1 stop -Env <env>`) — a restore never runs
 against a live connection.
 
 **A restore is refused asking for exact confirmation text.** This is
@@ -151,6 +151,6 @@ directly through the same restore command; the encryption step only applies
 to backups made after the encryption key was introduced.
 
 **You are not sure the last backup is good.** Run the restore drill —
-`.\manage.ps1 restore-drill` on the dev/test/live stack — rather than
+`.\scripts\manage.ps1 restore-drill` on the dev/test/live stack — rather than
 assuming a file existing on disk means it restores cleanly. That is exactly
 the gap the drill exists to close.

@@ -19,9 +19,13 @@ applies_to: source registries; not release acceptance
 
 # Release notes
 
-Generated from `docs/project_ledger.md`'s own Stage sections - the newest **233** of **506** entries as of this build. Each excerpt is that section's own opening paragraph, not a rewritten summary, so it reads like an engineering build log because that is what it is. Older entries, and the full detail behind any entry, including what was verified and how, are in the ledger itself.
+Generated from `docs/project_ledger.md`'s own Stage sections - the newest **233** of **508** entries as of this build. Each excerpt is that section's own opening paragraph, not a rewritten summary, so it reads like an engineering build log because that is what it is. Older entries, and the full detail behind any entry, including what was verified and how, are in the ledger itself.
 
 ## 2026-12-14
+
+**"Check minn works after the deploy" - minn healthy on 0.45.0; one older POS dialog bug recorded** *(ask 544, Push and deploy all changes [5fd739]; no repo code)*
+
+**"Is ther erp is ready according to this" - a reel on RSA breaking, checked against the ERP's encryption: ready, nothing to build** *(docs only, ask 545; 545.1)*
 
 **"1& 3 done" / "I started in other thread, is it same or do you want other push" / "Ask me" / "Anything else" / "Do everything today" / "Lets wrap up the project developement" - every waiting item asked and answered; every source file opens with a header; the SOP library passes on a fresh database, one clip re-recorded** *(ask 542, Open items backlog queue [0119fe]; .github/workflows/release.yml, internal/repolayout/headers_test.go, internal/releasegate/gate.go, release/scripts/Invoke-ReadyCheck.ps1, docs/onboarding, docs/manuals, docs/sop-video, 1,186 source-file headers)*
 
@@ -548,8 +552,4 @@ The roadmap records the POS cancellation retry and legacy-bin Heal attribution f
 **"fix bugs" - the till and scan fixes verified by the Guide journey** *(verification + Guide suite, ask 221; not committed)*
 
 **Knowledge Center pictures get their own budget** *(docs generator + release budget + doclint + standard, ask 222; not committed)*
-
-**"Start next all open next 20 items" - till fixes, B2B till bill IRN, report business day, wrong password keeps you signed in** *(POS + e-invoice + reports + sign-in, ask 220; not committed)*
-
-**"Push all and deploy" - release 0.26.0, deployed to app and minn** *(release + deploy + cold-core and test fixes, ask 219)*
 

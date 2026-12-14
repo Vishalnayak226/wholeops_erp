@@ -14,7 +14,7 @@ import (
 	"github.com/lib/pq"
 )
 
-// Item 496.7 (ask 496, smarter ERP phase 2; docs/product/smarter-erp-plan-2026-12-09.md):
+// Item 496.7 (ask 496, smarter ERP phase 2; docs/archive/plans/smarter-erp-plan-2026-12-09.md):
 // "what needs me today" in the task inbox (D3: new queues in the existing
 // inbox, not a new page). Each queue is one row - how many, the oldest, a few
 // names - that opens the screen which acts on it:

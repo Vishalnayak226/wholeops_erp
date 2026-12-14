@@ -2,7 +2,7 @@
 doc_id: DOC-PRODUCT-STAGE94-GRN-RECEIVE-VERIFY-MRP-PLAN
 title: Stage 94 plan - Goods receipt in steps (receive, verify, price check, MRP, pay)
 type: reference
-status: draft
+status: archived
 owner: product-owner
 approvers: [product-owner]
 audience: [product, engineering]

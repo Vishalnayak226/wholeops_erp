@@ -2,7 +2,7 @@
 doc_id: DOC-PRODUCT-POS-B2B-OFFERS-PLAN
 title: POS B2B bills, discounts, offers and online bills plan
 type: reference
-status: in-review
+status: archived
 owner: product-owner
 approvers: [product-owner]
 audience: [product, engineering]

@@ -39,7 +39,7 @@ import (
 // supply, permissions and audit are the screens' own. Re-uploading the same
 // file is safe: a PO is found again by vendor + PO Ref (stamped on it as
 // upload_ref) and a bill by vendor + invoice no. User Guide §6.12; plan
-// docs/product/bulk-purchase-upload-plan-2026-10-22.md.
+// docs/archive/plans/bulk-purchase-upload-plan-2026-10-22.md.
 
 // Purchase sheet columns read by name. Any other column whose header is not
 // one of these is a product attribute (Colour, Polish, Size...).

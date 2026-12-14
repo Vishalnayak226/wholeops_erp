@@ -2,7 +2,7 @@
   "schema_version": 1,
   "generator": "cmd/genkb",
   "generator_version": "stage48-v1",
-  "release": "0.46.0",
+  "release": "0.47.0",
   "scope": "repository registries; not deployed-release or tenant assurance",
   "schema": "source registries",
   "tenant": "none",
@@ -55,7 +55,7 @@
     },
     {
       "path": "internal/kb/content/articles/backup-and-restore.html",
-      "sha256": "d243664bd09fd00194799a93fdf5674fca934877bfcb3f0f14b906e3e5320643",
+      "sha256": "4fbc2b713d915d859b48799e785771dd34431079a3e8ec7f9573dceed9f86eea",
       "sources": [
         "docs/kb/**/*.md",
         "internal/kb/*.go",
@@ -496,7 +496,7 @@
     },
     {
       "path": "internal/kb/content/articles/release-notes.html",
-      "sha256": "d5b41a99c97c97bd8fd0a41f6c7490e49a1a9a1807e0ddfc4e10299f4f1d1502",
+      "sha256": "0967df9b9841a354e159e50f6c18c34a8ff22a96d9fc8e340a66ebd645180855",
       "sources": [
         "docs/kb/**/*.md",
         "internal/kb/*.go",
@@ -865,7 +865,7 @@
     },
     {
       "path": "internal/kb/content/search.json",
-      "sha256": "cc0a474894b6b279b010a74236a21442fcb4b0d5c4d9edfc9f648482fa8e68ac",
+      "sha256": "439265e39b43aa44c802896c59b33ff1f99b7d3c53993d043de840526f63b8d3",
       "sources": [
         "docs/kb/**/*.md",
         "internal/kb/*.go",

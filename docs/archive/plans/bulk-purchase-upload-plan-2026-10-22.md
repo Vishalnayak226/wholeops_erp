@@ -2,7 +2,7 @@
 doc_id: DOC-BULK-PURCHASE-UPLOAD-PLAN
 title: Bulk Purchase Upload Plan
 type: reference
-status: draft
+status: archived
 owner: documentation-maintainer
 approvers: [documentation-maintainer, documentation-maintainer]
 audience: [maintainers]

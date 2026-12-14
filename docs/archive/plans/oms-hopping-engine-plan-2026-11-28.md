@@ -2,7 +2,7 @@
 doc_id: DOC-PRODUCT-OMS-HOPPING-ENGINE-PLAN
 title: OMS hopping engine plan
 type: reference
-status: in-review
+status: archived
 owner: product-owner
 approvers: [product-owner]
 audience: [product, engineering]

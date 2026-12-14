@@ -24,7 +24,7 @@ import (
 // figures on its received_items lines. Nothing posts until ④, which posts one
 // child at a time through the same receipt posting a one-step GRN uses
 // (PostGRNReceiptPart), so stock, batches, barcodes, costing and the GL are
-// the existing ones. The decisions (docs/product/grn-receive-verify-mrp-plan-
+// the existing ones. The decisions (docs/archive/plans/grn-receive-verify-mrp-plan-
 // 2026-10-18.md, approved 2026-10-18) are cited as D1-D10 where they apply.
 //
 // Line keys the flow adds beside the existing ones (sku, qty, accepted_qty,

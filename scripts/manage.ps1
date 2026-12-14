@@ -2,32 +2,32 @@
 Start/stop/restart the ERP dev/test/live stack (PostgreSQL + Go server) from one place.
 
 Usage:
-  .\manage.ps1                     interactive menu (dev)
-  .\manage.ps1 start                start Postgres, wait until ready, then start erp-server (dev)
-  .\manage.ps1 stop                 stop erp-server, then stop Postgres (dev)
-  .\manage.ps1 restart              stop then start (dev)
-  .\manage.ps1 status               show what's currently running (dev)
-  .\manage.ps1 logs                 show the last lines of both log files (dev)
-  .\manage.ps1 release              stop erp-server if running, rebuild bin\erp-server.exe stripped (-ldflags="-s -w"),
+  .\scripts\manage.ps1                     interactive menu (dev)
+  .\scripts\manage.ps1 start                start Postgres, wait until ready, then start erp-server (dev)
+  .\scripts\manage.ps1 stop                 stop erp-server, then stop Postgres (dev)
+  .\scripts\manage.ps1 restart              stop then start (dev)
+  .\scripts\manage.ps1 status               show what's currently running (dev)
+  .\scripts\manage.ps1 logs                 show the last lines of both log files (dev)
+  .\scripts\manage.ps1 release              stop erp-server if running, rebuild bin\erp-server.exe stripped (-ldflags="-s -w"),
                                      report the size change. Does not restart it - run 'start' after.
-  .\manage.ps1 <action> -Env test   same actions, targeting the 'test' environment instead of 'dev'
+  .\scripts\manage.ps1 <action> -Env test   same actions, targeting the 'test' environment instead of 'dev'
                                      (own port/database, per environments.json - see promote.ps1
                                      for how a commit actually gets there). -Env live works the same way.
-  .\manage.ps1 backup               create timestamped, AES-256 encrypted custom-format dumps of
+  .\scripts\manage.ps1 backup               create timestamped, AES-256 encrypted custom-format dumps of
                                      dev, test, and live (see docs/operations/backup-restore.md)
-  .\manage.ps1 export-tenant -TenantSchema tenant_acme
+  .\scripts\manage.ps1 export-tenant -TenantSchema tenant_acme
                                      export ONE tenant's schema (26.1.6), encrypted and checksummed
                                      the same way a full backup is. On-demand only - the nightly
                                      whole-database backup already covers every tenant.
-  .\manage.ps1 restore -Env dev -File .\backups\dev\wholeops_erp_....dump.enc
+  .\scripts\manage.ps1 restore -Env dev -File .\backups\dev\wholeops_erp_....dump.enc
                                      restore one environment after an explicit confirmation; its ERP
                                      server must be stopped first. Also accepts legacy unencrypted
                                      .dump files from before encryption was added.
-  .\manage.ps1 restore-drill        automated monthly recovery drill: restores the newest dev backup
+  .\scripts\manage.ps1 restore-drill        automated monthly recovery drill: restores the newest dev backup
                                      into 'test', verifies row counts, logs the result. Never targets live.
-  .\manage.ps1 register-schedule    registers Windows Scheduled Tasks for daily backup (02:00) and
+  .\scripts\manage.ps1 register-schedule    registers Windows Scheduled Tasks for daily backup (02:00) and
                                      monthly restore-drill (1st, 03:00). Run once per machine.
-  .\manage.ps1 fleet-status         one-shot report across all 3 environments: port up/down, live
+  .\scripts\manage.ps1 fleet-status         one-shot report across all 3 environments: port up/down, live
                                      GET /api/v1/version (commit/build time), last recorded promotion.
 
 Postgres itself (portable install, port 5435) is shared across all 3 environments - only the
@@ -55,14 +55,14 @@ param(
 
 $ErrorActionPreference = "Stop"
 
-$RepoRoot = $PSScriptRoot
-$envConfigPath = Join-Path $RepoRoot "environments.json"
+$RepoRoot = Split-Path -Parent $PSScriptRoot   # this script sits in scripts/ (292.2)
+$envConfigPath = Join-Path $PSScriptRoot "environments.json"
 $envConfig = if (Test-Path $envConfigPath) { Get-Content $envConfigPath -Raw | ConvertFrom-Json } else { $null }
 
 # Stage 14.9: resolve which directory/port/database this invocation targets.
 # 'dev' always resolves to this exact working tree and the original
 # hardcoded 5435/8080/wholeops_erp - byte-for-byte the same as before
-# environments.json existed, so a bare `.\manage.ps1 start` behaves exactly
+# environments.json existed, so a bare `.\scripts\manage.ps1 start` behaves exactly
 # as it always has. 'test'/'live' resolve to their own git worktree
 # (created by promote.ps1, not this script) and their own database.
 function Resolve-Env($envName) {
@@ -100,7 +100,7 @@ $ControlPlanePort = 5435
 if (Test-Path $ErpDir) {
     if (-not (Test-Path $LogDir)) { New-Item -ItemType Directory -Path $LogDir | Out-Null }
 } elseif ($Env -ne "dev" -and $Action -notin @("backup", "restore")) {
-    Write-Host "'$Env' has no worktree yet at $ErpDir - run promote.ps1 -To $Env at least once first." -ForegroundColor Red
+    Write-Host "'$Env' has no worktree yet at $ErpDir - run scripts\promote.ps1 -To $Env at least once first." -ForegroundColor Red
     exit 1
 }
 
@@ -157,7 +157,7 @@ function Start-Erp {
         return
     }
     if (-not (Test-Path $ErpExe)) {
-        Write-Host "bin\erp-server.exe not found. Build it first:  .\manage.ps1 release  (or: go build -o bin/erp-server.exe ./cmd/server)" -ForegroundColor Red
+        Write-Host "bin\erp-server.exe not found. Build it first:  .\scripts\manage.ps1 release  (or: go build -o bin/erp-server.exe ./cmd/server)" -ForegroundColor Red
         return
     }
     if (-not (Test-PortOpen $PgPort)) {
@@ -243,7 +243,7 @@ function Build-Release {
         Write-Host ("  {0:N0} KB" -f ($afterSize / 1KB)) -ForegroundColor Cyan
     }
     if ($wasRunning) {
-        Write-Host "Server was stopped to rebuild it - run '.\manage.ps1 start' when you're ready." -ForegroundColor Yellow
+        Write-Host "Server was stopped to rebuild it - run '.\scripts\manage.ps1 start' when you're ready." -ForegroundColor Yellow
     }
 }
 
@@ -402,8 +402,8 @@ function Backup-Databases {
 # per-tenant run would just duplicate it. This is for offboarding a tenant,
 # handing a customer their data, or taking a scoped copy before a risky fix.
 #
-#   .\manage.ps1 export-tenant -TenantSchema tenant_acme
-#   .\manage.ps1 export-tenant -TenantSchema tenant_acme -Env live
+#   .\scripts\manage.ps1 export-tenant -TenantSchema tenant_acme
+#   .\scripts\manage.ps1 export-tenant -TenantSchema tenant_acme -Env live
 function Export-Tenant {
     if (-not $TenantSchema) { throw "export-tenant requires -TenantSchema <schema>, e.g. tenant_acme." }
     # Guard the name before it reaches pg_dump: a typo would otherwise produce
@@ -436,7 +436,7 @@ function Export-Tenant {
         Set-Content -LiteralPath "$encTarget.sha256" -Value "$hash  $(Split-Path $encTarget -Leaf)"
         Write-Host "  Saved $encTarget (AES-256 encrypted)" -ForegroundColor Green
         Write-Host "  Restore into a SCRATCH database, never over a live schema:" -ForegroundColor Yellow
-        Write-Host "    .\manage.ps1 restore -Env test -File `"$encTarget`"" -ForegroundColor Yellow
+        Write-Host "    .\scripts\manage.ps1 restore -Env test -File `"$encTarget`"" -ForegroundColor Yellow
         Log-OpsRun "tenant_export" $Env "success" "Exported $TenantSchema to $(Split-Path $encTarget -Leaf)" $runStarted
     } catch {
         Log-OpsRun "tenant_export" $Env "failed" "$($_.Exception.Message)" $runStarted
@@ -506,7 +506,7 @@ function Invoke-RestoreDrill {
         $latest = Get-ChildItem -LiteralPath $devBackupDir -Filter "*.dump*" -ErrorAction SilentlyContinue |
             Where-Object { $_.Name -notlike "*.sha256" } |
             Sort-Object LastWriteTime -Descending | Select-Object -First 1
-        if (-not $latest) { throw "No dev backup found under $devBackupDir - run '.\manage.ps1 backup' first." }
+        if (-not $latest) { throw "No dev backup found under $devBackupDir - run '.\scripts\manage.ps1 backup' first." }
 
         $testCfg = Resolve-Env "test"
         $testDbExists = (& "$PgBin\psql.exe" -h localhost -p $testCfg.PgPort -U postgres -d postgres -tAc "SELECT 1 FROM pg_database WHERE datname = '$($testCfg.Database)'" 2>$null)
@@ -556,7 +556,7 @@ function Invoke-RestoreDrill {
 # command. Registers two tasks (idempotent - /F overwrites a prior registration of the same name)
 # rather than silently running on its own; this only executes when explicitly invoked.
 function Register-BackupSchedule {
-    $manageScript = Join-Path $RepoRoot "manage.ps1"
+    $manageScript = Join-Path $PSScriptRoot "manage.ps1"
     $backupCmd = "-NoProfile -ExecutionPolicy Bypass -File `"$manageScript`" backup"
     $drillCmd = "-NoProfile -ExecutionPolicy Bypass -File `"$manageScript`" restore-drill"
 

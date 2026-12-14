@@ -1296,8 +1296,6 @@
       "name": "Build, Deploy & Operate",
       "role": "manage.ps1 (start/stop/backup/restore/drill), promote.ps1 (worktree → build → migrate → restart, with a red-build gate and rollback), the deploy scripts, CI, and one-shot maintenance commands.",
       "match": [
-        "manage.ps1",
-        "promote.ps1",
         "deploy/*",
         "release/*",
         "release/scripts/*",
@@ -1311,7 +1309,6 @@
         "docker-compose.yml",
         "go.mod",
         "go.sum",
-        "environments.json",
         ".gitignore",
         ".gitattributes",
         "cmd/minttoken/*",

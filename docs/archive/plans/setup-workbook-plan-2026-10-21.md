@@ -2,7 +2,7 @@
 doc_id: DOC-SETUP-WORKBOOK-PLAN
 title: Setup Workbook Plan
 type: reference
-status: draft
+status: archived
 owner: documentation-maintainer
 approvers: [documentation-maintainer, documentation-maintainer]
 audience: [maintainers]
@@ -18,7 +18,7 @@ verification_scope: plan only
 
 # Setup Workbook Plan
 
-Configure a whole client for purchase orders from one Excel workbook: download it, fill it in, upload it, preview it, apply it, and upload it again whenever something needs changing. The same mechanism serves every client from day one. Tracker: `micro_checklist.md` Stage 128. The steps it automates are the ones in [the PO setup guide](../guides/po-setup-guide.md).
+Configure a whole client for purchase orders from one Excel workbook: download it, fill it in, upload it, preview it, apply it, and upload it again whenever something needs changing. The same mechanism serves every client from day one. Tracker: `micro_checklist.md` Stage 128. The steps it automates are the ones in [the PO setup guide](../../guides/po-setup-guide.md).
 
 ## Decisions
 
