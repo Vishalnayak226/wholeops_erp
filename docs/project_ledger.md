@@ -44,6 +44,15 @@ Started as a static, client-side HTML dashboard. Brand/Style data lived in a moc
 > This file carries the project genesis/architecture sections plus SS 63 onward.
 > Append new Stage sections here as usual.
 
+## 666. "Push and deploy all. Don't ask permission again. All approved" / "Release 45 version" - release 0.45.0 live on app and minn (2026-12-14, ask 541, Push and deploy all changes [5fd739])
+
+- **Ready.** Every session idle, `hold.txt` empty, 36 asks green on the board. gh's Vishalnayak226 token now had the `workflow` scope (530.8), so the workflow changes of 530.3-530.6 and 530.9 shipped too.
+- **Release** 10:27, one click: 93 files, G0-G13 green, guard tests + 1,909 on the laptop (1,421 s; `TestTwoTillsRedeemOneCreditVoucher` failed in the batch and passed alone), commit c0d9b45 to candidate/0.45.0. G9: no migration; one new background job, 540.1's daily storage snapshot (writes only for a client with an active storage billing rate).
+- **GitHub, first run** 49215885421: all green but the evidence judge. 530.9's *Build once* migrated with no `AUDIT_SIGNING_KEY`, so the journeys' server could not verify one audit row. Ask 540 fixed `release.yml` (one key per run, shipped in the build). G0d's route shipped it alone: `-HoldExtra` with the other 105 changed paths, commit 616d556.
+- **GitHub, second run** 49223976601: journeys passed at 616d556. phone-low's Playwright install hit a GitHub-side apt 403 (packages.microsoft.com); its continue-on-error step left no results and the judge fell back to c0d9b45's carried budget record. That one job re-run (attempt 2) passed the evidence and moved main. Ask 540 took the hardening as 542.2-542.4.
+- **Deploy** 12:24: the plain click stopped at its YES (the new job counts as a data change); `-Yes` on the owner's approval. Backup `wholeops_erp_20261214T065503Z.dump.enc` (sha256 OK), rollback copy `/opt/erp/rollback_20261214_122523`. app and minn answer 0.45.0 (616d556d).
+- Item ids: micro_checklist 541.1, 530.8 and the ask 541 run header.
+
 ## 665. "Build next 20 open items which no one is working now" / "SKip non buildable" / "test by me" / "Donot mix with stocker marter or other" - of 221 open items only two needed nobody else: 472.11's three SOP chapters are filmed and CI builds once per run; filming found three app bugs, all fixed (2026-12-14, ask 540, Open items backlog queue [0119fe]; docs/sop-video, .github/workflows/release.yml, engines/wms_storage_snapshot.go, engines/wms_owner_stock.go, engines/wms_labour_explain.go, public/view-documents.js)
 
 - **Taken as:** build only open items that need no owner, hardware, credential, decision or other session; leave tests to the owner; ERP repo only. Of 221 open items, 147 are blocked, 42 wait on the owner's test, 10 belong to asks 537/539, 2 need decisions, 5 are parked until development is done, 1 is a print on minn and 12 are old umbrella items. That left 472.11 and 530.9 (ask 530's session is closed).

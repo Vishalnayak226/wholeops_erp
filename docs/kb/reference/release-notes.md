@@ -19,9 +19,11 @@ applies_to: source registries; not release acceptance
 
 # Release notes
 
-Generated from `docs/project_ledger.md`'s own Stage sections - the newest **235** of **504** entries as of this build. Each excerpt is that section's own opening paragraph, not a rewritten summary, so it reads like an engineering build log because that is what it is. Older entries, and the full detail behind any entry, including what was verified and how, are in the ledger itself.
+Generated from `docs/project_ledger.md`'s own Stage sections - the newest **235** of **505** entries as of this build. Each excerpt is that section's own opening paragraph, not a rewritten summary, so it reads like an engineering build log because that is what it is. Older entries, and the full detail behind any entry, including what was verified and how, are in the ledger itself.
 
 ## 2026-12-14
+
+**"Push and deploy all. Don't ask permission again. All approved" / "Release 45 version" - release 0.45.0 live on app and minn** *(ask 541, Push and deploy all changes [5fd739])*
 
 **"Build next 20 open items which no one is working now" / "SKip non buildable" / "test by me" / "Donot mix with stocker marter or other" - of 221 open items only two needed nobody else: 472.11's three SOP chapters are filmed and CI builds once per run; filming found three app bugs, all fixed** *(ask 540, Open items backlog queue [0119fe]; docs/sop-video, .github/workflows/release.yml, engines/wms_storage_snapshot.go, engines/wms_owner_stock.go, engines/wms_labour_explain.go, public/view-documents.js)*
 
@@ -554,6 +556,4 @@ The roadmap records the POS cancellation retry and legacy-bin Heal attribution f
 **Best-practice POS: B2B bill, GST cash/PAN rules, three discounts, every standard offer, Sales History, online bills and returns at the till** *(code + migration + tests + guides + Guide suites, ask 215; released in 0.26.0)*
 
 **PrintBridge in its own public repository, the build signs it once a certificate exists, and Test alignment on paper** *(PrintBridge repo + build script + real print, ask 218; released in 0.26.0)*
-
-**Data Healer rule in the constitution, and Guide's key set live** *(constitution + PR template + production config, ask 216; released in 0.26.0)*
 
