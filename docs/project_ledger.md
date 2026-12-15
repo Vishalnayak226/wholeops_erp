@@ -44,6 +44,14 @@ Started as a static, client-side HTML dashboard. Brand/Style data lived in a moc
 > This file carries the project genesis/architecture sections plus SS 63 onward.
 > Append new Stage sections here as usual.
 
+## 677. "once all dev done. then push and release all" / "untill than wait" / "No all approved. Once done release" - 0.47.0 live on app and minn (2026-12-15, ask 552, Push and deploy all changes [e9ee59]; records only)
+
+- **Waited, then released:** asks 546, 549, 550 and 551 each reported a green ready check; the click then shipped the whole tree (111 files, nothing held) as 0.47.0 = f6c4dc1. GitHub passed every job first time in 28 minutes.
+- **What went live:** c747e57 (0.47.0's first build, never deployed) and asks 542 and 546-551 (§671-§676). Clients go from 0.46.0 straight to this build; the number counts from the live build, so it did not move.
+- **Deploy:** no migration, no data change; backup and rollback copy taken; app and minn answer 0.47.0 (f6c4dc12). First deploy behind Cloudflare: edgecheck 29 checks, 0 failures, and the server's cleanup script with the Cloudflare address check is now the released one.
+- **Click time (177.5):** 25m43s, of which 18m56s is the guard tests. The rest took 6m47s against a one-minute target; moving the gates to GitHub is the owner's call (543.5 b).
+- Item id: micro_checklist 552.1 and the ask 552 run header.
+
 ## 676. "Make erp great ... The Click on fly on make more resposnove" / "I need guide inside erp to do job for me without token" - every screen measured twice, clicks answer at once, the slow and broken screens fixed, and a Guide that does typed jobs (2026-12-15, asks 550 and 551, ERP responsiveness and usability [1d67dc]; public/shell-quick.js, public/guide-read.js, public/view-guide.js, public/app.js, engines/data_healer.go, engines/stock_locations.go, engines/item_names.go)
 
 - **Measured first:** a new Guide suite presses every sidebar entry twice on an 80 ms line and times the click to the first answer and to the filled screen. On 0.47.0, 231 screens: half were filled within 258 ms, 95 in 100 within 1.5 s, the slowest took 7.6 s; a second visit took 148 ms, 0.7 s and 3.7 s.

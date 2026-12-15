@@ -19,9 +19,11 @@ applies_to: source registries; not release acceptance
 
 # Release notes
 
-Generated from `docs/project_ledger.md`'s own Stage sections - the newest **228** of **513** entries as of this build. Each excerpt is that section's own opening paragraph, not a rewritten summary, so it reads like an engineering build log because that is what it is. Older entries, and the full detail behind any entry, including what was verified and how, are in the ledger itself.
+Generated from `docs/project_ledger.md`'s own Stage sections - the newest **228** of **514** entries as of this build. Each excerpt is that section's own opening paragraph, not a rewritten summary, so it reads like an engineering build log because that is what it is. Older entries, and the full detail behind any entry, including what was verified and how, are in the ledger itself.
 
 ## 2026-12-15
+
+**"once all dev done. then push and release all" / "untill than wait" / "No all approved. Once done release" - 0.47.0 live on app and minn** *(ask 552, Push and deploy all changes [e9ee59]; records only)*
 
 **"Make erp great ... The Click on fly on make more resposnove" / "I need guide inside erp to do job for me without token" - every screen measured twice, clicks answer at once, the slow and broken screens fixed, and a Guide that does typed jobs** *(asks 550 and 551, ERP responsiveness and usability [1d67dc]; public/shell-quick.js, public/guide-read.js, public/view-guide.js, public/app.js, engines/data_healer.go, engines/stock_locations.go, engines/item_names.go)*
 
@@ -538,8 +540,4 @@ The roadmap records the POS cancellation retry and legacy-bin Heal attribution f
 **"fast it fast on processing all approved and all recommnded" - lists draw 20 rows first, a lighter phone boot, a faster first search key, G4 bumps every shell script** *(app shell + 3 screens + release script, ask 238; not committed)*
 
 **"compete buildanble next 10 items" - a deleted GRN stops counting, the GRN MRP click, deleted records leave the reports** *(engines + GRN steps screen + guide, ask 239; not committed)*
-
-## 2026-11-17
-
-**"Fix 232.1 and approve the 205.24 write walk and Fix all the above issue and Fix the open items" - CI test fixes, the 205.24 walk, a Workbench bug, a faster G4c** *(tests + release scripts + PIM screen, ask 235; not committed)*
 

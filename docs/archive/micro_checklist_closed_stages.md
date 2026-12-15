@@ -4141,6 +4141,7 @@ Built and verified work, filed under the same modules and sub-modules as the liv
 
 ### OPS › Release pipeline & gates
 
+- [x] **552.1 Release and deploy everything once all dev is done.** Owner: *"once all dev done. then push and release all"*, *"untill than wait"*, *"No all approved. Once done release"*. Waited for asks 546, 549, 550 and 551 to report a green ready check, then ran the Release click on the whole tree at 11:19: 111 files, nothing held, G0-G13 green, 37 guard tests + 1,882 more, f6c4dc1 to candidate/0.47.0. GitHub run 49477741248 passed every job first time (28 min) and moved main. The number stayed 0.47.0: it counts from the live build, and c747e57 was never deployed. Deploy 12:15: no migration, no data change, backup sha256 OK; app and minn answer 0.47.0 (f6c4dc12). After it: edgecheck 29 checks, 0 failures; the Guide and quick-click files served on both hosts; server log clean but for the old SB-019 warning. Not checked: Test connection on app's SHOPIFY-TEST (537.2). *Status: Done*
 - [x] **5 — Release** (with the 2026-10-11 pass: 49.4.4a, 47.11.1, 47.15.1). *Released
   2026-10-15.* `537f7cb` (code, hunk-staged around four sessions) + `97cde24` (regenerated
   guides/KB/brain/attack surface) were pushed as `97cde24:main`; another session's later
