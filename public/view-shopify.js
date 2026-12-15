@@ -197,7 +197,7 @@ export async function renderShopifyPage(root, channel, from) {
     const appErrors = (r.apps || []).filter(a => a.error);
     // 385.1: ERP prices are rupees; a shop in another currency would show them as its own. Warn, never block.
     const notINR = r.currency && r.currency !== 'INR';
-    const warn = r.missing_scopes?.length || appErrors.length || notINR;
+    const warn = r.missing_scopes?.length || appErrors.length || notINR || r.no_order_data?.length;
     showToast(warn ? 'Connected, but check the notes below.' : `Connected to ${r.shop}.`, { variant: warn ? 'warning' : 'success' });
     await again();
     // 386.2: one line per app when the modules use more than one.
@@ -206,6 +206,7 @@ export async function renderShopifyPage(root, channel, from) {
       ${notINR ? `<div class="login-error s-8a77e5" id="shp-currency-warn">Shop currency is <b>${esc(r.currency)}</b>, not INR: ERP prices would show as ${esc(r.currency)}. Change it in Shopify: Settings › General › Store defaults.</div>` : ''}
       ${appLines}
       ${r.missing_scopes?.length ? `<div class="login-error s-8a77e5">Missing access: <b>${esc(r.missing_scopes.join(', '))}</b>. In the Dev Dashboard: the app's Versions › Create a version with them, Release, then test again.</div>` : ''}
+      ${r.no_order_data?.length ? `<div class="login-error s-8a77e5" id="shp-no-order-data">No orders yet: ${esc(r.no_order_data.join(', '))} has no <b>Protected customer data</b>. In the Dev Dashboard: the app's Settings › Access requests, with name, email, phone and address.</div>` : ''}
       ${r.payouts || !has('oms') ? '' : '<div class="text-muted s-fe7b49">Payouts: give the app read_shopify_payments_payouts to bring Shopify Payments payouts in.</div>'}`;
   }));
   root.querySelectorAll('input[name="shp-layout"]').forEach(r => r.addEventListener('change', () => {

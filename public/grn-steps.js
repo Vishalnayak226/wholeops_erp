@@ -462,7 +462,7 @@ function postHTML(v) {
 
 // ⑤ Pay (optional), and Correct after posting.
 function payHTML(v) {
-  const today = new Date().toISOString().slice(0, 10);
+  const today = todayISO();
   const notes = [
     v.debit_note_id ? `Debit note <button type="button" class="link-btn" data-gs="print-note" data-doctype="DebitNote" data-id="${esc(v.debit_note_id)}">${esc(v.debit_note_id)}</button>` : '',
     v.vendor_credit_note_id ? `Credit note <button type="button" class="link-btn" data-gs="print-note" data-doctype="VendorCreditNote" data-id="${esc(v.vendor_credit_note_id)}">${esc(v.vendor_credit_note_id)}</button>` : ''

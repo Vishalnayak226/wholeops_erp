@@ -28,9 +28,9 @@ integration contracts.
 - [Extension SDK](../../extension-sdk/README.md) documents existing hooks/contracts.
 - [Capability catalog](../generated/capability-catalog.md) records support and evidence limits.
 
-The former `docs/specs/openapi_public_v1.json` path remains a compatibility projection
-generated from the same registry. Both files are checked for equality; neither is
-hand-maintained. Keep the old path for the governed two-supported-release transition.
+The former `docs/specs/openapi_public_v1.json` copy was deleted once its transition ended;
+[`generated/public-v1.json`](generated/public-v1.json) is the one OpenAPI file, generated from
+the registry and never hand-maintained.
 
 ## Webhooks and asynchronous outcomes
 

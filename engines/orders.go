@@ -45,7 +45,7 @@ type SalesOrderLineInput struct {
 // doesn't own the source of) - these are the Order Engine's own internal
 // reason codes, stored on SalesOrder.hold_reason so a hold queue can filter/
 // route by which check failed, per the validate chain design note in
-// docs/specs/oms_master_blueprint_reference.md §12.
+// docs/product/research/oms-benchmark.md §12.
 const (
 	HoldSKUMappingFailed = "SKU_MAPPING_FAILED"
 	HoldAddressInvalid   = "ADDR_INVALID"
@@ -81,7 +81,7 @@ var orderCancelBlockedStatuses = map[string]bool{
 var pincodeShapeRe = regexp.MustCompile(`\d{4,10}`)
 
 // validateOrderChain runs the fixed-order SKU-mapping -> address -> payment
-// checks from docs/specs/oms_master_blueprint_reference.md §12 and returns
+// checks from docs/product/research/oms-benchmark.md §12 and returns
 // the first failing Hold* code, or "" if the order is clean. CreateSalesOrder
 // and ReleaseOrderHold both call this same function so a resumed hold can
 // never diverge from the create-time checks (the design note's own "re-run

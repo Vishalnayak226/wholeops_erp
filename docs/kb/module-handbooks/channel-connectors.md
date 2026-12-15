@@ -364,6 +364,7 @@ substrings, case-insensitive, first match wins:
 
 | Platform wording contains | Code | Meaning |
 |---|---|---|
+| "app is not approved to" | `CONN-0995` | Shopify gives the app no customer data (537.2) |
 | "already been taken" | `CONN-0228` | Duplicate SKU on channel |
 | "already exists" | `CONN-0228` | Duplicate SKU on channel |
 | "duplicate" | `CONN-0228` | Duplicate SKU on channel |
@@ -402,6 +403,7 @@ Every catalog code's own user-facing text (from
 | `CONN-0226` | Channel publish failed | "Product could not be published to {channel}. Please review the error details." |
 | `CONN-0227` | Channel field mapping missing | "Channel field mapping is missing for required field {field name}." |
 | `CONN-0228` | Duplicate SKU on channel | "SKU already exists on the selected channel. Please map to existing listing or change SKU." |
+| `CONN-0995` | Shopify gives the app no customer data | "Shopify refused the orders: the app has no Protected customer data access." |
 
 ## Troubleshooting
 
@@ -427,6 +429,11 @@ credentials saved, or a required field is blank. For Shopify, fill in
 it under Settings → Configuration → **Credentials** — see
 `docs/operations/connector-live-verification.md` for field names per
 platform.
+
+**`CONN-0995` — Shopify refused the orders.** The app has its scopes but not
+**Protected customer data**. Request it in the Dev Dashboard (the app's
+Settings ▸ Access requests, with name, email, phone and address), then
+**Test connection** and **Pull orders now**.
 
 **`CONN-0228` — a SKU "already exists" on the channel.** The platform
 already has a product for this SKU/handle from an earlier manual listing or

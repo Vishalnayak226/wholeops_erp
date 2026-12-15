@@ -20,7 +20,7 @@ applies_to: source registries; not release acceptance
 # Error code reference (part 2)
 
 This page continues the [error code reference](error-code-reference.md), which
-lists every area and explains how to read a code. It holds **313** codes, from
+lists every area and explains how to read a code. It holds **314** codes, from
 Finance & Accounting to Inventory.
 
 ## Contents
@@ -35,7 +35,7 @@ Finance & Accounting to Inventory.
 - [HR & Payroll](#hr-payroll) - 15 codes
 - [HR / Payroll](#hr-payroll) - 32 codes
 - [Integration / API](#integration-api) - 20 codes
-- [Integrations](#integrations) - 1 codes
+- [Integrations](#integrations) - 2 codes
 - [Inventory](#inventory) - 25 codes
 
 ## Finance & Accounting
@@ -380,6 +380,7 @@ Finance & Accounting to Inventory.
 | Code | When it happens | What you see | What to do | Severity | HTTP |
 |---|---|---|---|---|---|
 | `CONN-0994` | Shopify channel set-up incomplete or not valid | The Shopify connection is not ready for this. | Open the channel's Shopify page: save the shop address (yourstore.myshopify.com) and the app's client ID and client secret, test the connection, and map each Shopify location to a store. | Medium | 422 |
+| `CONN-0995` | Shopify gives the app no customer data | Shopify refused the orders: the app has no Protected customer data access. | In Shopify's Dev Dashboard, open the app's Settings, Access requests, and request Protected customer data with the name, email, phone and address fields. Then pull the orders again. | High | 422 |
 
 ## Inventory
 

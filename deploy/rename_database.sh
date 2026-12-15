@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 # The production database's one-time rename, custom_erp -> wholeops_erp (480.3).
+# scripts/rename_database_mock.sh drives every path of it against stubs.
 #
 # remote_deploy.sh runs this on every deploy, after the binary's signature is
 # checked and before anything is swapped. It does something only while erp.env

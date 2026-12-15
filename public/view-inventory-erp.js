@@ -108,7 +108,7 @@ async function renderLedger(container) {
   // 467.1: the last 30 days, until one product is chosen: then its whole journey.
   if (!ledgerFilter.sku && !ledgerFilter.start && !ledgerFilter.end) {
     const d = new Date(Date.now() - 30 * 86400000);
-    ledgerFilter.start = ledgerAutoStart = d.toISOString().slice(0, 10);
+    ledgerFilter.start = ledgerAutoStart = localISODate(d);
   }
   const journey = !!ledgerFilter.sku;
   // Stage 145.2: the Store is the top-bar store, unless the lists show every store.
@@ -207,7 +207,7 @@ async function renderMRPChanges(container) {
   form.className = 'table-panel';
   form.style.padding = '20px';
   form.innerHTML = `<div class="s-d9da29">
-      <div class="form-group s-116966"><label class="form-label" for="mrp-effective">Effective from</label><input type="date" class="form-input" id="mrp-effective" value="${new Date().toISOString().slice(0, 10)}"></div>
+      <div class="form-group s-116966"><label class="form-label" for="mrp-effective">Effective from</label><input type="date" class="form-input" id="mrp-effective" value="${todayISO()}"></div>
       <div class="form-group s-42a037"><label class="form-label" for="mrp-reason">Reason</label><input class="form-input" id="mrp-reason" placeholder="e.g. Vendor price revision"></div>
     </div>
     <div class="table-wrapper"><table><thead><tr><th>Item</th><th class="num">Current MRP</th><th class="num">Sale price</th><th class="num">New MRP</th><th></th></tr></thead><tbody data-mrp-lines></tbody></table></div>
@@ -663,8 +663,8 @@ async function renderChallans(container) {
   dcList = dcList || txn.txnListState();
   const parse = (v) => { try { return typeof v === 'string' ? JSON.parse(v || '[]') : (v || []); } catch (_) { return []; } };
   const open = (d) => parse(d.challan_balance).reduce((n, b) => n + (b.issued - b.returned - b.damaged - b.rejected - b.lost - b.kept), 0);
-  const today = new Date().toISOString().slice(0, 10);
-  const soon = new Date(Date.now() + 7 * 864e5).toISOString().slice(0, 10);
+  const today = todayISO();
+  const soon = localISODate(new Date(Date.now() + 7 * 864e5));
   const due = (d) => parse(d.items).map(l => l.expected_return).filter(Boolean).sort()[0] || '';
   const out = (d) => d.status === 'Dispatched' || d.status === 'Partly Returned';
   // 267.3: All and E-way bill are server filters, paged. Open, due-soon and

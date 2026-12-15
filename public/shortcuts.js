@@ -135,7 +135,12 @@ async function openDest(d) {
   if (d.t === 'view') return window.navigateToDeepLink({ kind: 'view', view: d.route });
   if (d.t === 'setup') return window.navigateToDeepLink({ kind: 'setup', doctype: d.doctype });
   if (d.t === 'doc') {
-    window.navigateHomeRecent(d.doctype, d.doc);
+    // 550.2: its list, searched for it. The old opener went with Home's recent
+    // panel in 0.25.0, and every document opened from here failed silently.
+    if (!await window.navigateToDeepLink({ kind: 'setup', doctype: d.doctype, search: d.doc })) {
+      window.showToast(`No ${window.getDoctypeLabel(d.doctype)} ${d.doc} that you can open.`, { variant: 'warning' });
+      return false;
+    }
     recordRecent(d, `${window.getDoctypeLabel(d.doctype)} ${d.doc}`);
     return true;
   }
@@ -153,6 +158,23 @@ function whenButton(kind, ms = 4000) {
     };
     setTimeout(tick, 150);
   });
+}
+
+// 551.1: what Guide opens - a screen's New page, and a screen by its name.
+export async function openNewRecord(doctype) {
+  await codesReady;
+  const c = codes.find(x => x.doctype === doctype);
+  if (c) return openCode(c, { fresh: true });
+  if (!await openDest({ t: 'setup', doctype })) return undefined;
+  return window.openDynamicModal();
+}
+export async function openScreenNamed(text) {
+  await codesReady;
+  await loadReports();
+  const hit = commandEntries(text)[0] || matchEntries(buildGlobalSearchIndex(), text.replace(/\b(?:screen|page|list|report)\b/gi, ' ').trim())[0];
+  if (!hit) return false;
+  if (hit.run) await hit.run(); else if (hit.el) hit.el.click(); else await openDest(hit.dest);
+  return true;
 }
 
 async function openCode(c, { fresh = false } = {}) {
@@ -412,6 +434,15 @@ function commandEntries(query) {
   return out;
 }
 
+// 551.1: two words or more can be a job ("order 10 SKU-1 from Acme"): Guide
+// does it. First when it starts like one, last otherwise.
+const JOB = /^(please|pls|i (want|need)|order|reorder|buy|make|create|new|add|move|transfer|shift|send|receive|approve|reject|print|show|find|how|where|what|which|who|why)\b/i;
+function guideEntry(query) {
+  const q = query.trim();
+  if (!/\S\s+\S/.test(q) || !document.getElementById('menu-guide') || document.getElementById('menu-guide').closest('.perm-hidden, .module-hidden')) return null;
+  return { kind: 'Guide', label: q, context: 'Do this', first: JOB.test(q), run: () => window.loadViewModule('/view-guide.js?v=1').then(m => m.guideDo(q)) };
+}
+
 async function emptyEntries() {
   const sections = [];
   const f = await loadFavs();
@@ -536,7 +567,8 @@ function setupBar(inputEl) {
     const commands = commandEntries(query);
     const keys = new Set(commands.map(e => `${e.kind}:${e.label}`));
     const names = matchEntries(buildGlobalSearchIndex(), query).filter(e => !keys.has(`${e.kind}:${e.label}`) && !(e.code && commands.some(c => c.code === e.code)));
-    draw([['', commands], ['', names.slice(0, LIMIT - commands.length)]], `Nothing matches "${query.trim()}"`);
+    const job = guideEntry(query), jobFirst = job && job.first && !commands.length;
+    draw([['', jobFirst ? [job] : commands], ['', names.slice(0, LIMIT - commands.length)], ['', job && !jobFirst ? [job] : []]], `Nothing matches "${query.trim()}"`);
   }
 
   // offer shows chosen rows (several documents matched one number).
@@ -546,6 +578,8 @@ function setupBar(inputEl) {
     await codesReady;
     const commands = commandEntries(text);
     if (commands.length) return commands[0].run();
+    const job = guideEntry(text);
+    if (job) return job.run();
     return openNumber(text);
   };
   bar.focus = () => { inputEl.focus(); inputEl.select(); render(inputEl.value); };
@@ -1377,4 +1411,4 @@ afterRender();
 // the title's star is on the new screen from its first frame.
 export const shortcutFavsReady = loadFavs().then(drawFavMenu);
 
-export { openKeys as openShortcutKeys };
+export { openKeys as openShortcutKeys, openDest };

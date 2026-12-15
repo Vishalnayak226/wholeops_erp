@@ -27,6 +27,13 @@ func TestItemNamesAndInlineAttributes(t *testing.T) {
 		t.Fatalf("seed: %v", err)
 	}
 
+	t.Run("many names in one read match one at a time", func(t *testing.T) {
+		names, err := masterDisplayNames("tenant_default", "Category", []string{cat, "NO-SUCH-T65"})
+		if err != nil || names[cat] != "Necklaces" || names["NO-SUCH-T65"] != "NO-SUCH-T65" || names[cat] != masterDisplayName("tenant_default", "Category", cat) {
+			t.Errorf("names %v, %v", names, err)
+		}
+	})
+
 	t.Run("server numbers a new master; a typed code is kept", func(t *testing.T) {
 		preserveSeries(t, "tenant_default", "Category", "Brand") // Stage 76.5
 		blank := map[string]interface{}{"name": "Rings"}

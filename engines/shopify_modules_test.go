@@ -1,9 +1,12 @@
 package engines
 
 import (
+	"context"
+	"errors"
 	"reflect"
 	"strings"
 	"testing"
+	"time"
 )
 
 // 386.1/386.2: which module does each Shopify part, and which app's login
@@ -223,5 +226,39 @@ func TestShopifyTopicWork(t *testing.T) {
 		if got := shopifyTopicWork(topic); got != want {
 			t.Errorf("shopifyTopicWork(%q) = %q, want %q", topic, got, want)
 		}
+	}
+}
+
+// 537.2: the scopes are all there and Shopify still refuses every order, so
+// Test connection names the app, and only where a part reads orders.
+func TestShopifyCheckNamesAnAppWithNoCustomerData(t *testing.T) {
+	f, cred := withFakeShopify(t)
+	check := func(held ...string) []string {
+		t.Helper()
+		withShopifyModules(t, held...)
+		chk, err := checkShopifyLogins(context.Background(), "default", cred)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return chk.NoOrderData
+	}
+	if got := check(shopifyPIM, shopifyOMS); len(got) != 0 {
+		t.Errorf("orders are readable, nothing to name: %v", got)
+	}
+	if first := f.seen["orders"][0]["first"]; first != float64(1) {
+		t.Errorf("the check reads one order, not a page: %v", first)
+	}
+	f.noData = true
+	if got := check(shopifyPIM, shopifyOMS); !reflect.DeepEqual(got, []string{"the app"}) {
+		t.Errorf("the refused app is named: %v", got)
+	}
+	n := len(f.seen["orders"])
+	if got := check(shopifyPIM); len(got) != 0 || len(f.seen["orders"]) != n {
+		t.Errorf("PIM alone reads no orders, so none is asked for: %v", got)
+	}
+	_, _, err := shopifyConn().PullShopifyOrders(context.Background(), cred, time.Now(), "")
+	var v *ValidationError
+	if !errors.As(err, &v) || v.Code != shopifyProtectedDataCode {
+		t.Errorf("the pull's refusal says what to request: %v", err)
 	}
 }

@@ -41,7 +41,7 @@ export async function crmApi(path, opts = {}) {
     else { init.body = JSON.stringify(opts.body); init.headers = { 'Content-Type': 'application/json' }; }
   }
   const res = await apiFetch(path.startsWith('/api/') ? path : '/api/v1/crm/' + path, init);
-  if (!res) { showToast('Could not reach the server. Check your connection and try again.', { variant: 'danger' }); return null; }
+  if (!res) return null; // apiFetch has said why, or the screen was left before the answer (550.2)
   if (!res.ok) {
     if (opts.onRefused) await res.clone().json().then(opts.onRefused, () => {});
     if (!opts.quiet) await showApiError(res, opts.fail || 'That did not work.');

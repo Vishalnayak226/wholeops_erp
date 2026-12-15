@@ -129,6 +129,7 @@ type ShopifyCheck struct {
 	Scopes        []string          `json:"scopes"`
 	MissingScopes []string          `json:"missing_scopes"`
 	Payouts       bool              `json:"payouts"`        // read_shopify_payments_payouts granted
+	NoOrderData   []string          `json:"no_order_data"`  // 537.2: the apps Shopify gives no customer data, so no orders
 	Apps          []ShopifyAppCheck `json:"apps,omitempty"` // 386.2: one line per app the modules use
 }
 
@@ -189,6 +190,19 @@ func (shopifySDKConnector) CheckShopify(ctx context.Context, cred map[string]str
 		c.Locations = append(c.Locations, ShopifyLocation{ID: e.Node.ID, Name: e.Node.Name, Active: e.Node.Active})
 	}
 	return c, nil
+}
+
+// shopifyProtectedDataCode: Shopify gives the app no customer data until it is
+// granted Protected customer data, which no scope shows (537.2).
+const shopifyProtectedDataCode = "CONN-0995"
+
+// OrdersRefused reads one order with the pull's own fields and reports whether
+// Shopify refuses the app its customer data (537.2). Any other failure is not
+// about access, and the pull reports it itself.
+func (shopifySDKConnector) OrdersRefused(ctx context.Context, cred map[string]string) bool {
+	err := shopifyGQL(ctx, cred, shopifyOrdersQuery, map[string]interface{}{"first": 1}, nil)
+	var v *ValidationError
+	return errors.As(err, &v) && v.Code == shopifyProtectedDataCode
 }
 
 // --- orders: one shape for the pull and the webhooks --------------------------------

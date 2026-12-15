@@ -44,6 +44,7 @@ with **Report numbers** (every report's number), **Guide** (this page) and
 | A code and a number, e.g. `PO 42` | Document number 42 of that kind. If several stores have a 42, you pick one |
 | A report number, e.g. `R1001` | That report |
 | A full document number, e.g. `PO/HO/26-27/00103` | That document, shown in its record list |
+| A job in words, e.g. `order 10 SKU-1 from Acme` | [Guide](guide.md), with the job filled in |
 | Nothing (just Ctrl+K) | Your **Favourites**, **My work** counts and **Recent** screens |
 
 A code, number or document opens only if your role can open it from the menu.
@@ -103,6 +104,7 @@ Your administrator can switch codes off for the company (**Configuration ▸ Nav
 | Area | Code | Opens |
 |---|---|---|
 | Go to | `HOME` | Home |
+| Go to | `GDE` | Guide |
 | Go to | `INB` | My work and approvals |
 | Go to | `RPT` | Reports home |
 | Go to | `RSC` | Report Schedules |

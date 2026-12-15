@@ -185,4 +185,4 @@ async function renderAskTab(panel, openReport) {
   }
 }
 
-export { renderAskTab };
+export { renderAskTab, renderAskAnswer };

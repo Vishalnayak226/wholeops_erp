@@ -17,20 +17,32 @@ async function loadHelpSearchIndex() {
   return helpSearchCache;
 }
 
-// searchHelp scores a document by how many of the query's terms it contains,
-// which is the whole ranking model. A term is matched as a prefix so typing
-// "reserv" finds "reservation" - the alternative, exact terms only, makes a
-// search box feel broken while you are still typing.
+// searchHelp scores a document by the query's words it contains. A word few
+// pages hold says more than one that is everywhere; a word in the page's title
+// or summary says most: "return goods" used to list the first pages of the
+// manual (551.1). Words are matched as prefixes so typing "reserv" finds
+// "reservation" - exact words only makes a search box feel broken while you
+// are still typing - but a whole word beats a beginning ("count", "country").
+const HELP_FILLER = /^(a|an|the|to|for|of|in|on|and|or|my|is|are|do|i|how|what)$/;
 function searchHelp(index, query) {
-  const terms = (query || '').toLowerCase().match(/[a-z0-9][a-z0-9_-]*/g) || [];
-  if (terms.length === 0) return [];
+  const typed = (query || '').toLowerCase().match(/[a-z0-9][a-z0-9_-]*/g) || [];
+  const terms = typed.length > 1 ? typed.filter(t => !HELP_FILLER.test(t)) : typed;
+  const words = new Map();
+  const wordsOf = text => words.get(text) || words.set(text, text.toLowerCase().split(/[^a-z0-9]+/)).get(text);
+  const fit = (list, term) => (list.includes(term) || list.includes(term + 's') || list.includes(term.replace(/s$/, '')) ? 1 : list.some(w => w.startsWith(term)) ? 0.3 : 0);
   const scores = new Map();
   terms.forEach(term => {
-    const matchedDocs = new Set();
+    const docs = new Map(); // doc -> 1 for the word itself, less for a longer word it begins
     Object.keys(index.terms).forEach(indexed => {
-      if (indexed.startsWith(term)) index.terms[indexed].forEach(doc => matchedDocs.add(doc));
+      if (!indexed.startsWith(term) && indexed !== term.replace(/s$/, '')) return;
+      const w = fit([indexed], term);
+      index.terms[indexed].forEach(doc => docs.set(doc, Math.max(docs.get(doc) || 0, w)));
     });
-    matchedDocs.forEach(doc => scores.set(doc, (scores.get(doc) || 0) + 1));
+    const rare = Math.log(1 + index.docs.length / (docs.size || 1));
+    docs.forEach((w, doc) => {
+      const d = index.docs[doc];
+      scores.set(doc, (scores.get(doc) || 0) + rare * w + 3 * fit(wordsOf(d.title || ''), term) + 1.5 * fit(wordsOf(d.summary || ''), term));
+    });
   });
   return [...scores.entries()]
     .sort((a, b) => b[1] - a[1])

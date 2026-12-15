@@ -3,6 +3,8 @@ package engines
 import (
 	"encoding/json"
 	"errors"
+	"slices"
+	"strings"
 	"testing"
 	"wholeops_erp/db"
 )
@@ -147,6 +149,40 @@ func TestStockLocationsMoveSellAndReceive(t *testing.T) {
 	if err := SaveStockLocation(tenantID, StockLocation{Code: "DAMAGE", Name: "Damage", Sellable: false, AppliesTo: "Both", DefaultForNew: true, Active: false, DisplayOrder: 50}, "tester"); !errors.As(err, &ve) || ve.Code != "STKLOC-0861" {
 		t.Errorf("switching off Damage with stock in it: want STKLOC-0861, got %v", err)
 	}
+
+	// 550.2: the whole-list read gives every store what its own read gives,
+	// with the defaults and with a saved list.
+	usesAgree := func(when string) {
+		t.Helper()
+		all, err1 := ListStockLocations(tenantID)
+		stores, err2 := ListStores(tenantID)
+		own, err3 := StoreLocationMatrix(tenantID)
+		if err := errors.Join(err1, err2, err3); err != nil {
+			t.Fatal(err)
+		}
+		uses := StockLocationUses(all, stores, own)
+		for _, s := range stores {
+			one, err := StoreStockLocations(tenantID, s.Code)
+			if err != nil {
+				t.Fatal(err)
+			}
+			codes := []string{}
+			for _, l := range one {
+				codes = append(codes, l.Code)
+			}
+			if strings.Join(codes, ",") != strings.Join(uses[s.Code], ",") {
+				t.Errorf("%s: %s uses %v, the whole list says %v", when, s.Code, codes, uses[s.Code])
+			}
+		}
+		if !slices.Contains(uses[store], alter) {
+			t.Errorf("%s: %s must use %s: %v", when, store, alter, uses[store])
+		}
+	}
+	usesAgree("defaults")
+	if err := SetStoreStockLocations(tenantID, store, []string{"MAIN", "DAMAGE", alter, "INWARD"}, "tester"); err != nil {
+		t.Fatalf("own list: %v", err)
+	}
+	usesAgree("own list")
 
 	// Goods Receipt default Inward: the receipt lands there, not in Main.
 	if err := SetStockLocationDefault(tenantID, "Goods Receipt", "", "INWARD", "tester"); err != nil {

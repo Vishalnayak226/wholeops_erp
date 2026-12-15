@@ -341,7 +341,12 @@ func storeStockLocations(schema, store string) ([]StockLocation, error) {
 		return nil, err
 	}
 	rows.Close()
-	kind := storeKind(schema, store)
+	return usedStockLocations(all, chosen, storeKind(schema, store)), nil
+}
+
+// usedStockLocations is the rule itself: what a store of this kind uses, from
+// the whole master and the store's own list.
+func usedStockLocations(all []StockLocation, chosen map[string]bool, kind string) []StockLocation {
 	out := []StockLocation{}
 	for _, l := range all {
 		if !l.Active || (l.AppliesTo != "Both" && l.AppliesTo != kind && l.Bucket != "available") {
@@ -351,7 +356,28 @@ func storeStockLocations(schema, store string) ([]StockLocation, error) {
 			out = append(out, l)
 		}
 	}
-	return out, nil
+	return out
+}
+
+// StockLocationUses is the codes every store uses, from lists already read
+// (ListStockLocations, ListStores, StoreLocationMatrix): the stock location
+// screens show them all, and three reads per store took seconds (550.2).
+func StockLocationUses(all []StockLocation, stores []StoreOption, ownLists map[string][]string) map[string][]string {
+	out := make(map[string][]string, len(stores))
+	for _, s := range stores {
+		chosen := map[string]bool{}
+		for _, c := range ownLists[s.Code] {
+			chosen[c] = true
+		}
+		kind := "Warehouse"
+		if s.Type == "Store" {
+			kind = "Store"
+		}
+		for _, l := range usedStockLocations(all, chosen, kind) {
+			out[s.Code] = append(out[s.Code], l.Code)
+		}
+	}
+	return out
 }
 
 // StoreLocationMatrix is every store's own list (nil = uses the defaults),

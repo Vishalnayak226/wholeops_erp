@@ -101,6 +101,9 @@ var connectorErrorPatterns = []struct {
 	substr string
 	code   string
 }{
+	// 537.2: Shopify's refusal of an app without Protected customer data, for an
+	// object ("to access the Order object") or a field ("to use the email field").
+	{"app is not approved to", shopifyProtectedDataCode},
 	{"already been taken", "CONN-0228"},
 	{"already exists", "CONN-0228"},
 	{"duplicate", "CONN-0228"},

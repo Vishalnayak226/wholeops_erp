@@ -441,20 +441,6 @@ func (w *catReport) colFn(h string, r *catRow) catFn {
 	return catCommon[h]
 }
 
-// catResolved reports whether a column has a value source on some row source
-// of the report (for the coverage document).
-func (w *catReport) catResolved(h string) bool {
-	if w.Cols[h] != nil || catCommon[h] != nil {
-		return true
-	}
-	for _, s := range w.sources() {
-		if s.Cols[h] != nil {
-			return true
-		}
-	}
-	return false
-}
-
 func runCatalogReport(tenantID string, spec catalogSpec, w *catReport, p map[string]string) ([]map[string]interface{}, error) {
 	schema, err := db.GetTenantSchema(tenantID)
 	if err != nil {

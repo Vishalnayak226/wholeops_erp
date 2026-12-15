@@ -16,7 +16,11 @@
 //
 // Usage:
 //
-//	go run ./cmd/edgecheck -base https://app.wholeops.in -direct-host 139.59.17.16
+//	go run ./cmd/edgecheck -base https://app.wholeops.in -direct-host 139.59.17.16 -tenant-base-domain wholeops.in
+//
+// Behind Cloudflare (the answer carries CF-Ray, 26.1.3b) it accepts
+// "Server: cloudflare" and expects the box's own ports 80 and 443 to be
+// closed from here, since only Cloudflare's ranges may reach them.
 //
 // Run this from a network that is actually outside the deployment - the
 // point is what an anonymous internet client sees. Running it from inside an
@@ -154,7 +158,9 @@ func main() {
 
 	// 7. Security headers and no-server-fingerprint hold on the actual
 	// public edge (Caddy + the app's own securityHeaders together).
-	headerChecks(client, baseURL, record)
+	// 26.1.3b: the same answer says whether Cloudflare is in front, which
+	// changes what step 9 expects of the box's own web ports.
+	behindCloudflare := headerChecks(client, baseURL, record)
 
 	// 8. Unknown-tenant hostname, if TENANT_BASE_DOMAIN is in play.
 	if *baseDomain != "" {
@@ -167,7 +173,7 @@ func main() {
 	// outside - Caddy is declared as the only way in (deploy/Caddyfile,
 	// deploy/README.md).
 	if *directHost != "" {
-		directOriginChecks(*directHost, *directPort, record)
+		directOriginChecks(*directHost, *directPort, behindCloudflare, record)
 	} else {
 		record("direct-origin-unreachable", skip, "no -direct-host given")
 		record("no-extraneous-ports", skip, "no -direct-host given")
@@ -313,15 +319,23 @@ func encodedPathChecks(client *http.Client, base *url.URL, record func(string, s
 	}
 }
 
-func headerChecks(client *http.Client, base *url.URL, record func(string, status, string)) {
+// headerChecks also reports whether the answer came through Cloudflare
+// (a CF-Ray header), so the port checks know which posture to hold the box to.
+func headerChecks(client *http.Client, base *url.URL, record func(string, status, string)) (behindCloudflare bool) {
 	u := *base
 	u.Path = "/"
 	resp, err := client.Get(u.String())
 	if err != nil {
 		record("security-headers", fail, fmt.Sprintf("request failed: %v", err))
-		return
+		return false
 	}
 	defer resp.Body.Close()
+	behindCloudflare = resp.Header.Get("CF-Ray") != ""
+	if behindCloudflare {
+		record("edge-posture", pass, "behind Cloudflare (CF-Ray "+resp.Header.Get("CF-Ray")+")")
+	} else {
+		record("edge-posture", pass, "direct: no Cloudflare in front")
+	}
 
 	required := []string{"Strict-Transport-Security", "Content-Security-Policy", "X-Content-Type-Options", "Referrer-Policy"}
 	var missing []string
@@ -338,15 +352,20 @@ func headerChecks(client *http.Client, base *url.URL, record func(string, status
 
 	var leaked []string
 	for _, h := range []string{"Server", "X-Powered-By"} {
-		if v := resp.Header.Get(h); v != "" {
-			leaked = append(leaked, h+"="+v)
+		v := resp.Header.Get(h)
+		// Cloudflare always names itself and the free plan cannot remove it;
+		// it says nothing about the server behind it, which is what this hides.
+		if v == "" || (behindCloudflare && h == "Server" && strings.EqualFold(v, "cloudflare")) {
+			continue
 		}
+		leaked = append(leaked, h+"="+v)
 	}
 	if len(leaked) == 0 {
-		record("no-server-fingerprint", pass, "Server/X-Powered-By absent")
+		record("no-server-fingerprint", pass, "Server/X-Powered-By absent (or only Cloudflare's own)")
 	} else {
 		record("no-server-fingerprint", fail, strings.Join(leaked, ", "))
 	}
+	return behindCloudflare
 }
 
 // unknownTenantHostCheck sends a request over a TLS connection to the real
@@ -383,7 +402,7 @@ func unknownTenantHostCheck(client *http.Client, base *url.URL, tenantBaseDomain
 	record("unknown-tenant-host", concern, fmt.Sprintf("Host=%s -> %d body=%q", spoofedHost, resp.StatusCode, string(body)))
 }
 
-func directOriginChecks(host string, appPort int, record func(string, status, string)) {
+func directOriginChecks(host string, appPort int, behindCloudflare bool, record func(string, status, string)) {
 	// The app's own bind port: declared reachable ONLY via Caddy on
 	// 127.0.0.1, so from outside this must refuse or time out, never accept.
 	checkPortUnreachable(host, appPort, "direct-origin-unreachable", record)
@@ -397,8 +416,16 @@ func directOriginChecks(host string, appPort int, record func(string, status, st
 		checkPortUnreachable(host, p, fmt.Sprintf("no-extraneous-port:%d", p), record)
 	}
 
-	for _, p := range []int{22, 80, 443} {
-		checkPortExpectedOpen(host, p, fmt.Sprintf("declared-port-open:%d", p), record)
+	checkPortExpectedOpen(host, 22, "declared-port-open:22", record)
+	for _, p := range []int{80, 443} {
+		if behindCloudflare {
+			// 26.1.3b: behind Cloudflare the box takes web traffic from
+			// Cloudflare's ranges only (ufw). Open to anyone, the firewall
+			// at the edge can be walked around by using this address.
+			checkPortUnreachable(host, p, fmt.Sprintf("origin-locked-to-cloudflare:%d", p), record)
+		} else {
+			checkPortExpectedOpen(host, p, fmt.Sprintf("declared-port-open:%d", p), record)
+		}
 	}
 }
 

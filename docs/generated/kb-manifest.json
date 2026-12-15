@@ -64,7 +64,7 @@
     },
     {
       "path": "internal/kb/content/articles/channel-connectors.html",
-      "sha256": "b8a47845acb2c828799db96c09318b5d959c6ad1aed82667372b1a4e257fa788",
+      "sha256": "01617cb7a02d5db5397fb182b900ae7a43d56bc273fa6628a074843e2c434e6e",
       "sources": [
         "docs/kb/**/*.md",
         "internal/kb/*.go",
@@ -118,7 +118,7 @@
     },
     {
       "path": "internal/kb/content/articles/error-code-reference-2.html",
-      "sha256": "13adb30e2f62fd5c77837b9e919397199e6ec6c1dabcfcd3ce213d59ecbca94d",
+      "sha256": "7a0253509949abc4b659b8c769803791d993501cc42b628e15ae3de42ea07fbc",
       "sources": [
         "docs/kb/**/*.md",
         "internal/kb/*.go",
@@ -145,7 +145,7 @@
     },
     {
       "path": "internal/kb/content/articles/error-code-reference.html",
-      "sha256": "844868972a3fc1fda5cdac34229050bbc21b324fb32423836dc26ee9fbf4c1a1",
+      "sha256": "98c1447fc4a2dbb272ebdaaabdd2852c80289ac3b0dac62133a31f8b9df4fe94",
       "sources": [
         "docs/kb/**/*.md",
         "internal/kb/*.go",
@@ -190,7 +190,7 @@
     },
     {
       "path": "internal/kb/content/articles/finding-your-way-around.html",
-      "sha256": "6169728da19d326906fc7563a987c8d5240f9ce72f41227368ae64cb52047991",
+      "sha256": "059e164ce901567c6bd9cc50d02c7f195b30e35c0672f768203dd1ded27e900b",
       "sources": [
         "docs/kb/**/*.md",
         "internal/kb/*.go",
@@ -218,6 +218,15 @@
     {
       "path": "internal/kb/content/articles/glossary.html",
       "sha256": "9946d2487e339b0e309f25beaef0bb774369e7a5929475c738a8d2b0812fc587",
+      "sources": [
+        "docs/kb/**/*.md",
+        "internal/kb/*.go",
+        "cmd/genkb/main.go"
+      ]
+    },
+    {
+      "path": "internal/kb/content/articles/guide.html",
+      "sha256": "93db8c231a523bc56f4d671cd12fccbec16a2b144ffb2cb27485a4f4e95d5f46",
       "sources": [
         "docs/kb/**/*.md",
         "internal/kb/*.go",
@@ -325,7 +334,7 @@
     },
     {
       "path": "internal/kb/content/articles/keyboard-shortcuts.html",
-      "sha256": "3e8019d2d8b79a09440c45f7f8b7ea2c6721d83654ae059099fd70a005443789",
+      "sha256": "eec691e95e541eb3bea871b9e8eb0779e9ff8f10e78b08733d0f84c5a8d65821",
       "sources": [
         "docs/kb/**/*.md",
         "internal/kb/*.go",
@@ -496,7 +505,7 @@
     },
     {
       "path": "internal/kb/content/articles/release-notes.html",
-      "sha256": "0967df9b9841a354e159e50f6c18c34a8ff22a96d9fc8e340a66ebd645180855",
+      "sha256": "12135c7fd1571c015d1920d597c328cea697978c2595dfc1d0dcf2b41bdd9f13",
       "sources": [
         "docs/kb/**/*.md",
         "internal/kb/*.go",
@@ -595,7 +604,7 @@
     },
     {
       "path": "internal/kb/content/articles/shopify.html",
-      "sha256": "9c7f37f9149c1c70ce3847bc8b2916fb42c94b4f260113774dc70221ce941930",
+      "sha256": "2cbe7a13c7dff10a1ccc90443209b00a1aead50485c2f98ced8ddb1dffd32dc4",
       "sources": [
         "docs/kb/**/*.md",
         "internal/kb/*.go",
@@ -856,7 +865,7 @@
     },
     {
       "path": "internal/kb/content/index.json",
-      "sha256": "dd9e6c8e3ac51598562398fe66caa573c48c783ccf77b77d7a656ee8d318d493",
+      "sha256": "d24468407206438807b14b397dc81c7968970e57758e945ead7e7133a7967e80",
       "sources": [
         "docs/kb/**/*.md",
         "internal/kb/*.go",
@@ -865,7 +874,7 @@
     },
     {
       "path": "internal/kb/content/search.json",
-      "sha256": "439265e39b43aa44c802896c59b33ff1f99b7d3c53993d043de840526f63b8d3",
+      "sha256": "dacc132f8b19f28bc99e579eaec7a81b50b180a224d74424feb58b03a9e0ef44",
       "sources": [
         "docs/kb/**/*.md",
         "internal/kb/*.go",

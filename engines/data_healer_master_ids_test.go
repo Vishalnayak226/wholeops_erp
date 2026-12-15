@@ -60,9 +60,25 @@ func TestDataHealMasterIDs(t *testing.T) {
 	if st.Status != HealStatusWaiting || st.Count != 2 || !st.Repeatable || !st.ReadOnly || len(st.Doctypes) != 0 {
 		t.Fatalf("want the heal waiting on 2 records, repeatable, read-only, holding no form: %+v", st)
 	}
-	_, recs, err := HealRecords(tenant, healMasterIDs)
+	// 550.2: the strip and a form's save get it listed, never counted.
+	if quick, err := ListHealsQuick(tenant, ""); err != nil || len(quick) != len(dataHeals()) {
+		t.Fatalf("ListHealsQuick: %d heals, %v", len(quick), err)
+	} else {
+		for _, h := range quick {
+			if h.Repeatable != (h.Status == HealStatusChecking) || (h.ID == healMasterIDs && h.Count != 0) {
+				t.Errorf("only a repeatable heal is listed uncounted: %+v", h)
+			}
+		}
+	}
+	if mine, err := ListHealsQuick(tenant, "StockLedgerEntry"); err != nil || len(mine) != 1 || mine[0].ID != healLedgerLocation {
+		t.Errorf("one record type gets only the heals that cover it: %+v %v", mine, err)
+	}
+	st, recs, err := HealRecords(tenant, healMasterIDs)
 	if err != nil {
 		t.Fatalf("HealRecords: %v", err)
+	}
+	if st.Status != HealStatusWaiting || st.Count != 2 {
+		t.Errorf("the opened heal is counted by its records: %+v", st)
 	}
 	if len(recs) != 2 || recs[0].ID != free || recs[0].Proposed != "MID-FREE" || recs[0].Current != free || recs[0].Label != "Free one" ||
 		recs[0].Doctype != "MIDThing" || recs[1].ID != dup1 || recs[1].Proposed != "MID-DUP" {

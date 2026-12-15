@@ -1028,6 +1028,10 @@ Note "node --check: $($jsFiles.Count) file(s), $esmCount checked again as module
 # 251.1: a browser module with its own node tests (public/*.test.mjs, e.g. the
 # photo alignment reader in print-align.js) runs them here; go test never sees them.
 $jsTests = @(Get-ChildItem -LiteralPath (Join-Path $wt 'public') -Filter '*.test.mjs' -File | ForEach-Object FullName)
+# 292.4 (2026-12-15): docs/qa/*.test.cjs (how a budget run becomes this gate's
+# evidence, 47.17.3) ran nowhere. Pure Node, so it runs here too; the SOP-video and
+# screenshot tests start a browser and stay manual.
+$jsTests += @(Get-ChildItem -LiteralPath (Join-Path $wt 'docs/qa') -Filter '*.test.cjs' -File | ForEach-Object FullName)
 if ($jsTests.Count) {
     Invoke-Native -Exe 'node' -Arguments (@('--test') + $jsTests) | Out-Null
     Note "node --test: $($jsTests.Count) file(s)"

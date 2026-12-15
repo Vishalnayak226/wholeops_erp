@@ -786,6 +786,11 @@ export function posFormDialog(title, message, html, collect, onOpen, okText) {
       backdrop.classList.add('hidden');
       extraEl.innerHTML = '';
       extraEl.classList.add('hidden');
+      // 544.2: listeners a form put on the shared box itself (the Payment
+      // form's input and Enter) outlived it: typing in a later dialog ran the
+      // old form's update, and Enter clicked its old OK. An empty copy of the
+      // box carries none - the same as the buttons below.
+      extraEl.replaceWith(extraEl.cloneNode(false));
       ['custom-dialog-ok-btn', 'custom-dialog-cancel-btn', 'custom-dialog-close-btn'].forEach(id => {
         const b = document.getElementById(id);
         const fresh = b.cloneNode(true);

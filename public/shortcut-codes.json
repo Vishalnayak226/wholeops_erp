@@ -2,6 +2,7 @@
   "_": "Stage 139.3 / 202.1: the short codes typed in the Ctrl+K box, one for every sidebar screen (TestStage139ShortCodes fails on a screen without one; Setup lists are found by name). Fixed for every client, never reused. code = 2-4 capital letters; menu = the sidebar entry it opens (its permissions apply); setup = a record list opened instead; doctype = the record type a number after the code looks up (SO 42); next = the code offered after a save (PO -> GRN). Configuration > Navigation > Short codes switches them off for a client (202.2). USER_GUIDE section 3A lists every code.",
   "codes": [
     { "code": "HOME", "name": "Home", "area": "Go to", "menu": "menu-home" },
+    { "code": "GDE", "name": "Guide", "area": "Go to", "menu": "menu-guide" },
     { "code": "INB", "name": "My work and approvals", "area": "Go to", "menu": "menu-approvals" },
     { "code": "RPT", "name": "Reports home", "area": "Go to", "menu": "menu-reports" },
     { "code": "RSC", "name": "Report Schedules", "area": "Go to", "menu": "menu-report-schedules" },

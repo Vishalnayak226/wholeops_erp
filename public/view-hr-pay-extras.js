@@ -100,7 +100,7 @@ export async function renderTaxBenefitsTab(container) {
 
 export async function renderPFECRTab(container) {
   const now = new Date();
-  const panel = taxPanel(container, 'PF ECR', `<div class="toolbar"><input id="tb-ecr-month" class="form-input s-0fff9b" type="month" value="${now.toISOString().slice(0, 7)}" aria-label="Month"> <button class="btn btn-primary" id="tb-ecr">Download</button></div>`);
+  const panel = taxPanel(container, 'PF ECR', `<div class="toolbar"><input id="tb-ecr-month" class="form-input s-0fff9b" type="month" value="${localISODate(now).slice(0, 7)}" aria-label="Month"> <button class="btn btn-primary" id="tb-ecr">Download</button></div>`);
   panel.querySelector('#tb-ecr').addEventListener('click', () => {
     const m = panel.querySelector('#tb-ecr-month').value;
     download(`/api/v1/hr/pf-ecr?month=${encodeURIComponent(m)}`, `ECR-${m}.txt`);

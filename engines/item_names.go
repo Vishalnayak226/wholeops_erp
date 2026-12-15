@@ -8,6 +8,9 @@ import (
 	"fmt"
 	"regexp"
 	"strings"
+
+	"github.com/lib/pq"
+
 	"wholeops_erp/db"
 )
 
@@ -88,6 +91,38 @@ func masterDisplayName(schema, doctype, ref string) string {
 		return ref
 	}
 	return strings.TrimSpace(name.String)
+}
+
+// masterDisplayNames is masterDisplayName for many records in one read; a ref
+// without a record is its own name.
+func masterDisplayNames(schema, doctype string, refs []string) (map[string]string, error) {
+	out := make(map[string]string, len(refs))
+	for _, r := range refs {
+		out[r] = r
+	}
+	if len(refs) == 0 {
+		return out, nil
+	}
+	rows, err := db.DB.Query(fmt.Sprintf(`SELECT id, COALESCE(data->>'code', ''), TRIM(data->>'name') FROM %s.documents
+		WHERE doctype = $1 AND deleted_at IS NULL AND (id = ANY($2) OR data->>'code' = ANY($2))
+		  AND COALESCE(TRIM(data->>'name'), '') <> ''`, schema), doctype, pq.Array(refs))
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	for rows.Next() {
+		var id, code, name string
+		if err := rows.Scan(&id, &code, &name); err != nil {
+			return nil, err
+		}
+		if _, asked := out[id]; asked {
+			out[id] = name
+		}
+		if n, asked := out[code]; asked && n == code {
+			out[code] = name
+		}
+	}
+	return out, rows.Err()
 }
 
 var attributeCodeRE = regexp.MustCompile(`[^A-Za-z0-9]+`)

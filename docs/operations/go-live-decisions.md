@@ -293,6 +293,12 @@ Given the lightweight-first principle, don't reach for Vault/AWS Secrets Manager
 > **External activation remains open (26.1.3b):** the actual edge WAF. It needs
 > both a public domain and access to its Cloudflare zone.
 >
+> **Activated 2026-12-15 (26.1.3b, ask 546).** `app` and `*` are proxied, the
+> origin has a Cloudflare Origin CA certificate, SSL is Full (strict), one
+> sign-in rate limit rule is on, and ufw admits web traffic from Cloudflare's
+> ranges only. The steps are in [install-and-sandbox.md](install-and-sandbox.md)
+> Part 1, steps 8-17.
+>
 > **Correction (2026-08-12, Stage 43.3): "there is no ungated repository work
 > pending" was wrong.** The right-to-left forwarded-IP parsing named above as an
 > activation step was app code, and was buildable without any Cloudflare access

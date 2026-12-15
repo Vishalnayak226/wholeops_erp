@@ -672,7 +672,7 @@ func validateDocumentWith(tenantID string, doctype string, docData map[string]in
 		// whole-request-body cap (Stage 1.3) already bounds the extreme
 		// case, this catches a single wildly-oversized field value inside
 		// an otherwise-small request. No catalog code fits this scenario
-		// (checked docs/specs/message_catalog.md), so this returns a
+		// (checked docs/api/message-catalog.md), so this returns a
 		// ValidationError with no Code - the shared handler call site
 		// already falls back to a generic 422 with this message for
 		// exactly that case, the same as any other uncataloged scenario.

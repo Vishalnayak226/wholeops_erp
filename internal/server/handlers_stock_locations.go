@@ -40,16 +40,7 @@ func handleStockLocations(w http.ResponseWriter, r *http.Request) {
 		}
 		// Each store's effective list, so the screen never re-derives the
 		// "no rows = the defaults" rule.
-		uses := map[string][]string{}
-		for _, s := range stores {
-			ls, err := engines.StoreStockLocations(tenantID, s.Code)
-			if err != nil {
-				continue
-			}
-			for _, l := range ls {
-				uses[s.Code] = append(uses[s.Code], l.Code)
-			}
-		}
+		uses := engines.StockLocationUses(locations, stores, matrix)
 		_ = json.NewEncoder(w).Encode(map[string]interface{}{
 			"locations": locations, "stores": stores, "own_list": matrix, "uses": uses, "defaults": defaults,
 		})

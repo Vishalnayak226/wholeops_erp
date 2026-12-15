@@ -11,6 +11,9 @@
 #   - system logs above 100 MB (journald is also capped by its own config,
 #     which this script puts back if it goes missing)
 #   - rotated failed-login logs, and the live one above 20 MB (SSH bots)
+# 546.1: behind Cloudflare it also compares Cloudflare's published address
+# ranges with the ones this box allows and alerts when they differ. It only
+# reports: enable_tls.sh --cloudflare and the ufw rules are run by a person.
 # With the disk over TIGHT_DISK_PCT (70%) it keeps one rollback copy fewer.
 # Stage 109.12: --deep (root cron at 04:15 with --if-due, so every
 # DEEP_EVERY_DAYS = 10 days) also removes
@@ -39,6 +42,8 @@ TIGHT_DISK_PCT="${TIGHT_DISK_PCT:-70}"
 DEEP_EVERY_DAYS="${DEEP_EVERY_DAYS:-10}"
 LOG_KEEP_DAYS="${LOG_KEEP_DAYS:-180}"
 FULL_ALERT_DAYS="${FULL_ALERT_DAYS:-30}"
+CF_LIST_URL="${CF_LIST_URL:-https://www.cloudflare.com}"
+CF_UNREAD_DAYS="${CF_UNREAD_DAYS:-7}"
 STATE_DIR="${STATE_DIR:-/var/lib/erp-cleanup}"
 LOG_FILE="${LOG_FILE:-/var/log/erp-cleanup.log}"
 ERP_ENV_FILE="${ERP_ENV_FILE:-/etc/erp/erp.env}"
@@ -237,11 +242,55 @@ if [ "$DEEP" = 1 ]; then
   fi
 fi
 
-# 10. Report: one line a run, and an alert when the disk is filling anyway.
+# 10. Cloudflare's address list (546.1). The web ports take Cloudflare's ranges
+# only, so a range it adds is refused here until the box learns it, and one it
+# gives up stays trusted. Compares the list with both places the ranges live:
+# TRUSTED_PROXY_CIDRS (the app) and ufw (the lock itself).
+cf_note=""
+cidr_re='^[0-9a-fA-F.:]+/[0-9]{1,3}$'
+# not_in LIST OTHER - the lines of LIST that OTHER lacks, on one line.
+not_in() { comm -23 <(printf '%s\n' "$1" | sort -u) <(printf '%s\n' "$2" | sort -u) | grep . | paste -sd' ' -; }
+cf_watch() {
+  local v4 v6 list app fw refused stale msg last cf_stamp="$STATE_DIR/cloudflare.last"
+  v4="$(curl -fsS -m 15 "$CF_LIST_URL/ips-v4" 2>/dev/null | tr -d '\r' | grep .)"
+  v6="$(curl -fsS -m 15 "$CF_LIST_URL/ips-v6" 2>/dev/null | tr -d '\r' | grep .)"
+  list="$v4"$'\n'"$v6"
+  # An error page is not a list: every line must be a range, or nothing is compared.
+  if [ -z "$v4" ] || [ -z "$v6" ] || printf '%s\n' "$list" | grep -qvE "$cidr_re"; then
+    cf_note=" cloudflare=unread"
+    echo "Cloudflare's address list could not be read"
+    last="$(cat "$cf_stamp" 2>/dev/null)"
+    case "$last" in ''|*[!0-9]*) last="$now"; [ "$DRY" = 1 ] || { mkdir -p "$STATE_DIR"; echo "$now" > "$cf_stamp"; } ;; esac
+    [ $((now - last)) -ge $((CF_UNREAD_DAYS * 86400)) ] || return 0
+    msg="Cloudflare's address list ($CF_LIST_URL/ips-v4) could not be read for $(( (now - last) / 86400 )) days, so a change to it would go unseen."
+  else
+    [ "$DRY" = 1 ] || { mkdir -p "$STATE_DIR"; echo "$now" > "$cf_stamp"; }
+    app="$(printf '%s' "${TRUSTED_PROXY_CIDRS:-}" | tr -d ' \r' | tr ',' '\n' | grep -vE '^(127\.|::1/)')"
+    # cron's PATH has no /usr/sbin, where ufw lives.
+    fw="$(PATH="$PATH:/usr/sbin:/sbin" ufw status 2>/dev/null | awk '$1 == "80,443/tcp" {for (i = 2; i <= NF; i++) print $i}' | grep -E "$cidr_re")"
+    refused="$( { not_in "$list" "$app"; [ -z "$fw" ] || not_in "$list" "$fw"; } | tr ' ' '\n' | grep . | sort -u | paste -sd' ' -)"
+    stale="$(not_in "$app"$'\n'"$fw" "$list")"
+    if [ -z "$refused$stale" ]; then
+      cf_note=" cloudflare=ok"
+      echo "Cloudflare's address list matches ($(printf '%s\n' "$list" | wc -l) ranges)"
+      return 0
+    fi
+    cf_note=" cloudflare=changed"
+    msg="Cloudflare's address list no longer matches this server."
+    [ -z "$refused" ] || msg+=" New, visitors through them may be refused: $refused."
+    [ -z "$stale" ] || msg+=" Dropped by Cloudflare, still allowed here: $stale."
+    msg+=" Fix: install-and-sandbox.md Part 1, steps 14 and 16."
+  fi
+  if [ "$DRY" = 1 ]; then echo "would alert: $msg"; else alert_ops "$msg"; fi
+}
+# Only enable_tls.sh --cloudflare writes this line, so a direct box skips it.
+if grep -qE '^[[:space:]]*trusted_proxies_strict' "${CADDYFILE:-/etc/caddy/Caddyfile}" 2>/dev/null; then cf_watch; fi
+
+# 11. Report: one line a run, and an alert when the disk is filling anyway.
 after_kb="$(used_kb)"
 freed_mb=$(( (before_kb - after_kb) / 1024 ))
 pct="$(disk_pct)"
-line="$(date -u +%Y-%m-%dT%H:%M:%SZ) actions=$actions freed=${freed_mb}MB disk=${pct}%$deep_note"
+line="$(date -u +%Y-%m-%dT%H:%M:%SZ) actions=$actions freed=${freed_mb}MB disk=${pct}%$deep_note$cf_note"
 [ "$DRY" = 1 ] && line="$line (dry run)"
 echo "$line"
 [ "$DRY" = 1 ] || echo "$line" >> "$LOG_FILE"

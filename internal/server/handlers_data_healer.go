@@ -45,7 +45,13 @@ func handleListHeals(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	tenantID := r.Header.Get("Resolved-Tenant-ID")
-	heals, err := engines.ListHeals(tenantID)
+	var heals []engines.HealState
+	var err error
+	if q := r.URL.Query(); q.Get("quick") != "" { // 550.2: the strip, and a form before it saves
+		heals, err = engines.ListHealsQuick(tenantID, q.Get("doctype"))
+	} else {
+		heals, err = engines.ListHeals(tenantID)
+	}
 	if err != nil {
 		writeEngineError(w, r, err, http.StatusInternalServerError)
 		return

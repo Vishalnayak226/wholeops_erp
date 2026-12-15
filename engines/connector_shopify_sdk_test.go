@@ -33,6 +33,7 @@ type fakeShopify struct {
 	bulkGone   int
 	bulkRefuse map[string]bool
 	bulkDenied bool // ask 533: the app has no Bulk mutations access
+	noData     bool // 537.2: the app has no Protected customer data
 	mu         sync.Mutex
 	seen       map[string][]map[string]interface{} // operation -> variables sent
 }
@@ -161,6 +162,10 @@ func (f *fakeShopify) handler(t *testing.T) http.HandlerFunc {
 				"locations":{"edges":[{"node":{"id":"gid://shopify/Location/1","name":"Bengaluru","isActive":true}}]}}`
 		case strings.Contains(q, "orders(first"):
 			f.record("orders", req.Variables)
+			if f.noData { // as the owner's dev shop answered (ask 537)
+				_, _ = w.Write([]byte(`{"errors":[{"message":"This app is not approved to access the Order object. See https://shopify.dev/docs/apps/launch/protected-customer-data for more details.","path":["orders","edges","0","node"]}]}`))
+				return
+			}
 			data = `{"orders":{"pageInfo":{"hasNextPage":false,"endCursor":"c1"},"edges":[{"node":{
 				"id":"gid://shopify/Order/9001","legacyResourceId":"9001","name":"#1001","email":"a@b.in","phone":"+919800000001",
 				"createdAt":"2026-10-20T10:00:00Z","updatedAt":"2026-10-20T10:05:00Z","cancelledAt":null,

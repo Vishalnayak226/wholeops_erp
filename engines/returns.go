@@ -32,7 +32,7 @@ import (
 // original_unit_price/original_cost_price are always re-resolved from the
 // origin document (POSCart for a Customer Return, SalesOrderLine for an
 // RTO), never trusted from the caller, per the design note (§12 of
-// docs/specs/oms_master_blueprint_reference.md): "compute refund amount
+// docs/product/research/oms-benchmark.md): "compute refund amount
 // from the original order line's price, not the return-time price".
 type ReturnItemInput struct {
 	SKU string

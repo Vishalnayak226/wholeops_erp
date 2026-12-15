@@ -228,13 +228,19 @@ async function renderTransfersView(container) {
   sessionStorage.removeItem('erp_stock_transfer_context');
   // 460.1: Transfer on a Stock on Hand row opens New Transfer ready to send:
   // from that store, the item on a line (qty 1), the cursor on To.
-  let fromStockRow = false;
+  let fromStockRow = false, guideSave = false;
   if (savedContext) {
     try {
       const context = JSON.parse(savedContext);
       const sku = String(context.sku || '').trim();
       document.getElementById('transfer-from').value = String(context.location || '');
       if (sku) transferLineItems.push({ sku, qty: 1 });
+      // 551.1: Guide's transfer - both stores and every line; save presses Create.
+      if (Array.isArray(context.lines)) {
+        transferLineItems.splice(0, transferLineItems.length, ...context.lines);
+        document.getElementById('transfer-to').value = String(context.to || '');
+        guideSave = !!context.save;
+      }
       fromStockRow = true;
     } catch (error) { /* Ignore a stale navigation hint; the form remains usable. */ }
   }
@@ -243,6 +249,7 @@ async function renderTransfersView(container) {
     renderTransferLinesList();
     window.txnShowPane('transfer-screen:new');
     document.getElementById('transfer-to').focus();
+    if (guideSave) createTransferOrder();
   }
 }
 

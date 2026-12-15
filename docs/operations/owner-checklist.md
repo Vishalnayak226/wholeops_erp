@@ -80,7 +80,7 @@ Only you can do these. Claude builds everything else.
 - [ ] **BigCommerce or Magento**, only if a client sells there: a test store's API token. *26.2.1*
 - [ ] **Messages.** A mail sender account; the DLT SMS registration (entity id, sender header, approved templates); a WhatsApp Business account. *101.3.1*
 - [ ] **Bank.** Ask the bank for its statement API or SFTP login. Until then, upload each day's statement file. *73.4.3*
-- [ ] **Cloudflare.** Tell Claude "Cloudflare"; it gives you the steps for a token limited to the `wholeops.in` zone, so the firewall can be switched on. *26.1.3b*
+- [x] **Cloudflare.** Tell Claude "Cloudflare"; it gives you the steps for a token limited to the `wholeops.in` zone, so the firewall can be switched on. *26.1.3b* - done 2026-12-15: app and every client address run behind Cloudflare. **Delete the token now** (My Profile › API Tokens › ⋯ › Delete); a new server needs its own ([install-and-sandbox.md](install-and-sandbox.md) step 10).
 - [x] **Railway (test copy of the app).** On railway.com, **Account Settings › Tokens › Create**. Save it in `%USERPROFILE%\.railway\token.txt`. *134.11, 56.1, 56.2, 56.3, 56.5, 56.10, 56.13* - done 2026-12-02; the copy is up. Your admin sign-in is in `%USERPROFILE%\.railway\staging-admin.txt`: add its TOTP secret to an authenticator app.
 - [ ] **Once the keys above are in:** one live order through a connector and one courier booking. *55.9*
 
@@ -149,7 +149,7 @@ These run in "report only" mode first. After the quiet time, say the word.
   3. Scan with the barcode scanner (and an RF gun if you have one), wearing gloves, on weak Wi-Fi.
   4. Turn the printer off, print, turn it on. Check one label comes out, not two.
 - [ ] **Till without Wi-Fi.** Turn the Wi-Fi off, make one sale, turn it on, check the bill number. *76.10*
-- [ ] **Test day with real shop users.** Book them and follow the [run sheet](uat-run-sheet.md). *26.11.5, 55.22, 47.14, 50.13, 50.17, 55.0F, 135.9, 55.11, 74.U.1, 48.11.4, 47.17.2, 50.12*
+- [ ] **Test day with real shop users.** Book them and follow the [run sheet](uat-run-sheet.md). *26.11.5, 55.22, 47.14, 50.13, 50.17, 55.0F, 135.9, 55.11, 74.U.1, 48.11.4, 47.17.2, 50.12, 267.4, 370.6*
 - [ ] **Outside security tester.** Hire one; the scope is ready in [pentest-scope.md](pentest-scope.md). *26.11.1, 20.5, 47.8.5, 49.10.7, 49.10.4, 49.4.6, 49.4.8, 49.17.7*
 - [ ] **Screen-reader user** for one accessibility check. *47.16.6, 55.2*
 - [ ] **Second admin**, only needed for two-person approvals. *73.C.5, 49.14.5*

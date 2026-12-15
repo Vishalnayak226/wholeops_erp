@@ -1,0 +1,22 @@
+/* Guide page (item 551.1), loaded by view-guide.js on top of view-ask.css. */
+.guide-out { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.guide-card { display: flex; flex-direction: column; gap: 12px; padding: 16px; max-width: 960px; min-width: 0; }
+.guide-card h2 { font-size: 18px; margin: 0; }
+.guide-head { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr)); gap: 12px; }
+.guide-field { margin: 0; min-width: 0; }
+.guide-field .ask-chips { margin-top: 6px; }
+.guide-miss, .guide-note { font-size: 12px; color: var(--text-muted); }
+.guide-miss { color: var(--danger-color, #b42318); }
+.guide-note:empty { display: none; }
+.guide-lines td { vertical-align: top; }
+.guide-lines td:first-child { min-width: 220px; width: 60%; }
+.guide-num { min-width: 84px; text-align: right; }
+.guide-lines .action-btn { margin-top: 26px; }
+#g-add { align-self: flex-start; }
+.guide-jobs .ask-chip { padding: 8px 14px; }
+@media (max-width: 620px) {
+  .guide-lines tr { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 8px 0; }
+  .guide-lines td { display: block; border: 0; padding: 0 4px; }
+  .guide-lines td:first-child { grid-column: 1 / -1; width: auto; min-width: 0; }
+  .guide-lines .action-btn { margin-top: 0; }
+}

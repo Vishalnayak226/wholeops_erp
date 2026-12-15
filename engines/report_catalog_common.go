@@ -236,27 +236,7 @@ func catConst(v interface{}) catFn {
 	return func(*catRow) interface{} { return v }
 }
 
-// catMasterOf shows a master's field for the id a document field holds.
-func catMasterOf(doctype, field, prop string) catFn {
-	return func(r *catRow) interface{} {
-		id := r.hs(field)
-		if m := r.master(doctype, id); m != nil {
-			if v := catStr(m[prop]); v != "" {
-				return v
-			}
-		}
-		if prop == "name" || prop == "code" {
-			return id
-		}
-		return nil
-	}
-}
-
-// catStoreOf / catStoreCodeOf: a store's name / code for the id a field holds.
-func catStoreOf(field string) catFn     { return catMasterOf("Location", field, "name") }
-func catStoreCodeOf(field string) catFn { return catMasterOf("Location", field, "code") }
-
-// catSumLines / catCountLines read the document's lines.
+// catSumLines reads the document's lines.
 func catSumLines(lines, field string) catFn {
 	return func(r *catRow) interface{} {
 		total := 0.0
@@ -265,9 +245,6 @@ func catSumLines(lines, field string) catFn {
 		}
 		return total
 	}
-}
-func catCountLines(lines string) catFn {
-	return func(r *catRow) interface{} { return float64(len(catLineList(r.H[lines]))) }
 }
 
 // --- the shared columns ----------------------------------------------------

@@ -805,6 +805,22 @@ window.newPOFromContract = function(contract, vendor, location) {
   else Promise.resolve(renderView('purchase-orders')).then(() => showPOPage('new'));
 };
 
+// 551.1: Guide's purchase order - the New page with the vendor, store and lines
+// it read. save presses this page's own Save once the prices are in, so what is
+// missing or unusual is asked here as for any PO.
+window.newPOWith = async function(values, save) {
+  if (poHasWork(poDraft) && !await showCustomConfirm('A purchase order is half typed. Replace it?', 'New purchase order')) return;
+  poDraft = Object.assign(newPODraft(), values);
+  poPreview = null;
+  if (currentView !== 'purchase-orders') { await renderView('purchase-orders'); setActiveMenu('menu-purchase-orders'); }
+  showPOPage('new');
+  const until = Date.now() + 5000;
+  while (!document.querySelector('#view-root #po-create-btn') && Date.now() < until) await new Promise(r => setTimeout(r, 50));
+  if (!document.querySelector('#view-root #po-create-btn')) return;
+  await runPOPreview();
+  if (save) await savePurchaseOrder();
+};
+
 window.startGRNFromPO = function(poId) {
   try { sessionStorage.setItem('stage55-grn-source-po', String(poId)); } catch (_) { /* storage can be disabled */ }
   renderView('grn');

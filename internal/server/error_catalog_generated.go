@@ -27,7 +27,7 @@ type CatalogEntry struct {
 }
 
 // errorCatalog holds all 302 standardized message codes, keyed by
-// Error Code (e.g. "GLOBAL-0001", "MASTER-0040"). See docs/specs/message_catalog.md.
+// Error Code (e.g. "GLOBAL-0001", "MASTER-0040"). See docs/api/message-catalog.md.
 var errorCatalog = map[string]CatalogEntry{
 	"ADMINC-0030": {
 		Code:             "ADMINC-0030",

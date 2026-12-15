@@ -268,7 +268,7 @@ const ALL_TYPES = [['INV', 'Invoice'], ['CRN', 'Credit note'], ['DBN', 'Debit no
 const ALL_SUPPLY = [['B2B', 'B2B'], ['SEZWP', 'SEZ with payment'], ['SEZWOP', 'SEZ without payment'], ['EXPWP', 'Export with payment'], ['EXPWOP', 'Export without payment'], ['DEXP', 'Deemed export']];
 
 async function renderProfileForm(container, gstin) {
-  let p = { gstin: '', legal_entity: '', provider: 'fake', enabled: false, auto_submit: false, turnover_band: '5-10CR', document_types: ['INV', 'CRN', 'DBN'], supply_types: ALL_SUPPLY.map(s => s[0]), inter_gstin: 'REQUIRED', whitelisted_ip: '', effective_from: new Date().toISOString().slice(0, 10) };
+  let p = { gstin: '', legal_entity: '', provider: 'fake', enabled: false, auto_submit: false, turnover_band: '5-10CR', document_types: ['INV', 'CRN', 'DBN'], supply_types: ALL_SUPPLY.map(s => s[0]), inter_gstin: 'REQUIRED', whitelisted_ip: '', effective_from: todayISO() };
   if (gstin) {
     const res = await apiFetch('/api/v1/einvoice/profiles');
     if (!res) return;

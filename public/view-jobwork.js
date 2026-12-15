@@ -27,8 +27,8 @@ export async function renderJobWorkTab(container) {
   const txn = await import('./txn-screen.js' + Q);
   const { txnPagedSection, txnRestorePane, txnDone, sessionStore } = txn;
   jwList = jwList || txn.txnListState();
-  const today = new Date().toISOString().slice(0, 10);
-  const soon = new Date(Date.now() + 30 * 864e5).toISOString().slice(0, 10);
+  const today = todayISO();
+  const soon = localISODate(new Date(Date.now() + 30 * 864e5));
   const isOut = (d) => d.status === 'Sent' || d.status === 'Partly Received';
   // 267.3: the views are server filters, paged; Exceptions depends on dates
   // and the lines' balance, so it reads every order still out and narrows here.

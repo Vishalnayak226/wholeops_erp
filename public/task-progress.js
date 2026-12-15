@@ -300,7 +300,7 @@ async function download(url, name, ext) {
   const a = document.createElement('a');
   a.href = blobUrl;
   const base = String(name || 'task').replace(/^Export · /, '').replace(/[^A-Za-z0-9]+/g, '-').replace(/^-|-$/g, '');
-  a.download = `${base}-${new Date().toISOString().slice(0, 10)}.${ext}`;
+  a.download = `${base}-${todayISO()}.${ext}`;
   document.body.appendChild(a);
   a.click();
   a.remove();

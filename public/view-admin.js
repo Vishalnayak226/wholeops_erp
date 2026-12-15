@@ -941,7 +941,7 @@ window.deleteLabelReplacement = async function(orig) {
   }
 };
 
-// Extension Hooks (client extension-layer admin, docs/extension_hooks_checklist.md
+// Extension Hooks (client extension-layer admin, docs/engineering/extension-hooks-checklist.md
 // gap found 2026-07-22): Stage 14.17-14.20 built the whole hook/token
 // mechanism (engines/extensions.go) API-only - no screen existed anywhere in
 // public/, so an admin needed curl/Postman to register a hook or issue a

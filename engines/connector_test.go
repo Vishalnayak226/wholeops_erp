@@ -21,6 +21,8 @@ func TestClassifyConnectorError(t *testing.T) {
 		{"The product name is a duplicate", "CONN-0228"},
 		{"Vendor is required", "CONN-0227"},
 		{"Too Many Requests - please retry later", "CONN-0225"},
+		{"This app is not approved to access the Order object. See https://shopify.dev/docs/apps/launch/protected-customer-data for more details.", "CONN-0995"},
+		{"This app is not approved to use the email field. See https://shopify.dev/docs/apps/launch/protected-customer-data for more details.", "CONN-0995"},
 		{"internal server error", "CONN-0226"},
 	}
 	for _, c := range cases {

@@ -69,7 +69,8 @@ the next send.
    save, then the row's **Shopify** button.
 3. **Connect**: shop address, client ID, client secret → **Save** → **Test
    connection** (it shows the shop's currency, flags one that is not INR,
-   and names any missing access). The ERP gets the 24-hour
+   names any missing access, and says **No orders yet** when the app has no
+   Protected customer data). The ERP gets the 24-hour
    token and renews it itself. An older custom app's fixed token goes under
    **Fixed token (older app)**. **Own app per module** (two or more of PIM,
    OMS and CRM held): a module's own app, or blank for the main one.

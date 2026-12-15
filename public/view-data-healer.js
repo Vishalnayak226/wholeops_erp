@@ -45,17 +45,23 @@ adoptCss('data-healer-css', `
 
 // inflight: boot mounts the strip while the first view renders and mounts it
 // again (162.5), so the two share one request instead of sending two.
+// 550.2: the quick list - a repeatable heal comes back Checking, not counted,
+// since its count can read the whole database. Only Settings > Data Healer
+// asks for the counts (?quick left out).
 let inflight = null;
+async function getHeals(query) {
+  const res = await apiFetch('/api/v1/heals' + query);
+  if (!res || !res.ok) return null;
+  const j = await res.json();
+  return { heals: j.heals || [], can_run: !!j.can_run, can_rename: !!j.can_rename, at: Date.now() };
+}
 async function loadHeals(force) {
   if (!force && cache && Date.now() - cache.at < 60000) return cache;
   if (!force && inflight) return inflight;
-  const p = (async () => {
-    const res = await apiFetch('/api/v1/heals');
-    if (!res || !res.ok) return cache || { heals: [], can_run: false, can_rename: false, at: 0 };
-    const j = await res.json();
-    cache = { heals: j.heals || [], can_run: !!j.can_run, can_rename: !!j.can_rename, at: Date.now() };
-    return cache;
-  })();
+  const p = getHeals('?quick=1').then(c => {
+    if (c) cache = c;
+    return cache || { heals: [], can_run: false, can_rename: false, at: 0 };
+  });
   inflight = p;
   try { return await p; } finally { if (inflight === p) inflight = null; }
 }
@@ -129,7 +135,7 @@ function renderPanel(c, view, doctype) {
 // 234.1: drawn from the cache in the screen's own pass. A cache past its
 // minute is refreshed behind it and redrawn only if a waiting heal changed,
 // so the panel no longer lands a moment after the screen.
-const healsKey = (c) => JSON.stringify([waiting(c).map(h => [h.id, h.count, h.doctypes]), c.can_run]);
+const healsKey = (c) => JSON.stringify([waiting(c).filter(h => !h.repeatable).map(h => [h.id, h.count, h.doctypes]), c.can_run]);
 async function mount(view, doctype) {
   const draw = (c) => { renderStrip(c); renderPanel(c, view, doctype); };
   const shown = cache;
@@ -143,9 +149,13 @@ async function mount(view, doctype) {
 // allowSave is asked before a form saves. A record type a waiting heal covers
 // does not save until it has run: whoever can run it is offered Run heal
 // (then the save goes on, 'ran'); anyone else is told to ask their admin.
+// 550.2: asked only about that record type, and not at all while the list the
+// screen came with (under a minute old) says nothing waits.
 async function allowSave(doctype) {
-  const c = await loadHeals(true);
-  const h = waiting(c).find(x => (x.doctypes || []).includes(doctype));
+  const covers = (c) => waiting(c).find(x => (x.doctypes || []).includes(doctype));
+  if (cache && Date.now() - cache.at < 60000 && !covers(cache)) return true;
+  const c = await getHeals('?quick=1&doctype=' + encodeURIComponent(doctype)) || cache || { heals: [] };
+  const h = covers(c);
   if (!h) return true;
   if (!c.can_run) {
     await showCustomAlert(`Saving waits for the ${h.title} heal. Ask your admin to run it in Settings › Data Healer.`, 'Heal first');
@@ -160,12 +170,13 @@ window.dataHealer = { mount, allowSave };
 export async function renderDataHealerView(container) {
   const c = await loadHeals(true);
   renderStrip(c);
-  const h = openHealID && c.heals.find(x => x.id === openHealID && x.status === 'Waiting');
+  const h = openHealID && c.heals.find(x => x.id === openHealID && x.status !== 'Done');
   const past = openHealID === PAST && c.can_rename;
   openHealID = '';
   if (past) { renderPastNames(container); return; }
   if (h) { await renderHealDetail(container, h, c); return; }
   const list = document.createElement('div');
+  const draw = () => {
   // 277.1: Item is the checklist item (207.4), not an Item code - data-link-swept
   // keeps the shared name sweep from looking it up (two 404s per draw).
   list.innerHTML = `<div class="page-section-bar"><h1 class="page-title">Data Healer</h1>${c.can_rename
@@ -173,16 +184,24 @@ export async function renderDataHealerView(container) {
     <div class="table-panel">` + (c.heals.length === 0 ? '<p class="text-muted heal-empty">Nothing to heal.</p>' : `
     <div class="table-wrapper"><table><thead><tr><th>Heal</th><th>Item</th><th>Status</th><th>Records</th><th>Done</th><th></th></tr></thead>
       <tbody>${c.heals.map((x, i) => `<tr>
-        <td>${esc(x.title)}</td><td data-link-swept="1">${esc(x.item)}</td><td>${esc(x.status)}</td>
-        <td>${x.status === 'Waiting' ? num(x.count) + ' to heal' : num(x.fixed) + ' healed' + (x.typed ? ' · ' + num(x.typed) + ' typed' : '')}</td>
+        <td>${esc(x.title)}</td><td data-link-swept="1">${esc(x.item)}</td><td>${esc(x.status === 'Checking' ? 'Checking…' : x.status)}</td>
+        <td>${x.status === 'Checking' ? '' : x.status === 'Waiting' ? num(x.count) + ' to heal' : num(x.fixed) + ' healed' + (x.typed ? ' · ' + num(x.typed) + ' typed' : '')}</td>
         <td>${x.done_at ? esc(String(x.done_at).slice(0, 10)) + ' · ' + esc(x.done_by) : ''}</td>
         <td>${x.status === 'Waiting' ? `<button type="button" class="action-btn" data-heal-i="${i}">${c.can_run ? 'Open' : 'View'}</button>` : ''}</td></tr>`).join('')}</tbody></table></div>`) + '</div>';
+  };
+  draw();
   list.addEventListener('click', (e) => {
     if (e.target.closest('[data-heal-past]')) { openHealer(PAST); return; }
     const b = e.target.closest('[data-heal-i]');
     if (b) openHealer(c.heals[Number(b.dataset.healI)].id);
   });
   container.appendChild(list);
+  // The slow counts fill in once they are read; the list is on show meanwhile.
+  if (c.heals.some(x => x.status === 'Checking')) getHeals('').then(all => {
+    if (!all) c.heals.forEach(x => { if (x.status === 'Checking') x.status = 'Not checked'; });
+    else c.heals = all.heals;
+    draw();
+  }).catch(() => {});
 }
 
 async function renderHealDetail(container, h, c) {

@@ -253,23 +253,16 @@ At this point the app is up on `http://<droplet-ip>:8080` internally. Because
 
 ## Part C — domain + automatic TLS
 
-1. Buy the domain (Cloudflare Registrar is wholesale-priced and pairs with the
-   free Cloudflare WAF in section 5 of the go-live doc).
-2. Add a DNS **A record** for e.g. `erp.yourdomain.com` → the Droplet's public IP.
-   (If you put Cloudflare in front, set the record to **DNS-only / grey-cloud**
-   first so Caddy can complete the Let's Encrypt challenge, then switch to
-   proxied afterward.)
-3. Edit the domain in the Caddyfile and load it:
-
-```bash
-sudo cp /opt/erp/deploy/Caddyfile /etc/caddy/Caddyfile
-sudo nano /etc/caddy/Caddyfile        # set erp.yourdomain.com
-sudo systemctl reload caddy
-```
-
-Caddy provisions TLS automatically. Browse to `https://erp.yourdomain.com`.
-Then set `CORS_ALLOWED_ORIGINS=https://erp.yourdomain.com` in `/etc/erp/erp.env`
-and `sudo systemctl restart erp`.
+The steps, in order, are steps 8-17 of
+[install-and-sandbox.md Part 1](../docs/operations/install-and-sandbox.md#part-1---set-up-a-new-server):
+DNS records for `app` and `*`, then either Cloudflare in front (an origin
+certificate, the zone settings, `enable_tls.sh --cloudflare`, Full (strict) and
+the web ports locked to Cloudflare; app.wholeops.in since 2026-12-15, 26.1.3b)
+or Let's Encrypt straight on the box (`enable_tls.sh <domain> <acme-email>`).
+Never hand-edit `/etc/caddy/Caddyfile`: `enable_tls.sh` generates it from
+`deploy/Caddyfile`, validates it and rolls back if Caddy refuses it. Then set
+`CORS_ALLOWED_ORIGINS=https://app.<domain>` in `/etc/erp/erp.env` and
+`sudo systemctl restart erp`.
 
 ---
 
@@ -401,7 +394,9 @@ crosses the firewall being tested.
 # 1. Default-deny + only the declared ports are open. `ufw status verbose`
 #    on the box should show "Default: deny (incoming)" and exactly
 #    OpenSSH/80/443 as ALLOW rules - Part A1 sets this up; this just proves
-#    nothing has drifted since.
+#    nothing has drifted since. Behind Cloudflare (Part C) 80,443 are allowed
+#    from Cloudflare's ranges only, and `go run ./cmd/edgecheck` checks that
+#    the box's own address no longer answers on them.
 ssh deploy@<host> sudo ufw status verbose
 
 # 2. PostgreSQL is not reachable from outside this box at all (it should

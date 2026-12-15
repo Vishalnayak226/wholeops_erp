@@ -19,7 +19,7 @@ applies_to: source registries; not release acceptance
 
 # Error code reference
 
-Every refusal in this application carries a code. There are **1082** of them,
+Every refusal in this application carries a code. There are **1083** of them,
 across **86** areas. This page is produced from the running catalog, so it
 cannot describe a code the application does not have, or miss one it does.
 
@@ -82,7 +82,7 @@ open the right page.
 - [HR & Payroll](error-code-reference-2.md#hr-payroll) - 15 codes
 - [HR / Payroll](error-code-reference-2.md#hr-payroll) - 32 codes
 - [Integration / API](error-code-reference-2.md#integration-api) - 20 codes
-- [Integrations](error-code-reference-2.md#integrations) - 1 codes
+- [Integrations](error-code-reference-2.md#integrations) - 2 codes
 - [Inventory](error-code-reference-2.md#inventory) - 25 codes
 - [Inventory / Warehouse](error-code-reference-3.md#inventory-warehouse) - 29 codes
 - [Item Master](error-code-reference-3.md#item-master) - 4 codes

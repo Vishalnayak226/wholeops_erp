@@ -27,7 +27,7 @@ export async function renderReceiptEntry(container, onDone) {
     <div class="s-d9da29">
       ${field('rc-customer', 'Customer', 220)}
       ${field('rc-store', 'Store', 150, `value="${esc(sessionStore())}"`)}
-      ${field('rc-date', 'Date', 150, `type="date" value="${new Date().toISOString().slice(0, 10)}"`)}
+      ${field('rc-date', 'Date', 150, `type="date" value="${todayISO()}"`)}
       <div class="form-group s-116966"><label class="form-label" for="rc-mode">Mode</label><select class="form-input s-7c07cd" id="rc-mode">${S.modes.map(m => `<option>${esc(m)}</option>`).join('')}</select></div>
       <div class="form-group s-116966"><label class="form-label" for="rc-bank">Bank account</label><select class="form-input s-2acaf3" id="rc-bank"><option value="">-</option>${banks.map(b => `<option value="${esc(b.id)}">${esc(b.bank_name || '')} ${esc(String(b.account_number || '').slice(-4))}</option>`).join('')}</select></div>
       ${field('rc-ref', 'Reference', 150, 'placeholder="UTR / cheque no"')}

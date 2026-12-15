@@ -7706,7 +7706,7 @@
         "downloads",
         "profiles"
       ],
-      "file_count": 254,
+      "file_count": 259,
       "source": "internal/server/routes.go (http.FileServer wrapped by noDirectoryListing)"
     }
   ],

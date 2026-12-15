@@ -10,7 +10,7 @@ import (
 )
 
 // Stage 47.1.1 - route-capability registry (audit findings A-01/A-09,
-// docs/audits/ERP_DEEP_PERSONA_AUDIT_2026-09-01.md, "Required closure").
+// docs/archive/audits/erp-deep-persona-audit-2026-09-01.md, "Required closure").
 //
 // Before this file, apiMiddleware authenticated every request (resolved
 // tenant/user/role from the bearer token) but never checked whether the

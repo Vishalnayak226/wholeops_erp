@@ -9,6 +9,7 @@ import (
 	"encoding/hex"
 	"encoding/json"
 	"fmt"
+	"slices"
 	"strings"
 	"time"
 
@@ -38,6 +39,8 @@ const (
 	dataHealDoctype   = "DataHeal"
 	HealStatusWaiting = "Waiting"
 	HealStatusDone    = "Done"
+	// HealStatusChecking is a repeatable heal ListHealsQuick did not count.
+	HealStatusChecking = "Checking"
 	// healRecordsLimit is the most records the screen lists to review; Run
 	// heal fills the rest with their proposed values.
 	healRecordsLimit = 500
@@ -183,6 +186,31 @@ func ListHeals(tenantID string) ([]HealState, error) {
 	return out, nil
 }
 
+// ListHealsQuick (550.2) is what every screen's strip and every form's save
+// ask: the heals that can hold a save, and only those covering doctype when
+// one is given. A repeatable heal holds nothing and its count can read every
+// table (517.1), so it is listed as Checking, not counted.
+func ListHealsQuick(tenantID, doctype string) ([]HealState, error) {
+	schema, err := db.GetTenantSchema(tenantID)
+	if err != nil {
+		return nil, err
+	}
+	out := []HealState{}
+	for _, h := range dataHeals() {
+		if doctype != "" && !slices.Contains(h.Doctypes, doctype) {
+			continue
+		}
+		st := h.state()
+		if h.Repeatable {
+			st.Status = HealStatusChecking
+		} else if st, err = healStateOf(schema, tenantID, h); err != nil {
+			return nil, err
+		}
+		out = append(out, st)
+	}
+	return out, nil
+}
+
 func healStateOf(schema, tenantID string, h healDef) (HealState, error) {
 	st := h.state()
 	if !h.Repeatable {
@@ -219,6 +247,16 @@ func HealRecords(tenantID, healID string) (HealState, []HealRecord, error) {
 	schema, err := db.GetTenantSchema(tenantID)
 	if err != nil {
 		return HealState{}, nil, err
+	}
+	if h.Repeatable { // counted by its records: one read, not two (550.2)
+		st := h.state()
+		st.Status = HealStatusDone
+		recs, err := h.records(db.DB, schema, 0)
+		if err != nil || len(recs) == 0 {
+			return st, []HealRecord{}, err
+		}
+		st.Status, st.Count = HealStatusWaiting, len(recs)
+		return st, recs[:min(len(recs), healRecordsLimit)], nil
 	}
 	st, err := healStateOf(schema, tenantID, h)
 	if err != nil || st.Status == HealStatusDone {

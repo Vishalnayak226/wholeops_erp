@@ -9,7 +9,7 @@
 
 Every error dialog in the app shows a code like `GLOBAL-0001`. Look it up here.
 
-There are **1082** codes. Each row says what the user is shown, what to do about
+There are **1083** codes. Each row says what the user is shown, what to do about
 it, and how serious it is.
 
 **How to read an error dialog** - it has up to three lines: the *headline* (the
@@ -64,7 +64,7 @@ fix. See the [user guide, §12](user-guide-store-app-and-help.md#12-if-you-get-l
 - [HR & Payroll](#hr--payroll) - 15 codes
 - [HR / Payroll](#hr--payroll) - 32 codes
 - [Integration / API](#integration--api) - 20 codes
-- [Integrations](#integrations) - 1 codes
+- [Integrations](#integrations) - 2 codes
 - [Inventory](#inventory) - 25 codes
 - [Inventory / Warehouse](#inventory--warehouse) - 29 codes
 - [Item Master](#item-master) - 4 codes
@@ -811,6 +811,7 @@ fix. See the [user guide, §12](user-guide-store-app-and-help.md#12-if-you-get-l
 | Code | When it happens | What you see | What to do | Severity | HTTP |
 |---|---|---|---|---|---|
 | `CONN-0994` | Shopify channel set-up incomplete or not valid | The Shopify connection is not ready for this. | Open the channel's Shopify page: save the shop address (yourstore.myshopify.com) and the app's client ID and client secret, test the connection, and map each Shopify location to a store. | Medium | 422 |
+| `CONN-0995` | Shopify gives the app no customer data | Shopify refused the orders: the app has no Protected customer data access. | In Shopify's Dev Dashboard, open the app's Settings, Access requests, and request Protected customer data with the name, email, phone and address fields. Then pull the orders again. | High | 422 |
 
 ## Inventory
 

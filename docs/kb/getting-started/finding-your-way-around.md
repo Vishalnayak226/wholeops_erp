@@ -2,7 +2,7 @@
 title: Finding your way around
 section: Getting Started
 order: 3
-summary: The sidebar's twelve entries, the two search boxes that do different things, and the shape every list screen shares.
+summary: The sidebar's sixteen entries, the two search boxes that do different things, and the shape every list screen shares.
 audience: everyone
 last_verified: 2026-09-24
 screens: [home, reports, inventory]
@@ -33,16 +33,17 @@ For task instructions and error recovery, see [Find help for your task](using-ta
 
 ## The sidebar
 
-Fifteen top-level entries. Most are module groups - hover one and its screens
+Sixteen top-level entries. Most are module groups - hover one and its screens
 slide out to the right, or click it if you are on a touchscreen or using the
 keyboard. Some groups inside a module (WMS's **Inbound**, each **Setup** module,
 each **Reports** area, each **Settings** group) open a second menu beside them
-the same way; on a phone it opens under its row. **Home** and **Knowledge
-Center** have no flyout and open straight away.
+the same way; on a phone it opens under its row. **Home**, **Guide** and
+**Knowledge Center** have no flyout and open straight away.
 
 | Entry | What is inside |
 |---|---|
 | **Home** | Opens directly. Where you land when you first sign in: your own quick actions (only the day-to-day screens your role can actually use), anything waiting on you, what you last touched, and - on a tenant that is still mostly empty - a "Get started" nudge toward the first master record to set up. |
+| **Guide** | Opens directly. Type a job and the ERP does it - see [Guide: type the job](guide.md). |
 | **POS** | POS / Billing · POS Profiles · Offline Sync Review · Offline Queue Gaps · Offline Sales |
 | **Financial Accounting** | Home, Approvals, then **General ledger** (Trial Balance · Chart of Accounts · Accounting Periods · Journal Vouchers), **Payables** (Vendor Invoice · Payment Proposals · Debit Notes · Vendor Credit Notes), **Receivables** (Sales Invoice · Customer Credit Notes · E-Invoice (IRN) · E-Invoice Settings) and **Bank** (Bank Reconciliation) |
 | **OMS** | Home · Orders · Pending Orders · On hold · Unsent answers · Channels · Online selling · Pick · Pack · Ship · Make manifest · Manifests · On the way · Returns · Settlements · Settlement reconciliation · Carrier claims · Freight invoices |

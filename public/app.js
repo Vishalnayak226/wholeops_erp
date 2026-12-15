@@ -406,7 +406,7 @@ const loadedViewModules = new Map();
 const viewModuleLoadAttempts = new Map();
 // 53.17: VIEW_MODULE_VERSION busts lazy view modules' cache after a deploy (the release bumps it
 // with index.html's app.js?v=); viewModuleCacheBust is set by Reset so it re-fetches them too.
-const VIEW_MODULE_VERSION = '122';
+const VIEW_MODULE_VERSION = '123';
 let viewModuleCacheBust = '';
 function loadViewModule(src) {
   if (loadedViewModules.has(src)) return loadedViewModules.get(src);
@@ -429,6 +429,7 @@ function loadViewModule(src) {
 }
 
 const LAZY_VIEW_MODULES = {
+  guide: ['view-guide.js', 'renderGuideView', 'Guide', 'view-ask.css'], // 551.1
   'supplier-portal': ['view-supplier-portal.js', 'renderSupplierPortalView', 'Supplier portal'],
   pos: ['view-pos.js', 'renderPOSView', 'POS', 'txn-screen.css'],
   'rf-traceability': ['view-rf-traceability.js', 'renderRFTraceabilityView', 'RF Traceability', 'rf.css'],
@@ -613,7 +614,7 @@ async function guardAgainstDoubleSubmit(button, busyLabel, fn) {
 }
 
 // Toast (Stage 23) - non-blocking, auto-dismissing notice for messages the
-// standardized message catalog (docs/specs/message_catalog.md) marks
+// standardized message catalog (docs/api/message-catalog.md) marks
 // Display Style "Toast" (rate-limit, async retry notices, etc.). Distinct
 // from showCustomAlert's blocking modal, which stays the right choice for
 // anything the user must acknowledge before continuing.
@@ -1373,7 +1374,9 @@ async function apiFetch(url, options = {}) {
   if (options.method && options.method !== 'GET') {
     apiWriteSeq++;
     const saveKey = docSaveKey(url, options.method);
-    try { return await (saveKey ? saveDocInTurn(saveKey, url, options) : apiFetchOnce(url, options)); } finally { apiWriteSeq++; }
+    const sent = saveKey ? saveDocInTurn(saveKey, url, options) : apiFetchOnce(url, options);
+    window.quickBusy?.(sent, 'save'); // 550.1
+    try { return await sent; } finally { apiWriteSeq++; }
   }
   if (options.body || options.signal) return apiFetchOnce(url, options);
   const refused = refusedListRead(url);
@@ -1381,8 +1384,9 @@ async function apiFetch(url, options = {}) {
   const key = url + '|' + JSON.stringify(options.headers || {});
   let pending = inflightGets.get(key);
   if (!pending) {
-    pending = apiFetchOnce(url, options).finally(() => { if (inflightGets.get(key) === pending) inflightGets.delete(key); });
+    pending = (window.quickTake?.(key) || apiFetchOnce(url, options)).finally(() => { if (inflightGets.get(key) === pending) inflightGets.delete(key); });
     inflightGets.set(key, pending);
+    window.quickSaw?.(key, url, options, pending); // 550.1
   }
   const response = await pending;
   return response && response.clone();
@@ -4735,6 +4739,7 @@ const MENU_MODULE_MAP = {
     "module": "core",
     "views": [
       "home",
+      "guide",
       "supplier-portal"
     ]
   },
@@ -5952,6 +5957,7 @@ function setupEventListeners() {
   // its own box (handleTableSearch), so typing here no longer redraws a list.
   loadViewModule('./shortcuts.js').catch(e => console.error('[139] shortcuts', e));
   shellSteady = loadViewModule('./shell-steady.js').catch(() => null); // 152
+  loadViewModule('./shell-quick.js').catch(() => {}); // 550.1
 
   // Refresh (Stage 53.17: was labelled "Sync"). Re-fetches the two things that
   // go stale when an administrator changes a label or a doctype field, and
@@ -6022,6 +6028,7 @@ async function resetClientState() {
   keepReaders.clear();
   clearTimeout(keepTimer);
   window.screenKeepClear?.(); // 513.3: and the screen a refresh would put back
+  window.quickForget?.(); // 550.1
   try {
     const mine = `${KEEP_PREFIX}${keepWho()}:`;
     const keys = [];
@@ -6684,6 +6691,7 @@ function setupModuleFlyouts() {
 // handled separately below since it points at a submenu item, not a top-level one.
 const STATIC_VIEW_MENU_IDS = {
   home: 'menu-home',
+  guide: 'menu-guide',
   pos: 'menu-pos',
   finance: 'menu-finance',
 	oms: 'menu-oms',
@@ -6921,8 +6929,11 @@ async function renderView(view, keep) {
   // moves once, on the click, not again when it fills in (200.2).
   document.body.classList.toggle('rf-shell', view.split(':')[0] === 'rf-traceability');
   const root = document.getElementById('view-root');
-  const top = root.scrollTop;
+  let top = root.scrollTop;
   if (!keep && shownHash) window.backMemoSave?.(shownHash, root); // 370.6
+  // 550.1: the new screen's last copy is put on show (shell-quick.js) until the fresh one swaps in.
+  const quick = !keep && window.quickOpen?.(view, root);
+  if (quick) { keep = true; top = 0; }
   if (keep) root.setAttribute('aria-busy', 'true');
   else { root.innerHTML = ''; root.scrollTop = 0; }
 
@@ -6979,7 +6990,8 @@ async function renderView(view, keep) {
     scratch.remove();
     if (focusedInView?.isConnected) focusedInView.focus({ preventScroll: true });
     if (keep) { root.scrollTop = top; window.steadyApply?.(memo, root); }
-    else if (Date.now() - backNavAt < 3000) window.backMemoApply?.(location.hash, root); // 370.6
+    if ((quick || !keep) && Date.now() - backNavAt < 3000) window.backMemoApply?.(location.hash, root); // 370.6
+    window.quickShown?.();
     backNavAt = 0;
     shownHash = location.hash;
     syncDocumentTitle();
@@ -7570,7 +7582,7 @@ function batchCellHTML(line) {
   const safeBatch = escapeHTMLText(line.batch_no);
   if (!line.expiry_date) return `<strong>${safeBatch}</strong>`;
   const expiry = String(line.expiry_date).slice(0, 10);
-  const days = Math.floor((new Date(expiry + 'T00:00:00Z') - new Date(new Date().toISOString().slice(0, 10) + 'T00:00:00Z')) / 86400000);
+  const days = Math.floor((new Date(expiry + 'T00:00:00Z') - new Date(todayISO() + 'T00:00:00Z')) / 86400000);
   let badge = '';
   if (!isNaN(days)) {
     if (days < 0) badge = `<span class="badge badge-danger">expired</span>`;

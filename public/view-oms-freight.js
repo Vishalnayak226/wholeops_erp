@@ -71,7 +71,7 @@ async function moveClaim(id, action) {
       <div class="form-group"><label class="form-label" for="clm-settled">Amount paid by the carrier</label>
         <input type="number" id="clm-settled" class="form-input" min="0" step="0.01"></div>
       <div class="form-group"><label class="form-label" for="clm-settled-on">Paid on</label>
-        <input type="date" id="clm-settled-on" class="form-input" value="${new Date().toISOString().slice(0, 10)}"></div>`,
+        <input type="date" id="clm-settled-on" class="form-input" value="${todayISO()}"></div>`,
     (el) => ({ amount: parseFloat(el.querySelector('#clm-settled').value) || 0, settled_on: el.querySelector('#clm-settled-on').value }));
     if (!picked) return;
     body = { ...body, ...picked };

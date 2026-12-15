@@ -6,6 +6,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"slices"
 	"sort"
 	"strings"
 	"time"
@@ -266,6 +267,12 @@ func shopifyMissingScopes(granted []string, works []string) []string {
 	return out
 }
 
+// shopifyReadsOrders: one of the parts needs the shop's orders or carts, which
+// carry customer data.
+func shopifyReadsOrders(works []string) bool {
+	return slices.Contains(works, "orders") || slices.Contains(works, "carts")
+}
+
 // ShopifyAppCheck is Test connection's answer for one app (386.2).
 type ShopifyAppCheck struct {
 	Modules       []string `json:"modules"` // pim, oms, crm
@@ -306,7 +313,11 @@ func checkShopifyLogins(ctx context.Context, tenantID string, cred map[string]st
 			answered = true
 			apps := out.Apps
 			out = chk
-			out.Apps, out.MissingScopes, out.Payouts = apps, []string{}, false
+			out.Apps, out.MissingScopes, out.Payouts, out.NoOrderData = apps, []string{}, false, []string{}
+		}
+		// 537.2: the scopes can all be there and Shopify still refuse every order.
+		if shopifyReadsOrders(g.works) && !slices.Contains(app.MissingScopes, "read_orders") && shopifyConn().OrdersRefused(ctx, g.login) {
+			out.NoOrderData = append(out.NoOrderData, g.appName())
 		}
 		for _, w := range g.works {
 			if w == "payouts" {

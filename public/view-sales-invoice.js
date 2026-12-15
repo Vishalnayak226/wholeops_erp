@@ -44,7 +44,7 @@ export async function renderSalesInvoiceEntry(container, onDone) {
     <div class="s-d9da29">
       ${field('si-customer', 'Customer', 220)}${field('si-gstin', 'Buyer GSTIN', 170, 'placeholder="for a registered buyer"')}
       ${field('si-store', 'Store', 150, `value="${esc(sessionStore())}"`)}
-      ${field('si-date', 'Invoice date', 150, `type="date" value="${new Date().toISOString().slice(0, 10)}"`)}
+      ${field('si-date', 'Invoice date', 150, `type="date" value="${todayISO()}"`)}
       ${field('si-pos', 'Place of supply (state code)', 120, 'maxlength="2" placeholder="e.g. 29"')}
       ${field('si-due', 'Due date', 150, 'type="date"')}${field('si-ref', 'Customer reference', 150, 'placeholder="their PO no"')}
       ${field('si-challan', 'Delivery challan', 150, 'placeholder="if already sent"')}

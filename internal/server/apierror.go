@@ -28,7 +28,7 @@ import (
 // application/json on every response (middleware.go:310), so a plain-text
 // http.Error body silently breaks every frontend caller that does
 // `await res.json()` (all of them - see public/app.js). See
-// docs/specs/message_catalog.md for the full design.
+// docs/api/message-catalog.md for the full design.
 
 // genericCodeForStatus maps an HTTP status to the nearest Global/Common (or
 // Security) catalog code, for call sites with no precise scenario match.

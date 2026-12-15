@@ -5272,8 +5272,8 @@
     {
       "id": "release-0.47.0",
       "label": "release 0.47.0",
-      "recorded_at": "2026-12-14T18:14:37Z",
-      "commit": "714d453e0bf328ee99e8ecc390a9b52cf5b1a2ed",
+      "recorded_at": "2026-12-15T05:54:41Z",
+      "commit": "df14c8819e301b7b067c87ab96286d216460178c",
       "root": ".",
       "metrics": {
         "backup.seconds_to_verified_restore": {
@@ -5312,31 +5312,31 @@
           "note": "directory does not exist in this environment"
         },
         "budget.binary_stripped_bytes": {
-          "value": 45252768,
+          "value": 45269152,
           "unit": "bytes",
           "source": "release budget report",
           "status": "measured"
         },
         "budget.cold_core_gzip_bytes": {
-          "value": 124158,
+          "value": 124502,
           "unit": "bytes",
           "source": "release budget report",
           "status": "measured"
         },
         "budget.embedded_kb_raw_bytes": {
-          "value": 1901668,
+          "value": 1907825,
           "unit": "bytes",
           "source": "release budget report",
           "status": "measured"
         },
         "budget.initial_js_gzip_bytes": {
-          "value": 76210,
+          "value": 76380,
           "unit": "bytes",
           "source": "release budget report",
           "status": "measured"
         },
         "budget.initial_js_plus_first_screen_gzip_bytes": {
-          "value": 96579,
+          "value": 96749,
           "unit": "bytes",
           "source": "release budget report",
           "status": "measured"
@@ -5348,13 +5348,13 @@
           "status": "measured"
         },
         "budget.kb_largest_topic_raw_bytes": {
-          "value": 91962,
+          "value": 92020,
           "unit": "bytes",
           "source": "release budget report",
           "status": "measured"
         },
         "budget.kb_search_index_raw_bytes": {
-          "value": 226304,
+          "value": 227134,
           "unit": "bytes",
           "source": "release budget report",
           "status": "measured"
@@ -5415,19 +5415,19 @@
           "note": "no -journeys evidence given"
         },
         "static.public_bytes": {
-          "value": 8934198,
+          "value": 8998014,
           "unit": "bytes",
           "source": "files under public/",
           "status": "measured"
         },
         "static.public_files": {
-          "value": 254,
+          "value": 259,
           "unit": "files",
           "source": "files under public/",
           "status": "measured"
         },
         "static.public_gzip_bytes": {
-          "value": 4684157,
+          "value": 4707689,
           "unit": "bytes",
           "source": "each file gzipped on its own, summed (what a browser downloads)",
           "status": "measured"
@@ -5446,7 +5446,7 @@
           "status": "measured"
         },
         "support.guide_and_kb_pages": {
-          "value": 107,
+          "value": 108,
           "unit": "pages",
           "source": "markdown files under docs/guides and docs/kb",
           "status": "measured"

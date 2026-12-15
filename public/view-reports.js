@@ -1984,7 +1984,7 @@ async function downloadReportExportCSV(jobId, reportId = '', format = 'csv') {
   a.href = url;
   // Stage 139.2: R1001-Sales-Register-2026-10-26.csv, not the job's id.
   const def = reportCatalogDefs.find(d => d.id === reportId);
-  a.download = def ? `${[def.number, def.label].filter(Boolean).join('-').replace(/[^A-Za-z0-9]+/g, '-')}-${new Date().toISOString().slice(0, 10)}.${ext}` : `${jobId}.${ext}`;
+  a.download = def ? `${[def.number, def.label].filter(Boolean).join('-').replace(/[^A-Za-z0-9]+/g, '-')}-${todayISO()}.${ext}` : `${jobId}.${ext}`;
   document.body.appendChild(a);
   a.click();
   a.remove();

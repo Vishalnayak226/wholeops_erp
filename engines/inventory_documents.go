@@ -724,10 +724,14 @@ func InventoryDashboard(tenantID, location string) (map[string]interface{}, erro
 		locs = append(locs, loc)
 	}
 	sort.Strings(locs)
+	names, err := masterDisplayNames(schema, "Location", locs)
+	if err != nil {
+		return nil, err
+	}
 	byLocation := []map[string]interface{}{}
 	for _, loc := range locs {
 		r := row(byLoc[loc])
-		r["location"], r["name"] = loc, masterDisplayName(schema, "Location", loc)
+		r["location"], r["name"] = loc, names[loc]
 		byLocation = append(byLocation, r)
 	}
 	// Most units first; a group with nothing in it is not shown.

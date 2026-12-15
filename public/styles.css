@@ -2997,6 +2997,11 @@ input.form-input.num {
               box-shadow var(--transition-fast) var(--ease-out);
 }
 
+/* 550.1: a pressed button whose call is on its way (shell-quick.js). */
+:where([data-working]) { position: relative; }
+[data-working] { overflow: hidden; cursor: progress; }
+[data-working]::after { content: ''; position: absolute; inset: auto 0 0; height: 2px; background: currentColor; animation: btn-working 1.1s ease-in-out .15s infinite backwards; }
+@keyframes btn-working { from { transform: translateX(-100%); } to { transform: translateX(100%); } }
 .btn:active:not(:disabled),
 .action-btn:active:not(:disabled) {
   transform: scale(0.985);

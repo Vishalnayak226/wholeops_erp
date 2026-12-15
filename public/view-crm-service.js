@@ -253,7 +253,7 @@ async function crmWorklist(host, st) {
     out.querySelectorAll('select').forEach(s => s.addEventListener('change', load));
     await load();
   } else if (view === 'appointments') {
-    out.innerHTML = `<div class="crm-filters">${crmField('wa-s', 'Store (blank = all)', crmInput('wa-s'))}${crmField('wa-f', 'From', crmInput('wa-f', new Date().toISOString().slice(0, 10), 'type="date"'))}</div><div id="wa-list"></div>`;
+    out.innerHTML = `<div class="crm-filters">${crmField('wa-s', 'Store (blank = all)', crmInput('wa-s'))}${crmField('wa-f', 'From', crmInput('wa-f', todayISO(), 'type="date"'))}</div><div id="wa-list"></div>`;
     crmRecordPicker(out.querySelector('#wa-s'), 'Location'); // 350.3
     const load = async () => {
       const r = await crmApi(`appointments?store=${encodeURIComponent(crmVal(out, 'wa-s'))}&from_date=${encodeURIComponent(crmVal(out, 'wa-f'))}`);
@@ -325,7 +325,7 @@ async function crmTaskNew(host, p) {
 
 async function crmAppointmentNew(host, p) {
   const body = crmFrame(host, { title: 'New appointment', back: () => crmGo('worklist', '', { view: 'appointments' }), backLabel: 'Worklist' });
-  const tomorrow = new Date(Date.now() + 86400000).toISOString().slice(0, 10);
+  const tomorrow = localISODate(new Date(Date.now() + 86400000));
   body.innerHTML = `<form class="crm-form" id="na-form"><div class="crm-form-row">${crmField('na-c', 'Customer', crmInput('na-c', p.name || ''))}
     ${crmField('na-k', 'For', crmSelect('na-k', [['visit', 'A visit'], ['trial', 'A trial'], ['fitting', 'A fitting']]))}</div>
     <div class="crm-form-row">${crmField('na-s', 'Store code', crmInput('na-s'))}${crmField('na-d', 'Day', crmInput('na-d', tomorrow, 'type="date"'))}<button class="btn btn-outline" type="button" id="na-load">Show free slots</button></div>

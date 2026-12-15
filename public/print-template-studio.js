@@ -60,7 +60,7 @@ function sampleDocument(S) {
   });
   const t = lines.reduce((a, l) => ({ qty: a.qty + l.qty, taxable: a.taxable + l.taxable, tax: a.tax + l.tax, amount: a.amount + l.amount }), { qty: 0, taxable: 0, tax: 0, amount: 0 });
   return {
-    transaction: S.txn, title: T.txnLabel(S.txn), number: 'DOC/HQ/000123', date: new Date().toISOString().slice(0, 10), status: 'Approved',
+    transaction: S.txn, title: T.txnLabel(S.txn), number: 'DOC/HQ/000123', date: todayISO(), status: 'Approved',
     brand: { name: 'Your Brand' }, store: blk('Store'), party: blk('Vendor'), ship_to: blk('Warehouse'), party_title: 'Vendor', interstate: false,
     fields, lines,
     tax_summary: [{ gst_rate: 5, taxable: t.taxable, cgst: t.tax / 2, sgst: t.tax / 2, igst: 0, tax: t.tax }],

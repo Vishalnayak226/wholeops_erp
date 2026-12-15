@@ -179,6 +179,10 @@ Home has no shortcut tiles and no list of recent records. To reach a screen, use
 
 From your second visit onward you land back on whichever screen you were last using instead of Home, so you can pick up where you left off — click **Home** in the sidebar any time you want to return to it on purpose. Refreshing the browser (F5) works the same way: you stay on the same screen, the menu stays scrolled where it was, and the page comes back at the same scroll position — also after you have read a Help article and moved on. A refresh does not blank the page: from its first moment you see the screen as it was (tab name, menu, top bar, store, the page itself), and the live screen takes its place with its names already filled in. Only what changed meanwhile is briefly tinted. Opening a screen that takes a moment to load shows a faint outline of a screen until it arrives (item 488). The browser's **Back** button works the same way between screens (370.6): the screen you go back to comes back scrolled where you left it, with its search and page, and the row you last clicked on it is tinted so you can see where you were. A link to a list or a screen that you paste into an open ERP tab opens it. If your role cannot open it, a short note says **No access to** *list or screen* (or **No such list**) and the screen you were on stays (items 319.2, 439.2).
 
+**A screen you open again shows at once.** It shows as you left it, a little faded if the line is slow, and the fresh figures replace it a moment later; what changed is marked. After you save anything, screens are read fresh.
+
+**A button shows that it is working.** While its call is on the way, a thin bar moves along the button you pressed. A button that is saving takes no second press.
+
 **A new version reaches you by itself.** You never need a hard refresh. After an update, the ERP reloads at your next sidebar click, or while the tab sits unused. It waits while you are typing, saving, have a dialog open, or have lines on the till, a purchase order, an RFQ or a return. Offline sales, your sign-in, saved filters and drafts stay.
 
 **A dropped line does not lose your work.** If the connection drops, a strip at the bottom reads **Connection lost · retrying**. Screens that only show data load again by themselves once the line is back, and so do saves the ERP knows are safe to send twice (it sends them with the same key, so they post once). Any other save is never sent twice: you get a message, and you press Save again when the line is back. Screens you have opened once come back at once while their numbers refresh behind.
@@ -188,6 +192,29 @@ From your second visit onward you land back on whichever screen you were last us
 **All stores (administrators).** If you may see every store's records, the list starts with **All stores**, and that is where you start: the lists show every store's documents, and new documents are made at your own store. Pick a store and every transaction list - purchase orders, goods receipts, transfers (sent and received), returns, bills, stock moves, and the OMS Pick, Pack and Ship worklists - shows only that store's documents; the button then names the store. Pick **All stores** again to see everything. Picking your own store while on All stores narrows the lists without moving you. Setup lists (vendors, items, employees) always show everything, and finding a bill by mobile number for a return still searches every store (§4.7). Everyone else always sees the lists of the store they are working at.
 
 > **If you are a supplier**, your account is deliberately narrow: you sign in to the same app as everyone else, but the only screen you can reach is **Supplier Submissions**, and within it you see only the submissions filed under your own company — never another supplier's. Fill in the product details you want to propose (the product, the language, a title, and whatever descriptions, tags or image URL you have), save it, then use **Submit for Approval**. A reviewer at the company approves or rejects it; a rejection always carries a written reason, which you can read on the submission itself. Approved text does **not** go live automatically — it becomes a draft that the company still reviews and publishes on its own schedule. If the app tells you your account is not linked to a vendor yet, that's a setup step your contact at the company needs to finish.
+
+### Guide: type the job and the ERP does it (551.1)
+
+**Guide**, under Home in the sidebar, does a job you type in plain words. It reads the words by fixed rules: no AI service runs, it uses no tokens, and nothing you type leaves the ERP.
+
+1. Click **Guide**, or press **Ctrl+K** anywhere and type the job there.
+2. Type the job and press **Go**. The buttons under the box give you each job to fill in.
+3. For an order or a transfer, Guide shows a card with the supplier or stores, the items, the quantities and the prices it read. Change anything that is not right. Where several records fit a name, click the one you mean. An order line typed without a price takes the supplier's agreed price, or the last price paid, and says which.
+4. Press **Do it**. Guide fills the real screen and presses its **Save** for you. **Check first** fills the screen and leaves the saving to you.
+
+| You type | What Guide does |
+|---|---|
+| `order 10 SKU-1 at 250 and 5 SKU-2 from Acme for HSR` | Fills a purchase order |
+| `move 5 SKU-1 from HO to HSR` | Fills a stock transfer |
+| `receive PO 42` | Opens the goods receipt with that order's lines |
+| `print stickers for GRN 7`, `print GRN 7` | Opens the stickers, or the print of the document |
+| `new customer Ravi Kumar 98450 12345` | Opens a new customer with the name and phone filled; also suppliers and items (`new item Silver Ring mrp 1500`) |
+| `approvals`, `approve PO 42` | Shows what waits for you; you decide on the document itself |
+| `open PO 42`, `find customer Ravi`, `open stock on hand` | Opens it |
+| `sales today`, `stock of SKU-1 at HSR` | Answers from your reports, as **Ask** does |
+| `how do I return goods?` | Finds the help page |
+
+A purchase order is made as a **Draft**, and goes for approval as any other. If something is missing, Guide stops on the form with the reason, and nothing is saved. Guide can do only what your role can do on the screens.
 
 **Two search boxes, and they do different things:**
 
@@ -241,6 +268,7 @@ Press **?** on any screen (when you are not typing in a box) to see every key an
 | A code and a number, e.g. `PO 42` | Document number 42 of that kind; if several stores have a 42, you pick one |
 | A report number, e.g. `R1001` | That report (§3A.4) |
 | A full document number, e.g. `PO/HO/26-27/00103` | That document, shown in its record list |
+| A job in words, e.g. `order 10 SKU-1 from Acme` | **Guide**, with the job filled in (§3) |
 | Nothing (just Ctrl+K) | Your **Favourites**, your **My work** counts and your **Recent** screens |
 
 A code, number or document opens only if your role can open it from the menu; one you cannot open says "No document … that you can open".
@@ -291,6 +319,7 @@ Your administrator can switch codes off for the company (**Configuration ▸ Nav
 | Area | Code | Opens |
 |---|---|---|
 | Go to | `HOME` | Home |
+| Go to | `GDE` | Guide |
 | Go to | `INB` | My work and approvals |
 | Go to | `RPT` | Reports home |
 | Go to | `RSC` | Report Schedules |

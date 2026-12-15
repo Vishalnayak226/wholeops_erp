@@ -19,7 +19,19 @@ applies_to: source registries; not release acceptance
 
 # Release notes
 
-Generated from `docs/project_ledger.md`'s own Stage sections - the newest **233** of **508** entries as of this build. Each excerpt is that section's own opening paragraph, not a rewritten summary, so it reads like an engineering build log because that is what it is. Older entries, and the full detail behind any entry, including what was verified and how, are in the ledger itself.
+Generated from `docs/project_ledger.md`'s own Stage sections - the newest **228** of **513** entries as of this build. Each excerpt is that section's own opening paragraph, not a rewritten summary, so it reads like an engineering build log because that is what it is. Older entries, and the full detail behind any entry, including what was verified and how, are in the ledger itself.
+
+## 2026-12-15
+
+**"Make erp great ... The Click on fly on make more resposnove" / "I need guide inside erp to do job for me without token" - every screen measured twice, clicks answer at once, the slow and broken screens fixed, and a Guide that does typed jobs** *(asks 550 and 551, ERP responsiveness and usability [1d67dc]; public/shell-quick.js, public/guide-read.js, public/view-guide.js, public/app.js, engines/data_healer.go, engines/stock_locations.go, engines/item_names.go)*
+
+**"Is all open build done'" / "if not finsih all" - every open item sorted by who it waits on; Shopify's missing customer-data access is named; eight items closed on the last releases' evidence** *(ask 549, Open build completion status [d14199]; engines/connector_shopify_sdk.go, engines/shopify_modules.go, engines/connector.go, public/view-shopify.js)*
+
+**"this steps should be kept for new client also. one md file ready to use what we have done for server yet from day-1" - the new-server runbook is one page, Cloudflare included** *(ask 548, session erp-3a; docs/operations/install-and-sandbox.md)*
+
+**"All approved, start the minn Guide run" / "Keep the Article 6 line" / "Yes, write both changes on minn" / "yes delete gen_bulk_purchase_template.py" - the root keeps only what a tool reads; built plans archived; minn's bill printer set for 4x6; three check rounds closed the tidy-up** *(ask 542, Open items backlog queue [0119fe]; CONTRIBUTING.md, scripts/, release/scripts/Invoke-Release.ps1)*
+
+**"yes fix 544.2 and test it" - the POS Payment dialog no longer leaves its listeners behind; a second bill paid with Enter saves** *(ask 547, Push and deploy all changes [5fd739]; public/view-pos-extras.js)*
 
 ## 2026-12-14
 
@@ -530,26 +542,4 @@ The roadmap records the POS cancellation retry and legacy-bin Heal attribution f
 ## 2026-11-17
 
 **"Fix 232.1 and approve the 205.24 write walk and Fix all the above issue and Fix the open items" - CI test fixes, the 205.24 walk, a Workbench bug, a faster G4c** *(tests + release scripts + PIM screen, ask 235; not committed)*
-
-**"Fix all the issue" - each extra print checked to its own printer** *(Guide suite only, ask 236; no repo code change)*
-
-**"Once they finish start working." - perf budgets re-baselined, two layout shifts fixed** *(app shell + CSS + ratchet, ask 233; not committed)*
-
-**"Take necessary action. and build all approved all. release" - 0.27.0 released and deployed** *(release fixes + tracker, ask 232; 584eebd live on app + minn)*
-
-**"Build all the pending above approved recommeded" - Share module API stays Admin only** *(test + KB, ask 228; not committed)*
-
-**"Build next 40 open items" - API access verified end to end, nine bugs fixed** *(public API handlers + key engine + screens + tests, ask 226; not committed)*
-
-**"Fix that as well" - module-route webhook events, APIKEY-0512, extra prints checked** *(middleware + engines + tests + Guide + guides, ask 227; not committed)*
-
-## 2026-11-16
-
-**"build 7" - a live print bug found and fixed, the till's print dialog and Guide's key verified** *(print rasteriser + release gate + Guide suites, ask 225; not committed)*
-
-**"start building next 20 open items" - merged masters move inside line lists, the sticker manual checked against the app** *(master merge + guides, ask 223; not committed)*
-
-**"fix bugs" - the till and scan fixes verified by the Guide journey** *(verification + Guide suite, ask 221; not committed)*
-
-**Knowledge Center pictures get their own budget** *(docs generator + release budget + doclint + standard, ask 222; not committed)*
 

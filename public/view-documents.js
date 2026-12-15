@@ -911,7 +911,7 @@ async function runDocBulk(kind, button) {
       ...ids.map(id => bulkSelectedRows.get(id) || { id }).map(r => [r.id, ...fields.map(f => r[f.fieldname])])];
     const a = document.createElement('a');
     a.href = URL.createObjectURL(new Blob(['﻿' + lines.map(l => l.map(cell).join(',')).join('\r\n')], { type: 'text/csv' }));
-    a.download = `${label.replace(/[^A-Za-z0-9]+/g, '-')}-${new Date().toISOString().slice(0, 10)}.csv`;
+    a.download = `${label.replace(/[^A-Za-z0-9]+/g, '-')}-${todayISO()}.csv`;
     document.body.appendChild(a);
     a.click();
     a.remove();

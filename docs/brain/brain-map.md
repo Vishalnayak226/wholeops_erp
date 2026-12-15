@@ -9,13 +9,13 @@ Every part of this system, grouped into brain regions, wired by the call graph g
 
 | | |
 |---|---|
-| Graph built from commit | `90b1ac56` |
-| Brain redrawn | source graph 90b1ac56 |
+| Graph built from commit | `714d453e` |
+| Brain redrawn | source graph 714d453e |
 | Regions / lobes | 38 / 8 |
-| Files in the working tree | 3776 (2933 of them parsed into the graph) |
+| Files in the working tree | 3783 (2933 of them parsed into the graph) |
 | Files claimed by a region | **100.0%** |
-| Symbols in the graph | 34844 |
-| Cross-region relationships | 14480 extracted (95% inferred) + 8 declared by hand |
+| Symbols in the graph | 34846 |
+| Cross-region relationships | 14481 extracted (95% inferred) + 8 declared by hand |
 
 **Interactive version: [brain.html](brain.html)** — open it in a browser and click any region.
 
@@ -34,14 +34,14 @@ Every part of this system, grouped into brain regions, wired by the call graph g
 
 ```mermaid
 flowchart LR
-  n_cortex["Cortex — Interface<br/><small>202 files · 3475 symbols</small>"]
+  n_cortex["Cortex — Interface<br/><small>207 files · 3475 symbols</small>"]
   n_brainstem["Brainstem — Kernel<br/><small>830 files · 3065 symbols</small>"]
   n_business["Functional Lobes — Business Operations<br/><small>800 files · 10114 symbols</small>"]
   n_peripheral["Peripheral Nerves — Integrations<br/><small>130 files · 2346 symbols</small>"]
   n_autonomic["Autonomic — Background & Reflexes<br/><small>30 files · 358 symbols</small>"]
-  n_memory["Hippocampus — Written Memory<br/><small>551 files · 6718 symbols</small>"]
-  n_motor["Motor Cortex — Build & Delivery<br/><small>91 files · 472 symbols</small>"]
-  n_verification["Cerebellum — Verification<br/><small>1142 files · 5554 symbols</small>"]
+  n_memory["Hippocampus — Written Memory<br/><small>553 files · 6720 symbols</small>"]
+  n_motor["Motor Cortex — Build & Delivery<br/><small>90 files · 502 symbols</small>"]
+  n_verification["Cerebellum — Verification<br/><small>1143 files · 5554 symbols</small>"]
   n_business -->|4978| n_brainstem
   n_business -->|790| n_autonomic
   n_brainstem -->|651| n_business
@@ -62,7 +62,7 @@ flowchart LR
   n_business -.->|19| n_cortex
   n_cortex -->|19| n_autonomic
   n_business -.->|18| n_memory
-  n_motor -->|13| n_memory
+  n_motor -->|14| n_memory
   n_peripheral -.->|13| n_cortex
   n_brainstem -->|12| n_memory
   n_memory -->|10| n_motor
@@ -99,14 +99,14 @@ flowchart LR
 
 | Lobe | What it is | Regions | Files | Symbols | Wiring inside the lobe |
 |---|---|---:|---:|---:|---:|
-| **Cortex — Interface** | What the user sees and touches. Every business intent enters here. | 4 | 202 | 3475 | 8 |
+| **Cortex — Interface** | What the user sees and touches. Every business intent enters here. | 4 | 207 | 3475 | 8 |
 | **Brainstem — Kernel** | Involuntary and non-negotiable. Every single request passes through here, whatever it is asking for. | 9 | 830 | 3065 | 1149 |
 | **Functional Lobes — Business Operations** | The specialised areas. Each one owns a domain and can be licensed on its own. | 16 | 800 | 10114 | 3960 |
 | **Peripheral Nerves — Integrations** | Contact with the outside world: storefronts, payment terminals, marketing clouds, third-party extensions. | 3 | 130 | 2346 | 20 |
 | **Autonomic — Background & Reflexes** | Runs without anyone asking it to: outbox drain, pollers, alerting, scheduled sweeps. | 2 | 30 | 358 | 39 |
-| **Hippocampus — Written Memory** | What this project knows about itself: the backlog, the ledger, the guides, the handover note. | 2 | 551 | 6718 | 321 |
-| **Motor Cortex — Build & Delivery** | How the system actually moves: build, migrate, promote, back up, restore. | 1 | 91 | 472 | 0 |
-| **Cerebellum — Verification** | Balance and correction. Kept out of the wiring diagrams on purpose — tests touch everything, so drawing them would grey out every real edge. | 1 | 1142 | 5554 | 0 |
+| **Hippocampus — Written Memory** | What this project knows about itself: the backlog, the ledger, the guides, the handover note. | 2 | 553 | 6720 | 321 |
+| **Motor Cortex — Build & Delivery** | How the system actually moves: build, migrate, promote, back up, restore. | 1 | 90 | 502 | 0 |
+| **Cerebellum — Verification** | Balance and correction. Kept out of the wiring diagrams on purpose — tests touch everything, so drawing them would grey out every real edge. | 1 | 1143 | 5554 | 0 |
 
 ## 2. Region map
 
@@ -116,7 +116,7 @@ Every region, grouped by lobe, with the connections of weight **12 or more**. Th
 flowchart LR
   subgraph n_g_cortex ["Cortex — Interface"]
     direction TB
-    n_ui_shell["SPA Shell<br/><small>167 files · 3229 symbols</small>"]
+    n_ui_shell["SPA Shell<br/><small>172 files · 3229 symbols</small>"]
     n_ui_offline["Offline Store & Device I/O<br/><small>1 file · 2 symbols</small>"]
     n_store_app["Store App (PWA)<br/><small>24 files · 244 symbols</small>"]
     n_industry_profiles["Industry Profiles<br/><small>10 files · 0 symbols</small>"]
@@ -165,12 +165,12 @@ flowchart LR
   end
   subgraph n_g_memory ["Hippocampus — Written Memory"]
     direction TB
-    n_docs_memory["Project Documentation<br/><small>544 files · 6598 symbols</small>"]
+    n_docs_memory["Project Documentation<br/><small>546 files · 6600 symbols</small>"]
     n_brain["The Brain Map (this)<br/><small>7 files · 120 symbols</small>"]
   end
   subgraph n_g_motor ["Motor Cortex — Build & Delivery"]
     direction TB
-    n_ops_tooling["Build, Deploy & Operate<br/><small>91 files · 472 symbols</small>"]
+    n_ops_tooling["Build, Deploy & Operate<br/><small>90 files · 502 symbols</small>"]
   end
   n_brain -->|318| n_docs_memory
   n_procurement -->|267| n_doc_kernel
@@ -426,6 +426,7 @@ flowchart LR
   n_manufacturing -.->|14| n_doc_kernel
   n_observability -.->|14| n_logistics
   n_observability -->|14| n_tenancy
+  n_ops_tooling -->|14| n_docs_memory
   n_connectors -.->|13| n_extensions
   n_expenses -.->|13| n_doc_kernel
   n_finance -.->|13| n_extensions
@@ -434,7 +435,6 @@ flowchart LR
   n_mixed_handlers -.->|13| n_identity
   n_mixed_handlers -.->|13| n_inventory
   n_oms -->|13| n_crm
-  n_ops_tooling -->|13| n_docs_memory
   n_outbox -.->|13| n_persistence
   n_printing -.->|13| n_ui_shell
   n_procurement -.->|13| n_extensions
@@ -489,7 +489,7 @@ flowchart LR
 flowchart LR
   subgraph n_g_cortex ["Cortex — Interface"]
     direction TB
-    n_ui_shell["SPA Shell<br/><small>167 files · 3229 symbols</small>"]
+    n_ui_shell["SPA Shell<br/><small>172 files · 3229 symbols</small>"]
     n_ui_offline["Offline Store & Device I/O<br/><small>1 file · 2 symbols</small>"]
     n_store_app["Store App (PWA)<br/><small>24 files · 244 symbols</small>"]
     n_industry_profiles["Industry Profiles<br/><small>10 files · 0 symbols</small>"]
@@ -535,12 +535,12 @@ flowchart LR
   end
   subgraph n_g_memory ["Hippocampus — Written Memory"]
     direction TB
-    n_docs_memory["Project Documentation<br/><small>544 files · 6598 symbols</small>"]
+    n_docs_memory["Project Documentation<br/><small>546 files · 6600 symbols</small>"]
     n_brain["The Brain Map (this)<br/><small>7 files · 120 symbols</small>"]
   end
   subgraph n_g_motor ["Motor Cortex — Build & Delivery"]
     direction TB
-    n_ops_tooling["Build, Deploy & Operate<br/><small>91 files · 472 symbols</small>"]
+    n_ops_tooling["Build, Deploy & Operate<br/><small>90 files · 502 symbols</small>"]
   end
   n_brain -->|318| n_docs_memory
   n_procurement -->|267| n_doc_kernel
@@ -722,6 +722,7 @@ flowchart LR
   n_extensions -.->|14| n_http_edge
   n_hr -.->|14| n_tenancy
   n_manufacturing -.->|14| n_doc_kernel
+  n_ops_tooling -->|14| n_docs_memory
   n_connectors -.->|13| n_extensions
   n_expenses -.->|13| n_doc_kernel
   n_finance -.->|13| n_extensions
@@ -729,7 +730,6 @@ flowchart LR
   n_mixed_handlers -.->|13| n_identity
   n_mixed_handlers -.->|13| n_inventory
   n_oms -->|13| n_crm
-  n_ops_tooling -->|13| n_docs_memory
   n_printing -.->|13| n_ui_shell
   n_procurement -.->|13| n_extensions
   n_security_program -.->|13| n_outbox
@@ -1098,7 +1098,7 @@ flowchart LR
 
 | Region | Lobe | Files | Symbols | Busiest connection |
 |---|---|---:|---:|---|
-| [SPA Shell](#spa-shell) | Cortex — Interface | 167 | 3229 | → Device Printing (PrintBridge) (20) |
+| [SPA Shell](#spa-shell) | Cortex — Interface | 172 | 3229 | → Device Printing (PrintBridge) (20) |
 | [Offline Store & Device I/O](#offline-store--device-io) | Cortex — Interface | 1 | 2 | — |
 | [Store App (PWA)](#store-app-pwa) | Cortex — Interface | 24 | 244 | → Persistence & Migrations (25) |
 | [Industry Profiles](#industry-profiles) | Cortex — Interface | 10 | 0 | — |
@@ -1131,11 +1131,11 @@ flowchart LR
 | [Extension Platform](#extension-platform) | Peripheral Nerves — Integrations | 47 | 802 | → Error & Message Catalog (95) |
 | [Event Outbox & Async Job Runner](#event-outbox--async-job-runner) | Autonomic — Background & Reflexes | 12 | 136 | ← Product Information (PIM) (37) |
 | [Logging, Alerting & Notifications](#logging-alerting--notifications) | Autonomic — Background & Reflexes | 18 | 222 | ← Finance & General Ledger (99) |
-| [Project Documentation](#project-documentation) | Hippocampus — Written Memory | 544 | 6598 | ← The Brain Map (this) (318) |
+| [Project Documentation](#project-documentation) | Hippocampus — Written Memory | 546 | 6600 | ← The Brain Map (this) (318) |
 | [The Brain Map (this)](#the-brain-map-this) | Hippocampus — Written Memory | 7 | 120 | → Project Documentation (318) |
-| [Build, Deploy & Operate](#build-deploy--operate) | Motor Cortex — Build & Delivery | 91 | 472 | → Identity, RBAC & MFA (16) |
+| [Build, Deploy & Operate](#build-deploy--operate) | Motor Cortex — Build & Delivery | 90 | 502 | → Identity, RBAC & MFA (16) |
 | [Security Baseline & Attack Surface](#security-baseline--attack-surface) | Brainstem — Kernel | 59 | 523 | → Logging, Alerting & Notifications (55) |
-| [Test Suite](#test-suite) | Cerebellum — Verification | 1142 | 5554 | — |
+| [Test Suite](#test-suite) | Cerebellum — Verification | 1143 | 5554 | — |
 
 ## 5. Region detail
 
@@ -1169,7 +1169,7 @@ The whole frontend: one hand-written vanilla-JS single-page app, no framework an
 - ← **Identity, RBAC & MFA** — 1 relationship, 1 inferred
 - ← **Error & Message Catalog** — declared: error envelope
 
-<details><summary>167 files</summary>
+<details><summary>172 files</summary>
 
 - [public/app.js](../../public/app.js)
 - [public/brand-logo-dark.png](../../public/brand-logo-dark.png)
@@ -1180,6 +1180,8 @@ The whole frontend: one hand-written vanilla-JS single-page app, no framework an
 - [public/favicon-16.png](../../public/favicon-16.png)
 - [public/favicon.png](../../public/favicon.png)
 - [public/favicon.svg](../../public/favicon.svg)
+- [public/guide-read.js](../../public/guide-read.js)
+- [public/guide-read.test.mjs](../../public/guide-read.test.mjs)
 - [public/image-viewer.css](../../public/image-viewer.css)
 - [public/image-viewer.js](../../public/image-viewer.js)
 - [public/index.html](../../public/index.html)
@@ -1194,6 +1196,7 @@ The whole frontend: one hand-written vanilla-JS single-page app, no framework an
 - [public/row-actions.js](../../public/row-actions.js)
 - [public/shell-identity.js](../../public/shell-identity.js)
 - [public/shell-nav.js](../../public/shell-nav.js)
+- [public/shell-quick.js](../../public/shell-quick.js)
 - [public/shell-steady.css](../../public/shell-steady.css)
 - [public/shell-steady.js](../../public/shell-steady.js)
 - [public/shortcut-codes.json](../../public/shortcut-codes.json)
@@ -1248,6 +1251,8 @@ The whole frontend: one hand-written vanilla-JS single-page app, no framework an
 - [public/view-golive.js](../../public/view-golive.js)
 - [public/view-gstr-files.js](../../public/view-gstr-files.js)
 - [public/view-gstr1-lock.js](../../public/view-gstr1-lock.js)
+- [public/view-guide.css](../../public/view-guide.css)
+- [public/view-guide.js](../../public/view-guide.js)
 - [public/view-handoff.js](../../public/view-handoff.js)
 - [public/view-help-steps.js](../../public/view-help-steps.js)
 - [public/view-help.js](../../public/view-help.js)
@@ -4372,7 +4377,7 @@ The big 3 (micro_checklist / project_ledger / ai_handover) plus the guides, SOPs
 - → **Reporting Engine** — 2 relationships, 2 inferred
 - → **Expense Management** — 1 relationship, 1 inferred
 - ← **The Brain Map (this)** — 318 relationships, 1 inferred
-- ← **Build, Deploy & Operate** — 13 relationships, 10 inferred
+- ← **Build, Deploy & Operate** — 14 relationships, 11 inferred
 - ← **Inventory & Planning** — 6 relationships, 6 inferred
 - ← **Bulk Data I/O** — 4 relationships, 4 inferred
 - ← **Error & Message Catalog** — 3 relationships, 3 inferred
@@ -4380,7 +4385,7 @@ The big 3 (micro_checklist / project_ledger / ai_handover) plus the guides, SOPs
 - ← **Tenancy, Packaging & Settings** — 3 relationships, 3 inferred
 - ← **Extension Platform** — 2 relationships, 2 inferred
 
-<details><summary>544 files</summary>
+<details><summary>546 files</summary>
 
 - [CONTRIBUTING.md](../../CONTRIBUTING.md)
 - [README.md](../../README.md)
@@ -4540,6 +4545,7 @@ The big 3 (micro_checklist / project_ledger / ai_handover) plus the guides, SOPs
 - [docs/kb/getting-started/finding-your-way-around.md](../../docs/kb/getting-started/finding-your-way-around.md)
 - [docs/kb/getting-started/first-login.md](../../docs/kb/getting-started/first-login.md)
 - [docs/kb/getting-started/first-order.md](../../docs/kb/getting-started/first-order.md)
+- [docs/kb/getting-started/guide.md](../../docs/kb/getting-started/guide.md)
 - [docs/kb/getting-started/how-a-sale-works.md](../../docs/kb/getting-started/how-a-sale-works.md)
 - [docs/kb/getting-started/how-buying-works.md](../../docs/kb/getting-started/how-buying-works.md)
 - [docs/kb/getting-started/keyboard-shortcuts.md](../../docs/kb/getting-started/keyboard-shortcuts.md)
@@ -4848,6 +4854,7 @@ The big 3 (micro_checklist / project_ledger / ai_handover) plus the guides, SOPs
 - [internal/kb/content/articles/first-login.html](../../internal/kb/content/articles/first-login.html)
 - [internal/kb/content/articles/first-order.html](../../internal/kb/content/articles/first-order.html)
 - [internal/kb/content/articles/glossary.html](../../internal/kb/content/articles/glossary.html)
+- [internal/kb/content/articles/guide.html](../../internal/kb/content/articles/guide.html)
 - [internal/kb/content/articles/how-a-sale-works.html](../../internal/kb/content/articles/how-a-sale-works.html)
 - [internal/kb/content/articles/how-buying-works.html](../../internal/kb/content/articles/how-buying-works.html)
 - [internal/kb/content/articles/hr-payroll.html](../../internal/kb/content/articles/hr-payroll.html)
@@ -4977,14 +4984,14 @@ manage.ps1 (start/stop/backup/restore/drill), promote.ps1 (worktree → build �
 - `referenceFiles()` — [cmd/gendocs/main.go](../../cmd/gendocs/main.go#L128) · degree 17
 - `pageInventoryFiles()` — [cmd/gendocs/pages.go](../../cmd/gendocs/pages.go#L44) · degree 16
 - `Send-Tg()` — [release/scripts/Watch-Telegram.ps1](../../release/scripts/Watch-Telegram.ps1#L250) · degree 15
+- `Invoke-Action()` — [scripts/manage.ps1](../../scripts/manage.ps1#L614) · degree 13
 - `.note()` — [cmd/gendocs/command_catalog.go](../../cmd/gendocs/command_catalog.go#L654) · degree 12
 - `scorecardFiles()` — [cmd/gendocs/scorecard.go](../../cmd/gendocs/scorecard.go#L39) · degree 12
-- `Invoke-DeskCommand()` — [release/scripts/Watch-Telegram.ps1](../../release/scripts/Watch-Telegram.ps1#L441) · degree 10
 
 **Wired to**
 
 - → **Identity, RBAC & MFA** — 16 relationships, 9 inferred
-- → **Project Documentation** — 13 relationships, 10 inferred
+- → **Project Documentation** — 14 relationships, 11 inferred
 - → **HTTP Edge & Middleware** — 5 relationships, 5 inferred
 - → **Persistence & Migrations** — 5 relationships, 5 inferred
 - → **Security Baseline & Attack Surface** — 4 relationships, 4 inferred
@@ -5000,7 +5007,7 @@ manage.ps1 (start/stop/backup/restore/drill), promote.ps1 (worktree → build �
 - ← **Point of Sale** — 1 relationship, 1 inferred
 - ← **Procurement & Vendors** — 1 relationship, 1 inferred
 
-<details><summary>91 files</summary>
+<details><summary>90 files</summary>
 
 - [.dockerignore](../../.dockerignore)
 - [.gitattributes](../../.gitattributes)
@@ -5086,7 +5093,6 @@ manage.ps1 (start/stop/backup/restore/drill), promote.ps1 (worktree → build �
 - [release/test-times.json](../../release/test-times.json)
 - [scripts/audit_master_id_code_drift.sql](../../scripts/audit_master_id_code_drift.sql)
 - [scripts/environments.json](../../scripts/environments.json)
-- [scripts/gen_bulk_purchase_template.py](../../scripts/gen_bulk_purchase_template.py)
 - [scripts/gen_error_catalog.py](../../scripts/gen_error_catalog.py)
 - [scripts/gen_pin_directory.py](../../scripts/gen_pin_directory.py)
 - [scripts/manage.ps1](../../scripts/manage.ps1)
@@ -5113,7 +5119,7 @@ Every *_test.go in the tree plus the shared test-DB fixture. Deliberately exclud
 - `newMC1481()` — [engines/moving_cost_test.go](../../engines/moving_cost_test.go#L26) · degree 120
 - `stage140Tenant()` — [engines/guide_enhancement_till_close_test.go](../../engines/guide_enhancement_till_close_test.go#L12) · degree 80
 
-<details><summary>1142 files</summary>
+<details><summary>1143 files</summary>
 
 - [cmd/doclint/capabilities_test.go](../../cmd/doclint/capabilities_test.go)
 - [cmd/doclint/external_test.go](../../cmd/doclint/external_test.go)
@@ -6257,15 +6263,16 @@ Every *_test.go in the tree plus the shared test-DB fixture. Deliberately exclud
 - [internal/testfault/testfault.go](../../internal/testfault/testfault.go)
 - [internal/webasset/comment_strip_test.go](../../internal/webasset/comment_strip_test.go)
 - [internal/webasset/served_files_test.go](../../internal/webasset/served_files_test.go)
+- [internal/webasset/window_calls_test.go](../../internal/webasset/window_calls_test.go)
 
 </details>
 
 ## 6. What the brain does not know yet
 
-Nothing — every one of the 3776 files in the working tree is claimed by a region (100.0% coverage). When that stops being true, the unclaimed files get listed here and `update-brain.ps1 -Check` fails, which is the signal to add a `match` pattern (or a whole new region) to `brain.map.json`.
+Nothing — every one of the 3783 files in the working tree is claimed by a region (100.0% coverage). When that stops being true, the unclaimed files get listed here and `update-brain.ps1 -Check` fails, which is the signal to add a `match` pattern (or a whole new region) to `brain.map.json`.
 
 Two other things the brain is honest about not seeing:
 
-- **2933 of 3776 files are parsed into the call graph.** The rest — `.sql` migrations, JSON industry profiles, PowerShell, CI config, Markdown — are filed into regions by path, but contribute no symbols or edges, because graphify has no extractor for them. A region can therefore be substantial and still show few symbols.
+- **2933 of 3783 files are parsed into the call graph.** The rest — `.sql` migrations, JSON industry profiles, PowerShell, CI config, Markdown — are filed into regions by path, but contribute no symbols or edges, because graphify has no extractor for them. A region can therefore be substantial and still show few symbols.
 - **2712 graph nodes are external type references** (`sql.Tx`, `context.Context` and friends) with no source file of their own. They belong to no region by design.
 

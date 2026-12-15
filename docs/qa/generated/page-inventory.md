@@ -11,13 +11,13 @@ Stage 135.5. Each front-end file, the screens the shell routes to it, and each A
 
 | Count | |
 |---|---|
-| Front-end files with screens or API calls | 163 |
-| Screens in the shell registry | 91 |
-| File-to-route actions | 1464 |
+| Front-end files with screens or API calls | 164 |
+| Screens in the shell registry | 92 |
+| File-to-route actions | 1471 |
 | Registered `/api` routes | 1260 |
 | Routes no front-end file calls | 252 |
-| Calls matching no route | 5 |
-| Routes no test reaches | 144 |
+| Calls matching no route | 6 |
+| Routes no test reaches | 143 |
 
 ## Screens and front-end files
 
@@ -54,7 +54,7 @@ Owners: Shared contract across M01–M30. Live inspection: not recorded.
 | ANY | `/api/v1/doc/{doctype}/{id}` | `handleGenericDoc` |  | signed-in: doc.default | every signed-in role | `SupplierCodeForUser`, `ModuleForDoctype` +110 | `internal/server/action_only_status_test.go` +226 |
 | ANY | `/api/v1/doc/{doctype}` | `handleGenericDoc` |  | signed-in: doc.default | every signed-in role | `SupplierCodeForUser`, `ModuleForDoctype` +110 | `internal/server/action_only_status_test.go` +228 |
 | GET | `/api/v1/grn-steps` | `handleGRNStepsInbox` | procurement | signed-in: procurement.default | every signed-in role | `GRNStepAllowed`, `ListGRNInbox` +1 | `engines/grn_inbox_stage148_49_test.go` +10 |
-| GET | `/api/v1/heals` | `handleListHeals` |  | signed-in: master.data-healer | every signed-in role | `ListHeals`, `IsSuperAdmin` | `internal/server/handlers_data_healer_test.go` +11 |
+| GET | `/api/v1/heals` | `handleListHeals` |  | signed-in: master.data-healer | every signed-in role | `ListHealsQuick`, `ListHeals` +1 | `internal/server/handlers_data_healer_test.go` +11 |
 | GET | `/api/v1/health` | `handleHealth` |  | public: health.default | anyone | - | `internal/server/pool_exhaustion_49105_test.go` |
 | GET | `/api/v1/images` | `handleListOwnerImages` |  | signed-in: images.default | every signed-in role | `ImageOwnerDoctype`, `ItemImagesOrDesign` +1 | `engines/image_drive_test.go` +1 |
 | POST | `/api/v1/images` | `handleUploadOwnerImage` |  | signed-in: images.default | every signed-in role | `ImageOwnerDoctype`, `SaveOwnerImage` | `engines/pim_ai_photo_attempts_test.go` +2 |
@@ -922,7 +922,7 @@ Owners: not in the plan's table. Live inspection: not recorded.
 | POST | `/api/v1/heals/past-names/preview` | `handlePastRenamePreview` |  | admin: master.data-healer | Super Admin, Admin | `PastRenamePreviewFor` | `internal/server/handlers_data_healer_test.go` +1 |
 | GET | `/api/v1/heals/{id}/records` | `handleHealRecords` |  | signed-in: master.data-healer | every signed-in role | `HealRecords` | `internal/server/handlers_data_healer_test.go` +10 |
 | POST | `/api/v1/heals/{id}/run` | `handleRunHeal` |  | signed-in: master.data-healer | every signed-in role | `RunHeal` | `internal/server/handlers_data_healer_test.go` +10 |
-| GET | `/api/v1/heals` | `handleListHeals` |  | signed-in: master.data-healer | every signed-in role | `ListHeals`, `IsSuperAdmin` | `internal/server/handlers_data_healer_test.go` +11 |
+| GET | `/api/v1/heals` | `handleListHeals` |  | signed-in: master.data-healer | every signed-in role | `ListHealsQuick`, `ListHeals` +1 | `internal/server/handlers_data_healer_test.go` +11 |
 
 ### `public/view-data-quality.js`
 
@@ -1132,6 +1132,21 @@ Owners: not in the plan's table. Live inspection: not recorded.
 | POST | `/api/v1/finance/gstr1-filed/{month}` | `handleGSTR1MarkFiled` |  | signed-in: finance.post | Super Admin, Admin, Administrator, Accounts Payable, Accounts Receivable, Accountant | `CanManagePeriodClose`, `MarkGSTR1Filed` | `engines/gst_returns_files_test.go` +1 |
 | GET | `/api/v1/finance/gstr1-filed` | `handleGSTR1FiledMonths` |  | signed-in: finance.default | every signed-in role | `CanManagePeriodClose`, `ListGSTR1FiledMonths` | `engines/gstr1_lock_test.go` |
 
+### `public/view-guide.js`
+
+Screens: Guide (`#/view/guide`; help: Guide: type the job, verified 2026-12-15).  
+Owners: not in the plan's table. Live inspection: not recorded.
+
+| Method | Route | Handler | Gate | Capability | Roles | Command | Tests |
+|---|---|---|---|---|---|---|---|
+| GET | `/api/v1/approval/pending` | `handleListPendingApprovals` |  | signed-in: approval.default | every signed-in role | `ListPendingApprovals`, `ScopeConstraints` +3 | `internal/server/hr_journeys_test.go` +11 |
+| GET | `/api/v1/doc-find` | `handleDocFind` |  | signed-in: doc.default | every signed-in role | - | `internal/server/doc_find_test.go` +1 |
+| GET | `/api/v1/doc/{doctype}/meta` | `handleGetDocTypeMeta` |  | signed-in: doc.default | every signed-in role | `GetDocTypeMeta`, `FilterFieldMetaForRole` +3 | `internal/server/action_only_status_test.go` +51 |
+| ANY | `/api/v1/doc/{doctype}` | `handleGenericDoc` |  | signed-in: doc.default | every signed-in role | `SupplierCodeForUser`, `ModuleForDoctype` +110 | `internal/server/action_only_status_test.go` +228 |
+| GET | `/api/v1/me/stores` | `handleMyStores` |  | signed-in: me.default | every signed-in role | `ResolveLiveUserState`, `StoresFor` | `internal/server/screen_burst_test.go` +6 |
+| POST | `/api/v1/procurement/purchase-order/preview` | `handlePreviewPurchaseOrder` | procurement | signed-in: procurement.default | every signed-in role | `PriceDesignRows`, `StampPOPricing` +3 | `internal/server/po_design_agreement_test.go` +9 |
+| GET | `/api/v1/reports/ask` | `handleReportAsk` | reports | signed-in: reports.default | every signed-in role | `AskSuggest`, `AskQuestion` | `engines/inventory_store_filter_test.go` +4 |
+
 ### `public/view-handoff.js`
 
 Owners: M12, M13, M28. Live inspection: not recorded.
@@ -1268,7 +1283,7 @@ Owners: not in the plan's table. Live inspection: not recorded.
 | GET | `/api/v1/data-quality` | `handleListDataQuality` |  | signed-in: master.data-quality | every signed-in role | `ListDataQualityIssues` | `engines/data_quality_queue_test.go` |
 | GET | `/api/v1/doc-find` | `handleDocFind` |  | signed-in: doc.default | every signed-in role | - | `internal/server/doc_find_test.go` +1 |
 | GET | `/api/v1/grn-steps` | `handleGRNStepsInbox` | procurement | signed-in: procurement.default | every signed-in role | `GRNStepAllowed`, `ListGRNInbox` +1 | `engines/grn_inbox_stage148_49_test.go` +10 |
-| GET | `/api/v1/heals` | `handleListHeals` |  | signed-in: master.data-healer | every signed-in role | `ListHeals`, `IsSuperAdmin` | `internal/server/handlers_data_healer_test.go` +11 |
+| GET | `/api/v1/heals` | `handleListHeals` |  | signed-in: master.data-healer | every signed-in role | `ListHealsQuick`, `ListHeals` +1 | `internal/server/handlers_data_healer_test.go` +11 |
 | GET | `/api/v1/health` | `handleHealth` |  | public: health.default | anyone | - | `internal/server/pool_exhaustion_49105_test.go` |
 | GET | `/api/v1/images` | `handleListOwnerImages` |  | signed-in: images.default | every signed-in role | `ImageOwnerDoctype`, `ItemImagesOrDesign` +1 | `engines/image_drive_test.go` +1 |
 | POST | `/api/v1/images` | `handleUploadOwnerImage` |  | signed-in: images.default | every signed-in role | `ImageOwnerDoctype`, `SaveOwnerImage` | `engines/pim_ai_photo_attempts_test.go` +2 |
@@ -2259,8 +2274,8 @@ Owners: M29. Live inspection: not recorded.
 | POST | `/api/v1/admin/role-permissions` | `handleRolePermissions` |  | admin: admin.role-permissions | Super Admin, Admin | `PreviewRoleGrantChange`, `ChangeRoleGrants` | `internal/server/role_change_test.go` +1 |
 | GET | `/api/v1/admin/roles/landing` | `handleRoleLanding` |  | admin: admin.roles | Super Admin, Admin | `SetRoleLanding`, `ResolveRoleLanding` +1 | `internal/server/shell_ui_contract_test.go` +1 |
 | POST | `/api/v1/admin/roles/landing` | `handleRoleLanding` |  | admin: admin.roles | Super Admin, Admin | `SetRoleLanding`, `ResolveRoleLanding` +1 | `internal/server/shell_ui_contract_test.go` +1 |
-| GET | `/api/v1/admin/roles/stores` | `handleRoleStores` |  | admin: admin.roles | Super Admin, Admin | `ListRoleStoreAccess`, `GetRoleStoreAccess` +3 | `internal/server/role_change_test.go` +2 |
-| POST | `/api/v1/admin/roles/stores` | `handleRoleStores` |  | admin: admin.roles | Super Admin, Admin | `ListRoleStoreAccess`, `GetRoleStoreAccess` +3 | `internal/server/role_change_test.go` +2 |
+| GET | `/api/v1/admin/roles/stores` | `handleRoleStores` |  | admin: admin.roles | Super Admin, Admin | `ListRoleStoreAccess`, `GetRoleStoreAccess` +3 | `internal/server/role_change_test.go` +3 |
+| POST | `/api/v1/admin/roles/stores` | `handleRoleStores` |  | admin: admin.roles | Super Admin, Admin | `ListRoleStoreAccess`, `GetRoleStoreAccess` +3 | `internal/server/role_change_test.go` +3 |
 | GET | `/api/v1/admin/roles` | `handleListRoles` |  | admin: admin.roles | Super Admin, Admin | - | `internal/server/setup_operator_test.go` +1 |
 | POST | `/api/v1/admin/roles` | `handleCreateRole` |  | admin: admin.roles | Super Admin, Admin | `RoleTemplateFor`, `ApplyRoleTemplateMigration` | `internal/server/setup_operator_test.go` +6 |
 | GET | `/api/v1/admin/users` | `handleListUsers` |  | admin: admin.users | Super Admin, Admin | `NotSupportUserSQL` | `internal/server/bld020_boundary_matrix_test.go` +3 |
@@ -2415,7 +2430,7 @@ Owners: M07, M10, M20. Live inspection: not recorded.
 | POST | `/api/v1/stock-locations/defaults` | `handleStockLocationDefault` |  | admin: admin.stock_locations | Super Admin, Admin | `SetStockLocationDefault` | `engines/stock_defaults_test.go` +1 |
 | GET | `/api/v1/stock-locations/doc-lines` | `handleStockDocLines` |  | signed-in: inventory.default | every signed-in role | `UserStoreAccess`, `ValidateUserMayWorkAt` +2 | `engines/stock_locations_doc_lines_test.go` +2 |
 | POST | `/api/v1/stock-locations/move` | `handleMoveStock` |  | signed-in: inventory.default | every signed-in role | `UserStoreAccess`, `ValidateUserMayWorkAt` +1 | `internal/server/admission_till_write_test.go` +5 |
-| POST | `/api/v1/stock-locations/stores` | `handleStoreStockLocations` |  | admin: admin.stock_locations | Super Admin, Admin | `SetStoreStockLocations` | **none** |
+| POST | `/api/v1/stock-locations/stores` | `handleStoreStockLocations` |  | admin: admin.stock_locations | Super Admin, Admin | `SetStoreStockLocations` | `engines/stock_locations_test.go` |
 | GET | `/api/v1/stock-locations` | `handleStockLocations` |  | signed-in: inventory.default | every signed-in role | `ListStockLocations`, `ListStores` +4 | `engines/inventory_stock_location_split_test.go` +6 |
 | POST | `/api/v1/stock-locations` | `handleStockLocations` |  | admin: admin.stock_locations | Super Admin, Admin | `ListStockLocations`, `ListStores` +4 | `engines/inventory_stock_location_split_test.go` +6 |
 
@@ -2442,11 +2457,11 @@ Owners: M07, M10, M20. Live inspection: not recorded.
 
 | Method | Route | Handler | Gate | Capability | Roles | Command | Tests |
 |---|---|---|---|---|---|---|---|
-| GET | `/api/v1/admin/roles/stores` | `handleRoleStores` |  | admin: admin.roles | Super Admin, Admin | `ListRoleStoreAccess`, `GetRoleStoreAccess` +3 | `internal/server/role_change_test.go` +2 |
-| POST | `/api/v1/admin/roles/stores` | `handleRoleStores` |  | admin: admin.roles | Super Admin, Admin | `ListRoleStoreAccess`, `GetRoleStoreAccess` +3 | `internal/server/role_change_test.go` +2 |
+| GET | `/api/v1/admin/roles/stores` | `handleRoleStores` |  | admin: admin.roles | Super Admin, Admin | `ListRoleStoreAccess`, `GetRoleStoreAccess` +3 | `internal/server/role_change_test.go` +3 |
+| POST | `/api/v1/admin/roles/stores` | `handleRoleStores` |  | admin: admin.roles | Super Admin, Admin | `ListRoleStoreAccess`, `GetRoleStoreAccess` +3 | `internal/server/role_change_test.go` +3 |
 | POST | `/api/v1/admin/users/location` | `handleSetUserLocation` |  | admin: admin.users | Super Admin, Admin | `IsPlatformSupportUser`, `SetUserDepartment` +3 | `internal/server/platform_support_test.go` +9 |
-| GET | `/api/v1/admin/users/stores` | `handleUserStores` |  | admin: admin.users | Super Admin, Admin | `ListStores`, `IsPlatformSupportUser` +3 | `internal/server/platform_support_test.go` +6 |
-| POST | `/api/v1/admin/users/stores` | `handleUserStores` |  | admin: admin.users | Super Admin, Admin | `ListStores`, `IsPlatformSupportUser` +3 | `internal/server/platform_support_test.go` +6 |
+| GET | `/api/v1/admin/users/stores` | `handleUserStores` |  | admin: admin.users | Super Admin, Admin | `ListStores`, `IsPlatformSupportUser` +3 | `internal/server/platform_support_test.go` +7 |
+| POST | `/api/v1/admin/users/stores` | `handleUserStores` |  | admin: admin.users | Super Admin, Admin | `ListStores`, `IsPlatformSupportUser` +3 | `internal/server/platform_support_test.go` +7 |
 | GET | `/api/v1/me/stores` | `handleMyStores` |  | signed-in: me.default | every signed-in role | `ResolveLiveUserState`, `StoresFor` | `internal/server/screen_burst_test.go` +6 |
 | POST | `/api/v1/me/working-store` | `handleSwitchWorkingStore` |  | signed-in: me.default | every signed-in role | `SwitchWorkingStore`, `ResolveLiveUserState` +2 | `internal/server/sign_in_test.go` +13 |
 
@@ -2553,8 +2568,8 @@ Owners: M29. Live inspection: not recorded.
 | POST | `/api/v1/admin/users/reset-mfa` | `handleAdminResetUserMFA` |  | admin: admin.users | Super Admin, Admin | `IsPlatformSupportUser` | `internal/server/mfa_recovery_test.go` +1 |
 | POST | `/api/v1/admin/users/reset-password` | `handleRequestPasswordReset` |  | admin: admin.users | Super Admin, Admin | `IsPlatformSupportUser`, `RequestAdminPasswordReset` | `internal/server/admin_password_reset_test.go` +1 |
 | POST | `/api/v1/admin/users/status` | `handleSetUserStatus` |  | admin: admin.users | Super Admin, Admin | `IsPlatformSupportUser`, `MarkUserReactivated` +1 | `internal/server/platform_support_test.go` +6 |
-| GET | `/api/v1/admin/users/stores` | `handleUserStores` |  | admin: admin.users | Super Admin, Admin | `ListStores`, `IsPlatformSupportUser` +3 | `internal/server/platform_support_test.go` +6 |
-| POST | `/api/v1/admin/users/stores` | `handleUserStores` |  | admin: admin.users | Super Admin, Admin | `ListStores`, `IsPlatformSupportUser` +3 | `internal/server/platform_support_test.go` +6 |
+| GET | `/api/v1/admin/users/stores` | `handleUserStores` |  | admin: admin.users | Super Admin, Admin | `ListStores`, `IsPlatformSupportUser` +3 | `internal/server/platform_support_test.go` +7 |
+| POST | `/api/v1/admin/users/stores` | `handleUserStores` |  | admin: admin.users | Super Admin, Admin | `ListStores`, `IsPlatformSupportUser` +3 | `internal/server/platform_support_test.go` +7 |
 | POST | `/api/v1/admin/users/supplier` | `handleSetUserSupplier` |  | admin: admin.users | Super Admin, Admin | `IsPlatformSupportUser` | `internal/server/platform_support_test.go` |
 | GET | `/api/v1/admin/users` | `handleListUsers` |  | admin: admin.users | Super Admin, Admin | `NotSupportUserSQL` | `internal/server/bld020_boundary_matrix_test.go` +3 |
 | POST | `/api/v1/admin/users` | `handleCreateUser` |  | admin: admin.users | Super Admin, Admin | `IsSuperAdmin`, `IsPlatformTenant` +8 | `internal/server/bld020_boundary_matrix_test.go` +16 |
@@ -2680,11 +2695,11 @@ Owners: M08–M11. Live inspection: not recorded.
 | GET | `/api/v1/wms/labor/plan` | `handleLaborPlan` | wms | signed-in: wms.default | every signed-in role | `GetLaborPlan` | `engines/wms_labour_billing_depth_test.go` |
 | GET | `/api/v1/wms/labor/standard-preview` | `handleLaborStandardPreview` | wms | signed-in: wms.default | every signed-in role | `ExplainLaborStandard` | `engines/wms_outbound_work_test.go` |
 
-No screen and no API call: `api-claim.js`, `api-docs-viewer.js`, `api-docs.js`, `api-key-once.js`, `charts.js`, `db.js`, `image-viewer.js`, `photo-lighten.js`, `print-align.js`, `print-pdf.js`, `row-actions.js`, `shell-nav.js`, `shell-steady.js`, `store/sw.js`, `templates-page.js`, `theme-boot.js`, `view-api-access-grid.js`, `view-crm-messaging.js`, `view-crm-sales.js`, `view-crm-service.js`, `view-document-links.js`, `view-help-steps.js`.
+No screen and no API call: `api-claim.js`, `api-docs-viewer.js`, `api-docs.js`, `api-key-once.js`, `charts.js`, `db.js`, `guide-read.js`, `image-viewer.js`, `photo-lighten.js`, `print-align.js`, `print-pdf.js`, `row-actions.js`, `shell-nav.js`, `shell-quick.js`, `shell-steady.js`, `store/sw.js`, `templates-page.js`, `theme-boot.js`, `view-api-access-grid.js`, `view-crm-messaging.js`, `view-crm-sales.js`, `view-crm-service.js`, `view-document-links.js`, `view-help-steps.js`.
 
 ## Screens missing an owner or a help article
 
-23 of 91 screens. An owner comes from the plan's page ownership table, an article from a Knowledge Center article's `screens:` list.
+24 of 92 screens. An owner comes from the plan's page ownership table, an article from a Knowledge Center article's `screens:` list.
 
 | Screen | View | File | Owner | Help article |
 |---|---|---|---|---|
@@ -2694,6 +2709,7 @@ No screen and no API call: `api-claim.js`, `api-docs-viewer.js`, `api-docs.js`, 
 | Data Healer | `datahealer` | `public/view-data-healer.js` | missing | yes |
 | Data quality | `dataquality` | `public/view-data-quality.js` | missing | yes |
 | Gate entries | `gate-entry` | `public/view-gate-entry.js` | missing | yes |
+| Guide | `guide` | `public/view-guide.js` | missing | yes |
 | Planning | `inventory-planning` | `public/view-inventory-planning.js` | missing | yes |
 | Migration history | `migration-history` | `public/view-migration-history.js` | missing | yes |
 | Migration | `migration` | `public/view-migration.js` | missing | yes |
@@ -3002,7 +3018,7 @@ Integration, device, webhook or customer-link routes, calls built in a way the s
 | POST | `/api/v1/rfq/select-quote` | `handleSelectWinningQuote` | rfq | signed-in: rfq.default | every signed-in role | `SelectWinningQuote` | **none** |
 | POST | `/api/v1/security/csp-report` | `handleCSPReport` |  | public: security.default | anyone | - | `internal/server/cors_boundary_test.go` +2 |
 | POST | `/api/v1/shopify/{channel}/credentials` | `handleShopifyCredentials` |  | signed-in: oms.default | every signed-in role | `LoadShopifyChannel`, `ChannelCredentialFields` +2 | `engines/channel_stock_price_test.go` +9 |
-| POST | `/api/v1/shopify/{channel}/do/{action}` | `handleShopifyAction` |  | signed-in: oms.default | every signed-in role | `LoadShopifyCredential`, `CheckShopifyChannel` +12 | `engines/channel_listings_test.go` +8 |
+| POST | `/api/v1/shopify/{channel}/do/{action}` | `handleShopifyAction` |  | signed-in: oms.default | every signed-in role | `LoadShopifyCredential`, `CheckShopifyChannel` +12 | `engines/channel_listings_test.go` +9 |
 | GET | `/api/v1/shopify/{channel}/links` | `handleShopifyLinks` |  | signed-in: oms.default | every signed-in role | `ListShopifyLinks` | `engines/channel_listings_test.go` +2 |
 | GET | `/api/v1/shopify/{channel}/mismatch` | `handleShopifyMismatch` |  | signed-in: oms.default | every signed-in role | `ShopifyStockMismatch` | `engines/shopify_sync_test.go` |
 | POST | `/api/v1/shopify/{channel}/settings` | `handleShopifySettings` |  | signed-in: oms.default | every signed-in role | `SaveShopifySettings` | `engines/channel_listings_test.go` +6 |
@@ -3059,4 +3075,5 @@ A path in front-end source that no `/api` registration in routes.go matches: a c
 | `api-docs-viewer.js` | `/api/public/v1/me` |
 | `api-docs.js` | `/api/public/v1/docs/{}` |
 | `app.js` | `/api/v` |
+| `shell-quick.js` | `/api/{}` |
 | `view-crm.js` | `/api/{}` |
