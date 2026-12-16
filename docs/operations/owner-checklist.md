@@ -147,7 +147,11 @@ Send Claude a photo of each print.
 - [ ] **"go: time servers".** Sets the server clock to India's time servers (NIC / NPL). *47.16.3*
 - [ ] **4 AI photo drafts on app.** PIM › **AI Drafts**: look at D00011's two, reject I00005's two (wrong products), then say whether AI photos stay on for app. *415.2, 361.1*
 - [ ] **Reading production without a permission stop.** Add `"Bash(~/dev-tools/prod-read/prod-read.sh *)"` to `permissions.allow` in `.claude/settings.json`. Read only. *453.4*
-- [ ] **"go: private".** After the next release is live, GitHub's copy of the code becomes private. *530.1, 530.2*
+- [ ] **"go: private".** GitHub's copy of the code becomes private. Ready since 0.48.0. *530.1*
+- [ ] **"yes: SFTP".** Workflows may send a file by SFTP. It needs one small module from the Go team; Claude recommends yes. *556.13*
+- [ ] **"yes: price list GST".** Each price list says if its rates include GST. Blank keeps today's prices; Claude recommends yes. *556.16*
+- [ ] **"yes: two queries".** A small speed fix for many clients on one server; Claude recommends yes. *553.6*
+- [ ] **"yes: nine minutes".** Accept that the Release click takes about 9 minutes, not 1. *177.5*
 
 ## 5. Say "switch on"
 
@@ -188,7 +192,7 @@ These run in "report only" mode first. After the quiet time, say the word.
 
 ## 8. Lawyer and CA
 
-- [ ] **Past GSTR-1 files** (only if you filed from the ERP's file, and only months with online orders to another state). After the next release, download the month's file again from **Reports › GST Return Summary › GSTR-1 / 2B files** and send the old and the new one to your CA. *556.15*
+- [ ] **Past GSTR-1 files** (only if you filed from the ERP's file, and only months with online orders to another state). 0.48.0 has the fix: download the month's file again from **Reports › GST Return Summary › GSTR-1 / 2B files** and send the old and the new one to your CA. *556.15*
 - [ ] **CA.** Send the [CA confirmation pack](ca-confirmation-pack.md) and give Claude the signed answers. Also ask the CA to look over payables, receivables and month close. *74.0.1, 74.5.7, 47.17.4, 55.10*
 - [ ] **Lawyer: personal data.** How long to keep it (DPDP). *47.16.2*
 - [ ] **Lawyer: payments.** Who is responsible for card and payment data. *47.16.5*
@@ -209,7 +213,7 @@ Claude runs each drill with you; you only pick the time.
 
 ## 10. Release and deploy
 
-- [ ] When the other sessions' work is finished, say "release", then "deploy". *177.3, 177.5*
+- [ ] When the other sessions' work is finished, say "release", then "deploy". *177.3*
 - [ ] After the deploy: on **My Profile**, add a passkey with your phone or a security key, sign out, and sign in with it. *49.2.3*
 - [ ] After the deploy: print one label of each printer type (sticker, TSC, Zebra). *184.1*
 

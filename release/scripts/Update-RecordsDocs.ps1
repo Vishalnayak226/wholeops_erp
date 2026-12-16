@@ -35,7 +35,7 @@ try {
         # lines going into the commit count.
         $blob = ("$((Invoke-Native -Exe 'git' -Arguments @('-C', $repo, 'ls-files', '-s', '--', $f))[0])" -split '\s+')[1]
         if (-not $blob) { throw "$f is not in the index" }
-        Invoke-Native -Exe 'git' -Arguments @('-C', $wt, 'update-index', '--cacheinfo', "100644,$blob,$f") | Out-Null
+        Invoke-Native -Exe 'git' -Arguments @('-C', $wt, 'update-index', '--add', '--cacheinfo', "100644,$blob,$f") | Out-Null
         Invoke-Native -Exe 'git' -Arguments @('-C', $wt, 'checkout-index', '-f', '--', $f) | Out-Null
     }
     & pwsh -NoProfile -File (Join-Path $wt 'docs\update-docs.ps1') -Group Content

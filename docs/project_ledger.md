@@ -44,6 +44,15 @@ Started as a static, client-side HTML dashboard. Brand/Style data lived in a moc
 > This file carries the project genesis/architecture sections plus SS 63 onward.
 > Append new Stage sections here as usual.
 
+## 683. "Once all done, Wait for all, Push and release. DOn't wait for approval. Just do it" - 0.48.0 live on app and minn (2026-12-16, ask 559, Wait, push, and release [f30713]; records only)
+
+- **Waited, then released:** asks 553, 555, 556, 557 and 558 finished between 11:16 and 15:12, the last check on the combined tree. The click shipped the whole tree (333 files, nothing held) as 0.48.0 = bed1dad. GitHub passed all 14 jobs first time in 18 minutes.
+- **What went live:** one-press order, courier, make-and-bill and day-end steps, value rules and workflows (§682), the Easy Guide and manual (§681), the Guide that reads along and knows the whole ERP (§679, §680), and the setup fixes (§678).
+- **Deploy:** three migrations, each adding only new tables, fields and rights; no client record changed. Backup and rollback copy taken. edgecheck 29 of 29 on both hosts; server log clean. One default changed: a stock move keeps a piece promised to an order (§682).
+- **What the run proved:** the browser budgets met every limit in one pass, so a passing release bills 73 GitHub minutes, down from 110 (530.2, 530.7 Done; 543.5 Done). The click's own gates take about 8m40s against a one-minute target (177.5, owner's decision).
+- **Fixed on the way (559.2):** `Update-RecordsDocs.ps1` stopped when a records commit held a new file.
+- Item ids: micro_checklist 559.1, 559.2 and the ask 559 run header.
+
 ## 682. "lets make it simple and working ... two three clicks ... Auto posted everthing" / "Plan it 1st ... Then Start building ... prepare brd,prd ... In the end present to ceo" - the daily journeys of every module in one or two clicks, rules and workflows in plain words, and the books tied by one test (2026-12-16, ask 556, Omnichannel ERP planning and build [efc236]; engines/oms_process.go, engines/reserved_stock.go, internal/formula/, engines/pim_value_rules.go, engines/workflow.go, engines/manufacturing_bill.go, engines/day_end.go, engines/order_charges.go, engines/gst_place_of_supply.go, public/view-oms-steps.js, public/view-pim-value-rules.js, public/view-workflows.js, public/view-day-end.js)
 
 - **The plan:** every module's main journey was counted on the 0.47.0 screens first ([BRD](product/one-click-flows-brd-2026-12-16.md)), then designed ([PRD](product/one-click-flows-prd-2026-12-16.md)). Most of the vision was in the ERP already; eight gaps were not.
@@ -102,11 +111,11 @@ Started as a static, client-side HTML dashboard. Brand/Style data lived in a moc
   - **553.3** a store with no salesman left Save bill grey and silent; the till and guided setup now say what is missing.
   - **553.4** the worked example in the guide is rewritten from the walk.
 - **Walked again on the fixed build** on three more new clients: purchase order `PO/MSH/2627/0001` with the store already in both address boxes, the salesman message, a ₹499 sale, the till closed at zero, and the top bar on the new store straight after its save. That last check failed the first time (the server lists `HO` itself, so the page's test never fired) and was fixed.
-- **The load mix (370.14):** not repeated yet. A first try had 7 of the 8 clients and showed no gain (reads p95 107 ms against 97, writes 363 ms against 363). The full run waits for a quiet laptop; its result goes in `docs/qa/journeylab/` and item 370.14.
+- **The load mix (370.14):** repeated on 0.48.0 as pushed, all 8 clients, same 6,767 pages as November. It passes with no failed page, but nothing got faster: reads p95 118 ms against 97, writes 400 against 363, a typical sale 234 ms against 175; only the slowest sale improved (722 ms against 1,323). The added time is query planning (57 ms a request against 42). Two queries planned afresh on every call are 15% of it; 553.6 asks the owner whether to prepare them. Figures: [journey lab](operations/journeylab.md). The run also applied 0.48.0's three migrations to 8 clients on 0.47.0 without an error.
 - **Four security pages past review (553.5):** gate G7 stops a release on them. They described September: no proxy in front, two-step login optional, no shared-device sign-in, and no way for the operator to open a client's account. All four were false by now and are corrected, as is the sidebar table in the "Finding your way around" help page.
 - **Decisions taken (554):** the release's browser budgets stop after one run per profile when it meets every budget, and run two more only when it does not (530.7 b); the guard tests run once, on GitHub, not on the laptop too (177.5, 543.5 b; `-LocalGuards` brings them back). Both prove themselves at the next release. The repository goes private after it, on the owner's "go: private" (530.1).
 - No migration, no new route, no data change at a deploy. Nothing committed: not asked.
-- Item ids: micro_checklist 370.10, 370.14, 553.1-553.5, 530.1, 530.2, 530.7, 177.5, 543.5 and the ask 553 and 554 run headers.
+- Item ids: micro_checklist 370.10, 370.14, 553.1-553.6, 530.1, 530.2, 530.7, 177.5, 543.5 and the ask 553 and 554 run headers.
 
 ## 677. "once all dev done. then push and release all" / "untill than wait" / "No all approved. Once done release" - 0.47.0 live on app and minn (2026-12-15, ask 552, Push and deploy all changes [e9ee59]; records only)
 

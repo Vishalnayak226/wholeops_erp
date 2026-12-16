@@ -9,11 +9,11 @@ audience: [maintainers, qa]
 applies_to: scratch copies only, never client data
 authority: source
 confidentiality: internal
-last_verified: 2026-11-28
+last_verified: 2026-12-16
 review_by: 2027-02-10
 supersedes: none
 superseded_by: none
-verification_scope: journeys, a 15-minute soak and an epic compare run on a scratch copy on 2026-11-10 (erp-5c); a 200-user load run on a scratch copy on 2026-11-28 (erp-59); 8-tenant load runs of 200, 480 and 2,000 users with a 60,000-row import on a scratch copy on 2026-11-28 (ask 329); the 2,000-user run again on 2026-11-29 after 329.6 (c) and (d) (ask 347); the 24-hour soak not run
+verification_scope: journeys, a 15-minute soak and an epic compare run on a scratch copy on 2026-11-10 (erp-5c); a 200-user load run on a scratch copy on 2026-11-28 (erp-59); 8-tenant load runs of 200, 480 and 2,000 users with a 60,000-row import on a scratch copy on 2026-11-28 (ask 329); the 2,000-user run again on 2026-11-29 after 329.6 (c) and (d) (ask 347); the 8-tenant 200-user run again on 0.48.0 on 2026-12-16 (ask 553); the 24-hour soak not run
 ---
 
 # Journey lab, soak run and epic ledger
@@ -140,6 +140,7 @@ journeylab load -merge a.json,b.json -out <folder>
   | 2,000 (8×250) | FAIL | 57-58% (503, busy) | 2.8-3.0 s | 5.9-6.5 s | upload refused |
   | 480 (8×60) | FAIL | 2.83% | 1.6 s | 5.6 s | pass, 169 s |
   | 200 (8×25) | PASS | 0 | 97 ms | 363 ms | pass, 69 s |
+  | 200 (8×25), 2026-12-16, on 0.48.0 | PASS | 0 | 118 ms | 400 ms | pass, 69 s |
 
 - In every run no answer held another tenant's rows, stock fell by exactly the units sold, and every voucher balanced.
 - **Why it failed:** query planning. Each tenant's `documents` table carries 89 indexes, and the driver plans every query afresh. At 200 users a request cost the database 52 ms, 42 ms of it planning. The fix is the owner's decision (329.6).
@@ -147,7 +148,20 @@ journeylab load -merge a.json,b.json -out <folder>
   - The cost is CPU per plan, made worse by 4 cores shared with the server and the load. Planned alone, a warm item lookup takes 4.1 ms; under load it averaged 33 ms.
   - On the run's own data, dropping the 34 partial indexes the load never used cut that lookup's planning from 4.1 to 1.7 ms, and a connection's first plan from 354 to 162 ms.
   - Which indexes live clients never use is read from the live server (329.6 b); the trim and a rerun follow it.
-- Evidence: `docs/qa/journeylab/load-20261128-200943.md`, `-210555`, `-214048`, `-220940` and `load-20261129-173829.md` (the rerun).
+- **Rerun of the 200-user mix on 0.48.0, 2026-12-16 (370.14).** The same 6,767 pages and 9,326 requests on a quiet laptop. It passes every budget, but it is not faster than November:
+
+  | Measure | 2026-11-28 | 2026-12-16 |
+  |---|---|---|
+  | Sale, typical (p50) | 175 ms | 234 ms |
+  | Sale, p95 | 400 ms | 400 ms |
+  | Sale, slowest | 1,323 ms | 722 ms |
+  | Database time a request | 52.25 ms | 65.62 ms |
+  | Of it, query planning | 42.33 ms | 56.72 ms |
+  | Server CPU a request | 8.16 ms | 8.88 ms |
+
+  - The added time is planning; running the queries took slightly less. Each tenant's `documents` table went from 89 to 94 indexes in between, which adds to planning, but one run on each side does not prove the cause.
+  - Two queries planned afresh on every call took 15% of the planning time, counted over that day's two load runs: the cost-center lookup on each ledger posting (11 ms a call, about three a sale) and the CRM idle check (49 ms a call, for each tenant). Item 553.6 covers them.
+- Evidence: `docs/qa/journeylab/load-20261128-200943.md`, `-210555`, `-214048`, `-220940`, `load-20261129-173829.md` (the 2,000-user rerun) and `load-20261216-104535.md` (the 200-user rerun).
 
 ## Epic ledger
 

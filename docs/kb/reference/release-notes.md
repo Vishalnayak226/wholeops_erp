@@ -19,9 +19,11 @@ applies_to: source registries; not release acceptance
 
 # Release notes
 
-Generated from `docs/project_ledger.md`'s own Stage sections - the newest **223** of **519** entries as of this build. Each excerpt is that section's own opening paragraph, not a rewritten summary, so it reads like an engineering build log because that is what it is. Older entries, and the full detail behind any entry, including what was verified and how, are in the ledger itself.
+Generated from `docs/project_ledger.md`'s own Stage sections - the newest **223** of **520** entries as of this build. Each excerpt is that section's own opening paragraph, not a rewritten summary, so it reads like an engineering build log because that is what it is. Older entries, and the full detail behind any entry, including what was verified and how, are in the ledger itself.
 
 ## 2026-12-16
+
+**"Once all done, Wait for all, Push and release. DOn't wait for approval. Just do it" - 0.48.0 live on app and minn** *(ask 559, Wait, push, and release [f30713]; records only)*
 
 **"lets make it simple and working ... two three clicks ... Auto posted everthing" / "Plan it 1st ... Then Start building ... prepare brd,prd ... In the end present to ceo" - the daily journeys of every module in one or two clicks, rules and workflows in plain words, and the books tied by one test** *(ask 556, Omnichannel ERP planning and build [efc236]; engines/oms_process.go, engines/reserved_stock.go, internal/formula/, engines/pim_value_rules.go, engines/workflow.go, engines/manufacturing_bill.go, engines/day_end.go, engines/order_charges.go, engines/gst_place_of_supply.go, public/view-oms-steps.js, public/view-pim-value-rules.js, public/view-workflows.js, public/view-day-end.js)*
 
@@ -524,6 +526,4 @@ The roadmap records the POS cancellation retry and legacy-bin Heal attribution f
 **"Why QZ is mentioned in checklist. No where QZ should be there as in code as we eliminated aqz from erp. if marketplce rqd then fine keep it" - QZ Tray taken out of everything a user reads** *(two JS files + one Go string + guides + KB + trackers, ask 258; not committed)*
 
 **"so many are crossed in checklist and why present. Move to archive which is done" - every Done item moved out of the live tracker** *(trackers only, ask 256; not committed)*
-
-**"Build all of above" - then "Add in above, Report and all transaction also should sync seemlessly. Means each table should be updated properly.": the lag and code-quality fixes built, and every multi-table write swept so stock, money and logs save together** *(engines + db + one migration + phone pick + guides, asks 252 and 253; not committed)*
 
