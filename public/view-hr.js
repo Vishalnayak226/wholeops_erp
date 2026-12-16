@@ -28,6 +28,7 @@ const HR_TABS = [
   { id: 'certificates', label: 'Certificates expiring' },
   { id: 'accept-offer', label: 'Accept offer' },
   { id: 'onboarding-login', label: 'Login from onboarding' },
+  { id: 'joiner', label: 'New joiner' }, // 556.9
   { id: 'my-requests', label: 'My Requests' }
 ];
 // Stage 55.14: the doctype each tab reads, for hiding what a role cannot open.
@@ -37,14 +38,14 @@ const HR_TAB_DOCTYPE = {
   calibration: 'Appraisal', 'payroll-tax': 'Payslip', appraisals: 'Appraisal', training: 'TrainingRecord', grievances: 'Grievance', people: 'Employee',
   // 288.2: the pages split out of Calibration, Tax & Benefits and People.
   'rating-spread': 'Appraisal', 'pf-ecr': 'Payslip', 'form-24q': 'Payslip', arrears: 'Payslip',
-  certificates: 'TrainingRecord', 'accept-offer': 'JobOffer', 'onboarding-login': 'OnboardingChecklist',
+  certificates: 'TrainingRecord', 'accept-offer': 'JobOffer', 'onboarding-login': 'OnboardingChecklist', joiner: 'Employee',
   home: 'ExpenseClaim' // HRM home holds the expense claim tiles (284.2)
 };
 // Payroll runs, exports and loans are the hr.payroll capability's (the server
 // refuses every one of their commands without it).
 const HR_PAYROLL_TABS = ['payroll', 'payroll-export', 'loans', 'payroll-tax', 'pf-ecr', 'form-24q', 'arrears'];
 // Making a login is an admin's job (the server refuses anyone else).
-const HR_ADMIN_TABS = ['onboarding-login'];
+const HR_ADMIN_TABS = ['onboarding-login', 'joiner'];
 const hrCanRunPayroll = () => state.permissions.isAdmin || state.permissions.capabilities.has('hr.payroll');
 // Stage 151: each tab is its own HRM sidebar entry ("hr:<tab>"), so the tab strip is gone.
 const hrMenuId = tab => tab === 'my-requests' ? 'menu-hr' : `menu-hr-${tab}`;
@@ -56,7 +57,7 @@ const HR_EXTRA_PAGES = {
 };
 const HR_PEOPLE_PAGES = {
   people: 'renderHRPeopleTab', certificates: 'renderHRCertificatesTab',
-  'accept-offer': 'renderHRAcceptOfferTab', 'onboarding-login': 'renderHROnboardingLoginTab'
+  'accept-offer': 'renderHRAcceptOfferTab', 'onboarding-login': 'renderHROnboardingLoginTab', joiner: 'renderHRJoinerTab'
 };
 
 async function renderHRView(container) {

@@ -322,7 +322,16 @@ var routeCapabilities = map[string]RouteClassification{
 	"GET /api/v1/hr/salary-revisions/{id}/arrears":                     {LevelAuthenticated, "hr.payroll"},
 	"GET /api/v1/import/{doctype}/template":                            {LevelAuthenticated, "import.default"},
 	"GET /api/v1/doc-find":                                             {LevelAuthenticated, "doc.default"},      // Stage 139.3
+	"GET /api/v1/day-end":                                              {LevelAuthenticated, "approval.default"}, // 556.8
 	"GET /api/v1/inbox":                                                {LevelAuthenticated, "approval.default"}, // Stage 73.3.3
+	"GET /api/v1/workflows":                                            {LevelAuthenticated, "approval.default"}, // 556.6
+	"POST /api/v1/workflows":                                           {LevelAuthenticated, "approval.default"},
+	"GET /api/v1/workflows/help":                                       {LevelAuthenticated, "approval.default"},
+	"POST /api/v1/workflows/check":                                     {LevelAuthenticated, "approval.default"},
+	"POST /api/v1/workflows/{code}/try":                                {LevelAuthenticated, "approval.default"},
+	"GET /api/v1/workflow-runs":                                        {LevelAuthenticated, "approval.default"},
+	"POST /api/v1/workflow-runs/{id}/retry":                            {LevelAuthenticated, "approval.default"},
+	"POST /api/v1/workflow-tasks/{id}/done":                            {LevelAuthenticated, "approval.default"},
 	"GET /api/v1/integration/logs":                                     {LevelAuthenticated, "integration.default"},
 	"GET /api/v1/jobs":                                                 {LevelAuthenticated, "jobs.view"}, // 49.3.1
 	"GET /api/v1/localization":                                         {LevelAuthenticated, "localization.default"},
@@ -858,6 +867,7 @@ var routeCapabilities = map[string]RouteClassification{
 	"POST /api/v1/hr/disburse-loan":                                 {LevelAuthenticated, "hr.payroll"},
 	"POST /api/v1/hr/appraisals/{id}/calibrate":                     {LevelAuthenticated, "hr.default"},
 	"POST /api/v1/hr/onboarding/{id}/steps":                         {LevelAuthenticated, "hr.default"},
+	"POST /api/v1/hr/employees/{id}/create-login":                   {LevelAdmin, "hr.default"},         // 556.9
 	"POST /api/v1/hr/onboarding/{id}/create-login":                  {LevelAdmin, "hr.default"},         // 170.19
 	"POST /api/v1/hr/job-offers/{id}/accept":                        {LevelAuthenticated, "hr.default"}, // 170.18
 	"GET /api/v1/hr/certificates-expiring":                          {LevelAuthenticated, "hr.default"}, // 170.21
@@ -904,6 +914,8 @@ var routeCapabilities = map[string]RouteClassification{
 	"POST /api/v1/loyalty/redeem":                                   {LevelAuthenticated, "crm_loyalty.default"},
 	"POST /api/v1/manufacturing/acknowledge-bom-variance":           {LevelAuthenticated, "manufacturing.default"},
 	"POST /api/v1/manufacturing/complete":                           {LevelAuthenticated, "manufacturing.default"},
+	"GET /api/v1/manufacturing/orders/{id}/make-and-bill":           {LevelAuthenticated, "manufacturing.default"}, // 556.7
+	"POST /api/v1/manufacturing/orders/{id}/make-and-bill":          {LevelAuthenticated, "manufacturing.default"},
 	"POST /api/v1/manufacturing/confirm-operation":                  {LevelAuthenticated, "manufacturing.default"},
 	"POST /api/v1/manufacturing/issue-material":                     {LevelAuthenticated, "manufacturing.default"},
 	"POST /api/v1/manufacturing/partial-complete":                   {LevelAuthenticated, "manufacturing.default"},
@@ -978,6 +990,9 @@ var routeCapabilities = map[string]RouteClassification{
 	"POST /api/v1/oms/gate-passes/{id}/issue":                       {LevelAuthenticated, "oms.default"},
 	"POST /api/v1/oms/gate-passes/{id}/update":                      {LevelAuthenticated, "oms.default"},
 	"POST /api/v1/oms/orders/bulk":                                  {LevelAuthenticated, "oms.default"},
+	"POST /api/v1/oms/orders/process":                               {LevelAuthenticated, "oms.default"}, // 556.2
+	"POST /api/v1/oms/manifests/all":                                {LevelAuthenticated, "oms.default"}, // 556.3
+	"POST /api/v1/oms/labels.pdf":                                   {LevelAuthenticated, "oms.default"}, // 556.2
 	"POST /api/v1/oms/settlements/reconcile":                        {LevelAuthenticated, "oms.default"},
 	"POST /api/v1/oms/settlements/{id}/dispute":                     {LevelAuthenticated, "oms.default"},
 	"POST /api/v1/oms/settlements/{id}/resolve":                     {LevelAuthenticated, "oms.default"},
@@ -1041,6 +1056,14 @@ var routeCapabilities = map[string]RouteClassification{
 	"GET /api/v1/pim/media-order":                                   {LevelAuthenticated, "pim.default"},
 	"POST /api/v1/pim/media-order":                                  {LevelAuthenticated, "pim.default"},
 	"POST /api/v1/pim/design-tags":                                  {LevelAuthenticated, "pim.default"},
+	"GET /api/v1/pim/value-rules":                                   {LevelAuthenticated, "pim.default"},
+	"POST /api/v1/pim/value-rules":                                  {LevelAuthenticated, "pim.default"},
+	"GET /api/v1/pim/value-rules/help":                              {LevelAuthenticated, "pim.default"},
+	"POST /api/v1/pim/value-rules/check":                            {LevelAuthenticated, "pim.default"},
+	"POST /api/v1/pim/value-rules/run":                              {LevelAuthenticated, "pim.default"},
+	"POST /api/v1/pim/value-rules/{code}/run":                       {LevelAuthenticated, "pim.default"},
+	"POST /api/v1/pim/value-rules/{code}/undo":                      {LevelAuthenticated, "pim.default"},
+	"POST /api/v1/pim/value-rules/{code}/approve":                   {LevelAuthenticated, "pim.default"},
 	"GET /api/v1/pim/checklists":                                    {LevelAuthenticated, "pim.default"},
 	"POST /api/v1/pim/checklists":                                   {LevelAuthenticated, "pim.default"},
 	"GET /api/v1/pim/checklists/{id}":                               {LevelAuthenticated, "pim.default"},

@@ -128,7 +128,7 @@ Every WMS screen is under **WMS**. Goods come in through a Goods Receipt, which 
 > manager picks the reason, approves it in **Approvals** and posts it. One is
 > 25 short, so it goes to a second counter for a blind recount.
 
-![Cycle count: enter the counted quantities, reconcile the session, then review its lines](../img/cycle-count.webp)
+![Cycle count: the count session, Show lines and Reconcile Session](../img/cycle-count.webp)
 
 > [!HOW]
 

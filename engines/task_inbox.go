@@ -3,6 +3,7 @@
 package engines
 
 import (
+	"errors"
 	"fmt"
 	"log"
 	"sort"
@@ -44,6 +45,8 @@ type TaskInboxItem struct {
 	// Pending, Posted, Failed or Outcome unknown. Empty on rows that are a
 	// to-do rather than a transaction (an approval, a catalog task).
 	State string `json:"state,omitempty"`
+	// TaskID (556.6) is set on a workflow's task: it can be marked done here.
+	TaskID string `json:"task_id,omitempty"`
 	// NextStep (370.6) is what to do on opening the row, in a few words. A
 	// source may set its own (an order-desk queue's next action); every other
 	// row gets one from inboxNextStep, so Home and My work never show a row
@@ -270,6 +273,21 @@ func ListTaskInbox(tenantID string, scope TaskInboxScope) (*TaskInbox, error) {
 			inbox.Items = append(inbox.Items, items...)
 			inbox.Counts["crm"] += len(items)
 		}
+	}
+
+	// 556.6: what a workflow asked this role to do, at the viewer's stores; a
+	// viewer with no login record of their own sees the store they are at.
+	access, err := UserStoreAccess(tenantID, scope.UserID)
+	if errors.Is(err, errUserNotActive) {
+		access, err = StoreAccess{Home: scope.Location}, nil
+	}
+	if err != nil {
+		inbox.Errors["tasks"] = err.Error()
+	} else if items, err := WorkflowTasksFor(schema, scope.Role, access, 200); err != nil {
+		inbox.Errors["tasks"] = err.Error()
+	} else {
+		inbox.Items = append(inbox.Items, items...)
+		inbox.Counts["tasks"] += len(items)
 	}
 
 	// 5. Stage 130.16 (74.5.1, R-TX-16): tax failures, overdue balances,

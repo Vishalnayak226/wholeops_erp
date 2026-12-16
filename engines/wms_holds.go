@@ -103,6 +103,10 @@ func placeHoldTx(tx *sql.Tx, schema, holdCode, sku, locationCode, batchNo string
 		qty, sku, locationCode); err != nil {
 		return "", err
 	}
+	// 556.4: an order promised a piece now on hold finds another store.
+	if err := askPromiseCheckTx(tx, schema, sku, locationCode); err != nil {
+		return "", err
+	}
 
 	return holdID, nil
 }

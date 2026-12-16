@@ -203,6 +203,7 @@ func PostConsumptionEntry(tenantID, userName string, req ConsumptionEntryRequest
 		}
 		lines = append(lines, line)
 	}
+	keepForOrders(schema, SettingReservedMoves, stock) // 556.4
 	_, ledger, err := PostInventoryLedgerWithVoucherTx(tx, schema, req.Location, stock, false)
 	if err != nil {
 		return nil, err

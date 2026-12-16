@@ -702,6 +702,9 @@ type StockMoveRequest struct {
 	// none does; SourceDoc is the GRN, TI or TO the lines came from.
 	Lines     []StockMoveLine `json:"lines,omitempty"`
 	SourceDoc string          `json:"source_doc,omitempty"`
+	// 556.4: move what is free of each item, instead of refusing the move
+	// because an order has reserved part of it.
+	FreeOnly bool `json:"free_only,omitempty"`
 }
 
 // StockMoveLine is one item of a move.
@@ -839,17 +842,22 @@ func MoveStock(tenantID string, req StockMoveRequest, userID, username string) (
 	locking := append([]string(nil), order...)
 	sort.Strings(locking)
 	total := 0
+	keepOrders := keepsReserved(schema, SettingReservedMoves)
 	for _, sku := range locking {
 		b, found, err := readBuckets(tx, schema, sku, req.Store, true)
 		if err != nil {
 			return "", err
 		}
-		have := 0
+		have, kept := 0, 0
 		if found {
 			switch from.Bucket {
 			case "available":
-				// Stock promised to an order is not free to move.
-				have = b.of("available") - b.reserved
+				// Stock promised to an order is not free to move, unless the
+				// business lets a move take it (556.4).
+				if have = b.of("available"); keepOrders {
+					kept = b.reserved
+					have -= kept
+				}
 			case "custom":
 				_ = tx.QueryRow(fmt.Sprintf(`SELECT COALESCE(qty, 0) FROM %s.stock_location_balance WHERE sku = $1 AND location_code = $2 AND stock_location = $3 FOR UPDATE`, schema),
 					sku, req.Store, from.Code).Scan(&have)
@@ -857,11 +865,17 @@ func MoveStock(tenantID string, req StockMoveRequest, userID, username string) (
 				have = b.of(from.Bucket)
 			}
 		}
+		have = maxInt(have, 0)
+		if have < qty[sku] && req.FreeOnly {
+			if qty[sku] = have; have == 0 {
+				continue
+			}
+		}
 		if have < qty[sku] {
 			if len(order) == 1 {
-				return "", stockLocationError("STKLOC-0864", fmt.Sprintf("%s has %d of this item free at this store; %d cannot be moved.", from.Name, maxInt(have, 0), qty[sku]))
+				return "", stockLocationError("STKLOC-0864", fmt.Sprintf("%s has %d of this item free at this store%s; %d cannot be moved.", from.Name, have, keptForOrdersNote(kept), qty[sku]))
 			}
-			return "", stockLocationError("STKLOC-0864", fmt.Sprintf("%s: %s has %d free at this store; %d cannot be moved. Nothing was moved.", sku, from.Name, maxInt(have, 0), qty[sku]))
+			return "", stockLocationError("STKLOC-0864", fmt.Sprintf("%s: %s has %d free at this store%s; %d cannot be moved. Nothing was moved.", sku, from.Name, have, keptForOrdersNote(kept), qty[sku]))
 		}
 		if err := applyBucketDeltaTx(tx, schema, sku, req.Store, *from, -qty[sku]); err != nil {
 			return "", err
@@ -869,7 +883,21 @@ func MoveStock(tenantID string, req StockMoveRequest, userID, username string) (
 		if err := applyBucketDeltaTx(tx, schema, sku, req.Store, *to, qty[sku]); err != nil {
 			return "", err
 		}
+		if err := askPromiseCheckTx(tx, schema, sku, req.Store); err != nil { // 556.4
+			return "", err
+		}
 		total += qty[sku]
+	}
+	if req.FreeOnly {
+		moved := order[:0]
+		for _, sku := range order {
+			if qty[sku] > 0 {
+				moved = append(moved, sku)
+			}
+		}
+		if order = moved; len(order) == 0 {
+			return "", stockLocationError("STKLOC-0864", fmt.Sprintf("%s has none of this free at this store.", from.Name))
+		}
 	}
 	names := stockItemNames(tx, schema, order)
 	rec := map[string]interface{}{

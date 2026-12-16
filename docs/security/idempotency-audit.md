@@ -50,7 +50,7 @@ loyalty and voucher redemption - through `commandKeyed` in routes.go
 `idempotency_key` body field. The findings left are commands that move an
 existing record on, guarded by that record's status.
 
-Routes audited: **783**; keyed: **45**; findings (money / stock without a key): **163**.
+Routes audited: **799**; keyed: **47**; findings (money / stock without a key): **164**.
 
 ## Findings
 
@@ -134,6 +134,7 @@ A retry of any of these can repeat its effect. Each is either given a key throug
 | `POST /api/v1/marketplace/settlement/reconcile` | `handleMarketplaceReconcile` | money |
 | `POST /api/v1/oms/gate-passes/{id}/complete` | `handleGatePassTransition` | stock |
 | `POST /api/v1/oms/gate-passes/{id}/issue` | `handleGatePassTransition` | stock |
+| `POST /api/v1/oms/manifests/all` | `handleOMSManifestAll` | stock |
 | `POST /api/v1/oms/online-selling/stock-sync` | `handleOnlineStockSync` | stock |
 | `POST /api/v1/oms/settlements/reconcile` | `handleReconcileMarketplaceSettlements` | money |
 | `POST /api/v1/oms/settlements/{id}/dispute` | `handleRaiseSettlementDispute` | money |
@@ -531,6 +532,7 @@ A retry of any of these can repeat its effect. Each is either given a key throug
 | `POST /api/v1/heals/{id}/run` | `handleRunHeal` | no | - | document |
 | `POST /api/v1/hr/appraisals/{id}/calibrate` | `handleCalibrateAppraisal` | no | - | document |
 | `POST /api/v1/hr/disburse-loan` | `handleDisburseEmployeeLoan` | yes (command key `hr.loan.disburse`) | 7 days (command claim) | money |
+| `POST /api/v1/hr/employees/{id}/create-login` | `handleCreateLoginForEmployee` | no | - | document |
 | `POST /api/v1/hr/job-offers/{id}/accept` | `handleAcceptJobOffer` | no | - | document |
 | `POST /api/v1/hr/onboarding/{id}/create-login` | `handleCreateLoginFromOnboarding` | no | - | document |
 | `POST /api/v1/hr/onboarding/{id}/steps` | `handleOnboardingStep` | no | - | document |
@@ -599,6 +601,7 @@ A retry of any of these can repeat its effect. Each is either given a key throug
 | `POST /api/v1/manufacturing/complete` | `handleCompleteProductionOrder` | no | - | stock |
 | `POST /api/v1/manufacturing/confirm-operation` | `handleConfirmProductionOperation` | yes (command key `manufacturing.operation.confirm`) | 7 days (command claim) | stock |
 | `POST /api/v1/manufacturing/issue-material` | `handleIssueProductionMaterial` | no | - | stock |
+| `POST /api/v1/manufacturing/orders/{id}/make-and-bill` | `handleMakeAndBill` | yes (command key `production.make.bill`) | 7 days (command claim) | document |
 | `POST /api/v1/manufacturing/partial-complete` | `handlePartialCompleteProductionOrder` | no | - | document |
 | `POST /api/v1/manufacturing/record-actual-cost` | `handleRecordActualProductionCost` | no | - | document |
 | `POST /api/v1/manufacturing/rework` | `handleSendProductionToRework` | no | - | document |
@@ -653,9 +656,12 @@ A retry of any of these can repeat its effect. Each is either given a key throug
 | `POST /api/v1/oms/gate-passes/{id}/discard` | `handleGatePassTransition` | no | - | document |
 | `POST /api/v1/oms/gate-passes/{id}/issue` | `handleGatePassTransition` | no | - | stock |
 | `POST /api/v1/oms/gate-passes/{id}/update` | `handleUpdateGatePass` | no | - | document |
+| `POST /api/v1/oms/labels.pdf` | `handleOMSLabelsPDF` | no | - | document |
+| `POST /api/v1/oms/manifests/all` | `handleOMSManifestAll` | no | - | stock |
 | `POST /api/v1/oms/online-selling/csv` | `handleOnlineStockCSV` | no | - | document |
 | `POST /api/v1/oms/online-selling/stock-sync` | `handleOnlineStockSync` | no | - | stock |
 | `POST /api/v1/oms/orders/bulk` | `handleOMSBulkAction` | no | - | document |
+| `POST /api/v1/oms/orders/process` | `handleOMSProcessOrders` | no | - | document |
 | `POST /api/v1/oms/orders/{id}/channel-change-done` | `handleChannelChangeDone` | no | - | document |
 | `POST /api/v1/oms/settlements/reconcile` | `handleReconcileMarketplaceSettlements` | no | - | money |
 | `POST /api/v1/oms/settlements/{id}/dispute` | `handleRaiseSettlementDispute` | no | - | money |
@@ -727,6 +733,12 @@ A retry of any of these can repeat its effect. Each is either given a key throug
 | `POST /api/v1/pim/tasks/bulk` | `handlePIMTaskBulk` | no | - | document |
 | `POST /api/v1/pim/tasks/{id}/{action}` | `handlePIMTaskAction` | no | - | document |
 | `POST /api/v1/pim/translations/seed` | `handlePIMSeedTranslations` | no | - | document |
+| `POST /api/v1/pim/value-rules` | `handlePIMValueRuleSave` | no | - | document |
+| `POST /api/v1/pim/value-rules/check` | `handlePIMValueRuleCheck` | n.a. (a question, not a command) | - | document |
+| `POST /api/v1/pim/value-rules/run` | `handlePIMValueRuleRun` | no | - | document |
+| `POST /api/v1/pim/value-rules/{code}/approve` | `handlePIMValueRuleApprove` | no | - | document |
+| `POST /api/v1/pim/value-rules/{code}/run` | `handlePIMValueRuleRun` | no | - | document |
+| `POST /api/v1/pim/value-rules/{code}/undo` | `handlePIMValueRuleUndo` | no | - | document |
 | `POST /api/v1/pim/workflow-runs/bulk` | `handlePIMWorkflowRunBulk` | no | - | document |
 | `POST /api/v1/pim/workflow-runs/{id}/action` | `handlePIMWorkflowRunAction` | no | - | document |
 | `POST /api/v1/pim/workflows/{code}/start` | `handlePIMWorkflowStart` | no | - | document |
@@ -1000,6 +1012,11 @@ A retry of any of these can repeat its effect. Each is either given a key throug
 | `POST /api/v1/wms/work-queue` | `handleWorkQueue` | no | - | document |
 | `POST /api/v1/wms/yard/check-in` | `handleYardCheckIn` | n.a. (a question, not a command) | - | document |
 | `POST /api/v1/wms/yard/{id}/door` | `handleYardAssignDoor` | no | - | document |
+| `POST /api/v1/workflow-runs/{id}/retry` | `handleWorkflowRunRetry` | no | - | document |
+| `POST /api/v1/workflow-tasks/{id}/done` | `handleWorkflowTaskDone` | no | - | document |
+| `POST /api/v1/workflows` | `handleWorkflowSave` | no | - | document |
+| `POST /api/v1/workflows/check` | `handleWorkflowCheck` | n.a. (a question, not a command) | - | document |
+| `POST /api/v1/workflows/{code}/try` | `handleWorkflowTry` | yes (command key `workflow.try`) | 7 days (command claim) | document |
 | `PUT /api/v1/admin/api-credentials/{id}/limits` | `handleSetAPICredentialLimits` | no | - | document |
 | `PUT /api/v1/admin/data-governance/retention` | `handleSaveRetentionPolicy` | no | - | document |
 | `PUT /api/v1/admin/settings` | `handleUpdateSettings` | no | - | document |

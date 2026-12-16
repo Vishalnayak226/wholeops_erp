@@ -329,7 +329,12 @@ func ewbFactsFor(tenantID, doctype, docID string) (*ewbFacts, string, error) {
 		}
 	case "SalesInvoice":
 		f.number, f.date, f.fromStore = firstNonEmpty(strField(data, "invoice_number"), docID), firstNonEmpty(strField(data, "invoice_date"), BusinessToday()), strField(data, "location")
-		f.toGSTIN, f.toState = strField(data, "customer_gstin"), firstNonEmpty(strField(data, "place_of_supply"), stateCodeOf(strField(data, "customer_gstin"), ""))
+		schema, err := db.GetTenantSchema(tenantID)
+		if err != nil {
+			return nil, "", err
+		}
+		f.toGSTIN = strField(data, "customer_gstin")
+		f.toState = firstNonEmpty(billPlaceOfSupply(schema, data, LoadPrintStore(tenantID, f.fromStore).StateCode), stateCodeOf(f.toGSTIN, ""))
 		lines := jsonLines(data["items"])
 		if len(lines) == 0 {
 			f.value, f.servicesOnly = numFromInterface(data["total_amount"]), false

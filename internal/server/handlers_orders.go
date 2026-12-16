@@ -40,7 +40,9 @@ func handleCreateSalesOrder(w http.ResponseWriter, r *http.Request) {
 		// Stage 88.3.1 (D12): the OMS manual-order form sets it - an order keyed in
 		// by staff skips Pending. API callers leave it off and wait at Pending.
 		Manual bool `json:"manual"`
-		Lines  []struct {
+		// 556.14: shipping, packing, COD charge and a discount on the order.
+		Charges engines.OrderCharges `json:"charges"`
+		Lines   []struct {
 			SKU         string  `json:"sku"`
 			Qty         int     `json:"qty"`
 			UnitPrice   float64 `json:"unit_price"`
@@ -90,6 +92,7 @@ func handleCreateSalesOrder(w http.ResponseWriter, r *http.Request) {
 		AcceptedBy:      r.Header.Get("Resolved-User-ID"),
 		SessionStore:    r.Header.Get("Resolved-Location"), // 337.1
 		Lines:           lines,
+		Charges:         req.Charges,
 	})
 	if err != nil {
 		// writeEngineError keeps a coded refusal's own code (Stage 57.8's

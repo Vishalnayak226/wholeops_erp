@@ -176,6 +176,7 @@ func TestMenuScreenEntriesGateOnRecordsTheScreenReads(t *testing.T) {
 	// the record type's name: the gate is still the records on screen.
 	ownRoutes := map[string]string{
 		"sortation": "SortSlot rows through /api/v1/wms/sortation/*",
+		"day-end":   "counts of each record type through GET /api/v1/day-end, which leaves out what the role may not read",
 	}
 	checked := 0
 	for _, m := range regexp.MustCompile(`'?([a-z0-9-]+)'?:\s*'(menu-[a-z0-9-]+)'`).FindAllStringSubmatch(block("const STATIC_VIEW_MENU_IDS = {"), -1) {

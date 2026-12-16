@@ -203,6 +203,7 @@ func GetPrintCatalog(tenantID, txn string) (PrintCatalog, error) {
 	case PrintTxnPurchaseOrder, PrintTxnVendorPO:
 		add(&out.Header, "Document", "fields.gst_mode", "GST treatment of prices")
 	case PrintTxnSalesInvoice, PrintTxnOMSBill: // 170.37
+		add(&out.Header, "Document", "fields.place_of_supply", "Place of supply")
 		add(&out.Header, "Document", "fields.export_declaration", "Export declaration")
 		add(&out.Header, "Document", "fields.export_details", "Shipping bill, port, destination")
 		// 346.5: a channel order's discounts, by type (already in the rates).

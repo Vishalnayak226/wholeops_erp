@@ -131,21 +131,26 @@ the browser, computes what was **expected** and shows it against what was
 > completes.
 
 > [!USECASE]
-> A customer buys 2 shirts at ₹1,299 each. You scan each SKU, look up the
-> **Customer Code**, set the **Payment Mode** and click **Complete Sale**.
+> A customer buys 2 shirts at ₹1,299 each. You scan each shirt, type the
+> customer's **Mobile** and click **Complete Sale**. In the **Payment** step you
+> put in the money and click **Save bill**.
 
-![The till: open a session, then add the customer, the payment and the items](../img/pos-sale.webp)
+![The till: open a session, then add the customer and the items](../img/pos-sale.webp)
 
 > [!HOW]
 
 1. Scan or type the SKU (code, barcode, or internal id all resolve the same
-   item) and press Enter. Edit **Qty**, **Sale Price**, **Cost Price**
-   per line directly in the cart table.
-2. Optionally look up a **Customer Code** — needed for loyalty points and
-   for any offer restricted to a customer tier.
-3. Applicable offers and coupon results appear automatically above the
-   total — see **Discounts and offers** below.
-4. Set **Discount %** and **Payment Mode**, click **Complete Sale**.
+   item) and press Enter. Change **Qty** on the line. **Sale Price**
+   comes from the price list; a role with the price-change right has a **%**
+   button on the line.
+2. Type the customer's **Mobile** and press Enter, or click **Walk-in**. A
+   customer is needed for loyalty points and for any offer restricted to a
+   customer tier.
+3. Offers appear automatically in the Savings panel under the items — see
+   **Discounts and offers** below. Type a **Coupon code** or a **Bill
+   discount** there.
+4. Click **Complete Sale**. In the **Payment** step put in what the customer
+   pays, by cash, card or UPI, and click **Save bill**.
 
 **What checkout actually does, in order**, per `handleCheckout`
 (`internal/server/handlers_pim_pos_finance.go`):

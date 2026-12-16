@@ -12,6 +12,7 @@ const loadApprovals = () => loadViewModule('/view-procurement.js' + new URL(impo
 const INBOX_SOURCES = [
   { id: '', label: 'Everything' },
   { id: 'Approval', label: 'Approvals' },
+  { id: 'Task', label: 'Tasks' },
   { id: 'Exceptions', label: 'Exceptions' },
   { id: 'Order desk', label: 'Order desk' },
   { id: 'Catalog', label: 'Catalog' },
@@ -107,13 +108,31 @@ async function renderTaskInboxView(container) {
       <td>${escapeHTMLText(item.next_step || '')}</td>
       <td title="${escapeHTMLText(inboxAge(item.waiting_since))}">${escapeHTMLText(inboxWhen(item.waiting_since))}</td>
       <td>${escapeHTMLText(item.due_date || '—')}</td>
-      <td><button class="action-btn" data-inbox-open="${idx}">Open</button></td>
+      <td class="home-approvals-actions">${opens(item) ? `<button class="action-btn" data-inbox-open="${idx}">Open</button>` : ''} ${doneButton(item)}</td>
     </tr>`).join('')}</tbody></table>`;
   list.querySelectorAll('[data-inbox-open]').forEach(btn => btn.addEventListener('click', () => openInboxItem(shown[Number(btn.dataset.inboxOpen)])));
+  wireTaskDone(list, () => renderView('approvals'));
   if (counts.approvals === 0 && approvalsHost.querySelector('table') === null) approvalsHost.hidden = true;
 }
 
+// 556.6: a workflow's task is closed here; one about many records opens none.
+const opens = item => item.view !== 'record' || !!item.doc_id;
+const doneButton = item => item.task_id ? `<button type="button" class="action-btn" data-task-done="${escapeHTMLText(item.task_id)}">Done</button>` : '';
+function wireTaskDone(host, redraw) {
+  host.querySelectorAll('[data-task-done]').forEach(btn => btn.addEventListener('click', () => guardAgainstDoubleSubmit(btn, 'Saving...', async () => {
+    const res = await apiFetch(`/api/v1/workflow-tasks/${encodeURIComponent(btn.dataset.taskDone)}/done`, { method: 'POST' });
+    if (!res) return;
+    if (!res.ok) { await showApiError(res, 'Not saved.', 'Task'); return; }
+    redraw();
+  })));
+}
+
 function openInboxItem(item) {
+  if (item.view === 'record') {
+    navigateToDeepLink({ kind: 'setup', doctype: item.doctype, search: item.doc_id })
+      .then(ok => { if (!ok) showToast(`Your role cannot open ${item.doc_id}.`, { variant: 'warning' }); });
+    return;
+  }
   if (item.view === 'approvals') {
     // Approvals are decided in the table below - bring the row into view.
     const row = Array.from(document.querySelectorAll('#inbox-approvals tr')).find(tr => tr.textContent.includes(item.doc_id));
@@ -189,10 +208,11 @@ async function mountHomeWork(host) {
           <td>${escapeHTMLText(item.reason || '')}</td>
           <td class="nowrap" title="${escapeHTMLText(inboxWhen(item.waiting_since))}">${escapeHTMLText(inboxAge(item.waiting_since))}</td>
           <td>${escapeHTMLText(item.next_step || '')}</td>
-          <td class="home-approvals-actions"><button type="button" class="action-btn" data-hw-open="${i}">Open</button></td>
+          <td class="home-approvals-actions">${opens(item) ? `<button type="button" class="action-btn" data-hw-open="${i}">Open</button>` : ''} ${doneButton(item)}</td>
         </tr>`).join('')}</tbody>
       </table></div>`;
     host.querySelector('[data-hw-all]').addEventListener('click', () => navigateHomeAction({ view: 'approvals', menuId: 'menu-approvals' }));
+    wireTaskDone(host, () => { homeWorkLast = null; mountHomeWork(host); });
     host.querySelectorAll('[data-hw-open]').forEach(btn => btn.addEventListener('click', () => openInboxItem(shown[Number(btn.dataset.hwOpen)])));
   };
   const last = homeWorkLast && homeWorkLast.tok === tok ? homeWorkLast : null;

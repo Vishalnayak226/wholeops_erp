@@ -1,5 +1,6 @@
 // Ask 170 group E: the HR people pages - analytics, certificates that expire,
 // accepting an offer and making a login from a finished onboarding checklist.
+// 556.9 added New joiner: the employee and their login from one form.
 // 288.2: each is its own page (hr:people, hr:certificates, hr:accept-offer,
 // hr:onboarding-login). Positions, openings, applicants, offers, disciplinary
 // cases and holiday calendars are ordinary doctype lists and forms.
@@ -78,4 +79,83 @@ function renderHROnboardingLoginTab(container) {
   $('hrp-login').addEventListener('click', () => post('/api/v1/hr/onboarding/' + encodeURIComponent($('hrp-onb').value.trim()) + '/create-login', { role: $('hrp-role').value.trim() }, $('hrp-msg')));
 }
 
-export { renderHRPeopleTab, renderHRCertificatesTab, renderHRAcceptOfferTab, renderHROnboardingLoginTab };
+// 556.9: the employee is saved as any other record, then the login is made for
+// it. When only the login is refused, the page keeps the employee and the
+// button becomes Make login, so nobody is added twice.
+async function renderHRJoinerTab(container) {
+  const [departments, stores, roles] = await Promise.all([getJSON('/api/v1/doc/Department'), getJSON('/api/v1/admin/users/stores'), getJSON('/api/v1/admin/roles')]);
+  const list = (rows, first) => `<option value="">${first}</option>` + rows.map(([v, label]) => `<option value="${esc(v)}">${esc(label)}</option>`).join('');
+  const field = (id, label, html) => `<div class="form-group hr-w320"><label class="form-label" for="${id}">${label}</label>${html}</div>`;
+  const text = (id, label, more = '') => field(id, label, `<input id="${id}" class="form-input" autocomplete="off" ${more}>`);
+  const $ = peoplePanel(container, 'New joiner', `
+    <form id="hrj-form" novalidate>
+      <fieldset id="hrj-person" class="hrj-grid"><legend class="hrj-legend">Employee</legend>
+        ${text('hrj-name', 'Name<span class="required">*</span>')}
+        ${field('hrj-department', 'Department<span class="required">*</span>', `<select id="hrj-department" class="form-select">${list(departments.filter(d => d.status !== 'Inactive').map(d => [d.id, d.name || d.id]), 'Choose')}</select>`)}
+        ${field('hrj-location', 'Store', `<select id="hrj-location" class="form-select">${list((stores.stores || []).map(s => [s.code, s.name]), 'Choose')}</select>`)}
+        ${text('hrj-designation', 'Designation')}
+        ${text('hrj-manager', 'Manager')}
+        ${field('hrj-joined', 'Joining date', `<input id="hrj-joined" class="form-input" type="date" value="${todayISO()}">`)}
+      </fieldset>
+      <label class="hrj-check"><input type="checkbox" id="hrj-login"> Give a login</label>
+      <fieldset id="hrj-access" class="hrj-grid" hidden><legend class="hrj-legend">Login</legend>
+        ${field('hrj-role', 'Role<span class="required">*</span>', `<select id="hrj-role" class="form-select">${list(roles.filter(r => r !== 'Super Admin').map(r => [r, r]), 'Choose')}</select>`)}
+        ${text('hrj-email', 'Email<span class="required">*</span>', 'type="email"')}
+        ${text('hrj-username', 'Username', 'placeholder="Employee code"')}
+      </fieldset>
+      <button type="submit" class="btn btn-primary" id="hrj-save">Save</button>
+      <div id="hrj-say" role="status" class="hr-mt12"></div>
+    </form>`);
+  const value = id => $(id).value.trim();
+  const say = (words, bad) => { $('hrj-say').className = bad ? 'login-error hr-mt12' : 'hr-mt12'; $('hrj-say').textContent = words; };
+  attachLinkTypeahead($('hrj-manager'), 'Employee');
+  $('hrj-login').addEventListener('change', e => { $('hrj-access').hidden = !e.target.checked; });
+
+  let employee = ''; // the code of the one saved from this form
+  async function save() {
+    const login = $('hrj-login').checked;
+    const missing = [['hrj-name', 'the name'], ['hrj-department', 'the department'], ...(login ? [['hrj-location', 'the store'], ['hrj-role', 'the role'], ['hrj-email', 'the email']] : [])].find(([id]) => !value(id));
+    if (missing) { say(`Fill ${missing[1]}.`, true); $(missing[0]).focus(); return; }
+    if (!employee) {
+      const res = await apiFetch('/api/v1/doc/Employee', { method: 'POST', body: JSON.stringify({ name: value('hrj-name'), department: value('hrj-department'), location: value('hrj-location'),
+        designation: value('hrj-designation'), manager: value('hrj-manager'), date_of_joining: value('hrj-joined'), status: 'Active' }) });
+      if (!res) return;
+      if (!res.ok) { say(await getErrorMessage(res, 'Not saved.'), true); return; }
+      const saved = await res.json();
+      const doc = await apiFetch(`/api/v1/doc/Employee/${encodeURIComponent(saved.id)}`);
+      employee = (doc && doc.ok && (await doc.json()).code) || saved.id;
+      $('hrj-person').disabled = true;
+    }
+    let made = '';
+    if (login) {
+      const res = await apiFetch(`/api/v1/hr/employees/${encodeURIComponent(employee)}/create-login`, { method: 'POST', body: JSON.stringify({ role: value('hrj-role'), email: value('hrj-email'), username: value('hrj-username') }) });
+      if (!res || !res.ok) {
+        say(`Employee ${employee} saved. No login yet: ${res ? await getErrorMessage(res, 'not made.') : 'no answer.'}`, true);
+        return;
+      }
+      const l = await res.json();
+      made = l.request_id ? ` Login ${l.username} waits for approval.` : ` Login ${l.username} made; they set a password with Forgot password.`;
+    }
+    say(`${value('hrj-name')} added as ${employee}.${made}`);
+    $('hrj-access').disabled = $('hrj-login').disabled = true;
+    const next = document.createElement('button');
+    next.type = 'button'; next.className = 'btn btn-outline'; next.textContent = 'Add another';
+    next.addEventListener('click', () => renderView('hr:joiner'));
+    $('hrj-save').replaceWith(next);
+    next.focus();
+  }
+  $('hrj-form').addEventListener('submit', e => { e.preventDefault(); 
+    const b = $('hrj-save');
+    if (b) guardAgainstDoubleSubmit(b, 'Saving...', save).then(() => { if (employee) b.textContent = 'Make login'; });
+  });
+}
+
+adoptCss('hr-joiner-css', `
+.hrj-grid { display: flex; flex-wrap: wrap; gap: 12px 16px; border: 0; padding: 0; margin: 0 0 16px; min-width: 0; }
+.hrj-grid[hidden] { display: none; }
+.hrj-grid .form-group { flex: 1 1 220px; margin: 0; }
+.hrj-legend { font-weight: 600; padding: 0 0 8px; }
+.hrj-check { display: flex; gap: 8px; align-items: center; margin-bottom: 16px; }
+`);
+
+export { renderHRJoinerTab, renderHRPeopleTab, renderHRCertificatesTab, renderHRAcceptOfferTab, renderHROnboardingLoginTab };

@@ -9,8 +9,8 @@ audience: [product-owner]
 applies_to: source documentation; current working tree
 authority: canonical
 confidentiality: internal
-last_verified: 2026-12-13
-review_by: 2027-01-15
+last_verified: 2026-12-16
+review_by: 2027-01-16
 supersedes: none
 superseded_by: none
 ---
@@ -26,12 +26,12 @@ Only you can do these. Claude builds everything else.
 ## Start here: the order
 
 1. **§2 Backups** (20 minutes). Today every backup sits on the server it protects.
-2. **§1 Alerts to your phone** (5 minutes). Server problems then reach you.
-3. **§4 Say "go"** (2 minutes, in chat). Each "go" lets Claude finish a job on production.
-4. **§3 Printers** and **§6 Phone and scanner test**, on your next shop visit.
+2. **§4 Say "go"** and the small decisions there (5 minutes, in chat). Each one lets Claude finish a job.
+3. **§3 Printers**: the minn prints need only a photo of the next bill and the next tag.
+4. **§1 Quick clicks** (10 minutes): the Razorpay test link and the two Shopify switches.
 5. **§8 CA and lawyer.** Send them their packs now; the answers take weeks.
-6. **§1 Keys**, one account per sitting. Start with what you use: Razorpay, Shopify, IRIS.
-7. **§5** On or after 10 December, say "switch on MFA".
+6. **§6 Phone and scanner test**, on your next shop visit.
+7. **§1 Keys**, one account per sitting. Start with IRIS.
 8. The rest (§9 drills, §10 release, §11 videos, §12 Tally) when you are ready.
 
 ## The server file
@@ -46,6 +46,10 @@ Only you can do these. Claude builds everything else.
 
 ## 1. Keys and accounts
 
+- [ ] **Quick clicks** (10 minutes). *398.2, 537.1, 405.3*
+  1. Razorpay: open https://rzp.io/rzp/TSr5RkF (test mode, Rs 1), type any mobile number, pay by UPI with `success@razorpay`.
+  2. Shopify Dev Dashboard, app **test** › **Settings › Access requests**: request **Protected customer data** with name, email, phone and address.
+  3. The same app: switch on **bulk mutations**. Check it is the app whose Client ID is saved on the SHOPIFY-TEST channel; Shopify still refuses it there.
 - [x] **Alerts to your phone** (5 minutes). *26.2.2, 50.15, 267.6* - done 2026-12-13: server alerts reach your Telegram bot (test alert delivered, ask 520).
   1. Take the token and chat id of the Telegram bot that sends you release notices.
   2. Add to the server file: `OPS_ALERT_WEBHOOK_URL=https://api.telegram.org/bot<token>/sendMessage?chat_id=<chat id>`
@@ -77,10 +81,13 @@ Only you can do these. Claude builds everything else.
   1. Have ready: the Uniware tenant name (your sub-domain), an admin user and password, the facility codes and the shelf code.
   2. Ask Unicommerce for its returns API pages (they are not public) and send them to Claude.
   3. Type the login on the Unicommerce channel in the ERP (admin guide, section B.3.20a).
+- [ ] **Amazon.** An SP-API app's keys from Seller Central, typed on the Amazon channel in the ERP. *402.7, 402.15*
+- [ ] **BharatPe live API (BharatPeX).** Their onboarding, API pages and keys. *384.2*
+- [ ] **Code-signing certificate**, so Windows stops warning when PrintBridge is downloaded. *203.6*
 - [ ] **BigCommerce or Magento**, only if a client sells there: a test store's API token. *26.2.1*
 - [ ] **Messages.** A mail sender account; the DLT SMS registration (entity id, sender header, approved templates); a WhatsApp Business account. *101.3.1*
 - [ ] **Bank.** Ask the bank for its statement API or SFTP login. Until then, upload each day's statement file. *73.4.3*
-- [x] **Cloudflare.** Tell Claude "Cloudflare"; it gives you the steps for a token limited to the `wholeops.in` zone, so the firewall can be switched on. *26.1.3b* - done 2026-12-15: app and every client address run behind Cloudflare. **Delete the token now** (My Profile › API Tokens › ⋯ › Delete); a new server needs its own ([install-and-sandbox.md](install-and-sandbox.md) step 10).
+- [x] **Cloudflare.** Tell Claude "Cloudflare"; it gives you the steps for a token limited to the `wholeops.in` zone, so the firewall can be switched on. *26.1.3b* - done 2026-12-15: app and every client address run behind Cloudflare. A new server needs its own token ([install-and-sandbox.md](install-and-sandbox.md) step 10).
 - [x] **Railway (test copy of the app).** On railway.com, **Account Settings › Tokens › Create**. Save it in `%USERPROFILE%\.railway\token.txt`. *134.11, 56.1, 56.2, 56.3, 56.5, 56.10, 56.13* - done 2026-12-02; the copy is up. Your admin sign-in is in `%USERPROFILE%\.railway\staging-admin.txt`: add its TOTP secret to an authenticator app.
 - [ ] **Once the keys above are in:** one live order through a connector and one courier booking. *55.9*
 
@@ -107,10 +114,16 @@ Only you can do these. Claude builds everything else.
   2. Copy both lines into your password manager, then run `clear`.
   3. Without the first key, no backup can be restored.
 
+- [ ] **Restore to any minute, not only to 02:00** (5 minutes, quiet hour). On the server: `sudo bash /opt/erp/deploy/install_pitr.sh`. Built and drilled; the database restarts once, for a few seconds. *290.2*
+
 ## 3. Printers and shop PCs (at the shop)
 
 Send Claude a photo of each print.
 
+- [ ] **minn: one till bill** on the Y468BT. *509.1, 509.2, 509.3, 505.2*
+- [ ] **minn: one jewellery tag** on the roll. *328.1, 409.2*
+- [ ] **minn: the next item sticker**, on the store PC's DP27. *310.1, 411.1, 411.2, 441.1, 441.2, 484.1, 489.7*
+- [ ] **Line up a sticker printer once.** Sticker Printing › **+ Print Stickers › Printer preset › Line up › Print**, then tap the best row's letter. *194.1*
 - [ ] **LD0801 jewellery sticker.** Print one sticker and one full row. *154.2, 286.1, 289.3*
 - [ ] **Y468BT.** Print **Test alignment** once, then one GRN label. *137.3, 143.6*
 - [ ] **Tags on a roll.** One Square and one Ring jewellery tag, and the four Seznik tags (one is 100x14.3). In the print dialog, check the paper size stays as set. *106.2, 113.3, 119.1, 119.4*
@@ -132,6 +145,9 @@ Send Claude a photo of each print.
 - [ ] **"go: role templates".** Moves production roles to the new templates and keeps the before and after. *47.1*
 - [ ] **"go: database roles".** Makes the three database roles on the server ([row-level security review](../security/row-level-security-review.md)). *49.3.3*
 - [ ] **"go: time servers".** Sets the server clock to India's time servers (NIC / NPL). *47.16.3*
+- [ ] **4 AI photo drafts on app.** PIM › **AI Drafts**: look at D00011's two, reject I00005's two (wrong products), then say whether AI photos stay on for app. *415.2, 361.1*
+- [ ] **Reading production without a permission stop.** Add `"Bash(~/dev-tools/prod-read/prod-read.sh *)"` to `permissions.allow` in `.claude/settings.json`. Read only. *453.4*
+- [ ] **"go: private".** After the next release is live, GitHub's copy of the code becomes private. *530.1, 530.2*
 
 ## 5. Say "switch on"
 
@@ -162,15 +178,17 @@ These run in "report only" mode first. After the quiet time, say the word.
 - [ ] **Myntra.** Say "go" for one live product fetch. *34.4*
 - [ ] **Image drive.** On a client with an image drive: **Settings › Integration**, copy the photos to the drive once. *75.4.3*
 - [ ] **minn.** Get the client's corrected file. *143.3*
+- [ ] **minn's item details.** Fill Color, Polish and Size with the Item list's **Product sheet**; type the weight at the goods receipt. The tags then print them. *409.3*
 - [ ] **One question.** Where did you see "GRN 7"? None exists with that number. *121.1*
 - [ ] **Monthly.** The access and alerts review in [operating-cadence.md](../security/operating-cadence.md); Claude can prepare it. *49.17.5*
 
 ## 7. Tidy up
 
-Nothing to do now.
+- [ ] **Delete the Cloudflare token** made for the firewall: My Profile › **API Tokens** › ⋯ › **Delete**.
 
 ## 8. Lawyer and CA
 
+- [ ] **Past GSTR-1 files** (only if you filed from the ERP's file, and only months with online orders to another state). After the next release, download the month's file again from **Reports › GST Return Summary › GSTR-1 / 2B files** and send the old and the new one to your CA. *556.15*
 - [ ] **CA.** Send the [CA confirmation pack](ca-confirmation-pack.md) and give Claude the signed answers. Also ask the CA to look over payables, receivables and month close. *74.0.1, 74.5.7, 47.17.4, 55.10*
 - [ ] **Lawyer: personal data.** How long to keep it (DPDP). *47.16.2*
 - [ ] **Lawyer: payments.** Who is responsible for card and payment data. *47.16.5*

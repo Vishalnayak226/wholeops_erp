@@ -523,7 +523,7 @@ async function fetchPOSProductMatches(term, by = posSearchBy) {
   const skus = rows.map(r => r.code || r.id).filter(Boolean);
   if (skus.length && posLocation) {
     // 272.2: describe=1 also brings each one's Design No, for the list.
-    const a = await apiFetch(`/api/v1/availability?skus=${encodeURIComponent(skus.join(','))}&location=${encodeURIComponent(posLocation)}&describe=1`).catch(() => null);
+    const a = await apiFetch(`/api/v1/availability?skus=${encodeURIComponent(skus.join(','))}&location=${encodeURIComponent(posLocation)}&till=1&describe=1`).catch(() => null);
     const body = a && a.ok ? ((await a.json()) || {}) : {};
     if (body.ats) rows.forEach(r => { r.ats = Number(body.ats[r.code || r.id]) || 0; });
     if (body.design_no) rows.forEach(r => { r.design_no = body.design_no[r.code || r.id] || ''; });
@@ -721,7 +721,7 @@ async function addResolvedItemToPOSCart(sku, name, scanned, designNo) {
   const errorEl = document.getElementById('pos-scan-error');
   if (!sku) return;
 
-  const res = await apiFetch(`/api/v1/availability?sku=${encodeURIComponent(sku)}&location=${encodeURIComponent(posLocation)}`);
+  const res = await apiFetch(`/api/v1/availability?sku=${encodeURIComponent(sku)}&location=${encodeURIComponent(posLocation)}&till=1`);
   if (!res) return;
   if (!res.ok) {
     errorEl.textContent = 'Failed to look up availability for this product.';

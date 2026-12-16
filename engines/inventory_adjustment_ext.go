@@ -114,6 +114,9 @@ func applyAdjustmentLinesTx(tx *sql.Tx, schema, location, number string, lines [
 				WHERE sku = $1 AND location_code = $2`, schema), sku, location, into); err != nil {
 				return err
 			}
+			if err := askPromiseCheckTx(tx, schema, sku, location); err != nil { // 556.4
+				return err
+			}
 			if bin != "" {
 				from, to := "Good", "Damaged"
 				if into < 0 {

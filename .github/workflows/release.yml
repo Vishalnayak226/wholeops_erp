@@ -244,6 +244,8 @@ jobs:
   # three runs go one after another in one job: one Playwright install and one
   # server start instead of three, ~25 minutes less a run, ~17 minutes per profile.
   # The parts and the evidence job's --merge are as before.
+  # 530.7 (b) (owner, 2026-12-15): one run per profile; runs 2 and 3 are made only when
+  # run 1 is over a budget (--stop-if-met), about 45 minutes less for a run that passes.
   # 530.9: the server and minttoken come from the build job, and so does the
   # database, started from its migrated data folder instead of migrating again.
   budgets:
@@ -290,7 +292,9 @@ jobs:
             sleep 2
           done
           echo "::error::the server did not answer on port $PORT"; tail -50 "/tmp/part/erp-server-${{ matrix.profile }}.log"; exit 1
-      - name: Browser budgets, ${{ matrix.profile }} runs 1-3 (perf-budget.cjs)
+      # 530.7 (b): one run, and runs 2 and 3 only when the first is over a budget. Three
+      # runs in all four profiles were 67 of a passing release's 104 billed minutes.
+      - name: Browser budgets, ${{ matrix.profile }}, one run or three (perf-budget.cjs)
         if: steps.start.outcome == 'success'
         continue-on-error: true
         timeout-minutes: 40
@@ -307,13 +311,9 @@ jobs:
             echo "::warning::browser install try $t of 3 failed"; sleep 20
           done
           [ -n "$ok" ] || { echo "::error::the browser did not install"; exit 1; }
-          rc=0
-          for p in 1 2 3; do
-            # fresh tokens for each run, as each run had its own job before 530.6
-            for i in $(seq 1 6); do /tmp/minttoken manager1 "Store Manager"; echo; done > /tmp/tokens.txt
-            node docs/qa/perf-budget.cjs --base "http://127.0.0.1:$PORT" --tokens /tmp/tokens.txt --profiles "${{ matrix.profile }}" --part "$p/3" --no-server --ratchet --out "/tmp/part/perf-${{ matrix.profile }}-$p.json" || { echo "::warning::${{ matrix.profile }} run $p/3 failed"; rc=1; }
-          done
-          exit $rc
+          # one token a run: the limiter is 60 calls a minute per token
+          for i in $(seq 1 6); do /tmp/minttoken manager1 "Store Manager"; echo; done > /tmp/tokens.txt
+          node docs/qa/perf-budget.cjs --base "http://127.0.0.1:$PORT" --tokens /tmp/tokens.txt --profiles "${{ matrix.profile }}" --runs 3 --stop-if-met --no-server --ratchet --out "/tmp/part/perf-${{ matrix.profile }}-1.json"
       - name: Stop the server
         if: always()
         run: kill "${SERVER_PID:-0}" 2>/dev/null || true

@@ -220,11 +220,12 @@ func IssueMaterial(tenantID, id, userID string) error {
 			byAccount[strField(l, "expense_account")] += cost
 		}
 	}
+	keepForOrders(schema, SettingReservedMoves, moves) // 556.4
 	_, ledger, err := PostInventoryLedgerWithVoucherTx(tx, schema, location, moves, false)
 	if err != nil {
 		var short *InsufficientStockError
 		if errors.As(err, &short) {
-			return materialFail(short.SKU, fmt.Sprintf("only %d of %s are at %s to issue", short.Available, short.SKU, location))
+			return materialFail(short.SKU, fmt.Sprintf("only %d of %s are at %s to issue%s", short.Available, short.SKU, location, keptForOrdersNote(short.Reserved)))
 		}
 		return err
 	}

@@ -21,6 +21,11 @@
 // job per run: a job takes ~5 minutes instead of ~11. --merge puts a profile's runs
 // back together and scores them as one profile; a profile that lacks some of its runs
 // is scored but not recorded as gate evidence.
+// --stop-if-met (530.7) measures run 1 and goes on to runs 2..R only when run 1 is over
+// a budget (with --ratchet: over its ceiling too), then scores every run it made. A
+// profile that met its budgets in run 1 is whole, not short of runs: its part says
+// `stopped: 1` and is gate evidence. The figures of a single run are noisier than a p75
+// over three, which is why a miss is never taken from run 1 alone.
 // tokens.txt: one bearer token per line, at least (runs x profiles) + 4 lines (each
 // run uses its own token because the limiter is 60 calls/min per token; the server
 // probe uses the rest). Mint them with `go run ./cmd/minttoken <user> "<role>"`.
@@ -84,7 +89,7 @@ function recordGate(root, ev) {
   return { code: r.status, out: ((r.stdout || '') + (r.stderr || '')).trim() };
 }
 
-const FLAGS = new Set(['ratchet', 'no-server']);
+const FLAGS = new Set(['ratchet', 'no-server', 'stop-if-met']);
 function parseArgs(argv) {
   const a = { user: 'manager1', role: 'Store Manager', tenant: 'default', 'probe-reps': '30', budgets: path.join(__dirname, 'perf-budgets.json') };
   for (let i = 0; i < argv.length; i++) {
@@ -579,6 +584,13 @@ function mergeParts(files) {
   return { result, urls: [...urls].sort(), incomplete };
 }
 
+// runIsMet (530.7): run 1 of a profile is enough when no budget of that profile is
+// missed. The server's figures are measured once for all profiles, by --merge or the
+// probe, so only this profile's own rows count here.
+function runIsMet(name, run, cfg, ratchetOn) {
+  return !score({ [name]: summarize([run]) }, null, cfg, ratchetOn).misses.some(m => m.scope === name);
+}
+
 async function main() {
   const args = parseArgs(process.argv.slice(2));
   const probe = !args['no-server'];
@@ -600,6 +612,7 @@ async function main() {
     names = (args.profiles ? args.profiles.split(',') : Object.keys(cfg.profiles)).map(s => s.trim());
     for (const n of names) if (!cfg.profiles[n]) throw new Error(`Unknown profile ${n}.`);
     const runs = +(args.runs || cfg.runs || 3);
+    if (args.part && args['stop-if-met']) throw new Error('--stop-if-met decides the number of runs itself: use it without --part.');
     if (args.part && probe) throw new Error('--part measures a share of the runs: use it with --no-server and join the parts with --merge.');
     const mine = partRuns(runs, args.part);
     const need = names.length * mine.length + (probe ? 4 : 0);
@@ -617,8 +630,12 @@ async function main() {
           r.apiUrls.forEach(u => urlSet.add(u));
           delete r.apiUrls; r.run = i + 1; rs.push(r);
           process.stderr.write(`[perf]   LCP ${Math.round(r.cold.lcpProd)} ms cold, bytes ${r.cold.bytes}/${r.cached.bytes}, INP ${r.inp.value && Math.round(r.inp.value)} ms, heap ${r.memory.heapMB} MB, nodes ${r.memory.nodes}, errors ${r.errors.http.length + r.errors.console.length + r.errors.page.length}\n`);
+          if (args['stop-if-met'] && i === 0 && runs > 1) {
+            if (runIsMet(name, r, cfg, !!args.ratchet)) { process.stderr.write(`[perf] ${name}: every budget met in run 1, runs 2-${runs} not needed\n`); break; }
+            process.stderr.write(`[perf] ${name}: run 1 is over a budget, measuring runs 2-${runs} too\n`);
+          }
         }
-        result.profiles[name] = { label: profile.label, summary: summarize(rs), runs: rs, ...(args.part ? { part: args.part, of: runs } : {}) };
+        result.profiles[name] = { label: profile.label, summary: summarize(rs), runs: rs, ...(args.part ? { part: args.part, of: runs } : {}), ...(rs.length < mine.length ? { stopped: rs.length } : {}) };
       }
     } finally { await browser.close(); }
     urls = [...urlSet].sort();
@@ -668,4 +685,4 @@ async function main() {
 if (require.main === module) {
   main().then(c => { process.exitCode = c; }).catch(e => { console.error(e.stack || e.message); console.log('PERF-BUDGET RESULT: ERROR misses=0 known=0 out=-'); process.exitCode = 2; });
 }
-module.exports = { gateEvidence, mergeParts, partRuns, summarize, score, endpointKey, pct, judgedP99, parseArgs, main };
+module.exports = { gateEvidence, mergeParts, partRuns, runIsMet, summarize, score, endpointKey, pct, judgedP99, parseArgs, main };

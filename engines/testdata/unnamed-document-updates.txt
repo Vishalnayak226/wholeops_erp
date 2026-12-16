@@ -245,7 +245,6 @@ engines/piece_hold_stage148_41.go clearPieceHold 1
 engines/pim_ai_photos.go updateAIPhoto 1
 engines/pim_attribute_governance.go applyAttributeValueChange 2
 engines/pim_barcode.go EnsureItemBarcodes 1
-engines/pim_bulk.go BulkUpdateDocuments 1
 engines/pim_catalog.go GetPIMCatalogShareView 1
 engines/pim_catalog.go RotatePIMCatalogShareToken 1
 engines/pim_channel_template.go upsertTemplateDoc 1

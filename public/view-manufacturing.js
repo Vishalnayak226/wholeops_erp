@@ -12,6 +12,12 @@
 // (txn-screen.js, the standard ERP shape).
 const { txnPagedSection, txnRestorePane, txnDone } = await import('./txn-screen.js' + new URL(import.meta.url).search);
 
+adoptCss('mfg-bill-css', `
+.mfg-bill { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 8px 16px; padding: 10px 4px; }
+.mfg-bill .form-group { margin: 0; flex: 0 1 200px; }
+.mfg-bill [data-mb="sum"] { flex: 1 1 220px; }
+`);
+
 let currentMfgTab = 'orders';
 const MFG_TABS = [
   { id: 'orders', label: 'Orders' },
@@ -154,6 +160,10 @@ async function renderManufacturingOrdersTab(container) {
         <label class="form-label" for="po-mfg-location">Location</label>
         <input type="text" id="po-mfg-location" class="form-input s-148b84">
       </div>
+      <div class="form-group s-50435f">
+        <label class="form-label" for="po-mfg-customer">For customer</label>
+        <input type="text" id="po-mfg-customer" class="form-input s-148b84" placeholder="Stock">
+      </div>
       <button class="btn btn-primary" id="po-mfg-create-btn">Create Order</button>
     </div>
     <div id="po-mfg-materials" class="s-4c0544"></div>
@@ -195,6 +205,7 @@ async function renderManufacturingOrdersTab(container) {
   document.getElementById('po-mfg-create-btn').addEventListener('click', createProductionOrder);
   attachLinkTypeahead(document.getElementById('bom-parent-item'), 'Item');
   attachLinkTypeahead(document.getElementById('po-mfg-location'), 'Location');
+  attachLinkTypeahead(document.getElementById('po-mfg-customer'), 'Customer');
   document.getElementById('bom-add-line').addEventListener('click', () => addBOMLine());
   addBOMLine(); addBOMLine();
   let planTimer = null;
@@ -255,7 +266,8 @@ async function refreshNewOrderMaterials() {
 async function toggleProductionMaterials(orderId) {
   const row = document.getElementById(`mfg-mat-${orderId}`);
   if (!row) return;
-  if (!row.classList.contains('hidden')) { row.classList.add('hidden'); return; }
+  if (!row.classList.contains('hidden') && row.dataset.shows !== 'bill') { row.classList.add('hidden'); return; }
+  row.dataset.shows = 'materials';
   const cell = row.firstElementChild;
   cell.innerHTML = 'Checking materials...';
   row.classList.remove('hidden');
@@ -274,9 +286,75 @@ function productionNextStep(o) {
   return '';
 }
 
+// 556.7: what is left of an order in one press - material, goods, invoice.
+// The row opens with the customer and the rate filled; the press is the yes.
+const makeLabel = order => (order.status === 'Completed' ? 'Bill' : order.customer_id ? 'Make and bill' : 'Make');
+async function toggleMakeAndBill(orderId) {
+  const row = document.getElementById(`mfg-mat-${orderId}`);
+  if (!row) return;
+  if (!row.classList.contains('hidden') && row.dataset.shows === 'bill') { row.classList.add('hidden'); return; }
+  row.dataset.shows = 'bill';
+  row.classList.remove('hidden');
+  const cell = row.firstElementChild, base = `/api/v1/manufacturing/orders/${encodeURIComponent(orderId)}/make-and-bill`;
+  cell.innerHTML = 'Loading...';
+  const money = v => formatMoney(Number(v) || 0);
+  let plan = null, asked = 0;
+  const q = k => cell.querySelector(`[data-mb="${k}"]`);
+  const typed = () => ({ customer: q('customer') ? q('customer').value.trim() : '', rate: Number(q('rate')?.value) || 0 });
+  async function load(first) {
+    const mine = ++asked, t = first ? { customer: '', rate: 0 } : typed();
+    const res = await apiFetch(`${base}?customer=${encodeURIComponent(t.customer)}&rate=${t.rate}`);
+    if (!res || mine !== asked || !cell.isConnected) return;
+    if (!res.ok) {
+      const why = await getErrorMessage(res, 'Not loaded.');
+      if (first) cell.innerHTML = `<div class="login-error">${escapeHTMLText(why)}</div>`;
+      else { q('sum').innerHTML = `<span class="login-error">${escapeHTMLText(why)}</span>`; q('go').disabled = true; }
+      return;
+    }
+    plan = await res.json();
+    if (first) draw();
+    show();
+  }
+  function show() {
+    const bill = plan.customer && !plan.invoice;
+    q('rate').closest('.form-group').classList.toggle('hidden', !bill);
+    if (bill && !typed().rate) q('rate').placeholder = plan.rate ? `${plan.rate}` : 'Write the rate';
+    q('sum').innerHTML = plan.invoice ? `Billed on ${escapeHTMLText(plan.invoice_no || plan.invoice)}`
+      : [plan.short ? `<span class="login-error">Short: ${escapeHTMLText(plan.short)}</span>` : '',
+        bill ? `${money(plan.taxable)} + GST ${money(plan.cgst + plan.sgst + plan.igst)}${plan.igst ? ' (IGST)' : ''} = <strong>${money(plan.total)}</strong>${plan.rate_from ? ` <span class="text-muted">${escapeHTMLText(plan.rate_from)}</span>` : ''}` : ''].filter(Boolean).join(' · ');
+    const made = plan.status === 'Completed';
+    q('go').textContent = made ? (plan.invoice ? 'Post invoice' : 'Bill') : bill ? 'Make and bill' : 'Make';
+    q('go').disabled = !!plan.short || (made && !plan.customer) || (bill && !plan.rate) || (made && plan.invoice_status && plan.invoice_status !== 'Draft');
+  }
+  function draw() {
+    cell.innerHTML = `<div class="mfg-bill"><strong>${escapeHTMLText(plan.item_name)} × ${escapeHTMLText(plan.qty)}</strong>
+      <div class="form-group"><label class="form-label" for="mb-customer-${escapeHTMLText(orderId)}">Customer</label><input class="form-input" data-mb="customer" id="mb-customer-${escapeHTMLText(orderId)}" value="${escapeHTMLText(plan.customer || '')}" placeholder="Stock" autocomplete="off"${plan.invoice ? ' disabled' : ''}></div>
+      <div class="form-group"><label class="form-label" for="mb-rate-${escapeHTMLText(orderId)}">Rate before GST</label><input class="form-input" type="number" min="0" step="any" data-mb="rate" id="mb-rate-${escapeHTMLText(orderId)}"></div>
+      <span data-mb="sum"></span><button type="button" class="btn btn-primary" data-mb="go">Make</button></div>`;
+    attachLinkTypeahead(q('customer'), 'Customer');
+    q('customer').addEventListener('change', () => load());
+    let timer = null;
+    q('rate').addEventListener('input', () => { clearTimeout(timer); timer = setTimeout(load, 350); });
+    q('go').addEventListener('click', e => guardAgainstDoubleSubmit(e.currentTarget, 'Working...', async () => {
+      const pieces = plan.status === 'Completed' ? {} : await askOutputPieces(orderId);
+      if (!pieces) return;
+      const res = await apiFetch(base, { method: 'POST', commandKey: 'production.make.bill', body: JSON.stringify({ ...typed(), ...pieces }) });
+      if (!res) return;
+      if (!res.ok) { await showApiError(res, 'Nothing was made.', 'Make and bill'); return; }
+      const done = await res.json();
+      if (done.stopped) await showCustomAlert(done.stopped, 'Not finished');
+      else showToast(done.invoice ? `Made and billed: ${done.invoice_no || done.invoice}` : 'Made', { variant: 'success' });
+      renderView('manufacturing');
+    }));
+  }
+  await load(true);
+}
+
 function renderProductionOrderActions(order) {
+  const make = order.status === 'Completed' && order.sales_invoice ? ''
+    : `<button class="action-btn" ${actionAttrs('toggleMakeAndBill', [order.id])}>${makeLabel(order)}</button>`;
   if (order.status === 'Draft') {
-    return `<button class="action-btn" ${actionAttrs('toggleProductionMaterials', [order.id])}>Materials</button>
+    return `${make} <button class="action-btn" ${actionAttrs('toggleProductionMaterials', [order.id])}>Materials</button>
       <button class="action-btn" ${actionAttrs('issueProductionMaterial', [order.id])}>Issue Material</button>`;
   }
   if (order.status === 'Material Issued' || order.status === 'In Process') {
@@ -284,7 +362,7 @@ function renderProductionOrderActions(order) {
     // one-shot Complete - Confirm Operation/Report Partial/Scrap/Rework are
     // all additive, an order that never uses any of them behaves exactly
     // as it did before this Stage.
-    return `
+    return `${make}
       <button class="action-btn" ${actionAttrs('completeProductionOrder', [order.id])}>Complete (Receive FG)</button>
       <button class="action-btn" ${actionAttrs('reportPartialProductionCompletion', [order.id])}>Report Partial</button>
       <button class="action-btn" ${actionAttrs('confirmProductionOperation', [order.id])}>Confirm Operation</button>
@@ -294,9 +372,9 @@ function renderProductionOrderActions(order) {
     `;
   }
   if (order.status === 'Completed' && (order.actual_cost === undefined || order.actual_cost === null)) {
-    return `<button class="action-btn" ${actionAttrs('recordProductionActualCost', [order.id])}>Record Actual Cost</button>`;
+    return `${make} <button class="action-btn" ${actionAttrs('recordProductionActualCost', [order.id])}>Record Actual Cost</button>`;
   }
-  return '';
+  return make;
 }
 
 // Stage 148.1: the codes and lot of what this batch made, so each carries its own
@@ -360,6 +438,7 @@ export {
   renderProductionOrderActions,
   openManufacturingTab,
   toggleProductionMaterials,
+  toggleMakeAndBill,
   addBOMLine,
   reportPartialProductionCompletion,
   confirmProductionOperation,
@@ -676,6 +755,7 @@ async function createProductionOrderInner() {
   const bomId = document.getElementById('po-mfg-bom').value;
   const quantity = parseFloat(document.getElementById('po-mfg-qty').value);
   const location = document.getElementById('po-mfg-location').value.trim();
+  const customer = document.getElementById('po-mfg-customer').value.trim();
 
   if (!bomId || !quantity || !location) {
     errorEl.textContent = 'BOM, Quantity, and Location are all required.';
@@ -685,7 +765,7 @@ async function createProductionOrderInner() {
 
   const res = await apiFetch('/api/v1/doc/ProductionOrder', {
     method: 'POST',
-    body: JSON.stringify({ bom_id: bomId, quantity, location, status: 'Draft' })
+    body: JSON.stringify({ bom_id: bomId, quantity, location, status: 'Draft', ...(customer && { customer_id: customer }) })
   });
   if (!res) return;
   const data = await res.json();

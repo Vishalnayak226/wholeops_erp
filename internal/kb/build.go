@@ -172,6 +172,7 @@ type BuildResult struct {
 // without editing code, but the reading order of the core journey is not left
 // to chance.
 var sectionOrder = []string{
+	"Easy Guide",
 	"Getting Started",
 	"Role Journeys",
 	"Module Handbooks",

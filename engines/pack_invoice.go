@@ -366,14 +366,14 @@ func shipToStateCode(schema, orderID string) (string, error) {
 // row is locked so two packages invoiced together cannot both take it, and an
 // order whose charge is already on a live invoice (the order's own, or an
 // earlier package's) adds nothing. GST is the order invoice's treatment: the
-// charge is GST-inclusive, taxed at the package lines' rate, or exempt when
-// the lines carry no GST.
+// charge is GST-inclusive, taxed at the package lines' highest rate, or exempt
+// when the lines carry no GST.
 func addPackageShipping(tx *sql.Tx, schema, orderID string, invoiceData map[string]interface{}, bill *packageBill) error {
 	if strings.TrimSpace(orderID) == "" {
 		return nil
 	}
-	var raw sql.NullString
-	err := tx.QueryRow(fmt.Sprintf(`SELECT data->>'shipping_charge' FROM %s.documents WHERE doctype = 'SalesOrder' AND id = $1 AND deleted_at IS NULL FOR UPDATE`, schema), orderID).Scan(&raw)
+	var raw, split sql.NullString
+	err := tx.QueryRow(fmt.Sprintf(`SELECT data->>'shipping_charge', data->'charge_split' FROM %s.documents WHERE doctype = 'SalesOrder' AND id = $1 AND deleted_at IS NULL FOR UPDATE`, schema), orderID).Scan(&raw, &split)
 	if err == sql.ErrNoRows {
 		return nil
 	}
@@ -396,14 +396,15 @@ func addPackageShipping(tx *sql.Tx, schema, orderID string, invoiceData map[stri
 		return nil
 	}
 	b := bill.breakdown
-	if b.TaxableAmount > 0 && b.GSTRate > 0 {
-		invoiceData["shipping_gst_rate"] = b.GSTRate
-		b.TotalTax = round2(b.TotalTax + shipping - shipping/(1+b.GSTRate/100))
-	} else {
-		b.ExemptAmount = round2(b.ExemptAmount + shipping)
+	if rate := b.addCharges(shipping); rate > 0 {
+		invoiceData["shipping_gst_rate"] = rate
 	}
 	a := reconcileInvoiceAmounts(b, round2(bill.amounts.Total+shipping), bill.interstate)
 	invoiceData["shipping_charge"] = shipping
+	var parts map[string]interface{}
+	if json.Unmarshal([]byte(split.String), &parts) == nil {
+		copyChargeSplit(map[string]interface{}{"charge_split": parts}, invoiceData) // 556.14
+	}
 	invoiceData["total_amount"], invoiceData["taxable_amount"], invoiceData["non_taxable"] = a.Total, a.Taxable, a.NonTaxable
 	invoiceData["cgst"], invoiceData["sgst"], invoiceData["igst"], invoiceData["total_tax"] = a.CGST, a.SGST, a.IGST, a.TotalTax
 	return nil

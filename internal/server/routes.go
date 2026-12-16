@@ -302,6 +302,9 @@ func Run() {
 	// Stage 168.10: effective-dated item changes due today are applied.
 	engines.StartScheduledItemChangeWorker(workerCtx, 10*time.Minute)
 
+	// 556.5: value rules run on the items that changed.
+	engines.StartChangeWatcher(workerCtx, 1*time.Minute)
+
 	// Stage 47.9.3: slow-statement fingerprints for the platform Control
 	// Panel - pg_stat_activity looked at every 15 s, kept in memory, no
 	// parameter values. ERP_SLOW_QUERY_MS sets the threshold (0 = off).
@@ -643,6 +646,9 @@ func registerRoutes() {
 	http.HandleFunc("GET /api/v1/oms/queues", apiMiddleware(moduleGate("oms", handleOMSExceptionQueues)))
 	http.HandleFunc("GET /api/v1/oms/queues/{queue}", apiMiddleware(moduleGate("oms", handleOMSExceptionQueues)))
 	http.HandleFunc("POST /api/v1/oms/orders/bulk", apiMiddleware(moduleGate("oms", handleOMSBulkAction)))
+	http.HandleFunc("POST /api/v1/oms/orders/process", apiMiddleware(moduleGate("oms", handleOMSProcessOrders))) // 556.2
+	http.HandleFunc("POST /api/v1/oms/manifests/all", apiMiddleware(moduleGate("oms", handleOMSManifestAll)))    // 556.3
+	http.HandleFunc("POST /api/v1/oms/labels.pdf", apiMiddleware(moduleGate("oms", handleOMSLabelsPDF)))         // 556.2
 	http.HandleFunc("GET /api/v1/oms/views", apiMiddleware(moduleGate("oms", handleOMSSavedViews)))
 	http.HandleFunc("POST /api/v1/oms/views", apiMiddleware(moduleGate("oms", handleOMSSavedViews)))
 	http.HandleFunc("DELETE /api/v1/oms/views/{id}", apiMiddleware(moduleGate("oms", handleOMSDeleteSavedView)))
@@ -1121,6 +1127,16 @@ func registerRoutes() {
 	http.HandleFunc("GET /api/v1/approval/pending", apiMiddleware(handleListPendingApprovals))
 	// Stage 73.3.3: one task inbox (approvals + OMS queues + PIM My work).
 	http.HandleFunc("GET /api/v1/inbox", apiMiddleware(handleTaskInbox))
+	http.HandleFunc("GET /api/v1/day-end", apiMiddleware(handleDayEnd)) // 556.8
+	// 556.6: workflows, and the Done of a task one made.
+	http.HandleFunc("GET /api/v1/workflows", apiMiddleware(handleWorkflows))
+	http.HandleFunc("POST /api/v1/workflows", apiMiddleware(handleWorkflowSave))
+	http.HandleFunc("GET /api/v1/workflows/help", apiMiddleware(handleWorkflowHelp))
+	http.HandleFunc("POST /api/v1/workflows/check", apiMiddleware(handleWorkflowCheck))
+	http.HandleFunc("POST /api/v1/workflows/{code}/try", apiMiddleware(commandKeyed("workflow.try", handleWorkflowTry)))
+	http.HandleFunc("GET /api/v1/workflow-runs", apiMiddleware(handleWorkflowRuns))
+	http.HandleFunc("POST /api/v1/workflow-runs/{id}/retry", apiMiddleware(handleWorkflowRunRetry))
+	http.HandleFunc("POST /api/v1/workflow-tasks/{id}/done", apiMiddleware(handleWorkflowTaskDone))
 	http.HandleFunc("/api/v1/approval/rules", apiMiddleware(handleApprovalRules))
 
 	// GST / Tax Engine
@@ -1249,6 +1265,7 @@ func registerRoutes() {
 	http.HandleFunc("GET /api/v1/hr/leave-balance", apiMiddleware(moduleGate("hr", handleLeaveBalance)))                            // Stage 55.14
 	// Stage 55.14 guided HR journeys (handlers_hr_journeys.go).
 	http.HandleFunc("POST /api/v1/hr/onboarding/{id}/steps", apiMiddleware(moduleGate("hr", handleOnboardingStep)))
+	http.HandleFunc("POST /api/v1/hr/employees/{id}/create-login", apiMiddleware(moduleGate("hr", handleCreateLoginForEmployee)))     // 556.9
 	http.HandleFunc("POST /api/v1/hr/onboarding/{id}/create-login", apiMiddleware(moduleGate("hr", handleCreateLoginFromOnboarding))) // 170.19
 	http.HandleFunc("POST /api/v1/hr/job-offers/{id}/accept", apiMiddleware(moduleGate("hr", handleAcceptJobOffer)))                  // 170.18
 	http.HandleFunc("GET /api/v1/hr/certificates-expiring", apiMiddleware(moduleGate("hr", handleExpiringCertificates)))              // 170.21
@@ -1371,6 +1388,8 @@ func registerRoutes() {
 	// Manufacturing (Stage 14.1: module-gated - "manufacturing")
 	http.HandleFunc("POST /api/v1/manufacturing/issue-material", apiMiddleware(moduleGate("manufacturing", handleIssueProductionMaterial)))
 	http.HandleFunc("POST /api/v1/manufacturing/complete", apiMiddleware(moduleGate("manufacturing", handleCompleteProductionOrder)))
+	http.HandleFunc("GET /api/v1/manufacturing/orders/{id}/make-and-bill", apiMiddleware(moduleGate("manufacturing", handleMakeAndBill))) // 556.7
+	http.HandleFunc("POST /api/v1/manufacturing/orders/{id}/make-and-bill", apiMiddleware(moduleGate("manufacturing", commandKeyed("production.make.bill", handleMakeAndBill))))
 
 	// Manufacturing/MRP Maturity Sprint (Stage 26.9, module-gated - "manufacturing")
 	http.HandleFunc("POST /api/v1/manufacturing/partial-complete", apiMiddleware(moduleGate("manufacturing", handlePartialCompleteProductionOrder)))
@@ -1491,6 +1510,15 @@ func registerRoutes() {
 	http.HandleFunc("GET /api/v1/pim/media-order", apiMiddleware(moduleGate("pim", handlePIMMediaOrder)))
 	http.HandleFunc("POST /api/v1/pim/media-order", apiMiddleware(moduleGate("pim", handlePIMMediaOrder)))
 	http.HandleFunc("POST /api/v1/pim/design-tags", apiMiddleware(moduleGate("pim", handlePIMDesignTags)))
+	// 556.5: formulas that fill PIM properties, item prices and website text.
+	http.HandleFunc("GET /api/v1/pim/value-rules", apiMiddleware(moduleGate("pim", handlePIMValueRules)))
+	http.HandleFunc("POST /api/v1/pim/value-rules", apiMiddleware(moduleGate("pim", handlePIMValueRuleSave)))
+	http.HandleFunc("GET /api/v1/pim/value-rules/help", apiMiddleware(moduleGate("pim", handlePIMValueRuleHelp)))
+	http.HandleFunc("POST /api/v1/pim/value-rules/check", apiMiddleware(moduleGate("pim", handlePIMValueRuleCheck)))
+	http.HandleFunc("POST /api/v1/pim/value-rules/run", apiMiddleware(moduleGate("pim", handlePIMValueRuleRun)))
+	http.HandleFunc("POST /api/v1/pim/value-rules/{code}/run", apiMiddleware(moduleGate("pim", handlePIMValueRuleRun)))
+	http.HandleFunc("POST /api/v1/pim/value-rules/{code}/undo", apiMiddleware(moduleGate("pim", handlePIMValueRuleUndo)))
+	http.HandleFunc("POST /api/v1/pim/value-rules/{code}/approve", apiMiddleware(moduleGate("pim", handlePIMValueRuleApprove)))
 	http.HandleFunc("GET /api/v1/pim/checklists", apiMiddleware(moduleGate("pim", handlePIMChecklists)))
 	http.HandleFunc("POST /api/v1/pim/checklists", apiMiddleware(moduleGate("pim", handlePIMChecklists)))
 	http.HandleFunc("GET /api/v1/pim/checklists/{id}", apiMiddleware(moduleGate("pim", handlePIMChecklist)))

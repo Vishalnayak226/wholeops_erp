@@ -17,34 +17,156 @@ func GenerateShippingLabelPDF(tenantID, bookingID string) ([]byte, error) {
 	if pdf, ok, err := easyShipLabelPDF(tenantID, bookingID); ok || err != nil {
 		return pdf, err
 	}
-	if _, err := GenerateShippingLabel(tenantID, bookingID); err != nil {
-		return nil, err
-	}
-	_, data, _, err := fetchLogisticsBooking(tenantID, bookingID)
+	page, err := shippingLabelPage(tenantID, bookingID)
 	if err != nil {
 		return nil, err
 	}
+	return buildPagesPDF(288, 432, []string{page}), nil
+}
+
+// GenerateShippingLabelsPDF (556.2) is the labels of many bookings, one 4x6
+// page each, for one print. own lists the bookings whose courier gives its own
+// label (Amazon Easy Ship), and failed the ones that have none yet.
+func GenerateShippingLabelsPDF(tenantID string, bookingIDs []string) (pdf []byte, own []string, failed map[string]string) {
+	failed = map[string]string{}
+	var pages []string
+	for _, id := range bookingIDs {
+		if _, ok, err := easyShipLabelPDF(tenantID, id); ok {
+			own = append(own, id)
+			continue
+		} else if err != nil {
+			failed[id] = err.Error()
+			continue
+		}
+		page, err := shippingLabelPage(tenantID, id)
+		if err != nil {
+			failed[id] = err.Error()
+			continue
+		}
+		pages = append(pages, page)
+	}
+	if len(pages) > 0 {
+		pdf = buildPagesPDF(288, 432, pages)
+	}
+	return pdf, own, failed
+}
+
+// shippingLabelPage draws one label: who it goes to, what the courier collects,
+// and the AWB as a barcode.
+func shippingLabelPage(tenantID, bookingID string) (string, error) {
+	if _, err := GenerateShippingLabel(tenantID, bookingID); err != nil {
+		return "", err
+	}
+	schema, data, _, err := fetchLogisticsBooking(tenantID, bookingID)
+	if err != nil {
+		return "", err
+	}
 	awb := courierDataString(data, "awb_number")
 	if awb == "" {
-		return nil, fmt.Errorf("booking %s has no AWB", bookingID)
+		return "", fmt.Errorf("booking %s has no AWB", bookingID)
 	}
-	lines := []string{
+	var stream strings.Builder
+	text := func(size, y int, line string) {
+		fmt.Fprintf(&stream, "BT /F1 %d Tf 24 %d Td (%s) Tj ET\n", size, y, pdfEscape(pdfLatin(line)))
+	}
+	stream.WriteString("0 0 0 rg\n")
+	text(18, 405, "SHIPPING LABEL")
+	y := 384
+	_, order, errO := fetchSalesOrder(tenantID, courierDataString(data, "order_id"))
+	if errO == nil {
+		text(12, y, strField(order, "customer_name"))
+		y -= 15
+		for _, line := range wrapWords(ShippingAddressText(order), 46, 4) {
+			text(10, y, line)
+			y -= 13
+		}
+		if phone := strField(order, "customer_phone"); phone != "" {
+			text(10, y, "Ph: "+phone)
+			y -= 13
+		}
+	}
+	y -= 4
+	number := firstNonEmpty(strField(order, "code"), courierDataString(data, "order_id")) // the number people know the order by
+	for _, line := range []string{
 		"SHIP TO PIN: " + courierDataString(data, "destination_pincode"),
 		"CARRIER: " + courierDataString(data, "carrier"),
 		"AWB: " + awb,
-		"ORDER: " + courierDataString(data, "order_id"),
+		"ORDER: " + number,
 		"BOOKING: " + bookingID,
+	} {
+		text(10, y, line)
+		y -= 13
 	}
-	var stream strings.Builder
-	stream.WriteString("0 0 0 rg\nBT /F1 18 Tf 24 405 Td (SHIPPING LABEL) Tj ET\n")
-	y := 378
-	for _, line := range lines {
-		stream.WriteString(fmt.Sprintf("BT /F1 11 Tf 24 %d Td (%s) Tj ET\n", y, pdfEscape(line)))
-		y -= 20
+	if errO == nil {
+		text(14, 108, labelPaymentLine(schema, order, data))
 	}
-	stream.WriteString(code128PDFCommands(awb, 24, 160, 240, 90))
-	stream.WriteString(fmt.Sprintf("BT /F1 12 Tf 24 138 Td (%s) Tj ET\n", pdfEscape(awb)))
-	return buildSinglePagePDF(288, 432, stream.String()), nil
+	stream.WriteString(code128PDFCommands(awb, 24, 150, 240, 64))
+	text(12, 134, awb)
+	return stream.String(), nil
+}
+
+// labelPaymentLine is what the courier collects at the door: the rest of the
+// bill on a COD order, nothing on a paid one.
+func labelPaymentLine(schema string, order, booking map[string]interface{}) string {
+	due, err := parcelCOD(schema, order, booking)
+	if err != nil {
+		return "COD - collect what the bill says" // never a wrong amount
+	}
+	if due <= 0 {
+		return "PREPAID - collect nothing"
+	}
+	return fmt.Sprintf("COD - collect Rs %.2f", due)
+}
+
+// labelAddressLines is the same for a label printer: name, address, phone and
+// what is collected.
+func labelAddressLines(tenantID string, booking map[string]interface{}) []string {
+	schema, order, err := fetchSalesOrder(tenantID, courierDataString(booking, "order_id"))
+	if err != nil {
+		return nil // a booking with no order here keeps the short label
+	}
+	lines := nonEmpty(append([]string{strField(order, "customer_name")}, wrapWords(ShippingAddressText(order), 42, 4)...)...)
+	if phone := strField(order, "customer_phone"); phone != "" {
+		lines = append(lines, "Ph: "+phone)
+	}
+	return append(lines, labelPaymentLine(schema, order, booking))
+}
+
+// wrapWords breaks a line at words, at most max lines of width characters.
+func wrapWords(s string, width, max int) []string {
+	var out []string
+	line := ""
+	for _, w := range strings.Fields(s) {
+		if line != "" && len(line)+1+len(w) > width {
+			out = append(out, line)
+			line = ""
+		}
+		if line != "" {
+			line += " "
+		}
+		line += w
+	}
+	if line != "" {
+		out = append(out, line)
+	}
+	if len(out) > max {
+		out = out[:max]
+	}
+	return out
+}
+
+// pdfLatin keeps what the built-in PDF font can draw; a letter it cannot is
+// shown as "?" and never breaks the page.
+func pdfLatin(s string) string {
+	return strings.Map(func(r rune) rune {
+		if r < 32 {
+			return ' '
+		}
+		if r > 126 {
+			return '?'
+		}
+		return r
+	}, s)
 }
 
 func pdfEscape(s string) string {
@@ -54,12 +176,24 @@ func pdfEscape(s string) string {
 }
 
 func buildSinglePagePDF(width, height int, content string) []byte {
+	return buildPagesPDF(width, height, []string{content})
+}
+
+// buildPagesPDF writes one page per content stream, all of one size.
+func buildPagesPDF(width, height int, contents []string) []byte {
+	kids := make([]string, len(contents))
+	for i := range contents {
+		kids[i] = fmt.Sprintf("%d 0 R", 4+2*i)
+	}
 	objects := []string{
 		"<< /Type /Catalog /Pages 2 0 R >>",
-		"<< /Type /Pages /Kids [3 0 R] /Count 1 >>",
-		fmt.Sprintf("<< /Type /Page /Parent 2 0 R /MediaBox [0 0 %d %d] /Resources << /Font << /F1 5 0 R >> >> /Contents 4 0 R >>", width, height),
-		fmt.Sprintf("<< /Length %d >>\nstream\n%sendstream", len(content), content),
+		fmt.Sprintf("<< /Type /Pages /Kids [%s] /Count %d >>", strings.Join(kids, " "), len(contents)),
 		"<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>",
+	}
+	for i, content := range contents {
+		objects = append(objects,
+			fmt.Sprintf("<< /Type /Page /Parent 2 0 R /MediaBox [0 0 %d %d] /Resources << /Font << /F1 3 0 R >> >> /Contents %d 0 R >>", width, height, 5+2*i),
+			fmt.Sprintf("<< /Length %d >>\nstream\n%sendstream", len(content), content))
 	}
 	var out bytes.Buffer
 	out.WriteString("%PDF-1.4\n%\xE2\xE3\xCF\xD3\n")

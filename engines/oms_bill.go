@@ -217,7 +217,7 @@ func RaiseERPBillForPackage(tenantID, packageID, userID string) (string, error) 
 		// D5: the OMS bill's number is the GST invoice; this bill carries it.
 		"invoice_number": bill["bill_number"], "oms_bill_id": p.OMSBillID, "oms_bill_number": bill["bill_number"]}
 	for _, k := range []string{"sales_order_id", "shipping_package_id", "customer", "location", "total_amount", "taxable_amount",
-		"non_taxable", "cgst", "sgst", "igst", "total_tax", "interstate", "gst_basis", "items", "customer_reference", "shipping_charge", "shipping_gst_rate",
+		"non_taxable", "cgst", "sgst", "igst", "total_tax", "interstate", "gst_basis", "items", "customer_reference", "shipping_charge", "shipping_gst_rate", "charge_split",
 		"discount_types"} { // 346.5
 		if v, ok := bill[k]; ok {
 			invoice[k] = v

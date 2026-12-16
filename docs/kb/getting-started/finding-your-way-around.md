@@ -4,7 +4,7 @@ section: Getting Started
 order: 3
 summary: The sidebar's sixteen entries, the two search boxes that do different things, and the shape every list screen shares.
 audience: everyone
-last_verified: 2026-09-24
+last_verified: 2026-12-16
 screens: [home, reports, inventory]
 doc_id: DOC-D4BCCBCC10
 type: procedure
@@ -14,7 +14,7 @@ approvers: [documentation-maintainer, documentation-maintainer]
 applies_to: source documentation; scoped release acceptance required
 authority: canonical
 confidentiality: internal
-review_by: 2026-10-09
+review_by: 2027-03-16
 supersedes: none
 superseded_by: none
 verification_scope: metadata and lifecycle classification; domain acceptance pending
@@ -44,19 +44,19 @@ the same way; on a phone it opens under its row. **Home**, **Guide** and
 |---|---|
 | **Home** | Opens directly. Where you land when you first sign in: your own quick actions (only the day-to-day screens your role can actually use), anything waiting on you, what you last touched, and - on a tenant that is still mostly empty - a "Get started" nudge toward the first master record to set up. |
 | **Guide** | Opens directly. Type a job and the ERP does it - see [Guide: type the job](guide.md). |
-| **POS** | POS / Billing · POS Profiles · Offline Sync Review · Offline Queue Gaps · Offline Sales |
-| **Financial Accounting** | Home, Approvals, then **General ledger** (Trial Balance · Chart of Accounts · Accounting Periods · Journal Vouchers), **Payables** (Vendor Invoice · Payment Proposals · Debit Notes · Vendor Credit Notes), **Receivables** (Sales Invoice · Customer Credit Notes · E-Invoice (IRN) · E-Invoice Settings) and **Bank** (Bank Reconciliation) |
-| **OMS** | Home · Orders · Pending Orders · On hold · Unsent answers · Channels · Online selling · Pick · Pack · Ship · Make manifest · Manifests · On the way · Returns · Settlements · Settlement reconciliation · Carrier claims · Freight invoices |
-| **CRM** | Home · Customers · Segments · Templates · Campaigns · Journeys · Messages · Inbox · Tickets · Feedback · Referrals · Worklist · Pipeline · Settings · Vouchers · Service desk · Service Tickets, then **Loyalty** (Customer Points · Tiers · Points Movement · Voucher use · Campaign results) |
+| **POS** | POS / Billing · Day End · Sales History · POS Profiles · Offline Sync Review · Offline Queue Gaps · Offline Sales |
+| **Financial Accounting** | Home · Approvals, **General ledger** (Trial Balance · Chart of Accounts · Accounting Periods · Close Tasks · Exceptions · Journal Vouchers · Tally Opening), **Payables** (Vendor Invoice · Payment Proposals · TDS · TDS Certificates · Debit Notes · Vendor Credit Notes), **Receivables** (Sales Invoice · Customer Credit Notes · E-Invoice (IRN) · E-Invoice Settings), **Bank** (Bank Reconciliation) |
+| **OMS** | Home · Orders · Pending Orders · On hold · Unsent answers · Channels · Online selling, **Fulfilment** (Pick · Pack · Ship · Make manifest · Manifests · On the way · Store pickup · Returns), **Settlements & freight** (Settlements · Settlement reconciliation · Carrier claims · Freight invoices) |
+| **CRM** | Home · Customers · Worklist · Pipeline · Inbox, **Marketing** (Segments · Templates · Campaigns · Journeys · Messages · Ready to send · Meta Ads), **Service** (Tickets · Feedback · Service desk · Service Tickets), **Loyalty** (Customer Points · Tiers · Points Movement · Coupon use · Campaign results · Generate coupons · Coupons · Coupon on purchase · Referrals · Settings) |
 | **Reports** | Home (live figures), then one entry per area (Sales, Procurement, Inventory, WMS, OMS, CRM, Finance and the rest) whose reports open beside it, then Schedules. |
-| **Procurement** | Purchase Requisitions · Purchase Order · ASN · Goods Receipt · Gate Entry · Purchase Return · Vendors · RFQ / Quotes |
-| **Inventory** | Home · Stock on Hand · Inventory Ledger · Stock Movement · Allocation · Stock Adjustment · MRP Change · Material Issue · Delivery Challans · Move Stock · Stock Locations · Locations by Store · Locations by Transaction · Sticker Printing |
-| **WMS** | Home, Labour plan, Labour standards and Warehouse Billing, then **Inbound** (Appointment Calendar, Dock Doors, Yard Board, Trailers, RF Receiving, Putaway, Cross-Dock Plans), **Storage & Control** (Bin, Bin Conditions, LPN, Look up an LPN, Replenishment, Location Movement, Cycle Count, ABC count plan, Count lines, RF Lot & Serial, Holds) and **Outbound** (Waves, Picking, Sortation, Loading) |
-| **HRM** | Home · My Requests · Attendance · Leave · Shift Roster · Payroll · Payroll Export · Tax & Benefits · PF ECR · Form 24Q · Salary arrears · Loans/Advances · Onboarding/Offboarding · Appraisals · Calibration · Rating spread · Training · Grievances · People analytics · Certificates expiring · Accept offer · Login from onboarding · Fixed Assets · Leases · Expenses |
-| **Manufacturing** | Production Orders · Production Schedule · Subcontracting · MRP Suggestions · Supply Proposals · Quality Inspections · Certificates · Non-conformance · Maintenance Orders |
-| **PIM** | Home · Workbench · My Work · Workflow runs · Media Library · Supplier Submissions · Catalogs · Templates · Feeds · Design Values · Stewardship · Checklists · PIM Reports |
+| **Procurement** | Purchase Requisitions · Purchase Order · Contracts · Purchase to Store · Service Entry · Product Photos · ASN (Advance Shipment) · Goods Receipt · Gate Entry · Purchase Return · Vendors · RFQ / Quotes |
+| **Inventory** | Home · Stock on Hand · Inventory Ledger · Stock Movement · Allocation · Stock Requests · Requests to Fulfil, **Planning** (Planning · Planning Proposals · Planning Runs · Planning Readiness · Planning Policies · Planning Events · Forecast Overrides), **Adjust & issue** (Stock Adjustment · MRP Change · Material Issue · Delivery Challans), **Locations** (Move Stock · Stock Locations · Locations by Store · Locations by Transaction · Sticker Printing) |
+| **WMS** | Home · Labour plan · Labour standards · Warehouse Billing, **Inbound** (Appointment Calendar · Dock Doors · Yard Board · Trailers · RF Receiving · Putaway · Cross-Dock Plans), **Storage & Control** (Bin · Bin Conditions · Bin Generator · LPN / Cartons / Pallets · Look up an LPN · Bin Replenishment · Location Movement · Cycle Count · ABC count plan · Count lines · RF Lot & Serial · Holds · Place Hold · Hold Release Requests), **Outbound** (Waves · Wave / Batch Picking · Mobile Picking · Sortation / Put-Wall · Loading) |
+| **HRM** | Home, **My work** (My Requests), **Team** (Attendance · Leave · Shift Roster), **Payroll** (Payroll · Payroll Export · Tax & Benefits · PF ECR · Form 24Q · Salary arrears · Loans/Advances), **Onboarding** (New joiner · Onboarding/Offboarding · Accept offer · Login from onboarding), **Performance** (Appraisals · Calibration · Rating spread · Training · Grievances · People analytics · Certificates expiring), **Assets & expenses** (Fixed Assets · Leases · Expenses) |
+| **Manufacturing** | **Production** (Production Orders · Production Schedule · Job Work), **Planning** (MRP Suggestions · Supply Proposals), **Quality** (Quality Inspections · Certificates · Non-conformance · Supplier Actions), **Maintenance** (Maintenance Orders) |
+| **PIM** | Home · Products · AI Photos · PIM Reports, **Setup** (Workbench · My Work · Workflow runs · Media Library · AI Drafts · Supplier Submissions · Design Values · Value Rules · Range · Markdowns), **Channels** (Catalogs · Templates · Feeds · Listing Drift), **Data quality** (Stewardship · Category Rules · Checklists) |
 | **Setup** | The module names; point at one and its reference lists (Items, Locations, Bins, Brands, Currencies and the rest) open beside it. |
-| **Settings** | Administrator screens: Configuration · Credentials, then four groups: Users & Access (Users · Roles · Approval Rules) · Customize (Prefix Configs · Dynamic Labels · Database Schema Design · Extension Hooks · Extension tokens) · Monitoring (Activity Log · System Errors · Integration Payloads · Async Jobs · Security Events · Access Review · Trace & Evidence · Breach Notifications · Emergency Controls · System Status · Deployment history · Backup history) · Platform |
+| **Settings** | Administrator screens: Configuration · Stores · Credentials · Data governance · Data quality · Data Healer · Workflows · Migration · Migration history, then **Users & Access** (Users · Roles · Approval Rules), **Customize** (Prefix Configs · Dynamic Labels · Database Schema Design · Extension Hooks · Extension tokens · API access · Add-ons · Subscription), **Monitoring** (Activity Log · System Errors · Integration Payloads · Async Jobs · Workflow Log · Security Events · Access Review · Trace & Evidence · Breach Notifications · Emergency Controls · Privacy approvals · System Status · Deployment history · Backup history) and **Platform** (the operator's own screens) |
 
 **You see only what your role can use.** A module missing from your menu is a
 permission, not a fault. A whole group disappears when you have access to

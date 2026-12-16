@@ -6,11 +6,11 @@ status: draft
 owner: security-owner
 approvers: [documentation-maintainer, security-owner]
 audience: [maintainers, security-owner]
-applies_to: source release 0.1.0; configuration-specific acceptance required
+applies_to: production as of 2026-12-16 (0.47.0); configuration-specific acceptance required
 authority: proposed-policy
 confidentiality: internal
-last_verified: 2026-09-16
-review_by: 2026-10-16
+last_verified: 2026-12-16
+review_by: 2027-03-16
 supersedes: none
 superseded_by: none
 ---
@@ -35,9 +35,8 @@ process.
 | Legal document | DPA, security schedule, contract security exhibit | **Restricted** — governed jointly with Stage 48.6's legal document register once it exists |
 | Public summary | This project's own [customer-security-pack.md](customer-security-pack.md), [SECURITY.md](../../SECURITY.md) | **Public/Customer** — the whole point of these two documents is that they're shareable |
 
-**This project has not yet produced a document in the first four rows** — no
-pentest has been engaged, no incident has occurred, no customer questionnaire
-has been completed. The policy below is written now, before the first one
+**No document in the first four rows is on file as of 2026-12-16** — no
+pentest has been engaged and no customer questionnaire has been completed. The policy below is written now, before the first one
 exists, deliberately: retrofitting access control onto sensitive documents
 after they already exist and are scattered is how they end up under-protected.
 
@@ -46,7 +45,7 @@ after they already exist and are scattered is how they end up under-protected.
 1. **Restricted documents are versioned and access-logged.** For a
    single-owner project today (`.github/CODEOWNERS`), "access-logged" means:
    stored somewhere with its own access history (a private repository,
-   password-managed vault, or equivalent — **not** this public repository,
+   password-managed vault, or equivalent — **not** this source repository,
    and **not** email/chat, both of which have no retention or access control
    this project manages). The moment a second person needs access, that
    access is granted by name, not by a shared credential — the same

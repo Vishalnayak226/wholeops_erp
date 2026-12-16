@@ -9,11 +9,11 @@ audience: [maintainers, operations-owner]
 applies_to: DEC-03, DEC-10, DEC-14, DEC-15 and DEC-16 of tracker item 74.0.1, and the 50.12 invoice row
 authority: proposed-policy
 confidentiality: internal
-last_verified: 2026-11-15
-review_by: 2026-12-15
+last_verified: 2026-12-16
+review_by: 2027-03-16
 supersedes: none
 superseded_by: none
-verification_scope: code defaults compared with official text; statutory treatment is the CA's to confirm
+verification_scope: code defaults compared with official text on 2026-11-15; the code defaults checked again on 2026-12-16 and unchanged; the official text was not read again; statutory treatment is the CA's to confirm
 ---
 
 # CA confirmation pack
@@ -31,6 +31,8 @@ taxinformation.cbic.gov.in and the GST portals. Nothing in this pack is tax advi
 | DEC-15 IRN when offline | `engines/einvoice_controls.go`: a 10CR+ GSTIN's document gets alerts at 7, 25 and 28 days; the IRP refuses it after 30 days. | [GSTN advisory](https://einvoice6.gst.gov.in/content/revised-time-limit-for-e-invoice-reporting-for-businesses-with-aato-of-%E2%82%B910-crores-above/): from 1 April 2025, AATO of 10 crore and above cannot report an invoice older than 30 days; no limit below 10 crore. | (a) What may be done for an eligible invoice while the IRP is down. (b) The 30 days is an advisory, not a notification: confirm it holds. |
 | DEC-16 e-way exceptions | `engines/ewaybill.go` and `engines/delivery_challan.go`, through one helper (`ewbValueNeedsBill`): bill needed when value is over `gst.ewb_threshold` (default 50,000); built to Rule 138(1) "exceeding" on 2026-11-15, tested at 50,000 and 50,001. Exempt HSN codes are a tenant setting (`gst.ewb_exempt_hsn`), empty by default, so no "silver is exempt" rule is built in. | Rule 138(1) says "exceeding fifty thousand rupees". Rule 138(14) exempts goods in its Annexure, non-motorised transport, and other listed cases. I could not read the Annexure from the CBIC page. | (a) Confirm "exceeding" is the right reading for the consignment value including tax. (b) The Annexure entries for precious metals and stones, and mixed consignments. (c) Which HSN codes to load as exempt per tenant. |
 | 50.12 SaaS subscription invoice | `engines/saas_invoice_gst.go`: the platform's invoice for a Razorpay subscription payment is GST-inclusive at 18%, split CGST + SGST when the place of supply is the supplier's State and IGST otherwise (place of supply: the registered recipient's GSTIN State, else the address on record, else the supplier's State). Supplier GSTIN comes from `SAAS_SUPPLIER_GSTIN`, the SAC from the setting `saas.invoice_sac` (no default). With either blank the payment is held as pending with no invoice number. Serial `SA/26-27/000123` (15 characters). | [Rule 46 CGST Rules](https://taxinformation.cbic.gov.in/content/html/tax_repository/gst/rules/cgst_rules/active/chapter6/rule46_v1.00.html) lists the tax invoice particulars and the 16-character serial limit; [IGST Act section 12(2)](https://taxinformation.cbic.gov.in/content/html/tax_repository/gst/acts/2017_IGST_Act/active/chapterv/section12_v1.00.html) sets the place of supply of services. Both pages re-read 2026-11-15. The rule asks for the HSN code (SAC is the services form), a description of the service, and needs no signature on an electronic invoice. | (a) The SAC and the 18% rate for a SaaS subscription. (b) The Rule 46 particulars and the serial format against the current rule. (c) Place-of-supply order for an unregistered recipient. (d) Does e-invoicing (IRN) apply to these invoices at the business's turnover? |
+| 556.14 shipping, packing and COD charges | `engines/order_charges.go`: charges billed with the goods take the goods' GST rate, and the highest rate on the bill when the goods have different rates. Until 2026-12-16 a mixed bill used the blend of the rates (3.99% on 3% and 5% goods), which is not a GST rate. | Official text not read for this row. As commonly stated, section 8 of the CGST Act gives a composite supply the rate of its principal supply and a mixed supply the highest rate among its parts. | That the highest rate is right when one parcel holds goods of two rates, and not a share at each rate. |
+| 556.15 past GSTR-1 files | The GSTR-1 file now takes the place of supply from the bill. Until 2026-12-16 it put an online order delivered to another State under CGST and SGST, and a combined bill grouped by State under IGST, although the bills and the ledger were right. | Official text not read for this row. As commonly stated, section 37(3) of the CGST Act lets a filed GSTR-1 be corrected in a later period, within a time limit. | Which filed months, if any, need an amendment. |
 
 ## Rates the CA should also check (item 66.7)
 

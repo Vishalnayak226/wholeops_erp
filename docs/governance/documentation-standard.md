@@ -251,10 +251,28 @@ show: PO>GRN, GRN
   lights; those from earlier steps stay plain, later ones fade. Any other line
   is the step's text.
 - Keep labels to about 16 characters, so they fit their box, and seven steps or fewer.
-- Write it only from what the build does, like a lesson. With scripts off,
-  and in a printed manual, the block reads as plain text.
+- Write it only from what the build does, like a lesson. With scripts off
+  the block reads as plain text. The printed manual shows its boxes and numbered
+  steps (`manualStory` in `internal/kb/manuals.go`).
 - The *How it works* pages under Getting Started (`how-buying-works.md`,
   `how-a-sale-works.md`) are the examples.
+
+## Easy Guide
+
+`docs/kb/easy-guide/` explains the whole ERP to a reader of 15 (ask 558). Each menu
+module has one chapter; "Start here", "Find your way", "Stickers and printing" and
+"When something goes wrong" cover the rest. `go test ./internal/kb/ -run EasyGuide`
+holds the rules:
+
+- Every entry in the side menu (`public/index.html`) has its label in bold in that
+  module's chapter. A new screen needs one easy line in the "Every screen" table, in
+  the same change. A new module needs a chapter.
+- A sentence has at most 21 words, and a chapter averages 8 or fewer.
+- A module chapter ends with "Check yourself" questions and their answers.
+- The chapters come first in Help and first in the user manual.
+
+Write what the reader does and what they should see. Explain a business word the
+first time it appears, with an example from the shop.
 
 ## Curated manuals and screenshots
 

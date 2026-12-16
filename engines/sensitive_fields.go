@@ -219,6 +219,10 @@ var sensitiveFields = map[string]map[string]sensitiveFieldRule{
 			Why:        "Webhook signing secret - write-only: a holder can forge signed deliveries",
 		},
 	},
+	// Typed on the Workflows page, which keeps it by its own route and never shows it again.
+	"Workflow": {
+		"secret": {Category: SensitiveCategorySecret, HiddenFromAll: true, Why: "Workflow signing key - a holder can forge signed calls"},
+	},
 	"RoboticsIntegrationCredential": {
 		"api_key": {Category: SensitiveCategorySecret, Why: "Robotics integration credential"},
 	},

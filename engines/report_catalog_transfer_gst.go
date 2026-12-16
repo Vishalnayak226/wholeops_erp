@@ -359,6 +359,9 @@ func gstLine(r *catRow) gstMoney {
 
 func gstCustomerGSTIN(r *catRow) string {
 	if r.ls("_kind") == "inv" {
+		if g := r.hs("customer_gstin"); g != "" {
+			return g // a direct invoice, a make and bill: no order behind it
+		}
 		if o := r.master("SalesOrder", r.hs("sales_order_id")); o != nil {
 			if g := catStr(o["customer_gstin"]); g != "" {
 				return g

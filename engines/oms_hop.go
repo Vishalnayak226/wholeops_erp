@@ -89,6 +89,7 @@ var hopReasons = []HopReason{
 	{HopReasonOther, "Other", false},
 	{HopReasonTimeout, "Not accepted in time", false},
 	{HopReasonMoved, "Moved by a person", false},
+	{HopReasonStockTaken, "Stock sold or moved", false}, // 556.4, reserved_stock.go
 }
 
 func hopReasonFor(code string) (HopReason, bool) {
@@ -127,7 +128,7 @@ func RejectFulfillmentTask(tenantID, taskID, reason, note, actor string) (*HopRe
 	if reason == "" {
 		reason = HopReasonOther
 	}
-	if _, ok := hopReasonFor(reason); !ok || reason == HopReasonMoved {
+	if _, ok := hopReasonFor(reason); !ok || reason == HopReasonMoved || reason == HopReasonStockTaken {
 		return nil, &ValidationError{Code: "GLOBAL-0002", SubFor: "reason", Message: "choose why this store cannot fill the task"}
 	}
 	return hopTask(tenantID, taskID, hopRequest{reason: reason, note: strings.TrimSpace(note), actor: actor})
@@ -517,7 +518,8 @@ func lockHopStockTx(tx *sql.Tx, tenantID, schema string, group map[string][]hopI
 }
 
 // rejectedStores is every store that has rejected one of the order's tasks. A
-// store a person moved a task away from did not refuse it, so it is not here.
+// store a person moved a task away from did not refuse it, so it is not here;
+// nor is one whose piece was sold, which can fill the order once it has stock.
 func rejectedStores(q healQuerier, schema, orderID string) (map[string]bool, error) {
 	out := map[string]bool{}
 	if orderID == "" {
@@ -526,7 +528,7 @@ func rejectedStores(q healQuerier, schema, orderID string) (map[string]bool, err
 	rows, err := q.Query(fmt.Sprintf(`
 		SELECT DISTINCT COALESCE(data->>'location_code', '') FROM %s.documents
 		WHERE doctype = 'FulfillmentTask' AND deleted_at IS NULL AND status = 'Rejected' AND data->>'order_id' = $1
-		  AND COALESCE(data->>'reject_reason', '') <> $2`, schema), orderID, HopReasonMoved)
+		  AND COALESCE(data->>'reject_reason', '') NOT IN ($2, $3)`, schema), orderID, HopReasonMoved, HopReasonStockTaken)
 	if err != nil {
 		return nil, err
 	}

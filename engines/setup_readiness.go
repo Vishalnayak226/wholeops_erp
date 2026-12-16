@@ -33,7 +33,8 @@ import (
 // readiness answer kept as evidence says which rules produced it.
 // v2 (47.16.4d): the tax step's e-invoice turnover warning.
 // v3 (47.16.4h.1): that warning counts the till's sales too.
-const SetupValidatorVersion = "47.12.4-v4"
+// v5 (553.3): a store whose till asks for a salesman has one.
+const SetupValidatorVersion = "47.12.4-v5"
 
 // Readiness states.
 const (
@@ -227,10 +228,18 @@ func (r *setupReadiness) locationChecks() []SetupCheck {
 		      AND (e.id = l.data->>'legal_entity' OR e.data->>'code' = l.data->>'legal_entity'))`)
 	noCC := r.codes(`SELECT COALESCE(NULLIF(data->>'code', ''), id) FROM %[1]s.documents
 		WHERE doctype = 'Location' AND deleted_at IS NULL AND ` + setupLive("") + ` AND COALESCE(data->>'cost_center', '') = ''`)
+	// 553.3: the New Location form sets Mandatory, and a till at such a store
+	// cannot save a bill until the store has a salesman (ValidateBillSalesman).
+	noSalesman := r.codes(`SELECT COALESCE(NULLIF(l.data->>'name', ''), l.id) FROM %[1]s.documents l
+		WHERE l.doctype = 'Location' AND l.deleted_at IS NULL AND ` + setupLive("l.") + `
+		  AND l.data->>'type' = 'Store' AND COALESCE(l.data->>'sellable', '') <> 'No' AND l.data->>'salesman_mode' = 'Mandatory'
+		  AND NOT EXISTS (SELECT 1 FROM %[1]s.documents s WHERE s.doctype = 'Salesman' AND s.deleted_at IS NULL
+		      AND COALESCE(s.data->>'status', 'Active') = 'Active' AND s.data->>'store' = l.id)`)
 	return []SetupCheck{
 		setupExists("locations-active", "At least one active store or warehouse", active, "store or warehouse"),
 		setupCheck("locations-entity", "Every store and warehouse belongs to an active legal entity", SetupSeverityBlocking, orphan),
 		setupCheck("locations-cost-centre", "Every store and warehouse has a cost centre", SetupSeverityWarning, noCC),
+		setupCheck("locations-salesman", "Every store that asks for a salesman at the till has one", SetupSeverityWarning, noSalesman),
 	}
 }
 

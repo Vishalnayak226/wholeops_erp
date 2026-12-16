@@ -107,7 +107,7 @@ You open a session once per shift, not once per sale.
    - Press **Enter** or click **Save bill**. **Cancel** goes back to the bill with nothing saved.
    - **UPI QR (185.1).** Where your store has a UPI ID and a UPI tender takes the rest of the bill, leave its **Ref** blank and click **Save bill**: a QR for the exact amount shows. The customer scans it with any UPI app (BharatPe, PhonePe, Paytm, Google Pay, their bank's) and pays. Check the payment on the store's phone or soundbox, then type its UPI reference (UTR). No QR shows if the store has no UPI ID: ask your administrator.
    - **Over the cash limit.** If the cash part is over the legal limit (§4.10), the till says so after **Save bill**. Click **Complete Sale** again and move part of it to card or UPI.
-   - **A tender the step does not list.** If you may add tenders (an administrator), click **More… → Add tender**. Give its **Name** (*Paytm*, *HDFC Card*), its **Kind** (Cash, Card or UPI) and **Active**, then **Create**. The next **Payment** step lists it and starts on it. For anyone else the tile is greyed (*Not allowed*): ask your administrator. To set its stores, reference or cash drawer, open it under **Setup → Masters → POS Tender**.
+   - **A tender the step does not list.** If you may add tenders (an administrator), click **More… → Add tender**. Give its **Name** (*Paytm*, *HDFC Card*), its **Kind** (Cash, Card or UPI) and **Active**, then **Create**. The next **Payment** step lists it and starts on it. For anyone else the tile is greyed (*Not allowed*): ask your administrator. To set its stores, reference or cash drawer, open it under **Setup → Sales → POS Tender**.
    - **The same card slip or UTR twice.** A card / UPI / cheque tender with the same reference as one taken at this store in the last 10 minutes (the same amount too, for a split part) is refused as a duplicate (`POSOFF-1363`). If the customer really paid twice with the same reference, answer **Yes** to *Is this a second payment?* and the bill goes through; the window is the *Duplicate tender window* setting (0 switches it off).
    - A split sale cannot be queued offline with a gift card, and a payment-terminal sale is never split.
 
@@ -377,6 +377,14 @@ Open **POS → Sales History** (shortcut **SLH**). It lists bills and returns, n
    - **Open in Returns** and **Original bill** — on a return: go to **OMS → Returns** to take it forward, or open the bill it was raised against.
 
 Go back to the list by clicking **Sales History** in the title. **Previous** and **Next** page through 50 rows at a time.
+
+### 4.14 Day End — what the store still has open
+
+**POS → Day End** (shortcut **DE**) lists what the store in the top bar still has open, so nobody has to remember the closing steps: orders to accept and to pack, parcels and manifests not handed over, returns to check, transfers to send and to receive, receipts not posted, counts not finished, stock below zero, invoices not posted, held bills and tills to close.
+
+- **Open** on a line goes to the screen that finishes it. Come back and press **Refresh**: the line is gone.
+- **Since** on a line means it was already open before today.
+- **All clear** means nothing is open. You see only the lines your role may read.
 
 ## 5. Checking Stock
 

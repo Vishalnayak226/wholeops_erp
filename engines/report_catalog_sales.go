@@ -301,6 +301,9 @@ var catSalesInvoices = &catSource{
 		"Bill Discount":   catConst(0.0),
 		"Bill Count":      catConst(1.0),
 		"Place of Supply": func(r *catRow) interface{} {
+			if name := indianStateNames[stateCodeIn(r.hs("place_of_supply"))]; name != "" {
+				return name // the bill names it: a direct invoice, a make and bill
+			}
 			if o := r.master("SalesOrder", r.hs("sales_order_id")); o != nil {
 				if s := catStr(o["shipping_state"]); s != "" {
 					return s

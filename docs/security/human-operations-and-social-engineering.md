@@ -6,11 +6,11 @@ status: draft
 owner: security-owner
 approvers: [documentation-maintainer, security-owner]
 audience: [maintainers, security-owner]
-applies_to: source release 0.1.0; configuration-specific acceptance required
+applies_to: production as of 2026-12-16 (0.47.0); configuration-specific acceptance required
 authority: proposed-policy
 confidentiality: internal
-last_verified: 2026-09-16
-review_by: 2026-10-16
+last_verified: 2026-12-16
+review_by: 2027-03-16
 supersedes: none
 superseded_by: none
 ---
@@ -23,8 +23,8 @@ for: malicious cashier/employee/manager/tenant admin, hostile tenant, support
 engineer, accidental operator), [risk-register.md](risk-register.md) and
 **49.2** (identity lifecycle — 49.14.8 depends on 49.2.1, still open). This
 document is scoped to *people, process and device posture*; it does not
-duplicate **49.3** (authorization/tenant isolation, not yet built) or
-**49.4** (session/browser hardening, not yet built) — those own the technical
+duplicate **49.3** (authorization/tenant isolation) or
+**49.4** (session/browser hardening) — those own the technical
 controls a social-engineering or physical-access attack would ultimately have
 to defeat.
 
@@ -80,7 +80,7 @@ against actual source rather than asserted.
 
 ## 49.14.2 — Privileged/admin UX
 
-**Partially built**, via 49.2.4 rather than a dedicated UX pass:
+**Built**, through 49.2.4 and 49.3.6:
 
 - **Dual-control for a privileged target** — `engines/admin_password_reset.go`
   requires a second, different Super Admin to approve resetting *another*
@@ -94,37 +94,22 @@ against actual source rather than asserted.
   reason outright: "a reason is required and is recorded in the tenant's
   evidence trail."
 
-**Not built**: before/after permission diff, blast-radius preview, an
-explicit tenant/environment banner, and typed confirmation using a human
-business name (rather than a UUID) before an irreversible action. These are
-**49.3.6**'s ("Privilege-change safety") stated acceptance bar, not a second
-copy of it — 49.3.6 stays the owner and stays open. What exists today
-(dual control + mandatory reason + audit trail) is real containment, just not
-the full UX described by 49.14.2's own wording.
+- **Before and after of a role change** — every Roles save goes through
+  `engines.ChangeRoleGrants` (49.3.6, October 2026): what is gained and lost, the
+  reason, the dangerous grants, and one evidence row with its own checksum.
 
 ---
 
 ## 49.14.3 — Floor/shared-device posture
 
-**Not built — a genuine, honestly-stated gap, not a partial one.** Grepped
-for any badge/PIN/fast-switch/shared-device login path across the Go source:
-none exists. Every login, on every device including a POS terminal, is the
-same full username+password(+MFA-where-required) flow as an office login;
-there is no individual-fast-sign-in, no short role-appropriate lock timer
-distinct from the ordinary session idle timeout, and no privacy-safe
-lock-screen concept.
+**Built, October 2026** (102.1.4 for phones, 130.11 for tills;
+`engines/store_app_devices.go`). A manager registers the shared phone or till to
+one store, once. Each person sets their own PIN and signs in with it on a
+registered device only. The device locks after a few idle minutes, wrong PINs
+lock the account for a while, and a lost device is removed from the list. A PIN
+session works at that one store and cannot switch.
 
-What already exists and *partially* mitigates the risk this item is really
-about (a shared terminal left logged in): the ordinary session idle/absolute
-lifetime and Stage 29.8's live-state re-check, which revokes an in-progress
-session within its polling interval if the account is disabled/demoted —
-general session hygiene, not a floor-specific control.
-
-`[needs product decision: is a shared-device fast-switch flow in scope at
-all for this ERP's POS module, given the lightweight-by-design constraint —
-a badge/PIN layer is a real UX and security-surface addition, not a small
-one, and should not be built speculatively ahead of a concrete cashier-facing
-complaint]`.
+Not checked yet: the run on real shop devices (owner checklist §6).
 
 ---
 
@@ -137,12 +122,22 @@ and hidden support back doors; its own reviewed allowlist
 (`bypass_test.go`) is **empty of any impersonation or back-door finding** —
 the only allowlisted entries are the four shipped bootstrap credentials and
 the code that exists specifically to refuse them (`security_baseline.go`'s
-SB-021). There is no "log in as this user," no shared support account and no
-magic tenant/role override anywhere in this codebase, checked by an
-executed test rather than asserted from memory
-(`TestNoUnreviewedBypassPattern`, re-run every `go test ./...`).
+SB-021). There is no "log in as this user" and no magic tenant/role override
+anywhere in this codebase, checked by an executed test rather than asserted
+from memory (`TestNoUnreviewedBypassPattern`, re-run every `go test ./...`).
 
-The one place a support-shaped action exists at all is **guided
+**One visible door exists since October 2026** (125.2,
+`engines/platform_support.go`). The platform operator opens a client's account
+from the Control Panel, signed in as themselves with two-step login:
+
+- Each client holds one support user with Super Admin rights. No password can
+  ever sign it in; the only way in is a single-use code that expires in a minute.
+- Every opening is written to the client's audit log and evidence trail with the
+  operator's name.
+- It is left out of the client's user lists, it does not ask the client first,
+  and it does not need a ticket. The audit log is where a client sees it.
+
+For a user's own account the rule is still **guided
 remediation, not impersonation**: `engines/admin_password_reset.go` lets an
 admin reset a user's credential (evidenced, single-admin for an ordinary
 target, dual-control for a Super Admin target — 49.2.4) without ever
@@ -150,15 +145,9 @@ authenticating *as* that user. This is exactly the item's own stated
 preference ("prefer guided diagnostics over impersonation") already built,
 not a placeholder for a future one.
 
-**What does not exist, and is deliberately not invented here**: a
-ticket-bound, time-limited, customer-consented delegated support-access
-*feature* (a formal "support opens a scoped session into this tenant with
-the tenant's own consent and a visible indicator" flow). Item 49.14.4's own
-wording treats that as the fallback for when guided diagnostics is not
-enough — at today's single-owner scale, guided diagnostics covers every real
-support action this project has needed. `[needs product decision: build a
-formal delegated-access flow only once a real support workflow needs to see
-inside a tenant's data, rather than ahead of that need]`.
+**What does not exist**: the client's consent, a ticket and a narrower scope on
+that door. `[needs product decision: add them when a client's contract asks, or
+when a second person does support]`.
 
 ---
 
@@ -193,10 +182,8 @@ would be speculative.
 
 **Partially documented, not formalized.**
 [`docs/guides/silent-printing-setup.md`](../guides/silent-printing-setup.md) is the
-one existing "declared POS/RF endpoint" document — QZ Tray install,
-version, and the CSP exception Stage 40.8 found and fixed
-(`connect-src` needed `ws://localhost:*`/`wss://localhost.qz.io:*` for any
-QZ-based silent print to ever reach a real printer). **47.6.6** (device/
+one existing "declared POS/RF endpoint" document: installing PrintBridge and
+checking a print. **47.6.6** (device/
 scanner/printer certification, the gloves/weak-Wi-Fi/interruption/app-restart
 run) stays open and explicitly needs physical hardware not available from
 this development environment — not duplicated here.
@@ -228,9 +215,8 @@ inventory/migrations/deploy/security) — "least repository access" is
 trivially satisfied when there is exactly one person with access at all, the
 same honest framing 49.15/49.16 already use. Dual control for signing keys,
 backups, the production database and security-policy changes is **not
-built**: no signing key exists yet (tracked as 49.9.7's own open gap, not
-duplicated here), and backups/production-DB access are today a single
-operator's SSH session, not a two-person control.
+built**: PrintBridge's signing key, the backups and the production database are
+today in one operator's hands, not a two-person control.
 
 **Joiner/mover/leaver evidence and periodic access recertification** — the
 harder, identity-lifecycle half of this item — belongs to **49.2.1**
@@ -249,18 +235,16 @@ access; a phished/helpdesk-targeted/angry insider identity meets multiple
 observable containment boundaries; emergency access is faster than
 improvisation and never invisible."*
 
-**Met today**: support cannot reach universal access — verified by an
-executed scanner, not aspiration (49.14.4). Non-enumerating, plain-language
+**Met today**: a floor user signs in fast with their own PIN on a registered
+device (49.14.3). Support reaches a client only through one recorded door
+(49.14.4), without the client's consent step. Non-enumerating, plain-language
 failure responses are the consistent default at every checked boundary
 (49.14.1).
 
-**Not met today, and named rather than hidden**: a floor user's login is not
-fast or badge-based (49.14.3 — an open product question, not an oversight);
-emergency access is exactly as fast as the ordinary dual-control admin-reset
+**Not met today, and named rather than hidden**: emergency access is exactly as fast as the ordinary dual-control admin-reset
 path and no faster, because no dedicated break-glass mechanism exists yet
-(49.14.5); privileged UX has the containment (dual control, mandatory
-reason) but not the preview/diff/typed-confirmation layer (49.14.2); device
+(49.14.5); device
 baseline, training and personnel dual-control remain open, each tied to a
 named decision or to a prerequisite (47.6.6's hardware, 49.2.1's identity
-lifecycle, 49.9.7's signing key, or simply a second person existing) rather
+lifecycle, or simply a second person existing) rather
 than to missing effort.

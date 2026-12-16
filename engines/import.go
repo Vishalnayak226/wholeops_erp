@@ -396,6 +396,9 @@ func runDocDataImportOn(ctx context.Context, shared *sql.Tx, tenantID, doctype, 
 				result.Errors = append(result.Errors, RowValidationError{Message: fmt.Sprintf("location %s was imported, but its cost center could not be made: %v", id, err)})
 			}
 		}
+		if err := SettleNewLocations(tenantID, userID, result.CreatedIDs); err != nil { // 553.1
+			result.Errors = append(result.Errors, RowValidationError{Message: fmt.Sprintf("the locations were imported, but the home stores and number series were not set for them: %v", err)})
+		}
 	}
 	// Ask 176.3: an imported card statement line is checked and matched to
 	// its expense claim the same way a line saved on screen is - one at a

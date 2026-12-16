@@ -13,6 +13,8 @@
 // BLD-041: native ES module, loaded on first authorized view visit; shared app
 // services (apiFetch, escapeHTMLText, renderView...) resolve from the shell.
 
+const { caretList } = await import('./caret-list.js' + new URL(import.meta.url).search);
+
 const CP_PAGES = {
   home: ['menu-control-panel', 'Control Panel'],
   clients: ['menu-cp-clients', 'Clients'],
@@ -464,9 +466,9 @@ function drawPlan(container, cp) {
 // 349.1 (ask 349, the user: "like sql/java auto suggestive table and query"):
 // the statement box suggests as a SQL editor does - the client's tables after
 // FROM/JOIN, a table's columns after "alias.", and elsewhere the columns of the
-// tables in use, SQL words and functions. The list is the app's picker menu
-// (.typeahead-menu) placed at the caret. Arrows move, Tab or Enter takes one,
-// Ctrl+Space opens it, Esc closes it; Ctrl+Enter runs Explain.
+// tables in use, SQL words and functions. The list itself is caret-list.js
+// (557.1: Guide uses it too): arrows move, Tab or Enter takes one, Ctrl+Space
+// opens it, Esc closes it; Ctrl+Enter runs Explain.
 const SQL_KEYWORDS = ['SELECT', 'FROM', 'WHERE', 'JOIN', 'LEFT JOIN', 'INNER JOIN', 'RIGHT JOIN', 'FULL JOIN', 'CROSS JOIN',
   'ON', 'USING', 'AND', 'OR', 'NOT', 'IN', 'EXISTS', 'BETWEEN', 'LIKE', 'ILIKE', 'IS NULL', 'IS NOT NULL', 'AS', 'DISTINCT',
   'GROUP BY', 'ORDER BY', 'HAVING', 'LIMIT', 'OFFSET', 'ASC', 'DESC', 'NULLS LAST', 'NULLS FIRST', 'UNION ALL', 'UNION',
@@ -492,39 +494,9 @@ const SQL_SHORT_TYPES = [
 ];
 const sqlType = (t) => SQL_SHORT_TYPES.reduce((s, [re, short]) => s.replace(re, short), t || '');
 
-// Where the caret is on screen: a hidden copy of the box's text up to it.
-function caretBox(ta) {
-  const cs = getComputedStyle(ta);
-  const m = document.createElement('div');
-  for (const p of ['fontFamily', 'fontSize', 'fontWeight', 'lineHeight', 'letterSpacing', 'tabSize', 'paddingTop', 'paddingLeft', 'paddingRight']) m.style[p] = cs[p];
-  m.style.position = 'absolute';
-  m.style.visibility = 'hidden';
-  m.style.top = '0';
-  m.style.left = '-9999px';
-  m.style.whiteSpace = 'pre-wrap';
-  m.style.overflowWrap = 'break-word';
-  m.style.boxSizing = 'border-box';
-  m.style.width = `${ta.clientWidth}px`;
-  m.textContent = ta.value.slice(0, ta.selectionEnd);
-  const mark = document.createElement('span');
-  mark.textContent = '​';
-  m.appendChild(mark);
-  document.body.appendChild(m);
-  const r = ta.getBoundingClientRect();
-  const x = r.left + parseFloat(cs.borderLeftWidth) + mark.offsetLeft - ta.scrollLeft;
-  const y = r.top + parseFloat(cs.borderTopWidth) + mark.offsetTop - ta.scrollTop;
-  const h = mark.offsetHeight;
-  m.remove();
-  return { x, y: Math.min(Math.max(y, r.top), r.bottom - h), h };
-}
-
 function attachSqlAssist(ta, onRun) {
   let tables = [];
   let byName = new Map();
-  let menu = null;
-  let items = [];
-  let active = 0;
-  let inserting = false;
 
   // The tables the statement names: [{ t, ref }] (ref = its alias, else its
   // name) and a lookup by alias and by name.
@@ -592,7 +564,7 @@ function attachSqlAssist(ta, onRun) {
         // A name two tables share goes in with its table's alias.
         add(c.name, count[c.name] > 1 ? `${sqlName(u.ref)}.${sqlName(c.name)}` : sqlName(c.name), used.length > 1 ? `${sqlType(c.type)} · ${u.ref}` : sqlType(c.type), 0);
       }));
-      SQL_KEYWORDS.forEach(k => add(k, `${k} `, 'keyword', 1, true, { reopen: true }));
+      SQL_KEYWORDS.forEach(k => add(k, `${k} `, 'keyword', 1, true, { more: true }));
       SQL_FUNCTIONS.forEach(f => add(f, `${f}()`, 'function', 2, true, { back: 1 }));
       if (p) tables.forEach(t => addTable(t, 3));
     }
@@ -602,121 +574,15 @@ function attachSqlAssist(ta, onRun) {
     return out.slice(0, 60);
   }
 
-  function close() {
-    if (menu) { menu.remove(); menu = null; }
-    items = [];
-    window.removeEventListener('scroll', onScroll, true);
-    window.removeEventListener('resize', place);
-  }
-  // The page or the box itself scrolled: follow the caret.
-  function onScroll(e) { if (menu && !menu.contains(e.target)) place(); }
-
-  function place() {
-    if (!menu) return;
-    const r = ta.getBoundingClientRect();
-    if (!ta.isConnected || r.bottom < 0 || r.top > window.innerHeight) { close(); return; }
-    const c = caretBox(ta);
-    menu.style.maxHeight = '';
-    const natural = Math.min(menu.scrollHeight, 220);
-    const below = window.innerHeight - (c.y + c.h) - 8;
-    const above = c.y - 8;
-    const up = below < natural && above > below;
-    const room = Math.max(80, Math.min(220, up ? above : below));
-    menu.style.maxHeight = `${room}px`;
-    menu.style.left = `${Math.max(4, Math.min(c.x, window.innerWidth - menu.offsetWidth - 4))}px`;
-    menu.style.top = `${up ? Math.max(4, c.y - Math.min(natural, room) - 2) : c.y + c.h + 2}px`;
-  }
-
-  function highlight() {
-    if (!menu) return;
-    menu.querySelectorAll('.typeahead-item').forEach((row, i) => row.classList.toggle('active', i === active));
-    menu.children[active]?.scrollIntoView({ block: 'nearest' });
-  }
-
-  function render() {
-    if (!menu) {
-      menu = document.createElement('div');
-      menu.className = 'typeahead-menu sql-assist-menu';
-      menu.addEventListener('mousedown', e => e.preventDefault()); // the box keeps focus
-      document.body.appendChild(menu);
-      window.addEventListener('scroll', onScroll, true);
-      window.addEventListener('resize', place);
-    }
-    menu.textContent = '';
-    items.forEach((it, i) => {
-      const row = document.createElement('div');
-      row.className = `typeahead-item sql-assist-item${i === active ? ' active' : ''}`;
-      const name = document.createElement('span');
-      name.textContent = it.label;
-      const hint = document.createElement('span');
-      hint.className = 'sql-assist-hint';
-      hint.textContent = it.hint;
-      row.append(name, hint);
-      row.addEventListener('mousedown', (e) => { e.preventDefault(); pick(it); });
-      menu.appendChild(row);
-    });
-    menu.scrollTop = 0;
-    place();
-  }
-
-  function update(explicit) {
-    const ctx = context();
-    items = ctx ? suggest(ctx, explicit) : [];
-    active = 0;
-    if (!items.length) { close(); return; }
-    render();
-  }
-
-  // Replaces the word at the caret; execCommand keeps Ctrl+Z working.
-  function pick(it) {
-    const ctx = context();
-    if (!ctx) { close(); return; }
-    const end = ta.selectionStart;
-    ta.focus();
-    ta.setSelectionRange(ctx.from, end);
-    inserting = true;
-    let done = false;
-    try { done = document.execCommand('insertText', false, it.insert); } catch { done = false; }
-    if (!done) ta.setRangeText(it.insert, ctx.from, end, 'end');
-    inserting = false;
-    if (it.back) { const c = ta.selectionStart - it.back; ta.setSelectionRange(c, c); }
-    close();
-    if (it.reopen) update(false); // FROM -> the table list
-  }
-
-  ta.addEventListener('input', (e) => {
-    if (inserting) return;
-    // Deleting narrows an open list; it does not open one.
-    if (!menu && (e.inputType || '').startsWith('delete')) return;
-    update(false);
-  });
   ta.addEventListener('keydown', (e) => {
-    if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') { e.preventDefault(); close(); onRun(); return; }
-    if (e.ctrlKey && (e.code === 'Space' || e.key === ' ')) { e.preventDefault(); update(true); return; }
-    if (!menu) return;
-    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
-      e.preventDefault();
-      active = (active + (e.key === 'ArrowDown' ? 1 : -1) + items.length) % items.length;
-      highlight();
-    } else if (e.key === 'Enter' || e.key === 'Tab') {
-      const ctx = context();
-      // Enter after a word typed in full is a new line, not a pick.
-      if (e.key === 'Enter' && ctx && items[active].insert.trim().toLowerCase() === ctx.partial.toLowerCase()) { close(); return; }
-      e.preventDefault();
-      e.stopPropagation();
-      pick(items[active]);
-    } else if (e.key === 'Escape') {
-      e.preventDefault();
-      e.stopPropagation();
-      close();
-    } else if (['ArrowLeft', 'ArrowRight', 'Home', 'End', 'PageUp', 'PageDown'].includes(e.key)) close();
+    if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') { e.preventDefault(); list.close(); onRun(); }
   });
-  ta.addEventListener('blur', close);
-  ta.addEventListener('mousedown', close); // the caret is moving
+  // Before the list's own keys, so Ctrl+Enter runs instead of taking a row.
+  const list = caretList(ta, { look: 'sql-assist', items: (explicit) => { const ctx = context(); return ctx && { at: ctx.from, list: suggest(ctx, explicit) }; } });
 
   return {
-    setTables(list) {
-      tables = list || [];
+    setTables(rows) {
+      tables = rows || [];
       byName = new Map(tables.map(t => [t.name.toLowerCase(), t]));
     },
   };

@@ -205,6 +205,7 @@
           <ul class="menu-flyout">
             <li><a class="menu-item" id="menu-pos"><span>POS / Billing</span></a></li>
             <li><a class="menu-item" id="menu-pos-sales-history" data-go="sales-history" data-like="menu-pos"><span>Sales History</span></a></li>
+            <li><a class="menu-item" id="menu-day-end" data-go="day-end"><span>Day End</span></a></li>
             <li><a class="menu-item" id="menu-pos-profiles" data-doctype="POSProfile"><span>POS Profiles</span></a></li>
             <li><a class="menu-item" id="menu-pos-offline-sync"><span>Offline Sync Review</span></a></li>
             <li><a class="menu-item" id="menu-pos-offline-gaps"><span>Offline Queue Gaps</span></a></li>
@@ -503,6 +504,7 @@
               <li><a class="menu-item" id="menu-hr-loans" data-go="hr:loans" data-like="menu-hr"><span>Loans/Advances</span></a></li>
             </ul></li>
             <li class="has-subflyout"><a class="menu-item submenu-parent">Onboarding</a><ul class="menu-subflyout">
+              <li><a class="menu-item" id="menu-hr-joiner" data-go="hr:joiner" data-like="menu-hr"><span>New joiner</span></a></li>
               <li><a class="menu-item" id="menu-hr-onboarding" data-go="hr:onboarding" data-like="menu-hr"><span>Onboarding/Offboarding</span></a></li>
               <li><a class="menu-item" id="menu-hr-accept-offer" data-go="hr:accept-offer" data-like="menu-hr"><span>Accept offer</span></a></li>
               <li><a class="menu-item" id="menu-hr-onboarding-login" data-go="hr:onboarding-login" data-like="menu-hr"><span>Login from onboarding</span></a></li>
@@ -569,6 +571,7 @@
               <li><a class="menu-item" id="menu-pim-ai-drafts" data-go="pim:ai-drafts" data-like="menu-pim"><span>AI Drafts</span></a></li>
               <li><a class="menu-item" id="menu-pim-submissions" data-go="doctype-table" data-doctype="SupplierSubmission"><span>Supplier Submissions</span></a></li>
               <li><a class="menu-item" id="menu-pim-design-values" data-go="pim:design-values" data-like="menu-pim"><span>Design Values</span></a></li>
+              <li><a class="menu-item" id="menu-pim-value-rules" data-go="pim:value-rules" data-like="menu-pim"><span>Value Rules</span></a></li>
               <li><a class="menu-item" id="menu-pim-range" data-go="pim:range" data-like="menu-pim"><span>Range</span></a></li>
               <li><a class="menu-item" id="menu-pim-markdown" data-go="pim:markdown" data-like="menu-pim"><span>Markdowns</span></a></li>
             </ul></li>
@@ -622,6 +625,7 @@
             <li><a class="menu-item" id="menu-data-governance" data-go="configuration:data-governance" data-like="menu-configuration"><span>Data governance</span></a></li>
             <li><a class="menu-item" id="menu-dataquality" data-go="dataquality" data-like="menu-configuration"><span>Data quality</span></a></li>
             <li><a class="menu-item" id="menu-datahealer" data-go="datahealer" data-like="menu-configuration"><span>Data Healer</span></a></li>
+            <li><a class="menu-item" id="menu-workflows" data-go="workflows"><span>Workflows</span></a></li>
             <li><a class="menu-item" id="menu-migration" data-go="migration" data-like="menu-configuration"><span>Migration</span></a></li>
             <li><a class="menu-item" id="menu-migration-history" data-go="migration-history" data-like="menu-configuration"><span>Migration history</span></a></li>
             <li class="has-subflyout"><a class="menu-item submenu-parent">Users &amp; Access</a><ul class="menu-subflyout">
@@ -644,6 +648,7 @@
               <li><a class="menu-item" id="menu-log-system" data-go="audit-logs:system" data-like="menu-audit-logs"><span>System Errors</span></a></li>
               <li><a class="menu-item" id="menu-log-integration" data-go="audit-logs:integration" data-like="menu-audit-logs"><span>Integration Payloads</span></a></li>
               <li><a class="menu-item" id="menu-log-jobs" data-go="audit-logs:jobs" data-like="menu-audit-logs"><span>Async Jobs</span></a></li>
+              <li><a class="menu-item" id="menu-workflow-log" data-go="workflow-log"><span>Workflow Log</span></a></li>
               <li><a class="menu-item" id="menu-log-security" data-go="audit-logs:security" data-like="menu-audit-logs"><span>Security Events</span></a></li>
               <li><a class="menu-item" id="menu-log-security-access" data-go="audit-logs:security-access" data-like="menu-audit-logs"><span>Access Review</span></a></li>
               <li><a class="menu-item" id="menu-log-security-trace" data-go="audit-logs:security-trace" data-like="menu-audit-logs"><span>Trace &amp; Evidence</span></a></li>
@@ -1001,11 +1006,11 @@
   <div id="bol-print-area"></div>
 
   <!-- 297.1: db.js carries the view-module version, bumped with app.js?v= at release (G4). -->
-  <script src="/db.js?v=123"></script>
+  <script src="/db.js?v=124"></script>
   <!-- 21.14: this app's first Web Component - plain <script>, no build
        step, registers <erp-typeahead> globally before app.js runs. -->
   <script src="/components/erp-typeahead.js?v=2"></script>
-  <script src="/app.js?v=123"></script>
+  <script src="/app.js?v=124"></script>
   <!-- 234.5: print-agent.js loads from app.js -->
 </body>
 </html>

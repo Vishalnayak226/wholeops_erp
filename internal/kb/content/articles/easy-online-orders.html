@@ -1,0 +1,64 @@
+<h1 id="online-orders">Online orders <a class="kb-anchor" href="#online-orders" aria-label="Copy link">#</a></h1>
+<p>OMS looks after orders that do not happen at the counter: from the website, a marketplace like Amazon, a phone call or WhatsApp.</p>
+<p>It works like ordering food. You order, the kitchen says yes, somebody packs it, and a rider takes it to your door.</p>
+<h2 id="the-journey-of-an-order">The journey of an order <a class="kb-anchor" href="#the-journey-of-an-order" aria-label="Copy link">#</a></h2>
+<pre><code class="language-steps">diagram: IN=Order comes in, OK=Accept, PICK=Pick, PACK=Pack, SHIP=Ship, DONE=Delivered
+links: IN&gt;OK, OK&gt;PICK, PICK&gt;PACK, PACK&gt;SHIP, SHIP&gt;DONE
+
+## The order comes in
+Website and marketplace orders arrive by themselves.
+The ERP keeps the stock aside, so nobody else can sell it.
+Tip: No stock or no address? The order waits on the On hold page.
+show: IN
+
+## Accept it
+Open OMS › Pending Orders. Click Accept to say yes, or Reject with a reason.
+Tip: Tick many orders and accept them together.
+show: IN&gt;OK, OK
+
+## Pick it
+Open OMS › Pick. Take each item from the shelf and scan it.
+A wrong item is refused, so you cannot send the wrong size.
+Tip: The list shows the item&#39;s name, colour and size.
+show: OK&gt;PICK, PICK
+
+## Pack it
+Open OMS › Pack. Scan each item into the box, then press Pack, bill and label.
+That one press makes the bill and books the courier.
+Tip: Put the bill in the box and the label on the box.
+show: PICK&gt;PACK, PACK
+
+## Ship it
+Open OMS › Make manifest to list the boxes for the courier.
+When the van comes, press Hand over. Now the order is Shipped.
+Tip: A manifest is the list the courier signs.
+show: PACK&gt;SHIP, SHIP
+
+## It is delivered
+Open OMS › On the way to see where each parcel is.
+Tip: RTO means the parcel is coming back to you.
+show: SHIP&gt;DONE, DONE</code></pre>
+<h2 id="do-it-all-in-one-press">Do it all in one press <a class="kb-anchor" href="#do-it-all-in-one-press" aria-label="Copy link">#</a></h2>
+<p>Many simple orders are waiting? You need not open each page.</p>
+<ol><li>Open <strong>OMS → Pending Orders</strong> and tick the orders.</li><li>Click <strong>Process</strong>. The ERP accepts, picks, packs and bills them. It books the courier and makes the labels too.</li><li>A bar shows how far it is. You can do other work meanwhile.</li><li>Click <strong>Print all</strong> for the bills and the labels.</li></ol>
+<p>One order cannot go? The others still go, and the ERP says why that one stopped.</p>
+<h2 id="take-a-phone-order">Take a phone order <a class="kb-anchor" href="#take-a-phone-order" aria-label="Copy link">#</a></h2>
+<ol><li>Open <strong>OMS → Orders</strong> and click <strong>+ New Order</strong>.</li><li>Type the customer&#39;s name, phone and address. <strong>Address line 1</strong> and <strong>PIN code</strong> are a must.</li><li>Choose <strong>Payment</strong>: paid, not paid yet, or cash on delivery.</li><li>Click <strong>+ Add item</strong>, pick the item and type how many. Look at <strong>Available</strong>. A 0 means you have none.</li><li>Click <strong>Create Order</strong>.</li></ol>
+<p><span class="kb-snap"><img data-kb-img="oms-order-new.webp" alt="A new order typed in by hand"><span class="kb-snap-caption">A new order typed in by hand</span></span></p>
+<p><strong>You will see:</strong> the order number. You already said yes by typing it, so it goes straight to <strong>Pick</strong>.</p>
+<h2 id="find-an-order">Find an order <a class="kb-anchor" href="#find-an-order" aria-label="Copy link">#</a></h2>
+<p>A customer calls: <em>Where is my parcel?</em> Open <strong>OMS → Orders</strong> and type anything you know in <strong>Search</strong>: the order number, phone number, name or tracking number. Click <strong>Open</strong> to see the whole story of the order on one page.</p>
+<h2 id="an-item-is-missing-when-you-pick">An item is missing when you pick <a class="kb-anchor" href="#an-item-is-missing-when-you-pick" aria-label="Copy link">#</a></h2>
+<ol><li>Look once more, also in the next bin.</li><li>Not there? Click <strong>Short-pick</strong> and choose a reason.</li><li>The whole job is not possible? Click <strong>Reject</strong> and say why. The ERP asks another shop that has the item.</li></ol>
+<p>Never pack a different item instead.</p>
+<h2 id="the-customer-collects-from-the-shop">The customer collects from the shop <a class="kb-anchor" href="#the-customer-collects-from-the-shop" aria-label="Copy link">#</a></h2>
+<p>Pick and pack it as usual. It then waits on <strong>OMS → Store pickup</strong>. The customer tells you a 6-digit code. Click <strong>Collected</strong> and type it.</p>
+<h2 id="the-customer-sends-it-back">The customer sends it back <a class="kb-anchor" href="#the-customer-sends-it-back" aria-label="Copy link">#</a></h2>
+<ol><li>Open <strong>OMS → Returns</strong>. The return may already be there.</li><li>Click <strong>Approve</strong>.</li><li>When the parcel arrives, receive it and look at the goods.</li><li>Click <strong>Refund</strong> to give the money back.</li></ol>
+<p>Good pieces go back on the shelf. Broken ones are kept apart.</p>
+<h2 id="if-it-stops">If it stops <a class="kb-anchor" href="#if-it-stops" aria-label="Copy link">#</a></h2>
+<table><thead><tr><th>You see</th><th>Do this</th></tr></thead><tbody><tr><td>Order is on <strong>On hold</strong></td><td>Read the reason. No stock? Receive or move some</td></tr><tr><td><em>No courier serves the PIN</em></td><td>Check the PIN code, then book on <strong>Ship</strong></td></tr><tr><td><em>Packed - not booked</em></td><td>Click <strong>Finish</strong> on <strong>Pack</strong></td></tr><tr><td>Courier shows <strong>Unconfirmed</strong></td><td>Do not book again. Click <strong>Resolve</strong></td></tr></tbody></table>
+<h2 id="every-screen-in-oms">Every screen in OMS <a class="kb-anchor" href="#every-screen-in-oms" aria-label="Copy link">#</a></h2>
+<table><thead><tr><th>Screen</th><th>What it is for</th></tr></thead><tbody><tr><td><strong>Home</strong></td><td>What needs you today</td></tr><tr><td><strong>Orders</strong></td><td>Every order. Search, open or make one</td></tr><tr><td><strong>Pending Orders</strong></td><td>Say yes or no to new online orders</td></tr><tr><td><strong>On hold</strong></td><td>Orders that cannot move yet, and why</td></tr><tr><td><strong>Unsent answers</strong></td><td>Your yes or no did not reach the website. Try again</td></tr><tr><td><strong>Channels</strong></td><td>Each place you sell online, and if it is working</td></tr><tr><td><strong>Online selling</strong></td><td>Switch an item&#39;s online stock on or off</td></tr><tr><td><strong>Pick</strong></td><td>Take items from the shelf</td></tr><tr><td><strong>Pack</strong></td><td>Put them in a box and make the bill</td></tr><tr><td><strong>Ship</strong></td><td>Book a courier for a packed box</td></tr><tr><td><strong>Make manifest</strong></td><td>Make the courier&#39;s list of boxes</td></tr><tr><td><strong>Manifests</strong></td><td>Hand the boxes to the courier</td></tr><tr><td><strong>On the way</strong></td><td>Parcels travelling now</td></tr><tr><td><strong>Store pickup</strong></td><td>Orders the customer collects</td></tr><tr><td><strong>Returns</strong></td><td>Goods coming back, and refunds</td></tr><tr><td><strong>Settlements</strong></td><td>Money a marketplace paid you</td></tr><tr><td><strong>Settlement reconciliation</strong></td><td>Check that the marketplace paid the right amount</td></tr><tr><td><strong>Carrier claims</strong></td><td>Ask the courier to pay for a lost or broken parcel</td></tr><tr><td><strong>Freight invoices</strong></td><td>Check the courier&#39;s bill, parcel by parcel</td></tr></tbody></table>
+<h2 id="check-yourself">Check yourself <a class="kb-anchor" href="#check-yourself" aria-label="Copy link">#</a></h2>
+<ol><li>Which page shows new website orders? <em>Pending Orders.</em></li><li>Which one button makes the bill and books the courier? <em>Pack, bill and label.</em></li><li>You scan the wrong size while picking. What happens? <em>The ERP refuses it.</em></li></ol>

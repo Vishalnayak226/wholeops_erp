@@ -19,7 +19,19 @@ applies_to: source registries; not release acceptance
 
 # Release notes
 
-Generated from `docs/project_ledger.md`'s own Stage sections - the newest **228** of **514** entries as of this build. Each excerpt is that section's own opening paragraph, not a rewritten summary, so it reads like an engineering build log because that is what it is. Older entries, and the full detail behind any entry, including what was verified and how, are in the ledger itself.
+Generated from `docs/project_ledger.md`'s own Stage sections - the newest **223** of **519** entries as of this build. Each excerpt is that section's own opening paragraph, not a rewritten summary, so it reads like an engineering build log because that is what it is. Older entries, and the full detail behind any entry, including what was verified and how, are in the ledger itself.
+
+## 2026-12-16
+
+**"lets make it simple and working ... two three clicks ... Auto posted everthing" / "Plan it 1st ... Then Start building ... prepare brd,prd ... In the end present to ceo" - the daily journeys of every module in one or two clicks, rules and workflows in plain words, and the books tied by one test** *(ask 556, Omnichannel ERP planning and build [efc236]; engines/oms_process.go, engines/reserved_stock.go, internal/formula/, engines/pim_value_rules.go, engines/workflow.go, engines/manufacturing_bill.go, engines/day_end.go, engines/order_charges.go, engines/gst_place_of_supply.go, public/view-oms-steps.js, public/view-pim-value-rules.js, public/view-workflows.js, public/view-day-end.js)*
+
+**"enrich the user manual as far as possoble ... Make it child can understand" / "Child means 15 year old" / "So easy everything" / "should be there" - the whole ERP in easy words, first in Help and first in the printed manual** *(ask 558, User manual enrichment for ERP [2d7cc4])*
+
+**"I need entire guide to be present in erp like it listern to what user type ... be like sql ... auto correct so guide will not afil ... 0 token. & All error should be humay why guide is not able to perform" - Guide suggests the next word as a code editor does, puts slips right, says what it understood, and gives the real reason when it cannot do a job** *(ask 557, ERP guide bot with autocomplete [5f6317]; public/guide-type.js, guide-spell.js, guide-box.js, guide-why.js, guide-answer.js, caret-list.js)*
+
+**"Guideis as same as our/my build guide in here. It knows in and out and can do everything in erp" - the Guide inside the ERP knows every screen, button, record type, report and setting, and does any of them from typed words, without AI** *(ask 555, ERP responsiveness and usability [1cad6b]; public/guide-know.js, public/guide-act.js, public/guide-jobs.js, public/guide-atlas.json, scripts/build-guide-atlas.mjs)*
+
+**"is erp projeccan be wrap up" / "if not build al" / "finish both and give me my pending list" / "Waiting on a decision, or on a month of measuring-- do it" - a blank client walked to its first sale, the four gaps it found fixed, the load mix repeated, and the release made lighter** *(asks 553 and 554, ERP project wrap-up [d8ce93]; engines/location_new_store.go, engines/setup_readiness.go, engines/store_access.go, public/app.js, public/view-pos-extras.js, docs/qa/perf-budget.cjs, .github/workflows/release.yml, release/scripts/Invoke-Release.ps1)*
 
 ## 2026-12-15
 
@@ -514,30 +526,4 @@ The roadmap records the POS cancellation retry and legacy-bin Heal attribution f
 **"so many are crossed in checklist and why present. Move to archive which is done" - every Done item moved out of the live tracker** *(trackers only, ask 256; not committed)*
 
 **"Build all of above" - then "Add in above, Report and all transaction also should sync seemlessly. Means each table should be updated properly.": the lag and code-quality fixes built, and every multi-table write swept so stock, money and logs save together** *(engines + db + one migration + phone pick + guides, asks 252 and 253; not committed)*
-
-**"Read through erp each code and see what can be lagging erp. I need code expert." - then "issue 1st, lighter weight ... proper error displayed in all error, module interconnection, never failing inventory management, smooth UI": a code review for lag and code quality, 8 findings filed, nothing changed** *(review only, asks 248 and 250; tracker only)*
-
-**"Build next 20 items" - a second Guide bug hunt on the working tree: 4 real defects found and fixed** *(navigation + stickers + expense claims + OMS Ship + guides, ask 246; not committed)*
-
-## 2026-11-22
-
-**"Build next 20 items" - a Guide bug hunt on the working tree: 14 real defects found and fixed** *(reports + settings + WMS waves + CRM/HR/stock screens + list sweeps + guides, ask 245; not committed)*
-
-**"Build next 20 items approved all and recommened all" - the phone view switch meets its budget, and the whole browser and server gate is met on the release evidence** *(Home screen + budgets file + trackers, ask 244; not committed)*
-
-**"build next 20 open items", then "approved all" - Guide's write runs on app, PrintBridge down timed on the real agent and fixed to 9.5 s, a real Line up strip printed** *(qz-print.js + two printing guides + Guide suites, ask 243; not committed)*
-
-## 2026-11-20
-
-**"Start building next 20 items. all approved and all recommened" - phone first paint meets its budget, two reports and a screen verified on app, the PO setup guide checked, Guide's PIM run cleans up after itself** *(app shell + PO guide + Guide suites, ask 242; not committed)*
-
-## 2026-11-19
-
-**"Once all build done push and deploy" - 0.28.0 released and deployed** *(release fixes + guard list + tracker, ask 240; d6c4fa9 live on app + minn)*
-
-**"Build next 10 item all appproved recomeded. Dont ask anything just build" - Trusted Types trial behind a flag, browser budgets and journeys made on GitHub for every candidate** *(server header + release gate + release.yml, ask 241; shipped in 0.28.0, the J5 fix not committed)*
-
-**"fast it fast on processing all approved and all recommnded" - lists draw 20 rows first, a lighter phone boot, a faster first search key, G4 bumps every shell script** *(app shell + 3 screens + release script, ask 238; not committed)*
-
-**"compete buildanble next 10 items" - a deleted GRN stops counting, the GRN MRP click, deleted records leave the reports** *(engines + GRN steps screen + guide, ask 239; not committed)*
 

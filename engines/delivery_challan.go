@@ -382,6 +382,7 @@ func DispatchDeliveryChallan(tenantID, id, userID string, in ChallanDispatch) er
 	var bal []challanBalance
 	var moves []interface{}
 	var costPaise int64
+	keepOrders := keepsReserved(schema, SettingReservedMoves) // 556.4
 	for _, l := range jsonLines(data["items"]) {
 		sku, qty := strField(l, "sku"), int(numFromInterface(l["qty"]))
 		b := challanBalance{SKU: sku, BatchNo: strField(l, "batch_no"), Issued: qty, UnitCost: numFromInterface(l["unit_cost"])}
@@ -396,12 +397,20 @@ func DispatchDeliveryChallan(tenantID, id, userID string, in ChallanDispatch) er
 			// Stage 135.17: the floor is Main (available less the client's own
 			// locations and hold codes), as for every other movement out.
 			res, err := tx.Exec(fmt.Sprintf(`UPDATE %s.inventory_availability SET available = available - $3, with_party = COALESCE(with_party, 0) + $3, updated_at = CURRENT_TIMESTAMP
-				WHERE sku = $1 AND location_code = $2 AND available - blocked - hold_qty >= $3`, schema), sku, location, qty)
+				WHERE sku = $1 AND location_code = $2 AND available - blocked - hold_qty - CASE WHEN $4 THEN reserved ELSE 0 END >= $3`, schema), sku, location, qty, keepOrders)
 			if err != nil {
 				return err
 			}
 			if n, _ := res.RowsAffected(); n == 0 {
-				return challanFail(sku, fmt.Sprintf("not %d of %s available at %s to send out", qty, sku, location))
+				var free, kept int
+				_ = tx.QueryRow(fmt.Sprintf(`SELECT available - blocked - hold_qty, reserved FROM %s.inventory_availability WHERE sku = $1 AND location_code = $2`, schema), sku, location).Scan(&free, &kept)
+				if !keepOrders {
+					kept = 0
+				}
+				return challanFail(sku, fmt.Sprintf("only %d of %s are at %s to send out%s", maxInt(free-kept, 0), sku, location, keptForOrdersNote(kept)))
+			}
+			if err := askPromiseCheckTx(tx, schema, sku, location); err != nil {
+				return err
 			}
 		} else {
 			// 49.5.5b.10: at the cost the challan carries it out at.
@@ -410,11 +419,12 @@ func DispatchDeliveryChallan(tenantID, id, userID string, in ChallanDispatch) er
 		}
 	}
 	if !returnable {
+		keepForOrders(schema, SettingReservedMoves, moves) // 556.4
 		_, ledger, err := PostInventoryLedgerWithVoucherTx(tx, schema, location, moves, false)
 		if err != nil {
 			var short *InsufficientStockError
 			if errors.As(err, &short) {
-				return challanFail(short.SKU, fmt.Sprintf("only %d of %s are at %s to send out", short.Available, short.SKU, location))
+				return challanFail(short.SKU, fmt.Sprintf("only %d of %s are at %s to send out%s", short.Available, short.SKU, location, keptForOrdersNote(short.Reserved)))
 			}
 			return err
 		}

@@ -58,6 +58,9 @@ const (
 // unit for an abandoned transaction costs a real sale.
 const posAuthReservationTTLSeconds = 300
 
+// posAuthorizationReservation marks a till hold among the reservations.
+const posAuthorizationReservation = "POSAuthorization"
+
 // paymentStateTransitions is the whole legal state machine, in one place, so a
 // transition cannot be permitted by one call site and refused by another. An
 // absent key means the state is terminal.
@@ -117,7 +120,7 @@ func AuthorizePOSSale(tenantID, cartNumber string) (*POSAuthorization, error) {
 	lines := append([]posCartLine(nil), cart.Items...)
 	sortPOSLinesBySKU(lines)
 	for _, item := range lines {
-		resID, resErr := CreateReservation(tenantID, item.Sku, cart.Location, item.Qty, "POSAuthorization", posAuthReservationTTLSeconds)
+		resID, resErr := CreateReservation(tenantID, item.Sku, cart.Location, item.Qty, posAuthorizationReservation, posAuthReservationTTLSeconds)
 		if resErr != nil {
 			// Roll back the holds already taken - an authorization that could
 			// not reserve everything must hold nothing, or a declined card

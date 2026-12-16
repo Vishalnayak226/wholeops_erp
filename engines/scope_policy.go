@@ -147,6 +147,7 @@ var doctypeScopes = map[string]DoctypeScope{
 	"GRN":                    locScope("location", true),
 	"GateEntry":              locScope("location_code", true),
 	"InspectionLot":          locScope("location", false),
+	"WorkflowTask":           locScope("location", false), // 556.6: a task with no store is every store's
 	"StockAgeInspection":     locScope("location", false),
 	"GatePass":               locScope("location_code", true),
 	"Hold":                   locScope("location_code", true),

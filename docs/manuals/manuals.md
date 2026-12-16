@@ -9,8 +9,8 @@ audience: [end-user, tenant-administrator, implementation-consultant]
 applies_to: source release 0.1.0; repository reading and print editions
 authority: navigation
 confidentiality: internal
-last_verified: 2026-09-08
-review_by: 2026-10-08
+last_verified: 2026-12-16
+review_by: 2027-03-16
 supersedes: none
 superseded_by: none
 ---
@@ -21,6 +21,11 @@ Start with the [User manual](user-manual.html) or the
 [Tenant administrator manual](tenant-admin-manual.html) in a browser. Both include
 a contents list, keyboard links, print styling and canonical source references.
 The signed-in Knowledge Center remains the task help delivered with the ERP.
+
+The user manual covers the whole ERP. Part 1 is the **Easy Guide**: 16 chapters in
+words a 15-year-old can follow, with a line for every screen in the menu. The other
+parts are the detailed handbooks, the day-by-day role pages, the glossary and the
+troubleshooting pages. Pictures and step stories print in the book too.
 
 These are draft curated editions built from the existing KB topics, with their
 individual verification dates retained. They do not certify a supported customer

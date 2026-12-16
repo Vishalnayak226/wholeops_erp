@@ -206,6 +206,9 @@ type SalesOrderInput struct {
 	// PickupStore (332.16) is the store the customer collects from. Its own
 	// address becomes the ship-to; the order never hops (oms_store_pickup.go).
 	PickupStore string
+	// Charges (556.14) are the shipping, packing, COD charge and discount
+	// typed on the order itself (order_charges.go).
+	Charges OrderCharges
 }
 
 // CreateSalesOrder validates then reserves stock for a new order, in the
@@ -301,6 +304,22 @@ func CreateSalesOrder(tenantID string, in SalesOrderInput) (string, error) {
 		return "", err
 	}
 	fillMarkdownRates(tenantID, lines)
+	var goods float64
+	for _, l := range lines {
+		goods += l.UnitPrice * float64(l.Qty)
+	}
+	if err := in.Charges.check(paymentStatus, goods); err != nil { // 556.14
+		return "", err
+	}
+	if in.Charges.Discount > 0 {
+		// The lowest rate is checked again on what each line comes to.
+		spreadChannelOrderDiscount(lines, in.Charges.Discount, DiscountManualBill)
+		_, below, err := applyB2BOrderPricing(tenantID, channel, priceCustomerID, lines)
+		if err != nil {
+			return "", err
+		}
+		marginHold = marginHold || below
+	}
 
 	holdReason, err := validateOrderChain(tenantID, shippingAddress, paymentStatus, lines)
 	if err != nil {
@@ -384,6 +403,7 @@ func CreateSalesOrder(tenantID string, in SalesOrderInput) (string, error) {
 	for _, l := range lines {
 		totalAmount += l.UnitPrice * float64(l.Qty)
 	}
+	totalAmount = round2(totalAmount)
 
 	orderDoc := map[string]interface{}{
 		"code":             orderID,
@@ -402,6 +422,7 @@ func CreateSalesOrder(tenantID string, in SalesOrderInput) (string, error) {
 		// Stage 88.3.1: Pending until someone accepts or rejects it.
 		"acceptance_status": AcceptancePending,
 	}
+	in.Charges.stamp(orderDoc) // 556.14
 	if owner := strings.TrimSpace(in.OwnerID); owner != "" {
 		orderDoc["owner_id"] = owner // Stage 59.2
 	}

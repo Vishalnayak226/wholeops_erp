@@ -199,6 +199,8 @@ type GSTBreakdown struct {
 	ZeroRatedAmount float64 `json:"zero_rated_amount,omitempty"`
 	// BlockedTax is the GST on lines whose credit is blocked (Stage 148.42).
 	BlockedTax float64 `json:"blocked_tax,omitempty"`
+	// TopRate is the highest rate among the lines; GSTRate is their blend.
+	TopRate float64 `json:"-"`
 }
 
 // NonTaxableAmount is the total turnover in this breakdown that carried no
@@ -447,6 +449,7 @@ func ComputeGSTForLinesMode(tenantID string, lines []GSTLineInput, interstate bo
 		total.IGST += lineBreakdown.IGST
 		total.TotalTax += lineBreakdown.TotalTax
 		total.TotalAmount += lineBreakdown.TotalAmount
+		total.TopRate = max(total.TopRate, gstRate)
 		if line.Blocked {
 			total.BlockedTax += lineBreakdown.TotalTax
 		}

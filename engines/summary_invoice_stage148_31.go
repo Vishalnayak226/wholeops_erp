@@ -413,11 +413,8 @@ func insertSummaryInvoice(tenantID, schema, userID, from, to string, g SummaryGr
 	if len(gst) > 0 {
 		if breakdown, gerr := ComputeGSTForLines(tenantID, gst, g.Interstate); gerr == nil && breakdown.TotalAmount > 0 {
 			if shipping > 0 {
-				if breakdown.TaxableAmount > 0 && breakdown.GSTRate > 0 {
-					data["shipping_gst_rate"] = breakdown.GSTRate
-					breakdown.TotalTax = round2(breakdown.TotalTax + shipping - shipping/(1+breakdown.GSTRate/100))
-				} else {
-					breakdown.ExemptAmount = round2(breakdown.ExemptAmount + shipping)
+				if rate := breakdown.addCharges(shipping); rate > 0 {
+					data["shipping_gst_rate"] = rate
 				}
 			}
 			a := reconcileInvoiceAmounts(breakdown, g.Total, g.Interstate)

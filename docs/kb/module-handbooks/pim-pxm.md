@@ -31,7 +31,7 @@ The PIM menu holds its working pages (**Home**, **Workbench**, **My Work**,
 **Workflow runs**, **Media Library**, **AI Drafts**, **AI Photos**, **Supplier
 Submissions**, **Design Values**, **Catalogs**, **Templates**, **Feeds**,
 **Listing Drift**, **Stewardship**, **Category Rules**, **Checklists**, **Range**,
-**Markdowns**, **PIM Reports**); every
+**Markdowns**, **Value Rules**, **PIM Reports**); every
 taxonomy and channel-mapping record type is a **Setup → PIM** list, built on the generic
 document machinery — each one that isn't a bespoke screen is a plain
 doctype table with create/list/edit/RBAC/audit/CSV-import for free. This
@@ -142,6 +142,35 @@ item's Polish value" checks, in order: a value scoped to both this locale
 care about locale/channel scoping (the pre-multi-locale call shape) only
 ever sees the global value, so nothing that predates this feature changed
 behaviour.
+
+## Value rules: details that fill themselves
+
+**PIM → Value Rules** (code `VRUL`). An item comes with about ten details. A
+rule works out the rest - title, tags, description, web price - from them.
+
+1. **New rule**. Give it a name and choose what it **Fills**.
+2. Write the **Value**. Names of fields are suggested as you type, and the
+   **Functions** list shows an example of each. A mistake is marked, with
+   what is wrong.
+3. **Only for** (optional) limits it: `category = "Ring" AND mrp > 5000`.
+4. **When already filled**: **Keep it** never touches what a person typed;
+   **Replace it** does.
+5. **Try it** shows the old and new value of real items. Nothing is saved.
+6. **Save and run** fills every item. A bar shows how far it is.
+
+| To get | Write |
+|---|---|
+| A title | `join(" ", title(brand), name, colour)` |
+| Tags | `join(", ", brand, category, colour)` |
+| A price ending in 99 | `roundup(mrp, 100) - 1` |
+| A word for a code | `switch(size, "S", "Small", "L", "Large", size)` |
+| The first one filled | `first(colour, base_colour, "Multi")` |
+
+A rule set to run by itself also fills new items and changed ones, so a new MRP
+moves on to the website and marketplaces that are connected. Rules run in their
+order, and two rules can never feed each other in a circle. An item with no
+website text yet keeps its own name as the title. **Undo** puts back
+what the last run filled and turns the rule off.
 
 ## Completeness scoring
 

@@ -8,6 +8,7 @@ import (
 	"fmt"
 	"io"
 	"net/http"
+	"strconv"
 	"strings"
 
 	"wholeops_erp/engines"
@@ -244,6 +245,42 @@ func handleIssueProductionMaterial(w http.ResponseWriter, r *http.Request) {
 	}
 	engines.LogAuditEvent(tenantID, userID, "PRODUCTION_MATERIAL_ISSUE", "SUCCESS", fmt.Sprintf("Material issued for production order %s", req.OrderID))
 	_ = json.NewEncoder(w).Encode(map[string]string{"status": "material_issued"})
+}
+
+// handleMakeAndBill (556.7) shows an order as it would be billed (GET), or
+// does what is left of it: material, goods and the customer's invoice (POST).
+// The invoice asks for what making one by hand asks for.
+func handleMakeAndBill(w http.ResponseWriter, r *http.Request) {
+	tenantID, orderID := r.Header.Get("Resolved-Tenant-ID"), r.PathValue("id")
+	if !requireDocPermission(w, r, "ProductionOrder", "update", "You do not have permission to update production orders") {
+		return
+	}
+	var in engines.MakeBillInput
+	if r.Method == http.MethodGet {
+		in.Customer = r.URL.Query().Get("customer")
+		in.Rate, _ = strconv.ParseFloat(r.URL.Query().Get("rate"), 64)
+	} else if err := json.NewDecoder(r.Body).Decode(&in); err != nil {
+		writeAPIErrorGeneric(w, r, http.StatusUnprocessableEntity, "Invalid payload")
+		return
+	}
+	plan, err := engines.PlanMakeAndBill(tenantID, orderID, in)
+	if err != nil {
+		writeEngineError(w, r, err, http.StatusUnprocessableEntity)
+		return
+	}
+	if plan.Customer != "" && !requireDocPermission(w, r, "SalesInvoice", "create", "You do not have permission to make invoices") {
+		return
+	}
+	if r.Method == http.MethodGet {
+		writeJSON(w, http.StatusOK, plan)
+		return
+	}
+	done, err := engines.MakeAndBill(tenantID, r.Header.Get("Resolved-User-ID"), orderID, in)
+	if err != nil {
+		writeEngineError(w, r, err, http.StatusUnprocessableEntity)
+		return
+	}
+	writeJSON(w, http.StatusOK, done)
 }
 
 func handleCompleteProductionOrder(w http.ResponseWriter, r *http.Request) {
@@ -873,15 +910,15 @@ func handleLogisticsBook(w http.ResponseWriter, r *http.Request) {
 	}
 
 	resp := map[string]string{"status": "booked", "booking_id": bookingID}
-	// 402.5: an Easy Ship parcel is booked with Amazon now. If Amazon refuses
-	// (no slot, the box's size missing) the booking stays, and Book with
-	// Amazon on Make manifest tries again.
-	if strings.EqualFold(req.Carrier, engines.EasyShipCarrier) {
-		if awb, errA := engines.BookEasyShip(r.Context(), tenantID, bookingID); errA != nil {
-			resp["amazon_error"] = errA.Error()
-		} else {
-			resp["awb"] = awb.AWB
+	// 402.5 / 556.2: a connected courier (Delhivery, Shiprocket, Amazon Easy
+	// Ship) is booked now and gives its own AWB. If it refuses, the booking
+	// stays with our number and the reason is shown; Book again sends it again.
+	if errC := engines.SendBookingToCourier(r.Context(), tenantID, bookingID); errC != nil {
+		key := "courier_error"
+		if strings.EqualFold(req.Carrier, engines.EasyShipCarrier) {
+			key = "amazon_error" // the Pack and Ship pages read this one
 		}
+		resp[key] = errC.Error()
 	}
 	_ = json.NewEncoder(w).Encode(resp)
 }

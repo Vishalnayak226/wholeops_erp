@@ -32,6 +32,7 @@ The [folder map](#folder-map) at the end explains what every folder holds.
 | Find the right report | [Report catalog](guides/report-catalog.md) |
 | Print stickers, labels and documents | [Printing setup](guides/silent-printing-setup.md) |
 | Look up a term or abbreviation | [Glossary](kb/reference/glossary.md), [abbreviations](kb/reference/abbreviations.md), [FAQ](kb/reference/faq.md) |
+| Learn the whole ERP in easy words | [Easy Guide](kb/easy-guide/easy-start.md) |
 | Print or read the whole manual offline | [User manual](manuals/user-manual.html) |
 
 The same help topics open inside the app from **Help** on every screen.

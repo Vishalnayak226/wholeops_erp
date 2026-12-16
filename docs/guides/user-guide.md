@@ -23,6 +23,8 @@ verification_scope: menu paths, setting and screen names, file references and li
 
 **Welcome!** This guide explains how to use the ERP system. It's written in plain language for anyone using the system for the first time — no computer or accounting background needed. If a word might be unfamiliar, it's explained the first time it's used, and there's a glossary at the end.
 
+**New to the ERP? Start with the Easy Guide.** Click **Knowledge Center** in the menu: it opens on the Easy Guide. Its 16 short chapters explain every part and every screen in easy words, with examples. The same chapters are Part 1 of the printable [User manual](../manuals/user-manual.html).
+
 *Need literal click-by-click steps for a screen not walked through in depth below? See **[user-sop.md](user-sop.md)** — the same plain-language style, one section per screen, covering every module.*
 
 *Prefer to watch? The [editable process-video library](../sop-video/readme.md) currently has a
@@ -37,6 +39,7 @@ Jump straight to the thing you're trying to do.
 
 | I want to… | Go to |
 |---|---|
+| Learn the whole ERP from zero, in easy words | [Easy Guide: Start here](../kb/easy-guide/easy-start.md) |
 | Log in for the first time | [§2](user-guide-getting-started.md#2-logging-in) |
 | Watch a step-by-step Purchase Requisition example | [Process-video library](../sop-video/readme.md) |
 | Find a screen I can't see in the menu | [§3](user-guide-getting-started.md#3-finding-your-way-around) |
@@ -328,7 +331,7 @@ Jump straight to the thing you're trying to do.
       - [12.2 The errors people hit most](user-guide-store-app-and-help.md#122-the-errors-people-hit-most)
       - [12.3 When a screen shows something that can't be right — Refresh vs Reset](user-guide-store-app-and-help.md#123-when-a-screen-shows-something-that-cant-be-right--refresh-vs-reset)
    - [13. Open a Shop and Make Your First Sale — the full worked example](user-guide-store-app-and-help.md#13-open-a-shop-and-make-your-first-sale--the-full-worked-example)
-      - [Step 1 — Create the place you trade from](user-guide-store-app-and-help.md#step-1--create-the-place-you-trade-from)
+      - [Step 1 — Create your company and the place you trade from](user-guide-store-app-and-help.md#step-1--create-your-company-and-the-place-you-trade-from)
       - [Step 2 — Create the supplier you buy from](user-guide-store-app-and-help.md#step-2--create-the-supplier-you-buy-from)
       - [Step 3 — Create something to sell](user-guide-store-app-and-help.md#step-3--create-something-to-sell)
       - [Step 4 — Order some stock](user-guide-store-app-and-help.md#step-4--order-some-stock)

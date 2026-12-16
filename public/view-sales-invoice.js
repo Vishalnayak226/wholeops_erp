@@ -166,9 +166,11 @@ export async function renderSalesInvoiceEntry(container, onDone) {
     await Promise.all(S.lines.filter(l => l.sku).map(priceLine));
     draw();
   });
+  // 556.10: an item's sale price and MRP include GST; this page's rate is before GST.
+  const rateOf = (item) => r2(num(item.sale_price || item.price || item.mrp) / (1 + num(item.gst_rate) / 100));
   const addInput = q('add');
   attachLinkTypeahead(addInput, 'Item', { noSetupHint: true, onPick: async (item) => {
-    S.lines.push({ sku: item.code || item.id, name: item.name || '', hsn: item.hsn_code || '', qty: 1, rate: num(item.sale_price || item.price || item.mrp), discount: 0, gst_rate: num(item.gst_rate), tracking: item.tracking_mode || '' });
+    S.lines.push({ sku: item.code || item.id, name: item.name || '', hsn: item.hsn_code || '', qty: 1, rate: rateOf(item), discount: 0, gst_rate: num(item.gst_rate), tracking: item.tracking_mode || '' });
     await priceLine(S.lines[S.lines.length - 1]);
     addInput.value = '';
     addInput.dispatchEvent(new Event('input'));

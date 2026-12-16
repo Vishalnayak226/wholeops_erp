@@ -174,7 +174,7 @@ func (t *pickPackTask) saveWith(q stockQuerier, schema string) error {
 // workbench's barcode preview already uses (Stage 26.3.1).
 func resolveScanToItem(schema, scan string) (sku, name string, found bool, err error) {
 	err = db.DB.QueryRow(fmt.Sprintf(
-		`SELECT data->>'code', data->>'name' FROM %s.documents WHERE doctype = 'Item' AND data->>'barcode' = $1 AND deleted_at IS NULL LIMIT 1`, schema),
+		`SELECT data->>'code', COALESCE(data->>'name', data->>'item_name', data->>'code') FROM %s.documents WHERE doctype = 'Item' AND data->>'barcode' = $1 AND deleted_at IS NULL LIMIT 1`, schema),
 		scan).Scan(&sku, &name)
 	if err == nil {
 		return sku, name, true, nil
@@ -184,7 +184,7 @@ func resolveScanToItem(schema, scan string) (sku, name string, found bool, err e
 	// Stage 57.7: a receipt-date barcode from the ItemBarcode register.
 	if itemID := resolveRegisteredBarcode(schema, scan); itemID != "" {
 		err = db.DB.QueryRow(fmt.Sprintf(
-			`SELECT data->>'code', data->>'name' FROM %s.documents WHERE doctype = 'Item' AND id = $1 AND deleted_at IS NULL LIMIT 1`, schema),
+			`SELECT data->>'code', COALESCE(data->>'name', data->>'item_name', data->>'code') FROM %s.documents WHERE doctype = 'Item' AND id = $1 AND deleted_at IS NULL LIMIT 1`, schema),
 			itemID).Scan(&sku, &name)
 		if err == nil {
 			return sku, name, true, nil
@@ -193,7 +193,7 @@ func resolveScanToItem(schema, scan string) (sku, name string, found bool, err e
 		}
 	}
 	err = db.DB.QueryRow(fmt.Sprintf(
-		`SELECT data->>'code', data->>'name' FROM %s.documents WHERE doctype = 'Item' AND data->>'code' = $1 AND deleted_at IS NULL LIMIT 1`, schema),
+		`SELECT data->>'code', COALESCE(data->>'name', data->>'item_name', data->>'code') FROM %s.documents WHERE doctype = 'Item' AND data->>'code' = $1 AND deleted_at IS NULL LIMIT 1`, schema),
 		scan).Scan(&sku, &name)
 	if err == sql.ErrNoRows {
 		return "", "", false, nil

@@ -2,7 +2,7 @@
 title: "Guide: type the job"
 section: Getting Started
 order: 4
-summary: Type a job in plain words - order goods, move stock, receive a PO, print stickers, approve - and the ERP fills the screen and does it when you press Do it.
+summary: Type any job in plain words. Guide suggests the next word, puts slips right, and does the job when you press Do it.
 audience: everyone
 last_verified: 2026-12-15
 screens: [guide]
@@ -27,12 +27,15 @@ prerequisites: Signed-in account; Guide does only the jobs your role can do on t
 # Guide: type the job
 
 **Guide**, under Home in the sidebar, does a job you type in plain words. It
-reads the words by fixed rules: no AI service runs, and nothing you type leaves
-the ERP.
+reads the words by fixed rules: no AI service runs, it uses no tokens, and
+nothing you type leaves the ERP unless you press **Search the web**.
 
 1. Click **Guide**, or press **Ctrl+K** on any screen and type the job there.
-2. Type the job, such as *order 10 SKU-1 from Acme*, and press **Go**. The
-   buttons under the box give you each job to fill in.
+2. Start typing, such as *order 10 SKU-1 from Acme*. A list offers what can come
+   next: the job, the record, your own suppliers, items, stores and document
+   numbers. Press **Tab** to take the first one, or click one. Press **Enter**
+   or **Go** when the job is complete. The buttons under the box give you each
+   job to fill in.
 3. Look at the card. Change anything that is not right. Where several records
    fit a name, click the one you mean.
 4. Press **Do it**. Guide fills the real screen and presses its **Save** for
@@ -40,6 +43,30 @@ the ERP.
 
 If something is missing, Guide stops on the form with the reason, and nothing is
 saved.
+
+## While you type
+
+- **The line under the box** says what Guide has understood, and what is still
+  missing, such as *needs a supplier*.
+- **A mistyped word is put right** when you press Space: *recieve* becomes
+  *receive*. The line shows the change; press **Undo** to put your word back.
+  The name of a new record is never changed.
+- **A mistyped name** finds the nearest ones on file. Press the one you mean.
+- **Keys:** Tab takes a suggestion, the arrows choose another, Esc closes the
+  list, Ctrl+Space opens it again.
+
+## When Guide cannot do it
+
+Guide says why, and what to do next.
+
+| Guide says | What to do |
+|---|---|
+| *Your role (Cashier) cannot…* | Ask an admin to allow it in **Settings › Roles** |
+| *… is not switched on for your company* | An admin sees what is on in **Settings › Subscription** |
+| *No customer is called…* | Check the spelling, pick the nearest one, or add it as new |
+| *… cannot be received: it is still a draft* | Press **Submit it**, then have it approved |
+| *The ERP did not answer* | Check the internet, then press **Go** again. Nothing was saved |
+| *I do not know the word…* | Press one of the nearest jobs shown, or start with what to do: *order*, *receive*, *open* |
 
 ## What you can type
 
@@ -51,9 +78,19 @@ saved.
 | `print stickers for GRN 7`, `print GRN 7` | Opens the stickers, or the print of the document |
 | `new customer Ravi Kumar 98450 12345` | Opens a new customer with the name and phone filled; also suppliers and items (`new item Silver Ring mrp 1500`) |
 | `approvals`, `approve PO 42` | Shows what waits for you; you decide on the document itself |
-| `open PO 42`, `find customer Ravi`, `open stock on hand` | Opens it |
+| `open PO 42`, `find customer Ravi`, `count stock` | Opens it |
+| `customers in Mumbai`, `vendors named Acme` | Opens that list, searched |
+| `import items from Excel` | Opens **Bulk Import** for that record type |
 | `sales today`, `stock of SKU-1 at HSR` | Answers from your reports, as **Ask** does |
-| `how do I return goods?` | Finds the help page |
+| `how do I return goods?` | Shows the steps here; **Open the page** has the rest |
+| `new employee Asha Rao department Sales joining date 1 dec 2026` | Opens the New page of any record type, with each field you named filled |
+| `change phone of customer Ravi to 98450 12345`, `make item SKU-1 inactive` | Shows the old and the new value, then changes that one field |
+| `cancel PO 42`, `submit JV 7`, `email sales invoice 12` | Finds the document and presses that button on it |
+| `run payroll`, `reset password of cashier1` | Finds the screen with that button, and presses it |
+| `turn on short codes`, `set account lockout duration to 20` | Shows the setting, now and new, and saves it |
+| `stock ledger report last month for HSR`, `export trial balance` | Runs the report with those dates and that store |
+| `what can I do on Goods Receipt?` | Lists that screen's buttons; press one |
+| `receive PO 42 then print stickers` | Does the first, and keeps the next one ready at the foot of the screen |
 
 ## Good to know
 
@@ -61,4 +98,13 @@ saved.
   last price paid, and says which.
 - A purchase order is made as a **Draft** and goes for approval like any other.
 - Guide can do only what your role can do. A job your role cannot do says so.
+- It knows every screen, button, record type, report and setting you can see. Words
+  that mean the same work too: *supplier* or *vendor*, *bill* or *invoice*.
+- If a document has no such action now, Guide says so and shows the actions it has.
+- If Guide is not sure, it shows the nearest things it can do. Press one.
+- For a question the ERP cannot answer, **Search the web** opens a web search in a
+  new tab with the words you typed.
+- In a job of several steps, *it* means the record you saved last. Press **Do it** at
+  the foot of the screen for the next step.
+- A confirmation the screen asks for is still asked. Guide never answers it for you.
 - A receipt is never saved for you: Guide opens it, and you count the goods.

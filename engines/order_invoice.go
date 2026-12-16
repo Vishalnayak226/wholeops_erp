@@ -142,16 +142,14 @@ func CreateSalesInvoiceFromOrder(tenantID, orderID, userID string) (string, erro
 	}
 	if shipping > 0 {
 		invoiceData["shipping_charge"] = shipping
+		copyChargeSplit(orderData, invoiceData) // 556.14
 	}
 	if len(gstLines) > 0 {
 		interstate, basis := resolveOrderInterstate(tenantID, schema, orderID, location)
 		if breakdown, gerr := ComputeGSTForLines(tenantID, gstLines, interstate); gerr == nil && breakdown.TotalAmount > 0 {
 			if shipping > 0 {
-				if breakdown.TaxableAmount > 0 && breakdown.GSTRate > 0 {
-					invoiceData["shipping_gst_rate"] = breakdown.GSTRate
-					breakdown.TotalTax = round2(breakdown.TotalTax + shipping - shipping/(1+breakdown.GSTRate/100))
-				} else {
-					breakdown.ExemptAmount = round2(breakdown.ExemptAmount + shipping) // the lines carry no GST, nor does their freight
+				if rate := breakdown.addCharges(shipping); rate > 0 {
+					invoiceData["shipping_gst_rate"] = rate
 				}
 			}
 			amounts := reconcileInvoiceAmounts(breakdown, total, interstate)

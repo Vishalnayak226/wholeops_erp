@@ -114,15 +114,11 @@ Delhivery's nested `Shipment.Status` JSON shape.
 Credential fields: either a static `access_token`, or `email` + `password`
 (the connector performs the login call itself and uses the returned token).
 Optional `courier_id` pins a specific carrier at AWB-assignment time instead
-of letting Shiprocket auto-select one. **A real limitation, not a bug**:
-`AllocateAWB` requires a `remote_shipment_id` already present on the
-booking — Shiprocket's own flow is order-creation-then-AWB-assignment as two
-separate steps, and this codebase implements only the second step. Nothing
-here calls Shiprocket's order-creation endpoint to obtain that id, so an
-AWB allocation against a Shiprocket-provider booking fails with *"shiprocket
-AWB allocation requires remote_shipment_id from its order-creation
-response"* unless something else already wrote `remote_shipment_id` onto
-the `LogisticsBooking`.
+of letting Shiprocket auto-select one. `pickup_location` is the nickname of
+the pickup address in your Shiprocket account; it is needed for a parcel booked
+from an order (556.3). The ERP then makes the shipment in Shiprocket and asks
+for its AWB, under the booking's own reference, so a second try finds the same
+shipment.
 
 ## Webhook verification and the manifest/RTO flow
 
@@ -251,12 +247,9 @@ rejected the transition — usually a booking already in a terminal state
 (`Delivered`/`RTO`) being marked again. Check the booking's current status
 before retrying.
 
-**A Shiprocket AWB allocation fails with "requires remote_shipment_id."**
-This is the real limitation described above — this codebase's Shiprocket
-adapter only implements AWB assignment against an order Shiprocket already
-knows about, not order creation itself. Not fixable from the app today;
-needs `remote_shipment_id` supplied by whatever process created the
-Shiprocket-side order.
+**A Shiprocket booking fails with "missing pickup_location."** Add
+`pickup_location` to the courier's credentials: the nickname shown for the
+pickup address in Shiprocket. Then press **Send again** on Make manifest.
 
 **A courier tracking webhook is rejected as unauthorized.** `VerifyCourierWebhook`
 checks the `X-Courier-Signature` header as HMAC-SHA256 against that

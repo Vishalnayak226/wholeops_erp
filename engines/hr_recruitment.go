@@ -179,6 +179,31 @@ func OnboardingLoginSource(tenantID, checklistRef string) (employeeID string, em
 	return id, emp, nil
 }
 
+// EmployeeLoginSource is the employee a login is made for straight from the
+// New joiner page (556.9): found by id or code, working, with no login yet.
+func EmployeeLoginSource(tenantID, employeeRef string) (employeeID string, employee map[string]interface{}, err error) {
+	schema, err := db.GetTenantSchema(tenantID)
+	if err != nil {
+		return "", nil, err
+	}
+	tx, err := db.DB.Begin()
+	if err != nil {
+		return "", nil, err
+	}
+	defer tx.Rollback()
+	id, emp, status, err := hrDocByRef(tx, schema, "Employee", employeeRef, false)
+	if err != nil {
+		return "", nil, err
+	}
+	if emp == nil || status == "Inactive" || strField(emp, "status") == "Inactive" {
+		return "", nil, &ValidationError{Code: "HR-1710", Message: "no working employee has this code"}
+	}
+	if strings.TrimSpace(strField(emp, "user_id")) != "" {
+		return "", nil, &ValidationError{Code: "HR-1711", Message: "this employee already has a login"}
+	}
+	return id, emp, nil
+}
+
 // LinkEmployeeLogin records the new login on the Employee (Employee.user_id).
 func LinkEmployeeLogin(tenantID, employeeID, username string) error {
 	schema, err := db.GetTenantSchema(tenantID)

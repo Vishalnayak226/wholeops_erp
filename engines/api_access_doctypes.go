@@ -212,6 +212,7 @@ var apiDoctypeClasses = map[string]string{
 	"PIMTask":                        APIDoctypeRW,
 	"PIMTaskTemplate":                APIDoctypeRW,
 	"PIMTransformRule":               APIDoctypeRW,
+	"PIMValueRule":                   APIDoctypeRO,
 	"PIMValueMap":                    APIDoctypeRW,
 	"PIMWorkflowDefinition":          APIDoctypeRW,
 	"PIMWorkflowRun":                 APIDoctypeRW,
@@ -367,6 +368,8 @@ var apiDoctypeClasses = map[string]string{
 	"WebhookSubscription":            APIDoctypeNever,
 	"WeeklySchedule":                 APIDoctypeRW,
 	"WorkCenter":                     APIDoctypeRW,
+	"Workflow":                       APIDoctypeNever,
+	"WorkflowTask":                   APIDoctypeRO,
 	"YardCheckIn":                    APIDoctypeRW,
 	"Zone":                           APIDoctypeRW,
 }

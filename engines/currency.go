@@ -165,6 +165,10 @@ func ValidateParityFoundationDocument(tenantID, doctype string, payload map[stri
 	// to the same closed-vocabulary check the engine enforces on its own writes.
 	case "PIMTransformRule":
 		return ValidatePIMTransformRuleDocument(tenantID, payload)
+	case WorkflowDoctype, WorkflowTaskDoctype: // 556.6: the same, by SaveWorkflow and its runs
+		return &ValidationError{Code: "GLOBAL-0019", Message: "workflows are written on the Workflows page"}
+	case PIMValueRuleDoctype: // 556.5: saved by SaveValueRule only, which knows the writer's role
+		return &ValidationError{Code: "GLOBAL-0019", Message: "value rules are written on PIM > Value rules"}
 	case "PIMImportTemplate":
 		return ValidatePIMImportTemplateDocument(tenantID, payload)
 	case "PIMImportSchedule":

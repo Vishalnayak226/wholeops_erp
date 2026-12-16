@@ -181,6 +181,8 @@ For the full lesson, click **Open the full Knowledge Center** in the dialog. It 
 
 Pictures of the screen load only as you scroll to them, so the page stays quick on a slow connection. Every transaction screen has its own lesson; the Settings screens have theirs in the *Settings and configuration* handbook. Help itself, the plain record lists and the Doctype Builder open their guide at the top.
 
+**Easy Guide (item 558.1).** It is the first part of the Knowledge Center, and the page **Knowledge Center** in the menu opens on. Sixteen short chapters explain the whole ERP in easy words, one module each: what it is, each job step by step, what you should see, and a line for every screen in the menu. Most chapters end with a few questions under **Check yourself**. On a working screen, its chapter is linked in the help dialog under **Also for this screen**. To print it, use Part 1 of the [User manual](../manuals/user-manual.html).
+
 **How it works (item 290.4).** In the Knowledge Center, under **Getting Started**, **How buying works** and **How a sale works** play one purchase and one sale step by step. A diagram lights the box where each step happens; under it are the step, what it changes in stock and the books, and one tip. Click **Next →** or **← Back**, click a dot to jump to a step, or press the arrow keys (**Home** and **End** go to the first and last step). On the last step, **Start again** goes back to the first. On a phone the diagram runs top to bottom.
 
 ## 12. If You Get Logged Out or See an Error
@@ -250,19 +252,28 @@ Everything above is per-screen. This section is the opposite: one continuous pat
 
 **One login is enough while self-approval is allowed:** whoever raises the purchase order may approve it too. If **Who can approve their own documents** is *Nobody* - where a new client starts (49.10.6b) - you need a second login to approve it (ADMIN_SOP §B.10).
 
-### Step 1 — Create the place you trade from
+You never type a record's code. The system gives one on save (`S00001`, `V00001`, `I00001`), and the first record of each kind lets you choose its prefix and digits.
 
-**Setup → Core → Location → New Location.** Give it a code (`MAIN`), a name, and set **Type = Store**. Save.
+### Step 1 — Create your company and the place you trade from
 
-> This is the one record that makes a shop real to the rest of the system — every transaction points at a Location. §8.
+1. **Setup → Core → Legal Entity → New Legal Entity.** Your registered name, **GSTIN** and state. Save. A shop belongs to a legal entity, so this comes first.
+2. **Setup → Core → Location → New Location.** Give it a name (`Main Shop`) and set **Type = Store**. The short code (`MSH`) and the legal entity fill themselves in. Save.
+
+> This is the one record that makes a shop real to the rest of the system — every transaction points at a Location. §8. Your **first** store becomes your own home store, so new orders, receipts and the till start there.
+
+3. **Setup → Sales → Salesman → New Salesman.** A name and the store. A new store asks for a salesman on every bill, so the till cannot save one without this. If you do not track salesmen, open the store and set **Ask the salesman at the till** to **Off** instead.
 
 ### Step 2 — Create the supplier you buy from
 
-**Procurement → Vendors → New Vendor.** Name and contact details. Save.
+**Procurement → Vendors → New Vendor.** Name, **State** and contact details, and the **GSTIN** if they have one. Save.
 
 ### Step 3 — Create something to sell
 
-**Setup → Inventory → Item → New Item.** Fill in the name and code, and — this is the step people skip — the **HSN Code** and **GST Rate**. Both are required; the system refuses to save without them, because it can't price a sale it can't tax. Save.
+**Setup → Inventory → Item → New Item.**
+
+1. In **Item name (category + type)** type what you sell, such as `T-Shirt`, and choose **Create**. A small box asks its **Category**, **Product Type**, **HSN Code** and **GST Rate**. A category or type you do not have yet is created the same way, from its own box.
+2. In **Name** type the item itself: `Blue T-Shirt`.
+3. The **HSN Code** and **GST Rate** come over from the item name. Both are required: the system can't price a sale it can't tax. Save.
 
 > **Selling something that isn't taxed?** Unbranded grain, fresh produce, salt, books and exports are all sold at 0%, and a 0 in **GST Rate** on its own is still rejected — the system can't tell it apart from a rate you haven't filled in yet. Set **Tax Treatment** (next to GST Rate, in the **Price and tax** section) instead:
 >
@@ -279,7 +290,7 @@ At this point you have an item with **zero stock**. That's expected.
 
 ### Step 4 — Order some stock
 
-**Procurement → Purchase Order.** Pick your vendor, target warehouse and location, enter the amount, and click **Create Draft**. Note that you don't type a PO number — it's issued on save (§6.1).
+**Procurement → Purchase Order.** Pick your vendor. **Billing address** and **Shipping address** already show your store. Add the item with its quantity, rate and MRP, then click **Create Draft**. Note that you don't type a PO number — it's issued on save (§6.1).
 
 Click **Submit for Approval**.
 

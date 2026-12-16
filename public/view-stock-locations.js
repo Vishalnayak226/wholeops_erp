@@ -344,11 +344,22 @@ export async function renderStockMovesView(container) {
       if (!lines.length) { showToast('Every quantity is 0: nothing to move.', { variant: 'danger' }); return; }
       Object.assign(body, { sku: '', qty: 0, lines, source_doc: doc.number });
     }
-    const res = await apiFetch('/api/v1/stock-locations/move', { method: 'POST', body: JSON.stringify(body) });
+    const send = () => apiFetch('/api/v1/stock-locations/move', { method: 'POST', body: JSON.stringify(body) });
+    let res = await send();
+    if (res && res.status === 422) {
+      // 556.4: part of it is kept for an order - the free quantity in one press.
+      const problem = await res.clone().json().catch(() => ({}));
+      const said = String(problem.detail || problem.error || '');
+      if (problem.code === 'STKLOC-0864' && (body.lines || !/ has 0 /.test(said))) {
+        if (!await showCustomConfirm(said, 'Move what is free?')) return;
+        body.free_only = true;
+        res = await send();
+      }
+    }
     if (!res) return;
     if (!res.ok) { await showApiError(res, 'The stock was not moved.'); return; }
     const out = await res.json();
-    const what = body.lines ? `${body.lines.length} item${body.lines.length === 1 ? '' : 's'}` : body.qty;
+    const what = body.free_only ? 'What was free' : body.lines ? `${body.lines.length} item${body.lines.length === 1 ? '' : 's'}` : body.qty;
     showToast(`${out.id}: ${what} moved from ${name(body.from_location)} to ${name(body.to_location)}.`, { variant: 'success' });
     txnDone('stock-moves-screen');
     renderView('stock-moves');

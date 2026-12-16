@@ -170,6 +170,7 @@ func postVASStock(schema, taskID, userID, loc, toBin, item string, outputQty flo
 		{"component consumption", consumeItems},
 		{"output production", []interface{}{map[string]interface{}{"sku": item, "qty": outputQty}}},
 	} {
+		keepForOrders(schema, SettingReservedMoves, step.items) // 556.4
 		_, lines, err := PostInventoryLedgerWithVoucherTx(tx, schema, loc, step.items, false)
 		if err != nil {
 			return fmt.Errorf("VAS %s failed: %v", step.what, err)

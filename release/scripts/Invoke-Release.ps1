@@ -33,6 +33,7 @@ param(
     [int]$QuietMinutes = -1,
     [switch]$KeepWorktree,
     [switch]$LocalTests,
+    [switch]$LocalGuards,        # run the guard, changed and fast tests on this laptop before the push as well (about 19 min; 177.5)
     [switch]$Wait,
     [string[]]$HoldExtra = @(),  # more hold files in hold.txt's format, for this run only (351.3)
     [switch]$WholeTree,          # with -DryRun only: ignore hold.txt and check the whole tree, as the final "0 pending" release ships it (351)
@@ -1133,6 +1134,14 @@ if ($onGitHub) {
         }
     } catch { Note "WARNING test times: not refreshed from GitHub ($($_.Exception.Message))" }
     finally { Pop-Location }
+    # 177.5 / 543.5 (b) (owner, 2026-12-15): the guards run on GitHub only. Its first job
+    # gives their verdict about 3 minutes after the push and cancels the run on a failure,
+    # and main does not move; here the same tests held the click for 19 of its 26 minutes
+    # (ask 552), after each ask's ready check had run them already. -LocalGuards brings
+    # the pass below back for one release. (Not indented further, so its history stays readable.)
+    if (-not $LocalGuards) {
+        Note 'guard, changed and fast tests: on GitHub after the push (-LocalGuards runs them here first)'
+    } else {
     # 335.1: the guard tests also run here, before the push, on an empty database
     # migrated like GitHub's. GitHub cancels its run on the first failure, so two
     # broken guards cost two ~45-minute rounds (ask 333 lost 90 minutes that way);
@@ -1210,6 +1219,7 @@ if ($onGitHub) {
         Remove-Item $guardExe -ErrorAction SilentlyContinue
         Invoke-Native -Exe $cfg.psql -Arguments ($pgArgs + "DROP DATABASE IF EXISTS $scratchDb") -AllowFail | Out-Null
     }
+    }   # end of -LocalGuards
     Note 'tests: on GitHub after the push - migrate from empty and the whole suite on this exact commit; main moves only when every job passes'
 } else {
 Invoke-Native -Exe $cfg.psql -Arguments ($pgArgs + "CREATE DATABASE $scratchDb") | Out-Null

@@ -372,6 +372,16 @@ func handleGetAvailability(w http.ResponseWriter, r *http.Request) {
 			writeAPIErrorGeneric(w, r, http.StatusInternalServerError, err.Error())
 			return
 		}
+		if r.URL.Query().Get("till") == "1" { // 556.4
+			more, err := engines.TillMayTake(tenantID, skus, location)
+			if err != nil {
+				writeAPIErrorGeneric(w, r, http.StatusInternalServerError, err.Error())
+				return
+			}
+			for sku, n := range more {
+				ats[sku] += n
+			}
+		}
 		out := map[string]interface{}{"location_code": location, "ats": ats}
 		// Ask 272.2: describe=1 adds each SKU's Design No, for a role that may
 		// read items - the till's search list shows it.
@@ -412,6 +422,14 @@ func handleGetAvailability(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 	res["tracked"] = tracked
+	if n, ok := res["ats"].(int); ok && location != "" && r.URL.Query().Get("till") == "1" { // 556.4
+		more, err := engines.TillMayTake(tenantID, []string{sku}, location)
+		if err != nil {
+			writeAPIErrorGeneric(w, r, http.StatusInternalServerError, err.Error())
+			return
+		}
+		res["ats"] = n + more[sku]
+	}
 
 	_ = json.NewEncoder(w).Encode(res)
 }

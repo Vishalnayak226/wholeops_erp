@@ -243,7 +243,7 @@ func TestReadabilityRulesCatchEachProblem(t *testing.T) {
 	if strings.Contains(got, `"in order to"`) {
 		t.Errorf("code inside <pre> was read as prose:\n%s", got)
 	}
-	good := `<h1 id="a">Title <a class="kb-anchor" href="#a" aria-label="Copy link to this section">#</a></h1>` +
+	good := `<h1 id="a">Title <a class="kb-anchor" href="#a" aria-label="Copy link">#</a></h1>` +
 		`<h2>Steps</h2><p><img src="a.png" alt="The till"> Open the <a href="/help/pos-operations">POS handbook</a>` +
 		` on 2026-11-15. Bin utilisation is a measure.</p><h3>Detail</h3><h2>Next</h2>`
 	if p := readabilityProblems(good, true); len(p) != 0 {

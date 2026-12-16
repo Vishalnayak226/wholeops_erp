@@ -192,7 +192,13 @@ Use this for a phone order, a walk-in wholesale order, a replacement, or anythin
    - **Unit price** comes from the item's sale price, or its MRP if it has no sale price. Change it if you agreed a different price.
 
    Then set the quantity.
-4. Click **Create Order**. The confirmation names the order by its number — `SO/<store>/2627/00001`, from the store that fulfils it — and you're back on the Orders console, with the order in its **Orders** table. That number is what the Orders table shows, and searching for it finds the order.
+4. Under the items, fill only what this order has. All of it includes GST, and the **Total** beside the button follows as you type:
+   - **Discount** — money off the whole order. It is shared over the items by value before tax, so the GST falls with it, and the bill shows it as a bill discount.
+   - **Shipping** and **Packing** — billed with the goods, at the goods' own GST rate (the highest one, when the items differ).
+   - **COD charge** — appears when **Payment** is Cash on delivery.
+
+   Each charge prints on its own line of the bill. The label and the courier both say what to collect: the bill less anything the customer already paid. A discount as large as the goods, or a charge below 0, is refused.
+5. Click **Create Order**. The confirmation names the order by its number — `SO/<store>/2627/00001`, from the store that fulfils it — and you're back on the Orders console, with the order in its **Orders** table. That number is what the Orders table shows, and searching for it finds the order.
 
 **A manual order skips Pending Orders.** You keyed it in, so you have already accepted it: once its stock is reserved it goes straight to **Pick**. (A channel order waits on **Pending Orders** for someone to accept it — §9A.8.)
 
@@ -366,6 +372,14 @@ Each step is on the order's **Timeline** with who did it.
 - **Owner** (only where WMS is in use) sets the 3PL client whose stock the order is picked from (§7.2).
 - **Open** opens the order itself.
 
+**Process (556.2) does the whole order in one press.** Tick one order or a page of them and press **Process**. Each order is accepted, picked, packed in one box, billed, and booked with the courier, with its label ready. The bar at the top shows how far it is; you can keep working. Then:
+
+- **Print all** prints every label, then every bill.
+- **Make manifest** goes to the parcels waiting for the courier (§9A.11).
+- An order that could not go through is listed with the reason, for example no stock or no courier for the pincode. It stays where it stopped; fix it and press **Process** again. Nothing is picked, billed or booked twice.
+
+Use **Accept** instead when people pick from paper or scan at packing.
+
 To answer many at once, tick them — the header box ticks the page — and use **Accept** or **Reject** in the bar that appears. Each order is checked on its own, and the message names any that were refused and why. An order marked **Changed after acceptance** was accepted before and then edited; accepting it again re-releases it without telling the channel a second time.
 
 **OMS → Unsent answers** lists every answer the channel did not get: **Not connected** (the channel is not set up — add it under **Setup → PIM → Channel** with its credentials) or **Failed** (the channel refused it after every retry; the reason is shown). Fix the cause and click **Retry**. Amazon and Flipkart take accept / reject in their own seller portals, so their orders show **Not supported** and you answer them there. On a test or training server nothing is sent and the answer shows **Simulated**.
@@ -377,6 +391,8 @@ To answer many at once, tick them — the header box ticks the page — and use 
 ### 9A.9 Pick
 
 **OMS → Pick** is the picking worklist: every task with something left to pick, **Expedite** first, then oldest first. Each row shows the **order number** first, then who it is for, the channel and its number, and the task's own id; **Items** lists each item with its quantity and full detail (Design No, Combination ID, barcode, every attribute); then the store, how many units are left to pick, and how long it has waited (375.2, 375.3). Every OMS page shows an order the same way, number first. Pick, Pack and Ship show the tasks of the store picked at the top of the screen; pick **All stores** there to see every store, and **Location** then filters to one.
+
+**All in one press.** Tick the orders and press **Process**: they are picked, packed, billed, booked and labelled together, as on Pending Orders (§9A.8). An order in a wave has no tick; it is picked there.
 
 **Bins on the pick screen (140.12).** The scan panel shows each line's **Bin** with its zone / aisle / rack, from the task's bin reservation. Scan the **bin label** first, then the items: an item that is not in that bin is refused ("TEE is not in bin B2 - it is in B1"). The printed **Pick List** has the same **Bin (zone/aisle/rack)** column. A **wave** pick confirmed on Mobile Picking counts as picked on each order of the wave, so they go on to Pack and the bill. Units picked for an order but not yet shipped are no longer listed as waiting for put-away.
 
@@ -408,6 +424,8 @@ Shipping is four pages under **OMS**, in this order:
 
 - **Ship** (*Book the courier*) — packed parcels with no courier. Check the **Pincode**, leave **Courier** blank for the first one that serves it (or type one), **Book**. A parcel that already has a live booking is refused (`INTEGR-4719`): use that booking, or cancel it first. Bookings are made only here and on Pack; the Logistics Booking list has no **New**.
 - **Make manifest** — booked parcels, grouped by courier and store. **Print label** for each (it shows the label first); a parcel whose label was not printed is held out of the manifest. **Make manifest** groups the rest. A manifest and a package are numbered from their store's series (`MAN/JAY/26/00001`, `PK/JAY/26/000001`; admin guide, Number series).
+  - **Print all labels** prints every label not printed yet; **Manifest all** then makes one manifest for each courier and store in one press. A parcel without a label is left out and counted.
+  - **Send again** shows when the courier refused a booking (hover to see why). Correct the address or the pincode, then press it.
 - **Unconfirmed** next to an AWB means the courier did not answer after the booking was sent, so it may have the shipment. Nothing is ever booked twice: trying again first asks the courier by the booking's reference and keeps the AWB it already gave. A courier that cannot be asked refuses the retry until you click **Resolve**: find the reference on the courier's portal, then type the **AWB found** there, or tick **Not booked there** (the next try books it). Resolving needs permission to edit courier bookings and is recorded in the audit log. A pickup request or a cancellation sent to the courier keeps the same guard: one that got no answer is held as unconfirmed (`INTEGR-4720`) until it is resolved as done or not done from the courier's portal, and one already done is never sent twice. On each booked parcel, **Pickup** (a pickup name and the date and time) asks the courier to collect it, and **Cancel** cancels the shipment at the courier after you confirm. A parcel with a pickup shows **Pickup** and its reference; one cancelled at the courier shows **Cancelled at courier**. **A booking no courier holds** — made with **Book** here, or at a courier this app is not connected to (only Delhivery and Shiprocket are) — has its **Pickup** saved here (**Pickup by hand**) and its **Cancel** done here (**Cancelled**); nothing is sent to a courier (376.1). A cancelled parcel leaves Make manifest and goes back to **Ship** to be booked again. If the courier did not answer, the row shows **Unconfirmed pickup** or **Unconfirmed cancel** with a **Resolve** button: look the parcel up on the courier's portal, then type the pickup reference (or tick **Not scheduled there** / **Not cancelled there**) and save. Until then the same button is not sent again.
 - **Manifests** — the open manifests. **Gate pass** asks for the collecting vehicle's number and the driver, and issues the pass. **Hand over** dispatches every parcel on the manifest, closes the gate pass, makes each parcel's ERP bill and moves the order to **Shipped** once all its parcels have gone. Handed-over manifests are under **Handed over**.
 - **On the way** — parcels with the courier: **In transit**, **Delivered**, or **RTO** with the courier's reason. Delivered and returned ones are under **Delivered and returned**.

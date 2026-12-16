@@ -249,7 +249,7 @@ TXN_SIGNATURES.VendorPO = TXN_SIGNATURES.PurchaseOrder;
 TXN_SIGNATURES.VendorCreditNote = TXN_SIGNATURES.CreditNote = TXN_SIGNATURES.DebitNote;
 // Stage 98.1: a Sales Invoice is laid out like the till's tax invoice.
 TXN_COLUMNS.SalesInvoice = TXN_COLUMNS.POSTaxInvoice;
-TXN_INFO.SalesInvoice = [['Buyer GSTIN: {fields.buyer_gstin}', 0, 0], ['Sales order: {fields.sales_order}', 1, 0], ['Customer reference: {fields.customer_reference}', 0, 1], ['{fields.export_declaration}', 0, 2], ['{fields.export_details}', 0, 3]];
+TXN_INFO.SalesInvoice = [['Buyer GSTIN: {fields.buyer_gstin}', 0, 0], ['Sales order: {fields.sales_order}', 1, 0], ['Customer reference: {fields.customer_reference}', 0, 1], ['Place of supply: {fields.place_of_supply}', 1, 1], ['{fields.export_declaration}', 0, 2], ['{fields.export_details}', 0, 3]];
 TXN_TOTALS.SalesInvoice = TXN_TOTALS.POSTaxInvoice;
 TXN_SIGNATURES.SalesInvoice = TXN_SIGNATURES.POSTaxInvoice;
 TXN_COLUMNS.OMSBill = TXN_COLUMNS.SalesInvoice;
@@ -1250,6 +1250,45 @@ export async function printLayout(txn, layout, doc, opts = {}) {
   return r.printNoDialog(r.printKindFor(txn), doc.store?.code || '',
     (why) => printSilently(txn, doc, make, why, opts.printer, { w: pw, h: ph }),
     () => printPages(renderCopies(layout, doc), layout));
+}
+
+// printMany (556.2) prints many documents of one kind as one job: each on its
+// own default template, the pages of a paper size together.
+export async function printMany(txn, ids) {
+  await tradeStylesReady;
+  const groups = new Map();
+  for (const id of ids) {
+    const data = await fetchPrintData(txn, id, '', false);
+    if (!data) continue;
+    const choice = defaultPrintChoice(data, txn);
+    const layout = choiceLayout(data, txn, choice.templateId, choice.paper);
+    await qrEncoderReady(layout);
+    if (isRollPage(layout.page)) { await printRollBill(layout, data.document, {}); logPrint(txn, id, data.document, 'Print'); continue; }
+    const key = `${pageDims(layout.page).join('x')}|${data.document.store?.code || ''}`;
+    if (!groups.has(key)) groups.set(key, { layout, doc: data.document, pages: [], ids: [] });
+    const g = groups.get(key);
+    g.pages.push(...renderCopies(layout, data.document));
+    g.ids.push([id, data.document]);
+  }
+  for (const g of groups.values()) {
+    const [pw, ph] = pageDims(g.layout.page);
+    const r = await window.loadViewModule('./print-routing.js');
+    const make = async (place) => ({ blob: await (await pdfModule()).pagesToPDF(g.pages, pw, renderedHeightMM(g.pages[0], g.layout), place), name: `${txn}-${g.ids.length}.pdf` });
+    const ok = await r.printNoDialog(r.printKindFor(txn), g.doc.store?.code || '',
+      (why) => printSilently(txn, { ...g.doc, number: `${g.ids.length} bills` }, make, why, null, { w: pw, h: ph }),
+      () => printPages(g.pages, g.layout));
+    if (ok !== false) g.ids.forEach(([id, doc]) => logPrint(txn, id, doc, 'Print'));
+  }
+}
+
+// printPDFBlob (556.2) prints a PDF the server made (courier labels) on this
+// computer's printer for its kind, else hands the file to the browser.
+export async function printPDFBlob(kind, blob, name, store = '') {
+  const r = await window.loadViewModule('./print-routing.js');
+  return r.printNoDialog(kind, store, async (why) => {
+    if (!window.PrintAgent || !window.agentTryPrint || !await window.agentTryConnect()) { why.reason = 'PrintBridge is not reachable.'; return false; }
+    return window.agentTryPrint('Document', { documentRef: name, dataBase64: await (await pdfModule()).blobToBase64(blob), docFormat: 'pdf', printKind: r.printKindFor(kind), location: store, quiet: true, why });
+  }, async () => (await pdfModule()).downloadBlob(blob, name));
 }
 
 // printFileName is "<title>-<number>.<ext>", as the server names its exports.

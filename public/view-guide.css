@@ -20,3 +20,23 @@
   .guide-lines td:first-child { grid-column: 1 / -1; width: auto; min-width: 0; }
   .guide-lines .action-btn { margin-top: 0; }
 }
+/* 555: what Guide says on another screen (the next job, an action that is not
+   offered), above the "Saved" line; and the boxes it filled. */
+.guide-strip { position: fixed; left: 50%; bottom: 76px; transform: translateX(-50%); z-index: 2100; display: flex; width: max-content; flex-wrap: wrap; align-items: center; gap: 8px; max-width: min(720px, calc(100vw - 32px)); padding: 10px 12px 10px 16px;
+  background: var(--panel-bg); color: var(--text-main); border: 1px solid var(--border-color); border-left: 3px solid var(--primary-color); border-radius: 10px; box-shadow: 0 8px 28px rgba(0, 0, 0, .18); }
+.guide-strip > span { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; }
+.guide-strip-x { border: 0; background: none; color: inherit; font-size: 18px; line-height: 1; padding: 4px 8px; cursor: pointer; }
+.guide-filled { outline: 2px solid var(--primary-color); outline-offset: 3px; border-radius: 6px; }
+/* 557: the list at the caret, the line that says what was understood, and an
+   answer from the help pages. */
+.guide-list-menu { min-width: 240px; max-width: min(460px, calc(100vw - 8px)); }
+.guide-list-item { display: flex; justify-content: space-between; gap: 16px; }
+.guide-list-item > span:first-child { overflow: hidden; text-overflow: ellipsis; }
+.guide-list-hint { flex-shrink: 0; max-width: 55%; overflow: hidden; text-overflow: ellipsis; font-size: 12px; color: var(--text-muted); }
+.guide-list-item.active .guide-list-hint, .guide-list-item:hover .guide-list-hint { color: inherit; opacity: .85; }
+.guide-line { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; min-height: 20px; margin: 6px 0 10px; font-size: 13.5px; color: var(--text-muted); }
+.guide-line > span { min-width: 0; overflow-wrap: anywhere; }
+.guide-says { color: var(--text-main); }
+.guide-needs { color: var(--danger-color, #b42318); }
+.guide-undo { border: 0; background: none; padding: 2px 4px; color: var(--primary-color); font: inherit; text-decoration: underline; cursor: pointer; }
+.guide-answer { max-width: 78ch; }

@@ -47,7 +47,10 @@ func handleCourierCredentials(w http.ResponseWriter, r *http.Request) {
 }
 
 func handleCourierAllocateAWB(w http.ResponseWriter, r *http.Request) {
-	var req engines.CourierShipmentRequest
+	var req struct {
+		engines.CourierShipmentRequest
+		FromOrder bool `json:"from_order"` // 556.2: Send again - the order, its box and its bill say the rest
+	}
 	if err := json.NewDecoder(r.Body).Decode(&req); err != nil || req.BookingID == "" {
 		writeAPIErrorGeneric(w, r, http.StatusUnprocessableEntity, "booking_id and a valid shipment payload are required")
 		return
@@ -57,11 +60,19 @@ func handleCourierAllocateAWB(w http.ResponseWriter, r *http.Request) {
 	}
 	var result engines.CourierAWB
 	var err error
+	if req.FromOrder {
+		if err = engines.SendBookingToCourier(r.Context(), r.Header.Get("Resolved-Tenant-ID"), req.BookingID); err != nil {
+			writeCourierError(w, r, err)
+			return
+		}
+		_ = json.NewEncoder(w).Encode(map[string]string{"status": "sent"})
+		return
+	}
 	if strings.EqualFold(r.PathValue("provider"), engines.EasyShipCarrier) {
 		// 402.5: Book with Amazon also asks Amazon for the parcel's label.
 		result, err = engines.BookEasyShip(r.Context(), r.Header.Get("Resolved-Tenant-ID"), req.BookingID)
 	} else {
-		result, err = engines.AllocateCourierAWB(r.Context(), r.Header.Get("Resolved-Tenant-ID"), r.PathValue("provider"), req.BookingID, req)
+		result, err = engines.AllocateCourierAWB(r.Context(), r.Header.Get("Resolved-Tenant-ID"), r.PathValue("provider"), req.BookingID, req.CourierShipmentRequest)
 	}
 	if err != nil {
 		writeCourierError(w, r, err)

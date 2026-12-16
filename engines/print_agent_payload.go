@@ -92,6 +92,7 @@ func BuildShippingLabelPayload(tenantID, bookingID, printerLanguage string) (*Ag
 	tracking, _ := data["tracking_number"].(string)
 	orderID, _ := data["order_id"].(string)
 	pincode, _ := data["destination_pincode"].(string)
+	to := labelAddressLines(tenantID, data) // 556.2
 
 	if isRawLanguage(printerLanguage) {
 		return &AgentPrintPayload{
@@ -100,7 +101,7 @@ func BuildShippingLabelPayload(tenantID, bookingID, printerLanguage string) (*Ag
 				Type:   "raw",
 				Format: "command",
 				Flavor: "plain",
-				Data:   shippingLabelZPL(pincode, carrier, awb, tracking, orderID, bookingID),
+				Data:   shippingLabelZPL(pincode, carrier, awb, tracking, orderID, bookingID, to...),
 			}},
 		}, nil
 	}
@@ -111,7 +112,7 @@ func BuildShippingLabelPayload(tenantID, bookingID, printerLanguage string) (*Ag
 			Type:   "pixel",
 			Format: "html",
 			Flavor: "plain",
-			Data:   shippingLabelHTML(pincode, carrier, awb, tracking, orderID, bookingID),
+			Data:   shippingLabelHTML(pincode, carrier, awb, tracking, orderID, bookingID, to...),
 		}},
 	}, nil
 }
@@ -121,7 +122,7 @@ func BuildShippingLabelPayload(tenantID, bookingID, printerLanguage string) (*Ag
 // ^PW sets print width and ^LL label length explicitly rather than trusting
 // the roll calibration, since an uncalibrated printer otherwise centres the
 // content on whatever length it last measured.
-func shippingLabelZPL(pincode, carrier, awb, tracking, orderID, bookingID string) string {
+func shippingLabelZPL(pincode, carrier, awb, tracking, orderID, bookingID string, to ...string) string {
 	var b strings.Builder
 	b.WriteString("^XA\n")
 	b.WriteString("^PW812\n")
@@ -157,12 +158,21 @@ func shippingLabelZPL(pincode, carrier, awb, tracking, orderID, bookingID string
 		b.WriteString(fmt.Sprintf("^FO30,%d^A0N,34,34^FD%s: %s^FS\n", y, line.label, zplEscape(line.value)))
 		y += 50
 	}
+	// 556.2: who it goes to and what is collected at the door.
+	for _, line := range to {
+		b.WriteString(fmt.Sprintf("^FO30,%d^A0N,34,34^FD%s^FS\n", y, zplEscape(line)))
+		y += 44
+	}
 
 	b.WriteString("^XZ\n")
 	return b.String()
 }
 
-func shippingLabelHTML(pincode, carrier, awb, tracking, orderID, bookingID string) string {
+func shippingLabelHTML(pincode, carrier, awb, tracking, orderID, bookingID string, to ...string) string {
+	deliver := ""
+	for _, line := range to {
+		deliver += "<div>" + html.EscapeString(line) + "</div>"
+	}
 	row := func(label, value string) string {
 		if value == "" {
 			return ""
@@ -181,7 +191,7 @@ td{padding:2px 0;} td.k{font-weight:700;padding-right:10px;}
 <div class="pin">` + html.EscapeString(pincode) + `</div><hr>
 <div class="carrier">` + html.EscapeString(carrier) + `</div>
 <div class="awb">` + html.EscapeString(awb) + `</div>
-<table>` + row("Tracking", tracking) + row("Order", orderID) + row("Booking", bookingID) + `</table>
+<table>` + row("Tracking", tracking) + row("Order", orderID) + row("Booking", bookingID) + `</table>` + deliver + `
 </body></html>`
 }
 

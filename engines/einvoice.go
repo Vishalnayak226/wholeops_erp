@@ -563,10 +563,7 @@ func salesInvoiceLines(tenantID, schema string, data map[string]interface{}) []e
 		if len(out) > 0 {
 			// Stage 148.46: a package bill (OMS or ERP) stores its lines and the
 			// order's shipping charge side by side; the charge prints and files.
-			if ship := numFromInterface(data["shipping_charge"]); ship > 0 {
-				out = append(out, einvoiceLineSource{Charge: "Shipping charge", Qty: 1, Gross: RupeesToPaise(ship), Rate: numFromInterface(data["shipping_gst_rate"])})
-			}
-			return out
+			return append(out, chargeLines(data)...)
 		}
 	}
 	// One order, or (a summary invoice, Stage 148.31) the orders it bills.
@@ -610,8 +607,8 @@ func salesInvoiceLines(tenantID, schema string, data map[string]interface{}) []e
 		}
 		rows.Close()
 	}
-	if ship := numFromInterface(data["shipping_charge"]); ship > 0 && len(out) > 0 {
-		out = append(out, einvoiceLineSource{Charge: "Shipping charge", Qty: 1, Gross: RupeesToPaise(ship), Rate: numFromInterface(data["shipping_gst_rate"])})
+	if len(out) > 0 {
+		out = append(out, chargeLines(data)...)
 	}
 	return out
 }
@@ -645,6 +642,7 @@ func BuildCanonicalTaxDocument(tenantID, doctype, id string) (*IRPDocument, erro
 	var lines []einvoiceLineSource
 	var posted int64
 	var tillB2B *POSB2BBuyer
+	bill := data // the bill whose place of supply counts: a credit note's is its invoice's
 	switch doctype {
 	case "POSCart":
 		// 215.19: a B2B till bill. Its lines are the cart's, at the price
@@ -667,7 +665,7 @@ func BuildCanonicalTaxDocument(tenantID, doctype, id string) (*IRPDocument, erro
 		// A credit note stores one amount. Its lines are the original
 		// invoice's, in proportion, so each keeps its HSN and rate.
 		if inv, _, errI := fetchDocData(tenantID, "SalesInvoice", strField(data, "sales_invoice_id")); errI == nil && inv != nil {
-			store = strField(inv, "location")
+			store, bill = strField(inv, "location"), inv
 			if customerRef == "" {
 				customerRef = strField(inv, "customer")
 			}
@@ -700,7 +698,8 @@ func BuildCanonicalTaxDocument(tenantID, doctype, id string) (*IRPDocument, erro
 	doc.Meta.SellerGSTIN, doc.Meta.BuyerGSTIN = strings.ToUpper(seller.GSTIN), strings.ToUpper(buyer.GSTIN)
 	doc.SellerDtls = irpPartyFrom(seller)
 	doc.BuyerDtls = irpPartyFrom(buyer)
-	doc.BuyerDtls.Pos = doc.BuyerDtls.Stcd // goods delivered to the buyer's registered state
+	// Where the bill says the goods went, else the buyer's registered state.
+	doc.BuyerDtls.Pos = firstNonEmpty(billPlaceOfSupply(schema, bill, doc.SellerDtls.Stcd), doc.BuyerDtls.Stcd)
 	if tillB2B != nil && tillB2B.GSTIN != "" {
 		// The buyer as the cashier took them on the day, and the place of
 		// supply checkout decided: the store's state when the goods are

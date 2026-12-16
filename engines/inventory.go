@@ -300,6 +300,7 @@ func PostInventoryLedgerWithVoucherTx(tx *sql.Tx, schema string, locationCode st
 		// Floor-check: a negative delta (checkout/decrement) must not push available
 		// stock below zero. Locks the row (FOR UPDATE) so concurrent checkouts against
 		// the same SKU/location can't both pass the check before either commits.
+		promised := 0 // 556.4: units orders have reserved here
 		if qtyVal < 0 {
 			// Stage 85.B3: the floor is Main - available less what is held
 			// inside it (the client's own locations, hold codes) - so a sale
@@ -317,8 +318,10 @@ func PostInventoryLedgerWithVoucherTx(tx *sql.Tx, schema string, locationCode st
 			} else if err != nil {
 				return nil, nil, err
 			}
+			promised = reserved
 			// Stage 135.18 (user decision 2026-10-27): a store sale leaves the
-			// units reserved for orders at this location alone. Only a refusal
+			// units reserved for orders at this location alone; 556.4 gave every
+			// other way out the same mark (keepForOrders). Only a refusal
 			// rule - a line that may go negative (offline sync, product type)
 			// is not held back by it.
 			heldForOrders := 0
@@ -362,6 +365,11 @@ func PostInventoryLedgerWithVoucherTx(tx *sql.Tx, schema string, locationCode st
 
 		if _, err := tx.Exec(query, sku, locationCode, qtyVal); err != nil {
 			return nil, nil, err
+		}
+		if promised > 0 { // 556.4: an order that lost its piece finds another store
+			if err := askPromiseCheckTx(tx, schema, sku, locationCode); err != nil {
+				return nil, nil, err
+			}
 		}
 		batchNo, _ := itemMap["batch_no"].(string)
 		postedLines = append(postedLines, PostedStockLine{SKU: sku, Qty: qtyVal, BatchNo: strings.TrimSpace(batchNo), stockLineSnapshot: stockLineSnapshotFrom(itemMap)})
@@ -514,6 +522,13 @@ func CreateReservation(tenantID string, sku string, locationCode string, qty int
 	}
 
 	ats := computeATS(atsPolicyFor(schema), available, reserved, safetyStock, blocked, qcHold, damaged, channelBuffer, held)
+	if ats < qty && resType == posAuthorizationReservation { // 556.4: the till may take what orders have here
+		more, err := tillMayTakeIn(tx, schema, []string{sku}, locationCode)
+		if err != nil {
+			return "", err
+		}
+		ats += more[sku]
+	}
 	if ats < qty {
 		return "", fmt.Errorf("insufficient stock available for reservation (ATS: %d, requested: %d)", ats, qty)
 	}

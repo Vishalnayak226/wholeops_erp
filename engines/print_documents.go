@@ -950,16 +950,23 @@ func BuildPrintDocumentAs(tenantID, user, txn, id, store string, withImages bool
 				d.Party.Phone = BillPhone(tenantID, phone, country)
 			}
 		}
+		// 556.10: and where it is delivered, which a bill to a buyer with no
+		// GSTIN must show from Rs 50,000.
+		if orderID := strField(data, "sales_order_id"); d.Party.Address == "" && orderID != "" {
+			if _, order, err := fetchSalesOrder(tenantID, orderID); err == nil {
+				d.Party.Address = ShippingAddressText(order)
+			}
+		}
 		d.Interstate, _ = data["interstate"].(bool)
 		d.Fields["sales_order"] = DocumentNumber(tenantID, "SalesOrder", strField(data, "sales_order_id")) // its number, not its id
 		exportPrintFields(tenantID, data, d.Fields)                                                        // 170.37: LUT declaration and shipping bill
 		d.Fields["buyer_gstin"] = firstNonEmpty(strField(data, "customer_gstin"), d.Party.GSTIN)           // Stage 130.16: the invoice's own first
-		if pos := strField(data, "place_of_supply"); pos != "" {
-			d.Fields["place_of_supply"] = pos
+		schema, _ := db.GetTenantSchema(tenantID)
+		if pos := billPlaceOfSupply(schema, data, ""); pos != "" {
+			d.Fields["place_of_supply"] = StateLabel(pos) // a bill with IGST must name the state
 		}
 		// An OMS bill's IRN is its ERP bill's, once that exists (88.3.3).
 		d.addIRNFields(tenantID, "SalesInvoice", firstNonEmpty(strField(data, "sales_invoice_id"), id))
-		schema, _ := db.GetTenantSchema(tenantID)
 		// The lines the e-invoice is built from (einvoice.go), so the print
 		// and the IRN bill the same thing.
 		for _, l := range salesInvoiceLines(tenantID, schema, data) {

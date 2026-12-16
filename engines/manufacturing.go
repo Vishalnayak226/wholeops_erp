@@ -95,6 +95,7 @@ func lockProductionOrderTx(tx *sql.Tx, schema, orderID string) (map[string]inter
 // and SKU alone, a second partial completion's ledger line was swallowed as a
 // replay of the first while its stock still moved (Stage 135.19).
 func postProductionStockTx(tx *sql.Tx, schema, location, orderID, posting string, items []interface{}) error {
+	keepForOrders(schema, SettingReservedMoves, items) // 556.4
 	_, lines, err := PostInventoryLedgerWithVoucherTx(tx, schema, location, items, false)
 	if err != nil {
 		return err

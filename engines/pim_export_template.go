@@ -9,6 +9,8 @@ import (
 	"strconv"
 	"strings"
 	"wholeops_erp/db"
+
+	"github.com/lib/pq"
 )
 
 // Stage 36.4.1/36.4.3: PIMExportTemplate lets an operator choose which
@@ -218,8 +220,9 @@ func exportableItemCodes(tenantID string, parentOnly bool, filter ...PIMExportFi
 	rows, err := db.DB.Query(fmt.Sprintf(
 		`SELECT id, COALESCE(data->>'parent_product_code','') FROM %s.documents
 		 WHERE doctype = 'Item' AND deleted_at IS NULL AND status <> 'Cancelled'
-		   AND ($1 = '' OR data->>'family' = $1) AND ($2 = '' OR data->>'category' = $2) ORDER BY id`, schema),
-		strings.TrimSpace(f.Family), strings.TrimSpace(f.Category))
+		   AND ($1 = '' OR data->>'family' = $1) AND ($2 = '' OR data->>'category' = $2)
+		   AND ($3::text[] IS NULL OR id = ANY($3) OR data->>'parent_product_code' = ANY($3)) ORDER BY id`, schema),
+		strings.TrimSpace(f.Family), strings.TrimSpace(f.Category), pq.Array(f.Items))
 	if err != nil {
 		return nil, nil, err
 	}
@@ -269,6 +272,8 @@ type PIMExportFilter struct {
 	// template calls ready (the rest are skipped with what is missing).
 	Group     string
 	ReadyOnly bool
+	// Items (556.6) is only these, with their variants; empty is every item.
+	Items []string
 }
 
 // PIMExportSkip is an item a channel feed left out, and why.

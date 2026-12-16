@@ -177,6 +177,19 @@ export async function openScreenNamed(text) {
   return true;
 }
 
+// 555.2: every place this box can open, and the sidebar screen a record type
+// is worked on, for Guide.
+export async function knownPlaces() {
+  await codesReady;
+  await loadReports();
+  return buildGlobalSearchIndex();
+}
+export async function menuOf(doctype) {
+  await codesReady;
+  const c = codes.find(x => x.doctype === doctype && x.menu);
+  return c && codeOpen(c) ? c.menu : '';
+}
+
 async function openCode(c, { fresh = false } = {}) {
   const ok = await openDest(c.setup ? { t: 'setup', doctype: c.setup } : { t: 'menu', id: c.menu });
   if (!ok || !fresh) return;
@@ -375,6 +388,7 @@ function computeGlobalSearchIndex() {
   (state.activeDoctypes || []).forEach(d => {
     // Personal records (favourites, saved filters, layouts) are not places.
     if (/^(UserShortcut|ReportFilterPreset|ReportColumnProfile|DashboardLayout|OMSSavedView)$/.test(d.name)) return;
+    if (!window.canReadDoctype(d.name)) return; // 555.2: picking one did nothing
     const label = window.getDoctypeLabel(d.name);
     if (seen.has('label:' + label.toLowerCase()) || seen.has('doc:' + d.name)) return;
     seen.add('doc:' + d.name);
@@ -436,11 +450,23 @@ function commandEntries(query) {
 
 // 551.1: two words or more can be a job ("order 10 SKU-1 from Acme"): Guide
 // does it. First when it starts like one, last otherwise.
-const JOB = /^(please|pls|i (want|need)|order|reorder|buy|make|create|new|add|move|transfer|shift|send|receive|approve|reject|print|show|find|how|where|what|which|who|why)\b/i;
+const JOB = /^(please|pls|i (want|need)|order|reorder|buy|make|create|new|add|move|transfer|shift|send|receive|approve|reject|print|show|find|how|where|what|which|who|why|change|set|update|rename|mark|turn|switch|enable|disable|cancel|submit|delete|close|post|pay|match|copy|edit|run|generate|export|block|release|email|refund|return)\b/i;
 function guideEntry(query) {
   const q = query.trim();
   if (!/\S\s+\S/.test(q) || !document.getElementById('menu-guide') || document.getElementById('menu-guide').closest('.perm-hidden, .module-hidden')) return null;
   return { kind: 'Guide', label: q, context: 'Do this', first: JOB.test(q), run: () => window.loadViewModule('/view-guide.js?v=1').then(m => m.guideDo(q)) };
+}
+
+// 557.1: past its first word a job is read along here as on the Guide page:
+// its slips put right, and the words that can come next, each filling the box.
+async function guideAlong(query) {
+  const el = document.getElementById('menu-guide');
+  if (!/\S\s/.test(query) || !el || el.closest('.perm-hidden, .module-hidden')) return null;
+  const m = await window.loadViewModule('/view-guide.js?v=1');
+  const got = await m.guideOffers(query);
+  const job = guideEntry(got.text);
+  if (job) job.label = got.text;
+  return { job, fills: got.rows.map(r => ({ kind: 'Guide', label: r.label, context: r.hint, fill: r.fill })) };
 }
 
 async function emptyEntries() {
@@ -494,6 +520,12 @@ function setupBar(inputEl) {
   }
 
   async function pick(entry) {
+    if (entry.fill !== undefined) { // 557.1: the words go in the box; typing goes on
+      inputEl.value = entry.fill;
+      inputEl.focus();
+      render(entry.fill);
+      return;
+    }
     close();
     inputEl.value = '';
     inputEl.blur();
@@ -567,8 +599,14 @@ function setupBar(inputEl) {
     const commands = commandEntries(query);
     const keys = new Set(commands.map(e => `${e.kind}:${e.label}`));
     const names = matchEntries(buildGlobalSearchIndex(), query).filter(e => !keys.has(`${e.kind}:${e.label}`) && !(e.code && commands.some(c => c.code === e.code)));
-    const job = guideEntry(query), jobFirst = job && job.first && !commands.length;
-    draw([['', jobFirst ? [job] : commands], ['', names.slice(0, LIMIT - commands.length)], ['', job && !jobFirst ? [job] : []]], `Nothing matches "${query.trim()}"`);
+    const show = (job, fills) => {
+      const jobFirst = job && !commands.length && (job.first || !names.length);
+      const kept = names.slice(0, Math.max(3, LIMIT - commands.length - fills.length));
+      draw([['', jobFirst ? [job] : commands], ['', jobFirst ? fills : kept], ['', jobFirst ? kept : fills], ['', job && !jobFirst ? [job] : []]], `Nothing matches "${query.trim()}"`);
+    };
+    show(guideEntry(query), []);
+    const along = await guideAlong(query).catch(() => null);
+    if (along && mine === seq && menu && activeIndex < 0 && document.activeElement === inputEl) show(along.job, along.fills);
   }
 
   // offer shows chosen rows (several documents matched one number).
@@ -591,6 +629,11 @@ function setupBar(inputEl) {
     if (e.key === 'Escape') { close(); inputEl.blur(); return; }
     if (e.key === 'Enter' && !menu && inputEl.value.trim()) { e.preventDefault(); bar.run(inputEl.value); inputEl.value = ''; return; }
     if (!menu || results.length === 0) return;
+    if (e.key === 'Tab' && !e.shiftKey) { // 557.1: as a code editor takes a suggestion
+      const fill = results[activeIndex >= 0 ? activeIndex : results.findIndex(r => r.fill !== undefined)];
+      if (fill && fill.fill !== undefined) { e.preventDefault(); pick(fill); }
+      return;
+    }
     if (e.key === 'ArrowDown') { e.preventDefault(); highlight(Math.min(activeIndex + 1, results.length - 1)); }
     else if (e.key === 'ArrowUp') { e.preventDefault(); highlight(Math.max(activeIndex - 1, 0)); }
     else if (e.key === 'Enter') {

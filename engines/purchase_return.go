@@ -582,6 +582,7 @@ func PostPurchaseReturn(tenantID, returnID, userID, storeCode string) (*Purchase
 		if err = drawFromDefaultFromTx(tx, schema, "Purchase Return", ctx.Location, accepted, docStockField(tx, schema, returnID, "stock_from")); err != nil {
 			return nil, err
 		}
+		keepForOrders(schema, SettingReservedMoves, accepted) // 556.4
 		if _, postedLines, err = PostInventoryLedgerWithVoucherTx(tx, schema, ctx.Location, accepted, false); err != nil {
 			return nil, err
 		}

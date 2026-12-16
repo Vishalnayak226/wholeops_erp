@@ -127,7 +127,7 @@ It also keeps the screen itself, the way an app on a phone does (item 513). The 
 | Sidebar entry | What lives inside |
 |---|---|
 | **Home** | Opens directly. This is where you land when you first sign in — see "Home, your landing screen" below. |
-| **POS** | POS / Billing (§4) · POS Profiles · Offline Sync Review · Offline Queue Gaps · Offline Sales (§4.12) |
+| **POS** | POS / Billing (§4) · Day End (§4.14) · POS Profiles · Offline Sync Review · Offline Queue Gaps · Offline Sales (§4.12) |
 | **Financial Accounting** | Home, Approvals (§10), then **General ledger** (Trial Balance · Chart of Accounts · Accounting Periods · Journal Vouchers) · **Payables** (Vendor Invoice · Payment Proposals · Debit Notes · Vendor Credit Notes) · **Receivables** (Sales Invoice · Customer Credit Notes · E-Invoice (IRN) · E-Invoice Settings) · **Bank** (Bank Reconciliation) |
 | **OMS** | Home (§9A) · Orders (§9A) · Pending Orders · On hold · Unsent answers (§9A.8) · Channels · Online selling (§9A.17) · Returns, then two groups that each open beside it: **Fulfilment** (Pick (§9A.9) · Pack (§9A.10) · Ship · Make manifest · Manifests · On the way (§9A.11) · Store pickup (§9A.11a)) · **Settlements & freight** (Settlements · Settlement reconciliation (§9A.12) · Carrier claims · Freight invoices (§9A.12a)). OMS's own configuration — channel connectors, SKU mapping, bundles and its lists — is **Setup → OMS → OMS settings** (§9A.13). |
 | **CRM** | Home · Customers · Worklist · Pipeline · Inbox, then three groups: **Marketing** (Segments · Templates · Campaigns · Journeys · Messages · Ready to send) · **Service** (Tickets · Feedback · Service desk · Service Tickets) · **Loyalty** (Customer Points · Tiers · Points Movement · Coupon use · Campaign results · Generate coupons · Coupons · Referrals), then Settings |
@@ -135,11 +135,11 @@ It also keeps the screen itself, the way an app on a phone does (item 513). The 
 | **Procurement** | Purchase Requisitions · Purchase Order (§6) · ASN · **Goods Receipt** · Gate Entry · **Purchase Return** (§6.5) · Vendors · RFQ / Quotes |
 | **Inventory** | Home (§5.3) · Stock on Hand (§5) · Inventory Ledger (§5.4) · Stock Movement (§7) · Allocation · Stock Requests · Requests to Fulfil, then three groups: **Planning** (Planning · Planning Proposals · Planning Runs · Planning Readiness · Planning Policies · Planning Events · Forecast Overrides) · **Adjust & issue** (Stock Adjustment (§5.5) · MRP Change (§5.6) · Material Issue · Delivery Challans) · **Locations** (Move Stock · Stock Locations · Locations by Store · Locations by Transaction), then Sticker Printing (§7A) |
 | **WMS** | Home · Labour plan · Labour standards · Warehouse Billing, then three groups that each open beside it: **Inbound** (Appointment Calendar · Dock Doors · Yard Board · Trailers · RF Receiving · Putaway · Cross-Dock Plans) · **Storage & Control** (Bin · Bin Conditions · Bin Generator · LPN / Cartons / Pallets · Look up an LPN · Bin Replenishment · Location Movement · Cycle Count · ABC count plan · Count lines · RF Lot & Serial · Holds · Place Hold · Hold Release Requests) · **Outbound** (Waves · Wave / Batch Picking · Mobile Picking · Sortation / Put-Wall · Loading) |
-| **HRM** | Home (expense claim counts) · My Requests · Attendance · Leave · Shift Roster, then three groups: **Payroll** (Payroll · Payroll Export · Tax & Benefits · PF ECR · Form 24Q · Salary arrears · Loans/Advances) · **Onboarding** (Onboarding/Offboarding · Accept offer · Login from onboarding) · **Performance** (Appraisals · Calibration · Rating spread · Training), then Grievances · People analytics · Certificates expiring · Fixed Assets (§6.7) · Leases · Expenses |
+| **HRM** | Home (expense claim counts) · My Requests · Attendance · Leave · Shift Roster, then three groups: **Payroll** (Payroll · Payroll Export · Tax & Benefits · PF ECR · Form 24Q · Salary arrears · Loans/Advances) · **Onboarding** (New joiner · Onboarding/Offboarding · Accept offer · Login from onboarding) · **Performance** (Appraisals · Calibration · Rating spread · Training), then Grievances · People analytics · Certificates expiring · Fixed Assets (§6.7) · Leases · Expenses |
 | **Manufacturing** | Production: Production Orders · Production Schedule · Job Work — Planning: MRP Suggestions · Supply Proposals — Quality: Quality Inspections · Certificates · Non-conformance — Maintenance: Maintenance Orders |
-| **PIM** | Home · Workbench · My Work · Workflow runs · Media Library · Supplier Submissions · Design Values, then two groups: **Channels** (Catalogs · Templates · Feeds · Listing Drift) · **Data quality** (Stewardship · Category Rules · Checklists), then Range · Markdowns · PIM Reports. PIM's setup lists (families, attributes, workflows, channel maps, import and export templates) are under **Setup → PIM**. |
+| **PIM** | Home · Workbench · My Work · Workflow runs · Media Library · Supplier Submissions · Design Values · Value Rules, then two groups: **Channels** (Catalogs · Templates · Feeds · Listing Drift) · **Data quality** (Stewardship · Category Rules · Checklists), then Range · Markdowns · PIM Reports. PIM's setup lists (families, attributes, workflows, channel maps, import and export templates) are under **Setup → PIM**. |
 | **Setup** | The module names; point at one and its reference lists open beside it (§8) |
-| **Settings** | Admin-only: Configuration · Credentials, then four groups that each open beside it: **Users & Access** (Users · Roles · Approval Rules) · **Customize** (Prefix Configs · Dynamic Labels · Database Schema Design · Extension Hooks · Extension tokens) · **Monitoring** (Activity Log · System Errors · Integration Payloads · Async Jobs · Security Events · Access Review · Trace & Evidence · Breach Notifications · Emergency Controls · System Status · Deployment history · Backup history) · **Platform** (Control Panel · Clients · Releases · Certificates · Slow queries · Query plan · Capability maturity · Tenant Entitlements · Tenant Usage · Data Console — platform operator) |
+| **Settings** | Admin-only: Configuration · Credentials · Workflows, then four groups that each open beside it: **Users & Access** (Users · Roles · Approval Rules) · **Customize** (Prefix Configs · Dynamic Labels · Database Schema Design · Extension Hooks · Extension tokens) · **Monitoring** (Activity Log · System Errors · Integration Payloads · Async Jobs · Workflow Log · Security Events · Access Review · Trace & Evidence · Breach Notifications · Emergency Controls · System Status · Deployment history · Backup history) · **Platform** (Control Panel · Clients · Releases · Certificates · Slow queries · Query plan · Capability maturity · Tenant Entitlements · Tenant Usage · Data Console — platform operator) |
 
 A group (**Planning**, **Fulfilment**, **Marketing**, ...) opens beside its row when you point at it (373). On a phone, a group such as **Inbound** opens under its own row instead of beside it.
 
@@ -193,12 +193,12 @@ From your second visit onward you land back on whichever screen you were last us
 
 > **If you are a supplier**, your account is deliberately narrow: you sign in to the same app as everyone else, but the only screen you can reach is **Supplier Submissions**, and within it you see only the submissions filed under your own company — never another supplier's. Fill in the product details you want to propose (the product, the language, a title, and whatever descriptions, tags or image URL you have), save it, then use **Submit for Approval**. A reviewer at the company approves or rejects it; a rejection always carries a written reason, which you can read on the submission itself. Approved text does **not** go live automatically — it becomes a draft that the company still reviews and publishes on its own schedule. If the app tells you your account is not linked to a vendor yet, that's a setup step your contact at the company needs to finish.
 
-### Guide: type the job and the ERP does it (551.1)
+### Guide: type the job and the ERP does it (551.1, 555, 557)
 
-**Guide**, under Home in the sidebar, does a job you type in plain words. It reads the words by fixed rules: no AI service runs, it uses no tokens, and nothing you type leaves the ERP.
+**Guide**, under Home in the sidebar, does a job you type in plain words. It reads the words by fixed rules: no AI service runs, it uses no tokens, and nothing you type leaves the ERP unless you press **Search the web**.
 
 1. Click **Guide**, or press **Ctrl+K** anywhere and type the job there.
-2. Type the job and press **Go**. The buttons under the box give you each job to fill in.
+2. Start typing. A list offers what can come next: the job, the record, your own suppliers, items, stores and document numbers. **Tab** takes the first one; the arrows or a click take another. Press **Enter** or **Go** when the job is complete. The buttons under the box give you each job to fill in.
 3. For an order or a transfer, Guide shows a card with the supplier or stores, the items, the quantities and the prices it read. Change anything that is not right. Where several records fit a name, click the one you mean. An order line typed without a price takes the supplier's agreed price, or the last price paid, and says which.
 4. Press **Do it**. Guide fills the real screen and presses its **Save** for you. **Check first** fills the screen and leaves the saving to you.
 
@@ -210,11 +210,27 @@ From your second visit onward you land back on whichever screen you were last us
 | `print stickers for GRN 7`, `print GRN 7` | Opens the stickers, or the print of the document |
 | `new customer Ravi Kumar 98450 12345` | Opens a new customer with the name and phone filled; also suppliers and items (`new item Silver Ring mrp 1500`) |
 | `approvals`, `approve PO 42` | Shows what waits for you; you decide on the document itself |
-| `open PO 42`, `find customer Ravi`, `open stock on hand` | Opens it |
+| `open PO 42`, `find customer Ravi`, `count stock` | Opens it |
+| `customers in Mumbai`, `vendors named Acme` | Opens that list, searched |
+| `import items from Excel` | Opens **Bulk Import** for that record type |
 | `sales today`, `stock of SKU-1 at HSR` | Answers from your reports, as **Ask** does |
-| `how do I return goods?` | Finds the help page |
+| `how do I return goods?` | Shows the steps here; **Open the page** has the rest |
+| `new employee Asha Rao department Sales joining date 1 dec 2026` | Opens the New page of any record type, with each field you named filled |
+| `change phone of customer Ravi to 98450 12345`, `make item SKU-1 inactive` | Shows the old and the new value, then changes that one field |
+| `cancel PO 42`, `submit JV 7`, `email sales invoice 12` | Finds the document and presses that button on it |
+| `run payroll`, `reset password of cashier1` | Finds the screen with that button, and presses it |
+| `turn on short codes`, `set account lockout duration to 20` | Shows the setting, now and new, and saves it |
+| `stock ledger report last month for HSR`, `export trial balance` | Runs the report with those dates and that store |
+| `what can I do on Goods Receipt?` | Lists that screen's buttons; press one |
+| `receive PO 42 then print stickers` | Does the first, and keeps the next one ready at the foot of the screen |
+
+**While you type**, the line under the box says what Guide has understood and what is still missing, such as *needs a supplier*. A mistyped word is put right when you press Space (*recieve* becomes *receive*), and the line shows it with **Undo**; the name of a new record is never changed. A mistyped name finds the nearest ones on file. **Esc** closes the list and **Ctrl+Space** opens it again. The search box (Ctrl+K) offers the same words on every screen.
+
+**When Guide cannot do it, it says why and what to do next:** your role may not (an admin allows it in **Settings › Roles**), the module is not switched on, no record has that name, the document is not ready (*it is still a draft. Submit it first.*), or the ERP did not answer. For a question the ERP cannot answer, **Search the web** opens a web search in a new tab with the words you typed.
 
 A purchase order is made as a **Draft**, and goes for approval as any other. If something is missing, Guide stops on the form with the reason, and nothing is saved. Guide can do only what your role can do on the screens.
+
+Guide knows every screen, button, record type, report and setting you can see, and words that mean the same (*supplier* or *vendor*, *bill* or *invoice*). If a document does not have the action you typed, Guide says so and shows the actions it has. If it is not sure what you mean, it shows the nearest things it can do; press one. In a job of several steps, *it* means the record you saved last, and **Do it** at the foot of the screen starts the next step. A confirmation the screen asks for is still asked.
 
 **Two search boxes, and they do different things:**
 
@@ -268,7 +284,7 @@ Press **?** on any screen (when you are not typing in a box) to see every key an
 | A code and a number, e.g. `PO 42` | Document number 42 of that kind; if several stores have a 42, you pick one |
 | A report number, e.g. `R1001` | That report (§3A.4) |
 | A full document number, e.g. `PO/HO/26-27/00103` | That document, shown in its record list |
-| A job in words, e.g. `order 10 SKU-1 from Acme` | **Guide**, with the job filled in (§3) |
+| A job in words, e.g. `order 10 SKU-1 from Acme` | **Guide**, with the next words to pick (**Tab** takes the first) and the job ready to do (§3) |
 | Nothing (just Ctrl+K) | Your **Favourites**, your **My work** counts and your **Recent** screens |
 
 A code, number or document opens only if your role can open it from the menu; one you cannot open says "No document … that you can open".
@@ -328,6 +344,7 @@ Your administrator can switch codes off for the company (**Configuration ▸ Nav
 | Sales | `POSP` | POS Profiles |
 | Sales | `OFR` | Offline Sync Review |
 | Sales | `OFG` | Offline Queue Gaps |
+| Sales | `DE` | Day End |
 | Sales | `OFS` | Offline Sales |
 | Sales | `SLH` | Sales History |
 | Sales | `OMH` | OMS home |
@@ -487,6 +504,7 @@ Your administrator can switch codes off for the company (**Configuration ▸ Nav
 | Products | `FEED` | Feeds |
 | Products | `DVAL` | Design Values |
 | Products | `STW` | Stewardship |
+| Products | `VRUL` | Value Rules |
 | Products | `RNG` | Range |
 | Products | `MKD` | Markdowns |
 | Products | `DRFT` | Listing Drift |
@@ -514,6 +532,7 @@ Your administrator can switch codes off for the company (**Configuration ▸ Nav
 | People | `EMP` | People analytics |
 | People | `CEX` | Certificates expiring |
 | People | `AOF` | Accept offer |
+| People | `NJ` | New joiner |
 | People | `OBL` | Login from onboarding |
 | Admin | `CFG` | Configuration |
 | Admin | `STOR` | Stores |
@@ -521,6 +540,7 @@ Your administrator can switch codes off for the company (**Configuration ▸ Nav
 | Admin | `DGOV` | Data governance |
 | Admin | `DQ` | Data quality |
 | Admin | `DH` | Data Healer |
+| Admin | `WF` | Workflows |
 | Admin | `MIG` | Migration |
 | Admin | `MIGH` | Migration history |
 | Admin | `USR` | Users |
@@ -538,6 +558,7 @@ Your administrator can switch codes off for the company (**Configuration ▸ Nav
 | Admin | `ERR` | System Errors |
 | Admin | `IPL` | Integration Payloads |
 | Admin | `JOBS` | Async Jobs |
+| Admin | `WFL` | Workflow Log |
 | Admin | `SEC` | Security Events |
 | Admin | `ACCR` | Access Review |
 | Admin | `TRCE` | Trace & Evidence |

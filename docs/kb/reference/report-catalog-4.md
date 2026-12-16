@@ -104,7 +104,7 @@ OMS to Quality.
 - **From** (`from`) - date, optional
 - **To** (`to`) - date, optional
 
-**Columns:** Store · Pick tasks · Came by hop · Started · Rejected · Not on shelf · Damaged · No staff · Store closed · Other · Not accepted in time · Moved by a person · Reject % · Minutes to start · Orders waiting
+**Columns:** Store · Pick tasks · Came by hop · Started · Rejected · Not on shelf · Damaged · No staff · Store closed · Other · Not accepted in time · Moved by a person · Stock sold or moved · Reject % · Minutes to start · Orders waiting
 
 **Drill-down:** yes - a row's **View Details** opens the transactions behind it.
 

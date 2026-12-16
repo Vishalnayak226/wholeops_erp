@@ -5,6 +5,7 @@ package engines
 import (
 	"encoding/json"
 	"fmt"
+	"math"
 	"sort"
 	"strings"
 
@@ -170,7 +171,9 @@ func spreadChannelOrderDiscount(lines []SalesOrderLineInput, amount float64, kin
 			share = left
 		}
 		left -= share
-		l.UnitPrice = round2(PaiseToRupees(lineValue-share) / float64(l.Qty))
+		// Kept finer than a paisa (556.14): 3 pieces for 290.00 are 96.666667
+		// each, and 96.67 would bill 290.01.
+		l.UnitPrice = math.Round(PaiseToRupees(lineValue-share)/float64(l.Qty)*1e6) / 1e6
 		addLineDiscount(l, kind, PaiseToRupees(share))
 	}
 }

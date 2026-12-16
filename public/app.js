@@ -406,7 +406,7 @@ const loadedViewModules = new Map();
 const viewModuleLoadAttempts = new Map();
 // 53.17: VIEW_MODULE_VERSION busts lazy view modules' cache after a deploy (the release bumps it
 // with index.html's app.js?v=); viewModuleCacheBust is set by Reset so it re-fetches them too.
-const VIEW_MODULE_VERSION = '123';
+const VIEW_MODULE_VERSION = '124';
 let viewModuleCacheBust = '';
 function loadViewModule(src) {
   if (loadedViewModules.has(src)) return loadedViewModules.get(src);
@@ -474,6 +474,9 @@ const LAZY_VIEW_MODULES = {
   approvals: ['view-inbox.js', 'renderTaskInboxView', 'Approvals'],
   dataquality: ['view-data-quality.js', 'renderDataQualityView', 'Data quality'],
   datahealer: ['view-data-healer.js', 'renderDataHealerView', 'Data Healer', 'txn-screen.css'],
+  'day-end': ['view-day-end.js', 'renderDayEndView', 'Day End', 'txn-screen.css'], // 556.8
+  workflows: ['view-workflows.js', 'renderWorkflowsView', 'Workflows', 'txn-screen.css'], // 556.6
+  'workflow-log': ['view-workflows.js', 'renderWorkflowLogView', 'Workflow Log', 'txn-screen.css'],
   migration: ['view-migration.js', 'renderMigrationView', 'Migration', 'txn-screen.css'],
   'migration-history': ['view-migration-history.js', 'renderMigrationHistoryView', 'Migration history', 'txn-screen.css'],
   stores: ['view-stores.js', 'renderStoresView', 'Stores', 'txn-screen.css'],
@@ -3516,6 +3519,8 @@ async function fetchSetupStatus() {
 // refreshSetupStatus is called after a master record is created so a hint that
 // said "no Vendors" stops saying it the moment one exists.
 async function refreshSetupStatus() {
+  // 553.1: a new client's first store becomes the user's, so the top bar asks again.
+  if (window.erpWorkingStore && !window.erpWorkingStore.type) loadViewModule('/view-store.js?v=1').then(m => m.mountStoreSwitch(true)).catch(() => {});
   if (!state.setupStatus.loaded) return;
   await fetchSetupStatus();
 }
@@ -4538,6 +4543,7 @@ async function fetchLabels() {
 const MENU_PERMISSION_MAP = {
   'menu-home': { open: true },
   'menu-pos': { doctypes: ['POSCart', 'POSSession'] },
+  'menu-day-end': { doctypes: ['POSSession', 'SalesOrder', 'TransferOrder', 'GRN'] }, // 556.8
   'menu-pos-profiles': { doctypes: ['POSProfile'] },
   'menu-pos-offline-sync': { doctypes: ['POSOfflineSyncVariance'] },
   'menu-pos-offline-gaps': { doctypes: ['POSOfflineQueueGap'] },
@@ -4662,6 +4668,7 @@ const MENU_PERMISSION_MAP = {
   'menu-hr-certificates': { doctypes: ['TrainingRecord'] },
   'menu-hr-accept-offer': { doctypes: ['JobOffer'] },
   'menu-hr-onboarding-login': { adminOnly: true },
+  'menu-hr-joiner': { adminOnly: true }, // 556.9
   'menu-assets': { doctypes: ['Asset'] },
   'menu-expenses': { doctypes: ['ExpenseClaim'] },
 
@@ -4681,6 +4688,7 @@ const MENU_PERMISSION_MAP = {
   'menu-pim-range': { doctypes: ['Assortment'] },
   'menu-pim-markdown': { doctypes: ['MarkdownPlan'] },
   'menu-pim-drift': { doctypes: ['Item'] },
+  'menu-pim-value-rules': { doctypes: ['PIMValueRule'] }, // 556.5
   'menu-pim-category-rules': { doctypes: ['CategoryAttributeRule'] },
   'menu-pim-ai-photos': { doctypes: ['ProductMedia'], adminOnly: true }, // ask 413: keys and setup
   'menu-pim-products': { doctypes: ['ProductFamily'] }, // 500.2: the Products list reads designs
@@ -4692,6 +4700,8 @@ const MENU_PERMISSION_MAP = {
   'menu-roles': { adminOnly: true },
   'menu-prefix-configs': { adminOnly: true },
   'menu-approval-rules': { adminOnly: true },
+  'menu-workflows': { doctypes: ['Workflow'] }, // 556.6
+  'menu-workflow-log': { doctypes: ['Workflow'] },
   'menu-dynamic-labels': { adminOnly: true },
   'menu-doctype-builder': { devOnly: true },
   'menu-extension-hooks': { devOnly: true },
@@ -4925,6 +4935,12 @@ const MENU_MODULE_MAP = {
       "pos"
     ]
   },
+  "menu-day-end": {
+    "module": "sales",
+    "views": [
+      "day-end"
+    ]
+  },
   "menu-pos-offline-sales": {
     "module": "sales",
     "views": [
@@ -5081,6 +5097,18 @@ const MENU_MODULE_MAP = {
     "module": "core",
     "views": [
       "datahealer"
+    ]
+  },
+  "menu-workflows": {
+    "module": "core",
+    "views": [
+      "workflows"
+    ]
+  },
+  "menu-workflow-log": {
+    "module": "core",
+    "views": [
+      "workflow-log"
     ]
   },
   "menu-migration": {
@@ -6053,6 +6081,8 @@ async function resetClientState() {
   state.auditLogs = [];
   state.systemLogs = [];
   quickCreateReturn = null;
+  currentSearchQuery = ''; // 556.11: a list's typed search, which its address carries
+  currentTablePage = 1;
 
   // 4. The till. Called through window because view-pos.js is lazy-loaded
   //    (BLD-041) - on a browser that has never opened POS the module is not
@@ -6693,6 +6723,7 @@ const STATIC_VIEW_MENU_IDS = {
   home: 'menu-home',
   guide: 'menu-guide',
   pos: 'menu-pos',
+  'day-end': 'menu-day-end',
   finance: 'menu-finance',
 	oms: 'menu-oms',
   'rf-traceability': 'menu-rf-traceability',
@@ -6740,6 +6771,8 @@ const STATIC_VIEW_MENU_IDS = {
   roles: 'menu-roles',
   'prefix-configs': 'menu-prefix-configs',
   'approval-rules': 'menu-approval-rules',
+  workflows: 'menu-workflows',
+  'workflow-log': 'menu-workflow-log',
   'dynamic-labels': 'menu-dynamic-labels',
   'extension-hooks': 'menu-extension-hooks',
   'extension-hook-log': 'menu-extension-hooks',

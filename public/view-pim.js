@@ -75,6 +75,9 @@ async function renderPIMView(container) {
     await (currentPIMTab === 'ai-photos' ? ai.renderAIPhotosSetup(container) : ai.renderAIDrafts(container));
   } else if (currentPIMTab === 'category-rules') {
     await (await loadViewModule('/view-pim-category-rules.js' + new URL(import.meta.url).search)).renderCategoryRules(container);
+  } else if (currentPIMTab === 'value-rules') {
+    // 556.5: formulas that fill PIM properties, item prices and website text
+    await (await loadViewModule('/view-pim-value-rules.js' + new URL(import.meta.url).search)).renderValueRules(container);
   } else if (currentPIMTab === 'stewardship') {
     // 47.13.4: who owns each attribute, where its value comes from
     const stw = await loadViewModule('/view-pim-stewardship.js' + new URL(import.meta.url).search);

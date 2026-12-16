@@ -166,9 +166,11 @@ async function renderPending(container) {
   host.innerHTML = `
     <div class="bulk-edit-bar hidden" data-pending-bulk>
       <span data-pending-count></span>
-      <button type="button" class="btn btn-primary btn-sm" data-pending-bulk-act="accept">Accept</button>
+      <button type="button" class="btn btn-primary btn-sm" data-pending-process title="Pick, pack, bill, courier and label">Process</button>
+      <button type="button" class="btn btn-outline btn-sm" data-pending-bulk-act="accept">Accept</button>
       <button type="button" class="btn btn-outline btn-sm" data-pending-bulk-act="reject">Reject</button>
     </div>
+    <div data-process-result></div>
     <div class="table-wrapper"><table>
       <thead><tr><th class="s-82b9d8"><input type="checkbox" data-pending-all aria-label="Select every pending order"></th>
         <th>Order</th><th>Source</th><th>Customer</th><th class="num">Lines</th><th>Location</th><th>Waiting</th><th class="num">Value</th><th>Actions</th></tr></thead>
@@ -182,7 +184,8 @@ async function renderPending(container) {
         <td title="${esc(o.created_at)}">${esc(ageText(o.created_at))}</td>
         <td class="num">${formatMoney(o.total_amount)}</td>
         <td class="oms-step-actions">
-          <button type="button" class="btn btn-primary btn-sm" data-pending-act="accept" data-id="${esc(o.order_id)}">Accept</button>
+          <button type="button" class="btn btn-primary btn-sm" data-pending-act="process" data-id="${esc(o.order_id)}" title="Pick, pack, bill, courier and label">Process</button>
+          <button type="button" class="btn btn-outline btn-sm" data-pending-act="accept" data-id="${esc(o.order_id)}">Accept</button>
           <button type="button" class="btn btn-outline btn-sm" data-pending-act="reject" data-id="${esc(o.order_id)}">Reject</button>
           ${owner ? `<button type="button" class="action-btn" data-pending-act="owner" data-id="${esc(o.order_id)}" title="The 3PL client whose stock this order is picked from">Owner</button>` : ''}
           <button type="button" class="action-btn" data-pending-act="open" data-id="${esc(o.order_id)}">Open</button>
@@ -208,13 +211,87 @@ async function renderPending(container) {
   });
   host.querySelectorAll('[data-pending-bulk-act]').forEach(btn => btn.addEventListener('click', () =>
     decidePending(btn.dataset.pendingBulkAct, [...pendingSelected])));
+  host.querySelector('[data-pending-process]').addEventListener('click', e => guardAgainstDoubleSubmit(e.currentTarget, 'Processing...', () => processOrders([...pendingSelected], 'pending')));
+  showProcessResult(host.querySelector('[data-process-result]'), 'pending');
   host.querySelectorAll('[data-pending-act]').forEach(btn => btn.addEventListener('click', async () => {
     const id = btn.dataset.id, act = btn.dataset.pendingAct;
     if (act === 'open') return window.openOMSOrderDetail(id);
     if (act === 'owner') return setOrderOwner(id);
+    if (act === 'process') return guardAgainstDoubleSubmit(btn, 'Processing...', () => processOrders([id], 'pending'));
     return decidePending(act, [id]);
   }));
   syncBulk();
+}
+
+// ---------------------------------------------------------------------------
+// 556.2 Process - the ticked orders, waiting on Pending or Pick, to a labelled parcel in one
+// press. The server runs it (the Tasks bar shows how far); the result stays on
+// this page until it is closed, with Print all for the bills and labels.
+// ---------------------------------------------------------------------------
+let processTask = ''; // "job:<id>" of the last press
+let processStop = null;
+let processListed = ''; // the finished job the list was read again for
+
+async function processOrders(ids, step) {
+  if (ids.length === 0) return;
+  const r = await post('/api/v1/oms/orders/process', { order_ids: ids });
+  if (r.error) { await showCustomAlert(r.error, 'Process'); return; }
+  ids.forEach(id => { pendingSelected.delete(id); pickSelected.delete(id); });
+  processTask = `job:${r.job_id}`;
+  await trackTask(processTask, ids.length === 1 ? 'Process 1 order' : `Process ${ids.length} orders`);
+  again(step);
+}
+
+function showProcessResult(host, step) {
+  if (processStop) { processStop(); processStop = null; }
+  if (!processTask || !host) return;
+  let drawn = '';
+  processStop = watchTasks(tasks => {
+    if (!host.isConnected) { const stop = processStop; processStop = null; stop?.(); return; }
+    const t = tasks.find(x => x.id === processTask);
+    if (!t) return;
+    const key = `${t.state}:${t.done || 0}`;
+    if (key === drawn) return;
+    drawn = key;
+    if (t.state === 'queued' || t.state === 'running') {
+      const pct = t.total ? Math.round(100 * (t.done || 0) / t.total) : 0;
+      host.innerHTML = `<div class="oms-next-step"><strong>Processing ${num(t.done)} of ${num(t.total) || '...'}</strong> <progress max="100" value="${pct}"></progress></div>`;
+      return;
+    }
+    // Done: the orders it took have left this list, so it is read again.
+    if (processListed !== processTask) { processListed = processTask; again(step); return; }
+    const res = t.result || {}, parcels = res.parcels || [], left = Object.entries(res.left || {});
+    const noCourier = parcels.filter(p => p.note && p.note !== 'Store pickup');
+    host.innerHTML = `<div class="oms-next-step">
+      <strong>${t.state === 'done' ? `${num(res.done)} of ${num(res.orders)} done` : 'Process stopped'}</strong>
+      ${parcels.length ? '<button type="button" class="btn btn-primary btn-sm" data-process-print>Print all</button> <button type="button" class="btn btn-outline btn-sm" data-process-manifest>Make manifest</button>' : ''}
+      <button type="button" class="btn btn-outline btn-sm" data-process-close>Close</button>
+      ${t.state !== 'done' && t.error ? `<p class="oms-scan-bad">${esc(t.error)}</p>` : ''}
+      ${left.length ? `<ul class="oms-pack-steps">${left.map(([id, why]) => `<li><button type="button" class="link-btn" data-process-open="${esc(id)}">${esc(id)}</button> ${esc(why)}</li>`).join('')}</ul>` : ''}
+      ${noCourier.length ? `<ul class="oms-pack-steps">${noCourier.map(p => `<li>${esc(p.order_id)}: packed and billed; ${esc(p.note)}</li>`).join('')}</ul>` : ''}</div>`;
+    host.querySelector('[data-process-print]')?.addEventListener('click', e => guardAgainstDoubleSubmit(e.currentTarget, 'Printing...', () => printParcels(parcels)));
+    host.querySelector('[data-process-manifest]')?.addEventListener('click', () => goStep('manifest'));
+    host.querySelector('[data-process-close]').addEventListener('click', () => { processTask = ''; host.innerHTML = ''; });
+    host.querySelectorAll('[data-process-open]').forEach(b => b.addEventListener('click', () => window.openOMSOrderDetail(b.dataset.processOpen)));
+  });
+}
+
+// Print all: every label on the label printer, then every bill in one go.
+async function printParcels(parcels) {
+  const docs = await import('./trade-docs.js' + Q);
+  const booked = parcels.filter(p => p.booking_id).map(p => p.booking_id);
+  if (booked.length) await printLabels(booked);
+  await docs.printMany('OMSBill', parcels.filter(p => p.bill_number).map(p => p.bill_id));
+}
+
+async function printLabels(bookingIDs) {
+  const res = await apiFetch('/api/v1/oms/labels.pdf', { method: 'POST', body: JSON.stringify({ booking_ids: bookingIDs }) });
+  if (!res) return;
+  if (!res.ok) { await showApiError(res, 'The labels could not be printed.', 'Print labels'); return; }
+  const left = (res.headers.get('X-Labels-Left') || '').split(',').filter(Boolean);
+  const docs = await import('./trade-docs.js' + Q);
+  await docs.printPDFBlob('Shipping Label', await res.blob(), 'shipping-labels.pdf', stepLocation || '');
+  if (left.length) showToast(`${left.length} label(s) not printed here: ${left.slice(0, 3).join(', ')}. Print them on Make manifest.`, { variant: 'warning', duration: 9000 });
 }
 
 // 142.1: what a hold reason means to the person who has to clear it.
@@ -425,6 +502,9 @@ async function pickData() {
   return { queue: queue ? queue.tasks || [] : null, byID, orders };
 }
 
+// An order taken by hand, or accepted by itself, starts here; Process takes it on as from Pending.
+const pickSelected = new Set(); // order ids
+
 async function renderPick(container) {
   await stepBar(container, 'Pick', 'pick', wmsOn() ? '<button type="button" class="btn btn-outline" data-oms-mobile>Mobile Picking</button>' : '');
   container.querySelector('[data-oms-mobile]')?.addEventListener('click', () => { setActiveMenu('menu-mobile-picking'); renderView('mobile-picking'); });
@@ -439,11 +519,16 @@ async function renderPick(container) {
     .filter(t => ['Pending', 'Picking'].includes(t.status) && !pickDone(t));
   loadOrderBox(loadHost, 'pick', open, orders, async id => { openTask('pick', id); await showScanPanel('pick', scanHost, id, orders); });
   const shown = open.filter(t => !stepLocation || t.location_code === stepLocation);
+  const waiting = new Set(shown.filter(t => !t.wave_id).map(t => t.order_id));
+  [...pickSelected].forEach(id => { if (!waiting.has(id)) pickSelected.delete(id); });
   host.innerHTML = `
+    <div class="bulk-edit-bar hidden" data-pick-bulk><span data-pick-count></span>
+      <button type="button" class="btn btn-primary btn-sm" data-pick-process title="Pick, pack, bill, courier and label">Process</button></div>
+    <div data-process-result></div>
     <div class="oms-facets">${locationFilter(open, stepLocation)}</div>
     <div class="table-wrapper"><table>
-      <thead><tr><th>Order</th><th>Items</th><th>Location</th><th class="num">To pick</th><th>Status</th><th>Waiting</th><th>Actions</th></tr></thead>
-      <tbody>${shown.length === 0 ? emptyRow(7, 'Nothing to pick.') : shown.map(t => {
+      <thead><tr><th class="s-82b9d8"><input type="checkbox" data-pick-all aria-label="Select every order"></th><th>Order</th><th>Items</th><th>Location</th><th class="num">To pick</th><th>Status</th><th>Waiting</th><th>Actions</th></tr></thead>
+      <tbody>${shown.length === 0 ? emptyRow(8, 'Nothing to pick.') : shown.map(t => {
         const left = taskItems(t).reduce((n, it) => n + lineLeft(it), 0);
         const total = taskItems(t).reduce((n, it) => n + num(it.qty), 0);
         const actions = t.wave_id
@@ -451,12 +536,25 @@ async function renderPick(container) {
           : `<button type="button" class="btn btn-primary btn-sm" data-pick-act="scan" data-id="${esc(t.code)}">Pick</button>
              <button type="button" class="action-btn" data-pick-act="print" data-id="${esc(t.code)}">Pick list</button>
              <button type="button" class="action-btn action-btn-danger" data-pick-act="reject" data-id="${esc(t.code)}">Reject</button>`;
-        return `<tr><td>${t.priority === 'Expedite' ? '<div class="badge badge-warning">Expedite</div>' : ''}${num(t.hop_no) > 0 ? `<div class="badge badge-secondary">Hop ${num(t.hop_no)}</div>` : ''}${t.routed_by === 'move' ? '<div class="badge badge-secondary">Moved</div>' : ''}${orderCell(t.order_id, orders[t.order_id], t.code)}</td><td>${taskItemsCell(t, it => num(it.qty))}</td><td>${esc(t.location_code || '—')}</td>
+        const tick = t.wave_id ? '' : `<input type="checkbox" data-pick-tick="${esc(t.order_id)}" aria-label="Select order ${esc(orders[t.order_id]?.code || t.order_id)}"${pickSelected.has(t.order_id) ? ' checked' : ''}>`;
+        return `<tr><td>${tick}</td><td>${t.priority === 'Expedite' ? '<div class="badge badge-warning">Expedite</div>' : ''}${num(t.hop_no) > 0 ? `<div class="badge badge-secondary">Hop ${num(t.hop_no)}</div>` : ''}${t.routed_by === 'move' ? '<div class="badge badge-secondary">Moved</div>' : ''}${orderCell(t.order_id, orders[t.order_id], t.code)}</td><td>${taskItemsCell(t, it => num(it.qty))}</td><td>${esc(t.location_code || '—')}</td>
           <td class="num">${left} / ${total}</td><td><span class="badge ${t.status === 'Picking' ? 'badge-warning' : 'badge-secondary'}">${esc(t.status)}</span></td>
           <td>${esc(ageText(t.created_at))}</td><td class="oms-step-actions">${actions}</td></tr>`;
       }).join('')}</tbody>
     </table></div>`;
   wireLocationFilter(host, 'pick');
+  // An order sent from two stores has two rows here; ticking one ticks the order.
+  const ticks = [...host.querySelectorAll('[data-pick-tick]')];
+  const syncTicks = () => {
+    ticks.forEach(b => { b.checked = pickSelected.has(b.dataset.pickTick); });
+    host.querySelector('[data-pick-bulk]').classList.toggle('hidden', pickSelected.size === 0);
+    host.querySelector('[data-pick-count]').textContent = `${pickSelected.size} selected`;
+  };
+  ticks.forEach(b => b.addEventListener('change', () => { pickSelected[b.checked ? 'add' : 'delete'](b.dataset.pickTick); syncTicks(); }));
+  host.querySelector('[data-pick-all]').addEventListener('change', e => { waiting.forEach(id => pickSelected[e.target.checked ? 'add' : 'delete'](id)); syncTicks(); });
+  host.querySelector('[data-pick-process]').addEventListener('click', e => guardAgainstDoubleSubmit(e.currentTarget, 'Processing...', () => processOrders([...pickSelected], 'pick')));
+  syncTicks();
+  showProcessResult(host.querySelector('[data-process-result]'), 'pick');
   host.querySelectorAll('[data-pick-act]').forEach(btn => btn.addEventListener('click', async () => {
     const act = btn.dataset.pickAct, id = btn.dataset.id;
     if (act === 'mobile') { setActiveMenu('menu-mobile-picking'); return renderView('mobile-picking'); }
@@ -800,6 +898,7 @@ async function finishPack(task, orders, opts, out, say) {
       : { error: 'the order has no delivery pincode' };
     if (r.error) bookingNote = `<p class="text-muted">No courier booked yet (${esc(r.error)}) - book it on Ship.</p>`;
     else booking = await getJSON(`/api/v1/doc/LogisticsBooking/${encodeURIComponent(r.booking_id)}`, null) || { code: r.booking_id };
+    if (r.courier_error) bookingNote = `<p class="oms-scan-bad">The courier did not book it: ${esc(r.courier_error)} - use Send again on Make manifest.</p>`;
     if (r.amazon_error) bookingNote = `<p class="oms-scan-bad">Amazon did not book it: ${esc(r.amazon_error)} - use Book with Amazon on Make manifest.</p>`;
   }
   if (booking) done.push(`Courier ${esc(booking.carrier || '')}, AWB ${esc(booking.awb_number || booking.code || '')}`);
@@ -910,7 +1009,8 @@ function courierStepCells(b) {
     + (pickupHeld(b) ? ' <span class="badge badge-warning">Unconfirmed pickup</span>' : '')
     + (cancelHeld(b) ? ' <span class="badge badge-warning">Unconfirmed cancel</span>' : '');
   if (b.courier_cancelled_at) return { badges, buttons: '' };
-  const buttons = (easyShipUnbooked(b) ? ' <button type="button" class="action-btn" data-easyship-book="' + id + '">Book with Amazon</button>'
+  const buttons = (b.courier_send_error && !b.provider_awb && !courierUnconfirmed(b) && !easyShipUnbooked(b) ? ' <button type="button" class="action-btn" data-courier-send="' + id + '" title="' + esc(b.courier_send_error) + '">Send again</button>' : '')
+    + (easyShipUnbooked(b) ? ' <button type="button" class="action-btn" data-easyship-book="' + id + '">Book with Amazon</button>'
       : pickupHeld(b) ? ' <button type="button" class="action-btn" data-courier-step-resolve="pickup" data-booking="' + id + '">Resolve</button>'
       : !b.pickup_reference && !cancelHeld(b) ? ' <button type="button" class="action-btn" data-courier-pickup="' + id + '">Pickup</button>' : '')
     + (cancelHeld(b) ? ' <button type="button" class="action-btn" data-courier-step-resolve="cancel" data-booking="' + id + '">Resolve</button>'
@@ -994,6 +1094,7 @@ async function renderShip(container, part = 'ship') {
       (groups[key] = groups[key] || { carrier: b.carrier, loc, rows: [] }).rows.push(b);
     });
     const manifestable = panel(container, `<h2 class="oms-step-heading">Booked - make the manifest <span class="text-muted">(${awaiting.length})</span></h2>
+      ${awaiting.length ? '<div class="oms-step-actions"><button type="button" class="btn btn-primary btn-sm" data-manifest-all>Manifest all</button> <button type="button" class="btn btn-outline btn-sm" data-labels-all>Print all labels</button></div>' : ''}
       ${awaiting.length === 0 ? '<p class="oms-step-empty">No booked parcel is waiting for a manifest.</p>' : Object.values(groups).map(g => `
         <div class="oms-ship-group">
           <div class="oms-console-head"><h3>${esc(g.carrier || 'No courier')} at ${esc(g.loc || 'no location')} <span class="text-muted">(${g.rows.length})</span></h3>
@@ -1008,6 +1109,26 @@ async function renderShip(container, part = 'ship') {
       const b = awaiting.find(x => bookingID(x) === btn.dataset.courierResolve);
       if (b && await resolveCourierBooking(b)) re();
     }));
+    // 556.3: one manifest per courier and store, in one press.
+    manifestable.querySelector('[data-manifest-all]')?.addEventListener('click', e => guardAgainstDoubleSubmit(e.currentTarget, 'Making...', async () => {
+      const r = await post('/api/v1/oms/manifests/all', {});
+      if (r.error) { await showCustomAlert(r.error, 'Manifest all'); return; }
+      const made = r.manifests || [];
+      if (!made.length) { await showCustomAlert(r.unlabelled ? `${r.unlabelled} parcel(s) have no label yet. Press Print all labels first.` : 'No parcel is ready.', 'Manifest all'); return; }
+      showToast(`${made.length} manifest(s), ${made.reduce((n, m) => n + num(m.parcels), 0)} parcel(s)${r.unlabelled ? `; ${r.unlabelled} without a label left out` : ''}. Hand them over on Manifests.`, { variant: r.unlabelled ? 'warning' : 'success', duration: 7000 });
+      if (r.unlabelled) re(); else goStep('manifests');
+    }));
+    manifestable.querySelector('[data-labels-all]')?.addEventListener('click', e => guardAgainstDoubleSubmit(e.currentTarget, 'Printing...', async () => {
+      await printLabels(awaiting.map(bookingID));
+      re();
+    }));
+    manifestable.querySelectorAll('[data-courier-send]').forEach(btn => btn.addEventListener('click', () => guardAgainstDoubleSubmit(btn, 'Sending...', async () => {
+      const b = awaiting.find(x => bookingID(x) === btn.dataset.courierSend);
+      const r = await post('/api/v1/marketplace/couriers/' + encodeURIComponent(b.carrier) + '/awb', { booking_id: bookingID(b), from_order: true });
+      if (r.error) { await showCustomAlert(r.error, 'Send again'); return; }
+      showToast('Booked with the courier.', { variant: 'success' });
+      re();
+    })));
     const stepBooking = (id) => awaiting.find(x => bookingID(x) === id);
     manifestable.querySelectorAll('[data-courier-pickup]').forEach(btn => btn.addEventListener('click', async () => {
       const b = stepBooking(btn.dataset.courierPickup);

@@ -4,7 +4,7 @@ section: Getting Started
 order: 5
 summary: Half an hour, ten steps, from an empty system to money in the till - and proof that the accounting followed by itself.
 audience: store manager, admin
-last_verified: 2026-11-15
+last_verified: 2026-12-16
 screens: [pos, purchase-orders, grn, inventory, approvals, finance, reports]
 doc_id: DOC-8A016643F6
 type: procedure
@@ -14,7 +14,7 @@ approvers: [documentation-maintainer, documentation-maintainer]
 applies_to: source documentation; scoped release acceptance required
 authority: canonical
 confidentiality: internal
-review_by: 2027-02-13
+review_by: 2027-03-16
 supersedes: none
 superseded_by: none
 verification_scope: metadata and lifecycle classification; domain acceptance pending
@@ -39,24 +39,43 @@ copy; this article follows it step for step.
 > their own documents** set to *Nobody*. Then you need a second login to approve
 > the order - ask your administrator for one before you start.
 
-## 1. Create the place you trade from
+You never type a record's code. The system gives one on save (`S00001`,
+`V00001`, `I00001`), and the first record of each kind lets you choose its prefix
+and digits.
 
-**Setup » Core » Location » New Location.** Give it a code (`MAIN`), a name, and
-set **Type = Store**. Save.
+## 1. Create your company and the place you trade from
 
-This is the one record that makes a shop real to the rest of the system. Every
-transaction points at a Location.
+1. **Setup » Core » Legal Entity » New Legal Entity.** Your registered name,
+   **GSTIN** and state. Save. A shop belongs to a legal entity, so this comes
+   first.
+2. **Setup » Core » Location » New Location.** Give it a name (`Main Shop`) and
+   set **Type = Store**. The short code (`MSH`) and the legal entity fill
+   themselves in. Save.
+3. **Setup » Sales » Salesman » New Salesman.** A name and the store. A new store
+   asks for a salesman on every bill, so the till cannot save one without this.
+   If you do not track salesmen, open the store and set **Ask the salesman at the
+   till** to **Off** instead.
+
+The Location is the one record that makes a shop real to the rest of the system.
+Every transaction points at one. Your **first** store becomes your own home
+store, so new orders, receipts and the till start there.
 
 ## 2. Create the supplier you buy from
 
-**Procurement » Vendors » New Vendor.** Name and contact details. Save.
+**Procurement » Vendors » New Vendor.** Name, **State** and contact details, and
+the **GSTIN** if they have one. Save.
 
 ## 3. Create something to sell
 
-**Setup » Inventory » Item » New Item.** Fill in the name and code, and - this is
-the step people skip - the **HSN Code** and **GST Rate**. Both are required: the
-system refuses to save without them, because it cannot price a sale it cannot
-tax. Save.
+**Setup » Inventory » Item » New Item.**
+
+1. In **Item name (category + type)** type what you sell, such as `T-Shirt`, and
+   choose **Create**. A small box asks its **Category**, **Product Type**, **HSN
+   Code** and **GST Rate**. A category or type you do not have yet is created the
+   same way, from its own box.
+2. In **Name** type the item itself: `Blue T-Shirt`.
+3. The **HSN Code** and **GST Rate** come over from the item name. Both are
+   required: the system cannot price a sale it cannot tax. Save.
 
 **Selling something that isn't taxed?** A `0` in **GST Rate** on its own is still
 rejected, because the system cannot tell it apart from a rate nobody has filled
@@ -79,8 +98,9 @@ You now have an item with **zero stock**. That is expected.
 
 ## 4. Order some stock
 
-**Procurement » Purchase Order.** Pick your vendor, target warehouse and
-location, enter the amount, and click **Create Draft**.
+**Procurement » Purchase Order.** Pick your vendor. **Billing address** and
+**Shipping address** already show your store. Add the item with its quantity,
+rate and MRP, then click **Create Draft**.
 
 You do not type a PO number. It is issued on save, from the numbering rules your
 administrator configured.

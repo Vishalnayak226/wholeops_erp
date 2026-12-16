@@ -56,6 +56,16 @@ func handleAcceptJobOffer(w http.ResponseWriter, r *http.Request) {
 // is chosen or shown: the account holds a random unknown one and must change
 // it; the person sets their own through Forgot password.
 func handleCreateLoginFromOnboarding(w http.ResponseWriter, r *http.Request) {
+	createEmployeeLogin(w, r, engines.OnboardingLoginSource, "onboarding")
+}
+
+// POST /api/v1/hr/employees/{id}/create-login, same body: the login of an
+// employee just added on New joiner (556.9), with no checklist to wait for.
+func handleCreateLoginForEmployee(w http.ResponseWriter, r *http.Request) {
+	createEmployeeLogin(w, r, engines.EmployeeLoginSource, "employee")
+}
+
+func createEmployeeLogin(w http.ResponseWriter, r *http.Request, source func(tenantID, ref string) (string, map[string]interface{}, error), from string) {
 	actorRole := r.Header.Get("Resolved-Role")
 	if !requireHRAdmin(w, r, actorRole) {
 		return
@@ -71,7 +81,7 @@ func handleCreateLoginFromOnboarding(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	tenantID := r.Header.Get("Resolved-Tenant-ID")
-	empID, emp, err := engines.OnboardingLoginSource(tenantID, r.PathValue("id"))
+	empID, emp, err := source(tenantID, r.PathValue("id"))
 	if err != nil {
 		writeEngineError(w, r, err, http.StatusUnprocessableEntity)
 		return
@@ -166,7 +176,7 @@ func handleCreateLoginFromOnboarding(w http.ResponseWriter, r *http.Request) {
 		writeAPIErrorGeneric(w, r, http.StatusInternalServerError, err.Error())
 		return
 	}
-	engines.LogAuditEventCtx(r.Context(), tenantID, hrActor(r), "USER_MANAGEMENT", "USER_CREATED", fmt.Sprintf("Created login %s (%s) from onboarding %s", username, matched, r.PathValue("id")))
+	engines.LogAuditEventCtx(r.Context(), tenantID, hrActor(r), "USER_MANAGEMENT", "USER_CREATED", fmt.Sprintf("Created login %s (%s) from %s %s", username, matched, from, r.PathValue("id")))
 	out := map[string]string{"status": "success", "username": username}
 	if status == "Inactive" {
 		reqID, reqErr := engines.RequestAccessChange(tenantID, engines.AccessChangeJoiner, username, "new "+matched+" account", "", r.Header.Get("Resolved-User-ID"), actorRole)

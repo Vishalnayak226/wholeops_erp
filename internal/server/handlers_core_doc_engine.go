@@ -1665,6 +1665,13 @@ func handleGenericDocInner(w http.ResponseWriter, r *http.Request) {
 			engines.FollowItemNameAlias(tenantID, docID, priorData, payload)
 		}
 
+		// 553.1: home stores and unused number series follow the new store.
+		if doctype == "Location" && id == "" {
+			if errSettle := engines.SettleNewLocations(tenantID, userID, []string{docID}); errSettle != nil {
+				engines.LogSystemError(tenantID, r.Header.Get("Resolved-Correlation-ID"), "NEW_LOCATION_SETTLE_FAILED", r.URL.Path, errSettle.Error(), "")
+			}
+		}
+
 		if doctype == "GRN" && id == "" { // Stage 146.3.8: the gate entry now has its receipt
 			_ = engines.LinkGateEntryToGRN(tenantID, docID, func() string { s, _ := payload["gate_entry_id"].(string); return s }())
 		}

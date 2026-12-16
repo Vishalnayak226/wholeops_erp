@@ -163,3 +163,28 @@ test('100 samples or more, or a single sample, keep the plain p99', () => {
   const old = { endpoints: { '/api/v1/x': { n: 30, p50: 2, p95: 3, p99: 701.7, max: 701.7 } } };
   assert.strictEqual(score({}, old, serverCfg, false).misses.length, 1);
 });
+
+// 530.7 (b): run 1 alone is enough only when it misses none of its profile's budgets.
+const { runIsMet } = require('./perf-budget.cjs');
+test('--stop-if-met stops after a run inside its budgets and goes on after a miss', () => {
+  const lcp = summarize([fakeRun(1, 300)]).lcpP75Ms;
+  assert.strictEqual(lcp, 300);
+  const cfg = (budget, ceiling) => ({ budgets: { default: { lcpP75Ms: budget }, overrides: {} }, ratchet: ceiling ? { 'phone-low.lcpP75Ms': ceiling } : {} });
+  assert.strictEqual(runIsMet('phone-low', fakeRun(1, 300), cfg(400), true), true, 'inside the budget');
+  assert.strictEqual(runIsMet('phone-low', fakeRun(1, 500), cfg(400), true), false, 'over the budget');
+  assert.strictEqual(runIsMet('phone-low', fakeRun(1, 500), cfg(400, 600), true), true, 'a known miss under its ceiling is not measured again');
+  assert.strictEqual(runIsMet('phone-low', fakeRun(1, 700), cfg(400, 600), true), false, 'over its ceiling');
+  assert.strictEqual(runIsMet('phone-low', fakeRun(1, 500), cfg(400, 600), false), false, 'a ceiling counts only with --ratchet');
+  // an unmeasured figure is a miss, so it is measured again, never waved through
+  assert.ok(score({ 'phone-low': { lcpP75Ms: null } }, null, cfg(400), true).misses[0].unmeasured);
+});
+test('a profile that stopped after run 1 is whole: merged, scored and not short of runs', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'perf-stop-'));
+  try {
+    const one = { label: 'x', summary: summarize([fakeRun(1, 300)]), runs: [fakeRun(1, 300)], stopped: 1 };
+    const { result, incomplete } = mergeParts([part(dir, 'a.json', { 'phone-low': one }, ['/api/v1/a'])]);
+    assert.deepStrictEqual(incomplete, []);
+    assert.strictEqual(result.profiles['phone-low'].summary.runs, 1);
+    assert.strictEqual(gateEvidence(run('PASS'), ['phone-low'], ['phone-low'], true, incomplete).result, 'pass');
+  } finally { fs.rmSync(dir, { recursive: true, force: true }); }
+});

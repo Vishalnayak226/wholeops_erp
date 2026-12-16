@@ -44,7 +44,7 @@ with **Report numbers** (every report's number), **Guide** (this page) and
 | A code and a number, e.g. `PO 42` | Document number 42 of that kind. If several stores have a 42, you pick one |
 | A report number, e.g. `R1001` | That report |
 | A full document number, e.g. `PO/HO/26-27/00103` | That document, shown in its record list |
-| A job in words, e.g. `order 10 SKU-1 from Acme` | [Guide](guide.md), with the job filled in |
+| A job in words, e.g. `order 10 SKU-1 from Acme` | [Guide](guide.md), with the next words to pick (**Tab** takes the first) and the job ready to do |
 | Nothing (just Ctrl+K) | Your **Favourites**, **My work** counts and **Recent** screens |
 
 A code, number or document opens only if your role can open it from the menu.
@@ -113,6 +113,7 @@ Your administrator can switch codes off for the company (**Configuration ▸ Nav
 | Sales | `POSP` | POS Profiles |
 | Sales | `OFR` | Offline Sync Review |
 | Sales | `OFG` | Offline Queue Gaps |
+| Sales | `DE` | Day End |
 | Sales | `OFS` | Offline Sales |
 | Sales | `SLH` | Sales History |
 | Sales | `OMH` | OMS home |
@@ -272,6 +273,7 @@ Your administrator can switch codes off for the company (**Configuration ▸ Nav
 | Products | `FEED` | Feeds |
 | Products | `DVAL` | Design Values |
 | Products | `STW` | Stewardship |
+| Products | `VRUL` | Value Rules |
 | Products | `RNG` | Range |
 | Products | `MKD` | Markdowns |
 | Products | `DRFT` | Listing Drift |
@@ -299,6 +301,7 @@ Your administrator can switch codes off for the company (**Configuration ▸ Nav
 | People | `EMP` | People analytics |
 | People | `CEX` | Certificates expiring |
 | People | `AOF` | Accept offer |
+| People | `NJ` | New joiner |
 | People | `OBL` | Login from onboarding |
 | Admin | `CFG` | Configuration |
 | Admin | `STOR` | Stores |
@@ -306,6 +309,7 @@ Your administrator can switch codes off for the company (**Configuration ▸ Nav
 | Admin | `DGOV` | Data governance |
 | Admin | `DQ` | Data quality |
 | Admin | `DH` | Data Healer |
+| Admin | `WF` | Workflows |
 | Admin | `MIG` | Migration |
 | Admin | `MIGH` | Migration history |
 | Admin | `USR` | Users |
@@ -323,6 +327,7 @@ Your administrator can switch codes off for the company (**Configuration ▸ Nav
 | Admin | `ERR` | System Errors |
 | Admin | `IPL` | Integration Payloads |
 | Admin | `JOBS` | Async Jobs |
+| Admin | `WFL` | Workflow Log |
 | Admin | `SEC` | Security Events |
 | Admin | `ACCR` | Access Review |
 | Admin | `TRCE` | Trace & Evidence |

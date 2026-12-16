@@ -156,6 +156,15 @@ func TestStage47124SetupReadinessIsNotRowCount(t *testing.T) {
 	if l = step("locations"); l.State != SetupStateReady || l.Severity != SetupSeverityWarning || check(l, "locations-cost-centre").Passed {
 		t.Fatalf("linked: Ready, the missing cost centre a warning: %+v", l)
 	}
+	// 553.3: a till that must name a salesman cannot bill at a store with none.
+	setData("ST-R", map[string]interface{}{"salesman_mode": "Mandatory"})
+	if c := check(step("locations"), "locations-salesman"); c.Passed || c.Detail != "Store R" || c.Severity != SetupSeverityWarning {
+		t.Fatalf("a store that asks for a salesman and has none is warned about, by name: %+v", c)
+	}
+	doc("SA-R", "Salesman", "Active", map[string]interface{}{"code": "SA-R", "name": "Asha", "store": "ST-R", "status": "Active"})
+	if c := check(step("locations"), "locations-salesman"); !c.Passed {
+		t.Fatalf("a store with an active salesman passes: %+v", c)
+	}
 	exec("UPDATE "+schema+".documents SET status = 'Inactive' WHERE id = $1", "LE-R")
 	if l = step("locations"); check(l, "locations-entity").Passed {
 		t.Fatalf("a store whose legal entity is switched off fails: %+v", l)

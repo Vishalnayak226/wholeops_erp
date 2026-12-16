@@ -286,6 +286,7 @@ func DispatchTransferOrderOpts(tenantID, transferOrderID, userID string, opts Di
 
 	dispatched := make([]transferLine, 0, len(lines))
 	balances := make([]transferLineBalance, 0, len(lines))
+	keepOrders := keepsReserved(schema, SettingReservedMoves)
 	for _, line := range lines {
 		if err := lockSKUAtLocationTx(tx, schema, fromWarehouse, line.Sku); err != nil {
 			return err
@@ -297,17 +298,22 @@ func DispatchTransferOrderOpts(tenantID, transferOrderID, userID string, opts Di
 		// Stage 135.17: Main stock - available less the client's own locations
 		// and hold codes - the same floor as every other movement out (the
 		// "From" location was moved into Main just above).
-		var available int
+		var available, reserved int
 		if err := tx.QueryRow(fmt.Sprintf(
-			`SELECT available - blocked - hold_qty FROM %s.inventory_availability WHERE sku = $1 AND location_code = $2 FOR UPDATE`, schema),
-			line.Sku, fromWarehouse).Scan(&available); err != nil {
+			`SELECT available - blocked - hold_qty, reserved FROM %s.inventory_availability WHERE sku = $1 AND location_code = $2 FOR UPDATE`, schema),
+			line.Sku, fromWarehouse).Scan(&available, &reserved); err != nil {
 			if err == sql.ErrNoRows {
 				return &ValidationError{Code: "STOCKT-0112", Message: fmt.Sprintf("insufficient stock for SKU %s at %s: no inventory record", line.Sku, fromWarehouse)}
 			}
 			return err
 		}
-		if available < line.Qty {
-			return &ValidationError{Code: "STOCKT-0112", Message: fmt.Sprintf("transfer quantity exceeds available stock for SKU %s at %s: available=%d, requested=%d", line.Sku, fromWarehouse, available, line.Qty)}
+		// 556.4: what orders have reserved here stays, unless the business lets
+		// a transfer take it. The transfer's own hold was given back above.
+		if !keepOrders {
+			reserved = 0
+		}
+		if available-reserved < line.Qty {
+			return &ValidationError{Code: "STOCKT-0112", Message: fmt.Sprintf("transfer quantity exceeds available stock for SKU %s at %s: available=%d, requested=%d%s", line.Sku, fromWarehouse, maxInt(available-reserved, 0), line.Qty, keptForOrdersNote(reserved))}
 		}
 
 		out, bal, err := dispatchTrackedLineTx(tx, tenantID, schema, transferOrderID, fromWarehouse, line)
@@ -318,6 +324,9 @@ func DispatchTransferOrderOpts(tenantID, transferOrderID, userID string, opts Di
 			`UPDATE %s.inventory_availability SET on_hand = on_hand - $1, available = available - $1, in_transit = in_transit + $1, updated_at = CURRENT_TIMESTAMP
 			 WHERE sku = $2 AND location_code = $3`, schema),
 			line.Qty, line.Sku, fromWarehouse); err != nil {
+			return err
+		}
+		if err := askPromiseCheckTx(tx, schema, line.Sku, fromWarehouse); err != nil {
 			return err
 		}
 		dispatched = append(dispatched, out)

@@ -5,6 +5,7 @@ package engines
 import (
 	"database/sql"
 	"fmt"
+	"log"
 	"sort"
 	"strings"
 	"wholeops_erp/db"
@@ -104,6 +105,40 @@ func StateLabel(code string) string {
 		return fmt.Sprintf("%s (%s)", name, code)
 	}
 	return code
+}
+
+// billPlaceOfSupply is the state a bill was taxed for, as its two-digit code
+// (556.10): the one the bill names, else the seller's own when it charged CGST
+// and SGST, else where its order was delivered. "" when the bill says nothing.
+// The GST return, the e-invoice, the e-way bill and the print all ask here: an
+// online order's buyer is rarely a Customer record with a state, and the return
+// filed such a bill as a local sale although the bill charged IGST.
+func billPlaceOfSupply(schema string, bill map[string]interface{}, seller string) string {
+	if code := stateCodeIn(strField(bill, "place_of_supply")); code != "" {
+		return code
+	}
+	if away, stamped := bill["interstate"].(bool); stamped && !away {
+		return seller
+	}
+	order, _, _ := strings.Cut(firstNonEmpty(strField(bill, "sales_order_id"), strField(bill, "summary_order_ids")), ",")
+	code, err := shipToStateCode(schema, strings.TrimSpace(order))
+	if err != nil {
+		log.Printf("place of supply: order %s: %v", order, err)
+	}
+	return code
+}
+
+// stateCodeIn reads a state as documents keep it: "27", "27-Maharashtra",
+// "Maharashtra (27)" (a summary invoice) or its name.
+func stateCodeIn(s string) string {
+	s = strings.TrimSpace(s)
+	if open := strings.LastIndexByte(s, '('); open >= 0 {
+		s = strings.Trim(s[open:], "() ")
+	}
+	if len(s) >= 2 && s[0] >= '0' && s[0] <= '9' && s[1] >= '0' && s[1] <= '9' {
+		return s[:2]
+	}
+	return StateCodeFromName(s)
 }
 
 // PlaceOfSupply is the outcome of comparing the two parties' states.

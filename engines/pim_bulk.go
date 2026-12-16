@@ -3,6 +3,7 @@
 package engines
 
 import (
+	"database/sql"
 	"encoding/json"
 	"fmt"
 	"sort"
@@ -99,24 +100,52 @@ func BulkUpdateDocuments(tenantID, doctype string, ids []string, field string, v
 		seen[id] = struct{}{}
 		orderedIDs = append(orderedIDs, id)
 	}
+	changes := make(map[string]map[string]interface{}, len(orderedIDs))
+	for _, id := range orderedIDs {
+		changes[id] = map[string]interface{}{field: value}
+	}
+	if err := updateDocumentsEach(tenantID, doctype, changes, editorUserID, editorRole, "Reset to Pending Approval after bulk edit", nil); err != nil {
+		return nil, err
+	}
+	sort.Strings(orderedIDs)
+	return orderedIDs, nil
+}
+
+// updateDocumentsEach gives each document its own new fields, all in one
+// transaction: every document is checked before any is written, and an approved
+// one goes back for approval when its type needs one. Bulk edit gives every
+// document the same value; a value rule (556.5) gives each its own. alongside,
+// when given, is saved or lost together with them.
+func updateDocumentsEach(tenantID, doctype string, changes map[string]map[string]interface{}, editorUserID, editorRole, comment string, alongside func(tx *sql.Tx) error) error {
+	orderedIDs := make([]string, 0, len(changes))
+	variantChange := false
+	for id, fields := range changes {
+		orderedIDs = append(orderedIDs, id)
+		for f := range fields {
+			variantChange = variantChange || f == "parent_product_code" || f == "variant_option_values"
+		}
+	}
 	sort.Strings(orderedIDs) // deterministic lock order prevents batch deadlocks
 
 	schema, err := db.GetTenantSchema(tenantID)
 	if err != nil {
-		return nil, err
+		return err
 	}
 	isApprovalGated, err := IsApprovalGated(tenantID, doctype)
 	if err != nil {
-		return nil, err
+		return err
 	}
 
 	tx, err := db.DB.Begin()
 	if err != nil {
-		return nil, err
+		return err
 	}
 	defer tx.Rollback()
 	if err := db.SetSearchPath(tx, schema); err != nil {
-		return nil, err
+		return err
+	}
+	if err := SetAuditActorTx(tx, editorUserID); err != nil {
+		return err
 	}
 
 	type pendingUpdate struct {
@@ -133,26 +162,28 @@ func BulkUpdateDocuments(tenantID, doctype string, ids []string, field string, v
 			SELECT data, status FROM %s.documents
 			WHERE doctype = $1 AND id = $2 FOR UPDATE`, schema), doctype, id).Scan(&rawData, &priorStatus)
 		if err != nil {
-			return nil, fmt.Errorf("document %q not found: %v", id, err)
+			return fmt.Errorf("document %q not found: %v", id, err)
 		}
 		data := map[string]interface{}{}
 		if err := json.Unmarshal([]byte(rawData), &data); err != nil {
-			return nil, fmt.Errorf("document %q has invalid stored data: %v", id, err)
+			return fmt.Errorf("document %q has invalid stored data: %v", id, err)
 		}
-		data[field] = value
+		for f, v := range changes[id] {
+			data[f] = v
+		}
 		StampStewardshipSource(doctype, data, "ERP", editorUserID) // 47.13.4
 		if err := ValidateDocument(tenantID, doctype, data); err != nil {
-			return nil, fmt.Errorf("document %q: %v", id, err)
+			return fmt.Errorf("document %q: %v", id, err)
 		}
 
 		newStatus := priorStatus
-		if field == "status" && value != nil {
-			newStatus = fmt.Sprintf("%v", value)
+		if s, changed := changes[id]["status"]; changed && s != nil {
+			newStatus = fmt.Sprintf("%v", s)
 		}
 		// Stage 49.3.5: field=status value=Approved used to approve every
 		// selected record with no checker at all.
 		if err := decidedStatusWriteError(isApprovalGated, priorStatus, newStatus); err != nil {
-			return nil, err
+			return err
 		}
 		if priorStatus == "Approved" && isApprovalGated {
 			newStatus = "Pending Approval"
@@ -164,11 +195,11 @@ func BulkUpdateDocuments(tenantID, doctype string, ids []string, field string, v
 	// Variant uniqueness is normally checked on every Item save. A batch also
 	// needs an in-memory check so two selected rows cannot be changed to the
 	// same combination before either write is visible to the database query.
-	if doctype == "Item" && (field == "parent_product_code" || field == "variant_option_values") {
+	if doctype == "Item" && variantChange {
 		batchVariants := map[string]string{}
 		for _, update := range updates {
 			if err := ValidateItemVariantUniqueness(tenantID, update.id, update.data); err != nil {
-				return nil, err
+				return err
 			}
 			parent, _ := update.data["parent_product_code"].(string)
 			options, _ := update.data["variant_option_values"].(string)
@@ -179,7 +210,7 @@ func BulkUpdateDocuments(tenantID, doctype string, ids []string, field string, v
 			}
 			key := parent + "\x00" + options
 			if existingID, duplicate := batchVariants[key]; duplicate {
-				return nil, fmt.Errorf("selected Items %q and %q would have the same variant combination under parent %q", existingID, update.id, parent)
+				return fmt.Errorf("selected Items %q and %q would have the same variant combination under parent %q", existingID, update.id, parent)
 			}
 			batchVariants[key] = update.id
 		}
@@ -190,38 +221,43 @@ func BulkUpdateDocuments(tenantID, doctype string, ids []string, field string, v
 	// writes, so a hook failure leaves the whole selected set unchanged.
 	for _, update := range updates {
 		if err := InvokeBeforeSaveHooks(tenantID, editorUserID, doctype, update.id, update.data); err != nil {
-			return nil, err
+			return err
 		}
 	}
 
 	for _, update := range updates {
 		encoded, err := json.Marshal(update.data)
 		if err != nil {
-			return nil, err
+			return err
 		}
 		if _, err := tx.Exec(fmt.Sprintf(`
 			UPDATE %s.documents SET data = $1, status = $2, updated_at = CURRENT_TIMESTAMP
 			WHERE doctype = $3 AND id = $4`, schema), encoded, update.newStatus, doctype, update.id); err != nil {
 			if dup := DuplicateKeyRefusal(tenantID, doctype, err); dup != nil { // 140.14.1
-				return nil, dup
+				return dup
 			}
-			return nil, err
+			return err
 		}
 		if update.priorStatus == "Approved" && isApprovalGated {
 			amount := DocumentBaseAmount(update.data)
 			if _, err := tx.Exec(fmt.Sprintf(`
 				INSERT INTO %s.approval_log (doctype, document_id, action, actor_user_id, actor_role, amount, comment)
-				VALUES ($1, $2, 'Modified', $3, $4, $5, 'Reset to Pending Approval after bulk edit')`, schema), doctype, update.id, editorUserID, editorRole, amount); err != nil {
-				return nil, err
+				VALUES ($1, $2, 'Modified', $3, $4, $5, $6)`, schema), doctype, update.id, editorUserID, editorRole, amount, comment); err != nil {
+				return err
 			}
 		}
 	}
+	if alongside != nil {
+		if err := alongside(tx); err != nil {
+			return err
+		}
+	}
 	if err := tx.Commit(); err != nil {
-		return nil, err
+		return err
 	}
 
 	for _, update := range updates {
 		InvokeAfterSaveHooksAsync(tenantID, editorUserID, doctype, update.id, update.data)
 	}
-	return orderedIDs, nil
+	return nil
 }

@@ -819,7 +819,7 @@ window.openOMSOrderDetail = async function(orderID) {
           <div><span class="stat-label">Priority</span><div>${escapeHTMLText(order.priority || 'Normal')}</div></div>
           ${order.channel_push && order.channel_push.decision ? `<div><span class="stat-label">Channel told</span><div title="${escapeHTMLText(order.channel_push.error || '')}">${escapeHTMLText(order.channel_push.decision)} · ${escapeHTMLText(order.channel_push.status || '')}</div></div>` : ''}
           ${order.channel_ship_push && order.channel_ship_push.status ? `<div><span class="stat-label">Shipment told</span><div title="${escapeHTMLText(order.channel_ship_push.error || '')}">${escapeHTMLText(order.channel_ship_push.status)}${order.channel_ship_push.tracking ? `<div class="oms-channel-ref">${escapeHTMLText(order.channel_ship_push.tracking)}</div>` : ''}</div></div>` : ''}
-          <div><span class="stat-label">Value</span><div>${formatMoney(order.total_amount)}</div></div>
+          <div><span class="stat-label">Value</span><div>${formatMoney(order.total_amount)}${omsOrderCharges(order)}</div></div>
           ${order.original_order_id ? `<div><span class="stat-label">${escapeHTMLText(order.replacement_kind || 'Replacement')} of</span><div><button class="action-btn" data-open-original="${escapeHTMLText(order.original_order_id)}">${escapeHTMLText(order.original_order_id)}</button></div></div>` : ''}
         </div>
         ${nextActions.length ? `<div class="oms-next-step" role="status"><strong>Next step:</strong> ${escapeHTMLText(nextActions[0].label)} <span class="text-muted">- ${escapeHTMLText(nextActions[0].reason)}</span> <button class="btn btn-primary btn-sm" data-next-step="${escapeHTMLText(nextActions[0].action)}">${escapeHTMLText(nextActions[0].label)}</button>${nextActions.slice(1).map(a => `<div class="text-muted">Also: ${escapeHTMLText(a.label)} - ${escapeHTMLText(a.reason)}</div>`).join('')}</div>` : ''}
@@ -1322,6 +1322,8 @@ function openOMSOrderEdit(orderID, order, onSaved) {
 // down the same road as a Myntra one.
 // ---------------------------------------------------------------------------
 let manualOrderLines = [{ sku: '', qty: '', unit_price: '' }];
+// 556.14: money beside the items, GST included. Discount comes off the items.
+const MO_CHARGES = [['discount', 'Discount'], ['shipping', 'Shipping'], ['packing', 'Packing'], ['cod', 'COD charge']];
 let manualOrderNeedReason = false; // 148.26: a refused below-floor rate opens a reason box per line
 
 function renderManualOrderPanel(panel) {
@@ -1384,6 +1386,10 @@ function renderManualOrderPanel(panel) {
         <tbody id="mo-lines-body"></tbody>
       </table>
     </div>
+    <div class="po-header-grid s-4c0544" id="mo-charges">
+      ${MO_CHARGES.map(([key, label]) => `<div class="form-group${key === 'cod' ? ' hidden' : ''}"><label class="form-label" for="mo-c-${key}">${label}</label>
+        <input type="number" id="mo-c-${key}" class="form-input num" min="0" step="0.01" inputmode="decimal" data-mo-charge="${key}"></div>`).join('')}
+    </div>
     <div class="po-footer">
       <div class="po-total-hint" id="mo-hint"></div>
       <div class="po-actions">
@@ -1393,6 +1399,15 @@ function renderManualOrderPanel(panel) {
     </div>
   `;
   renderManualOrderLines();
+  const payment = document.getElementById('mo-payment');
+  payment.addEventListener('change', () => {
+    const box = document.getElementById('mo-c-cod');
+    box.closest('.form-group').classList.toggle('hidden', payment.value !== 'COD');
+    if (payment.value !== 'COD') box.value = '';
+    showManualOrderTotal();
+  });
+  panel.querySelector('#mo-charges').addEventListener('input', showManualOrderTotal);
+  panel.querySelector('#mo-lines-body').addEventListener('change', showManualOrderTotal);
   document.getElementById('mo-add-line').addEventListener('click', () => {
     manualOrderLines.push({ sku: '', qty: '', unit_price: '' });
     renderManualOrderLines();
@@ -1413,6 +1428,14 @@ function renderManualOrderPanel(panel) {
       if (slot && p.buildStateSelect) slot.replaceWith(p.buildStateSelect({ id: 'mo-state', name: 'shipping_state', value: '' }));
     }).catch(() => {});
   }
+}
+
+const manualOrderCharges = () => Object.fromEntries(MO_CHARGES.map(([key]) => [key, Number(document.getElementById(`mo-c-${key}`)?.value) || 0]));
+function showManualOrderTotal() {
+  const hint = document.getElementById('mo-hint');
+  if (!hint) return;
+  const goods = manualOrderLines.reduce((n, l) => n + (Number(l.qty) || 0) * (Number(l.unit_price) || 0), 0), c = manualOrderCharges();
+  hint.innerHTML = goods > 0 ? `Total <strong>${formatMoney(goods - c.discount + c.shipping + c.packing + c.cod)}</strong>` : '';
 }
 
 function renderManualOrderLines() {
@@ -1446,6 +1469,7 @@ function renderManualOrderLines() {
       manualOrderLines.splice(Number(btn.getAttribute('data-mo-remove')), 1);
       if (manualOrderLines.length === 0) manualOrderLines.push({ sku: '', qty: '', unit_price: '' });
       renderManualOrderLines();
+      showManualOrderTotal();
     });
   });
 }
@@ -1478,6 +1502,7 @@ async function priceManualOrderLine(i) {
   if (whyEl) whyEl.textContent = why;
   if (rate > 0) {
     line.unit_price = String(rate);
+    showManualOrderTotal();
     const input = row?.querySelector('[data-mo-field="unit_price"]');
     if (input) input.value = String(rate);
   }
@@ -1570,6 +1595,7 @@ async function createManualOrderInner() {
       payment_status: document.getElementById('mo-payment').value,
       ...(pickupStore ? { pickup_store: pickupStore } : {}),
       manual: true, // Stage 88.3.1 (D12): keyed in by staff, so it skips Pending
+      charges: manualOrderCharges(), // 556.14
       lines
     })
   });
@@ -2021,6 +2047,14 @@ export { renderOMSWorkbenchView, loadOMSBundleOperations, runOMSBundleOperation,
 
 // omsShipTo (Stage 76.3) is the delivery address on one line: line 1 plus the
 // parts a manual order keeps apart (engines.ShippingAddressText).
+// 556.14: what is billed beside the goods, under the order's value.
+function omsOrderCharges(o) {
+  const s = o.charge_split || {}, part = (label, v) => (Number(v) > 0 ? [`${label} ${formatMoney(v)}`] : []);
+  const parts = [...(s.packing || s.cod ? [...part('shipping', s.shipping), ...part('packing', s.packing), ...part('COD charge', s.cod)] : part('shipping', o.shipping_charge)).map(t => `+ ${t}`),
+    ...part('after discount', o.order_discount)];
+  return parts.length ? `<div class="oms-channel-ref">${parts.map(escapeHTMLText).join('<br>')}</div>` : '';
+}
+
 function omsShipTo(o) {
   const tail = [o.shipping_state, o.shipping_pincode].filter(Boolean).join(' ');
   if (!o.shipping_address_line2 && !o.shipping_city && !o.shipping_pincode) return o.shipping_address || '';

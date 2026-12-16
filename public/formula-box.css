@@ -1,0 +1,20 @@
+/* The formula boxes of Value Rules and Workflows (556.5, 556.6): the box, its
+   suggestions, its mistake, and the names and functions to press. */
+.fx-code { font-family: ui-monospace, Consolas, monospace; font-size: 14px; }
+textarea.fx-code { resize: vertical; min-height: 96px; }
+.fx-suggest, .fx-chipset { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.fx-suggest:not(:empty) { margin-top: 6px; }
+.fx-wrong { border-color: var(--danger-color) !important; }
+.fx-say { color: var(--danger-color); font-size: 13.5px; display: grid; gap: 4px; margin-bottom: 10px; }
+.fx-say:empty { margin: 0; }
+.fx-say code { color: var(--text-main); overflow-wrap: anywhere; white-space: pre-wrap; }
+.fx-say mark { background: var(--danger-soft-bg); color: inherit; text-decoration: underline wavy var(--danger-color); }
+
+.fx-names { margin-top: 10px; max-height: 380px; overflow: auto; }
+.fx-names h4 { margin: 10px 0 6px; font-size: 13.5px; color: var(--text-muted); }
+.fx-names h4:first-child { margin-top: 0; }
+.fx-chip { border: 1px solid var(--border-color); background: transparent; color: var(--text-main); border-radius: 14px; padding: 4px 10px; font-size: 13.5px; cursor: pointer; }
+.fx-chip:hover, .fx-line:hover { border-color: var(--primary-color); }
+.fx-chip kbd { font-size: 12px; opacity: 0.7; }
+.fx-line { display: grid; gap: 2px; width: 100%; text-align: left; border: 1px solid var(--border-color); background: transparent; color: var(--text-main); border-radius: 6px; padding: 6px 10px; margin-bottom: 6px; cursor: pointer; font-size: 13.5px; }
+.fx-line code { overflow-wrap: anywhere; }

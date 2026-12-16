@@ -133,12 +133,15 @@ type ShortClosedLine struct {
 // fillableAtTx is what the source can ship of one line right now: Main stock
 // less what is blocked or held (the same floor dispatch applies).
 func fillableAtTx(tx *sql.Tx, schema, sku, location string) (int, error) {
-	var avail int
+	var avail, reserved int
 	err := tx.QueryRow(fmt.Sprintf(
-		`SELECT available - blocked - hold_qty FROM %s.inventory_availability WHERE sku = $1 AND location_code = $2 FOR UPDATE`, schema),
-		sku, location).Scan(&avail)
+		`SELECT available - blocked - hold_qty, reserved FROM %s.inventory_availability WHERE sku = $1 AND location_code = $2 FOR UPDATE`, schema),
+		sku, location).Scan(&avail, &reserved)
 	if err == sql.ErrNoRows {
 		return 0, nil
+	}
+	if keepsReserved(schema, SettingReservedMoves) { // 556.4: the dispatch keeps them too
+		avail -= reserved
 	}
 	if avail < 0 {
 		avail = 0

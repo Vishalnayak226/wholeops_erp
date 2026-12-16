@@ -116,9 +116,14 @@ func loadStoreAccess(schema, role, home string, userMode string, userStoresJSON 
 }
 
 // WorkingStore is the store this request works at: the token's claimed store
-// while the user may still work there, otherwise the home store.
+// while the user may still work there, otherwise the home store. A session
+// signed in before the client had a store still claims HO, which names no
+// location: it works at the home store its user was given since (553.1).
 func (s LiveUserState) WorkingStore(claimed string) string {
 	claimed = strings.TrimSpace(claimed)
+	if claimed == defaultHomeStore && s.NoHeadOffice {
+		return s.LocationCode
+	}
 	if claimed != "" && claimed != s.LocationCode && s.Access.Allows(claimed) {
 		return claimed
 	}

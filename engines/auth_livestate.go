@@ -78,6 +78,9 @@ type LiveUserState struct {
 	// StoreView (Stage 106.6) is the top bar's list choice: "" All stores,
 	// StoreViewStore the working store (ListsFollowWorkingStore).
 	StoreView string
+	// NoHeadOffice (553.1): the user has a home store, and HO - where every
+	// user starts - is not a location of this client (WorkingStore).
+	NoHeadOffice bool
 }
 
 type authStateEntry struct {
@@ -149,9 +152,11 @@ func ResolveLiveUserState(tenantID, userID string) (LiveUserState, error) {
 		        COALESCE((to_jsonb(u)->>'must_change_password')::boolean, FALSE),
 		        COALESCE(to_jsonb(u)->>'store_access', 'Inherit'),
 		        COALESCE((to_jsonb(u)->'stores')::text, '[]'),
-		        COALESCE(to_jsonb(u)->>'store_view', '')
-		   FROM %s.users u WHERE id = $1 AND status = 'Active'`, schema),
-		userID).Scan(&state.Role, &state.LocationCode, &state.CredentialVersion, &state.MustChangePassword, &storeMode, &storesJSON, &state.StoreView)
+		        COALESCE(to_jsonb(u)->>'store_view', ''),
+		        location_code <> $2 AND NOT EXISTS (SELECT 1 FROM %[1]s.documents d
+		          WHERE d.doctype = 'Location' AND (d.id = $2 OR d.data->>'code' = $2))
+		   FROM %[1]s.users u WHERE id = $1 AND status = 'Active'`, schema),
+		userID, defaultHomeStore).Scan(&state.Role, &state.LocationCode, &state.CredentialVersion, &state.MustChangePassword, &storeMode, &storesJSON, &state.StoreView, &state.NoHeadOffice)
 
 	switch {
 	case err == sql.ErrNoRows:

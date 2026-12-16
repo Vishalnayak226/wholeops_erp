@@ -71,10 +71,14 @@ without the reverse proxy in front.
 
 - **Region/law:** India-first. GST, DPDP and CERT-In obligations are owned by 47.16
   and 48.6; this document does not restate them and must not be read as legal advice.
-- **Outbound integrations:** Shopify, BigCommerce, Magento (channel connectors,
-  credentials encrypted at rest with `CHANNEL_CREDENTIAL_KEY`), Unicommerce, Pine
-  Labs, CleverTap, Delhivery and Shiprocket (courier), SMTP (password reset,
-  notifications), an ops alert webhook, and QZ Tray for local label/receipt printing.
+- **Outbound integrations:** Shopify, BigCommerce, Magento, Amazon, Flipkart
+  (channel connectors, credentials encrypted at rest with `CHANNEL_CREDENTIAL_KEY`),
+  Unicommerce, Pine Labs, Razorpay (payment links), CleverTap, Delhivery and
+  Shiprocket (courier), WhatsApp / SMS / mail senders a client connects, SMTP
+  (password reset, notifications), an AI photo portal and an S3-compatible image
+  drive a client connects, an ops alert webhook (Telegram), and PrintBridge for
+  local label/receipt printing. Cloudflare sits in front of every address. Per
+  provider: [third-party-risk-register.md](third-party-risk-register.md).
 - **Inbound integrations:** Shopify webhooks (HMAC, fail-closed when
   `SHOPIFY_WEBHOOK_SECRET` is unset), a PIM import hook (`X-Hook-Token`), a PIM
   catalog share link (query token), and the scoped public API `/api/public/v1/*`.

@@ -1,0 +1,56 @@
+<h1 id="look-after-stock">Look after stock <a class="kb-anchor" href="#look-after-stock" aria-label="Copy link">#</a></h1>
+<p>Stock means the goods you have. The <strong>Inventory</strong> menu answers two questions all day: <strong>how many</strong> and <strong>where</strong>.</p>
+<h2 id="two-numbers-you-must-know">Two numbers you must know <a class="kb-anchor" href="#two-numbers-you-must-know" aria-label="Copy link">#</a></h2>
+<table><thead><tr><th>Number</th><th>Meaning</th></tr></thead><tbody><tr><td><strong>On hand</strong></td><td>Every piece in the building</td></tr><tr><td><strong>Available</strong></td><td>Pieces you may sell now</td></tr></tbody></table>
+<p>You have 10 T-shirts. Two are kept for an online order. One is torn. On hand is</p>
+<ol><li>Available is 7. <strong>Promise a customer only what is available.</strong></li></ol>
+<h2 id="see-how-many-you-have">See how many you have <a class="kb-anchor" href="#see-how-many-you-have" aria-label="Copy link">#</a></h2>
+<ol><li>Open <strong>Inventory → Stock on Hand</strong>.</li><li>Type the item&#39;s name or code in the search box.</li><li>Read the numbers for each shop.</li></ol>
+<p>Want to know <em>why</em> a number changed? Open <strong>Inventory → Inventory Ledger</strong>. It shows every in and out, like a bank passbook for goods.</p>
+<h2 id="send-stock-to-another-shop">Send stock to another shop <a class="kb-anchor" href="#send-stock-to-another-shop" aria-label="Copy link">#</a></h2>
+<pre><code class="language-steps">diagram: MAKE=Make, YES=Approve, SEND=Dispatch, ROAD=On the road, GET=Receive
+links: MAKE&gt;YES, YES&gt;SEND, SEND&gt;ROAD, ROAD&gt;GET
+
+## Make the transfer
+Open Inventory › Stock Movement and press + New Transfer.
+Pick the From shop and the To shop, add the items, then press Create Transfer.
+show: MAKE
+
+## Get a yes
+Press Send for approval. A manager checks and approves it.
+Tip: Your business may allow small transfers without this step.
+show: MAKE&gt;YES, YES
+
+## Dispatch it
+Pack the goods and press Dispatch when they leave.
+The stock leaves the first shop.
+show: YES&gt;SEND, SEND
+
+## On the road
+The goods now belong to nobody&#39;s shelf. The ERP calls this in transit.
+Tip: No shop can sell goods that are in transit.
+show: SEND&gt;ROAD, ROAD
+
+## Receive it
+The other shop counts the box and presses Receive.
+Type how many are good, damaged or lost. The stock goes up there.
+show: ROAD&gt;GET, GET</code></pre>
+<p><span class="kb-snap"><img data-kb-img="transfer-new.webp" alt="A new transfer: from, to and the items"><span class="kb-snap-caption">A new transfer: from, to and the items</span></span></p>
+<h2 id="ask-another-shop-for-stock">Ask another shop for stock <a class="kb-anchor" href="#ask-another-shop-for-stock" aria-label="Copy link">#</a></h2>
+<p>You have none, but the other shop has five.</p>
+<ol><li>Open <strong>Inventory → Stock Requests</strong> and click <strong>New Request</strong>.</li><li>Pick a reason, then add the item and how many.</li><li>Click <strong>Find sources</strong>. The ERP shows which shops have some to spare.</li><li>Click <strong>Send Request</strong>. The other shop sees it on <strong>Requests to Fulfil</strong>.</li></ol>
+<h2 id="fix-a-wrong-number">Fix a wrong number <a class="kb-anchor" href="#fix-a-wrong-number" aria-label="Copy link">#</a></h2>
+<p>The ERP says 10, the shelf has 9. Search first: behind the shelf, in the trial room, in another size&#39;s pile. Still 9?</p>
+<ol><li>Open <strong>Inventory → Stock Adjustment</strong> and click <strong>+ New Stock Adjustment</strong>.</li><li>Pick the shop and the kind of loss.</li><li>Add the item. In <strong>Change</strong> type <strong>-1</strong> for one less, or <strong>1</strong> for one more.</li><li>Pick a <strong>Reason</strong> and click <strong>Save adjustment</strong>.</li></ol>
+<p>A big change may wait for a manager. Never fix a number by making a fake sale.</p>
+<h2 id="damaged-goods">Damaged goods <a class="kb-anchor" href="#damaged-goods" aria-label="Copy link">#</a></h2>
+<p>Every shop has a few places for its stock. <strong>Main</strong> is for goods on sale. <strong>Damage</strong> and <strong>QC Hold</strong> are for goods nobody should sell.</p>
+<ol><li>Open <strong>Inventory → Move Stock</strong> and click <strong>+ New Move</strong>.</li><li>Pick the item and how many.</li><li>Set <strong>From</strong> to <em>Main</em> and <strong>To</strong> to <em>Damage</em>.</li><li>Give the reason and click <strong>Move Stock</strong>.</li></ol>
+<h2 id="goods-that-leave-without-a-sale">Goods that leave without a sale <a class="kb-anchor" href="#goods-that-leave-without-a-sale" aria-label="Copy link">#</a></h2>
+<ul><li><strong>For your own use</strong>, such as bags or pens: <strong>Inventory → Material Issue</strong>.</li><li><strong>For a repair, an exhibition or a sample:</strong> <strong>Inventory → Delivery Challans</strong>. A challan is the paper that travels with the goods.</li></ul>
+<h2 id="let-the-erp-tell-you-what-to-send">Let the ERP tell you what to send <a class="kb-anchor" href="#let-the-erp-tell-you-what-to-send" aria-label="Copy link">#</a></h2>
+<p>Open <strong>Inventory → Planning</strong>. The ERP looks at what each shop sells and says what it needs. You check its ideas on <strong>Planning Proposals</strong> and approve the good ones.</p>
+<h2 id="every-screen-in-inventory">Every screen in Inventory <a class="kb-anchor" href="#every-screen-in-inventory" aria-label="Copy link">#</a></h2>
+<table><thead><tr><th>Screen</th><th>What it is for</th></tr></thead><tbody><tr><td><strong>Home</strong></td><td>Stock in one look</td></tr><tr><td><strong>Stock on Hand</strong></td><td>How many of each item, in each shop</td></tr><tr><td><strong>Inventory Ledger</strong></td><td>Every in and out, with the reason</td></tr><tr><td><strong>Stock Movement</strong></td><td>Send goods from one shop to another</td></tr><tr><td><strong>Allocation</strong></td><td>Share goods between many shops with one Excel sheet</td></tr><tr><td><strong>Stock Requests</strong></td><td>Ask another shop for goods</td></tr><tr><td><strong>Requests to Fulfil</strong></td><td>What other shops asked from you</td></tr><tr><td><strong>Planning</strong></td><td>What each shop needs</td></tr><tr><td><strong>Planning Proposals</strong></td><td>The ERP&#39;s ideas, waiting for your yes</td></tr><tr><td><strong>Planning Runs</strong></td><td>Each time the plan was worked out</td></tr><tr><td><strong>Planning Readiness</strong></td><td>Items that cannot be planned yet, and why</td></tr><tr><td><strong>Planning Policies</strong></td><td>The rules for planning, such as the lowest stock</td></tr><tr><td><strong>Planning Events</strong></td><td>Busy days, like a festival</td></tr><tr><td><strong>Forecast Overrides</strong></td><td>Your own guess, when you know better</td></tr><tr><td><strong>Stock Adjustment</strong></td><td>Fix a wrong number</td></tr><tr><td><strong>MRP Change</strong></td><td>Change the highest price printed on an item, from a date</td></tr><tr><td><strong>Material Issue</strong></td><td>Goods used by your own staff</td></tr><tr><td><strong>Delivery Challans</strong></td><td>Goods that go out without a sale</td></tr><tr><td><strong>Move Stock</strong></td><td>Move goods between places inside one shop</td></tr><tr><td><strong>Stock Locations</strong></td><td>The places in a shop: Main, Damage, QC Hold</td></tr><tr><td><strong>Locations by Store</strong></td><td>Which places each shop uses</td></tr><tr><td><strong>Locations by Transaction</strong></td><td>Where new goods land first</td></tr><tr><td><strong>Sticker Printing</strong></td><td>Print barcode stickers</td></tr></tbody></table>
+<h2 id="check-yourself">Check yourself <a class="kb-anchor" href="#check-yourself" aria-label="Copy link">#</a></h2>
+<ol><li>On hand is 10, Available is 7. How many may you sell? <em>7.</em></li><li>Goods are on the road. Who can sell them? <em>Nobody, until they are received.</em></li><li>The shelf has one less than the ERP. What do you do first? <em>Search for it.</em></li></ol>

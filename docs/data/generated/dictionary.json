@@ -17504,6 +17504,17 @@
         "reason": "Internal costing rate",
         "sensitive": true
       }
+    ],
+    "Workflow": [
+      {
+        "doctype": "Workflow",
+        "field": "secret",
+        "category": "integration.secret",
+        "can_read": false,
+        "can_write": false,
+        "reason": "Workflow signing key - a holder can forge signed calls",
+        "sensitive": true
+      }
     ]
   },
   "reports": [
@@ -24574,6 +24585,12 @@
         {
           "key": "moved",
           "label": "Moved by a person",
+          "sensitive": false,
+          "total": true
+        },
+        {
+          "key": "stock_taken",
+          "label": "Stock sold or moved",
           "sensitive": false,
           "total": true
         },

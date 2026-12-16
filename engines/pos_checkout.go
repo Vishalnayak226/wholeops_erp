@@ -276,12 +276,9 @@ func finalizePOSCheckoutTx(tenantID, schema, cartNumber, correlationID string, t
 
 	// Stage 130.9 (72.D f): lines whose product type allows negative stock.
 	markNegativeStockAllowed(tenantID, itemsInterface)
-	// Stage 135.18: a till sale does not take units reserved for an order here.
-	for _, it := range itemsInterface {
-		if m, ok := it.(map[string]interface{}); ok {
-			m["respect_reserved"] = true
-		}
-	}
+	// Stage 135.18: a till sale does not take units reserved for an order here,
+	// unless the business lets it (556.4).
+	keepForOrders(schema, SettingReservedSales, itemsInterface)
 	// Stage 106.4: the sale takes the store's chosen "From" location first.
 	if err := drawFromDefaultFromTx(tx, schema, "POS Sale", cart.Location, itemsInterface, cart.StockFrom); err != nil {
 		return nil, fmt.Errorf("inventory decrement failed: %w", err)

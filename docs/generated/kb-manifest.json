@@ -2,7 +2,7 @@
   "schema_version": 1,
   "generator": "cmd/genkb",
   "generator_version": "stage48-v1",
-  "release": "0.47.0",
+  "release": "0.48.0",
   "scope": "repository registries; not deployed-release or tenant assurance",
   "schema": "source registries",
   "tenant": "none",
@@ -10,7 +10,7 @@
   "outputs": [
     {
       "path": "internal/kb/content/articles/abbreviations.html",
-      "sha256": "f6346a89f9975698206a199ef8b221063162a89fcacaa092d1cadd3fe91d07c1",
+      "sha256": "e4388ed1f5cfcaac5429940e476ee8960efd948e737d1711b5f4bb464f9b6902",
       "sources": [
         "docs/kb/**/*.md",
         "internal/kb/*.go",
@@ -19,7 +19,7 @@
     },
     {
       "path": "internal/kb/content/articles/add-ons.html",
-      "sha256": "cb5b07fe58573ed556a01ef6002253f1be3356b6e876680843a77c4f023cecb1",
+      "sha256": "eb1c60d9e08aed0f43ca6f8c5074297b57104d3637a621853d88cf354067df9a",
       "sources": [
         "docs/kb/**/*.md",
         "internal/kb/*.go",
@@ -28,7 +28,7 @@
     },
     {
       "path": "internal/kb/content/articles/appointment-calendar.html",
-      "sha256": "03cfc0c94fef268fde5d10c6762040c66e1d5cd39f4d805393a58e7b762b9315",
+      "sha256": "fa41f69ff12eed19576c6ec556c8707c4046ce6aeee1ddb1f6689261bee3bb50",
       "sources": [
         "docs/kb/**/*.md",
         "internal/kb/*.go",
@@ -37,7 +37,7 @@
     },
     {
       "path": "internal/kb/content/articles/assets.html",
-      "sha256": "8a2bf39f7fcc1fd8fb117ec188d35c5d300e2d32a11907b5386b67688a4aeec8",
+      "sha256": "d11d19fc952efe70679a97c105e7cd3a4f3d69d1b2431f12583416d6436fd909",
       "sources": [
         "docs/kb/**/*.md",
         "internal/kb/*.go",
@@ -46,7 +46,7 @@
     },
     {
       "path": "internal/kb/content/articles/audit-trail.html",
-      "sha256": "2d9c6df7a4d827e57f00e25f1bdd476610278c6480afbc4f1b87739561b236ef",
+      "sha256": "95b09230e7e4f380f0346bfca5b3999941b40af9faa7c2bff3b7e867f2313f60",
       "sources": [
         "docs/kb/**/*.md",
         "internal/kb/*.go",
@@ -55,7 +55,7 @@
     },
     {
       "path": "internal/kb/content/articles/backup-and-restore.html",
-      "sha256": "4fbc2b713d915d859b48799e785771dd34431079a3e8ec7f9573dceed9f86eea",
+      "sha256": "013b2f4124f5dcd0abf7a7035c78f676ee293fd5635e20dcc4a880e07bd0c1c5",
       "sources": [
         "docs/kb/**/*.md",
         "internal/kb/*.go",
@@ -64,7 +64,7 @@
     },
     {
       "path": "internal/kb/content/articles/channel-connectors.html",
-      "sha256": "01617cb7a02d5db5397fb182b900ae7a43d56bc273fa6628a074843e2c434e6e",
+      "sha256": "433c1c1a9b377b4ed6f362fb5cf6130390f9e2dba1305c92ea3e03120e5ae292",
       "sources": [
         "docs/kb/**/*.md",
         "internal/kb/*.go",
@@ -73,7 +73,7 @@
     },
     {
       "path": "internal/kb/content/articles/country-phone-rules.html",
-      "sha256": "5dfa0f8068fa90c5625a704c3ade535e811f72e34b51938bc1962c5017c2c3ba",
+      "sha256": "a1722d4c07a9f19ac3f00133be95f012b2093aec73fdb1197c3ba59e725aac0e",
       "sources": [
         "docs/kb/**/*.md",
         "internal/kb/*.go",
@@ -82,7 +82,7 @@
     },
     {
       "path": "internal/kb/content/articles/courier-integrations.html",
-      "sha256": "704be2b8da22ed95d794d8eccb9f75395c136dbd93dae3914286f0ae6f66f788",
+      "sha256": "c2aac6199b8863eac1f2b3e1f766b03050ec44696a091164b0f4caaef3c6caa1",
       "sources": [
         "docs/kb/**/*.md",
         "internal/kb/*.go",
@@ -91,7 +91,7 @@
     },
     {
       "path": "internal/kb/content/articles/crm-loyalty.html",
-      "sha256": "e86b4b1393c24ebb200705a680eab966907e65c3a661ae2c1c4fa13b4c1957b9",
+      "sha256": "4284fd71f735a616a1981eccadfb955a96e725e52a59690ed042604fae5e984c",
       "sources": [
         "docs/kb/**/*.md",
         "internal/kb/*.go",
@@ -100,7 +100,7 @@
     },
     {
       "path": "internal/kb/content/articles/custom-dashboards.html",
-      "sha256": "0ee3f459079be57fe8d8a9516fa74b5c3defd069629b97f2b982b7013a57d7ea",
+      "sha256": "6e5707c60391cfa51551c7c9530b2280da9d319ce61a0941fa51733904948574",
       "sources": [
         "docs/kb/**/*.md",
         "internal/kb/*.go",
@@ -109,7 +109,151 @@
     },
     {
       "path": "internal/kb/content/articles/data-healer.html",
-      "sha256": "4a442efe6963eb782e6ff446368101bf02ed0523aae733d9760297b82a57da53",
+      "sha256": "49243edd4ac172c817aa987482af93f47e8d70ea63836e159402c90a9e4910b9",
+      "sources": [
+        "docs/kb/**/*.md",
+        "internal/kb/*.go",
+        "cmd/genkb/main.go"
+      ]
+    },
+    {
+      "path": "internal/kb/content/articles/easy-buying.html",
+      "sha256": "861361f1793b17184bf9c16e90ce0f28e83e0f7636276ae0e97bdf0796496171",
+      "sources": [
+        "docs/kb/**/*.md",
+        "internal/kb/*.go",
+        "cmd/genkb/main.go"
+      ]
+    },
+    {
+      "path": "internal/kb/content/articles/easy-customers.html",
+      "sha256": "227c9a920ddc7b6b27967428bdff78c95d297e54c9aba9c9fea76d43323f51dd",
+      "sources": [
+        "docs/kb/**/*.md",
+        "internal/kb/*.go",
+        "cmd/genkb/main.go"
+      ]
+    },
+    {
+      "path": "internal/kb/content/articles/easy-making.html",
+      "sha256": "a7a525e03ce4f14959b671a45976ffde4c893c149b7aa4335aee498b78863293",
+      "sources": [
+        "docs/kb/**/*.md",
+        "internal/kb/*.go",
+        "cmd/genkb/main.go"
+      ]
+    },
+    {
+      "path": "internal/kb/content/articles/easy-money.html",
+      "sha256": "b71fc15501f5a254538c30f16c9315c49f993e1c4f5f8b3761351f649ddcee8d",
+      "sources": [
+        "docs/kb/**/*.md",
+        "internal/kb/*.go",
+        "cmd/genkb/main.go"
+      ]
+    },
+    {
+      "path": "internal/kb/content/articles/easy-online-orders.html",
+      "sha256": "27a773b68c0a50b86a907ab02d9960c62e3116b6b9b1453cd418dfaf42276413",
+      "sources": [
+        "docs/kb/**/*.md",
+        "internal/kb/*.go",
+        "cmd/genkb/main.go"
+      ]
+    },
+    {
+      "path": "internal/kb/content/articles/easy-people.html",
+      "sha256": "4b9c51043f3b2542e33e26bd15aee30ee15707a30c03d6cc450b317702c0b28e",
+      "sources": [
+        "docs/kb/**/*.md",
+        "internal/kb/*.go",
+        "cmd/genkb/main.go"
+      ]
+    },
+    {
+      "path": "internal/kb/content/articles/easy-printing.html",
+      "sha256": "4fbb4154ecd19109a1255f2371efd9a8f6056b35d919d738d8fcad64fabe4964",
+      "sources": [
+        "docs/kb/**/*.md",
+        "internal/kb/*.go",
+        "cmd/genkb/main.go"
+      ]
+    },
+    {
+      "path": "internal/kb/content/articles/easy-problems.html",
+      "sha256": "da57a5e627c2177be968a24568c6aebd19f0793935153550bed75f63f265bde1",
+      "sources": [
+        "docs/kb/**/*.md",
+        "internal/kb/*.go",
+        "cmd/genkb/main.go"
+      ]
+    },
+    {
+      "path": "internal/kb/content/articles/easy-products.html",
+      "sha256": "88f5c979249b3de4deb3879a754569feaf39a218c72c47125e252d4f069d90f0",
+      "sources": [
+        "docs/kb/**/*.md",
+        "internal/kb/*.go",
+        "cmd/genkb/main.go"
+      ]
+    },
+    {
+      "path": "internal/kb/content/articles/easy-reports.html",
+      "sha256": "3a57c21981dd45865fc3520896c24d2033c0e5709f1bd562399d1f072c70c6d0",
+      "sources": [
+        "docs/kb/**/*.md",
+        "internal/kb/*.go",
+        "cmd/genkb/main.go"
+      ]
+    },
+    {
+      "path": "internal/kb/content/articles/easy-screens.html",
+      "sha256": "76b46fff25e3303edf5b7ba54f23f97a4388fb9ae4467de11fb33ec06249710b",
+      "sources": [
+        "docs/kb/**/*.md",
+        "internal/kb/*.go",
+        "cmd/genkb/main.go"
+      ]
+    },
+    {
+      "path": "internal/kb/content/articles/easy-selling.html",
+      "sha256": "6c39b90782ee482fccd124f724f34ff7c368fe8c64154fe785916262a30fa9d1",
+      "sources": [
+        "docs/kb/**/*.md",
+        "internal/kb/*.go",
+        "cmd/genkb/main.go"
+      ]
+    },
+    {
+      "path": "internal/kb/content/articles/easy-settings.html",
+      "sha256": "a40ee9785df7fd4242c4bda1803562e910688b4265f0683e200cc09b0239fc7a",
+      "sources": [
+        "docs/kb/**/*.md",
+        "internal/kb/*.go",
+        "cmd/genkb/main.go"
+      ]
+    },
+    {
+      "path": "internal/kb/content/articles/easy-start.html",
+      "sha256": "3564b6361f70ec9234409a7a4511bcee66106a88924a89f060aae552a0e4534b",
+      "sources": [
+        "docs/kb/**/*.md",
+        "internal/kb/*.go",
+        "cmd/genkb/main.go"
+      ]
+    },
+    {
+      "path": "internal/kb/content/articles/easy-stock.html",
+      "sha256": "cc71b1df107ebb776a66b306e247bb3e2581d9b376a7468580d99eccfb67684a",
+      "sources": [
+        "docs/kb/**/*.md",
+        "internal/kb/*.go",
+        "cmd/genkb/main.go"
+      ]
+    },
+    {
+      "path": "internal/kb/content/articles/easy-warehouse.html",
+      "sha256": "296d9a8b3c485139303e9877499a4b46eb10667f2ec71f6dd68e09598f33784a",
       "sources": [
         "docs/kb/**/*.md",
         "internal/kb/*.go",
@@ -118,7 +262,7 @@
     },
     {
       "path": "internal/kb/content/articles/error-code-reference-2.html",
-      "sha256": "7a0253509949abc4b659b8c769803791d993501cc42b628e15ae3de42ea07fbc",
+      "sha256": "c55d979123400736961746286f46079590af11703ea251c98d5c1dcf5cf124b3",
       "sources": [
         "docs/kb/**/*.md",
         "internal/kb/*.go",
@@ -127,7 +271,7 @@
     },
     {
       "path": "internal/kb/content/articles/error-code-reference-3.html",
-      "sha256": "a2a44bc116b8bd4852c367ec3ecac691fabc9189628115494f1922a334cc1fa1",
+      "sha256": "6ce243d4e3a6b0987691da84fa01bfb4af43dd73182d752f4dddb32d21f27da4",
       "sources": [
         "docs/kb/**/*.md",
         "internal/kb/*.go",
@@ -136,7 +280,7 @@
     },
     {
       "path": "internal/kb/content/articles/error-code-reference-4.html",
-      "sha256": "fbe463a22169a86aa1726d3babb9831c43abb35470bb129e9795f28cbdf85a14",
+      "sha256": "88463044c79a9e447956dfb80a89b196d8889f9727f77da71d6017d2c6674ff8",
       "sources": [
         "docs/kb/**/*.md",
         "internal/kb/*.go",
@@ -145,7 +289,7 @@
     },
     {
       "path": "internal/kb/content/articles/error-code-reference.html",
-      "sha256": "98c1447fc4a2dbb272ebdaaabdd2852c80289ac3b0dac62133a31f8b9df4fe94",
+      "sha256": "4991408a7795117661f597c071e827eb493ebfb10d32af7981b48afd5dd4b412",
       "sources": [
         "docs/kb/**/*.md",
         "internal/kb/*.go",
@@ -154,7 +298,7 @@
     },
     {
       "path": "internal/kb/content/articles/error-codes.html",
-      "sha256": "4fe144eb7c09807300d3ae02e39bfa6fb073d09fc35d6c8ff5d226b62b274df4",
+      "sha256": "81222f11c38b7afb2a1faf5e321504433e0d8fb602006f6f7af517dd8eceabfb",
       "sources": [
         "docs/kb/**/*.md",
         "internal/kb/*.go",
@@ -163,7 +307,7 @@
     },
     {
       "path": "internal/kb/content/articles/expenses.html",
-      "sha256": "8dfd680531c5ba206eeb963c9c554bc2aa68c772731990733324e4104fbd9049",
+      "sha256": "f7407da5544d0c935ed24a11478b2ae4e2be11fd7d46370bf29eecbe9522ca61",
       "sources": [
         "docs/kb/**/*.md",
         "internal/kb/*.go",
@@ -172,7 +316,7 @@
     },
     {
       "path": "internal/kb/content/articles/faq.html",
-      "sha256": "be685f7279a770184478d33c3d85527142e8692ae52bc790a57a6c2291c743da",
+      "sha256": "655d8b0c2c99ccfb8bcb0ab1ed585f0a6a7780b736880793c847349cf37ce6d8",
       "sources": [
         "docs/kb/**/*.md",
         "internal/kb/*.go",
@@ -181,7 +325,7 @@
     },
     {
       "path": "internal/kb/content/articles/finance-tax.html",
-      "sha256": "82beb85bb122a82982f57181bcaffc4acf56bf38a7597228cb86b51ad9fdb7b9",
+      "sha256": "2dda52f5f4c96b7eb80ee57d75524d896866770df6052395396d31da281908a2",
       "sources": [
         "docs/kb/**/*.md",
         "internal/kb/*.go",
@@ -190,7 +334,7 @@
     },
     {
       "path": "internal/kb/content/articles/finding-your-way-around.html",
-      "sha256": "059e164ce901567c6bd9cc50d02c7f195b30e35c0672f768203dd1ded27e900b",
+      "sha256": "53f28ace55bbb93a53da1608b0612ecb53da26100be7982da9dcf39689d1bfd7",
       "sources": [
         "docs/kb/**/*.md",
         "internal/kb/*.go",
@@ -199,7 +343,7 @@
     },
     {
       "path": "internal/kb/content/articles/first-login.html",
-      "sha256": "7e7ddb5582b5905fb8f0e539675120086d95a75fa47ea846a6f3a235dcb4cc4b",
+      "sha256": "6753356a71d7c606c0eedff8d8b1f6a14fad090141d3ba0d89b6f8b466e7dd4c",
       "sources": [
         "docs/kb/**/*.md",
         "internal/kb/*.go",
@@ -208,7 +352,7 @@
     },
     {
       "path": "internal/kb/content/articles/first-order.html",
-      "sha256": "6041eb1b9070def9b76af1bb0d2a9da1151cc2274c754326c7d7d8b884f1fb8c",
+      "sha256": "a011cc250f7d48fb4fc7c20abd8aeb9ca56eecad862c1adf86f169050895ec42",
       "sources": [
         "docs/kb/**/*.md",
         "internal/kb/*.go",
@@ -217,7 +361,7 @@
     },
     {
       "path": "internal/kb/content/articles/glossary.html",
-      "sha256": "9946d2487e339b0e309f25beaef0bb774369e7a5929475c738a8d2b0812fc587",
+      "sha256": "ee67a2f03802ee514ae05dab514e7cd9598a7774b07a05cd6d618531b5721e02",
       "sources": [
         "docs/kb/**/*.md",
         "internal/kb/*.go",
@@ -226,7 +370,7 @@
     },
     {
       "path": "internal/kb/content/articles/guide.html",
-      "sha256": "93db8c231a523bc56f4d671cd12fccbec16a2b144ffb2cb27485a4f4e95d5f46",
+      "sha256": "9f96a1cb3ea47ed78e97f41270875b66ec1fef12559104ad2906893e7def5781",
       "sources": [
         "docs/kb/**/*.md",
         "internal/kb/*.go",
@@ -235,7 +379,7 @@
     },
     {
       "path": "internal/kb/content/articles/how-a-sale-works.html",
-      "sha256": "38272103e3f0a55b3aef46ac548702e59b284477b8a3cf9737b249ea2df7134a",
+      "sha256": "b0e5808015ff1d871fff294be5cff97782b44687e8ab518a36f44c0d6efa51c1",
       "sources": [
         "docs/kb/**/*.md",
         "internal/kb/*.go",
@@ -244,7 +388,7 @@
     },
     {
       "path": "internal/kb/content/articles/how-buying-works.html",
-      "sha256": "bd778265bc5799dddf23f14c3def67b7c1cf50893d1c017f96946a056c0cb3eb",
+      "sha256": "fa8734b57a8690f121687d9ef219d2ada240df9ccd81be8eb9660ba60b7f2611",
       "sources": [
         "docs/kb/**/*.md",
         "internal/kb/*.go",
@@ -253,7 +397,7 @@
     },
     {
       "path": "internal/kb/content/articles/hr-payroll.html",
-      "sha256": "eeda165005638f95e7a1f84b789cf12f4892230d757b0b13cefc48d63a58c9e2",
+      "sha256": "42dbc3f20e2333184b1da120d318ef5b5535408d959233794bf12d2c4b5eef30",
       "sources": [
         "docs/kb/**/*.md",
         "internal/kb/*.go",
@@ -262,7 +406,7 @@
     },
     {
       "path": "internal/kb/content/articles/incident-response.html",
-      "sha256": "a75d0718e4ede5983197bd9dfa4689f9e033f402e91a48f837411a82c6a55da3",
+      "sha256": "806b9c7adfe58f6b50eeb07c0908665d6cfc2d29c53f16015d29a16ae21233f6",
       "sources": [
         "docs/kb/**/*.md",
         "internal/kb/*.go",
@@ -271,7 +415,7 @@
     },
     {
       "path": "internal/kb/content/articles/inventory-wms-operations.html",
-      "sha256": "79f14b1d07ecf3171633943f57a91b984332e654ab1220fd3dc815f0a5d94d5f",
+      "sha256": "aec94276d60ac6d1fab14b294b021d30aae2be20f4c74b932d04f25631c2023b",
       "sources": [
         "docs/kb/**/*.md",
         "internal/kb/*.go",
@@ -280,7 +424,7 @@
     },
     {
       "path": "internal/kb/content/articles/journey-admin.html",
-      "sha256": "fb2cc81c6a3cd31db7308a0667c9ccbb442214767c865814d1a246651b8d47f8",
+      "sha256": "f5bda5a3798c1fc0ca3d89101bb8827e90ca775515e04cdcaad100eefa0d765f",
       "sources": [
         "docs/kb/**/*.md",
         "internal/kb/*.go",
@@ -289,7 +433,7 @@
     },
     {
       "path": "internal/kb/content/articles/journey-cashier.html",
-      "sha256": "a85de6df0d610486af548ee8014331aa16a3d4eda98696a2d5047e44d9c30617",
+      "sha256": "5833ad61ad2a6b2c0e253a4f5f1244714b01ee992bfbe36ef4a97969ee3a6a70",
       "sources": [
         "docs/kb/**/*.md",
         "internal/kb/*.go",
@@ -298,7 +442,7 @@
     },
     {
       "path": "internal/kb/content/articles/journey-category-manager.html",
-      "sha256": "61f1de2cd7b342c9f209d39a5a1a7187ae06a12402c9e13d51b1d00bfda42a60",
+      "sha256": "1b1a0d2927c1329093700fb8043046efc515c85a205686aecea7ea571afcaf1f",
       "sources": [
         "docs/kb/**/*.md",
         "internal/kb/*.go",
@@ -307,7 +451,7 @@
     },
     {
       "path": "internal/kb/content/articles/journey-finance.html",
-      "sha256": "1e0834317c6f77b6a340746743ef867bdd8a54f8e31772b4dbd51a79d68ec4a1",
+      "sha256": "a4147a9d0bc5c5b905f75371d4f083d72d4c580284458d2fb791a1bc11ae337d",
       "sources": [
         "docs/kb/**/*.md",
         "internal/kb/*.go",
@@ -316,7 +460,7 @@
     },
     {
       "path": "internal/kb/content/articles/journey-store-manager.html",
-      "sha256": "879b70a0d7800744e53547512a03305ae4342ee534d163af192e2297868d2e9d",
+      "sha256": "561fa1032a19f107066163b1e5469f02c24c87d49e461fba739c8be72e2fcd2e",
       "sources": [
         "docs/kb/**/*.md",
         "internal/kb/*.go",
@@ -325,7 +469,7 @@
     },
     {
       "path": "internal/kb/content/articles/journey-warehouse-operator.html",
-      "sha256": "d225868f3c34a7535131d9b16563e1028ac7a8aa9766b456cbbd4a13caa0ab71",
+      "sha256": "b7ccbde8541dd662d13d2092a31acf8943b17eef2391df5120b25455e3a9d27b",
       "sources": [
         "docs/kb/**/*.md",
         "internal/kb/*.go",
@@ -334,7 +478,7 @@
     },
     {
       "path": "internal/kb/content/articles/keyboard-shortcuts.html",
-      "sha256": "eec691e95e541eb3bea871b9e8eb0779e9ff8f10e78b08733d0f84c5a8d65821",
+      "sha256": "55ca8ffac8ca7f87de556c870bc5f70f3894217ed7d6eb1a565674c5ab39b4c7",
       "sources": [
         "docs/kb/**/*.md",
         "internal/kb/*.go",
@@ -343,7 +487,7 @@
     },
     {
       "path": "internal/kb/content/articles/loading-dock.html",
-      "sha256": "4fbce06c030879bb35dd26e94686f77bda9f51d637beaa73f4ca609f38f9f7c1",
+      "sha256": "bf99cde8d8086c349a964a5eec178042bf077faaa34340fdb214714770c1b595",
       "sources": [
         "docs/kb/**/*.md",
         "internal/kb/*.go",
@@ -352,7 +496,7 @@
     },
     {
       "path": "internal/kb/content/articles/manufacturing-mrp.html",
-      "sha256": "65bf0b71815b5d43ed9de9da87f75ab8c5435c474ff1dc26aa7156b9e7763ef2",
+      "sha256": "56063d922dc83a9e900a37c24919a3093f01dd7e08cf022694c8936858c03071",
       "sources": [
         "docs/kb/**/*.md",
         "internal/kb/*.go",
@@ -361,7 +505,7 @@
     },
     {
       "path": "internal/kb/content/articles/network-planning.html",
-      "sha256": "9d50eef9ac80dcbb375576cdaeebadfa2cf6461ea093a9ae043363aeecf1eaed",
+      "sha256": "c2c0a1a5db27d6c241e5341dcf41c3293b3075d78ae2c0d97d217a8ac595295e",
       "sources": [
         "docs/kb/**/*.md",
         "internal/kb/*.go",
@@ -370,7 +514,7 @@
     },
     {
       "path": "internal/kb/content/articles/oms-order-management.html",
-      "sha256": "7772a5d1d4c1817c53c30294cbac9c1825fb745099ed7a9ddf5e65d052578799",
+      "sha256": "f503b2debec27841d4c27d0335cf4f944321b33fe744a0397c4232c1b27744fa",
       "sources": [
         "docs/kb/**/*.md",
         "internal/kb/*.go",
@@ -379,7 +523,7 @@
     },
     {
       "path": "internal/kb/content/articles/open-a-shop-and-make-your-first-sale.html",
-      "sha256": "6666c0eb639ad8c7d2b20484438ff9b56adfb0e1672ecd957087d0926598a0bc",
+      "sha256": "a20649c557410d018ac4c03ce7d114be69f7a34ab7666366b73c2d7ef5220e78",
       "sources": [
         "docs/kb/**/*.md",
         "internal/kb/*.go",
@@ -388,7 +532,7 @@
     },
     {
       "path": "internal/kb/content/articles/pim-product-groups.html",
-      "sha256": "960cb3721b9d61f4428a7a06460aa0c3f9361e671f5c9ede816cf8a201935688",
+      "sha256": "750d8a7aa69df03161af28c36c7d195fe2eec532f2844bf901e41ab0421df2bc",
       "sources": [
         "docs/kb/**/*.md",
         "internal/kb/*.go",
@@ -397,7 +541,7 @@
     },
     {
       "path": "internal/kb/content/articles/pim-pxm.html",
-      "sha256": "8cb3ae423140c082bb1f32aea89cd9c9ba465267995deb03ca3391594398827e",
+      "sha256": "33479e46be3e70d76650b3a78e7ee43e0f063c6de0e2e2457f771ee39b04b984",
       "sources": [
         "docs/kb/**/*.md",
         "internal/kb/*.go",
@@ -406,7 +550,7 @@
     },
     {
       "path": "internal/kb/content/articles/place-hold.html",
-      "sha256": "3dbab0f1a964441ad2edc6ea3ccf21a764fec9eb6e03ca1bdfd80a7a1f0e0fa2",
+      "sha256": "8aacb17ed7080bd21a3ac455cd3a05c48d154e82b6e703f9977e1f618b30d72e",
       "sources": [
         "docs/kb/**/*.md",
         "internal/kb/*.go",
@@ -415,7 +559,7 @@
     },
     {
       "path": "internal/kb/content/articles/platform-control-panel.html",
-      "sha256": "801d6fe45554b6d759c54ad2390cfd716e9315932ac6fd622633a838fe0cf5ca",
+      "sha256": "a5979ff207331879c2aafa06acea43d521eb24868a9d82b34eec8a07d3883417",
       "sources": [
         "docs/kb/**/*.md",
         "internal/kb/*.go",
@@ -424,7 +568,7 @@
     },
     {
       "path": "internal/kb/content/articles/pos-operations.html",
-      "sha256": "57335fc9caf1bd288b49f35e23bc1eb6a194c089ac1e88ba4e0bb75a60e5990f",
+      "sha256": "60d0db1fb527369d0c0242ecd65759f007ac2aff36d4c2d096845c302fa4e772",
       "sources": [
         "docs/kb/**/*.md",
         "internal/kb/*.go",
@@ -433,7 +577,7 @@
     },
     {
       "path": "internal/kb/content/articles/printing-stickers-and-documents.html",
-      "sha256": "50715ac1de268b2e9a261e917e04f6282b6264205a022503ea3217d162f56dc5",
+      "sha256": "9f9279561070f200a0c6c69dd9844f25b965798c1906e4e76794a603031c15b8",
       "sources": [
         "docs/kb/**/*.md",
         "internal/kb/*.go",
@@ -442,7 +586,7 @@
     },
     {
       "path": "internal/kb/content/articles/privacy-approvals.html",
-      "sha256": "9aba4d3daecaade38deb100637fa34f69cd1eda560acc85a0d7ea8360785c012",
+      "sha256": "626b660657112ab7d6a49c0e43617e80cb8d5a69187ff1a73d93b8d15fbcb735",
       "sources": [
         "docs/kb/**/*.md",
         "internal/kb/*.go",
@@ -451,7 +595,7 @@
     },
     {
       "path": "internal/kb/content/articles/procurement.html",
-      "sha256": "143d738a0f137d70e30c6e127e9b6202e6a4b9be5c3b548a4a73559d51559c04",
+      "sha256": "6b1eaca9959b143153692e83e9f5c8c333fceb754d58b6ea0398297d9e894901",
       "sources": [
         "docs/kb/**/*.md",
         "internal/kb/*.go",
@@ -460,7 +604,7 @@
     },
     {
       "path": "internal/kb/content/articles/public-api-actions-reports-webhooks.html",
-      "sha256": "bcf18b2b602fbe23c761263ddfd118da226fe953afe51d4b8268ff101b129077",
+      "sha256": "8c55bf9c043fd6efe7de278245756be8833ae6c18c2358767aea40fa1f3aae2f",
       "sources": [
         "docs/kb/**/*.md",
         "internal/kb/*.go",
@@ -469,7 +613,7 @@
     },
     {
       "path": "internal/kb/content/articles/public-api-authentication.html",
-      "sha256": "b22baaf37b22b5381685cc3d182a08f1a811e0e0980d880c21dae7b1825bbb7f",
+      "sha256": "3dc7ead1af7cf69711cf685aa6c2133e859fd00cf3c9d728a6a225ea0bd74202",
       "sources": [
         "docs/kb/**/*.md",
         "internal/kb/*.go",
@@ -478,7 +622,7 @@
     },
     {
       "path": "internal/kb/content/articles/public-api-idempotency.html",
-      "sha256": "b6c4177d613fca62d89bd97fbf3f8c2f9d9ef1c6e7c5fbdaa20682648a3de8cb",
+      "sha256": "6d8272a990dcf19e3ac57cb8572c955fd3c160d6bb3aec7018d461f3794542cc",
       "sources": [
         "docs/kb/**/*.md",
         "internal/kb/*.go",
@@ -487,7 +631,7 @@
     },
     {
       "path": "internal/kb/content/articles/public-api-records.html",
-      "sha256": "6067b9c8795b3e24b2951e2dcd6156eeb59e5ed1bf46e04dcf87be5879063f5d",
+      "sha256": "19dd69fcf4d264948abb1e0b59df1a730edf17d6ac23c5560ae3143f7dc3c441",
       "sources": [
         "docs/kb/**/*.md",
         "internal/kb/*.go",
@@ -496,7 +640,7 @@
     },
     {
       "path": "internal/kb/content/articles/purchase-contracts-and-service-entries.html",
-      "sha256": "27eb3437b08d906696e04db6ab31bad7a54a57a8614a2a44f0eeb4ba96d16918",
+      "sha256": "090e9f4b26322e419fb591fad7180a0ffd38d38ed7554d3147e45d6cf8526e5d",
       "sources": [
         "docs/kb/**/*.md",
         "internal/kb/*.go",
@@ -505,7 +649,7 @@
     },
     {
       "path": "internal/kb/content/articles/release-notes.html",
-      "sha256": "f99625b3956e10707a279d66b1fb2b7de8dc063ad31a8ff735c30870e32121b4",
+      "sha256": "5182662cb32928d0f1d3e75211698e5d4a8c81e7547d2a8730ad2e09343ce5eb",
       "sources": [
         "docs/kb/**/*.md",
         "internal/kb/*.go",
@@ -514,7 +658,7 @@
     },
     {
       "path": "internal/kb/content/articles/report-catalog-2.html",
-      "sha256": "78296efc706b194f90b28a03e4f304b00faf1ca0492c581ebf8f7d22ff602e64",
+      "sha256": "fcf333d79f6e8cef54d9673adb96385f2a6c5b81ba46d41d8fc9bb7341313aaa",
       "sources": [
         "docs/kb/**/*.md",
         "internal/kb/*.go",
@@ -523,7 +667,7 @@
     },
     {
       "path": "internal/kb/content/articles/report-catalog-3.html",
-      "sha256": "e45f3d7d735d7f23441c514f94695730cfad6806b1850b2904829cc2b13baad3",
+      "sha256": "c905ebe540cb65c63dd0cf784193be22b4a49b3ec0477682aed15fe94da1b22d",
       "sources": [
         "docs/kb/**/*.md",
         "internal/kb/*.go",
@@ -532,7 +676,7 @@
     },
     {
       "path": "internal/kb/content/articles/report-catalog-4.html",
-      "sha256": "fc581f62bbbe48a41b5db953b750b8fe8a375a7de6ef2ee0967b6807726edc87",
+      "sha256": "745844d9635cc7270b1caecde409a3b37224e7a7ad07f0076bbece9037f24d04",
       "sources": [
         "docs/kb/**/*.md",
         "internal/kb/*.go",
@@ -541,7 +685,7 @@
     },
     {
       "path": "internal/kb/content/articles/report-catalog-5.html",
-      "sha256": "a9f3036b7335037368c09302b5626a8a5b147b9bf0a98c2eeba608d9d5e3649d",
+      "sha256": "f1dc0f68f4b85cf8473699796dfdbaa551200efe3ea5da365e66ca1d7f753243",
       "sources": [
         "docs/kb/**/*.md",
         "internal/kb/*.go",
@@ -550,7 +694,7 @@
     },
     {
       "path": "internal/kb/content/articles/report-catalog.html",
-      "sha256": "ac986c8eed54bbd1d81af9a7d1896993b84cb6c482b756e3864a44d32edb7012",
+      "sha256": "cc3c7ee94d74bbd58a1a7a7b8fee1fbde3ac7bdf2d79637d6be6310359d112cd",
       "sources": [
         "docs/kb/**/*.md",
         "internal/kb/*.go",
@@ -559,7 +703,7 @@
     },
     {
       "path": "internal/kb/content/articles/returns-and-refunds.html",
-      "sha256": "d75d6e57fcf077b6fe0cfd0820fb84b0b32dbfcbaab0c7bb6cfbce2ee8302d03",
+      "sha256": "7490ed12467f9b5e932d73f258abc026089729d1f47110e2c5ee0584db69aa1d",
       "sources": [
         "docs/kb/**/*.md",
         "internal/kb/*.go",
@@ -568,7 +712,7 @@
     },
     {
       "path": "internal/kb/content/articles/rf-lot-and-serial.html",
-      "sha256": "e57cbde2f6974a4d2b2133d6eed6d0348a554784e708969185453e1adb84822a",
+      "sha256": "156e7c8a5bf8af0fdeb9993176246a482fc2fc5db98561e5762cd1575bb8ec9a",
       "sources": [
         "docs/kb/**/*.md",
         "internal/kb/*.go",
@@ -577,7 +721,7 @@
     },
     {
       "path": "internal/kb/content/articles/role-journeys-overview.html",
-      "sha256": "6dba237d95b7c97baf1b9f44e4f3d368dd2314bfad6419d78c549a4eb6937b05",
+      "sha256": "815b2c36f350b7e1256397223025b0974b1b0cac4d90885ff2b384696e6125f0",
       "sources": [
         "docs/kb/**/*.md",
         "internal/kb/*.go",
@@ -586,7 +730,7 @@
     },
     {
       "path": "internal/kb/content/articles/security-approvals.html",
-      "sha256": "2d2c99f84565c50719c0d31e4b8a745cb2b2c27cf9443eb8012315f62aaa3d6b",
+      "sha256": "883ccc7c8d5c0287a48c3802eba4ebd19f0a6632c9caad4e5d0676c7904f1489",
       "sources": [
         "docs/kb/**/*.md",
         "internal/kb/*.go",
@@ -595,7 +739,7 @@
     },
     {
       "path": "internal/kb/content/articles/settings-and-configuration.html",
-      "sha256": "697f7e392e46a1959de7a4eb706aaeadc2cd98155b107b81c5e78091c4d190d0",
+      "sha256": "5af665817f58fe4855a1df4cb76ce4b75e51004c3e558969c2461051cbf620d3",
       "sources": [
         "docs/kb/**/*.md",
         "internal/kb/*.go",
@@ -604,7 +748,7 @@
     },
     {
       "path": "internal/kb/content/articles/shopify.html",
-      "sha256": "2cbe7a13c7dff10a1ccc90443209b00a1aead50485c2f98ced8ddb1dffd32dc4",
+      "sha256": "3e5f06a4db0a5b7265373495520d5eb81d792903a2ebc3454326a2b2d6237674",
       "sources": [
         "docs/kb/**/*.md",
         "internal/kb/*.go",
@@ -613,7 +757,7 @@
     },
     {
       "path": "internal/kb/content/articles/sortation.html",
-      "sha256": "d255d1dff76f079a3b31a2d136e149bff56424e9a132032a441fc6040232720e",
+      "sha256": "98692526de1952ce36093baaf39e529685bddf4625618fc022c9ad29de77f9ae",
       "sources": [
         "docs/kb/**/*.md",
         "internal/kb/*.go",
@@ -622,7 +766,7 @@
     },
     {
       "path": "internal/kb/content/articles/subscription.html",
-      "sha256": "3a42f9ae6b48605c4aef81a81c1645fa68289ddac3ba15a1b8580766d3accdeb",
+      "sha256": "7b613b49e8d1aea1e400e00700b68498aaca8c296d774b40eaef5c95cf556828",
       "sources": [
         "docs/kb/**/*.md",
         "internal/kb/*.go",
@@ -631,7 +775,7 @@
     },
     {
       "path": "internal/kb/content/articles/supplier-portal.html",
-      "sha256": "425a8f945097ce58a816ce0e691fa52c658f4925658bed450a157b07504f1a0c",
+      "sha256": "ecda237035e0b8c3509ac24fce272c200c1f546e0e92cd4da1a689870b2b23c0",
       "sources": [
         "docs/kb/**/*.md",
         "internal/kb/*.go",
@@ -640,7 +784,7 @@
     },
     {
       "path": "internal/kb/content/articles/traceability-batch-serial.html",
-      "sha256": "a3f0500c80f395cbdcc437742f68c82f6717c03280e7d26f74ae68ae8a541242",
+      "sha256": "5665205e2e7374f1ea221420807024eeb8468741719bc77729f2b9abd0c0d2ae",
       "sources": [
         "docs/kb/**/*.md",
         "internal/kb/*.go",
@@ -649,7 +793,7 @@
     },
     {
       "path": "internal/kb/content/articles/troubleshooting-index.html",
-      "sha256": "bb6ff285bc3917e1200f39eb9117d5bcc8e85de5bf54e3cfe01321e2b85574ae",
+      "sha256": "0835938bcc8a912d280bad117071fd7c9385dd2cb6ca1032df86ca7edf42270b",
       "sources": [
         "docs/kb/**/*.md",
         "internal/kb/*.go",
@@ -658,7 +802,7 @@
     },
     {
       "path": "internal/kb/content/articles/using-task-help.html",
-      "sha256": "0556eaa85a20fb23479681f0f9091724778d725143beb18ab57335eb7f09f11c",
+      "sha256": "396907a81e90951a37f9b07925e993b19bd952135ec24150b1a39aecda076745",
       "sources": [
         "docs/kb/**/*.md",
         "internal/kb/*.go",
@@ -667,7 +811,7 @@
     },
     {
       "path": "internal/kb/content/articles/what-is-this-system.html",
-      "sha256": "708cb87178af5435e43fd8a8e6fd36dd0dcfe137d5b51a4f627442ba3fb1aee0",
+      "sha256": "c13eb56de095f7bcd3efc36b353b944b972283e98cae10d2af64b28d34454157",
       "sources": [
         "docs/kb/**/*.md",
         "internal/kb/*.go",
@@ -676,7 +820,16 @@
     },
     {
       "path": "internal/kb/content/articles/wms-start-here.html",
-      "sha256": "768369b8b64039616cb0b62f687d18eab7586f533a97aa706e217d4b8f4c738e",
+      "sha256": "3556ccb66b13f0deb27b7b2f0f799c535f8f3941f998d9de8834202b479e13b6",
+      "sources": [
+        "docs/kb/**/*.md",
+        "internal/kb/*.go",
+        "cmd/genkb/main.go"
+      ]
+    },
+    {
+      "path": "internal/kb/content/articles/workflows.html",
+      "sha256": "bd3a054eeadbb1f510fefae337f84cfe114d3f6090253c76016a9da04779661a",
       "sources": [
         "docs/kb/**/*.md",
         "internal/kb/*.go",
@@ -685,7 +838,7 @@
     },
     {
       "path": "internal/kb/content/articles/yard-board.html",
-      "sha256": "98b2ac53c9151936b961393ba288848ba1f369e94f742ec26f9217aa6c6335bc",
+      "sha256": "16a5869e570bf6767dd545fcd6da38a2c72d85b1ba065d9eb60a26dcbbf1d1a9",
       "sources": [
         "docs/kb/**/*.md",
         "internal/kb/*.go",
@@ -703,7 +856,7 @@
     },
     {
       "path": "internal/kb/content/img/cycle-count.webp",
-      "sha256": "b68c67b1d33fc985cc99f4ad06d3594d64d86966e07d6efe369c6e38cabbfdae",
+      "sha256": "a0cfb4bffde245dad73c10bf6a0e235e62b82663c9b724f9478524ddc5f1cb9a",
       "sources": [
         "docs/kb/**/*.md",
         "internal/kb/*.go",
@@ -712,7 +865,7 @@
     },
     {
       "path": "internal/kb/content/img/expense-claim-new.webp",
-      "sha256": "5f4af9ed4c7287ec973d0d18e87b65df9344276036a091d5d0350c5679c7b882",
+      "sha256": "fdfd1cc4822478031f7fb353f652bbbb36f5500700e5d36567975119a245dbbf",
       "sources": [
         "docs/kb/**/*.md",
         "internal/kb/*.go",
@@ -757,7 +910,7 @@
     },
     {
       "path": "internal/kb/content/img/oms-order-new.webp",
-      "sha256": "0cd9b5cf7495a6edac3c6520c2c08d543ac9f0d2476e5adfdd44282db38f01cd",
+      "sha256": "3e90b11bee3ddde49f979e05987743d195b666e2c99c33ab90d72452c4cdcad6",
       "sources": [
         "docs/kb/**/*.md",
         "internal/kb/*.go",
@@ -766,7 +919,7 @@
     },
     {
       "path": "internal/kb/content/img/po-composer.webp",
-      "sha256": "5cc33f6dac34c82749c62fd1831f7ba4ad81fda8b0f0a1b28d293e6cf1828bf6",
+      "sha256": "f25768a9bde487aa3b0b9e5d200bd7280ec1334412991dfa9ed0935d60446b8a",
       "sources": [
         "docs/kb/**/*.md",
         "internal/kb/*.go",
@@ -775,7 +928,7 @@
     },
     {
       "path": "internal/kb/content/img/pos-sale.webp",
-      "sha256": "5744b684a296d556bc331916a347c5f7d9ded06d8034b42207cd9176312f5bdd",
+      "sha256": "90e9f71daaea81318ff0ce4f4c77ae4044352acd2b4161d136149b4847913a24",
       "sources": [
         "docs/kb/**/*.md",
         "internal/kb/*.go",
@@ -802,7 +955,7 @@
     },
     {
       "path": "internal/kb/content/img/production-order-new.webp",
-      "sha256": "4d429026e9a9f2215897eee587585ec7f8bef08d0359db198313a6a6b483c9ad",
+      "sha256": "ced72969a6da020821a129ed31d6b45404bb3bdf4f49aa760285dec2a2626f7a",
       "sources": [
         "docs/kb/**/*.md",
         "internal/kb/*.go",
@@ -847,7 +1000,7 @@
     },
     {
       "path": "internal/kb/content/img/transfer-new.webp",
-      "sha256": "d73dcd8f966ce8c54f3c7b961a12f8656a021a7ed24e37292eb3d87fa1aa6b53",
+      "sha256": "47c7e034ef308ac9c8ba78d60a6c31777a692a36c0c3ba4fe38a061dcaf9f908",
       "sources": [
         "docs/kb/**/*.md",
         "internal/kb/*.go",
@@ -865,7 +1018,7 @@
     },
     {
       "path": "internal/kb/content/index.json",
-      "sha256": "926df74ba30dcae26c2c391e02a109340681211618070378ce2fbc6793e6d9d1",
+      "sha256": "c2352a685fa726bd200f8ed7bffc45844fafe85d1b9b09bff99e685c30d4ffe3",
       "sources": [
         "docs/kb/**/*.md",
         "internal/kb/*.go",
@@ -874,7 +1027,7 @@
     },
     {
       "path": "internal/kb/content/search.json",
-      "sha256": "dacc132f8b19f28bc99e579eaec7a81b50b180a224d74424feb58b03a9e0ef44",
+      "sha256": "3a718d814c51377d0fe031b9190a3b476a05f1581058615438ba15e38eb20892",
       "sources": [
         "docs/kb/**/*.md",
         "internal/kb/*.go",

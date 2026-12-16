@@ -1434,6 +1434,11 @@ export async function openPOSPaymentStep(t) {
   const smSel = document.getElementById('pos-salesman');
   if (due <= 0 && salesmanMode === 'Off') return { reference: '' };
   const salesmen = smSel ? [...smSel.options].filter(o => o.value).map(o => ({ id: o.value, name: o.textContent })) : [];
+  // 553.3: with nobody to pick, Save bill stayed grey and said nothing.
+  if (salesmanMode === 'Mandatory' && !salesmen.length) {
+    await showCustomAlert('This store has no salesman yet. Add one in Setup → Sales → Salesman.', 'Salesman');
+    return null;
+  }
   // The split already chosen for this bill, else the whole bill on the tender used last.
   const sel = document.getElementById('pos-payment-mode');
   let last = sel && sel.selectedOptions[0] ? (sel.selectedOptions[0].dataset.tender || sel.value) : '';

@@ -105,6 +105,7 @@ func postMaintenanceCostTx(tx *sql.Tx, tenantID, schema, orderID string, data ma
 	}
 	sort.Strings(locs)
 	for _, loc := range locs {
+		keepForOrders(schema, SettingReservedMoves, byLocation[loc]) // 556.4
 		_, ledger, err := PostInventoryLedgerWithVoucherTx(tx, schema, loc, byLocation[loc], false)
 		if err != nil {
 			return err

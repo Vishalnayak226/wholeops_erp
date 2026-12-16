@@ -357,7 +357,7 @@ func gstr1CanonicalDoc(c *gstr1Ctx, doctype, id string, data map[string]interfac
 	d.export = gstr1ExportType(src)
 	d.sbNum, d.sbDate, d.sbPort = strField(src, "shipping_bill_no"), strField(src, "shipping_bill_date"), strField(src, "port_code")
 	sellerState := d.gstin[:2]
-	d.pos = firstNonEmpty(strField(src, "place_of_supply"), doc.BuyerDtls.Pos, sellerState)
+	d.pos = firstNonEmpty(doc.BuyerDtls.Pos, sellerState) // billPlaceOfSupply's
 	if len(d.pos) > 2 {
 		d.pos = d.pos[:2]
 	}

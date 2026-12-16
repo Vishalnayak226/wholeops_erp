@@ -6,11 +6,11 @@ status: draft
 owner: security-owner
 approvers: [documentation-maintainer, security-owner]
 audience: [customers, prospective customers, security-owner]
-applies_to: source release 0.1.0; configuration-specific acceptance required
+applies_to: production as of 2026-12-16 (0.47.0); configuration-specific acceptance required
 authority: proposed-policy
 confidentiality: customer
-last_verified: 2026-09-16
-review_by: 2026-10-16
+last_verified: 2026-12-16
+review_by: 2027-03-16
 supersedes: none
 superseded_by: none
 ---
@@ -44,36 +44,32 @@ tenant's schema by the application layer, not by a shared table with a
 detail (numbered, for anyone doing a deeper review) is in
 [threat-model.md](threat-model.md) §3.
 
-**Notable, and unusual for a vendor of this kind: the entire source tree is
-publicly auditable.** This is an open-source project
-(`github.com/Vishalnayak226/wholeops_erp`, public repository) — every control
-described in this pack, including the ones that are incomplete, is visible in
-the actual code, not asserted in a slide. That is a stronger transparency
-position than most vendors offer, and it is also why this pack is careful not
-to describe *specific unpatched weaknesses* — those would be a public roadmap
-for an attacker in a way that a closed-source vendor's equivalent gap would
-not be.
+**A customer's reviewer can read the source.** Every control described in this
+pack, including the ones that are incomplete, can be checked in the code itself
+on request. This pack does not describe *specific unpatched weaknesses*: those
+would be a roadmap for an attacker.
 
 ## 2. Deployment and shared-responsibility model
 
 The only configuration with production evidence today is a **single
-self-hosted box**: one droplet, systemd-managed application, PostgreSQL on
-the same host over loopback, Caddy terminating TLS in front of it
-([threat-model.md](threat-model.md) §1.1, configuration D1). An optional mode
-(D2) adds per-tenant hostnames with automatic per-tenant TLS certificate
-issuance.
+self-hosted box** behind Cloudflare: one droplet, systemd-managed application,
+PostgreSQL on the same host over loopback, Caddy in front of it
+([threat-model.md](threat-model.md) §1.1, configuration D2). Each client has
+its own address, and a session works only on the address of its own client.
+The server accepts web traffic from Cloudflare alone.
 
 | Responsibility | Who owns it |
 |---|---|
 | Application code, its own vulnerabilities and their fixes | This project (see §5, §6) |
-| TLS certificate issuance and renewal | Caddy, automatically, on this project's deployment |
+| TLS certificates | Cloudflare for visitors; a Cloudflare origin certificate between Cloudflare and the server |
 | Physical/network security of the host | Whoever hosts the deployment (today: a single DigitalOcean droplet — see the third-party inventory, §8) |
 | Tenant configuration choices (roles granted, MFA enforcement, retention settings) | The tenant administrator |
 | Data the tenant chooses to import, and its accuracy | The tenant |
 
 ## 3. Encryption, keys, backup and disaster recovery
 
-**Encryption.** TLS in transit (Caddy). At rest: connector credentials
+**Encryption.** TLS in transit, to Cloudflare and again from Cloudflare to the
+server. At rest: connector credentials
 (Shopify/BigCommerce/Magento tokens) and nightly backups are AES-256-GCM/
 AES-256 encrypted; passwords are bcrypt-hashed, never stored plain. Full key
 inventory — what each key protects and how it rotates — is public in
@@ -83,12 +79,11 @@ deserves a real answer, not "trust us."
 
 **Backup and DR**, honestly, gaps included: nightly encrypted `pg_dump`,
 14-day on-box retention (`docs/operations/backup-restore.md`), a documented
-and scriptable monthly restore-drill procedure. **Two known gaps, not
-hidden:** there is no off-box backup copy today (losing the host loses the
-backups with it — tracked, not silently accepted), and automated
-failure-alerting on a missed nightly backup exists in the code but needs one
-operator-set environment variable to actually fire (tracked as an existing
-open item). A customer whose contract requires an RPO/RTO commitment beyond
+and scriptable monthly restore-drill procedure. A missed or failed backup
+alerts the operator's phone (live since 2026-12-13). **One known gap, not
+hidden:** there is no off-box backup copy today, so losing the host loses the
+backups with it. The copy to separate storage and recovery to any minute are
+built and drilled, and not yet switched on in production. A customer whose contract requires an RPO/RTO commitment beyond
 what a 14-day on-box daily backup provides should raise that explicitly
 before relying on this deployment as-is.
 
@@ -100,10 +95,15 @@ maker-checker approval engine for controlled actions (discounts over
 threshold, refunds, master-data changes) — an initiator cannot approve their
 own controlled action by default. Every authenticated route is classified and
 tested against exactly this ([verification-standards-matrix.md](verification-standards-matrix.md)
-ASVS V4/V8 rows). A closed, fully product-wide "one authorization contract"
-spanning every object/field/action/tenant/scope combination is in progress,
-not yet complete — named honestly in the same matrix rather than implied
-finished.
+ASVS V4/V8 rows). Two-step login is enforced by role on every production
+client since 2026-12-13.
+
+**Support access.** The operator can open a client's account from the platform's
+Control Panel, under the operator's own password and two-step login. It uses a
+support user nobody can sign in as with a password, and a single-use code that
+expires in a minute. Every opening is written to that client's own audit log with
+the operator's name. It does not wait for the client's consent; a client that
+needs that should ask for it in the contract.
 
 ## 5. Logging, incident response and vulnerability process
 
@@ -142,7 +142,7 @@ no third-party penetration test has been engaged (tracked as an open item,
 `20.5`/`26.11.1` in this project's own backlog). This section will be updated
 the day either changes — a customer relying on this pack today is relying on
 this project's own internal testing (unit/integration/adversarial test
-suites already in the codebase) and the public auditability described in §1,
+suites already in the codebase) and on its own reading of the source (§1),
 not on an external attestation.
 
 ## 8. Third-party inventory
@@ -158,12 +158,12 @@ fixes - the current number, supported configuration, open risks and dated
 assurance scope are in the generated
 [security assurance statement](../qa/generated/security-assurance-statement.md),
 which is the current answer whenever this pack and it disagree. **Residual/configuration risks a customer should be
-aware of before go-live**, named rather than buried: MFA is available but not
-mandatory-by-default for every privileged role yet (tracked, `49.2.3`); CSRF/
-strict-CSP hardening is in progress, not complete (`47.8`/`49.4`); no
-off-box backup copy exists today (§3); no independent assessment has been
-performed yet (§7). None of these are hidden findings — every one of them is
-a named, tracked item in this project's own public backlog.
+aware of before go-live**, named rather than buried: no off-box backup copy
+exists today (§3); one server runs everything, with no standby; no independent
+assessment has been performed yet (§7). Each is a tracked item in this
+project's own backlog. Closed since September: two-step login is enforced by
+role, scripts and styles run from our own address only, and a write from
+another site is refused.
 
 ---
 

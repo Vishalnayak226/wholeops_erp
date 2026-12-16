@@ -236,10 +236,11 @@ func issueSalesInvoiceStockTx(tx *sql.Tx, tenantID, schema, invoiceID, userID, d
 		return &ValidationError{Code: "FIN-0517", Message: "choose the store the invoice is issued from - its stock items leave that store's stock"}
 	}
 	markNegativeStockAllowed(tenantID, items)
+	keepForOrders(schema, SettingReservedSales, items) // 556.4
 	_, posted, err := PostInventoryLedgerWithVoucherTx(tx, schema, location, items, false)
 	var short *InsufficientStockError
 	if errors.As(err, &short) {
-		return &ValidationError{Code: "FIN-0517", Message: fmt.Sprintf("only %d of %s at %s - receive or transfer the stock in before posting the invoice", short.Available, short.SKU, location)}
+		return &ValidationError{Code: "FIN-0517", Message: fmt.Sprintf("only %d of %s at %s%s - receive or transfer the stock in before posting the invoice", short.Available, short.SKU, location, keptForOrdersNote(short.Reserved))}
 	}
 	if err != nil {
 		return err

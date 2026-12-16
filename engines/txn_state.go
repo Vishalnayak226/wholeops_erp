@@ -109,6 +109,8 @@ var commandViews = map[string]string{
 	"print.reprint": "reprint", "manufacturing.subcontract": "manufacturing:subcontracting", "pim.ai_photos": "pim:ai-photos",
 	"procurement.purchase_job": "purchase-jobs", // 474.8
 	"pos.cash":                 "pos",           // 495.25: cash in/out is made on the till
+	"production":               "manufacturing", // 556.7
+	"workflow":                 "workflow-log",  // 556.6
 }
 
 func commandView(command string) string {
@@ -151,6 +153,8 @@ var commandLabels = map[string]string{
 	"manufacturing.subcontract.receive_lines": "Job work receipt",
 	"manufacturing.operation.confirm":         "Operation confirmation", // 483.7
 	"pos.cash.movement":                       "Cash in/out",            // 495.25
+	"production.make.bill":                    "Make and bill",          // 556.7
+	"workflow.try":                            "Workflow trial",         // 556.6
 }
 
 func commandLabel(command string) string {

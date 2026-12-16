@@ -83,7 +83,7 @@ func RenderMarkdown(source string) string {
 			slug := r.uniqueSlug(text)
 			out.WriteString("<h" + strconv.Itoa(level) + ` id="` + html.EscapeString(slug) + `">`)
 			out.WriteString(renderInline(text))
-			out.WriteString(` <a class="kb-anchor" href="#` + html.EscapeString(slug) + `" aria-label="Copy link to this section">#</a>`)
+			out.WriteString(` <a class="kb-anchor" href="#` + html.EscapeString(slug) + `" aria-label="Copy link">#</a>`)
 			out.WriteString("</h" + strconv.Itoa(level) + ">\n")
 			i++
 			continue
