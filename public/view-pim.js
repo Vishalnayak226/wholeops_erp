@@ -7,7 +7,7 @@ const { onePageTitle } = await import('./txn-screen.js' + new URL(import.meta.ur
 const PIM_TITLES = {
   dashboard: 'PIM home', products: 'Products', workbench: 'Workbench', reports: 'PIM Reports', 'my-work': 'My Work',
   'workflow-runs': 'Workflow runs', 'media-library': 'Media Library', 'ai-photos': 'AI Photos', 'ai-drafts': 'AI Drafts',
-  drift: 'Listing Drift'
+  drift: 'Listing Drift', 'property-map': 'Property map'
 };
 function openPIMTab(tab) {
   if (!tab) return;
@@ -78,6 +78,11 @@ async function renderPIMView(container) {
   } else if (currentPIMTab === 'value-rules') {
     // 556.5: formulas that fill PIM properties, item prices and website text
     await (await loadViewModule('/view-pim-value-rules.js' + new URL(import.meta.url).search)).renderValueRules(container);
+  } else if (currentPIMTab === 'export-templates' || currentPIMTab === 'import-templates') {
+    // 573.4: templates written column by column, with formulas
+    await (await loadViewModule('/view-pim-templates.js' + new URL(import.meta.url).search)).renderTemplates(container, currentPIMTab.split('-')[0]);
+  } else if (currentPIMTab === 'property-map') {
+    await (await loadViewModule('/view-pim-property-map.js' + new URL(import.meta.url).search)).renderPropertyMap(container);
   } else if (currentPIMTab === 'stewardship') {
     // 47.13.4: who owns each attribute, where its value comes from
     const stw = await loadViewModule('/view-pim-stewardship.js' + new URL(import.meta.url).search);
@@ -1401,7 +1406,7 @@ async function openPIMImportTemplateRun(templateID) {
     <div class="modal-body">
       <p>Template: <strong>${escapeHTMLText(templateID)}</strong></p>
       <div id="pim-import-mapping" role="status">Loading field mapping…</div>
-      <div class="form-group s-1b0f49"><label class="form-label" for="pim-import-file">CSV file</label><input class="form-input" type="file" id="pim-import-file" accept=".csv,text/csv"></div>
+      <div class="form-group s-1b0f49"><label class="form-label" for="pim-import-file">File</label><input class="form-input" type="file" id="pim-import-file" accept=".csv,.xlsx"></div>
       <div id="pim-import-result" role="status"></div>
     </div>
     <div class="modal-footer"><button type="button" class="btn btn-secondary" id="pim-import-close">Close</button><button type="button" class="btn btn-outline" id="pim-import-preview">Preview (no changes)</button><button type="button" class="btn btn-primary" id="pim-import-commit" disabled>Import validated file</button></div>

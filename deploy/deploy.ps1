@@ -101,6 +101,7 @@ function Get-ReleaseSummary([string]$Repo, [string]$Since) {
     # first three on one line.
     $out = foreach ($l in $lines) {
         $t = (($l -replace $garbled, $emDash) -replace $stage, '$1') -replace '"', ''
+        $t = ($t -replace 'https?://\S+', '').Trim()   # 571.4: an ask that was only a link made 0.49.0 read "Https"
         $t = ($t -split '[:;,]', 2)[0].Trim()
         if (-not $t) { continue }
         if ($t.Length -gt 32) { $t = $t.Substring(0, 32); $t = $t.Substring(0, [Math]::Max($t.LastIndexOf(' '), 1)).TrimEnd() + [char]0x2026 }

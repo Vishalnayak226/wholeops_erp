@@ -87,6 +87,8 @@ Do this once a month.
 2. Open **HRM → Payroll → Payroll** and click **+ Run Payroll**. Leave the
    employee empty to pay everyone.
 3. Look at each payslip. An absent day without leave makes the pay less.
+   Someone who joined or left this month is paid only for the days they
+   worked here. Their joining and exit dates must be on their record.
 4. All right? Click **Post all**. Now it is in the books.
 
 > [!WARNING]

@@ -406,16 +406,20 @@ const loadedViewModules = new Map();
 const viewModuleLoadAttempts = new Map();
 // 53.17: VIEW_MODULE_VERSION busts lazy view modules' cache after a deploy (the release bumps it
 // with index.html's app.js?v=); viewModuleCacheBust is set by Reset so it re-fetches them too.
-const VIEW_MODULE_VERSION = '126';
+const VIEW_MODULE_VERSION = '127';
 let viewModuleCacheBust = '';
 function loadViewModule(src) {
+  // 573.8: a screen that loads another passes its own query on (import.meta.url);
+  // the version is put on here, once. One file under two addresses runs twice, each
+  // copy with its own memory: after a PIM page, + New Purchase Order did nothing.
+  src = src.split('?')[0];
   if (loadedViewModules.has(src)) return loadedViewModules.get(src);
   const attempt = (viewModuleLoadAttempts.get(src) || 0) + 1;
   viewModuleLoadAttempts.set(src, attempt);
   const params = [`v=${VIEW_MODULE_VERSION}`];
   if (viewModuleCacheBust) params.push(`reset=${viewModuleCacheBust}`);
   if (attempt > 1) params.push(`retry=${attempt}`);
-  const requestURL = `${src}${src.includes('?') ? '&' : '?'}${params.join('&')}`;
+  const requestURL = `${src}?${params.join('&')}`;
   // 49.4.3: classes that replaced inline style attributes in view code.
   const pending = Promise.all([import(requestURL), loadViewStyles('view-inline.css')]).then(([module]) => {
     Object.assign(window, module);
@@ -4831,6 +4835,7 @@ const MENU_PERMISSION_MAP = {
   'menu-pim-markdown': { doctypes: ['MarkdownPlan'] },
   'menu-pim-drift': { doctypes: ['Item'] },
   'menu-pim-value-rules': { doctypes: ['PIMValueRule'] }, // 556.5
+  'menu-pim-property-map': { doctypes: ['ProductAttributeDef'] }, // 573.6
   'menu-pim-category-rules': { doctypes: ['CategoryAttributeRule'] },
   'menu-pim-ai-photos': { doctypes: ['ProductMedia'], adminOnly: true }, // ask 413: keys and setup
   'menu-pim-products': { doctypes: ['ProductFamily'] }, // 500.2: the Products list reads designs

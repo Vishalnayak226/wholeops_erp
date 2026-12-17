@@ -553,7 +553,7 @@ var catCycleLines = &catSource{Label: "Count line", Doctype: "CycleCountLine", S
 // Label prints and reprints (sticker_print_log).
 func stickerRows(tenantID, schema string, p map[string]string) ([]*catRow, error) {
 	q := fmt.Sprintf(`SELECT id::text, COALESCE(sku, ''), COALESCE(barcode, ''), COALESCE(printed_by, ''), copies, COALESCE(reprint_reason, ''),
-		printed_at, COALESCE(source_doctype, ''), COALESCE(source_doc_id, '') FROM %s.sticker_print_log WHERE TRUE`, schema)
+		printed_at, COALESCE(source_doctype, ''), COALESCE(source_doc_id, ''), COALESCE(outcome, ''), COALESCE(error_detail, '') FROM %s.sticker_print_log WHERE TRUE`, schema)
 	var args []interface{}
 	if v := p["from"]; v != "" {
 		args = append(args, v)
@@ -570,11 +570,14 @@ func stickerRows(tenantID, schema string, p map[string]string) ([]*catRow, error
 	defer rows.Close()
 	var out []*catRow
 	for rows.Next() {
-		var id, sku, barcode, by, reason, srcType, srcID string
+		var id, sku, barcode, by, reason, srcType, srcID, outcome, detail string
 		var copies int
 		var at time.Time
-		if rows.Scan(&id, &sku, &barcode, &by, &copies, &reason, &at, &srcType, &srcID) != nil {
+		if rows.Scan(&id, &sku, &barcode, &by, &copies, &reason, &at, &srcType, &srcID, &outcome, &detail) != nil {
 			continue
+		}
+		if outcome == StickerPrintFailed { // 572.1: asked for, never printed
+			reason = strings.TrimSuffix("Not printed: "+detail, ": ")
 		}
 		out = append(out, &catRow{ID: id, CreatedBy: by, Created: at, H: map[string]interface{}{"sku": sku, "barcode": barcode,
 			"reason": firstNonEmpty(reason, fmt.Sprintf("Printed %d from %s %s", copies, srcType, srcID)), "source_doctype": srcType, "source_id": srcID}})

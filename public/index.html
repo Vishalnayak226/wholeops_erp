@@ -582,6 +582,12 @@
               <li><a class="menu-item" id="menu-pim-feeds" data-go="pim:feeds" data-like="menu-pim"><span>Feeds</span></a></li>
               <li><a class="menu-item" id="menu-pim-drift" data-go="pim:drift" data-like="menu-pim"><span>Listing Drift</span></a></li>
             </ul></li>
+            <!-- 573.4: what goes out, what comes in, and where each property is used. -->
+            <li class="has-subflyout"><a class="menu-item submenu-parent">Import and export</a><ul class="menu-subflyout">
+              <li><a class="menu-item" id="menu-pim-export-templates" data-go="pim:export-templates" data-doctype="PIMExportTemplate"><span>Export Templates</span></a></li>
+              <li><a class="menu-item" id="menu-pim-import-templates" data-go="pim:import-templates" data-doctype="PIMImportTemplate"><span>Import Templates</span></a></li>
+              <li><a class="menu-item" id="menu-pim-property-map" data-go="pim:property-map" data-like="menu-pim"><span>Property Map</span></a></li>
+            </ul></li>
             <li class="has-subflyout"><a class="menu-item submenu-parent">Data quality</a><ul class="menu-subflyout">
               <li><a class="menu-item" id="menu-pim-stewardship" data-go="pim:stewardship" data-like="menu-pim"><span>Stewardship</span></a></li>
               <li><a class="menu-item" id="menu-pim-category-rules" data-go="pim:category-rules" data-like="menu-pim"><span>Category Rules</span></a></li>
@@ -1006,11 +1012,11 @@
   <div id="bol-print-area"></div>
 
   <!-- 297.1: db.js carries the view-module version, bumped with app.js?v= at release (G4). -->
-  <script src="/db.js?v=126"></script>
+  <script src="/db.js?v=127"></script>
   <!-- 21.14: this app's first Web Component - plain <script>, no build
        step, registers <erp-typeahead> globally before app.js runs. -->
   <script src="/components/erp-typeahead.js?v=2"></script>
-  <script src="/app.js?v=126"></script>
+  <script src="/app.js?v=127"></script>
   <!-- 234.5: print-agent.js loads from app.js -->
 </body>
 </html>

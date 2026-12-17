@@ -44,6 +44,47 @@ Started as a static, client-side HTML dashboard. Brand/Style data lived in a moc
 > This file carries the project genesis/architecture sections plus SS 63 onward.
 > Append new Stage sections here as usual.
 
+## 692. "All recomeneded yes. & Is all modules simplified? PO manufacturing POS, & PIMS where is all attribute/property and template mapping and complex rule logic ... in import and export side ... build some template for me" - templates that fill themselves, and buying counted in presses (2026-12-17, ask 573, Omnichannel ERP planning and build; uncommitted)
+
+- **Templates (573.1-573.5):** each column of an export or import template is a property or a formula in the language of Value Rules. **PIM → Import and export → Export Templates** and **Import Templates**: choose a ready one (8 to send out, 4 to bring in) or a file, see real values beside each column, save and download or import. An import also fills design options, PIM properties and website text; it goes through the product sheet's writer (146.5.4), so every check there holds. A channel's field map takes the same formula. `engines/pim_template_formula.go`, `pim_import_formula.go`, `pim_ready_templates.go` and `.json`, `public/view-pim-templates.js`.
+- **Property Map (573.6):** one line per property: how many items have it, what fills it, where it goes. `engines/pim_property_map.go`.
+- **Rights:** a formula may not read a field the person's role may not see, at saving and at running.
+- **Purchase order (573.7):** **Save and submit** saves and sends for approval in one press.
+- **Two older faults found by the walk, fixed:** after any PIM page, **+ New Purchase Order** showed the list until a reload, because `loadViewModule` fetched `txn-screen.js` under a second address (573.8); after a receipt was posted, **Receive goods** on the next PO opened an empty receipt (573.10).
+- **Counted on screen:** order 1, approval 1; receive, bill and stock 4 when the price is the same as last time, 5 on a first purchase; till 3 for a walk-in, 2 with the customer already on the bill; make, finish and bill 2 (ask 556).
+- **For the owner:** Post all on a first purchase too (573.9, recommended yes).
+- **Existing records:** none change. The migration changes three record types' fields only (a formula box; field and source no longer required).
+- **Checked:** Go tests for each rule, plus the existing PIM, import, channel and permission tests; the browser suite `ask573` on a local copy at phone, tablet and desktop width; ready check green. **Not checked:** an upload to a real marketplace, whose files change (compare headings with the seller panel's own file), and production.
+- Item ids: micro_checklist 573.1-573.10.
+
+## 691. "What is pending not buildable" / "Yes, build both as recommended" - joiners and leavers paid for the days employed, and a refused sticker print says Failed (2026-12-17, ask 572, One-click flows review pending items; engines/hr_payroll.go, engines/hr_payroll_everyone.go, engines/stickers.go, public/sticker-engine.js; uncommitted)
+
+- **Payroll (562.13):** a payslip paid the whole month to someone who joined on the 20th unless HR marked the days before Absent. Salary, PF and ESI now follow the days from joining to leaving, both included; PT, fixed benefits and loan instalments stay whole. Days outside employment have their own figures on the payslip and are not loss of pay. A single run for a period the person was not employed in, or with its dates the wrong way round, is refused; the second used to pay a full month.
+- **Sticker history (572.1):** the row is written before the labels reach the printer, so a refused print looked printed. When the user is shown the failure, the browser now marks that print's rows Failed through the existing print log route; nothing extra is sent for an ordinary print.
+- **Existing records:** none change. The migration adds two blank columns. Posted payslips are never recalculated; a Draft only when payroll is run again.
+- **Checked:** Go tests for both; a local server in a browser, with a stand-in PrintBridge that refused, then printed; ready check green on 0.49.0 plus these files. **Not checked:** a real printer, production.
+- Item ids: micro_checklist 562.13, 572.1.
+
+## 690. "Is ther ERP is matured or neeed maturity? If yes plan and build" - mature in features, not yet in proof; the checks now tell the truth (2026-12-17, ask 575, ERP maturity assessment and plan; uncommitted)
+
+- **The verdict** (575.1, paper `docs/product/maturity-review-2026-12-17.md`): judged from production's own records, not the feature list. No module is missing. One real client (minn) buys, receives, transfers and stocks on it, has made two till bills and entered nothing since 2026-12-10. The rest is proven only on the owner's own client, or only in tests.
+- **Sales checks** (575.2): minn's two failed for eight nights on 139.80 of offers and 0.20 of round-off while every bill was right. They count offers, round-off, deferred revenue and any sales account a posting rule names. A missing posting still shows.
+- **Average cost** (575.3): each item keeps the paise its whole-paisa average could not carry (`item_cost.rounding_paise`), and the two stock value checks count them. Replaying app's own receipts gives app's 0.17. The past is not worked out, so app keeps its 0.17 until a journal is posted.
+- **Channel schedule** (575.4): a channel with no credentials is skipped; on app two such channels had written 15,053 failed runs, 57% of its records.
+- **Needs action** (575.5): a client whose books checks do not tie, with since when, and a client whose prints are refused.
+- **Maturity list** (575.6, 575.7): every entry checked again; four raised to Production (bill return, transfers, production orders, setup workbook), the rest say what is still true. A test fails when a limit names an item that is not open. **Used by, 90 days** counts each client's finished records.
+- **Checked:** a test for each change; 45 existing tests that read the changed parts; Guide's connected month on an empty database (every books check tied, trial balance balanced, no new fault); the maturity page at laptop and phone size; ready check green. **Not checked:** production, until the release.
+- **For the owner** (575.9): minn's idle till, the 0.17 journal on app, and practice runs on app of the parts nobody has used.
+- Item ids: micro_checklist 575.1-575.9.
+
+## 689. "Push all and release. don't ask approval" - 0.49.0 live on app and minn (2026-12-17, ask 571, Wait, push, and release [96f6de])
+
+- **What went live:** asks 560 to 570 (§684-§688): the screen pass, City master and dd/mm/yyyy everywhere, the till without questions, one-press people and warehouse steps, rates with GST on a price list, workflows that send by SFTP, two faster queries.
+- **First candidate failed, the rerun passed:** ask 562 replaced **Mark Attendance** and ask 555's Guide map still named it. Each ask's own check was green; only the combined tree showed it. The test is now a guard test (571.3). The rerun shipped the fix alone, because ask 572 had begun in the same tree.
+- **Deploy:** three migrations, fields and the City list only; no client record changed. edgecheck 29 of 29 on both hosts.
+- **Security scan gap (571.2):** the release gate did not list the SFTP connection or the `golang.org/x/sys` module, both approved by the owner in 556.13. The scan is fixed and asks for the owner's reason at the next release.
+- Item ids: micro_checklist 571.1-571.4 and the ask 571 run header.
+
 ## 688. "Is the erp functinality & what i asked is complted in all module?" / "wms & other hrms & other module is all are like that only less clicks?" - every module counted in clicks, the slow ones given one press (2026-12-17, ask 562, Omnichannel ERP planning and build; uncommitted)
 
 - **The check (562.1):** every line of ask 556 read again against the running software. Orders, till, purchase, PIM and manufacturing held. Missing: publishing to a channel from a workflow, and a ready-made workflow outside 7 modules. HR, warehouse, expenses, assets and quality worked one record at a time.

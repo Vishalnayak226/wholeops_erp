@@ -13,12 +13,15 @@ import (
 	"strings"
 
 	"wholeops_erp/db"
+
+	"github.com/lib/pq"
 )
 
 // Stage 146.5.4: one wide product sheet. Item fields, attributes and content
 // travel in one CSV: plain columns are Item fields, "attr:<attribute code>"
-// columns are attribute values, "content:<language>:<field>" columns are
-// content fields. One preview shows every part; the commit writes nothing if
+// columns are attribute values, "option:<attribute code>" columns are the
+// item's own design options (Colour, Size: 573.2), "content:<language>:<field>"
+// columns are content fields. One preview shows every part; the commit writes nothing if
 // any row of any part fails, then writes all three.
 //
 // It reuses the neighbour import's row cap and upload check
@@ -58,7 +61,7 @@ type sheetContentOp struct {
 
 type sheetCol struct {
 	idx        int
-	kind       string // item, attr, content
+	kind       string // item, attr, option, content
 	name, lang string
 }
 
@@ -66,7 +69,7 @@ func sheetErr(code, msg string) error { return &ValidationError{Code: code, Mess
 
 // classifySheetHeaders sorts the header row into Item, attribute and content
 // columns; anything else is returned as unknown (listed, never guessed at).
-func classifySheetHeaders(schema string, header []string, itemFields map[string]bool) (cols []sheetCol, unknown []string, idCol int) {
+func classifySheetHeaders(schema string, header []string, itemFields map[string]bool, options map[string]DesignAttribute) (cols []sheetCol, unknown []string, idCol int) {
 	idCol = -1
 	unknown = []string{}
 	for i, raw := range header {
@@ -81,6 +84,13 @@ func classifySheetHeaders(schema string, header []string, itemFields map[string]
 				continue
 			}
 			cols = append(cols, sheetCol{idx: i, kind: "attr", name: code})
+		case strings.HasPrefix(lower, "option:"):
+			code := options[strings.ToLower(strings.TrimSpace(h[7:]))].Code
+			if code == "" {
+				unknown = append(unknown, h)
+				continue
+			}
+			cols = append(cols, sheetCol{idx: i, kind: "option", name: code})
 		case strings.HasPrefix(lower, "content:"):
 			parts := strings.SplitN(lower[8:], ":", 2)
 			if len(parts) != 2 || strings.TrimSpace(parts[0]) == "" || !productSheetContentFields[strings.TrimSpace(parts[1])] {
@@ -107,6 +117,13 @@ func ImportProductSheet(ctx context.Context, tenantID string, r io.Reader, userI
 	if err != nil {
 		return nil, err
 	}
+	return importSheetRecords(ctx, tenantID, records, nil, userID, role, commit)
+}
+
+// importSheetRecords is the sheet once it is read: its heading row, then one
+// row an item. refused, when given, is why a row (from the first one below the
+// headings) may not go in, found before the sheet was made.
+func importSheetRecords(ctx context.Context, tenantID string, records [][]string, refused []string, userID, role string, commit bool) (*ProductSheetResult, error) {
 	schema, err := db.GetTenantSchema(tenantID)
 	if err != nil {
 		return nil, err
@@ -121,7 +138,13 @@ func ImportProductSheet(ctx context.Context, tenantID string, r io.Reader, userI
 	}
 
 	res := &ProductSheetResult{Rows: len(records) - 1, Errors: []RowValidationError{}}
-	cols, unknown, idCol := classifySheetHeaders(schema, records[0], itemFields)
+	options := map[string]DesignAttribute{}
+	if m, mErr := GetDesignMatrix(tenantID); mErr == nil {
+		for _, a := range m.Attributes {
+			options[strings.ToLower(a.Code)] = a
+		}
+	}
+	cols, unknown, idCol := classifySheetHeaders(schema, records[0], itemFields, options)
 	res.UnknownHeaders = unknown
 	if idCol < 0 {
 		return nil, sheetErr("PIM-1000", "The sheet needs an id column holding the item code.")
@@ -137,11 +160,17 @@ func ImportProductSheet(ctx context.Context, tenantID string, r io.Reader, userI
 	if fillCode {
 		itemHeaders = append(itemHeaders, "code")
 	}
-	if missing := missingMandatoryColumns(tenantID, "Item", itemHeaders); len(missing) > 0 {
+	body := records[1:]
+	stored, err := sheetStoredItems(schema, body, idCol)
+	if err != nil {
+		return nil, err
+	}
+	// A sheet that only adds to items already here needs no name, HSN or GST
+	// column (573.2); a new item in it is refused on its own row.
+	if missing := missingMandatoryColumns(tenantID, "Item", itemHeaders); len(missing) > 0 && len(stored) == 0 {
 		return nil, &ValidationError{Code: "DATAIM-0164", Message: fmt.Sprintf("uploaded file is missing mandatory column(s): %s", strings.Join(missing, ", "))}
 	}
 
-	body := records[1:]
 	docRows := make([]map[string]interface{}, len(body))
 	var attrOps []sheetAttrOp
 	contentByKey := map[string]*sheetContentOp{}
@@ -159,11 +188,28 @@ func ImportProductSheet(ctx context.Context, tenantID string, r io.Reader, userI
 		}
 		doc := map[string]interface{}{}
 		itemID := cell(idCol)
+		if i < len(refused) && refused[i] != "" { // named by the item pass below
+			docRows[i] = doc
+			continue
+		}
+		picked := map[string]string{} // the item's own design options in this row
 		for _, c := range cols {
 			v := cell(c.idx)
 			switch c.kind {
 			case "item":
 				doc[c.name] = v
+			case "option":
+				if v == "" {
+					continue
+				}
+				if !isImportClearMarker(v) {
+					given := v
+					if v = listedOption(options[strings.ToLower(c.name)], given); v == "" {
+						addErr(rowNo, fmt.Sprintf("%s: %q is not one of its values.", options[strings.ToLower(c.name)].Label, given))
+						continue
+					}
+				}
+				picked[c.name] = v
 			case "attr":
 				if v == "" {
 					continue
@@ -226,6 +272,14 @@ func ImportProductSheet(ctx context.Context, tenantID string, r io.Reader, userI
 		if fillCode && itemID != "" {
 			doc["code"] = itemID
 		}
+		if len(picked) > 0 {
+			doc["variant_option_values"] = mergeItemOptions(firstNonEmpty(importCellText(doc, "variant_option_values"), stored[itemID]), picked)
+			for code, v := range picked { // a Color field on the item says the same as its COLOR option
+				if f := strings.ToLower(code); itemFields[f] && importCellText(doc, f) == "" {
+					doc[f] = v
+				}
+			}
+		}
 		docRows[i] = doc
 	}
 
@@ -248,6 +302,11 @@ func ImportProductSheet(ctx context.Context, tenantID string, r io.Reader, userI
 	}
 
 	pre := pimVariantParentPreflight(tenantID, docRows)
+	for i, why := range refused {
+		if why != "" {
+			pre[i] = why
+		}
+	}
 	items, err := runDocDataImportContext(ctx, tenantID, "Item", userID, role, true, docRows, pre)
 	if err != nil {
 		return nil, err
@@ -325,6 +384,69 @@ func ImportProductSheet(ctx context.Context, tenantID string, r io.Reader, userI
 	}
 	LogAuditEvent(tenantID, userID, "PIM", "PRODUCT_SHEET_IMPORTED", fmt.Sprintf("rows=%d attributes=%d content=%d", res.Rows, res.Attributes, res.Contents))
 	return res, nil
+}
+
+// sheetStoredItems is the items of the sheet that are already here, with the
+// design options each one has.
+func sheetStoredItems(schema string, body [][]string, idCol int) (map[string]string, error) {
+	var ids []string
+	for _, rec := range body {
+		if idCol < len(rec) {
+			if id := sanitizeCSVCell(strings.TrimSpace(rec[idCol])); id != "" {
+				ids = append(ids, id)
+			}
+		}
+	}
+	out := map[string]string{}
+	err := scanRows(db.DB, fmt.Sprintf(`SELECT id, COALESCE(data->>'variant_option_values', '') FROM %s.documents
+		 WHERE doctype = 'Item' AND deleted_at IS NULL AND id = ANY($1)`, schema), func(scan func(...interface{}) error) error {
+		var id, options string
+		err := scan(&id, &options)
+		out[id] = options
+		return err
+	}, pq.Array(ids))
+	return out, err
+}
+
+// listedOption is a value as the attribute's own list writes it; "" when the
+// attribute has a list and the value is not on it.
+func listedOption(a DesignAttribute, value string) string {
+	if len(a.Options) == 0 {
+		return value
+	}
+	for _, o := range a.Options {
+		if strings.EqualFold(o, strings.TrimSpace(value)) {
+			return o
+		}
+	}
+	return ""
+}
+
+// mergeItemOptions lays new options over an item's stored ones
+// ("COLOR:Red;SIZE:6"), keeping the rest.
+func mergeItemOptions(stored string, picked map[string]string) string {
+	kv := parseOptionPairs(stored)
+	for code, v := range picked {
+		for k := range kv {
+			if strings.EqualFold(k, code) {
+				delete(kv, k)
+			}
+		}
+		if !isImportClearMarker(v) {
+			kv[code] = v
+		}
+	}
+	parts := make([]string, 0, len(kv))
+	for k, v := range kv {
+		if v != "" {
+			parts = append(parts, k+":"+v)
+		}
+	}
+	if len(parts) == 0 {
+		return ImportClearMarker
+	}
+	sort.Strings(parts)
+	return strings.Join(parts, ";")
 }
 
 // mergeSheetContent lays the sheet's fields over what is stored (blank cells

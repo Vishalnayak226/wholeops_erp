@@ -257,6 +257,7 @@ func hasPendingContent(tenantID, itemCode, locale string) (bool, error) {
 type channelFieldRule struct {
 	TargetField string
 	SourceField string
+	Formula     bool // 573.3: worked out by a formula, not read from SourceField
 }
 
 // fetchChannelMandatoryFields returns the ChannelFieldMap rows marked
@@ -271,8 +272,8 @@ func fetchChannelMandatoryFields(tenantID, channelID string) ([]channelFieldRule
 		return nil, err
 	}
 	rows, err := db.DB.Query(fmt.Sprintf(`
-		SELECT COALESCE(data->>'source_field', ''), COALESCE(data->>'target_field', '') FROM %s.documents
-		WHERE doctype = 'ChannelFieldMap' AND data->>'channel' = $1 AND data->>'mandatory' = 'Yes'`, schema), channelID)
+		SELECT COALESCE(data->>'source_field', ''), COALESCE(data->>'target_field', ''), COALESCE(data->>'formula', '') <> '' FROM %s.documents
+		WHERE doctype = 'ChannelFieldMap' AND deleted_at IS NULL AND data->>'channel' = $1 AND data->>'mandatory' = 'Yes'`, schema), channelID)
 	if err != nil {
 		return nil, err
 	}
@@ -281,10 +282,10 @@ func fetchChannelMandatoryFields(tenantID, channelID string) ([]channelFieldRule
 	var out []channelFieldRule
 	for rows.Next() {
 		var r channelFieldRule
-		if err := rows.Scan(&r.SourceField, &r.TargetField); err != nil {
+		if err := rows.Scan(&r.SourceField, &r.TargetField, &r.Formula); err != nil {
 			return nil, err
 		}
-		if r.SourceField != "" {
+		if r.SourceField != "" || r.Formula {
 			out = append(out, r)
 		}
 	}
@@ -395,7 +396,12 @@ func CalculateCompleteness(tenantID, itemCode, locale, channelID string) (*Compl
 		}
 		for _, cf := range channelFields {
 			result.TotalChecks++
-			filled, err := channelFieldFilled(tenantID, itemCode, data, cf.SourceField, locale, channelID)
+			var filled bool
+			if cf.Formula { // 573.3: what the formula gives is what is sent
+				filled, err = channelFormulaFilled(tenantID, itemCode, locale, channelID, cf.TargetField)
+			} else {
+				filled, err = channelFieldFilled(tenantID, itemCode, data, cf.SourceField, locale, channelID)
+			}
 			if err != nil {
 				return nil, err
 			}

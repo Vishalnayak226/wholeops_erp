@@ -400,9 +400,21 @@ func handleAgentPrintLog(w http.ResponseWriter, r *http.Request) {
 			Copies            int    `json:"copies"`
 			Status            string `json:"status"`
 			ErrorDetail       string `json:"error_detail"`
+			// 572.1: a sticker print's request key. The call then says whether
+			// that print went out, for the sticker print history; the tries
+			// themselves are already in this log, so nothing is added to it.
+			StickerRequest string `json:"sticker_request"`
 		}
 		if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
 			writeAPIErrorGeneric(w, r, http.StatusUnprocessableEntity, "Invalid request payload")
+			return
+		}
+		if req.StickerRequest != "" {
+			if err := engines.MarkStickerPrint(tenantID, userID, req.StickerRequest, req.Status == engines.StickerPrintFailed, req.ErrorDetail); err != nil {
+				writeAPIErrorGeneric(w, r, http.StatusInternalServerError, err.Error())
+				return
+			}
+			w.WriteHeader(http.StatusNoContent)
 			return
 		}
 		if req.OSPrinterName == "" {

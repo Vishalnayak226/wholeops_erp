@@ -132,7 +132,9 @@
 {"id":"menu-pim-category-rules","page":["New rule"]},
 {"id":"menu-pim-checklists","page":["New Checklist"]},
 {"id":"menu-pim-design-values","page":["Set For Group"]},
+{"id":"menu-pim-export-templates","page":["New template"],"row":["CSV","Excel","Turn off"]},
 {"id":"menu-pim-feeds","page":["New Feed"],"row":["Run"]},
+{"id":"menu-pim-import-templates","page":["New template"],"row":["Import a file","Turn off"]},
 {"id":"menu-pim-markdown","page":["From aged stock","New Plan"]},
 {"id":"menu-pim-media","page":["Deactivate","Download ZIP","Edit Tags","Upload ZIP"]},
 {"id":"menu-pim-my-work","page":["Run a task template"]},
@@ -141,6 +143,7 @@
 {"id":"menu-pim-stewardship","page":["New Entry"],"row":["Impact","Set"]},
 {"id":"menu-pim-submissions","page":["Bulk Import"]},
 {"id":"menu-pim-templates","page":["Load File"]},
+{"id":"menu-pim-value-rules","page":["New rule","Run all"],"row":["Run","Turn off","Undo"]},
 {"id":"menu-pim-workflow-runs","page":["Start run"]},
 {"id":"menu-place-hold","page":["Place Hold"]},
 {"id":"menu-planning-events","page":["Bulk Import"]},
@@ -186,5 +189,6 @@
 {"id":"menu-waves","page":["Bulk Import"]},
 {"id":"menu-wms-billing","page":["Review"]},
 {"id":"menu-wms-standards","page":["New labour standard"],"row":["Preview"]},
+{"id":"menu-workflows","page":["New workflow"],"row":["Set up","Try","Turn off","Turn on"]},
 {"id":"menu-yard-board","page":["Check In Trailer"],"row":["Assign to Door","Check Out","Receive"]}
 ] }

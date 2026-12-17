@@ -742,7 +742,40 @@ type PrintHistoryEntry struct {
 	SourceDocID   string    `json:"source_doc_id,omitempty"`
 	TemplateID    string    `json:"template_id,omitempty"`
 	BatchNo       string    `json:"batch_no,omitempty"`
+	Outcome       string    `json:"outcome,omitempty"` // "Failed" when the print did not go out (572.1)
+	ErrorDetail   string    `json:"error_detail,omitempty"`
 }
+
+// MarkStickerPrint records on a print's history rows whether it went out
+// (572.1). The rows are written when the labels are asked for; the browser
+// then says here that the printer refused them, with its reason, and says so
+// again if a later try gets them out. Only the user who asked for the print
+// can mark it.
+func MarkStickerPrint(tenantID, userID, requestKey string, failed bool, detail string) error {
+	requestKey = strings.TrimSpace(requestKey)
+	if requestKey == "" {
+		return nil
+	}
+	schema, err := db.GetTenantSchema(tenantID)
+	if err != nil {
+		return err
+	}
+	outcome := ""
+	if failed {
+		outcome = StickerPrintFailed
+	} else {
+		detail = ""
+	}
+	if r := []rune(strings.TrimSpace(detail)); len(r) > 500 {
+		detail = string(r[:500])
+	}
+	_, err = db.DB.Exec(fmt.Sprintf(`UPDATE %s.sticker_print_log SET outcome = NULLIF($3, ''), error_detail = NULLIF($4, '')
+		WHERE request_key = $1 AND printed_by = $2`, schema), requestKey, userID, outcome, strings.TrimSpace(detail))
+	return err
+}
+
+// StickerPrintFailed is the history outcome of a print that did not go out.
+const StickerPrintFailed = "Failed"
 
 // GetPrintHistory lists sticker print log entries, most recent first.
 func GetPrintHistory(tenantID string) ([]PrintHistoryEntry, error) {
@@ -752,7 +785,8 @@ func GetPrintHistory(tenantID string) ([]PrintHistoryEntry, error) {
 	}
 	rows, err := db.DB.Query(fmt.Sprintf(`
 		SELECT sku, COALESCE(barcode, ''), printer_code, printed_by, copies, COALESCE(reprint_reason, ''), printed_at,
-		       COALESCE(source_doctype, ''), COALESCE(source_doc_id, ''), COALESCE(template_id, ''), COALESCE(batch_no, '')
+		       COALESCE(source_doctype, ''), COALESCE(source_doc_id, ''), COALESCE(template_id, ''), COALESCE(batch_no, ''),
+		       COALESCE(outcome, ''), COALESCE(error_detail, '')
 		FROM %s.sticker_print_log ORDER BY printed_at DESC LIMIT 200`, schema))
 	if err != nil {
 		return nil, err
@@ -763,7 +797,7 @@ func GetPrintHistory(tenantID string) ([]PrintHistoryEntry, error) {
 	for rows.Next() {
 		var e PrintHistoryEntry
 		if err := rows.Scan(&e.SKU, &e.Barcode, &e.PrinterCode, &e.PrintedBy, &e.Copies, &e.ReprintReason, &e.PrintedAt,
-			&e.SourceDoctype, &e.SourceDocID, &e.TemplateID, &e.BatchNo); err != nil {
+			&e.SourceDoctype, &e.SourceDocID, &e.TemplateID, &e.BatchNo, &e.Outcome, &e.ErrorDetail); err != nil {
 			return nil, err
 		}
 		results = append(results, e)

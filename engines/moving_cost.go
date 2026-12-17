@@ -112,6 +112,26 @@ func sharePaise(amount int64, part, whole float64) int64 {
 	return sign * roundRatPaise(r.Quo(r, ratOf(whole)))
 }
 
+// poolPaise is what units held at rate are worth with value paise (either sign)
+// added.
+func poolPaise(held float64, rate, value int64) *big.Rat {
+	pool := new(big.Rat).Mul(ratOf(held), new(big.Rat).SetInt64(rate))
+	return pool.Add(pool, new(big.Rat).SetInt64(value))
+}
+
+// costRoundingPaise is the part of a pool its new whole-paisa rate cannot carry
+// (575.3): what ledger 1200 holds beyond units x rate, for item_cost.rounding_paise.
+// Only rounding counts. With no units left, or a pool worth less than nothing,
+// the rate stood or stopped at zero, and that gap is a real difference the stock
+// value check must go on showing.
+func costRoundingPaise(units float64, pool *big.Rat, rate int64) string {
+	if units <= 0 || pool.Sign() < 0 {
+		return "0"
+	}
+	left := new(big.Rat).Mul(ratOf(units), new(big.Rat).SetInt64(rate))
+	return left.Sub(pool, left).FloatString(4)
+}
+
 // lockItemCostTx takes the item's cost row lock, creating an empty row if it has
 // none, and reads its lifetime qty and current rate.
 func lockItemCostTx(tx *sql.Tx, schema, sku string) (cumQty float64, rate int64, err error) {
@@ -160,14 +180,16 @@ func stockInHandBeforeMemo(q queryRower, schema, sku string) (float64, error) {
 	return held, nil
 }
 
-// writeItemCostTx stores a new rate and moves the lifetime figures (never below zero).
-func writeItemCostTx(tx *sql.Tx, schema, sku string, rate int64, addQty float64, addValue int64) error {
+// writeItemCostTx stores a new rate, adds what rounding it left over
+// (costRoundingPaise) and moves the lifetime figures (never below zero).
+func writeItemCostTx(tx *sql.Tx, schema, sku string, rate int64, addQty float64, addValue int64, rounding string) error {
 	_, err := tx.Exec(fmt.Sprintf(`
 		UPDATE %s.item_cost SET avg_unit_cost_paise = $2::bigint,
+			rounding_paise = rounding_paise + $5::numeric,
 			cumulative_qty_received = GREATEST(cumulative_qty_received + $3::numeric, 0),
 			cumulative_value_received_paise = GREATEST(cumulative_value_received_paise + $4::bigint, 0),
 			updated_at = CURRENT_TIMESTAMP
-		WHERE item_code = $1`, schema), sku, rate, addQty, addValue)
+		WHERE item_code = $1`, schema), sku, rate, addQty, addValue, rounding)
 	return err
 }
 
@@ -208,7 +230,9 @@ func blendIntoCostTx(tx *sql.Tx, schema, sku string, qty float64, value int64, s
 	if addToLifetime {
 		addQty, addValue = qty, value
 	}
-	return writeItemCostTx(tx, schema, sku, blendRatePaise(held, rate, value, qty), addQty, addValue)
+	newRate := blendRatePaise(held, rate, value, qty)
+	held = math.Max(held, 0)
+	return writeItemCostTx(tx, schema, sku, newRate, addQty, addValue, costRoundingPaise(held+qty, poolPaise(held, rate, value), newRate))
 }
 
 // takeOutOfCostTx removes units worth value at their own cost (a purchase return,
@@ -225,7 +249,8 @@ func takeOutOfCostTx(tx *sql.Tx, schema, sku string, qty float64, value int64) e
 	if err != nil {
 		return err
 	}
-	return writeItemCostTx(tx, schema, sku, rateAfterTakingOutPaise(held, rate, qty, value), -qty, -value)
+	newRate := rateAfterTakingOutPaise(held, rate, qty, value)
+	return writeItemCostTx(tx, schema, sku, newRate, -qty, -value, costRoundingPaise(held, poolPaise(held+qty, rate, -value), newRate))
 }
 
 // correctReceiptCost is a correction to a posted GRN, whose stock has already
@@ -257,15 +282,20 @@ func correctReceiptCostTx(tx *sql.Tx, schema, sku, grnID string, qty float64, va
 	if err != nil {
 		return err
 	}
+	oldRate, rounding := rate, "0"
 	switch {
-	case qty > 0 && cum <= 0:
-		rate = blendRatePaise(0, rate, value, qty)
 	case qty > 0:
-		rate = blendRatePaise(held-qty, rate, value, qty)
+		before := math.Max(held-qty, 0)
+		if cum <= 0 {
+			before = 0
+		}
+		rate = blendRatePaise(before, oldRate, value, qty)
+		rounding = costRoundingPaise(before+qty, poolPaise(before, oldRate, value), rate)
 	case cum > 0:
-		rate = rateAfterTakingOutPaise(held, rate, -qty, -value)
+		rate = rateAfterTakingOutPaise(held, oldRate, -qty, -value)
+		rounding = costRoundingPaise(held, poolPaise(held-qty, oldRate, value), rate)
 	}
-	if err := writeItemCostTx(tx, schema, sku, rate, qty, value); err != nil {
+	if err := writeItemCostTx(tx, schema, sku, rate, qty, value, rounding); err != nil {
 		return err
 	}
 	return raisePieceCostsTx(tx, schema, sku, grnID, priceChange)
@@ -390,7 +420,7 @@ func applyCostAdjustmentTx(tx *sql.Tx, schema, sku, grnID string, received float
 		return 0, 0, err
 	}
 	if held <= 0 || cum <= 0 {
-		return 0, amount, writeItemCostTx(tx, schema, sku, rate, 0, amount)
+		return 0, amount, writeItemCostTx(tx, schema, sku, rate, 0, amount, "0")
 	}
 	if received <= 0 {
 		received = held
@@ -403,7 +433,8 @@ func applyCostAdjustmentTx(tx *sql.Tx, schema, sku, grnID string, received float
 	if floor := -sharePaise(rate, held, 1); onHand < floor {
 		onHand = floor
 	}
-	if err := writeItemCostTx(tx, schema, sku, rateAfterChargePaise(held, rate, onHand), 0, amount); err != nil {
+	newRate := rateAfterChargePaise(held, rate, onHand)
+	if err := writeItemCostTx(tx, schema, sku, newRate, 0, amount, costRoundingPaise(held, poolPaise(held, rate, onHand), newRate)); err != nil {
 		return 0, 0, err
 	}
 	if err := raisePieceCostsTx(tx, schema, sku, grnID, sharePaise(amount, 1, received)); err != nil {
@@ -1317,7 +1348,9 @@ func settleNamedPiecesTx(tx *sql.Tx, schema string, lines []saleCostLine, offlin
 		if err != nil {
 			return 0, err
 		}
-		if err := writeItemCostTx(tx, schema, l.SKU, rateAfterTakingOutPaise(held, rate, float64(units), own), 0, 0); err != nil {
+		newRate := rateAfterTakingOutPaise(held, rate, float64(units), own)
+		if err := writeItemCostTx(tx, schema, l.SKU, newRate, 0, 0,
+			costRoundingPaise(held, poolPaise(held+float64(units), rate, -own), newRate)); err != nil {
 			return 0, err
 		}
 	}
@@ -1693,4 +1726,47 @@ func ownCostAdjustmentPaise(q queryRower, schema string) (int64, error) {
 		}
 	}
 	return adjust, rows.Err()
+}
+
+// keptCostRoundingPaise is the rounding of average costs ledger 1200 still holds
+// (575.3). pieces asks for the items valued at their pieces' own costs to be left
+// out: their own costs are already the ledger's figure.
+func keptCostRoundingPaise(q queryRower, schema string, pieces bool) (float64, error) {
+	type item struct {
+		sku       string
+		rounding  float64
+		rate, qty int64
+	}
+	rows, err := q.Query(fmt.Sprintf(`
+		SELECT ic.item_code, ic.rounding_paise::float8, ic.avg_unit_cost_paise,
+		       COALESCE((SELECT SUM(ia.on_hand) FROM %[1]s.inventory_availability ia WHERE ia.sku = ic.item_code), 0)::bigint
+		FROM %[1]s.item_cost ic WHERE ic.rounding_paise <> 0`, schema))
+	if err != nil {
+		return 0, err
+	}
+	defer rows.Close()
+	var items []item
+	for rows.Next() {
+		var it item
+		if err := rows.Scan(&it.sku, &it.rounding, &it.rate, &it.qty); err != nil {
+			return 0, err
+		}
+		items = append(items, it)
+	}
+	if err := rows.Err(); err != nil || len(items) == 0 {
+		return 0, err
+	}
+	totals := map[string]pieceTotal{}
+	if pieces {
+		if totals, err = pieceCostTotals(q, schema); err != nil {
+			return 0, err
+		}
+	}
+	var kept float64
+	for _, it := range items {
+		if t, ok := totals[it.sku]; !ok || !t.covers(it.qty, it.rate) {
+			kept += it.rounding
+		}
+	}
+	return kept, nil
 }

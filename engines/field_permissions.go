@@ -166,7 +166,10 @@ func RejectRestrictedFieldWrites(tenantID, role, doctype string, data map[string
 	if err != nil {
 		return err
 	}
-	return rejectRestrictedFieldWritesIn(permissions, role, data)
+	if err := rejectRestrictedFieldWritesIn(permissions, role, data); err != nil {
+		return err
+	}
+	return TemplateFormulasReadable(tenantID, role, doctype, data) // 573.1: a formula may not read what the writer may not
 }
 
 // rejectRestrictedFieldWritesIn checks against an already-loaded permission

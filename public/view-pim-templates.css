@@ -1,0 +1,60 @@
+/* PIM templates and the property map (573.4, 573.6). The formula boxes are
+   formula-box.css. */
+.pt-bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.pt-edit { display: grid; gap: 12px; grid-template-columns: minmax(0, 1fr); }
+.pt-edit > .table-panel { padding: 14px 16px; min-height: 0; margin: 0; }
+@media (min-width: 1200px) {
+  .pt-edit { grid-template-columns: minmax(0, 1fr) 300px; align-items: start; }
+  .pt-top { grid-column: 1 / -1; }
+  .pt-help { position: sticky; top: 12px; }
+}
+.pt-fields { display: grid; gap: 10px 12px; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); margin-bottom: 12px; }
+.pt-fields label { display: grid; gap: 4px; font-size: 13.5px; }
+.pt-fields label.hidden { display: none; }
+.pt-cols table { min-width: 640px; }
+.pt-cols td { vertical-align: top; }
+.pt-cols .table-wrapper { margin: 10px 0; }
+.pt-cols .pt-name { width: 170px; }
+.pt-cols .pt-cell { width: 60%; min-width: 260px; }
+.pt-cols textarea.pt-value { width: 100%; min-height: 0; max-height: 220px; resize: none; field-sizing: content; overflow-wrap: anywhere; }
+/* One column of values for each item tried, as many as there is room for. */
+.pt-edit:not([data-samples="2"], [data-samples="3"]) .pt-2, .pt-edit:not([data-samples="3"]) .pt-3 { display: none; }
+@media (max-width: 1899px) { .pt-cols .pt-3 { display: none; } }
+@media (max-width: 1599px) { .pt-cols .pt-2 { display: none; } }
+.pt-cols td:last-child:not(:first-child) { position: sticky; right: 0; background: var(--panel-bg); }
+/* A phone shows each column as a card: heading and buttons, then its whole value. */
+@media (max-width: 720px) {
+  .pt-cols table, .pt-cols tbody { display: block; min-width: 0; }
+  .pt-cols thead { display: none; }
+  .pt-cols tr { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px 8px; padding: 10px 0; border-bottom: 1px solid var(--border-color); }
+  .pt-cols td { display: block; padding: 0; border: 0; grid-column: 1 / -1; }
+  .pt-cols .pt-name { width: 100%; }
+  .pt-cols td:first-child { grid-area: 1 / 1; }
+  .pt-cols td:last-child:not(:first-child) { grid-area: 1 / 2; position: static; align-self: center; }
+  .pt-cols .pt-cell { width: auto; min-width: 0; }
+  .pt-cols .pt-now { max-width: none; }
+  .pt-cols .pt-2, .pt-cols .pt-3 { display: none; }
+}
+.pt-cols .pt-now { min-width: 130px; max-width: 190px; max-height: 84px; overflow: hidden; overflow-wrap: anywhere; font-size: 13.5px; }
+.pt-empty .pt-cell + .pt-now::before { content: 'Empty'; color: var(--text-muted); }
+.pt-need { color: var(--text-muted); font-size: 13.5px; margin-top: 4px; }
+.pt-move { display: flex; gap: 2px; white-space: nowrap; }
+.pt-cols .fx-say { margin: 4px 0 0; }
+.pt-cols #pt-item, .pt-help #pt-find { flex: 0 1 160px; }
+#pt-result:not(:empty) { margin-top: 12px; }
+.pt-bad { margin-top: 10px; max-height: 260px; overflow: auto; }
+
+.pm-map td { vertical-align: top; }
+@media (max-width: 720px) {
+  .pm-map table, .pm-map tbody { display: block; min-width: 0; }
+  .pm-map thead { display: none; }
+  .pm-map tr { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 4px 12px; padding: 10px 12px; border-bottom: 1px solid var(--border-color); }
+  .pm-map td { display: block; padding: 0; border: 0; }
+  .pm-map td[data-name], .pm-map td[colspan] { grid-column: 1 / -1; }
+  .pm-map td[data-name]::before { content: attr(data-name); color: var(--text-muted); font-size: 13.5px; }
+  .pm-map td[data-name]:has(.pm-links:empty) { display: none; }
+}
+.pm-links { display: flex; flex-wrap: wrap; gap: 2px 10px; }
+.pm-links .link-btn { text-align: left; }
+.pm-find { display: flex; flex-wrap: wrap; gap: 8px; padding: 10px 16px; }
+.pm-find .form-input { flex: 1 1 180px; max-width: 320px; }

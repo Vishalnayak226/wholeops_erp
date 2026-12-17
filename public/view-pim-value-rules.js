@@ -55,6 +55,12 @@ export async function renderValueRules(container) {
   showResult(list.firstElementChild);
 
   section.querySelector('.page-section-actions .btn-primary')?.addEventListener('click', () => editor.open(null));
+  // The property map (573.6) opens one rule by name.
+  const want = window.pimOpenRecord;
+  window.pimOpenRecord = null;
+  const wanted = want && want.view === 'pim:value-rules' && rules.find(r => r.code === want.id);
+  if (wanted) { window.txnShowPane(`${ID}:new`); await editor.open(wanted); }
+
   section.querySelector('#vr-run-all')?.addEventListener('click', e => run(e.currentTarget, '/run', 'Run all rules on every item?', 'Fill values: all rules'));
   list.addEventListener('click', async e => {
     const b = e.target.closest('[data-vr]');

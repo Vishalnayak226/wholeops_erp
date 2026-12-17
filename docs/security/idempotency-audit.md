@@ -50,7 +50,7 @@ loyalty and voucher redemption - through `commandKeyed` in routes.go
 `idempotency_key` body field. The findings left are commands that move an
 existing record on, guarded by that record's status.
 
-Routes audited: **808**; keyed: **48**; findings (money / stock without a key): **170**.
+Routes audited: **810**; keyed: **48**; findings (money / stock without a key): **170**.
 
 ## Findings
 
@@ -742,6 +742,8 @@ A retry of any of these can repeat its effect. Each is either given a key throug
 | `POST /api/v1/pim/tasks` | `handlePIMTasks` | no | - | document |
 | `POST /api/v1/pim/tasks/bulk` | `handlePIMTaskBulk` | no | - | document |
 | `POST /api/v1/pim/tasks/{id}/{action}` | `handlePIMTaskAction` | no | - | document |
+| `POST /api/v1/pim/templates/check` | `handlePIMTemplateCheck` | n.a. (a question, not a command) | - | document |
+| `POST /api/v1/pim/templates/inspect-file` | `handlePIMTemplateFile` | n.a. (a question, not a command) | - | document |
 | `POST /api/v1/pim/translations/seed` | `handlePIMSeedTranslations` | no | - | document |
 | `POST /api/v1/pim/value-rules` | `handlePIMValueRuleSave` | no | - | document |
 | `POST /api/v1/pim/value-rules/check` | `handlePIMValueRuleCheck` | n.a. (a question, not a command) | - | document |

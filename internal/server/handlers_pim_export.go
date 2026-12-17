@@ -45,7 +45,7 @@ func handlePIMExportTemplateRun(w http.ResponseWriter, r *http.Request) {
 	// sheet; items the channel cannot take are skipped and listed in the
 	// X-Export-Skipped header (JSON, the first 50) instead of failing the feed.
 	q := r.URL.Query()
-	out, err := engines.RunPIMExport(tenantID, templateID, engines.PIMExportFilter{Family: q.Get("family"), Category: q.Get("category"), Format: q.Get("format")})
+	out, err := engines.RunPIMExport(tenantID, templateID, engines.PIMExportFilter{Family: q.Get("family"), Category: q.Get("category"), Format: q.Get("format"), Role: role})
 	if err != nil {
 		writeEngineError(w, r, err, http.StatusUnprocessableEntity)
 		return

@@ -181,6 +181,8 @@ func ValidateParityFoundationDocument(tenantID, doctype string, payload map[stri
 		return ValidatePIMExportTemplateDocument(tenantID, payload)
 	case "PIMExportSchedule":
 		return ValidatePIMExportScheduleDocument(tenantID, payload)
+	case "ChannelFieldMap": // 573.3
+		return ValidateChannelFieldMapDocument(tenantID, payload)
 	case "ProductAttributeValue": // 146.5.11
 		return ValidateProductAttributeValueDocument(tenantID, payload)
 	case CategoryAttributeRuleDoctype: // 168.12

@@ -40,7 +40,7 @@ Part 5 of 9 of the [User Guide](user-guide.md). Previous: [Receiving goods and m
 
 This is the normal way to print. You don't type SKUs — you point at the document the goods arrived on, and the system reads its own lines.
 
-1. Go to **Sticker Printing**. The **Print** tab opens by default, on the **Print history** — every run, who printed it, from which document, and when.
+1. Go to **Sticker Printing**. The **Print** tab opens by default, on the **Print history** — every run, who printed it, from which document, and when. A red **Failed** beside the printer means that print did not come out; rest the mouse on it for the reason, then use **Reprint**.
 2. Click **+ Print Stickers**. In the **Print from Transaction** panel, pick **Goods Receipt (GRN)** or **Transfer Order** in the **Module** dropdown - or any other transaction your company has that carries items (purchase order, sales order, purchase return, sales invoice, return, shipping package, ASN, vendor quote, RFQ...; a new one appears in the list by itself). You see only the transactions you may open.
 3. **The quick way: pick the receipt, press Print.** The latest documents drop down by themselves under **Document**; pick one and its stickers' preview opens straight away - every line, its own quantity, on this computer's printer. Press **Print** there and they print. To change copies, a line's template or the printer first, **Close** the preview: the lines stay below (steps 4-6). GRN steps' **Print stickers** opens the same preview for that receipt.
 

@@ -25,10 +25,10 @@ import (
 //	               including a live run on a client (app / minn) on record
 //	Certified    - external validation with an expiry (none yet)
 //
-// Filled from what docs/micro_checklist.md and docs/qa record as verified -
-// Production only where a live run on app / minn is written down, Preview by
-// default, Certified nowhere. TestStage47175 keeps every module covered and
-// no Certified entry past its expiry; cmd/gendocs projects the registry into
+// Filled from what docs/micro_checklist.md, docs/qa and docs/product's dated
+// reviews record as verified - Production only where a live run on app / minn is
+// written down, Preview by default, Certified nowhere. TestStage47175 keeps every
+// module covered and no Certified entry past its expiry; cmd/gendocs projects the registry into
 // docs/product/capability-maturity.md; the Control Panel carries it as
 // `capability_maturity`.
 const (
@@ -53,152 +53,154 @@ type CapabilityMaturity struct {
 	VerifiedOn string `json:"verified_on,omitempty"`
 	// CertifiedUntil is the external validation's expiry, Certified only.
 	CertifiedUntil string `json:"certified_until,omitempty"`
+	// UsedBy is each client's finished records of this capability in the last
+	// capabilityUseDays; Measured says it has records of its own to count. Both
+	// are filled only for the Control Panel's page (capability_use.go).
+	UsedBy   []CapabilityUse `json:"used_by,omitempty"`
+	Measured bool            `json:"measured,omitempty"`
 }
 
 // orgCycle is the live organisation-cycle run on app.wholeops.in (release
-// 0.18.0, 2026-10-27/28, user-approved writes), the one record that puts a
-// capability at Production today.
+// 0.18.0, 2026-10-27/28, user-approved writes), the first record that put
+// capabilities at Production.
 const (
 	orgCycle     = "docs/qa/guide-org-cycle-2026-10-27.md"
 	orgCycleDate = "2026-10-28"
 	userGuide    = "docs/guides/user-guide.md"
 	adminGuide   = "docs/guides/admin-guide.md"
 	restoreDrill = "docs/operations/restore-drill-log.md"
+	// prodRead is 575.1's read of app's and minn's own records.
+	prodRead     = "docs/product/maturity-review-2026-12-17.md"
+	prodReadDate = "2026-12-17"
 )
 
 var capabilityMaturity = []CapabilityMaturity{
-	// --- Production: live run on app on record ---------------------------
+	// A limit that waits on a tracker item names its id; the item's closing fails
+	// TestMaturityLimitsNameOpenItems until the limit goes (575.6).
+
+	// --- Production: live run on app or minn on record ---------------------------
 	{Key: "core.masters", Module: "core", Title: "Core · stores, users, roles, masters", Level: MaturityProduction,
 		Evidence:   []string{orgCycle + " §2 (BA setup on app)", "engines/role_templates.go", adminGuide + " §A", restoreDrill},
 		VerifiedOn: orgCycleDate},
 	{Key: "sales.online_till", Module: "sales", Title: "POS · online till (cash, UPI, advance)", Level: MaturityProduction,
-		Evidence:   []string{orgCycle + " §3 (bills on app, 61-184 ms)", "till close variance → approval (engines/pos_session.go)", userGuide + " POS", restoreDrill, "user approved the run 2026-10-28"},
-		Limits:     "advances are left out of the close's expected cash (140.12.1); a close variance does not reach the GL (140.12.11)",
+		Evidence:   []string{prodRead + " (first bills on minn 2026-12-10)", orgCycle + " §3 (bills on app, 61-184 ms)", "till close variance → approval (engines/pos_session.go)", userGuide + " POS", restoreDrill, "user approved the run 2026-10-28"},
 		VerifiedOn: orgCycleDate},
 	{Key: "oms.order_to_doorstep", Module: "oms", Title: "OMS · website order to doorstep (internal courier)", Level: MaturityProduction,
 		Evidence:   []string{orgCycle + " §4 (accept, allocate, pick, pack, bill, manifest, handover on app)", "handover posts the sales invoice (engines/oms_bill.go)", userGuide + " OMS"},
-		Limits:     "a wave-picked order cannot be packed or billed (140.12.15)",
 		VerifiedOn: orgCycleDate},
 	{Key: "oms.sales_return", Module: "oms", Title: "OMS · sales return (approve, receive, QC, refund)", Level: MaturityProduction,
 		Evidence:   []string{orgCycle + " §4 (RR on app, refund processed, on hand back)", "engines/returns_atomic.go (one transaction, idempotent)", userGuide + " Returns"},
-		Limits:     "the Returns screen's own check says no original bill for an OMS order (140.12.16); the returned unit waits for put-away",
 		VerifiedOn: orgCycleDate},
 	{Key: "wms.rack_pick_pack", Module: "wms", Title: "WMS · rack allocation, pick by bin, pack, put-away", Level: MaturityProduction,
 		Evidence:   []string{orgCycle + " §4, §8 (put-away, bin move, over-put-away refused on app)", "engines/wms_inbound_work.go", userGuide + " WMS"},
-		Limits:     "after picking, units show as waiting for put-away (140.12.19)",
 		VerifiedOn: orgCycleDate},
 	{Key: "finance.reconciling_reports", Module: "finance", Title: "Finance · invoices, receipts, credit notes, GST and ageing reports", Level: MaturityProduction,
 		Evidence:   []string{orgCycle + " §7 (sales register, AR ageing, GSTR-1, trial balance tie on app)", "report control totals (engines/control_totals.go)", userGuide + " Finance"},
-		Limits:     "a credit invoice does not move stock (140.12.4); receipts default to cash (140.12.5); prod days are UTC (132.19)",
 		VerifiedOn: orgCycleDate},
 	{Key: "reports.catalog", Module: "reports", Title: "Reports · the catalog", Level: MaturityProduction,
 		Evidence:   []string{orgCycle + " §7 (all 421 reports ran on app, slowest 330 ms)", "docs/product/report-catalog-coverage.md", "TestReportColumnsMatchCatalogSpec"},
-		Limits:     "a Cashier can read the trial balance through the report (140.12.10)",
 		VerifiedOn: orgCycleDate},
 	{Key: "crm_loyalty.segments_reports", Module: "crm_loyalty", Title: "CRM · customer reports, segments, templates", Level: MaturityProduction,
 		Evidence:   []string{orgCycle + " §6 (ten CRM reports, segment, explain view on app)", userGuide + " CRM"},
-		Limits:     "the customer ledger shows credit invoices only (140.12.7)",
 		VerifiedOn: orgCycleDate},
 	{Key: "pim.attributes_templates", Module: "pim", Title: "PIM · attributes, channel export templates", Level: MaturityProduction,
 		Evidence:   []string{orgCycle + " §5 (Shopify, Amazon, Myntra feeds checked header by header on app)", userGuide + " PIM"},
-		Limits:     "a feed exports every item, CSV only (140.12.24); one field in two columns needs a field map (140.12.23)",
 		VerifiedOn: orgCycleDate},
 	{Key: "hr.payroll", Module: "hr", Title: "HR · attendance, leave, loan, payroll", Level: MaturityProduction,
 		Evidence:   []string{orgCycle + " §8 (payslips posted on app, PF, PT, TDS, ESI to the paise, GL balances)", "engines/sensitive_fields.go (payroll read policy)", userGuide + " HR"},
 		VerifiedOn: orgCycleDate},
 	{Key: "procurement.po_to_pay", Module: "procurement", Title: "Procurement · PO, GRN, purchase return, bill match and pay", Level: MaturityProduction,
-		Evidence:   []string{orgCycle + " §8 (PO, GRN, return with debit note, bill matched and paid, duplicate held on app)", "engines/grn_steps_post.go", userGuide + " Procurement"},
-		Limits:     "a purchase return takes the HO number series for a store GRN (140.12.8)",
-		VerifiedOn: orgCycleDate},
+		Evidence:   []string{prodRead + " (42 receipts, 11 bills paid on minn)", orgCycle + " §8 (PO, GRN, return with debit note, bill matched and paid, duplicate held on app)", "engines/grn_steps_post.go", userGuide + " Procurement"},
+		VerifiedOn: prodReadDate},
 	{Key: "quality.inspection_ncr", Module: "quality", Title: "Quality · incoming inspection, hold, NCR", Level: MaturityProduction,
 		Evidence:   []string{orgCycle + " §8 (failed inspection → held stock → NCR closed on app)", userGuide + " Quality"},
 		VerifiedOn: orgCycleDate},
 	{Key: "service.tickets", Module: "service", Title: "Service · tickets", Level: MaturityProduction,
 		Evidence:   []string{orgCycle + " §8 (ticket assigned → resolved → closed on app; resolving a draft refused)", userGuide + " Service"},
 		VerifiedOn: orgCycleDate},
+	{Key: "sales.bill_return_exchange", Module: "sales", Title: "POS · bill return, exchange, cancel", Level: MaturityProduction,
+		Evidence:   []string{prodRead + " (7 refunds processed on app)", "internal/server/handlers_pos_held.go", "till_reversal_burst detection", orgCycle + " §3"},
+		VerifiedOn: prodReadDate},
+	{Key: "master_data.setup_workbook", Module: "master_data", Title: "Master data · setup workbook (preview, apply, re-apply)", Level: MaturityProduction,
+		Evidence:   []string{prodRead + " (minn buys and transfers on what it set up)", "engines/setup_path.go", "Stage 128 (one Excel per client)", adminGuide + " Setup"},
+		VerifiedOn: prodReadDate},
+	{Key: "inventory.transfers_adjustments", Module: "inventory", Title: "Inventory · transfers, adjustments, counts", Level: MaturityProduction,
+		Evidence:   []string{prodRead + " (18 transfers received on minn; its stock ledger check ties every night)", "engines/inventory.go", "inventory.adjustment.post on the idempotency spine (engines/command_spine.go)", "stock_adjustment_burst detection"},
+		Limits:     "stock counts have no live run yet",
+		VerifiedOn: prodReadDate},
+	{Key: "manufacturing.production", Module: "manufacturing", Title: "Manufacturing · BOM, production order, completion", Level: MaturityProduction,
+		Evidence:   []string{prodRead + " (4 orders completed on app, costed)", orgCycle + " §8 (local copy)", "engines/job_work.go"},
+		Limits:     "job work and MRP have no live run yet",
+		VerifiedOn: prodReadDate},
 
 	// --- Preview: built and tested, no live run on record, limits known ---
 	{Key: "sales.offline_till", Module: "sales", Title: "POS · offline till", Level: MaturityPreview,
 		Evidence:   []string{"release 0.19.0 (offline sales on the till's day, held offline cash in the drawer)", "internal/server/handlers_pos_offline_sales.go", "offline_sale_burst detection (49.5.4)"},
-		Limits:     "no live run on a client recorded; validated on the server from the till's own record",
-		VerifiedOn: "2026-10-28"},
-	{Key: "sales.bill_return_exchange", Module: "sales", Title: "POS · bill return, exchange, cancel", Level: MaturityPreview,
-		Evidence:   []string{"internal/server/handlers_pos_held.go", "till_reversal_burst detection", orgCycle + " §3"},
-		Limits:     "a return of a credit-invoice line was valued at 0 on 0.18.0 (140.12.3)",
-		VerifiedOn: orgCycleDate},
+		Limits:     "no client has sold offline yet; the server checks an offline sale from the till's own record",
+		VerifiedOn: prodReadDate},
 	{Key: "memo_stock.consignment", Module: "memo_stock", Title: "Memo stock · vendor-owned stock, the sale raises the bill", Level: MaturityPreview,
 		Evidence: []string{"engines/memo_stock.go", userGuide + " Memo stock"},
-		Limits:   "serial and batch items cannot be memo stock; units lost or written off are settled with the vendor by hand"},
+		Limits:   "no client uses it yet; serial and batch items cannot be memo stock; units lost or written off are settled with the vendor by hand"},
 	{Key: "ai_access.assistant", Module: "ai_access", Title: "AI access · an assistant reads stock, orders, reports and makes drafts", Level: MaturityPreview,
 		Evidence: []string{"engines/ai_access_stage148_37.go", adminGuide + " AI assistant access"},
-		Limits:   "drafts only, a person submits each one; a full-access user cannot be its user"},
+		Limits:   "no client uses it yet; drafts only, a person submits each one; a full-access user cannot be its user"},
 	{Key: "custom_orders.configurator", Module: "custom_orders", Title: "Custom orders · priced from the metal rate, saved as an order", Level: MaturityPreview,
 		Evidence: []string{"engines/custom_orders_stage148_36.go", userGuide + " Custom jewellery order"},
-		Limits:   "needs a metal rate for the day"},
+		Limits:   "no client uses it yet; needs a metal rate for the day"},
 	{Key: "sales_incentives.earnings", Module: "sales_incentives", Title: "Sales incentives · slabs, accrual, clawback, store app earnings", Level: MaturityPreview,
 		Evidence: []string{"engines/sales_incentives.go", userGuide + " Sales incentives"},
-		Limits:   "a split between salesmen at POS is API only; a failed POS accrual is only logged"},
+		Limits:   "no client uses it yet; a split between salesmen at POS is API only; a failed POS accrual is only logged"},
 	{Key: "wholesale.summary_dropship", Module: "wholesale", Title: "Wholesale · summary invoice and drop ship", Level: MaturityPreview,
 		Evidence: []string{"engines/wholesale_stage148_31_32.go", "engines/summary_invoice_stage148_31.go", "engines/dropship_stage148_32.go", userGuide + " Wholesale"},
-		Limits:   "an order mixing drop-ship and stock lines is refused"},
-	{Key: "master_data.setup_workbook", Module: "master_data", Title: "Master data · setup workbook (preview, apply, re-apply)", Level: MaturityPreview,
-		Evidence:   []string{"engines/setup_path.go", "Stage 128 (one Excel per client)", adminGuide + " Setup"},
-		Limits:     "applied by Guide on minn and app for setup; no business-cycle run rests on it",
-		VerifiedOn: "2026-10-19"},
+		Limits:   "no client uses it yet; an order mixing drop-ship and stock lines is refused"},
 	{Key: "core.legal_entities", Module: "core", Title: "Core · several legal entities and GSTINs", Level: MaturityPreview,
 		Evidence:   []string{"TestStage372MultiEntityIntercompany (engines/intercompany_test.go)", adminGuide + " B.3.0.3b"},
-		Limits:     "local runs only",
+		Limits:     "no client has two legal entities yet",
 		VerifiedOn: "2026-11-06"},
 	{Key: "inventory.batch_serial", Module: "inventory", Title: "Inventory · batch and serial tracking", Level: MaturityPreview,
-		Evidence:   []string{"engines/serial_tracking.go", "TestStage1481SerialPieceSellsAndReturnsAtItsOwnCost (engines/moving_cost_pieces_test.go)"},
-		Limits:     "local runs only",
-		VerifiedOn: "2026-11-06"},
-	{Key: "inventory.transfers_adjustments", Module: "inventory", Title: "Inventory · transfers, adjustments, counts", Level: MaturityPreview,
-		Evidence:   []string{"engines/inventory.go", "inventory.adjustment.post on the idempotency spine (engines/command_spine.go)", "stock_adjustment_burst detection"},
-		Limits:     "local runs only; the stock-vs-GL control total ties except the 132.22 gap fixed in 0.19.0",
-		VerifiedOn: orgCycleDate},
+		Evidence:   []string{prodRead + " (1,488 batches on minn)", "engines/serial_tracking.go", "TestStage1481SerialPieceSellsAndReturnsAtItsOwnCost (engines/moving_cost_pieces_test.go)"},
+		Limits:     "batches run on minn every day; serial numbers have no live use yet",
+		VerifiedOn: prodReadDate},
 	{Key: "wms.wave_picking", Module: "wms", Title: "WMS · wave picking", Level: MaturityPreview,
 		Evidence:   []string{"engines/wms.go", orgCycle + " §4 (local only)"},
-		Limits:     "a wave-picked order cannot be packed or billed (140.12.15)",
-		VerifiedOn: orgCycleDate},
+		Limits:     "the one live wave was never finished",
+		VerifiedOn: prodReadDate},
 	{Key: "finance.bank_reconciliation", Module: "finance", Title: "Finance · bank reconciliation", Level: MaturityPreview,
 		Evidence:   []string{"engines/bank_reconciliation.go", orgCycle + " §8 (local copy, same day)"},
-		Limits:     "Guide runs it on the local copy only",
-		VerifiedOn: orgCycleDate},
+		Limits:     "no client has loaded a bank statement yet",
+		VerifiedOn: prodReadDate},
 	{Key: "finance.periods_close", Module: "finance", Title: "Finance · accounting periods, close, reopen", Level: MaturityPreview,
 		Evidence:   []string{"engines/accounting_periods.go", "period_reopened detection", "bld020_period_boundary_test.go"},
-		Limits:     "no live close on a client recorded",
-		VerifiedOn: "2026-10-28"},
-	{Key: "manufacturing.production", Module: "manufacturing", Title: "Manufacturing · BOM, production order, completion", Level: MaturityPreview,
-		Evidence:   []string{orgCycle + " §8 (local copy)", "engines/job_work.go"},
-		Limits:     "not run on app until 132.22 (finished goods at no cost) is released; each run widened the stock-vs-GL gap",
-		VerifiedOn: orgCycleDate},
+		Limits:     "no client has closed a month yet",
+		VerifiedOn: prodReadDate},
 	{Key: "assets.lifecycle", Module: "assets", Title: "Assets · register, depreciation, disposal", Level: MaturityPreview,
 		Evidence:   []string{"engines/asset_lifecycle.go", "engines/asset_depreciation.go", orgCycle + " §8 (local copy, same day)"},
-		Limits:     "Guide runs it on the local copy only",
+		Limits:     "no client has an asset on the register yet",
 		VerifiedOn: orgCycleDate},
 	{Key: "expenses.claims", Module: "expenses", Title: "Expenses · claims and approval", Level: MaturityPreview,
 		Evidence: []string{"engines/approval.go (maker-checker)", userGuide + " Expenses"},
-		Limits:   "no live run on a client recorded"},
+		Limits:   "no client has made a claim yet"},
 	{Key: "rfq.quotes", Module: "rfq", Title: "RFQ · request, vendor quotes, selection", Level: MaturityPreview,
 		Evidence: []string{"POST /api/v1/rfq/{id}/quote, /rfq/select-quote (route_capabilities.go)", userGuide + " RFQ"},
-		Limits:   "no live run on a client recorded"},
+		Limits:   "no client has raised one yet"},
 	{Key: "stickers.labels", Module: "stickers", Title: "Stickers · barcode and label printing", Level: MaturityPreview,
-		Evidence: []string{"engines/print_documents.go", "PrintBridge (docs/guides/admin-guide.md Printing)"},
-		Limits:   "PrintBridge trusts one address; an agent built for another URL reports PrintBridge not reachable"},
+		Evidence:   []string{prodRead + " (961 stickers asked for on minn)", "engines/print_documents.go", "PrintBridge (docs/guides/admin-guide.md Printing)"},
+		Limits:     "on minn 306 prints were refused by its DP27 up to 2026-12-07; the fix is live and waits for the store's next sticker (484.1)",
+		VerifiedOn: prodReadDate},
 	{Key: "crm_loyalty.campaign_send", Module: "crm_loyalty", Title: "CRM · WhatsApp / SMS campaign send", Level: MaturityPreview,
 		Evidence:   []string{orgCycle + " §6 (sent locally with a test sender: matched 1, sent 1, delivered 1)"},
-		Limits:     "no WhatsApp, SMS or email sender on app (140.12.26); WhatsApp needs a Meta-approved template name",
+		Limits:     "no client has a WhatsApp, SMS or email sender; WhatsApp needs a template name Meta approved",
 		VerifiedOn: orgCycleDate},
 	{Key: "pim.channel_publish", Module: "pim", Title: "PIM · publish to Shopify", Level: MaturityPreview,
 		Evidence: []string{"release 0.19.0 (PIM publishes to Shopify linked)", "engines/marketplace.go"},
-		Limits:   "channels on app are switched off with no credentials; nothing published live"},
+		Limits:   "published to a Shopify test shop only; no client's shop is connected"},
 	{Key: "integrations.shopify", Module: "integrations", Title: "Integrations · Shopify orders and inventory", Level: MaturityPreview,
 		Evidence: []string{"engines/channel_credentials.go", "POST /api/v1/shopify/{channel}/credentials", "integration tests against recorded responses"},
-		Limits:   "no live store connected on a client"},
+		Limits:   "a Shopify test shop only; orders wait for Shopify's customer data approval (537.1)"},
 	{Key: "integrations.pinelabs", Module: "integrations", Title: "Payments · Pine Labs terminal", Level: MaturityPreview,
-		Evidence: []string{"POST /api/v1/pinelabs/credentials", "engines/partial_settlement.go"},
-		Limits:   "reconciliation on minn reports a missing pinelabs_transactions table (prod finding, open)"},
+		Evidence:   []string{"POST /api/v1/pinelabs/credentials", "engines/partial_settlement.go"},
+		Limits:     "no client has a terminal connected",
+		VerifiedOn: prodReadDate},
 
 	// --- Experimental: synthetic data only, no live account ---------------
 	{Key: "integrations.courier_api", Module: "integrations", Title: "Courier · Delhivery, Shiprocket (API)", Level: MaturityExperimental,

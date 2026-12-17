@@ -3,6 +3,7 @@
 package engines
 
 import (
+	"database/sql"
 	"encoding/json"
 	"fmt"
 	"strings"
@@ -59,6 +60,20 @@ func peopleOnBooks(schema, location string, stores []string, cut bool, leftSince
 		out = append(out, p)
 	}
 	return out, rows.Err()
+}
+
+// personOnRecord reads one employee's name and dates, whatever their status.
+// An id with no Employee record comes back with the id alone.
+func personOnRecord(schema, id string) (dayPerson, error) {
+	p := dayPerson{ID: id}
+	err := db.DB.QueryRow(fmt.Sprintf(`
+		SELECT COALESCE(data->>'name', ''), COALESCE(data->>'location', ''), COALESCE(data->>'date_of_joining', ''),
+		       COALESCE(NULLIF(data->>'exit_date', ''), data->>'date_of_exit', '')
+		  FROM %s.documents WHERE doctype = 'Employee' AND id = $1 AND deleted_at IS NULL`, schema), id).Scan(&p.Name, &p.Location, &p.Joined, &p.Left)
+	if err != nil && err != sql.ErrNoRows {
+		return p, err
+	}
+	return p, nil
 }
 
 // onBooks says whether the person works here on that date.

@@ -11,13 +11,13 @@ Stage 135.5. Each front-end file, the screens the shell routes to it, and each A
 
 | Count | |
 |---|---|
-| Front-end files with screens or API calls | 173 |
+| Front-end files with screens or API calls | 175 |
 | Screens in the shell registry | 95 |
-| File-to-route actions | 1533 |
-| Registered `/api` routes | 1295 |
-| Routes no front-end file calls | 261 |
+| File-to-route actions | 1647 |
+| Registered `/api` routes | 1301 |
+| Routes no front-end file calls | 244 |
 | Calls matching no route | 6 |
-| Routes no test reaches | 147 |
+| Routes no test reaches | 148 |
 
 ## Screens and front-end files
 
@@ -47,7 +47,7 @@ Owners: Shared contract across M01–M30. Live inspection: not recorded.
 | POST | `/api/v1/auth/reset-password` | `handleResetPassword` |  | public: auth.default | anyone | `CompletePasswordReset` | `engines/password_reset_test.go` |
 | GET | `/api/v1/availability` | `handleGetAvailability` |  | signed-in: availability.default | every signed-in role | `AvailableToSellMany`, `TillMayTake` +4 | `internal/server/search_item_design_number_test.go` +11 |
 | GET | `/api/v1/branding` | `handleBranding` |  | public: version.default | anyone | `GetBranding` | `internal/server/ratelimit_test.go` +1 |
-| POST | `/api/v1/checkout` | `handleCheckout` |  | signed-in: checkout.default | every signed-in role | `ValidatePOSSellableLocation`, `SessionForSale` +43 | `internal/server/admission_till_write_test.go` +102 |
+| POST | `/api/v1/checkout` | `handleCheckout` |  | signed-in: checkout.default | every signed-in role | `ValidatePOSSellableLocation`, `SessionForSale` +43 | `internal/server/admission_till_write_test.go` +103 |
 | GET | `/api/v1/cities` | `handleCities` |  | signed-in: doc.default | every signed-in role | `ListCities`, `CityPage` | `engines/cities_test.go` |
 | GET | `/api/v1/data-quality` | `handleListDataQuality` |  | signed-in: master.data-quality | every signed-in role | `ListDataQualityIssues` | `engines/data_quality_queue_test.go` |
 | GET | `/api/v1/day-end` | `handleDayEnd` |  | signed-in: approval.default | every signed-in role | `UserStoreAccess`, `LoadDayEnd` | `engines/day_end_test.go` +1 |
@@ -83,7 +83,7 @@ Owners: Shared contract across M01–M30. Live inspection: not recorded.
 | ANY | `/api/v1/prefix` | `handlePrefix` |  | signed-in: prefix.default | every signed-in role | `ListNumberSeries`, `SaveNumberSeries` | `engines/number_series_deleted_store_test.go` +2 |
 | GET | `/api/v1/ready` | `handleReadiness` |  | public: health.default | anyone | - | **none** |
 | GET | `/api/v1/reason-codes` | `handleListReasonCodes` |  | signed-in: doc.default | every signed-in role | `ListReasonCodes`, `ReasonCodesRequired` +1 | `engines/import_migration_test.go` +11 |
-| GET | `/api/v1/reports/run/{id}` | `handleRunReport` | reports | signed-in: reports.default | every signed-in role | `WithReportPage`, `RunReportWithControlTotals` +5 | `internal/server/module_manifest_test.go` +16 |
+| GET | `/api/v1/reports/run/{id}` | `handleRunReport` | reports | signed-in: reports.default | every signed-in role | `WithReportPage`, `RunReportWithControlTotals` +5 | `internal/server/module_manifest_test.go` +17 |
 | POST | `/api/v1/reserve` | `handleCreateReservation` |  | signed-in: reserve.default | every signed-in role | `CreateReservation` | `engines/engines_test.go` +12 |
 | POST | `/api/v1/returns` | `handleCreateReturnRequest` | oms | signed-in: oms.default | every signed-in role | `RoleHasCapability`, `ValidateReturnReason` +2 | `internal/server/returns_test.go` +7 |
 | ANY | `/api/v1/sequence` | `handleSequence` |  | signed-in: sequence.default | every signed-in role | `GenerateSequence` | `engines/document_numbering_test.go` +7 |
@@ -176,7 +176,7 @@ Owners: not in the plan's table. Live inspection: not recorded.
 | Method | Route | Handler | Gate | Capability | Roles | Command | Tests |
 |---|---|---|---|---|---|---|---|
 | GET | `/api/v1/admin/settings` | `handleGetSettings` |  | admin: admin.settings | Super Admin, Admin, Setup Operator | `RoleHasCapability`, `ListSettingsWithValues` +1 | `internal/server/security_read_only_test.go` +5 |
-| PUT | `/api/v1/admin/settings` | `handleUpdateSettings` |  | admin: admin.settings | Super Admin, Admin, Setup Operator | `RoleHasCapability`, `SettingIsAdminOnly` +2 | `internal/server/security_read_only_test.go` +157 |
+| PUT | `/api/v1/admin/settings` | `handleUpdateSettings` |  | admin: admin.settings | Super Admin, Admin, Setup Operator | `RoleHasCapability`, `SettingIsAdminOnly` +2 | `internal/server/security_read_only_test.go` +158 |
 | GET | `/api/v1/doc-find` | `handleDocFind` |  | signed-in: doc.default | every signed-in role | - | `internal/server/doc_find_test.go` +1 |
 | GET | `/api/v1/doc/{doctype}/meta` | `handleGetDocTypeMeta` |  | signed-in: doc.default | every signed-in role | `GetDocTypeMeta`, `FilterFieldMetaForRole` +3 | `internal/server/action_only_status_test.go` +51 |
 
@@ -249,8 +249,8 @@ Owners: not in the plan's table. Live inspection: not recorded.
 
 | Method | Route | Handler | Gate | Capability | Roles | Command | Tests |
 |---|---|---|---|---|---|---|---|
-| GET | `/api/v1/print/agent/log` | `handleAgentPrintLog` | stickers | signed-in: stickers.default | every signed-in role | `GetPrintJobLog`, `LogPrintJob` | `engines/failure_modes_test.go` |
-| POST | `/api/v1/print/agent/log` | `handleAgentPrintLog` | stickers | signed-in: stickers.default | every signed-in role | `GetPrintJobLog`, `LogPrintJob` | `engines/failure_modes_test.go` |
+| GET | `/api/v1/print/agent/log` | `handleAgentPrintLog` | stickers | signed-in: stickers.default | every signed-in role | `GetPrintJobLog`, `MarkStickerPrint` +1 | `engines/failure_modes_test.go` +1 |
+| POST | `/api/v1/print/agent/log` | `handleAgentPrintLog` | stickers | signed-in: stickers.default | every signed-in role | `GetPrintJobLog`, `MarkStickerPrint` +1 | `engines/failure_modes_test.go` +1 |
 | POST | `/api/v1/print/agent/payload` | `handleAgentPrintPayload` | stickers | signed-in: stickers.default | every signed-in role | `ListAgentPrinters`, `PrintKindForJob` +12 | `internal/server/request_envelope_test.go` +9 |
 
 ### `public/print-agent.js`
@@ -544,7 +544,7 @@ Owners: M01, M30. Live inspection: not recorded.
 | GET | `/api/v1/admin/roles` | `handleListRoles` |  | admin: admin.roles | Super Admin, Admin | - | `internal/server/setup_operator_test.go` +1 |
 | POST | `/api/v1/admin/roles` | `handleCreateRole` |  | admin: admin.roles | Super Admin, Admin | `RoleTemplateFor`, `ApplyRoleTemplateMigration` | `internal/server/setup_operator_test.go` +6 |
 | GET | `/api/v1/admin/settings` | `handleGetSettings` |  | admin: admin.settings | Super Admin, Admin, Setup Operator | `RoleHasCapability`, `ListSettingsWithValues` +1 | `internal/server/security_read_only_test.go` +5 |
-| PUT | `/api/v1/admin/settings` | `handleUpdateSettings` |  | admin: admin.settings | Super Admin, Admin, Setup Operator | `RoleHasCapability`, `SettingIsAdminOnly` +2 | `internal/server/security_read_only_test.go` +157 |
+| PUT | `/api/v1/admin/settings` | `handleUpdateSettings` |  | admin: admin.settings | Super Admin, Admin, Setup Operator | `RoleHasCapability`, `SettingIsAdminOnly` +2 | `internal/server/security_read_only_test.go` +158 |
 | GET | `/api/v1/admin/tenant-usage` | `handleTenantUsage` |  | admin: admin.tenant-usage | Super Admin | `GetSettingInt`, `NotSupportUserSQL` | `internal/server/platform_lockdown_test.go` +7 |
 | POST | `/api/v1/admin/tenant/module-entitlement` | `handleSetModuleEntitlement` |  | admin: admin.tenant | Super Admin | `SetModuleEntitlement` | `internal/server/platform_lockdown_test.go` +12 |
 | GET | `/api/v1/admin/tenant/module-entitlements` | `handleGetModuleEntitlements` |  | admin: admin.tenant | Super Admin | `IsSuperAdmin`, `ListModuleEntitlements` | `internal/server/platform_lockdown_test.go` +4 |
@@ -765,11 +765,11 @@ Owners: M03, M04. Live inspection: not recorded.
 | ANY | `/api/v1/doc/{doctype}` | `handleGenericDoc` |  | signed-in: doc.default | every signed-in role | `SupplierCodeForUser`, `ModuleForDoctype` +109 | `internal/server/action_only_status_test.go` +232 |
 | POST | `/api/v1/procurement/bulk-upload/apply` | `handleBulkPurchaseApply` | procurement | signed-in: procurement.default | every signed-in role | `ClientDateOrder`, `CreateWorkbookRun` +2 | `internal/server/bulk_purchase_test.go` |
 | POST | `/api/v1/procurement/bulk-upload/preview` | `handleBulkPurchasePreview` | procurement | signed-in: procurement.default | every signed-in role | `ClientDateOrder` | `internal/server/bulk_purchase_test.go` |
-| GET | `/api/v1/procurement/bulk-upload/runs/{id}/errors` | `handleBulkPurchaseRunErrors` | procurement | signed-in: procurement.default | every signed-in role | `GetWorkbookRun`, `GetWorkbookRunFile` +6 | `engines/channel_file_test.go` +13 |
+| GET | `/api/v1/procurement/bulk-upload/runs/{id}/errors` | `handleBulkPurchaseRunErrors` | procurement | signed-in: procurement.default | every signed-in role | `GetWorkbookRun`, `GetWorkbookRunFile` +6 | `engines/channel_file_test.go` +14 |
 | GET | `/api/v1/procurement/bulk-upload/runs/{id}/file` | `handleBulkPurchaseRunFile` | procurement | signed-in: procurement.default | every signed-in role | `GetWorkbookRunFile` | **none** |
 | GET | `/api/v1/procurement/bulk-upload/runs/{id}` | `handleBulkPurchaseRun` | procurement | signed-in: procurement.default | every signed-in role | `GetWorkbookRun` | **none** |
 | GET | `/api/v1/procurement/bulk-upload/runs` | `handleBulkPurchaseRuns` | procurement | signed-in: procurement.default | every signed-in role | `ListWorkbookRuns` | **none** |
-| GET | `/api/v1/procurement/bulk-upload/template` | `handleBulkPurchaseTemplate` | procurement | signed-in: procurement.default | every signed-in role | `CountryRegions`, `TenantPhoneCountry` +3 | `engines/grn_pricing_test.go` +9 |
+| GET | `/api/v1/procurement/bulk-upload/template` | `handleBulkPurchaseTemplate` | procurement | signed-in: procurement.default | every signed-in role | `CountryRegions`, `TenantPhoneCountry` +3 | `engines/grn_pricing_test.go` +10 |
 | GET | `/api/v1/procurement/purchase-order/{id}/images` | `handleGetPOImages` | procurement | signed-in: procurement.default | every signed-in role | `GetPOImages` | `engines/image_drive_test.go` |
 | POST | `/api/v1/procurement/purchase-order/{id}/images` | `handleUploadPOImage` | procurement | signed-in: procurement.default | every signed-in role | `SavePOImage` | `engines/image_drive_test.go` |
 
@@ -784,7 +784,7 @@ Owners: not in the plan's table. Live inspection: not recorded.
 | GET | `/api/v1/sales/bulk-upload/runs/{id}/file` | `handleBulkSalesRunFile` |  | signed-in: finance.default | every signed-in role | `GetWorkbookRunFile` | **none** |
 | GET | `/api/v1/sales/bulk-upload/runs/{id}` | `handleBulkSalesRun` |  | signed-in: finance.default | every signed-in role | `GetWorkbookRun` | **none** |
 | GET | `/api/v1/sales/bulk-upload/runs` | `handleBulkSalesRuns` |  | signed-in: finance.default | every signed-in role | `ListWorkbookRuns` | **none** |
-| GET | `/api/v1/sales/bulk-upload/template` | `handleBulkSalesTemplate` |  | signed-in: finance.default | every signed-in role | `IndianStateNames`, `WriteXLSXBook` | `engines/import_migration_test.go` +4 |
+| GET | `/api/v1/sales/bulk-upload/template` | `handleBulkSalesTemplate` |  | signed-in: finance.default | every signed-in role | `IndianStateNames`, `WriteXLSXBook` | `engines/import_migration_test.go` +5 |
 
 ### `public/view-channel-files.js`
 
@@ -845,7 +845,7 @@ Owners: M01, M30. Live inspection: not recorded.
 
 | Method | Route | Handler | Gate | Capability | Roles | Command | Tests |
 |---|---|---|---|---|---|---|---|
-| GET | `/api/v1/platform/control-panel` | `handleControlPanel` |  | admin: platform.console | Super Admin | `GetControlPanel` | `internal/server/control_panel_operator_only_test.go` +1 |
+| GET | `/api/v1/platform/control-panel` | `handleControlPanel` |  | admin: platform.console | Super Admin | `GetControlPanel`, `CapabilityMaturityWithUse` | `internal/server/control_panel_operator_only_test.go` +2 |
 | POST | `/api/v1/platform/query-baseline` | `handleControlPanelQueryBaseline` |  | admin: platform.console | Super Admin | `SaveQueryBaseline` | `engines/query_baseline_test.go` |
 | GET | `/api/v1/platform/tenants/{tenant}/attribute-library` | `handleAttributeLibrary` |  | admin: platform.console | Super Admin | `PlatformTenants`, `AttributeLibraryForTenant` | **none** |
 | POST | `/api/v1/platform/tenants/{tenant}/attribute-library` | `handleApplyAttributeLibrary` |  | admin: platform.console | Super Admin | `PlatformTenants`, `ApplyAttributeLibrary` | `engines/pim_attribute_governance_test.go` |
@@ -919,7 +919,7 @@ Owners: M25, M26. Live inspection: not recorded.
 | GET | `/api/v1/admin/roles` | `handleListRoles` |  | admin: admin.roles | Super Admin, Admin | - | `internal/server/setup_operator_test.go` +1 |
 | POST | `/api/v1/admin/roles` | `handleCreateRole` |  | admin: admin.roles | Super Admin, Admin | `RoleTemplateFor`, `ApplyRoleTemplateMigration` | `internal/server/setup_operator_test.go` +6 |
 | GET | `/api/v1/admin/settings` | `handleGetSettings` |  | admin: admin.settings | Super Admin, Admin, Setup Operator | `RoleHasCapability`, `ListSettingsWithValues` +1 | `internal/server/security_read_only_test.go` +5 |
-| PUT | `/api/v1/admin/settings` | `handleUpdateSettings` |  | admin: admin.settings | Super Admin, Admin, Setup Operator | `RoleHasCapability`, `SettingIsAdminOnly` +2 | `internal/server/security_read_only_test.go` +157 |
+| PUT | `/api/v1/admin/settings` | `handleUpdateSettings` |  | admin: admin.settings | Super Admin, Admin, Setup Operator | `RoleHasCapability`, `SettingIsAdminOnly` +2 | `internal/server/security_read_only_test.go` +158 |
 | POST | `/api/v1/dashboards/custom/{id}/copy` | `handleCopyCustomDashboard` | reports | signed-in: reports.default | every signed-in role | `CopyCustomDashboard` | `engines/dashboard_custom_test.go` |
 | POST | `/api/v1/dashboards/custom/{id}/digest` | `handleScheduleDashboardDigest` | reports | signed-in: reports.default | every signed-in role | `ScheduleCustomDashboardDigest` | **none** |
 | DELETE | `/api/v1/dashboards/custom/{id}` | `handleCustomDashboard` | reports | signed-in: reports.default | every signed-in role | `DeleteCustomDashboard`, `GetCustomDashboardFor` | `engines/dashboard_custom_test.go` +1 |
@@ -933,7 +933,7 @@ Owners: M25, M26. Live inspection: not recorded.
 | ANY | `/api/v1/doc/{doctype}` | `handleGenericDoc` |  | signed-in: doc.default | every signed-in role | `SupplierCodeForUser`, `ModuleForDoctype` +109 | `internal/server/action_only_status_test.go` +232 |
 | GET | `/api/v1/grn-steps` | `handleGRNStepsInbox` | procurement | signed-in: procurement.default | every signed-in role | `GRNStepAllowed`, `ListGRNInbox` +1 | `engines/grn_inbox_stage148_49_test.go` +10 |
 | GET | `/api/v1/me/stores` | `handleMyStores` |  | signed-in: me.default | every signed-in role | `ResolveLiveUserState`, `StoresFor` | `internal/server/screen_burst_test.go` +7 |
-| GET | `/api/v1/reports/run/{id}` | `handleRunReport` | reports | signed-in: reports.default | every signed-in role | `WithReportPage`, `RunReportWithControlTotals` +5 | `internal/server/module_manifest_test.go` +16 |
+| GET | `/api/v1/reports/run/{id}` | `handleRunReport` | reports | signed-in: reports.default | every signed-in role | `WithReportPage`, `RunReportWithControlTotals` +5 | `internal/server/module_manifest_test.go` +17 |
 | GET | `/api/v1/store-app/low-stock` | `handleStoreAppLowStock` | inventory | signed-in: availability.default | every signed-in role | `StoreAppLowStock` | **none** |
 | GET | `/api/v1/store-app/today` | `handleStoreAppToday` | sales | signed-in: store_app.default | every signed-in role | `StoreAppManagerRole`, `StoreAppTodayForUser` | `engines/store_app_phone_pin_test.go` |
 
@@ -1001,7 +1001,7 @@ Owners: Shared contract across M01–M30. Live inspection: not recorded.
 | POST | `/api/v1/pim/barcode/generate` | `handlePIMGenerateBarcode` | pim | signed-in: pim.default | every signed-in role | `GenerateItemBarcode` | `engines/pim_barcode_length_test.go` |
 | POST | `/api/v1/pim/bulk-edit` | `handlePIMBulkEdit` | pim | signed-in: pim.default | every signed-in role | `ResolvePIMBulkTargetIDs`, `BulkUpdateDocuments` | `engines/approval_sod_test.go` +3 |
 | POST | `/api/v1/pim/catalogs/{id}/rotate-share-token` | `handlePIMCatalogRotateShareToken` | pim | signed-in: pim.default | every signed-in role | `RotatePIMCatalogShareToken` | `engines/pim_export_test.go` |
-| POST | `/api/v1/pim/export-templates/{id}/run` | `handlePIMExportTemplateRun` | pim | signed-in: pim.default | every signed-in role | `RunPIMExport` | `engines/guide_enhancement_channel_pack_test.go` +1 |
+| POST | `/api/v1/pim/export-templates/{id}/run` | `handlePIMExportTemplateRun` | pim | signed-in: pim.default | every signed-in role | `RunPIMExport` | `engines/guide_enhancement_channel_pack_test.go` +2 |
 | GET | `/api/v1/pim/product-groups/{id}/export.csv` | `handlePIMProductGroupExport` | pim | signed-in: pim.default | every signed-in role | `ExportPIMProductGroupCSV` | `engines/parity_foundations_test.go` |
 | GET | `/api/v1/pim/product-groups/{id}/members` | `handlePIMProductGroupMembers` | pim | signed-in: pim.default | every signed-in role | `ResolvePIMProductGroup` | `engines/parity_foundations_test.go` +1 |
 | GET | `/api/v1/pim/taxonomy-history/{doctype}/{id}` | `handlePIMTaxonomyHistory` | pim | signed-in: pim.default | every signed-in role | `GetTaxonomyHistory` | `engines/gst_companies_act_controls_posted_document_test.go` |
@@ -1165,7 +1165,7 @@ Owners: not in the plan's table. Live inspection: not recorded.
 | POST | `/api/v1/gstr2b/lines/{id}/decision` | `handleGSTR2BDecision` | reports | signed-in: finance.post | Super Admin, Admin, Administrator, Accounts Payable, Accounts Receivable, Accountant | `SetGSTR2BDecision` | `engines/gst_returns_files_test.go` |
 | POST | `/api/v1/gstr2b/reconcile` | `handleGSTR2BReconcile` | reports | signed-in: finance.post | Super Admin, Admin, Administrator, Accounts Payable, Accounts Receivable, Accountant | `ReconcileGSTR2B` | **none** |
 | GET | `/api/v1/reports/gstr1-json` | `handleGSTR1JSON` | reports | signed-in: finance.statements | Super Admin, Admin, Administrator, Store Supervisor, Accounts Payable, Accounts Receivable, Accountant, Auditor | `BuildGSTR1` | `engines/books_every_path_test.go` +1 |
-| GET | `/api/v1/reports/run/{id}` | `handleRunReport` | reports | signed-in: reports.default | every signed-in role | `WithReportPage`, `RunReportWithControlTotals` +5 | `internal/server/module_manifest_test.go` +16 |
+| GET | `/api/v1/reports/run/{id}` | `handleRunReport` | reports | signed-in: reports.default | every signed-in role | `WithReportPage`, `RunReportWithControlTotals` +5 | `internal/server/module_manifest_test.go` +17 |
 
 ### `public/view-gstr1-lock.js`
 
@@ -1321,7 +1321,7 @@ Owners: M28. Live inspection: not recorded.
 | Method | Route | Handler | Gate | Capability | Roles | Command | Tests |
 |---|---|---|---|---|---|---|---|
 | GET | `/api/v1/import-jobs/{id}/failed-rows.csv` | `handleImportJobFailedRows` |  | signed-in: import.default | every signed-in role | `ImportJobTargetDoctype`, `ImportJobFailedRowsCSV` | `engines/import_reconcile_bld032_test.go` +1 |
-| POST | `/api/v1/import-jobs/{id}/resume` | `handleResumeImportJob` |  | signed-in: import.default | every signed-in role | `ImportJobTargetDoctype`, `ResumeImportJob` +2 | `engines/import_file_retention_test.go` +3 |
+| POST | `/api/v1/import-jobs/{id}/resume` | `handleResumeImportJob` |  | signed-in: import.default | every signed-in role | `ImportJobTargetDoctype`, `ResumeImportJob` +2 | `engines/import_file_retention_test.go` +4 |
 | GET | `/api/v1/import-jobs/{id}` | `handleImportJobSummary` |  | signed-in: import.default | every signed-in role | `ImportJobTargetDoctype`, `ImportJobSummary` | `engines/import_file_retention_test.go` +3 |
 
 ### `public/view-import-modal.js`
@@ -1331,8 +1331,8 @@ Owners: not in the plan's table. Live inspection: not recorded.
 | Method | Route | Handler | Gate | Capability | Roles | Command | Tests |
 |---|---|---|---|---|---|---|---|
 | GET | `/api/v1/import/{doctype}/template` | `handleGetImportTemplate` |  | signed-in: import.default | every signed-in role | `GenerateCSVTemplate`, `GenerateItemFamilyCSVTemplate` +1 | `internal/server/handlers_import_staging_test.go` +3 |
-| POST | `/api/v1/import/{doctype}` | `handleBulkImport` |  | signed-in: import.default | every signed-in role | `BulkImportCSVContext`, `NamedUpload` +2 | `internal/server/admission_till_write_test.go` +10 |
-| POST | `/api/v1/pos/offers/item-lists` | `handleOfferItemListImport` |  | signed-in: pos.default | every signed-in role | `ImportOfferItemLists`, `NamedUpload` | `internal/server/admission_till_write_test.go` +2 |
+| POST | `/api/v1/import/{doctype}` | `handleBulkImport` |  | signed-in: import.default | every signed-in role | `BulkImportCSVContext`, `NamedUpload` +2 | `internal/server/admission_till_write_test.go` +11 |
+| POST | `/api/v1/pos/offers/item-lists` | `handleOfferItemListImport` |  | signed-in: pos.default | every signed-in role | `ImportOfferItemLists`, `NamedUpload` | `internal/server/admission_till_write_test.go` +3 |
 | POST | `/api/v1/pos/offers/preview` | `handlePOSOffersPreview` |  | signed-in: pos.default | every signed-in role | `CouponEntryLocked`, `EvaluatePOSOffers` +2 | `engines/loyalty_block_test.go` +3 |
 
 ### `public/view-import-staging.js`
@@ -1345,7 +1345,7 @@ Owners: not in the plan's table. Live inspection: not recorded.
 | POST | `/api/v1/addons` | `handleRequestAddon` |  | admin: admin.api-credentials | Super Admin, Admin | `RequestAddon` | `engines/addons_test.go` |
 | GET | `/api/v1/availability` | `handleGetAvailability` |  | signed-in: availability.default | every signed-in role | `AvailableToSellMany`, `TillMayTake` +4 | `internal/server/search_item_design_number_test.go` +11 |
 | GET | `/api/v1/branding` | `handleBranding` |  | public: version.default | anyone | `GetBranding` | `internal/server/ratelimit_test.go` +1 |
-| POST | `/api/v1/checkout` | `handleCheckout` |  | signed-in: checkout.default | every signed-in role | `ValidatePOSSellableLocation`, `SessionForSale` +43 | `internal/server/admission_till_write_test.go` +102 |
+| POST | `/api/v1/checkout` | `handleCheckout` |  | signed-in: checkout.default | every signed-in role | `ValidatePOSSellableLocation`, `SessionForSale` +43 | `internal/server/admission_till_write_test.go` +103 |
 | GET | `/api/v1/cities` | `handleCities` |  | signed-in: doc.default | every signed-in role | `ListCities`, `CityPage` | `engines/cities_test.go` |
 | GET | `/api/v1/data-quality` | `handleListDataQuality` |  | signed-in: master.data-quality | every signed-in role | `ListDataQualityIssues` | `engines/data_quality_queue_test.go` |
 | GET | `/api/v1/day-end` | `handleDayEnd` |  | signed-in: approval.default | every signed-in role | `UserStoreAccess`, `LoadDayEnd` | `engines/day_end_test.go` +1 |
@@ -1357,7 +1357,7 @@ Owners: not in the plan's table. Live inspection: not recorded.
 | POST | `/api/v1/images` | `handleUploadOwnerImage` |  | signed-in: images.default | every signed-in role | `ImageOwnerDoctype`, `SaveOwnerImage` | `engines/pim_ai_photo_attempts_test.go` +2 |
 | GET | `/api/v1/import-batches` | `handleImportBatchList` |  | signed-in: import.default | every signed-in role | `ListImportBatches` | `internal/server/handlers_import_staging_test.go` +1 |
 | POST | `/api/v1/import-batches` | `handleImportBatchCreate` |  | signed-in: import.default | every signed-in role | `StageImportBatchFromUploadWithColumns`, `ParseImportColumnPicks` +2 | `internal/server/handlers_import_staging_test.go` +2 |
-| POST | `/api/v1/import/{doctype}` | `handleBulkImport` |  | signed-in: import.default | every signed-in role | `BulkImportCSVContext`, `NamedUpload` +2 | `internal/server/admission_till_write_test.go` +10 |
+| POST | `/api/v1/import/{doctype}` | `handleBulkImport` |  | signed-in: import.default | every signed-in role | `BulkImportCSVContext`, `NamedUpload` +2 | `internal/server/admission_till_write_test.go` +11 |
 | GET | `/api/v1/inbox` | `handleTaskInbox` |  | signed-in: approval.default | every signed-in role | `RequireModules`, `ListTaskInbox` | `internal/server/mfa_tiers_test.go` +12 |
 | GET | `/api/v1/jobs` | `handleListJobs` |  | signed-in: jobs.view | Super Admin, Admin, Administrator, Auditor | `ListJobs` | `internal/server/tenant_harness_test.go` +2 |
 | ANY | `/api/v1/labels` | `handleLabels` |  | signed-in: labels.default | every signed-in role | `GetLabels`, `SaveLabel` +3 | `internal/server/screen_burst_test.go` +2 |
@@ -1437,7 +1437,7 @@ Owners: M07, M10, M20. Live inspection: not recorded.
 | POST | `/api/v1/inventory/material-requests` | `handleCreateMaterialRequest` | inventory | signed-in: inventory.default | every signed-in role | `CreateMaterialRequest`, `DocumentNumber` | `engines/customer_reference_test.go` +2 |
 | POST | `/api/v1/inventory/mrp-changes/{id}/cancel` | `handleCancelMRPChange` | inventory | signed-in: inventory.default | every signed-in role | `CancelMRPChange` | `engines/inventory_test.go` |
 | POST | `/api/v1/inventory/mrp-changes` | `handleCreateMRPChange` | inventory | signed-in: inventory.default | every signed-in role | `CreateMRPChange`, `DocumentNumber` | `engines/customer_reference_test.go` +2 |
-| GET | `/api/v1/reports/run/{id}` | `handleRunReport` | reports | signed-in: reports.default | every signed-in role | `WithReportPage`, `RunReportWithControlTotals` +5 | `internal/server/module_manifest_test.go` +16 |
+| GET | `/api/v1/reports/run/{id}` | `handleRunReport` | reports | signed-in: reports.default | every signed-in role | `WithReportPage`, `RunReportWithControlTotals` +5 | `internal/server/module_manifest_test.go` +17 |
 
 ### `public/view-inventory-planning.js`
 
@@ -1541,7 +1541,7 @@ Owners: M19, M24. Live inspection: not recorded.
 | ANY | `/api/v1/loyalty/transfers` | `handleLoyaltyTransfers` | crm_loyalty | signed-in: crm_loyalty.default | every signed-in role | `LoyaltyTransfersEnabled`, `ListLoyaltyPointsTransfers` +2 | `engines/admin_role_test.go` +1 |
 | GET | `/api/v1/loyalty/vouchers` | `handleLoyaltyVoucherOverview` | crm_loyalty | signed-in: crm_loyalty.default | every signed-in role | `ListVoucherOverview` | `engines/loyalty_overview_test.go` |
 | GET | `/api/v1/pos/customer-context` | `handlePOSCustomerContext` |  | signed-in: pos.default | every signed-in role | `TillCustomerContextFor` | `engines/loyalty_admin_test.go` +3 |
-| GET | `/api/v1/reports/run/{id}` | `handleRunReport` | reports | signed-in: reports.default | every signed-in role | `WithReportPage`, `RunReportWithControlTotals` +5 | `internal/server/module_manifest_test.go` +16 |
+| GET | `/api/v1/reports/run/{id}` | `handleRunReport` | reports | signed-in: reports.default | every signed-in role | `WithReportPage`, `RunReportWithControlTotals` +5 | `internal/server/module_manifest_test.go` +17 |
 
 ### `public/view-manufacturing-confirmations.js`
 
@@ -1765,7 +1765,7 @@ Owners: M12, M13, M28. Live inspection: not recorded.
 | POST | `/api/v1/orders/{id}/replacement` | `handleCreateReplacementOrder` | oms | signed-in: oms.default | every signed-in role | `CreateReplacementOrder` | `engines/order_changes_test.go` |
 | POST | `/api/v1/orders` | `handleCreateSalesOrder` | oms | signed-in: oms.default | every signed-in role | `FindSalesOrderByChannelRef`, `CreateSalesOrder` +1 | `internal/server/ai_access_stage148_37_test.go` +19 |
 | POST | `/api/v1/pricing/line` | `handlePricingLine` |  | signed-in: pos.default | every signed-in role | `ResolveCustomerLink`, `ResolveCustomerLinePrice` +2 | `engines/b2b_pricing_test.go` +1 |
-| GET | `/api/v1/reports/run/{id}` | `handleRunReport` | reports | signed-in: reports.default | every signed-in role | `WithReportPage`, `RunReportWithControlTotals` +5 | `internal/server/module_manifest_test.go` +16 |
+| GET | `/api/v1/reports/run/{id}` | `handleRunReport` | reports | signed-in: reports.default | every signed-in role | `WithReportPage`, `RunReportWithControlTotals` +5 | `internal/server/module_manifest_test.go` +17 |
 | POST | `/api/v1/returns` | `handleCreateReturnRequest` | oms | signed-in: oms.default | every signed-in role | `RoleHasCapability`, `ValidateReturnReason` +2 | `internal/server/returns_test.go` +7 |
 | POST | `/api/v1/wms/bundles/{operation}` | `handleBundleAssembly` | wms | signed-in: wms.default | every signed-in role | `PostBundleAssembly` | `internal/server/wms_store_scope_test.go` +1 |
 
@@ -1845,7 +1845,7 @@ Owners: not in the plan's table. Live inspection: not recorded.
 | Method | Route | Handler | Gate | Capability | Roles | Command | Tests |
 |---|---|---|---|---|---|---|---|
 | ANY | `/api/v1/doc/{doctype}` | `handleGenericDoc` |  | signed-in: doc.default | every signed-in role | `SupplierCodeForUser`, `ModuleForDoctype` +109 | `internal/server/action_only_status_test.go` +232 |
-| POST | `/api/v1/pim/channel-templates/load` | `handlePIMChannelTemplateLoad` | pim | signed-in: pim.default | every signed-in role | `LoadChannelTemplate` | `engines/pim_channel_template_test.go` |
+| POST | `/api/v1/pim/channel-templates/load` | `handlePIMChannelTemplateLoad` | pim | signed-in: pim.default | every signed-in role | `LoadChannelTemplate` | `engines/pim_channel_template_test.go` +1 |
 | GET | `/api/v1/pim/channel-templates/{id}/coverage` | `handlePIMChannelTemplateCoverage` | pim | signed-in: pim.default | every signed-in role | `ChannelTemplateCoverage` | `engines/pim_channel_template_test.go` |
 | GET | `/api/v1/pim/checklists/{id}` | `handlePIMChecklist` | pim | signed-in: pim.default | every signed-in role | `PIMTaskChecklistFor` | `engines/pim_task_checklist_test.go` |
 | GET | `/api/v1/pim/checklists` | `handlePIMChecklists` | pim | signed-in: pim.default | every signed-in role | `ListPIMChecklistTasks`, `CreatePIMChecklistTask` | `engines/pim_task_checklist_test.go` |
@@ -1882,6 +1882,14 @@ Owners: not in the plan's table. Live inspection: not recorded.
 | GET | `/api/v1/pim/products` | `handleListPIMProducts` | pim | signed-in: pim.default | every signed-in role | `ListPIMProducts` | `engines/pim_products_test.go` |
 | POST | `/api/v1/pim/publish` | `handlePIMPublish` | pim | signed-in: pim.default | every signed-in role | `QueuePublish`, `GetPublishJobStatus` | **none** |
 
+### `public/view-pim-property-map.js`
+
+Owners: not in the plan's table. Live inspection: not recorded.
+
+| Method | Route | Handler | Gate | Capability | Roles | Command | Tests |
+|---|---|---|---|---|---|---|---|
+| GET | `/api/v1/pim/property-map` | `handlePIMPropertyMap` | pim | signed-in: pim.default | every signed-in role | `PropertyMapDoctypes`, `ReadPropertyMap` | `engines/pim_template_formula_test.go` |
+
 ### `public/view-pim-range.js`
 
 Owners: not in the plan's table. Live inspection: not recorded.
@@ -1910,6 +1918,125 @@ Owners: not in the plan's table. Live inspection: not recorded.
 | POST | `/api/v1/pim/media-order` | `handlePIMMediaOrder` | pim | signed-in: pim.default | every signed-in role | `ListMediaForItemChannel`, `SetChannelImageOrder` | `engines/pim_stewardship_test.go` |
 | GET | `/api/v1/pim/stewardship/{attribute}` | `handlePIMStewardshipDetail` | pim | signed-in: pim.default | every signed-in role | `StewardshipDetail` | `engines/pim_stewardship_test.go` |
 | GET | `/api/v1/pim/stewardship` | `handlePIMStewardship` | pim | signed-in: pim.default | every signed-in role | `StewardshipOverview`, `StewardshipLookups` | `engines/pim_stewardship_test.go` |
+
+### `public/view-pim-templates.js`
+
+Owners: not in the plan's table. Live inspection: not recorded.
+
+| Method | Route | Handler | Gate | Capability | Roles | Command | Tests |
+|---|---|---|---|---|---|---|---|
+| GET | `/api/v1/doc/{doctype}/meta` | `handleGetDocTypeMeta` |  | signed-in: doc.default | every signed-in role | `GetDocTypeMeta`, `FilterFieldMetaForRole` +3 | `internal/server/action_only_status_test.go` +51 |
+| ANY | `/api/v1/doc/{doctype}/{id}` | `handleGenericDoc` |  | signed-in: doc.default | every signed-in role | `SupplierCodeForUser`, `ModuleForDoctype` +109 | `internal/server/action_only_status_test.go` +230 |
+| ANY | `/api/v1/doc/{doctype}` | `handleGenericDoc` |  | signed-in: doc.default | every signed-in role | `SupplierCodeForUser`, `ModuleForDoctype` +109 | `internal/server/action_only_status_test.go` +232 |
+| POST | `/api/v1/pim/ai-photos/drafts/{id}/approve` | `handleApproveAIPhoto` | pim | signed-in: images.default | every signed-in role | `AIPhotoDraftOwner`, `ApproveAIPhoto` | `internal/server/handlers_pim_ai_photos_test.go` +1 |
+| GET | `/api/v1/pim/ai-photos/drafts/{id}/file` | `handleAIPhotoDraftFile` | pim | signed-in: images.default | every signed-in role | `AIPhotoDraftOwner`, `ReadAIPhotoDraft` | `engines/pim_ai_photos_test.go` |
+| POST | `/api/v1/pim/ai-photos/drafts/{id}/reject` | `handleRejectAIPhoto` | pim | signed-in: images.default | every signed-in role | `AIPhotoDraftOwner`, `RejectAIPhoto` | `internal/server/handlers_pim_ai_photos_test.go` +1 |
+| GET | `/api/v1/pim/ai-photos/drafts/{id}/thumbnail` | `handleAIPhotoDraftFile` | pim | signed-in: images.default | every signed-in role | `AIPhotoDraftOwner`, `ReadAIPhotoDraft` | `engines/pim_ai_photos_test.go` |
+| GET | `/api/v1/pim/ai-photos/drafts` | `handleListAIPhotoDrafts` | pim | signed-in: images.default | every signed-in role | `ListAIPhotoDrafts` | `internal/server/handlers_pim_ai_photos_test.go` +1 |
+| GET | `/api/v1/pim/ai-photos/runs/{id}` | `handleAIPhotoRun` | pim | signed-in: pim.default | every signed-in role | `AIPhotoRun` | **none** |
+| POST | `/api/v1/pim/ai-photos/runs` | `handleStartAIPhotoRun` | pim | signed-in: images.default | every signed-in role | `ImageOwnerDoctype`, `StartAIPhotoRun` | `internal/server/handlers_pim_ai_photos_test.go` +1 |
+| GET | `/api/v1/pim/ai-photos/status` | `handleAIPhotoStatus` | pim | signed-in: pim.default | every signed-in role | `AIPhotoBalanceFor`, `GetAIPhotoStatus` | `engines/pim_ai_photo_attempts_test.go` +1 |
+| GET | `/api/v1/pim/ai-photos/usage` | `handleAIPhotoUsage` | pim | signed-in: pim.default | every signed-in role | `AIPhotoUsageFor` | `engines/pim_ai_photo_attempts_test.go` +1 |
+| GET | `/api/v1/pim/assignable-users` | `handlePIMAssignableUsers` | pim | signed-in: pim.default | every signed-in role | `ListPIMAssignableUsers` | **none** |
+| POST | `/api/v1/pim/assortment/bulk` | `handleAssortmentBulk` | pim | signed-in: pim.default | every signed-in role | `BulkAddAssortment` | `engines/pim_range_test.go` |
+| POST | `/api/v1/pim/barcode/generate` | `handlePIMGenerateBarcode` | pim | signed-in: pim.default | every signed-in role | `GenerateItemBarcode` | `engines/pim_barcode_length_test.go` |
+| POST | `/api/v1/pim/bulk-edit` | `handlePIMBulkEdit` | pim | signed-in: pim.default | every signed-in role | `ResolvePIMBulkTargetIDs`, `BulkUpdateDocuments` | `engines/approval_sod_test.go` +3 |
+| GET | `/api/v1/pim/catalog-share` | `handlePIMCatalogShare` | pim | public: pim.default | anyone | `ResolvePIMCatalogShareToken` | `engines/pim_export_test.go` |
+| POST | `/api/v1/pim/catalogs/{id}/rotate-share-token` | `handlePIMCatalogRotateShareToken` | pim | signed-in: pim.default | every signed-in role | `RotatePIMCatalogShareToken` | `engines/pim_export_test.go` |
+| GET | `/api/v1/pim/category-rules` | `handlePIMCategoryRules` | pim | signed-in: pim.default | every signed-in role | `EffectiveCategoryRules` | `engines/pim_category_rules_test.go` |
+| POST | `/api/v1/pim/channel-templates/load` | `handlePIMChannelTemplateLoad` | pim | signed-in: pim.default | every signed-in role | `LoadChannelTemplate` | `engines/pim_channel_template_test.go` +1 |
+| GET | `/api/v1/pim/channel-templates/{id}/coverage` | `handlePIMChannelTemplateCoverage` | pim | signed-in: pim.default | every signed-in role | `ChannelTemplateCoverage` | `engines/pim_channel_template_test.go` |
+| POST | `/api/v1/pim/channels/{code}/apply-pack` | `handlePIMApplyChannelPack` | pim | signed-in: pim.default | every signed-in role | `ApplyChannelPack` | `engines/guide_enhancement_channel_pack_test.go` |
+| POST | `/api/v1/pim/channels/{code}/credentials` | `handleSaveChannelCredential` | pim | signed-in: pim.default | every signed-in role | `SaveChannelCredential` | `engines/books_checks_tie_test.go` +23 |
+| POST | `/api/v1/pim/channels/{code}/pull-state` | `handlePIMChannelPullState` | pim | signed-in: pim.default | every signed-in role | `ResolvePIMBulkTargetIDs`, `BulkPullChannelState` | `engines/parity_foundations_test.go` |
+| GET | `/api/v1/pim/checklists/{id}` | `handlePIMChecklist` | pim | signed-in: pim.default | every signed-in role | `PIMTaskChecklistFor` | `engines/pim_task_checklist_test.go` |
+| GET | `/api/v1/pim/checklists` | `handlePIMChecklists` | pim | signed-in: pim.default | every signed-in role | `ListPIMChecklistTasks`, `CreatePIMChecklistTask` | `engines/pim_task_checklist_test.go` |
+| POST | `/api/v1/pim/checklists` | `handlePIMChecklists` | pim | signed-in: pim.default | every signed-in role | `ListPIMChecklistTasks`, `CreatePIMChecklistTask` | `engines/pim_task_checklist_test.go` |
+| GET | `/api/v1/pim/completeness/{itemCode}` | `handlePIMCompleteness` | pim | signed-in: pim.default | every signed-in role | `CalculateCompleteness`, `CheckPublishReadiness` | `engines/pim_category_rules_test.go` +4 |
+| GET | `/api/v1/pim/content-assist-shapes` | `handlePIMContentAssistShapes` | pim | signed-in: pim.default | every signed-in role | `ListPIMContentAssistShapes` | **none** |
+| GET | `/api/v1/pim/content-assist/{itemCode}` | `handlePIMContentAssist` | pim | signed-in: pim.default | every signed-in role | `GenerateContentSuggestion` | `engines/pim_content_assist_test.go` |
+| POST | `/api/v1/pim/content/{id}/rollback` | `handlePIMContentRollback` | pim | signed-in: pim.default | every signed-in role | `RollbackProductContentVersion` | **none** |
+| GET | `/api/v1/pim/content/{id}/versions` | `handlePIMContentVersions` | pim | signed-in: pim.default | every signed-in role | `ListProductContentVersions` | **none** |
+| GET | `/api/v1/pim/dashboard` | `handlePIMDashboard` | pim | signed-in: pim.default | every signed-in role | `GetPIMDashboard` | `internal/server/pim_dashboard_test.go` +1 |
+| POST | `/api/v1/pim/design-tags` | `handlePIMDesignTags` | pim | signed-in: pim.default | every signed-in role | `BulkTagItems` | `engines/pim_design_tags_test.go` |
+| GET | `/api/v1/pim/design-values` | `handlePIMDesignValues` | pim | signed-in: pim.default | every signed-in role | `DesignValueGrid`, `SetDesignAttributeValues` | `engines/pim_attribute_types_test.go` +2 |
+| POST | `/api/v1/pim/design-values` | `handlePIMDesignValues` | pim | signed-in: pim.default | every signed-in role | `DesignValueGrid`, `SetDesignAttributeValues` | `engines/pim_attribute_types_test.go` +2 |
+| POST | `/api/v1/pim/export-templates/{id}/run` | `handlePIMExportTemplateRun` | pim | signed-in: pim.default | every signed-in role | `RunPIMExport` | `engines/guide_enhancement_channel_pack_test.go` +2 |
+| POST | `/api/v1/pim/feeds/{id}/run` | `handlePIMFeedRun` | pim | signed-in: pim.default | every signed-in role | `RunPIMFeed` | `internal/server/pim_feed_export_test.go` +1 |
+| GET | `/api/v1/pim/import-jobs/{id}/errors.csv` | `handlePIMImportJobErrors` | pim | signed-in: pim.default | every signed-in role | `ImportJobTargetDoctype`, `GetImportJobErrorCSV` | **none** |
+| POST | `/api/v1/pim/import-schedules/{id}/rotate-hook-token` | `handlePIMImportScheduleRotateHookToken` | pim | signed-in: pim.default | every signed-in role | `RotatePIMImportHookToken` | **none** |
+| GET | `/api/v1/pim/import-schedules` | `handlePIMImportSchedules` | pim | signed-in: pim.default | every signed-in role | `ListPIMImportSchedules` | **none** |
+| POST | `/api/v1/pim/import-templates/{id}/import` | `handlePIMImportTemplateRun` | pim | signed-in: pim.default | every signed-in role | `RunPIMImportTemplateContext`, `NamedUpload` +1 | `engines/import_controls_test.go` +4 |
+| GET | `/api/v1/pim/import-templates/{id}/preview-mapping` | `handlePIMImportTemplatePreviewMapping` | pim | signed-in: pim.default | every signed-in role | `PreviewPIMImportTemplateMapping` | **none** |
+| POST | `/api/v1/pim/import-templates/{id}/preview` | `handlePIMImportTemplateRun` | pim | signed-in: pim.default | every signed-in role | `RunPIMImportTemplateContext`, `NamedUpload` +1 | `engines/import_controls_test.go` +4 |
+| GET | `/api/v1/pim/import-templates` | `handlePIMImportTemplates` | pim | signed-in: pim.default | every signed-in role | `ListPIMImportTemplates` | **none** |
+| POST | `/api/v1/pim/import/hook` | `handlePIMImportHook` | pim | public: pim.default | anyone | `ResolvePIMImportScheduleByHookToken`, `PIMImportScheduleRunAs` +4 | `engines/import_controls_test.go` +5 |
+| POST | `/api/v1/pim/import/{doctype}/preview` | `handlePIMImportPreview` | pim | signed-in: pim.default | every signed-in role | `BulkImportCSVContext` | `internal/server/request_envelope_test.go` +1 |
+| POST | `/api/v1/pim/items/merge` | `handlePIMItemMerge` | pim | signed-in: pim.default | every signed-in role | `MayMergeItems`, `PreviewItemMerge` +1 | `engines/pim_item_merge_test.go` |
+| GET | `/api/v1/pim/listing-drift` | `handleListingDrift` | pim | signed-in: pim.default | every signed-in role | `ChannelDrift`, `LoadChannelRuntimeConfig` +1 | `engines/channel_buffer_test.go` +4 |
+| GET | `/api/v1/pim/live-on/{itemCode}` | `handlePIMLiveOn` | pim | signed-in: pim.default | every signed-in role | `ItemLiveOn` | `engines/pim_slices_test.go` |
+| GET | `/api/v1/pim/markdown-calendar` | `handleMarkdownCalendar` | pim | signed-in: pim.default | every signed-in role | `MarkdownCalendar` | **none** |
+| POST | `/api/v1/pim/markdowns/aged-stock-drafts` | `handleMarkdownAgedStockDrafts` | pim | signed-in: pim.default | every signed-in role | `UserStoreAccess`, `DraftAgedStockMarkdowns` | `internal/server/handlers_pim_markdown_aged_test.go` +2 |
+| POST | `/api/v1/pim/market-harvest/reparse` | `handlePIMMarketHarvestReparse` | pim | signed-in: pim.default | every signed-in role | `ReparseMyntraHarvest` | `engines/pim_market_harvest_test.go` |
+| POST | `/api/v1/pim/market-harvest/runs` | `handlePIMMarketHarvestRun` | pim | signed-in: pim.default | every signed-in role | `EnqueueMyntraHarvest` | `engines/pim_market_harvest_test.go` |
+| GET | `/api/v1/pim/market-harvest` | `handlePIMMarketHarvest` | pim | signed-in: pim.default | every signed-in role | `MyntraHarvestRuns`, `MyntraHarvestStatus` | `engines/pim_market_harvest_test.go` |
+| GET | `/api/v1/pim/media-order` | `handlePIMMediaOrder` | pim | signed-in: pim.default | every signed-in role | `ListMediaForItemChannel`, `SetChannelImageOrder` | `engines/pim_stewardship_test.go` |
+| POST | `/api/v1/pim/media-order` | `handlePIMMediaOrder` | pim | signed-in: pim.default | every signed-in role | `ListMediaForItemChannel`, `SetChannelImageOrder` | `engines/pim_stewardship_test.go` |
+| GET | `/api/v1/pim/media/bulk-download` | `handlePIMMediaBulkDownload` | pim | signed-in: pim.default | every signed-in role | `ResolvePIMBulkTargetIDs`, `BulkDownloadMediaZip` | `engines/parity_foundations_test.go` +1 |
+| POST | `/api/v1/pim/media/bulk-upload` | `handlePIMMediaBulkUpload` | pim | signed-in: pim.default | every signed-in role | `BulkUploadMediaZip` | `engines/pim_dam_test.go` |
+| GET | `/api/v1/pim/media/search` | `handlePIMMediaSearch` | pim | signed-in: pim.default | every signed-in role | `SearchMedia` | `engines/pim_dam_test.go` |
+| GET | `/api/v1/pim/media/transform-presets` | `handlePIMMediaTransformPresets` | pim | signed-in: pim.default | every signed-in role | `ListPIMMediaTransformPresets` | **none** |
+| POST | `/api/v1/pim/media/upload` | `handlePIMMediaUpload` | pim | signed-in: pim.default | every signed-in role | `SaveMediaFile` | `engines/dependency_failure_test.go` +3 |
+| POST | `/api/v1/pim/media/{id}/deactivate` | `handlePIMMediaDeactivate` | pim | signed-in: pim.default | every signed-in role | `DeactivateMedia` | **none** |
+| GET | `/api/v1/pim/media/{id}/file` | `handlePIMMediaFile` | pim | signed-in: pim.default | every signed-in role | `ReadMediaFile` | `engines/image_drive_copy_test.go` +4 |
+| POST | `/api/v1/pim/media/{id}/metadata` | `handlePIMMediaUpdateMetadata` | pim | signed-in: pim.default | every signed-in role | `UpdateMediaMetadata` | `engines/pim_dam_test.go` |
+| GET | `/api/v1/pim/media/{id}/thumbnail` | `handlePIMMediaThumbnail` | pim | signed-in: pim.default | every signed-in role | `ReadMediaThumbnail` | `engines/image_drive_copy_test.go` +2 |
+| GET | `/api/v1/pim/media/{id}/transform/{preset}` | `handlePIMMediaTransform` | pim | signed-in: pim.default | every signed-in role | `ReadMediaTransform` | `engines/image_drive_test.go` +1 |
+| GET | `/api/v1/pim/media` | `handlePIMMediaList` | pim | signed-in: pim.default | every signed-in role | `ListMediaForItem` | `engines/pim_ai_photo_cutout_test.go` +1 |
+| GET | `/api/v1/pim/product-groups/{id}/export.csv` | `handlePIMProductGroupExport` | pim | signed-in: pim.default | every signed-in role | `ExportPIMProductGroupCSV` | `engines/parity_foundations_test.go` |
+| GET | `/api/v1/pim/product-groups/{id}/members` | `handlePIMProductGroupMembers` | pim | signed-in: pim.default | every signed-in role | `ResolvePIMProductGroup` | `engines/parity_foundations_test.go` +1 |
+| POST | `/api/v1/pim/product-sheet/import` | `handleProductSheet` | pim | signed-in: pim.default | every signed-in role | `ImportProductSheet`, `NamedUpload` | `internal/server/product_sheet_fixa_test.go` +6 |
+| POST | `/api/v1/pim/product-sheet/preview` | `handleProductSheet` | pim | signed-in: pim.default | every signed-in role | `ImportProductSheet`, `NamedUpload` | `internal/server/product_sheet_fixa_test.go` +6 |
+| GET | `/api/v1/pim/products/{design}` | `handleGetPIMProduct` | pim | signed-in: pim.default | every signed-in role | `GetPIMProduct` | `engines/pim_products_test.go` |
+| GET | `/api/v1/pim/products` | `handleListPIMProducts` | pim | signed-in: pim.default | every signed-in role | `ListPIMProducts` | `engines/pim_products_test.go` |
+| GET | `/api/v1/pim/property-map` | `handlePIMPropertyMap` | pim | signed-in: pim.default | every signed-in role | `PropertyMapDoctypes`, `ReadPropertyMap` | `engines/pim_template_formula_test.go` |
+| GET | `/api/v1/pim/publish-log` | `handlePIMPublishLog` | pim | signed-in: pim.default | every signed-in role | `ListPublishLogForItem` | **none** |
+| GET | `/api/v1/pim/publish-preview` | `handlePIMPublishPreview` | pim | signed-in: pim.default | every signed-in role | `PreviewChannelDiff`, `CheckChannelListing` | `engines/connector_amazon_listing_test.go` |
+| GET | `/api/v1/pim/publish/{jobID}` | `handlePIMPublishJobStatus` | pim | signed-in: pim.default | every signed-in role | `GetPublishJobStatus` | **none** |
+| POST | `/api/v1/pim/publish` | `handlePIMPublish` | pim | signed-in: pim.default | every signed-in role | `QueuePublish`, `GetPublishJobStatus` | **none** |
+| GET | `/api/v1/pim/related-products/{itemCode}` | `handlePIMRelatedProducts` | pim | signed-in: pim.default | every signed-in role | `FindRelatedProducts` | `engines/pim_related_test.go` |
+| GET | `/api/v1/pim/reports/{name}` | `handlePIMReport` | pim | signed-in: pim.default | every signed-in role | `ListPIMReport` | **none** |
+| GET | `/api/v1/pim/search-feed.csv` | `handlePIMSearchFeedExport` | pim | signed-in: pim.default | every signed-in role | `StreamSearchFeedExportCSVContext`, `IsCancellation` +1 | `engines/bld046_request_cancellation_test.go` +2 |
+| GET | `/api/v1/pim/stewardship/{attribute}` | `handlePIMStewardshipDetail` | pim | signed-in: pim.default | every signed-in role | `StewardshipDetail` | `engines/pim_stewardship_test.go` |
+| GET | `/api/v1/pim/stewardship` | `handlePIMStewardship` | pim | signed-in: pim.default | every signed-in role | `StewardshipOverview`, `StewardshipLookups` | `engines/pim_stewardship_test.go` |
+| POST | `/api/v1/pim/task-templates/{code}/instantiate` | `handlePIMTaskTemplateInstantiate` | pim | signed-in: pim.default | every signed-in role | `InstantiatePIMTaskTemplate` | `engines/pim_tasks_test.go` |
+| GET | `/api/v1/pim/task-templates` | `handlePIMTaskTemplates` | pim | signed-in: pim.default | every signed-in role | `ListPIMTaskTemplates` | **none** |
+| POST | `/api/v1/pim/tasks/bulk` | `handlePIMTaskBulk` | pim | signed-in: pim.default | every signed-in role | `ResolvePIMTaskTargets`, `BulkPIMTaskAction` | `engines/pim_tasks_test.go` |
+| POST | `/api/v1/pim/tasks/{id}/{action}` | `handlePIMTaskAction` | pim | signed-in: pim.default | every signed-in role | `SetPIMTaskStatus`, `ReassignPIMTask` +3 | `engines/pim_tasks_test.go` |
+| GET | `/api/v1/pim/tasks` | `handlePIMTasks` | pim | signed-in: pim.default | every signed-in role | `ListPIMTasks`, `CreatePIMTask` | `engines/pim_tasks_test.go` +1 |
+| POST | `/api/v1/pim/tasks` | `handlePIMTasks` | pim | signed-in: pim.default | every signed-in role | `ListPIMTasks`, `CreatePIMTask` | `engines/pim_tasks_test.go` +1 |
+| GET | `/api/v1/pim/taxonomy-history/{doctype}/{id}` | `handlePIMTaxonomyHistory` | pim | signed-in: pim.default | every signed-in role | `GetTaxonomyHistory` | `engines/gst_companies_act_controls_posted_document_test.go` |
+| POST | `/api/v1/pim/templates/check` | `handlePIMTemplateCheck` | pim | signed-in: pim.default | every signed-in role | `CheckImportTemplate`, `CheckExportTemplate` | `engines/pim_template_formula_test.go` |
+| GET | `/api/v1/pim/templates/help` | `handlePIMTemplateHelp` | pim | signed-in: pim.default | every signed-in role | `ImportTemplateHelp`, `ExportTemplateHelp` | **none** |
+| POST | `/api/v1/pim/templates/inspect-file` | `handlePIMTemplateFile` | pim | signed-in: pim.default | every signed-in role | `ReadTemplateFile`, `SuggestTemplateColumns` | `engines/pim_template_formula_test.go` |
+| GET | `/api/v1/pim/templates/ready/{code}` | `handlePIMReadyTemplate` | pim | signed-in: pim.default | every signed-in role | `OpenReadyTemplate` | `engines/pim_template_formula_test.go` |
+| GET | `/api/v1/pim/templates/ready` | `handlePIMReadyTemplates` | pim | signed-in: pim.default | every signed-in role | `ReadyTemplates` | `engines/pim_template_formula_test.go` |
+| GET | `/api/v1/pim/transform-rules` | `handlePIMTransformRules` | pim | signed-in: pim.default | every signed-in role | `ListPIMTransformRules`, `ListPIMTransformFunctions` | `engines/pim_transform_test.go` |
+| POST | `/api/v1/pim/translations/seed` | `handlePIMSeedTranslations` | pim | signed-in: pim.default | every signed-in role | `BulkSeedCatalogTranslations` | `engines/pim_translation_test.go` |
+| POST | `/api/v1/pim/value-rules/check` | `handlePIMValueRuleCheck` | pim | signed-in: pim.default | every signed-in role | `CheckValueRule` | `engines/pim_value_rules_test.go` |
+| GET | `/api/v1/pim/value-rules/help` | `handlePIMValueRuleHelp` | pim | signed-in: pim.default | every signed-in role | `ValueRuleHelp` | **none** |
+| POST | `/api/v1/pim/value-rules/run` | `handlePIMValueRuleRun` | pim | signed-in: pim.default | every signed-in role | `StartValueRuleRun` | `engines/pim_value_rules_test.go` |
+| POST | `/api/v1/pim/value-rules/{code}/approve` | `handlePIMValueRuleApprove` | pim | signed-in: pim.default | every signed-in role | `ApproveValueRule` | `engines/pim_value_rules_test.go` |
+| POST | `/api/v1/pim/value-rules/{code}/run` | `handlePIMValueRuleRun` | pim | signed-in: pim.default | every signed-in role | `StartValueRuleRun` | `engines/pim_value_rules_test.go` |
+| POST | `/api/v1/pim/value-rules/{code}/undo` | `handlePIMValueRuleUndo` | pim | signed-in: pim.default | every signed-in role | `StartValueRuleUndo` | `engines/pim_value_rules_test.go` |
+| GET | `/api/v1/pim/value-rules` | `handlePIMValueRules` | pim | signed-in: pim.default | every signed-in role | `ListValueRules` | `engines/pim_value_rules_test.go` |
+| POST | `/api/v1/pim/value-rules` | `handlePIMValueRuleSave` | pim | signed-in: pim.default | every signed-in role | `SaveValueRule` | `engines/pim_value_rules_test.go` |
+| GET | `/api/v1/pim/workbench` | `handlePIMWorkbench` | pim | signed-in: pim.default | every signed-in role | `ListWorkbenchSKUs`, `ParseSKUPaste` | `engines/pim_category_rules_test.go` +1 |
+| POST | `/api/v1/pim/workflow-runs/bulk` | `handlePIMWorkflowRunBulk` | pim | signed-in: pim.default | every signed-in role | `BulkPIMWorkflowRunAction` | **none** |
+| POST | `/api/v1/pim/workflow-runs/{id}/action` | `handlePIMWorkflowRunAction` | pim | signed-in: pim.default | every signed-in role | `SetPIMWorkflowRunState` | `engines/pim_tasks_test.go` |
+| GET | `/api/v1/pim/workflow-runs` | `handlePIMWorkflowRuns` | pim | signed-in: pim.default | every signed-in role | `ListPIMWorkflowRuns` | `engines/pim_tasks_test.go` |
+| POST | `/api/v1/pim/workflows/{code}/start` | `handlePIMWorkflowStart` | pim | signed-in: pim.default | every signed-in role | `StartPIMWorkflowForGroup`, `StartPIMWorkflowRun` | `engines/pim_tasks_test.go` |
+| GET | `/api/v1/pim/workflows` | `handlePIMWorkflows` | pim | signed-in: pim.default | every signed-in role | `ListPIMWorkflowDefinitions`, `ListPIMWorkflowConditions` | `engines/pim_tasks_test.go` |
 
 ### `public/view-pim-value-rules.js`
 
@@ -1948,12 +2075,12 @@ Owners: M14, M27. Live inspection: not recorded.
 | POST | `/api/v1/pim/design-tags` | `handlePIMDesignTags` | pim | signed-in: pim.default | every signed-in role | `BulkTagItems` | `engines/pim_design_tags_test.go` |
 | GET | `/api/v1/pim/design-values` | `handlePIMDesignValues` | pim | signed-in: pim.default | every signed-in role | `DesignValueGrid`, `SetDesignAttributeValues` | `engines/pim_attribute_types_test.go` +2 |
 | POST | `/api/v1/pim/design-values` | `handlePIMDesignValues` | pim | signed-in: pim.default | every signed-in role | `DesignValueGrid`, `SetDesignAttributeValues` | `engines/pim_attribute_types_test.go` +2 |
-| POST | `/api/v1/pim/export-templates/{id}/run` | `handlePIMExportTemplateRun` | pim | signed-in: pim.default | every signed-in role | `RunPIMExport` | `engines/guide_enhancement_channel_pack_test.go` +1 |
+| POST | `/api/v1/pim/export-templates/{id}/run` | `handlePIMExportTemplateRun` | pim | signed-in: pim.default | every signed-in role | `RunPIMExport` | `engines/guide_enhancement_channel_pack_test.go` +2 |
 | GET | `/api/v1/pim/import-jobs/{id}/errors.csv` | `handlePIMImportJobErrors` | pim | signed-in: pim.default | every signed-in role | `ImportJobTargetDoctype`, `GetImportJobErrorCSV` | **none** |
 | GET | `/api/v1/pim/import-schedules` | `handlePIMImportSchedules` | pim | signed-in: pim.default | every signed-in role | `ListPIMImportSchedules` | **none** |
-| POST | `/api/v1/pim/import-templates/{id}/import` | `handlePIMImportTemplateRun` | pim | signed-in: pim.default | every signed-in role | `RunPIMImportTemplateContext`, `NamedUpload` +1 | `engines/import_controls_test.go` +3 |
+| POST | `/api/v1/pim/import-templates/{id}/import` | `handlePIMImportTemplateRun` | pim | signed-in: pim.default | every signed-in role | `RunPIMImportTemplateContext`, `NamedUpload` +1 | `engines/import_controls_test.go` +4 |
 | GET | `/api/v1/pim/import-templates/{id}/preview-mapping` | `handlePIMImportTemplatePreviewMapping` | pim | signed-in: pim.default | every signed-in role | `PreviewPIMImportTemplateMapping` | **none** |
-| POST | `/api/v1/pim/import-templates/{id}/preview` | `handlePIMImportTemplateRun` | pim | signed-in: pim.default | every signed-in role | `RunPIMImportTemplateContext`, `NamedUpload` +1 | `engines/import_controls_test.go` +3 |
+| POST | `/api/v1/pim/import-templates/{id}/preview` | `handlePIMImportTemplateRun` | pim | signed-in: pim.default | every signed-in role | `RunPIMImportTemplateContext`, `NamedUpload` +1 | `engines/import_controls_test.go` +4 |
 | GET | `/api/v1/pim/import-templates` | `handlePIMImportTemplates` | pim | signed-in: pim.default | every signed-in role | `ListPIMImportTemplates` | **none** |
 | GET | `/api/v1/pim/listing-drift` | `handleListingDrift` | pim | signed-in: pim.default | every signed-in role | `ChannelDrift`, `LoadChannelRuntimeConfig` +1 | `engines/channel_buffer_test.go` +4 |
 | GET | `/api/v1/pim/markdown-calendar` | `handleMarkdownCalendar` | pim | signed-in: pim.default | every signed-in role | `MarkdownCalendar` | **none** |
@@ -1971,6 +2098,7 @@ Owners: M14, M27. Live inspection: not recorded.
 | GET | `/api/v1/pim/media/{id}/transform/{preset}` | `handlePIMMediaTransform` | pim | signed-in: pim.default | every signed-in role | `ReadMediaTransform` | `engines/image_drive_test.go` +1 |
 | GET | `/api/v1/pim/media` | `handlePIMMediaList` | pim | signed-in: pim.default | every signed-in role | `ListMediaForItem` | `engines/pim_ai_photo_cutout_test.go` +1 |
 | GET | `/api/v1/pim/products` | `handleListPIMProducts` | pim | signed-in: pim.default | every signed-in role | `ListPIMProducts` | `engines/pim_products_test.go` |
+| GET | `/api/v1/pim/property-map` | `handlePIMPropertyMap` | pim | signed-in: pim.default | every signed-in role | `PropertyMapDoctypes`, `ReadPropertyMap` | `engines/pim_template_formula_test.go` |
 | GET | `/api/v1/pim/publish-log` | `handlePIMPublishLog` | pim | signed-in: pim.default | every signed-in role | `ListPublishLogForItem` | **none** |
 | GET | `/api/v1/pim/publish-preview` | `handlePIMPublishPreview` | pim | signed-in: pim.default | every signed-in role | `PreviewChannelDiff`, `CheckChannelListing` | `engines/connector_amazon_listing_test.go` |
 | POST | `/api/v1/pim/publish` | `handlePIMPublish` | pim | signed-in: pim.default | every signed-in role | `QueuePublish`, `GetPublishJobStatus` | **none** |
@@ -2080,14 +2208,14 @@ Owners: M05, M06, M19. Live inspection: not recorded.
 | Method | Route | Handler | Gate | Capability | Roles | Command | Tests |
 |---|---|---|---|---|---|---|---|
 | GET | `/api/v1/availability` | `handleGetAvailability` |  | signed-in: availability.default | every signed-in role | `AvailableToSellMany`, `TillMayTake` +4 | `internal/server/search_item_design_number_test.go` +11 |
-| POST | `/api/v1/checkout` | `handleCheckout` |  | signed-in: checkout.default | every signed-in role | `ValidatePOSSellableLocation`, `SessionForSale` +43 | `internal/server/admission_till_write_test.go` +102 |
+| POST | `/api/v1/checkout` | `handleCheckout` |  | signed-in: checkout.default | every signed-in role | `ValidatePOSSellableLocation`, `SessionForSale` +43 | `internal/server/admission_till_write_test.go` +103 |
 | GET | `/api/v1/doc/{doctype}/meta` | `handleGetDocTypeMeta` |  | signed-in: doc.default | every signed-in role | `GetDocTypeMeta`, `FilterFieldMetaForRole` +3 | `internal/server/action_only_status_test.go` +51 |
 | ANY | `/api/v1/doc/{doctype}/{id}` | `handleGenericDoc` |  | signed-in: doc.default | every signed-in role | `SupplierCodeForUser`, `ModuleForDoctype` +109 | `internal/server/action_only_status_test.go` +230 |
 | ANY | `/api/v1/doc/{doctype}` | `handleGenericDoc` |  | signed-in: doc.default | every signed-in role | `SupplierCodeForUser`, `ModuleForDoctype` +109 | `internal/server/action_only_status_test.go` +232 |
 | GET | `/api/v1/items/search-by` | `handleItemSearchBy` |  | signed-in: availability.default | every signed-in role | `GetDesignMatrix` | `internal/server/handlers_item_search_test.go` +1 |
 | GET | `/api/v1/me` | `handleGetProfile` |  | signed-in: me.default | every signed-in role | `CompanyDisplayName`, `GetSettingBool` +1 | `internal/server/admin_password_reset_test.go` +13 |
 | PUT | `/api/v1/me` | `handleUpdateProfile` |  | signed-in: me.default | every signed-in role | `SendRecoveryEmailChangedNotice` | `internal/server/admin_password_reset_test.go` +4 |
-| POST | `/api/v1/pos/quote` | `handlePOSQuote` |  | signed-in: pos.default | every signed-in role | `CouponEntryLocked`, `ResolvePOSQuote` +4 | `engines/adversarial_invariants_test.go` +23 |
+| POST | `/api/v1/pos/quote` | `handlePOSQuote` |  | signed-in: pos.default | every signed-in role | `CouponEntryLocked`, `ResolvePOSQuote` +4 | `engines/adversarial_invariants_test.go` +24 |
 | GET | `/api/v1/pos/session/current` | `handlePOSSessionCurrent` |  | signed-in: pos.default | every signed-in role | `GetOpenSessionForCashier`, `POSSessionAutoOpen` | `engines/pos_session_auto_open_test.go` +1 |
 | POST | `/api/v1/pos/session/open` | `handlePOSSessionOpen` |  | signed-in: pos.default | every signed-in role | `UserStoreAccess`, `ValidateUserMayWorkAt` +1 | `engines/pos_sellable_location_test.go` +2 |
 
@@ -2103,7 +2231,7 @@ Owners: M27. Live inspection: not recorded.
 | ANY | `/api/v1/doc/{doctype}` | `handleGenericDoc` |  | signed-in: doc.default | every signed-in role | `SupplierCodeForUser`, `ModuleForDoctype` +109 | `internal/server/action_only_status_test.go` +232 |
 | GET | `/api/v1/print/agent/printers` | `handleAgentPrinters` | stickers | signed-in: stickers.default | every signed-in role | `ListAgentPrinters` | `engines/data_healer_printer_name_test.go` +2 |
 | GET | `/api/v1/stickers/documents` | `handleStickerSourceDocs` | stickers | signed-in: stickers.default | every signed-in role | `DoctypeIsTransaction`, `SearchStickerSourceDocs` | `engines/gate_entry_test.go` +3 |
-| GET | `/api/v1/stickers/history` | `handlePrintHistory` | stickers | signed-in: stickers.default | every signed-in role | `GetPrintHistory` | `engines/sticker_document_source_test.go` |
+| GET | `/api/v1/stickers/history` | `handlePrintHistory` | stickers | signed-in: stickers.default | every signed-in role | `GetPrintHistory` | `engines/sticker_document_source_test.go` +1 |
 | GET | `/api/v1/stickers/preview` | `handlePreviewStickers` | stickers | signed-in: stickers.default | every signed-in role | `PreviewDocumentStickerLines` | `engines/sticker_document_source_test.go` |
 | POST | `/api/v1/stickers/print` | `handlePrintStickers` | stickers | signed-in: stickers.default | every signed-in role | `PrintStickersForDocument`, `SKUSelections` +2 | `engines/sticker_document_source_test.go` +3 |
 
@@ -2152,7 +2280,7 @@ Owners: M03, M04. Live inspection: not recorded.
 | POST | `/api/v1/procurement/purchase-order/{id}/short-close` | `handlePOShortClose` | procurement | signed-in: procurement.default | every signed-in role | `ShortClosePurchaseOrder` | `engines/po_partial_receipt_test.go` +1 |
 | GET | `/api/v1/procurement/purchase-returns/context` | `handlePurchaseReturnContext` | procurement | signed-in: procurement.default | every signed-in role | `IsApprovalGated`, `GetPurchaseReturnable` | `engines/approval_sod_test.go` +2 |
 | POST | `/api/v1/procurement/purchase-returns/{id}/post` | `handlePostPurchaseReturn` | procurement | signed-in: procurement.default | every signed-in role | `GetPurchaseReturn`, `PostPurchaseReturn` | `engines/atomicity_ledger_test.go` +9 |
-| GET | `/api/v1/reports/run/{id}` | `handleRunReport` | reports | signed-in: reports.default | every signed-in role | `WithReportPage`, `RunReportWithControlTotals` +5 | `internal/server/module_manifest_test.go` +16 |
+| GET | `/api/v1/reports/run/{id}` | `handleRunReport` | reports | signed-in: reports.default | every signed-in role | `WithReportPage`, `RunReportWithControlTotals` +5 | `internal/server/module_manifest_test.go` +17 |
 
 ### `public/view-product-sheet.js`
 
@@ -2160,8 +2288,8 @@ Owners: not in the plan's table. Live inspection: not recorded.
 
 | Method | Route | Handler | Gate | Capability | Roles | Command | Tests |
 |---|---|---|---|---|---|---|---|
-| POST | `/api/v1/pim/product-sheet/import` | `handleProductSheet` | pim | signed-in: pim.default | every signed-in role | `ImportProductSheet`, `NamedUpload` | `internal/server/product_sheet_fixa_test.go` +5 |
-| POST | `/api/v1/pim/product-sheet/preview` | `handleProductSheet` | pim | signed-in: pim.default | every signed-in role | `ImportProductSheet`, `NamedUpload` | `internal/server/product_sheet_fixa_test.go` +5 |
+| POST | `/api/v1/pim/product-sheet/import` | `handleProductSheet` | pim | signed-in: pim.default | every signed-in role | `ImportProductSheet`, `NamedUpload` | `internal/server/product_sheet_fixa_test.go` +6 |
+| POST | `/api/v1/pim/product-sheet/preview` | `handleProductSheet` | pim | signed-in: pim.default | every signed-in role | `ImportProductSheet`, `NamedUpload` | `internal/server/product_sheet_fixa_test.go` +6 |
 
 ### `public/view-profile.js`
 
@@ -2295,7 +2423,7 @@ Owners: M25, M26. Live inspection: not recorded.
 | GET | `/api/v1/reports/gst-return-summary` | `handleGSTReturnSummary` | reports | signed-in: finance.statements | Super Admin, Admin, Administrator, Store Supervisor, Accounts Payable, Accounts Receivable, Accountant, Auditor | `GetGSTReturnSummary` | `engines/gst_returns_files_test.go` +2 |
 | GET | `/api/v1/reports/payables-ageing` | `handlePayablesAgeingReport` | reports | signed-in: finance.statements | Super Admin, Admin, Administrator, Store Supervisor, Accounts Payable, Accounts Receivable, Accountant, Auditor | `GetPayablesAgeingReport` | **none** |
 | GET | `/api/v1/reports/receivables-ageing` | `handleReceivablesAgeingReport` | reports | signed-in: finance.statements | Super Admin, Admin, Administrator, Store Supervisor, Accounts Payable, Accounts Receivable, Accountant, Auditor | `GetReceivablesAgeingReport` | **none** |
-| GET | `/api/v1/reports/run/{id}` | `handleRunReport` | reports | signed-in: reports.default | every signed-in role | `WithReportPage`, `RunReportWithControlTotals` +5 | `internal/server/module_manifest_test.go` +16 |
+| GET | `/api/v1/reports/run/{id}` | `handleRunReport` | reports | signed-in: reports.default | every signed-in role | `WithReportPage`, `RunReportWithControlTotals` +5 | `internal/server/module_manifest_test.go` +17 |
 | GET | `/api/v1/reports/runs/{id}` | `handleRecentReportRuns` | reports | signed-in: reports.default | every signed-in role | `ListRecentReportRuns` | `engines/report_schedules_test.go` |
 | POST | `/api/v1/reports/schedules/{kind}/{id}/{action}` | `handleReportScheduleAction` | reports | signed-in: reports.default | every signed-in role | `SetReportSchedulePaused`, `ClaimReportScheduleRun` | `engines/report_schedules_test.go` +1 |
 | GET | `/api/v1/reports/schedules` | `handleListReportSchedules` | reports | signed-in: reports.default | every signed-in role | `ListReportSchedules` | `engines/report_schedules_test.go` |
@@ -2896,7 +3024,7 @@ Settings → Configuration renders the settings registry by module, through the 
 | Method | Route | Handler | Gate | Capability | Roles | Command | Tests |
 |---|---|---|---|---|---|---|---|
 | GET | `/api/v1/admin/settings` | `handleGetSettings` |  | admin: admin.settings | Super Admin, Admin, Setup Operator | `RoleHasCapability`, `ListSettingsWithValues` +1 | `internal/server/security_read_only_test.go` +5 |
-| PUT | `/api/v1/admin/settings` | `handleUpdateSettings` |  | admin: admin.settings | Super Admin, Admin, Setup Operator | `RoleHasCapability`, `SettingIsAdminOnly` +2 | `internal/server/security_read_only_test.go` +157 |
+| PUT | `/api/v1/admin/settings` | `handleUpdateSettings` |  | admin: admin.settings | Super Admin, Admin, Setup Operator | `RoleHasCapability`, `SettingIsAdminOnly` +2 | `internal/server/security_read_only_test.go` +158 |
 | POST | `/api/v1/shopify/{channel}/settings` | `handleShopifySettings` |  | signed-in: oms.default | every signed-in role | `SaveShopifySettings` | `engines/channel_listings_test.go` +6 |
 
 | Module | Settings |
@@ -3108,23 +3236,6 @@ Integration, device, webhook or customer-link routes, calls built in a way the s
 | POST | `/api/v1/orders/{id}/release-to-fulfillment` | `handleReleaseOrderToFulfillment` | oms | signed-in: oms.default | every signed-in role | `ReleaseOrderToFulfillment` | `engines/moving_cost_pieces_test.go` +11 |
 | POST | `/api/v1/orders/{id}/split` | `handleSplitOrder` | oms | signed-in: oms.default | every signed-in role | `SplitOrder` | `engines/oms_console_test.go` |
 | POST | `/api/v1/orders/{id}/switch-facility` | `handleSwitchOrderFacility` | oms | signed-in: oms.default | every signed-in role | `SwitchOrderFacility` | `engines/inventory_wms_step6_test.go` +1 |
-| POST | `/api/v1/pim/channels/{code}/credentials` | `handleSaveChannelCredential` | pim | signed-in: pim.default | every signed-in role | `SaveChannelCredential` | `engines/channel_bigcommerce_redelivery_test.go` +22 |
-| POST | `/api/v1/pim/channels/{code}/pull-state` | `handlePIMChannelPullState` | pim | signed-in: pim.default | every signed-in role | `ResolvePIMBulkTargetIDs`, `BulkPullChannelState` | `engines/parity_foundations_test.go` |
-| POST | `/api/v1/pim/import-schedules/{id}/rotate-hook-token` | `handlePIMImportScheduleRotateHookToken` | pim | signed-in: pim.default | every signed-in role | `RotatePIMImportHookToken` | **none** |
-| POST | `/api/v1/pim/import/hook` | `handlePIMImportHook` | pim | public: pim.default | anyone | `ResolvePIMImportScheduleByHookToken`, `PIMImportScheduleRunAs` +4 | `engines/import_controls_test.go` +4 |
-| POST | `/api/v1/pim/import/{doctype}/preview` | `handlePIMImportPreview` | pim | signed-in: pim.default | every signed-in role | `BulkImportCSVContext` | `internal/server/request_envelope_test.go` +1 |
-| POST | `/api/v1/pim/market-harvest/reparse` | `handlePIMMarketHarvestReparse` | pim | signed-in: pim.default | every signed-in role | `ReparseMyntraHarvest` | `engines/pim_market_harvest_test.go` |
-| POST | `/api/v1/pim/market-harvest/runs` | `handlePIMMarketHarvestRun` | pim | signed-in: pim.default | every signed-in role | `EnqueueMyntraHarvest` | `engines/pim_market_harvest_test.go` |
-| GET | `/api/v1/pim/media/transform-presets` | `handlePIMMediaTransformPresets` | pim | signed-in: pim.default | every signed-in role | `ListPIMMediaTransformPresets` | **none** |
-| GET | `/api/v1/pim/products/{design}` | `handleGetPIMProduct` | pim | signed-in: pim.default | every signed-in role | `GetPIMProduct` | `engines/pim_products_test.go` |
-| GET | `/api/v1/pim/publish/{jobID}` | `handlePIMPublishJobStatus` | pim | signed-in: pim.default | every signed-in role | `GetPublishJobStatus` | **none** |
-| POST | `/api/v1/pim/value-rules/check` | `handlePIMValueRuleCheck` | pim | signed-in: pim.default | every signed-in role | `CheckValueRule` | `engines/pim_value_rules_test.go` |
-| GET | `/api/v1/pim/value-rules/help` | `handlePIMValueRuleHelp` | pim | signed-in: pim.default | every signed-in role | `ValueRuleHelp` | **none** |
-| POST | `/api/v1/pim/value-rules/run` | `handlePIMValueRuleRun` | pim | signed-in: pim.default | every signed-in role | `StartValueRuleRun` | `engines/pim_value_rules_test.go` |
-| POST | `/api/v1/pim/value-rules/{code}/approve` | `handlePIMValueRuleApprove` | pim | signed-in: pim.default | every signed-in role | `ApproveValueRule` | `engines/pim_value_rules_test.go` |
-| POST | `/api/v1/pim/value-rules/{code}/run` | `handlePIMValueRuleRun` | pim | signed-in: pim.default | every signed-in role | `StartValueRuleRun` | `engines/pim_value_rules_test.go` |
-| POST | `/api/v1/pim/value-rules/{code}/undo` | `handlePIMValueRuleUndo` | pim | signed-in: pim.default | every signed-in role | `StartValueRuleUndo` | `engines/pim_value_rules_test.go` |
-| POST | `/api/v1/pim/workflow-runs/bulk` | `handlePIMWorkflowRunBulk` | pim | signed-in: pim.default | every signed-in role | `BulkPIMWorkflowRunAction` | **none** |
 | POST | `/api/v1/pinelabs/reconcile` | `handlePineLabsReconcile` |  | signed-in: pinelabs.default | every signed-in role | `ReconcilePineLabsTransactions` | `engines/bld031_provider_extension_contract_test.go` |
 | POST | `/api/v1/pinelabs/transaction` | `handlePineLabsTransaction` |  | signed-in: pinelabs.default | every signed-in role | `RecordPineLabsTransaction` | `engines/bld031_provider_extension_contract_test.go` |
 | GET | `/api/v1/pinelabs/transactions` | `handleListPineLabsTransactions` |  | signed-in: pinelabs.default | every signed-in role | `ListPineLabsTransactions` | `engines/bld031_provider_extension_contract_test.go` |
@@ -3134,8 +3245,8 @@ Integration, device, webhook or customer-link routes, calls built in a way the s
 | GET | `/api/v1/print/qz/assignments` | `handleAgentPrinterChoices` | stickers | signed-in: stickers.default | every signed-in role | `PrinterChoices`, `ListAgentPrinters` +4 | `engines/data_healer_printer_name_test.go` +2 |
 | POST | `/api/v1/print/qz/assignments` | `handleAgentPrinterChoices` | stickers | signed-in: stickers.default | every signed-in role | `PrinterChoices`, `ListAgentPrinters` +4 | `engines/data_healer_printer_name_test.go` +2 |
 | GET | `/api/v1/print/qz/certificate` | `handleAgentCertificate` | stickers | signed-in: stickers.default | every signed-in role | `AgentCertificatePEM` | `engines/print_agent_test.go` |
-| GET | `/api/v1/print/qz/log` | `handleAgentPrintLog` | stickers | signed-in: stickers.default | every signed-in role | `GetPrintJobLog`, `LogPrintJob` | `engines/failure_modes_test.go` |
-| POST | `/api/v1/print/qz/log` | `handleAgentPrintLog` | stickers | signed-in: stickers.default | every signed-in role | `GetPrintJobLog`, `LogPrintJob` | `engines/failure_modes_test.go` |
+| GET | `/api/v1/print/qz/log` | `handleAgentPrintLog` | stickers | signed-in: stickers.default | every signed-in role | `GetPrintJobLog`, `MarkStickerPrint` +1 | `engines/failure_modes_test.go` +1 |
+| POST | `/api/v1/print/qz/log` | `handleAgentPrintLog` | stickers | signed-in: stickers.default | every signed-in role | `GetPrintJobLog`, `MarkStickerPrint` +1 | `engines/failure_modes_test.go` +1 |
 | POST | `/api/v1/print/qz/payload` | `handleAgentPrintPayload` | stickers | signed-in: stickers.default | every signed-in role | `ListAgentPrinters`, `PrintKindForJob` +12 | `engines/customer_reference_test.go` +8 |
 | GET | `/api/v1/print/qz/printers` | `handleAgentPrinters` | stickers | signed-in: stickers.default | every signed-in role | `ListAgentPrinters` | `engines/data_healer_printer_name_test.go` +2 |
 | POST | `/api/v1/print/qz/sign` | `handleAgentSign` | stickers | signed-in: stickers.default | every signed-in role | `AgentSignRequest` | `engines/print_agent_test.go` |
@@ -3159,7 +3270,7 @@ Integration, device, webhook or customer-link routes, calls built in a way the s
 | GET | `/api/v1/shopify/{channel}/mismatch` | `handleShopifyMismatch` |  | signed-in: oms.default | every signed-in role | `ShopifyStockMismatch` | `engines/shopify_sync_test.go` |
 | POST | `/api/v1/shopify/{channel}/settings` | `handleShopifySettings` |  | signed-in: oms.default | every signed-in role | `SaveShopifySettings` | `engines/channel_listings_test.go` +6 |
 | POST | `/api/v1/transfer/allocation/decide` | `handleTransferAllocationDecide` | inventory | signed-in: inventory.default | every signed-in role | `DecideAllocationRun` | `engines/transfer_allocation_test.go` |
-| GET | `/api/v1/transfer/allocation/grn-sheet` | `handleTransferAllocationGRNSheet` | inventory | signed-in: inventory.default | every signed-in role | `GetGRNAllocationSheet`, `WriteXLSXBook` | `engines/import_migration_test.go` +4 |
+| GET | `/api/v1/transfer/allocation/grn-sheet` | `handleTransferAllocationGRNSheet` | inventory | signed-in: inventory.default | every signed-in role | `GetGRNAllocationSheet`, `WriteXLSXBook` | `engines/import_migration_test.go` +5 |
 | POST | `/api/v1/transfer/cancel-lines` | `handleCancelTransferLines` | inventory | signed-in: inventory.default | every signed-in role | `CancelTransferLines` | `engines/po_line_control_test.go` |
 | GET | `/api/v1/unicommerce/inventory-syncs` | `handleListUnicommerceInventorySyncs` | oms | signed-in: oms.default | every signed-in role | `ListUnicommerceInventorySyncs` | **none** |
 | POST | `/api/v1/unicommerce/order` | `handleUnicommerceOrder` | oms | signed-in: oms.default | every signed-in role | `ImportUnicommerceSalesOrder` | **none** |

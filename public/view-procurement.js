@@ -899,7 +899,8 @@ function renderPOComposer(panel) {
       <div class="txn-actions po-actions">
         <div id="po-form-error" class="login-error hidden"></div>
         ${editing ? `<button class="btn btn-ghost btn-sm" id="po-cancel-edit">Cancel</button>` : ''}
-        <button class="btn btn-primary" id="po-create-btn">${editing ? 'Save changes' : 'Create Draft'}</button>
+        ${mayPOSubmit(d) ? `<button class="btn btn-outline" id="po-create-btn">${editing ? 'Save changes' : 'Create Draft'}</button>
+        <button class="btn btn-primary" id="po-submit-btn">Save and submit</button>` : `<button class="btn btn-primary" id="po-create-btn">Save changes</button>`}
       </div>
     </div>
 
@@ -1144,7 +1145,8 @@ function renderPOComposer(panel) {
   document.getElementById('po-entry-add').addEventListener('click', addPOEntry);
   document.getElementById('po-entry-upload').addEventListener('click', uploadPOLines);
   bindPODesignNumber();
-  document.getElementById('po-create-btn').addEventListener('click', savePurchaseOrder);
+  document.getElementById('po-create-btn').addEventListener('click', () => savePurchaseOrder());
+  document.getElementById('po-submit-btn')?.addEventListener('click', () => savePurchaseOrder(true));
   const cancelBtn = document.getElementById('po-cancel-edit');
   if (cancelBtn) cancelBtn.addEventListener('click', () => { poDraft = newPODraft(); poPreview = null; showPOPage('history'); });
 
@@ -2709,14 +2711,18 @@ function renderPOTotals() {
     + cell('Grand total', txnMoney((p && p.grand_total) || 0), ' po-strip-total');
 }
 
-async function savePurchaseOrder() {
+// 573.7: a PO still in the maker's hands can be saved and sent for approval in
+// one press; an Approved one goes back for approval by itself.
+const mayPOSubmit = d => !d.id || d.status === 'Draft';
+
+async function savePurchaseOrder(thenSubmit = false) {
   // BLD-036: same double-submit guard as the generic record form - a slow
   // save (or a repeat click on "Save Purchase Order" before the first
   // response returns) used to be able to create two POs from one intent.
-  await guardAgainstDoubleSubmit(document.getElementById('po-create-btn'), 'Saving...', savePurchaseOrderInner);
+  await guardAgainstDoubleSubmit(document.getElementById(thenSubmit ? 'po-submit-btn' : 'po-create-btn'), 'Saving...', () => savePurchaseOrderInner(thenSubmit));
 }
 
-async function savePurchaseOrderInner() {
+async function savePurchaseOrderInner(thenSubmit) {
   const errorEl = document.getElementById('po-form-error');
   errorEl.classList.add('hidden');
   const d = poDraft;
@@ -2817,7 +2823,10 @@ async function savePurchaseOrderInner() {
     // can carry a later status (e.g. re-saving a Rejected PO) forward.
     const savedData = await res.json().catch(() => null);
     const resultStatus = (savedData && savedData.status) || 'Draft';
-    showToast(describeDocumentStatusOutcome(getDoctypeLabel('PurchaseOrder'), resultStatus), {
+    const savedID = d.id || (savedData && savedData.id);
+    // 573.7: not sent (no right, no approver) - it is saved, and stays a Draft in History.
+    if (thenSubmit && resultStatus === 'Draft' && savedID) await sendPOForApproval(savedID);
+    else showToast(describeDocumentStatusOutcome(getDoctypeLabel('PurchaseOrder'), resultStatus), {
       variant: resultStatus === 'Pending Approval' ? 'warning' : 'success'
     });
   }
@@ -2960,19 +2969,23 @@ window.sendPurchaseOrderToVendor = async function(poId) {
 };
 
 async function submitPOForApproval(documentId) {
+  if (await sendPOForApproval(documentId)) renderView('purchase-orders');
+}
+
+async function sendPOForApproval(documentId) {
   const res = await apiFetch('/api/v1/approval/submit', {
     method: 'POST',
     body: JSON.stringify({ doctype: 'PurchaseOrder', document_id: documentId })
   });
-  if (!res) return;
+  if (!res) return false;
   if (!res.ok) {
     await showApiError(res, 'Failed to submit for approval.');
-    return;
+    return false;
   }
   // BLD-035: this used to re-render with no confirmation at all - a maker had
   // no way to tell a submit actually queued the PO for a manager's decision.
   showToast(`${getDoctypeLabel('PurchaseOrder')} submitted for approval.`, { variant: 'info' });
-  renderView('purchase-orders');
+  return true;
 }
 
 // Generic submit-for-approval (Stage 26.8.8/26.8.10) - Appraisal/Grievance
@@ -3153,6 +3166,9 @@ async function renderGRNWorkbenchView(container) {
   if (!res.ok) { renderErrorPanel(container, 'Failed to load goods receipts.', () => renderView('grn')); return; }
   const grns = await res.json();
   state.docData = grns;
+  // 573.10: this is the fresh list. Left set by the last posted receipt, it drew
+  // the page a second time and Receive goods on the next PO opened empty.
+  grnListStale = false;
   // 446.2: what the last drawing of this page holds is written first, then
   // read back - the page is drawn from the kept copy.
   globalThis.keepWorkNow?.();

@@ -173,11 +173,10 @@ committing to a run.
 
 **HRM → Payroll → Run Payroll** (`POST /api/v1/hr/run-payroll`, employee +
 period) computes and saves a **Draft Payslip**. With no employee chosen it
-does so for every employee on the books through the whole period
+does so for every employee on the books in the period
 (`POST /api/v1/hr/run-payroll/everyone`) and lists whoever could not be paid,
-with the reason. Someone who joined or left inside the period is listed too: a
-payslip pays every day not marked Absent, so mark the days they were not
-employed and run it for them alone. For each person it:
+with the reason. Someone who joined or left inside the period is paid only for
+the days employed (item 562.13). For each person it:
 
 1. Confirms attendance exists for the employee in that period at all —
    refused with `HRPAYR-0150` otherwise, since payroll without attendance
@@ -192,6 +191,15 @@ employed and run it for them alone. For each person it:
    attendance every day is never docked by mistake. The payslip shows
    `period_days`, `lop_days`, `paid_days`, `full_month_gross` and
    `lop_amount`.
+
+   For a joiner or a leaver, *paid days* starts at **Date of Joining** and ends
+   at **Date of Exit**, both days included. Attendance and unpaid leave outside
+   those dates are ignored, so a day is never taken off twice. The payslip then
+   also holds `employed_from`, `employed_to`, `not_employed_days` and
+   `not_employed_amount`. These days are not loss of pay: the PF ECR's
+   non-contributory days count `lop_days` only. Fixed benefits and loan
+   instalments are not reduced. A person not employed in the period at all is
+   refused in a single run and left out when everyone is run.
 3. Estimates TDS-on-salary via the same TDS engine vendor-invoice TDS
    uses, against a seeded `SALARY` TDS section (a flat, illustrative
    monthly-equivalent default — a real deployment retunes the threshold and

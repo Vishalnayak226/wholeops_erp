@@ -48,6 +48,10 @@ const (
 	ruleContentTarget  = "content"
 
 	ruleContentLanguage = "en"
+
+	// pimNamePrefix names a property whose code is also an item field's name:
+	// color is the item's, pim.color the property (573.6).
+	pimNamePrefix = "pim."
 )
 
 // ruleItemFields are the item's own fields a rule may fill.
@@ -178,7 +182,11 @@ func loadRuleCatalog(tenantID, role string) (*ruleCatalog, error) {
 				rows.Close()
 				return nil, err
 			}
-			c.add(RuleField{Name: code, Label: firstNonEmpty(label, code), Group: "Property", Type: firstNonEmpty(kind, "Data"),
+			name := code
+			if _, taken := c.byName[strings.ToLower(code)]; taken { // the item has a field of this name
+				name = pimNamePrefix + code
+			}
+			c.add(RuleField{Name: name, Label: firstNonEmpty(label, code), Group: "Property", Type: firstNonEmpty(kind, "Data"),
 				Target: rulePropertyTarget + ":" + code, source: ruleSource{rulePropertyTarget, code}})
 		}
 		rows.Close()
@@ -813,12 +821,14 @@ func loadRuleItems(tenantID, schema string, ids []string, rules []*compiledRule)
 		return w, err
 	}
 
-	props, design, content := map[string]bool{}, false, false
+	props, fields, design, content := map[string]bool{}, map[string]bool{}, false, false
 	for _, r := range rules {
 		for _, s := range r.sources {
 			switch s.kind {
 			case rulePropertyTarget:
 				props[s.key] = true
+			case ruleItemTarget:
+				fields[strings.ToLower(s.key)] = true
 			case "design":
 				design = true
 			case ruleContentTarget:
@@ -827,6 +837,18 @@ func loadRuleItems(tenantID, schema string, ids []string, rules []*compiledRule)
 		}
 		props[r.key] = props[r.key] || r.kind == rulePropertyTarget
 		content = content || r.kind == ruleContentTarget
+	}
+	// Colour or size may be a property in PIM and an option of the design too:
+	// the item's own option answers while the property is empty (573.1).
+	if !design && len(props)+len(fields) > 0 {
+		if m, err := GetDesignMatrix(tenantID); err == nil {
+			for _, a := range m.Attributes {
+				for p, used := range props {
+					design = design || used && strings.EqualFold(p, a.Code)
+				}
+				design = design || fields[strings.ToLower(a.Code)]
+			}
+		}
 	}
 
 	// Each property's own value, then its design's where the business lets a
@@ -882,7 +904,10 @@ func loadRuleItems(tenantID, schema string, ids []string, rules []*compiledRule)
 	}
 
 	if design {
-		designs := map[string]map[string]string{}
+		designs, err := designOptionsOf(schema, w.items)
+		if err != nil {
+			return nil, err
+		}
 		for _, it := range w.items {
 			for k, v := range ItemAttributeValues(tenantID, it.item, designs) {
 				it.design[strings.ToLower(k)] = v
@@ -929,6 +954,35 @@ func loadRuleItems(tenantID, schema string, ids []string, rules []*compiledRule)
 	return w, err
 }
 
+// designOptionsOf is each design's own options, for the designs of these items,
+// in one query.
+func designOptionsOf(schema string, items []*ruleItem) (map[string]map[string]string, error) {
+	out := map[string]map[string]string{}
+	var ids []string
+	for _, it := range items {
+		if fam := firstNonEmpty(strField(it.item, "family"), strField(it.item, "parent_product_code")); fam != "" && out[fam] == nil {
+			out[fam] = map[string]string{}
+			ids = append(ids, fam)
+		}
+	}
+	if len(ids) == 0 {
+		return out, nil
+	}
+	err := scanRows(db.DB, fmt.Sprintf(`SELECT id, COALESCE(data->>'code', ''), COALESCE(data->>'design_attributes', '') FROM %s.documents
+		 WHERE doctype = 'ProductFamily' AND deleted_at IS NULL AND (id = ANY($1) OR data->>'code' = ANY($1))`, schema), func(scan func(...interface{}) error) error {
+		var id, code, options string
+		if err := scan(&id, &code, &options); err != nil {
+			return err
+		}
+		out[id] = parseOptionPairs(options)
+		if code != id && out[code] != nil && len(out[code]) == 0 {
+			out[code] = out[id]
+		}
+		return nil
+	}, pq.Array(ids))
+	return out, err
+}
+
 func ruleContentID(item string) string { return item + "::" + ruleContentLanguage }
 
 // scanRows runs a query and gives each row to f.
@@ -950,12 +1004,21 @@ func scanRows(q healQuerier, query string, f func(scan func(...interface{}) erro
 func (it *ruleItem) read(s ruleSource) formula.Value {
 	switch s.kind {
 	case ruleItemTarget:
-		return formula.ValueOf(it.item[s.key])
+		v := formula.ValueOf(it.item[s.key])
+		if strings.TrimSpace(v.String()) == "" { // its colour may be kept as the item's option
+			if own := it.design[strings.ToLower(s.key)]; own != "" {
+				return formula.TextValue(own)
+			}
+		}
+		return v
 	case rulePropertyTarget:
 		if v := it.props[s.key]; strings.TrimSpace(v) != "" {
 			return formula.TextValue(v)
 		}
-		return formula.TextValue(it.design["\x00"+s.key])
+		if v := it.design["\x00"+s.key]; strings.TrimSpace(v) != "" {
+			return formula.TextValue(v)
+		}
+		return formula.TextValue(it.design[strings.ToLower(s.key)])
 	case ruleContentTarget:
 		return formula.ValueOf(it.content[s.key])
 	}

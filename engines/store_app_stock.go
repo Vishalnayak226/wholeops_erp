@@ -699,7 +699,7 @@ func StoreAppLabelRequests(tenantID, userID, store string) ([]StoreAppLabelReque
 		       COALESCE(p.printed_by, ''), COALESCE(to_char(p.printed_at, 'YYYY-MM-DD HH24:MI'), '')
 		FROM %[1]s.documents d
 		LEFT JOIN LATERAL (SELECT printed_by, printed_at FROM %[1]s.sticker_print_log l
-		                   WHERE l.source_doctype = 'StoreLabelRequest' AND l.source_doc_id = d.id ORDER BY printed_at DESC LIMIT 1) p ON TRUE
+		                   WHERE l.source_doctype = 'StoreLabelRequest' AND l.source_doc_id = d.id AND l.outcome IS DISTINCT FROM 'Failed' ORDER BY printed_at DESC LIMIT 1) p ON TRUE
 		WHERE d.doctype = 'StoreLabelRequest' AND d.deleted_at IS NULL AND d.data->>'location' = $1
 		ORDER BY d.created_at DESC LIMIT 30`, schema), store)
 	if err != nil {

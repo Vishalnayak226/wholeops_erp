@@ -106,7 +106,7 @@ async function renderControlPanelView(container) {
   container.appendChild(header);
   header.querySelector('#cp-refresh').addEventListener('click', () => go(pg));
 
-  const res = await apiFetch('/api/v1/platform/control-panel');
+  const res = await apiFetch('/api/v1/platform/control-panel' + (pg === 'maturity' ? '?use=1' : ''));
   if (!res) return;
   if (res.status === 403) {
     const p = document.createElement('div');
@@ -702,6 +702,13 @@ function drawStorage(container, cp) {
   container.appendChild(el);
 }
 
+// 575.7: who finished records of this capability lately, and when last.
+function capabilityUse(c) {
+  if (!c.measured) return 'Not counted';
+  if (!(c.used_by || []).length) return 'Nobody';
+  return c.used_by.map(u => `${escapeHTMLText(u.client)}: ${Number(u.records).toLocaleString('en-IN')}, last ${escapeHTMLText(plainDay(u.last))}`).join('<br>');
+}
+
 function drawMaturity(container, cp) {
   const mat = document.createElement('div');
   mat.className = 'table-panel';
@@ -709,10 +716,10 @@ function drawMaturity(container, cp) {
   mat.innerHTML = `
     <div class="table-wrapper">
       <table>
-        <thead><tr><th>Capability</th><th>Module</th><th>Level</th><th>Limits</th><th>Verified</th></tr></thead>
+        <thead><tr><th>Capability</th><th>Module</th><th>Level</th><th>Used by, 90 days</th><th>Limits</th><th>Verified</th></tr></thead>
         <tbody>
-          ${caps.length === 0 ? '<tr><td colspan="5" class="s-5872de">No entries.</td></tr>' : ''}
-          ${caps.map(c => `<tr><td>${escapeHTMLText(c.title)}</td><td class="s-72126d">${escapeHTMLText(c.module)}</td><td>${escapeHTMLText(c.level)}${c.certified_until ? ' · until ' + escapeHTMLText(c.certified_until) : ''}</td><td class="s-8cadba">${escapeHTMLText(c.limits || '-')}</td><td>${escapeHTMLText(c.verified_on || '-')}</td></tr>`).join('')}
+          ${caps.length === 0 ? '<tr><td colspan="6" class="s-5872de">No entries.</td></tr>' : ''}
+          ${caps.map(c => `<tr><td>${escapeHTMLText(c.title)}</td><td class="s-72126d">${escapeHTMLText(c.module)}</td><td>${escapeHTMLText(c.level)}${c.certified_until ? ' · until ' + escapeHTMLText(c.certified_until) : ''}</td><td>${capabilityUse(c)}</td><td class="s-8cadba">${escapeHTMLText(c.limits || '-')}</td><td>${escapeHTMLText(c.verified_on ? plainDay(c.verified_on) : '-')}</td></tr>`).join('')}
         </tbody>
       </table>
     </div>

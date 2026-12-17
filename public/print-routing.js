@@ -452,8 +452,9 @@ function offerInstall(now = false) {
 // printNoDialog is every print's way out (Stage 127.2). trySilent(why) prints
 // through PrintBridge and returns true, or false with why.reason set;
 // browserPrint opens the browser's print. Returns false only when the user
-// gave up on a failed silent print.
-export async function printNoDialog(kind, location, trySilent, browserPrint) {
+// gave up on a failed silent print. onFail(reason), when given, hears each
+// failure the user is shown (572.1).
+export async function printNoDialog(kind, location, trySilent, browserPrint, onFail = null) {
   lastPrint.channel = '';
   for (;;) {
     const why = {};
@@ -471,6 +472,7 @@ export async function printNoDialog(kind, location, trySilent, browserPrint) {
     if (!await silentSetUp(kind, location)) {
       lastPrint.channel = 'browser'; await browserPrint(); return true;
     }
+    if (onFail) onFail(why.reason);
     const choice = await explainFailure(printKindFor(kind), why.reason || '', why.setup, true);
     if (choice === 'retry') continue;
     if (choice === 'install') {

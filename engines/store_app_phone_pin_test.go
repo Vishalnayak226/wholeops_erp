@@ -307,6 +307,13 @@ func TestStoreAppLabelRequest(t *testing.T) {
 	if err != nil || len(list) != 1 || list[0].Status != "Requested" || list[0].Labels != 3 {
 		t.Fatalf("list = %+v, %v", list, err)
 	}
+	// 572.1: a print the printer refused did not print them.
+	if _, err := db.DB.Exec(`INSERT INTO `+schema+`.sticker_print_log (sku, barcode, printer_code, printed_by, copies, source_doctype, source_doc_id, outcome) VALUES ('SA2-TEE', '8900000102001', 'P1', 'counter-pc', 3, 'StoreLabelRequest', $1, 'Failed')`, req.ID); err != nil {
+		t.Fatal(err)
+	}
+	if list, err = StoreAppLabelRequests(tenantID, "u-cash", "ST-A"); err != nil || list[0].Status != "Requested" || list[0].PrintedBy != "" {
+		t.Fatalf("after a refused print = %+v, %v", list, err)
+	}
 	if _, err := db.DB.Exec(`INSERT INTO `+schema+`.sticker_print_log (sku, barcode, printer_code, printed_by, copies, source_doctype, source_doc_id) VALUES ('SA2-TEE', '8900000102001', 'P1', 'counter-pc', 3, 'StoreLabelRequest', $1)`, req.ID); err != nil {
 		t.Fatal(err)
 	}

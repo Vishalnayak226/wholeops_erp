@@ -310,6 +310,9 @@ The tab bar has 9 entries, but only the first 3 are "real" PIM tabs — the othe
 - [ ] **15.7 Reports tab**: pick a report from the dropdown (**Content aging**, **Duplicate media**, **Channel mapping gaps**, **Attribute quality**) and click "Run report" — each produces a results table (or a clear "no results" state) without error.
 - [ ] **15.8 Product Families / Attribute Definitions / Family Attributes / Channels / Category Mapping / Field Mapping** (the other 6 tabs): each one takes you to a generic master table for that doctype; "New <X>" creates a record and it appears in the table.
 - [ ] **15.9 Bulk Import** (on the **Item** master table specifically — Setup → Item, or via the Workbench list — not a PIM-tab feature): "Bulk Import" → "Download Template CSV" gives you a real CSV; uploading a filled-in copy shows a preview/result summary (rows imported / rows rejected with reasons), not a silent pass-through.
+- [ ] **Export Templates** (`XTPL`, ask 573): **New template** → **Start from** *Google Shopping* fills its columns, each with its formula. Choose an item: the value each column will write shows beside it. Misspell a name (`upper(nmae)`): the row says *Did you mean name*. **Save and download** gives a file with the same values.
+- [ ] **Import Templates** (`MTPL`): **New template** → **Choose file** (CSV or Excel). Each heading is matched to what it fills; change one, try it, then import. The items carry the new values, and a row not taken is named with its reason.
+- [ ] **Property Map** (`PMAP`): type *Colour*; the line shows the templates that fill it and the templates it goes to. Clicking a template's name opens it.
 - [ ] **15.10 Bulk Edit** (Item master table only): select 2+ rows via the checkboxes, click "Edit Selected", pick a field and a new value, confirm — all selected rows update to that value. If the doctype is approval-gated, previously-Approved rows should drop back to Pending Approval, not stay silently Approved with an unreviewed change.
 
 ---
@@ -344,6 +347,7 @@ For **each** item in the submenu:
 - [ ] **List first, New as its own page, everywhere (Stage 69).** Goods Receipt, Purchase Return, Stock Transfer, Location Movement (history of moves), Journal Vouchers, ASN, RFQ (and an RFQ's quotes), Expenses, Fixed Assets, Payment Proposals, Yard Board, Sticker Printing → Print (print history), Order Management (**+ New Order**), Marketplace (settlements / bookings / manifests), Manufacturing → Orders and HR → Attendance / Leave / Payroll / Loans/Advances / My Requests each open on their list with **+ New …**; the form page has a breadcrumb back; saving lands on the list with the new record; Back from the form does not reload the screen. **Receive goods** on a PO opens the GRN's New page with the PO loaded; **Book shipment** from Fulfillment opens Marketplace's booking page filled.
 - [ ] "Calculate GST" with an amount and rate filled in shows a CGST/SGST or IGST breakdown.
 - [ ] "Create Draft" (as `admin` — other roles are expected to be denied here, see Role Access Notes) adds the PO to the table below with status "Draft".
+- [ ] "Save and submit" saves a new PO and shows it as "Pending Approval" (or "Approved", by your approval rules) in one press.
 - [ ] "Submit for Approval" on a Draft PO changes its status to "Pending Approval" and it should then appear under **Approvals** (§7).
 - [ ] Typing a Vendor/Location value that matches nothing is still accepted (no error) — confirms the picker suggests but doesn't force a match, by design.
 

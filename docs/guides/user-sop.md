@@ -320,8 +320,8 @@ Reached via the **Procurement** flyout → **Purchase Order**.
 
 1. The screen opens on the list of purchase orders. Click **+ New Purchase Order**, then fill in **Vendor**, **Billing address** and **Shipping address** (all required; Shipping starts as the billing store), then add each item with its **Qty** and **Purchase price** on the **Add item** row. **PO Number** is greyed out and reads "Auto (PO series)" — it is issued when you save (see §1).
 2. The CGST/SGST or IGST split and the grand total are worked out as you add items and shown in the bar at the top — nothing to calculate by hand.
-3. Click **Create Draft**. You're back on the list, where it is listed as **Draft**.
-4. Click **Submit for Approval** on a Draft PO. Depending on the amount, it routes to a Store Manager (under a configured threshold) or Super Admin (at or above it) — you'll see it move to **Pending Approval**, then **Approved** or **Rejected** once decided (§6).
+3. Click **Save and submit**. The order is saved and sent for approval in one press. To keep it for later instead, click **Create Draft**: it is listed as **Draft**, with **Submit for Approval** on its row.
+4. Depending on the amount, it routes to a Store Manager (under a configured threshold) or Super Admin (at or above it) — you'll see it move to **Pending Approval**, then **Approved** or **Rejected** once decided (§6).
 
 5. **When the stock arrives**, record it on **Procurement → Goods Receipt** (§15B) against this PO. That is what actually raises your stock count — an approved PO on its own never does. The PO's own status stays **Approved** until the receipt closes it; look at the Goods Receipt screen, not this one, to see what has physically arrived.
 

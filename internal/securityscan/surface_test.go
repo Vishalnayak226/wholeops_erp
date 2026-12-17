@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"reflect"
 	"sort"
 	"strings"
 	"sync"
@@ -224,6 +225,37 @@ func TestSurfaceScanFindsTheExpectedShapeOfTree(t *testing.T) {
 	if s.StaticRoots[0].DirectoryListing {
 		t.Error("the static root reports directory listing enabled - 49.1.2 requires it suppressed")
 	}
+}
+
+// 571.2: 0.49.0 added golang.org/x/sys on a line of its own and an SFTP
+// connection, and the scan listed neither, so the release's security gate had
+// nothing to ask the owner about.
+func TestSurfaceScanSeesEveryModuleAndSFTP(t *testing.T) {
+	root := t.TempDir()
+	gomod := "module demo\n\ngo 1.27.5\n\nrequire (\n\texample.com/a v1.0.0\n\texample.com/b v1.1.0 // indirect\n)\n\nrequire example.com/c v1.2.0 // indirect\n\nrequire example.com/d v1.3.0\n"
+	if err := os.WriteFile(filepath.Join(root, "go.mod"), []byte(gomod), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	s := &Surface{}
+	if _, err := scanGoMod(root, s); err != nil {
+		t.Fatal(err)
+	}
+	want := []Dependency{
+		{Module: "example.com/a", Version: "v1.0.0", Direct: true},
+		{Module: "example.com/b", Version: "v1.1.0"},
+		{Module: "example.com/c", Version: "v1.2.0"},
+		{Module: "example.com/d", Version: "v1.3.0", Direct: true},
+	}
+	if !reflect.DeepEqual(s.Dependencies, want) {
+		t.Errorf("modules = %+v, want %+v", s.Dependencies, want)
+	}
+
+	for _, o := range scanOrFail(t).OutboundCallSites {
+		if o.File == "engines/workflow_send.go" && o.Kind == "sftp" {
+			return
+		}
+	}
+	t.Error("engines/workflow_send.go's SFTP connection is not in the outbound call sites")
 }
 
 // Both scanners walk the whole tree, and six tests in this package want the

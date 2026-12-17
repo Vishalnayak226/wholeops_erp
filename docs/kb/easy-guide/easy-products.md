@@ -113,6 +113,9 @@ their own part on **PIM → My Work**.
 | **Templates** | The sheet each online marketplace asks for |
 | **Feeds** | Make that sheet, filled with your items |
 | **Listing Drift** | Where the website and the ERP say different things |
+| **Export Templates** | Make a file for a website or a marketplace, filled by itself |
+| **Import Templates** | Bring in a vendor's file, with its columns put in the right place |
+| **Property Map** | Where each detail comes from, and where it goes |
 | **Stewardship** | Who looks after each detail |
 | **Category Rules** | Which details each kind of item must have |
 | **Checklists** | A to-do list: which details to fill, for which items, by when |

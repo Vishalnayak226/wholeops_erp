@@ -1648,7 +1648,7 @@ export const osPrinterName = (p) => (p && (p.os_printer_name || p.qz_printer_nam
 // (printer off, out of labels) asks Retry / browser print (134.1a) - Retry
 // resumes at the item that failed, so the labels already out are not repeated;
 // with ask false it throws instead, for printNoDialog to ask.
-async function printThermal(segments, printer, jobRef, { ask = true } = {}) {
+async function printThermal(segments, printer, jobRef, { ask = true, told = historyOutcome() } = {}) {
   const lang = String((printer && printer.printer_language) || '').toUpperCase();
   if (lang !== 'ZPL' && lang !== 'TSPL') return false;
   if (!osPrinterName(printer) || typeof window.agentTryConnect !== 'function' || !window.PrintAgent || !window.loadViewModule) return false;
@@ -1671,12 +1671,14 @@ async function printThermal(segments, printer, jobRef, { ask = true } = {}) {
       for (; next < items.length; next++) entry.os_printer_name = await r.printOn(target, [items[next]], 1, { kind: 'Sticker', log, reuse: next > 0 });
     } catch (err) {
       if (!ask) throw err;
+      told.failed(err.message || String(err));
       const choice = await r.explainFailure('Sticker', err.message || String(err), !!err.plain);
       if (choice === 'retry') continue;
-      if (choice === 'browser') await printSheet(segments, Number(printer.dpi) || 0);
+      if (choice === 'browser') { told.out(); await printSheet(segments, Number(printer.dpi) || 0); }
       return true;
     }
   }
+  told.out();
   if (window.agentLogJob) await window.agentLogJob(Object.assign({ status: 'Submitted', error_detail: '' }, entry));
   if (window.showToast) window.showToast(`Sent to ${entry.os_printer_name}.`, { variant: 'success', action: fixAction(roll, jobRef)(printer) });
   sentTo = printer;
@@ -1684,6 +1686,23 @@ async function printThermal(segments, printer, jobRef, { ask = true } = {}) {
 }
 // 251.2: the printer the last print reached, for the ask after it.
 let sentTo = null;
+
+// historyOutcome (572.1) tells the sticker print history that a print did not
+// go out, and takes it back when a later try does. requestKey is the print's
+// own (view-printing.js stickerPrintBody); a test or bin label has none and
+// says nothing, and so does a print that goes out the first time. The calls go
+// one after the other; done() waits for them, so the history read next has them.
+function historyOutcome(requestKey = '') {
+  let failed = false, last = Promise.resolve();
+  const say = (status, detail) => {
+    if (requestKey && window.agentLogJob) last = last.then(() => window.agentLogJob({ sticker_request: requestKey, status, error_detail: detail }));
+  };
+  return {
+    failed(reason) { failed = true; say('Failed', reason || ''); },
+    out() { if (failed) { failed = false; say('Submitted', ''); } },
+    done: () => last
+  };
+}
 
 // fixAction (506.4): the small Fix on a print's "Sent to" note, which opens
 // Fix from photo for that printer and roll; none for an A4 sheet, nor for a
@@ -1994,9 +2013,11 @@ async function printSheet(segments, dpi) {
 // printStickersNoDialog (Stage 127.2): the form's thermal printer first, then
 // this computer's Sticker printer; the browser sheet only when this computer
 // is not set up for silent stickers, or when the user picks it after a failure.
-async function printStickersNoDialog(segments, printer, jobRef) {
+async function printStickersNoDialog(segments, printer, jobRef, requestKey) {
   sentTo = null;
-  await sendStickers(segments, printer, jobRef);
+  const told = historyOutcome(requestKey);
+  await sendStickers(segments, printer, jobRef, told);
+  await told.done();
   // 251.2: the first real print on a printer and roll asks how it came out.
   // Test, line-up and check prints are not asked about; nor is the browser
   // sheet, whose printer the ERP does not know.
@@ -2006,25 +2027,26 @@ async function printStickersNoDialog(segments, printer, jobRef) {
     import('./print-check.js' + new URL(import.meta.url).search).then(m => m.askAfterPrint(p, t)).catch(() => {});
   }
 }
-async function sendStickers(segments, printer, jobRef) {
-  if (await printThermal(segments, printer, jobRef)) return;
+async function sendStickers(segments, printer, jobRef, told) {
+  if (await printThermal(segments, printer, jobRef, { told })) return;
   const dpi = Number(printer && printer.dpi) || 0;
   const r = window.loadViewModule ? await window.loadViewModule('./print-routing.js') : null;
   if (!r) { await printSheet(tuned(segments, printer), dpi); return; }
-  await r.printNoDialog('Sticker', (window.erpWorkingStore || {}).code || '',
-    (why) => printStickersSilently(segments, printer, jobRef, why), () => printSheet(tuned(segments, printer), dpi));
+  if (await r.printNoDialog('Sticker', (window.erpWorkingStore || {}).code || '',
+    (why) => printStickersSilently(segments, printer, jobRef, why), () => printSheet(tuned(segments, printer), dpi), told.failed)) told.out();
 }
 
 // Entry point for every sticker print in the app. `labels` is what
 // POST /api/v1/stickers/print returned (already validated and written to the
 // sticker print log); this only decides how the ink reaches the paper.
-export async function printStickerLabels(labels, { printer, copies = 1, apiFetch, jobRef = '' } = {}) {
+// requestKey is that request's own key, so the history can say it failed.
+export async function printStickerLabels(labels, { printer, copies = 1, apiFetch, jobRef = '', requestKey = '' } = {}) {
   if (!labels || labels.length === 0) return;
   defaultTemplate();
   const templates = await loadTemplates(labels, apiFetch || window.apiFetch);
   if (!templates) return;
   const segments = expandRuns(labels, templates, copies);
-  await printStickersNoDialog(segments, printer, jobRef);
+  await printStickersNoDialog(segments, printer, jobRef, requestKey);
 }
 
 // One design, one print - the studio's Test Print (no print-log row: nothing

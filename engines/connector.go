@@ -142,12 +142,17 @@ func classifyConnectorError(rawMessage string) string {
 // Stage 15.2). Pure translation layer over data that already exists - no
 // new source of truth.
 func BuildChannelPayload(tenantID, itemCode, channelCode string) (*ChannelProductPayload, error) {
-	return buildChannelPayload(tenantID, itemCode, channelCode, true)
+	maps, err := loadChannelFieldMaps(tenantID, channelCode)
+	if err != nil {
+		return nil, err
+	}
+	return buildChannelPayload(tenantID, itemCode, channelCode, true, maps)
 }
 
 // buildChannelPayload is BuildChannelPayload with the picture bytes optional:
-// a coverage count (146.5.2) needs the mapped values, not the files.
-func buildChannelPayload(tenantID, itemCode, channelCode string, withImages bool) (*ChannelProductPayload, error) {
+// a coverage count (146.5.2) needs the mapped values, not the files. maps are
+// the channel's field mappings, read once for a whole run.
+func buildChannelPayload(tenantID, itemCode, channelCode string, withImages bool, maps []channelFieldMap) (*ChannelProductPayload, error) {
 	itemData, _, err := fetchItemDoc(tenantID, itemCode)
 	if err != nil {
 		return nil, fmt.Errorf("item not found: %v", err)
@@ -185,30 +190,23 @@ func buildChannelPayload(tenantID, itemCode, channelCode string, withImages bool
 		WHERE m.doctype = 'ChannelCategoryMap' AND m.deleted_at IS NULL AND m.data->>'channel' = $1
 		  AND m.data->>'erp_category' = $2 AND COALESCE(m.data->>'product_type', '') <> '' LIMIT 1`, schema), channelCode, fmt.Sprintf("%v", itemData["category"])).Scan(&payload.ProductType) // 402.3
 
-	rows, err := db.DB.Query(fmt.Sprintf(`
-		SELECT COALESCE(data->>'source_field', ''), COALESCE(data->>'target_field', ''), COALESCE(data->>'transform_rule', '') FROM %s.documents
-		WHERE doctype = 'ChannelFieldMap' AND data->>'channel' = $1`, schema), channelCode)
-	if err != nil {
-		return nil, err
-	}
-	type mapping struct{ source, target, transformRule string }
-	var mappings []mapping
-	for rows.Next() {
-		var m mapping
-		if err := rows.Scan(&m.source, &m.target, &m.transformRule); err != nil {
-			rows.Close()
-			return nil, err
+	var reader *channelItemReader // made for the first formula
+	for _, m := range maps {
+		if m.col.formula != nil { // 573.3: the formula is the whole answer
+			if reader == nil {
+				if reader, err = newChannelItemReader(tenantID, schema, itemCode, defaultLocale, channelCode, maps); err != nil {
+					return nil, err
+				}
+			}
+			val, err := m.col.value(reader.read)
+			if err != nil {
+				return nil, fmt.Errorf("channel field map for %s: %w", m.target, err)
+			}
+			if val != "" {
+				payload.Attributes[m.target] = val
+			}
+			continue
 		}
-		if m.source != "" && m.target != "" {
-			mappings = append(mappings, m)
-		}
-	}
-	if err := rows.Err(); err != nil {
-		return nil, err
-	}
-	rows.Close()
-
-	for _, m := range mappings {
 		var val string
 		if v, exists := itemData[m.source]; exists {
 			val = fmt.Sprintf("%v", v)

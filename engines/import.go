@@ -861,6 +861,9 @@ func importBatch(shared *sql.Tx, tenantID, schema, doctype, userID, role string,
 			if permErr == nil {
 				permErr = rejectRestrictedFieldWritesIn(lk.permissions, role, docData)
 			}
+			if permErr == nil {
+				permErr = TemplateFormulasReadable(tenantID, role, doctype, docData)
+			}
 			if permErr != nil {
 				recordImportError(result, rowNumber, permErr.Error())
 				continue

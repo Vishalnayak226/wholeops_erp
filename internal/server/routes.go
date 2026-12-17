@@ -1524,6 +1524,12 @@ func registerRoutes() {
 	http.HandleFunc("POST /api/v1/pim/media-order", apiMiddleware(moduleGate("pim", handlePIMMediaOrder)))
 	http.HandleFunc("POST /api/v1/pim/design-tags", apiMiddleware(moduleGate("pim", handlePIMDesignTags)))
 	// 556.5: formulas that fill PIM properties, item prices and website text.
+	http.HandleFunc("GET /api/v1/pim/templates/help", apiMiddleware(moduleGate("pim", handlePIMTemplateHelp)))
+	http.HandleFunc("POST /api/v1/pim/templates/check", apiMiddleware(moduleGate("pim", handlePIMTemplateCheck)))
+	http.HandleFunc("POST /api/v1/pim/templates/inspect-file", apiMiddleware(moduleGate("pim", handlePIMTemplateFile)))
+	http.HandleFunc("GET /api/v1/pim/templates/ready", apiMiddleware(moduleGate("pim", handlePIMReadyTemplates)))
+	http.HandleFunc("GET /api/v1/pim/templates/ready/{code}", apiMiddleware(moduleGate("pim", handlePIMReadyTemplate)))
+	http.HandleFunc("GET /api/v1/pim/property-map", apiMiddleware(moduleGate("pim", handlePIMPropertyMap)))
 	http.HandleFunc("GET /api/v1/pim/value-rules", apiMiddleware(moduleGate("pim", handlePIMValueRules)))
 	http.HandleFunc("POST /api/v1/pim/value-rules", apiMiddleware(moduleGate("pim", handlePIMValueRuleSave)))
 	http.HandleFunc("GET /api/v1/pim/value-rules/help", apiMiddleware(moduleGate("pim", handlePIMValueRuleHelp)))

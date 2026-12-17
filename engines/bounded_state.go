@@ -250,7 +250,7 @@ var stateStoreLimits = func() map[string]struct{ payload, index, slo string } {
 		"irp_events":               {"detail ≤ 2,000 bytes", "irp_events_doc_idx", stateSLOLookup},
 		"ai_photo_attempts":        {"photo: one AI photo ≤ 32 MiB (imageDriveMaxObject), cleared once saved; reason ≤ 300 bytes (attemptReason)", "ai_photo_attempts_item", stateSLOLookup},
 		"print_job_log":            {"reprint_reason ≤ 500 (clip); error_detail: one printer error", "idx_print_job_log_document", stateSLOLookup},
-		"sticker_print_log":        {"reprint_reason: typed, within " + bodyCap, "uq_sticker_print_log_request", stateSLOLookup},
+		"sticker_print_log":        {"reprint_reason: typed, within " + bodyCap + "; error_detail ≤ 500 (MarkStickerPrint)", "uq_sticker_print_log_request", stateSLOLookup},
 		"approval_log":             {"comment: typed, within " + bodyCap, "idx_approval_log_doc", stateSLOLookup},
 		"payment_utr_log":          {fixed, "payment_utr_log_utr_key", stateSLOLookup},
 		"period_close_log":         {"detail: one close step's result", "idx_period_close_log_period", stateSLOLookup},

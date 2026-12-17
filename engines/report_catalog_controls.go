@@ -84,18 +84,22 @@ func catSalesRegisterControls(tenantID string, p map[string]string, rows []map[s
 		FROM %s.documents d WHERE d.deleted_at IS NULL AND d.created_at <= $1 AND (%s) AND %s`, schema, sales, window), args...).Scan(&summary); err != nil {
 		return nil, err
 	}
+	// 575.2: the amount paid and an invoice's total are to the whole rupee, so
+	// the round-off in the same voucher belongs to the sum; so does the part of an
+	// invoice still held as deferred revenue (2600).
+	accounts := salesControlAccounts(tx, schema, accountRoundOff, "2600")
 	var ledgerPaise int64
 	if err := tx.QueryRow(fmt.Sprintf(`SELECT COALESCE(SUM(p.credit), 0) - COALESCE(SUM(p.debit), 0) FROM %[1]s.gl_postings p
 		JOIN %[1]s.documents d ON d.id = p.document_id AND d.doctype = p.document_type
 		WHERE p.document_type IN ('POSCart', 'SalesInvoice') AND p.account_code = ANY($%[2]d) AND p.created_at <= $1 AND d.deleted_at IS NULL AND (%[3]s) AND %[4]s`,
-		schema, len(args)+1, sales, window), append(args, "{"+strings.Join(salesLedgerAccounts, ",")+"}")...).Scan(&ledgerPaise); err != nil {
+		schema, len(args)+1, sales, window), append(args, "{"+strings.Join(accounts, ",")+"}")...).Scan(&ledgerPaise); err != nil {
 		return nil, err
 	}
 	ledger := PaiseToRupees(ledgerPaise)
 	c := &ReportControlTotals{CutOff: cutOffLabel(cut), Basis: "Paid till bills (amount paid) and issued sales invoices (invoice total), for the dates and stores asked",
 		DetailTotal: sumRowField(rows, "bill_net_amount"), SummaryTotal: summary,
-		LedgerTotal: &ledger, LedgerAccounts: []string{"4100-4112 Sales revenue", "2200-2202 Output GST"}}
-	c.Notes = append(c.Notes, "Ledger is the revenue and output GST posted for these same bills and invoices. A difference is a sale whose posting failed or an invoice not yet posted - check POS Sale Reconciliation.")
+		LedgerTotal: &ledger, LedgerAccounts: salesControlLabels(accounts, "5280 Round off", "2600 Deferred revenue")}
+	c.Notes = append(c.Notes, "Ledger is the revenue, output GST and round-off posted for these same bills and invoices. A difference is a sale whose posting failed or an invoice not yet posted - check POS Sale Reconciliation.")
 	return c.finish(), nil
 }
 
@@ -160,7 +164,13 @@ func catStockValuationControls(tenantID string, p map[string]string, rows []map[
 		if err != nil {
 			return nil, err
 		}
+		rounding, err := keptCostRoundingPaise(tx, schema, false) // 575.3
+		if err != nil {
+			return nil, err
+		}
+		ledger -= rounding / 100
 		c.LedgerTotal, c.LedgerAccounts = &ledger, []string{"1200 Inventory Control"}
+		c.Notes = append(c.Notes, costRoundingNote(rounding)...)
 		c.Notes = append(c.Notes, "Ledger is the inventory control account. A difference is stock valued at standard cost (never received, so never posted) or a movement whose posting failed - check Stock Book vs Ledger.")
 	} else {
 		c.Notes = append(c.Notes, "Run for selected stores: the ledger holds inventory for the whole company, so it is compared only when no store is chosen.")

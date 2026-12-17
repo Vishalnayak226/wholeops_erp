@@ -51,9 +51,10 @@ func TestValidatePIMExportTemplateDocument(t *testing.T) {
 			t.Fatal("expected an error for an empty column list")
 		}
 	})
-	t.Run("refuses a column with no field key", func(t *testing.T) {
-		if err := ValidatePIMExportTemplateDocument("default", base(`[{"column_header":"X"}]`)); err == nil {
-			t.Fatal("expected an error for a missing field key")
+	t.Run("takes a column that stays blank", func(t *testing.T) {
+		// 573.1: a marketplace's file has columns a business leaves empty.
+		if err := ValidatePIMExportTemplateDocument("default", base(`[{"column_header":"X"}]`)); err != nil {
+			t.Fatalf("a column with only its heading refused: %v", err)
 		}
 	})
 	t.Run("refuses a column with no header", func(t *testing.T) {

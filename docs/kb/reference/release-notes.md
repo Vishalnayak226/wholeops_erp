@@ -19,9 +19,17 @@ applies_to: source registries; not release acceptance
 
 # Release notes
 
-Generated from `docs/project_ledger.md`'s own Stage sections - the newest **223** of **525** entries as of this build. Each excerpt is that section's own opening paragraph, not a rewritten summary, so it reads like an engineering build log because that is what it is. Older entries, and the full detail behind any entry, including what was verified and how, are in the ledger itself.
+Generated from `docs/project_ledger.md`'s own Stage sections - the newest **223** of **529** entries as of this build. Each excerpt is that section's own opening paragraph, not a rewritten summary, so it reads like an engineering build log because that is what it is. Older entries, and the full detail behind any entry, including what was verified and how, are in the ledger itself.
 
 ## 2026-12-17
+
+**"All recomeneded yes. & Is all modules simplified? PO manufacturing POS, & PIMS where is all attribute/property and template mapping and complex rule logic ... in import and export side ... build some template for me" - templates that fill themselves, and buying counted in presses** *(ask 573, Omnichannel ERP planning and build; uncommitted)*
+
+**"What is pending not buildable" / "Yes, build both as recommended" - joiners and leavers paid for the days employed, and a refused sticker print says Failed** *(ask 572, One-click flows review pending items; engines/hr_payroll.go, engines/hr_payroll_everyone.go, engines/stickers.go, public/sticker-engine.js; uncommitted)*
+
+**"Is ther ERP is matured or neeed maturity? If yes plan and build" - mature in features, not yet in proof; the checks now tell the truth** *(ask 575, ERP maturity assessment and plan; uncommitted)*
+
+**"Push all and release. don't ask approval" - 0.49.0 live on app and minn** *(ask 571, Wait, push, and release [96f6de])*
 
 **"Is the erp functinality & what i asked is complted in all module?" / "wms & other hrms & other module is all are like that only less clicks?" - every module counted in clicks, the slow ones given one press** *(ask 562, Omnichannel ERP planning and build; uncommitted)*
 
@@ -518,12 +526,4 @@ The roadmap records the POS cancellation retry and legacy-bin Heal attribution f
 ## 2026-11-24
 
 **"Why it is printing so much when i connected printer" - PrintBridge refuses a print to a printer that is off or unplugged instead of letting Windows hold it** *(PrintBridge agent 0.3.3 + public/downloads + guides, ask 249; not committed, held from release)*
-
-**"Make it more smarter, not working" - Fix from photo reads a Line up, the alignment test or the label's own print, not only the check label** *(print-align.js + print-check.js + sticker-engine.js + tests + user and admin guides, ask 257; not committed)*
-
-**"finish it" - the rest of 232.1: twelve KB pages reviewed against the app, the handover back under budget, and release G7 stops on what CI's doclint stops on** *(12 KB pages + handover + developer-setup + doclint message + release G7, ask 264; not committed)*
-
-**"Rename all thos QZ as well" - no "qz" names left in the code; old names keep working where an install depends on them** *(renamed Go/JS files + routes + settings + one migration + one heal + guides + release gate + Guide tool, ask 263; not committed)*
-
-**"Need multi tender & need Tender master to add" / "Need remarks" - split payment and Add tender in the till's Payment Mode box, and remarks on a bill** *(one handler + two engine files + three JS files + tests + user and admin guides, ask 260; not committed)*
 

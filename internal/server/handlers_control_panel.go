@@ -25,6 +25,9 @@ func handleControlPanel(w http.ResponseWriter, r *http.Request) {
 		writeAPIErrorGeneric(w, r, http.StatusInternalServerError, "Failed to build the control panel")
 		return
 	}
+	if r.URL.Query().Get("use") == "1" { // 575.7: only the maturity page counts records
+		cp.CapabilityMaturity = engines.CapabilityMaturityWithUse(cp.Clients)
+	}
 	_ = json.NewEncoder(w).Encode(struct {
 		engines.ControlPanel
 		Build map[string]string `json:"build"`

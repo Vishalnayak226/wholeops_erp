@@ -287,8 +287,8 @@ Raise one PO for a small amount and take it all the way through. If every check 
 | # | Do | Where | Check |
 |---|---|---|---|
 | 1 | Click **+ New Purchase Order**, pick the vendor, check the billing store (it starts as the top-bar store) and one or two items or an item name with a design | Procurement → Purchase Order | The **supply-type banner** says CGST + SGST or IGST correctly (not amber). HSN and GST fill in on every line; none is red. |
-| 2 | **Create Draft** | – | The PO number reads the way you set it in step 6 (`PO/BDR/26-27/00001`). |
-| 3 | **Submit for Approval** on its row | PO list | Status moves to **Pending Approval**. |
+| 2 | **Save and submit** | – | The PO number reads the way you set it in step 6 (`PO/BDR/26-27/00001`). |
+| 3 | Look at its row | PO list | Status is **Pending Approval**. |
 | 4 | **Approve**, as the approving user | Approvals | Status **Approved**; **Receive goods** appears on the row. |
 | 5 | **Send to Vendor** → **Download PDF** (or **Send email**) | PO list | The PDF shows your entity, both addresses and GSTINs, HSN, the tax split and the total. Row says *Sent to vendor*. |
 | 6 | **Receive goods**: type the vendor's **Vendor Invoice No**, **Invoice Date** and **Invoice Total (incl. GST)**, the quantities, any GRN-time fields → **Save receipt** | Goods Receipt | Saved as *Received*. No stock yet. |

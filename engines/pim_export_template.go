@@ -50,6 +50,9 @@ var pimExportChannelFields = map[string]bool{
 type PIMExportColumn struct {
 	FieldKey     string `json:"field_key"`
 	ColumnHeader string `json:"column_header"`
+	// Formula works the column out from the item's properties and is used
+	// instead of the field (573.1, pim_template_formula.go).
+	Formula string `json:"formula,omitempty"`
 }
 
 func decodePIMExportColumns(raw interface{}) ([]PIMExportColumn, error) {
@@ -59,7 +62,8 @@ func decodePIMExportColumns(raw interface{}) ([]PIMExportColumn, error) {
 	}
 	cols := make([]PIMExportColumn, 0, len(rows))
 	for _, row := range rows {
-		cols = append(cols, PIMExportColumn{FieldKey: pimString(row["field_key"]), ColumnHeader: pimString(row["column_header"])})
+		cols = append(cols, PIMExportColumn{FieldKey: pimString(row["field_key"]), ColumnHeader: pimString(row["column_header"]),
+			Formula: strings.TrimSpace(pimString(row["formula"]))})
 	}
 	return cols, nil
 }
@@ -75,7 +79,7 @@ func channelFieldMapTargets(tenantID, channel string) (map[string]bool, error) {
 	}
 	rows, err := db.DB.Query(fmt.Sprintf(
 		`SELECT DISTINCT COALESCE(data->>'target_field','') FROM %s.documents
-		 WHERE doctype = 'ChannelFieldMap' AND data->>'channel' = $1`, schema), channel)
+		 WHERE doctype = 'ChannelFieldMap' AND deleted_at IS NULL AND data->>'channel' = $1`, schema), channel)
 	if err != nil {
 		return nil, err
 	}
@@ -144,9 +148,6 @@ func ValidatePIMExportTemplateDocument(tenantID string, payload map[string]inter
 	seen := map[string]bool{}
 	for i, c := range cols {
 		key := strings.ToLower(strings.TrimSpace(c.FieldKey))
-		if key == "" {
-			return &ValidationError{Code: "GLOBAL-0001", SubFor: "Columns", Message: fmt.Sprintf("column %d has no field", i+1)}
-		}
 		header := strings.ToLower(strings.TrimSpace(c.ColumnHeader))
 		if header == "" {
 			return &ValidationError{Code: "GLOBAL-0001", SubFor: "Columns", Message: fmt.Sprintf("column %d has no header", i+1)}
@@ -155,11 +156,26 @@ func ValidatePIMExportTemplateDocument(tenantID string, payload map[string]inter
 			return &ValidationError{Code: "GLOBAL-0002", SubFor: "Columns", Message: fmt.Sprintf("header %q is used more than once", c.ColumnHeader)}
 		}
 		seen[header] = true
+		if c.Formula != "" || key == "" {
+			continue // a formula is checked below; a column with neither stays blank in the file
+		}
 		if db.DB != nil && !allowed[key] {
 			if channel == "" {
 				return &ValidationError{Code: "META-0198", SubFor: "Columns", Message: fmt.Sprintf("column %d field %q is not one of the raw export fields", i+1, c.FieldKey)}
 			}
 			return &ValidationError{Code: "META-0198", SubFor: "Columns", Message: fmt.Sprintf("column %d field %q is not published by channel %q (add it to that channel's field map first)", i+1, c.FieldKey, channel)}
+		}
+	}
+
+	if db.DB != nil {
+		// Names only: who may read what is asked where the writer's role is
+		// known (TemplateFormulasReadable), and again when a person runs it.
+		_, problem, cErr := compileTemplateColumns(tenantID, RoleSuperAdmin, channel, cols)
+		if cErr != nil {
+			return cErr
+		}
+		if problem != nil {
+			return &ValidationError{Code: "GLOBAL-0002", SubFor: "Columns", Message: fmt.Sprintf("%s (%s)", problem.Error(), cols[problem.Row].ColumnHeader)}
 		}
 	}
 
@@ -274,6 +290,9 @@ type PIMExportFilter struct {
 	ReadyOnly bool
 	// Items (556.6) is only these, with their variants; empty is every item.
 	Items []string
+	// Role is the person running it (573.1): a formula reads only what they may
+	// see. Empty is a feed, schedule or workflow, which never sends cost.
+	Role string
 }
 
 // PIMExportSkip is an item a channel feed left out, and why.
@@ -329,25 +348,49 @@ func RunPIMExport(tenantID, templateID string, f PIMExportFilter) (*PIMExportRes
 		return nil, templateErr("PIM-0957", "Ready Only", "ready only needs a template that belongs to a channel")
 	}
 
+	schema, err := db.GetTenantSchema(tenantID)
+	if err != nil {
+		return nil, err
+	}
+	compiled, problem, err := compileTemplateColumns(tenantID, f.Role, channel, cols)
+	if err != nil {
+		return nil, err
+	}
+	if problem != nil {
+		return nil, templateErr("GLOBAL-0002", "Columns", fmt.Sprintf("%s (%s)", problem.Error(), cols[problem.Row].ColumnHeader))
+	}
+	reader, err := newExportReader(tenantID, schema, channel, compiled, variantCounts)
+	if err != nil {
+		return nil, err
+	}
+
 	res := &PIMExportResult{Skipped: []PIMExportSkip{}}
 	var records [][]string
 	if channel == "" {
-		feed, fErr := fetchSearchFeedRows(tenantID, codes)
-		if fErr != nil {
-			return nil, fErr
-		}
-		for _, row := range feed {
-			record := make([]string, len(cols))
-			for i, c := range cols {
-				record[i] = rawExportFieldValue(row, variantCounts[row.ItemCode], strings.ToLower(strings.TrimSpace(c.FieldKey)))
+		for at := 0; at < len(codes); at += ruleBatch {
+			batch := codes[at:min(at+ruleBatch, len(codes))]
+			if err := reader.prepare(batch); err != nil {
+				return nil, err
 			}
-			records = append(records, record)
+			for _, code := range batch {
+				record, skip, ok := reader.record(code)
+				if skip != nil {
+					res.Skipped = append(res.Skipped, *skip)
+				} else if ok {
+					records = append(records, record)
+				}
+			}
 		}
 	} else {
-		extra := channelExportExtras(tenantID, channel)
+		extra := reader.extra
 		tpl := exportChannelTemplate(tenantID, exportID) // 146.5.2; nil = as before
 		var keptCodes []string
-		for _, code := range codes {
+		for at, code := range codes {
+			if at%ruleBatch == 0 {
+				if err := reader.prepare(codes[at:min(at+ruleBatch, len(codes))]); err != nil {
+					return nil, err
+				}
+			}
 			if tpl != nil {
 				// only this template's category; another category has its own template
 				if cc, _ := extra(code, "channel_category"); !strings.EqualFold(strings.TrimSpace(cc), tpl.Category) {
@@ -365,19 +408,10 @@ func RunPIMExport(tenantID, templateID string, f PIMExportFilter) (*PIMExportRes
 					continue
 				}
 			}
-			payload, pErr := BuildChannelPayload(tenantID, code, channel)
-			if pErr != nil {
-				res.Skipped = append(res.Skipped, PIMExportSkip{Item: code, Reason: pErr.Error()})
+			record, skip, _ := reader.record(code)
+			if skip != nil {
+				res.Skipped = append(res.Skipped, *skip)
 				continue
-			}
-			record := make([]string, len(cols))
-			for i, c := range cols {
-				key := strings.ToLower(strings.TrimSpace(c.FieldKey))
-				if v, ok := extra(code, key); ok {
-					record[i] = v
-				} else {
-					record[i] = channelExportFieldValue(payload, key)
-				}
 			}
 			if tpl != nil {
 				if col, reason := tpl.validateRecord(cols, record); reason != "" {

@@ -61,9 +61,9 @@ The state matters. It decides which tax goes on the order.
 3. Add each item: pick it, type the **Qty** and the **Purchase price**, then
    click **Add**.
 4. Check the total at the bottom.
-5. Click **Create Draft**. The ERP gives the order a number.
-6. On the order's row, click **Submit for Approval**.
-7. When it is **Approved**, click **Send to Vendor**.
+5. Click **Save and submit**. The ERP gives the order a number and sends it for
+   approval. (**Create Draft** keeps it for later.)
+6. When it is **Approved**, click **Send to Vendor**.
 
 **You will see:** the order on the list as *Approved*. The stock has **not**
 changed yet. An order is only a promise.

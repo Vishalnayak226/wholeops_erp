@@ -90,7 +90,7 @@ The sidebar has **fifteen top-level entries**. Most are module groups: hover one
 
 **Every transaction screen looks the same.** POS, Purchase Order, Goods Receipt, Purchase Return, Stock Transfer, Returns, Vendor and Sales Invoices, Debit Notes, Credit Notes and Journal Vouchers are each **one fixed screen that does not scroll** — like a shop's billing screen. Top to bottom:
 
-- **The bar** — the screen's name, a small chip with **who you are signed in as and your store**, the **totals and tax** of what you are entering, and the main button (**Create Draft**, **Save receipt**, **Complete Sale**…).
+- **The bar** — the screen's name, a small chip with **who you are signed in as and your store**, the **totals and tax** of what you are entering, and the main button (**Save and submit**, **Save receipt**, **Complete Sale**…).
 - **The header boxes** — vendor, addresses, invoice details and so on, packed close together.
 - **The add-item row** — scan or search an item and add it.
 - **The items** — the only part that scrolls. Its column headings stay in place while you scroll through a long list.
@@ -144,7 +144,7 @@ It also keeps the screen itself, the way an app on a phone does (item 513). The 
 | **WMS** | Home · Labour plan · Labour standards · Warehouse Billing, then three groups that each open beside it: **Inbound** (Appointment Calendar · Dock Doors · Yard Board · Trailers · RF Receiving · Putaway · Cross-Dock Plans) · **Storage & Control** (Bin · Bin Conditions · Bin Generator · LPN / Cartons / Pallets · Look up an LPN · Bin Replenishment · Location Movement · Cycle Count · ABC count plan · Count lines · RF Lot & Serial · Holds · Place Hold · Hold Release Requests) · **Outbound** (Waves · Wave / Batch Picking · Mobile Picking · Sortation / Put-Wall · Loading) |
 | **HRM** | Home (expense claim counts) · My Requests · Attendance · Leave · Shift Roster, then three groups: **Payroll** (Payroll · Payroll Export · Tax & Benefits · PF ECR · Form 24Q · Salary arrears · Loans/Advances) · **Onboarding** (New joiner · Onboarding/Offboarding · Accept offer · Login from onboarding) · **Performance** (Appraisals · Calibration · Rating spread · Training), then Grievances · People analytics · Certificates expiring · Fixed Assets (§6.7) · Leases · Expenses |
 | **Manufacturing** | Production: Production Orders · Production Schedule · Job Work — Planning: MRP Suggestions · Supply Proposals — Quality: Quality Inspections · Certificates · Non-conformance — Maintenance: Maintenance Orders |
-| **PIM** | Home · Workbench · My Work · Workflow runs · Media Library · Supplier Submissions · Design Values · Value Rules, then two groups: **Channels** (Catalogs · Templates · Feeds · Listing Drift) · **Data quality** (Stewardship · Category Rules · Checklists), then Range · Markdowns · PIM Reports. PIM's setup lists (families, attributes, workflows, channel maps, import and export templates) are under **Setup → PIM**. |
+| **PIM** | Home · Workbench · My Work · Workflow runs · Media Library · Supplier Submissions · Design Values · Value Rules, then three groups: **Channels** (Catalogs · Templates · Feeds · Listing Drift) · **Import and export** (Export Templates · Import Templates · Property Map) · **Data quality** (Stewardship · Category Rules · Checklists), then Range · Markdowns · PIM Reports. PIM's setup lists (families, attributes, workflows, channel maps) are under **Setup → PIM**. |
 | **Setup** | The module names; point at one and its reference lists open beside it (§8) |
 | **Settings** | Admin-only: Configuration · Credentials · Workflows, then four groups that each open beside it: **Users & Access** (Users · Roles · Approval Rules) · **Customize** (Prefix Configs · Dynamic Labels · Database Schema Design · Extension Hooks · Extension tokens) · **Monitoring** (Activity Log · System Errors · Integration Payloads · Async Jobs · Workflow Log · Security Events · Access Review · Trace & Evidence · Breach Notifications · Emergency Controls · System Status · Deployment history · Backup history) · **Platform** (Control Panel · Clients · Releases · Certificates · Slow queries · Query plan · Capability maturity · Tenant Entitlements · Tenant Usage · Data Console — platform operator) |
 
@@ -512,6 +512,9 @@ Your administrator can switch codes off for the company (**Configuration ▸ Nav
 | Products | `DVAL` | Design Values |
 | Products | `STW` | Stewardship |
 | Products | `VRUL` | Value Rules |
+| Products | `XTPL` | Export Templates |
+| Products | `MTPL` | Import Templates |
+| Products | `PMAP` | Property Map |
 | Products | `RNG` | Range |
 | Products | `MKD` | Markdowns |
 | Products | `DRFT` | Listing Drift |

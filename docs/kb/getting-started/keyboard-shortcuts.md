@@ -274,6 +274,9 @@ Your administrator can switch codes off for the company (**Configuration ▸ Nav
 | Products | `DVAL` | Design Values |
 | Products | `STW` | Stewardship |
 | Products | `VRUL` | Value Rules |
+| Products | `XTPL` | Export Templates |
+| Products | `MTPL` | Import Templates |
+| Products | `PMAP` | Property Map |
 | Products | `RNG` | Range |
 | Products | `MKD` | Markdowns |
 | Products | `DRFT` | Listing Drift |

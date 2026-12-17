@@ -536,6 +536,17 @@ func GetConnectorHealth(tenantID string) ([]ChannelHealth, error) {
 	return out, nil
 }
 
+// channelHasCredentials says whether a sync could sign in at all: credentials
+// saved under the channel's code, or under its platform's (LoadConnectorCredential
+// reads either). A database fault says yes, so a working channel is never skipped.
+func channelHasCredentials(schema, channel, platform string) bool {
+	var ok bool
+	if err := db.DB.QueryRow(fmt.Sprintf(`SELECT EXISTS(SELECT 1 FROM %s.channel_credentials WHERE channel_code IN ($1, $2))`, schema), channel, platform).Scan(&ok); err != nil {
+		return true
+	}
+	return ok
+}
+
 func RunScheduledChannelSyncs(ctx context.Context, tenantID string) {
 	schema, err := db.GetTenantSchema(tenantID)
 	if err != nil {
@@ -564,6 +575,12 @@ func RunScheduledChannelSyncs(ctx context.Context, tenantID string) {
 		}
 		connector, resolveErr := ResolveOmnichannelConnector(cfg.Platform)
 		if resolveErr != nil {
+			continue
+		}
+		// 575.4: a channel nobody has connected yet (or one worked by file) has
+		// nothing to sign in with. Connector health calls it Not connected; a
+		// failed run every turn says no more and is kept a year.
+		if !channelHasCredentials(schema, channel, cfg.Platform) {
 			continue
 		}
 		var lastRun sql.NullTime

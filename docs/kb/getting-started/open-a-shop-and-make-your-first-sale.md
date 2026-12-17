@@ -100,12 +100,12 @@ You now have an item with **zero stock**. That is expected.
 
 **Procurement » Purchase Order.** Pick your vendor. **Billing address** and
 **Shipping address** already show your store. Add the item with its quantity,
-rate and MRP, then click **Create Draft**.
+rate and MRP, then click **Save and submit**.
 
 You do not type a PO number. It is issued on save, from the numbering rules your
 administrator configured.
 
-Click **Submit for Approval**.
+That one press saves the order and sends it for approval.
 
 ## 5. Approve it (as the other user)
 

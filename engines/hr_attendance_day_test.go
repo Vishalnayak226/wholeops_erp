@@ -2,8 +2,12 @@ package engines
 
 import (
 	"context"
+	"encoding/json"
+	"errors"
 	"strings"
 	"testing"
+
+	"wholeops_erp/db"
 )
 
 // 562.2, 562.3 and 562.9: the day's list already knows who is on leave, off
@@ -99,9 +103,8 @@ func TestPayrollForEveryone(t *testing.T) {
 	for _, e := range []string{"E1", "E2", "E3"} {
 		w.insert("ATT-"+e, "Attendance", "Present", map[string]interface{}{"employee_id": e, "date": "2026-06-01", "status": "Present"})
 	}
-	// Joined or left inside the month: named, not paid a full month unseen.
-	w.insert("E8", "Employee", "Active", map[string]interface{}{"name": "Hari", "location": "S1", "status": "Active", "date_of_joining": "2026-06-20"})
-	w.insert("E9", "Employee", "Inactive", map[string]interface{}{"name": "Isha", "location": "S1", "status": "Inactive", "date_of_exit": "2026-06-10"})
+	// Joined or left inside the month: paid for the days employed (562.13).
+	partMonthPeople(w)
 	w.insert("E10", "Employee", "Inactive", map[string]interface{}{"name": "Jaya", "location": "S1", "status": "Inactive", "date_of_exit": "2026-04-30"})
 	ctx := context.Background()
 	run := func() *PayrollRun {
@@ -113,7 +116,7 @@ func TestPayrollForEveryone(t *testing.T) {
 		return out
 	}
 	first := run()
-	if first.Done != 2 || len(first.Payslips) != 2 || len(first.Skipped) != 4 {
+	if first.Done != 4 || len(first.Payslips) != 4 || len(first.Skipped) != 2 {
 		t.Fatalf("first press: %+v", first)
 	}
 	why := ""
@@ -121,34 +124,128 @@ func TestPayrollForEveryone(t *testing.T) {
 		why += s.What + ": " + s.Why + "\n"
 	}
 	if !strings.Contains(why, "Chitra (E3): ") || !strings.Contains(why, "salary structure") || !strings.Contains(why, "Dev (E4): ") || !strings.Contains(why, "no attendance") ||
-		!strings.Contains(why, "Hari (E8): Joined 20 Jun") || !strings.Contains(why, "Isha (E9): Left 10 Jun") || strings.Contains(why, "Jaya") {
+		strings.Contains(why, "Jaya") {
 		t.Errorf("left out: %s", why)
 	}
 	const slips = `SELECT count(*) FROM $S.documents WHERE doctype = 'Payslip'`
 	run()
-	w.wantCount("payslips after a second press", 2, slips)
-	w.wantCount("drafts a list filtered on Draft finds", 2, slips+` AND data->>'status' = 'Draft'`)
+	w.wantCount("payslips after a second press", 4, slips)
+	w.wantCount("drafts a list filtered on Draft finds", 4, slips+` AND data->>'status' = 'Draft'`)
 
 	// The same figures the single action gives.
 	one, err := RunPayroll(w.tenant, "E1", "2026-06-01", "2026-06-30", "owner")
-	if err != nil || (one != first.Payslips[0] && one != first.Payslips[1]) {
+	if err != nil || !strings.Contains(strings.Join(first.Payslips, " ")+" ", one+" ") {
 		t.Errorf("the single action made another payslip: %s %v", one, err)
 	}
 
 	w.exec(`UPDATE $S.documents SET data = data - 'bank_account_no' WHERE id = 'E2'`)
 	posted, err := PostPayslips(ctx, w.tenant, first.Payslips, "owner")
-	if err != nil || posted.Done != 1 || len(posted.Skipped) != 1 || !strings.Contains(posted.Skipped[0].Why, "bank account") {
+	if err != nil || posted.Done != 3 || len(posted.Skipped) != 1 || !strings.Contains(posted.Skipped[0].Why, "bank account") {
 		t.Fatalf("post all: %+v %v", posted, err)
 	}
 	const booked = `SELECT count(DISTINCT document_id) FROM $S.gl_postings WHERE document_type = 'Payslip'`
-	w.wantCount("payslips in the ledger", 1, booked)
+	w.wantCount("payslips in the ledger", 3, booked)
 	w.exec(`UPDATE $S.documents SET data = data || '{"bank_account_no":"99"}' WHERE id = 'E2'`)
 	again, err := PostPayslips(ctx, w.tenant, first.Payslips, "owner")
-	if err != nil || again.Done != 1 || len(again.Skipped) != 1 {
+	if err != nil || again.Done != 1 || len(again.Skipped) != 3 {
 		t.Errorf("a second post: %+v %v", again, err)
 	}
-	w.wantCount("payslips in the ledger, posted twice", 2, booked)
+	w.wantCount("payslips in the ledger, posted twice", 4, booked)
 	if late := run(); late.Done != 0 {
 		t.Errorf("a posted month was worked out again: %+v", late)
+	}
+}
+
+// partMonthPeople adds one who joined on 20 June and one who left on 10 June,
+// each on 26,000 a month, with a day of loss of pay inside their days and
+// more recorded outside them.
+func partMonthPeople(w wfWorld) {
+	w.insert("E8", "Employee", "Active", map[string]interface{}{"name": "Hari", "location": "S1", "status": "Active", "bank_account_no": "8", "date_of_joining": "2026-06-20"})
+	w.insert("E9", "Employee", "Inactive", map[string]interface{}{"name": "Isha", "location": "S1", "status": "Inactive", "bank_account_no": "9", "date_of_exit": "2026-06-10"})
+	for _, e := range []string{"E8", "E9"} {
+		w.insert("SS-"+e, "SalaryStructure", "Active", map[string]interface{}{"employee_id": e, "basic": 20000.0, "hra": 5000.0, "other_allowances": 1000.0, "pf_percent": 12.0, "pt_amount": 200.0, "effective_from": "2026-01-01"})
+	}
+	// The days before joining marked Absent, as the guide used to ask.
+	for day, status := range map[string]string{"2026-06-18": "Absent", "2026-06-19": "Absent", "2026-06-22": "Present", "2026-06-25": "Absent"} {
+		w.insert("ATT-E8-"+day, "Attendance", status, map[string]interface{}{"employee_id": "E8", "date": day, "status": status})
+	}
+	w.insert("ATT-E9", "Attendance", "Present", map[string]interface{}{"employee_id": "E9", "date": "2026-06-02", "status": "Present"})
+	// Unpaid leave on the last day worked and the day after it.
+	w.insert("LV-E9", "Leave", "Approved", map[string]interface{}{"employee_id": "E9", "leave_type": "Unpaid", "from_date": "2026-06-10", "to_date": "2026-06-11", "days": 2.0})
+}
+
+// 562.13: a joiner is paid from the joining day, a leaver to the leaving day.
+// Salary, PF and ESI follow the days; a day outside them is never taken off
+// twice, and is not counted as loss of pay (the PF return reads lop_days).
+func TestPayslipPaysOnlyTheDaysEmployed(t *testing.T) {
+	w := hrDaySetup(t)
+	partMonthPeople(w)
+	slip := func(emp, from, to string) map[string]interface{} {
+		t.Helper()
+		id, err := RunPayroll(w.tenant, emp, from, to, "owner")
+		if err != nil {
+			t.Fatalf("%s %s to %s: %v", emp, from, to, err)
+		}
+		var raw []byte
+		if err := db.DB.QueryRow("SELECT data FROM "+w.schema+".documents WHERE id = $1", id).Scan(&raw); err != nil {
+			t.Fatal(err)
+		}
+		d := map[string]interface{}{}
+		if err := json.Unmarshal(raw, &d); err != nil {
+			t.Fatal(err)
+		}
+		return d
+	}
+	want := func(name string, d map[string]interface{}, figures map[string]interface{}) {
+		t.Helper()
+		for k, v := range figures {
+			if d[k] != v {
+				t.Errorf("%s: %s = %v, want %v", name, k, d[k], v)
+			}
+		}
+	}
+	// 20 to 30 June is 11 days, one of them Absent: 10 of 30 paid.
+	want("joiner", slip("E8", "2026-06-01", "2026-06-30"), map[string]interface{}{
+		"period_days": 30.0, "not_employed_days": 19.0, "lop_days": 1.0, "paid_days": 10.0,
+		"gross_pay": 8666.67, "pf_deduction": 800.0, "pt_deduction": 200.0, "full_month_gross": 26000.0,
+		"not_employed_amount": 16466.67, "lop_amount": 866.66, "employed_from": "2026-06-20", "employed_to": "2026-06-30"})
+	// 1 to 10 June is 10 days, one on unpaid leave: 9 of 30 paid.
+	want("leaver", slip("E9", "2026-06-01", "2026-06-30"), map[string]interface{}{
+		"not_employed_days": 20.0, "lop_days": 1.0, "paid_days": 9.0, "gross_pay": 7800.0, "pf_deduction": 720.0,
+		"employed_from": "2026-06-01", "employed_to": "2026-06-10"})
+	// The month after joining is a whole one, and says nothing of days not employed.
+	w.insert("ATT-E8-JUL", "Attendance", "Present", map[string]interface{}{"employee_id": "E8", "date": "2026-07-01", "status": "Present"})
+	july := slip("E8", "2026-07-01", "2026-07-31")
+	want("the next month", july, map[string]interface{}{"gross_pay": 26000.0, "paid_days": 31.0, "lop_amount": 0.0})
+	if _, there := july["not_employed_days"]; there {
+		t.Error("a whole month carries days not employed")
+	}
+	// Not employed in the period at all, or a period the wrong way round.
+	for _, c := range [][3]string{{"E9", "2026-07-01", "2026-07-31"}, {"E8", "2026-05-01", "2026-05-31"}, {"E8", "2026-06-30", "2026-06-01"}} {
+		var ve *ValidationError
+		if _, err := RunPayroll(w.tenant, c[0], c[1], c[2], "owner"); !errors.As(err, &ve) || ve.Code != "GLOBAL-0002" {
+			t.Errorf("%s %s to %s: want GLOBAL-0002, got %v", c[0], c[1], c[2], err)
+		}
+	}
+}
+
+// Dates HR typed at the edges of a period, or not as dates.
+func TestEmployedInAPeriod(t *testing.T) {
+	for _, c := range []struct {
+		joined, left, first, last string
+		ok                        bool
+	}{
+		{"", "", "2026-06-01", "2026-06-30", true},
+		{"2026-06-01", "2026-06-30", "2026-06-01", "2026-06-30", true},
+		{"2026-06-30", "", "2026-06-30", "2026-06-30", true},
+		{"", "2026-06-01T00:00:00Z", "2026-06-01", "2026-06-01", true},
+		{"2026-07-01", "", "", "", false},
+		{"", "2026-05-31", "", "", false},
+		{"20/06/2026", "31/06/2026", "2026-06-01", "2026-06-30", true},
+	} {
+		first, last, ok := dayPerson{Joined: c.joined, Left: c.left}.employedIn("2026-06-01", "2026-06-30")
+		if ok != c.ok || (ok && (first != c.first || last != c.last)) {
+			t.Errorf("joined %q left %q: %s to %s %v", c.joined, c.left, first, last, ok)
+		}
 	}
 }

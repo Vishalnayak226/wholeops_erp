@@ -7,6 +7,7 @@ import (
 	"database/sql"
 	"errors"
 	"fmt"
+	"log"
 	"math"
 	"strings"
 	"time"
@@ -284,6 +285,12 @@ func inventoryValuationControlTotals(tenantID string, params map[string]string, 
 	if err != nil {
 		return nil, err
 	}
+	// 575.3: the paise a whole-paisa average could not carry are in the ledger.
+	rounding, err := keptCostRoundingPaise(tx, schema, true)
+	if err != nil {
+		return nil, err
+	}
+	ledger -= rounding / 100
 	c := &ReportControlTotals{
 		CutOff: cutOffLabel(cut), Basis: "On-hand quantity x moving average cost, every SKU with stock, pieces at their own cost, less memo units and units a GRN rejected",
 		DetailTotal: sumRowField(rows, "total_value"), SummaryTotal: PaiseToRupees(summaryPaise),
@@ -292,8 +299,17 @@ func inventoryValuationControlTotals(tenantID string, params map[string]string, 
 	if uncosted > 0 {
 		c.Notes = append(c.Notes, fmt.Sprintf("%d SKU(s) with stock have no cost on record and are valued at zero - see Non-Valuated Stock; their GL value (from the GRN) is in the ledger figure.", uncosted))
 	}
+	c.Notes = append(c.Notes, costRoundingNote(rounding)...)
 	c.Notes = append(c.Notes, "A remaining difference is stock moved without a GL entry (e.g. cycle-count variances, which post no GL) or GL posted to 1200 without stock (a journal) - review the GL Journal for account 1200.")
 	return c.finish(), nil
+}
+
+// costRoundingNote says how much of 1200 is the rounding of average costs.
+func costRoundingNote(paise float64) []string {
+	if roundRupees(paise/100) == 0 {
+		return nil
+	}
+	return []string{fmt.Sprintf("Average costs are kept to the whole paisa. The %.2f that rounding left in account 1200 is taken out of the ledger figure here.", paise/100)}
 }
 
 // --- Receivables Ageing: detail = summary = GL 1300 Accounts Receivable. ---
@@ -425,6 +441,51 @@ func poCommitmentsControlTotals(tenantID string, _ map[string]string, rows []map
 // exempt, nil, zero-rated) and output GST.
 var salesLedgerAccounts = []string{"4100", "4110", "4111", "4112", "2200", "2201", "2202"}
 
+// salesControlAccounts is salesLedgerAccounts, the extra accounts asked for and
+// every account a sales posting profile ever credited, whatever the profile's
+// status now (as ControlAccounts reads a control account): a revenue account
+// moved by a rule is still this sale's revenue (575.2).
+func salesControlAccounts(q rowsQueryer, schema string, extra ...string) []string {
+	out := append(append([]string{}, salesLedgerAccounts...), extra...)
+	have := map[string]bool{}
+	for _, a := range out {
+		have[a] = true
+	}
+	rows, err := q.Query(fmt.Sprintf(`SELECT DISTINCT TRIM(data->>'credit_account') FROM %s.documents
+		WHERE doctype = 'PostingProfile' AND data->>'event' IN ($1, $2) AND COALESCE(TRIM(data->>'credit_account'), '') <> '' ORDER BY 1`, schema),
+		PostingEventPOSSaleRevenue, PostingEventSalesInvoiceRevenue)
+	if err != nil {
+		return out
+	}
+	defer rows.Close()
+	for rows.Next() {
+		var a string
+		if rows.Scan(&a) == nil && !have[a] {
+			have[a] = true
+			out = append(out, a)
+		}
+	}
+	if err := rows.Err(); err != nil {
+		log.Printf("salesControlAccounts: rows: %v", err)
+	}
+	return out
+}
+
+// salesControlLabels names the accounts a sales check read, for its strip.
+func salesControlLabels(accounts []string, extra ...string) []string {
+	out := []string{"4100-4112 Sales revenue", "2200-2202 Output GST"}
+	base := map[string]bool{accountRoundOff: true, "2600": true}
+	for _, a := range salesLedgerAccounts {
+		base[a] = true
+	}
+	for _, a := range accounts {
+		if !base[a] {
+			out = append(out, a+" (posting rule)")
+		}
+	}
+	return append(out, extra...)
+}
+
 func salesRegisterControlTotals(tenantID string, _ map[string]string, rows []map[string]interface{}) (*ReportControlTotals, error) {
 	schema, err := db.GetTenantSchema(tenantID)
 	if err != nil {
@@ -435,35 +496,48 @@ func salesRegisterControlTotals(tenantID string, _ map[string]string, rows []map
 		return nil, err
 	}
 	defer tx.Rollback()
-	var summary float64
+	// 575.2: the register shows the price before offers and the ledger the bill
+	// after them, so the offers each bill recorded (its allocation's net) are part
+	// of the sum. A bill from before allocations had none.
+	var summary, offers float64
 	var unreadable int
 	if err := tx.QueryRow(fmt.Sprintf(`
-		SELECT COALESCE(SUM(t.total), 0)::float8, COUNT(*) FILTER (WHERE t.total IS NULL)
+		SELECT COALESCE(SUM(t.total), 0)::float8, COUNT(*) FILTER (WHERE t.total IS NULL), COALESCE(SUM(t.total - COALESCE(t.net, t.total)), 0)::float8
 		FROM (SELECT d.id, (SELECT SUM(COALESCE((i->>'qty')::numeric, 0) * COALESCE((i->>'sale_price')::numeric, 0))
-		                    FROM jsonb_array_elements(CASE WHEN jsonb_typeof(d.data->'items') = 'array' THEN d.data->'items' ELSE '[]'::jsonb END) i) AS total
+		                    FROM jsonb_array_elements(CASE WHEN jsonb_typeof(d.data->'items') = 'array' THEN d.data->'items' ELSE '[]'::jsonb END) i) AS total,
+		             (SELECT SUM((a->>'net_paise')::numeric) / 100
+		                    FROM jsonb_array_elements(CASE WHEN jsonb_typeof(d.data->'allocation') = 'array' THEN d.data->'allocation' ELSE '[]'::jsonb END) a) AS net
 		      FROM %s.documents d
-		      WHERE d.doctype = 'POSCart' AND d.status IN ('Paid', 'Settled') AND d.created_at <= $1) t`, schema), cut).Scan(&summary, &unreadable); err != nil {
+		      WHERE d.doctype = 'POSCart' AND d.status IN ('Paid', 'Settled') AND d.created_at <= $1) t`, schema), cut).Scan(&summary, &unreadable, &offers); err != nil {
 		return nil, err
 	}
+	accounts := salesControlAccounts(tx, schema)
 	var ledgerPaise int64
 	if err := tx.QueryRow(fmt.Sprintf(`
 		SELECT COALESCE(SUM(p.credit), 0) - COALESCE(SUM(p.debit), 0)
 		FROM %s.gl_postings p
 		JOIN %s.documents d ON d.doctype = 'POSCart' AND d.id = p.document_id AND d.status IN ('Paid', 'Settled')
 		WHERE p.document_type = 'POSCart' AND p.account_code = ANY($1) AND p.created_at <= $2`, schema, schema),
-		"{"+strings.Join(salesLedgerAccounts, ",")+"}", cut).Scan(&ledgerPaise); err != nil {
+		"{"+strings.Join(accounts, ",")+"}", cut).Scan(&ledgerPaise); err != nil {
 		return nil, err
 	}
-	ledger := PaiseToRupees(ledgerPaise)
+	ledger := PaiseToRupees(ledgerPaise) + offers
+	var offerLabel []string
+	if offers != 0 {
+		offerLabel = []string{"Offers and discounts on the bills"}
+	}
 	c := &ReportControlTotals{
 		CutOff: cutOffLabel(cut), Basis: "Paid and settled POS sales: quantity x line price as rung up",
 		DetailTotal: sumRowField(rows, "sale_total"), SummaryTotal: summary,
-		LedgerTotal: &ledger, LedgerAccounts: []string{"4100-4112 Sales revenue", "2200-2202 Output GST"},
+		LedgerTotal: &ledger, LedgerAccounts: salesControlLabels(accounts, offerLabel...),
 	}
 	if unreadable > 0 {
 		c.Notes = append(c.Notes, fmt.Sprintf("%d sale(s) have no readable lines and count as zero here (see the Data Issue column).", unreadable))
 	}
-	c.Notes = append(c.Notes, "Ledger is the revenue and output GST posted for these same sales. A difference is bill-level discounts and offers (the register shows the line price before them) or a sale whose GL posting failed - check POS Sale Reconciliation.")
+	if offers != 0 {
+		c.Notes = append(c.Notes, fmt.Sprintf("The register shows the price before offers, so the %.2f of offers and discounts on these bills is added to the ledger figure.", offers))
+	}
+	c.Notes = append(c.Notes, "Ledger is the revenue and output GST posted for these same sales. A difference is a sale whose GL posting failed - check POS Sale Reconciliation.")
 	return c.finish(), nil
 }
 

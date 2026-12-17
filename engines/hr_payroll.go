@@ -103,16 +103,51 @@ func CalculateSalaryComponentsFor(tenantID, employeeID, asOf string) (*SalaryCom
 // rather than building a second, progressive-slab tax engine), and any
 // Active EmployeeLoan deduction - then writes a Draft Payslip document.
 func RunPayroll(tenantID, employeeID, periodFrom, periodTo, actorUserID string) (string, error) {
-	export, err := GetPayrollExport(tenantID, periodFrom, periodTo)
+	if periodTo < periodFrom {
+		return "", &ValidationError{Code: "GLOBAL-0002", SubFor: "Period", Message: "the last date is before the first"}
+	}
+	schema, err := db.GetTenantSchema(tenantID)
 	if err != nil {
 		return "", err
 	}
-	return runPayrollOn(tenantID, employeeID, periodFrom, periodTo, actorUserID, export)
+	p, err := personOnRecord(schema, employeeID)
+	if err != nil {
+		return "", err
+	}
+	return runPayrollOn(tenantID, p, periodFrom, periodTo, actorUserID, payrollAttendance(tenantID))
 }
 
-// runPayrollOn is RunPayroll over a period's attendance already read, so
-// paying everyone (hr_payroll_everyone.go) reads it once.
-func runPayrollOn(tenantID, employeeID, periodFrom, periodTo, actorUserID string, export []PayrollExportEntry) (string, error) {
+// payrollAttendance reads the attendance of a span of days once, however many
+// people are paid on it (hr_payroll_everyone.go).
+func payrollAttendance(tenantID string) func(from, to string) ([]PayrollExportEntry, error) {
+	read := map[string][]PayrollExportEntry{}
+	return func(from, to string) ([]PayrollExportEntry, error) {
+		if export, ok := read[from+"|"+to]; ok {
+			return export, nil
+		}
+		export, err := GetPayrollExport(tenantID, from, to)
+		if err == nil {
+			read[from+"|"+to] = export
+		}
+		return export, err
+	}
+}
+
+// runPayrollOn is RunPayroll for a person whose record is already read.
+func runPayrollOn(tenantID string, p dayPerson, periodFrom, periodTo, actorUserID string, attendance func(from, to string) ([]PayrollExportEntry, error)) (string, error) {
+	employeeID := p.ID
+	// 562.13 (owner, 2026-12-17): someone who joined or left inside the period
+	// is paid only for the days from joining to leaving. Attendance and unpaid
+	// leave are read for those days alone, so a day outside them that HR also
+	// marked Absent is not taken off twice.
+	first, last, employed := p.employedIn(periodFrom, periodTo)
+	if !employed {
+		return "", &ValidationError{Code: "GLOBAL-0002", SubFor: "Period", Message: fmt.Sprintf("%s was not employed between %s and %s - check the joining and exit dates on the employee", personLabel(p), periodFrom, periodTo)}
+	}
+	export, err := attendance(first, last)
+	if err != nil {
+		return "", err
+	}
 	var att *PayrollExportEntry
 	for i := range export {
 		if export[i].EmployeeID == employeeID {
@@ -121,7 +156,7 @@ func runPayrollOn(tenantID, employeeID, periodFrom, periodTo, actorUserID string
 		}
 	}
 	if att == nil {
-		return "", &ValidationError{Code: "HRPAYR-0150", Message: fmt.Sprintf("no attendance is recorded for employee %s between %s and %s - regularize attendance before running payroll", employeeID, periodFrom, periodTo)}
+		return "", &ValidationError{Code: "HRPAYR-0150", Message: fmt.Sprintf("no attendance is recorded for employee %s between %s and %s - regularize attendance before running payroll", employeeID, first, last)}
 	}
 
 	sc, err := CalculateSalaryComponentsFor(tenantID, employeeID, periodTo)
@@ -133,20 +168,33 @@ func runPayrollOn(tenantID, employeeID, periodFrom, periodTo, actorUserID string
 	// counts as worked, so a client that does not mark daily attendance is
 	// not docked by mistake. Earnings and the PF / ESI worked out on them
 	// scale with the paid days; PT is the state's flat amount.
-	periodDays, lopDays := payrollPeriodDays(periodFrom, periodTo), float64(att.AbsentDays)+att.UnpaidLeaveDays
-	if lopDays > periodDays {
-		lopDays = periodDays
+	periodDays, employedDays := payrollPeriodDays(periodFrom, periodTo), payrollPeriodDays(first, last)
+	lopDays := float64(att.AbsentDays) + att.UnpaidLeaveDays
+	if lopDays > employedDays {
+		lopDays = employedDays
 	}
+	paidDays, outDays := employedDays-lopDays, periodDays-employedDays
 	fullGross := sc.Gross
-	if periodDays > 0 && lopDays > 0 {
-		f := (periodDays - lopDays) / periodDays
+	if periodDays > 0 && paidDays < periodDays {
+		f := paidDays / periodDays
 		sc.Basic, sc.HRA, sc.OtherAllowances = round2(sc.Basic*f), round2(sc.HRA*f), round2(sc.OtherAllowances*f)
 		sc.Gross = round2(sc.Basic + sc.HRA + sc.OtherAllowances)
 		sc.PF, sc.ESI = round2(sc.PF*f), round2(sc.ESI*f)
 	}
 
-	// 148.30: the salesman's unpaid incentive is an earning on this payslip.
+	// 562.13: the days before joining or after leaving are not loss of pay (the
+	// PF return counts only lop_days as non-contributory), so each has its own
+	// amount; the two add up to what the full month lost.
 	baseGross := sc.Gross
+	outAmount, lopAmount := 0.0, round2(fullGross-baseGross)
+	if outDays > 0 {
+		if outAmount = lopAmount; lopDays > 0 {
+			outAmount = round2(fullGross * outDays / periodDays)
+		}
+		lopAmount = round2(lopAmount - outAmount)
+	}
+
+	// 148.30: the salesman's unpaid incentive is an earning on this payslip.
 	incentivePaise := IncentivePayForEmployee(tenantID, employeeID, periodTo)
 	if incentivePaise > 0 {
 		sc.Gross = round2(sc.Gross + PaiseToRupees(incentivePaise))
@@ -227,8 +275,12 @@ func runPayrollOn(tenantID, employeeID, periodFrom, periodTo, actorUserID string
 		"pt_deduction": sc.PT, "tds_deduction": tdsAmount, "loan_deduction": loanDeduction,
 		"net_pay": netPay,
 		// 132.20: the paid days behind gross_pay.
-		"period_days": periodDays, "lop_days": lopDays, "paid_days": periodDays - lopDays,
-		"full_month_gross": fullGross, "lop_amount": round2(fullGross - baseGross),
+		"period_days": periodDays, "lop_days": lopDays, "paid_days": paidDays,
+		"full_month_gross": fullGross, "lop_amount": lopAmount,
+	}
+	if outDays > 0 { // 562.13
+		payload["employed_from"], payload["employed_to"] = first, last
+		payload["not_employed_days"], payload["not_employed_amount"] = outDays, outAmount
 	}
 	if incentivePaise > 0 {
 		payload["incentive_pay"], payload["incentive_paise"] = PaiseToRupees(incentivePaise), incentivePaise

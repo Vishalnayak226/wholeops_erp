@@ -71,7 +71,11 @@ func CheckChannelListing(tenantID, itemCode, channelCode string) (*ListingCheck,
 	if !ok {
 		return nil, ""
 	}
-	payload, err := buildChannelPayload(tenantID, itemCode, channelCode, false)
+	maps, err := loadChannelFieldMaps(tenantID, channelCode)
+	if err != nil {
+		return nil, err.Error()
+	}
+	payload, err := buildChannelPayload(tenantID, itemCode, channelCode, false, maps)
 	if err != nil {
 		return nil, err.Error()
 	}

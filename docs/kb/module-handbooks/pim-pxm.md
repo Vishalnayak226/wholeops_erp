@@ -31,7 +31,8 @@ The PIM menu holds its working pages (**Home**, **Workbench**, **My Work**,
 **Workflow runs**, **Media Library**, **AI Drafts**, **AI Photos**, **Supplier
 Submissions**, **Design Values**, **Catalogs**, **Templates**, **Feeds**,
 **Listing Drift**, **Stewardship**, **Category Rules**, **Checklists**, **Range**,
-**Markdowns**, **Value Rules**, **PIM Reports**); every
+**Markdowns**, **Value Rules**, **Export Templates**, **Import Templates**,
+**Property Map**, **PIM Reports**); every
 taxonomy and channel-mapping record type is a **Setup → PIM** list, built on the generic
 document machinery — each one that isn't a bespoke screen is a plain
 doctype table with create/list/edit/RBAC/audit/CSV-import for free. This
@@ -171,6 +172,76 @@ moves on to the website and marketplaces that are connected. Rules run in their
 order, and two rules can never feed each other in a circle. An item with no
 website text yet keeps its own name as the title. **Undo** puts back
 what the last run filled and turns the rule off.
+
+## Templates: files that fill themselves
+
+A template says how a file looks. Each column takes a property, or a formula
+like the ones in Value Rules. While you write, the page shows real values
+beside each column and marks a mistake where it is.
+
+### Send items out
+
+**PIM → Import and export → Export Templates** (code `XTPL`).
+
+1. **New template**. In **Start from**, pick a ready one: Shopify, Google
+   Shopping, Facebook and Instagram, Amazon, Flipkart, Myntra, a price list, or
+   every property. Or press **Headings from a file** and choose the
+   marketplace's own file: the columns the ERP knows fill by themselves.
+2. Look at the real values beside each column. Type an item's code to see that
+   one. Change a **Value** where you want something else.
+3. **Save and download**. Next time press **CSV** or **Excel** on the list.
+
+A template you have not saved comes back when you open the page again. **Reset**
+drops it.
+
+A column can stay blank. It says what it needs, for example **Needs Brand**.
+An item that cannot go in is left out, and you are told why.
+
+| To get | Write |
+|---|---|
+| The website title, or the item name | `first(title, name)` |
+| In stock or not | `IF stock > 0 THEN "in stock" ELSE "out of stock"` |
+| A price with INR | `decimals(mrp, 2) & " INR"` |
+| The sale price only when it is lower | `IF sale_price < mrp THEN sale_price` |
+| A size only when there is one | `IF size IS NOT EMPTY THEN "Size " & size` |
+
+The Amazon, Flipkart and Myntra templates are a start. A marketplace changes its
+file and has one per category, so compare the headings with the file in your
+seller panel. A template made from a marketplace's file (**PIM → Channels →
+Templates → Load File**) is on this list too. Loading a newer file keeps the
+formulas you wrote.
+
+### Bring a file in
+
+**PIM → Import and export → Import Templates** (code `MTPL`).
+
+1. **New template**, then **Choose file** (CSV or Excel). Each column of the file
+   is listed with what it fills. Set the ones the ERP did not know.
+2. A **Value** can join or change columns: `[Style No] & "-" & Size`.
+3. **Save and import**. First you see how many items are new, how many change and
+   which rows cannot go in, with the reason. Press **Import** to do it.
+
+| To get | Write |
+|---|---|
+| A code from two columns | `upper(join("-", [Style No], Size))` |
+| A word for a short code | `switch(Polish, "RG", "Rose Gold", "YG", "Yellow Gold", Polish)` |
+| 3% as a number | `number(replace([GST %], "%", ""))` |
+| A price from the cost | `roundup(number(Cost) * 3, 100) - 1` |
+
+A column can fill an item field, its colour or size, a PIM property or the
+website text. Website text comes in as a draft. A file that only changes items
+you already have needs their code and the columns that change, nothing else.
+**Colour, polish and size for items already here** is a ready template for that.
+
+### See where a property is used
+
+**PIM → Import and export → Property Map** (code `PMAP`) has one line for each
+property: how many items have it, what fills it, and which templates and
+channels it goes to. Choose **Nothing fills it** or **Goes nowhere** to find
+gaps. Press a name to open it.
+
+A channel's field map (**Setup → PIM → Channel Field Map**) takes a formula too:
+leave **Source Field** blank and write it in **Formula**.
 
 ## Completeness scoring
 

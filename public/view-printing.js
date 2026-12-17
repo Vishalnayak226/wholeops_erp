@@ -391,7 +391,7 @@ async function renderStickerPrintTab(container) {
         <tr>
           <td class="s-355794">${escapeHTMLText(h.sku)}</td>
           <td class="s-355794">${escapeHTMLText(h.barcode)}</td>
-          <td>${escapeHTMLText(h.printer_code)}</td>
+          <td>${escapeHTMLText(h.printer_code)}${h.outcome === 'Failed' ? ` <span class="badge badge-danger" title="${escapeHTMLText(h.error_detail || '')}">Failed</span>` : ''}</td>
           <td>${escapeHTMLText(h.printed_by)}</td>
           <td>${escapeHTMLText(h.copies)}</td>
           <td>${copyableCell(h.source_doc_id ? `${h.source_doctype} ${h.source_doc_id}` : '', h.source_doc_id)}</td>
@@ -1186,7 +1186,7 @@ async function printStickerSourceLines(indexes) {
       return;
     }
     stickerPendingPrint.delete(sent.key);
-    await printStickerRun(data, { printerCode, copies: 1, jobRef: stickerSourceDocId });
+    await printStickerRun(data, { printerCode, copies: 1, jobRef: stickerSourceDocId, requestKey: sent.requestKey });
     printed.push({ name: g.printer ? (g.printer.name || printerCode) : printerCode, indexes: g.indexes });
   }
   (await loadTxnScreen()).txnDone('sticker-print');
@@ -1230,7 +1230,8 @@ async function printScannedSticker(code) {
   }
   const copies = parseInt(document.getElementById('sticker-copies').value, 10) || 1;
   const { body, line } = stickerScanBody(code, printerCode, copies);
-  const res = await apiFetch('/api/v1/stickers/print', { method: 'POST', body: stickerPrintBody(body).body });
+  const sent = stickerPrintBody(body);
+  const res = await apiFetch('/api/v1/stickers/print', { method: 'POST', body: sent.body });
   if (!res) return;
   const data = await res.json();
   if (!res.ok) {
@@ -1239,7 +1240,7 @@ async function printScannedSticker(code) {
     return;
   }
   stickerPendingPrint.clear();
-  await printStickerRun(data, { printerCode, copies: line ? 1 : copies, jobRef: line ? stickerSourceDocId : '' });
+  await printStickerRun(data, { printerCode, copies: line ? 1 : copies, jobRef: line ? stickerSourceDocId : '', requestKey: sent.requestKey });
   if (listEl) listEl.textContent = `Printed ${copies} × ${line ? line.sku : code}${line && line.batch_no ? ` (lot ${line.batch_no})` : ''}. Scan the next one.`;
   document.getElementById('sticker-sku-input').focus();
 }
@@ -1328,10 +1329,8 @@ async function printStickers() {
   // Stage 58: one request validates the SKUs, runs the DEVICE-0298 printer
   // check and writes the sticker print log; the engine then decides whether
   // the labels go silently to a thermal printer or to the print dialog.
-  const res = await apiFetch('/api/v1/stickers/print', {
-    method: 'POST',
-    body: stickerPrintBody({ skus: stickerSKUs, printer_code: printerCode, reprint_reason: reprintReason, copies }).body
-  });
+  const sent = stickerPrintBody({ skus: stickerSKUs, printer_code: printerCode, reprint_reason: reprintReason, copies });
+  const res = await apiFetch('/api/v1/stickers/print', { method: 'POST', body: sent.body });
   if (!res) return;
   const data = await res.json();
   if (!res.ok) {
@@ -1341,7 +1340,7 @@ async function printStickers() {
   }
   stickerPendingPrint.clear();
 
-  await printStickerRun(data, { printerCode, copies });
+  await printStickerRun(data, { printerCode, copies, requestKey: sent.requestKey });
   stickerSKUs = [];
   (await loadTxnScreen()).txnDone('sticker-print');
   renderView('stickers');
@@ -1431,10 +1430,10 @@ function stickerReprintReason() {
 // engine draws them with the same renderer the studio shows - silently to a
 // TSC/Zebra printer through the print agent when it can, else the browser
 // print dialog (roll pages or an A4 sticker sheet).
-async function printStickerRun(labels, { printerCode, copies = 1, jobRef = '' } = {}) {
+async function printStickerRun(labels, { printerCode, copies = 1, jobRef = '', requestKey = '' } = {}) {
   const { printStickerLabels } = await loadStickerEngine();
   const printer = stickerPrinters.find(p => (p.code || p.id) === printerCode) || null;
-  await printStickerLabels(labels, { printer, copies, apiFetch, jobRef });
+  await printStickerLabels(labels, { printer, copies, apiFetch, jobRef, requestKey });
 }
 
 // HR Foundation (Stage 13.13a, MB 16.3) - Employee is a Master-type doctype
@@ -1449,12 +1448,14 @@ export { renderAgentSetupPanel, agentRefreshStatus, agentDetectPrinters, agentTe
 // timed-out attempt at the same selection, so pressing Print again re-sends
 // the same key and the server writes the print history once. Cleared on
 // success; a different selection gets a new key. 362.2: one key per request
-// (a print split by roll sends one per printer), so it returns { body, key }.
+// (a print split by roll sends one per printer), so it returns { body, key };
+// requestKey is the key sent, for the history's outcome (572.1).
 const stickerPendingPrint = new Map(); // request JSON -> its key
 function stickerPrintBody(payload) {
   const json = JSON.stringify(payload);
   if (!stickerPendingPrint.has(json)) {
     stickerPendingPrint.set(json, crypto.randomUUID ? crypto.randomUUID() : `${Date.now()}-${Math.random()}`);
   }
-  return { body: JSON.stringify({ ...payload, request_key: stickerPendingPrint.get(json) }), key: json };
+  const requestKey = stickerPendingPrint.get(json);
+  return { body: JSON.stringify({ ...payload, request_key: requestKey }), key: json, requestKey };
 }

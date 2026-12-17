@@ -16,8 +16,9 @@ import (
 // finding comes from a check that already exists - the backup, off-box and
 // point-in-time monitors (alerting.go), the restore drill the go-live check
 // reads (golive.go), alert delivery, certificates (cert_expiry.go), the
-// deployments ledger, and each client's dead-lettered jobs, unsent events and
-// failing channel syncs - so the page and the alert channel cannot disagree.
+// deployments ledger, and each client's dead-lettered jobs, unsent events,
+// failing channel syncs, books checks that do not tie and prints that fail - so
+// the page and the alert channel cannot disagree.
 // Every finding names its owner, the next step and the runbook section that
 // recovers it. Nothing here changes anything.
 
@@ -179,8 +180,8 @@ func SystemHealthFindings(now time.Time) []HealthFinding {
 }
 
 // clientHealthFindings are each working client's own stuck work: background
-// jobs out of retries, events that were not sent, and channels whose syncs are
-// failing. The client's admin owns them; the operator sees them first.
+// jobs out of retries, events that were not sent, books checks that do not tie,
+// prints the printer refuses and channels whose syncs are failing. The client's admin owns them; the operator sees them first.
 func clientHealthFindings() []HealthFinding {
 	schemas, err := listTenantSchemas()
 	if err != nil {
@@ -223,6 +224,10 @@ func clientHealthFindings() []HealthFinding {
 				Title: fmt.Sprintf("Partner events not sent: %d", events),
 				Next:  "Open the Integration log, fix the endpoint, replay", Runbook: runbookJobs})
 		}
+		for _, f := range append(booksCheckFindings(schema), printFailureFindings(schema)...) {
+			f.Client, f.Owner = client, owner
+			out = append(out, f)
+		}
 		if tenantOf[schema] == "" {
 			continue
 		}
@@ -238,6 +243,77 @@ func clientHealthFindings() []HealthFinding {
 		}
 	}
 	return out
+}
+
+// booksCheckFindings (575.5) is one row when a client's newest nightly run has
+// checks that do not tie, with how long that has been so. The client's own inbox
+// has the same row (transaction_controls.go); minn's stood there eight nights
+// before anyone here knew.
+func booksCheckFindings(schema string) []HealthFinding {
+	rows, err := db.DB.Query(fmt.Sprintf(`
+		WITH newest AS (SELECT DISTINCT ON (check_id) check_id, label, tied FROM %[1]s.reconciliation_results ORDER BY check_id, ran_at DESC)
+		SELECT n.label, (SELECT MIN(r.ran_at) FROM %[1]s.reconciliation_results r WHERE r.check_id = n.check_id AND NOT r.tied
+		         AND r.ran_at > COALESCE((SELECT MAX(g.ran_at) FROM %[1]s.reconciliation_results g WHERE g.check_id = n.check_id AND g.tied), '2000-01-01'))
+		  FROM newest n WHERE NOT n.tied ORDER BY n.label`, schema))
+	if err != nil {
+		return nil // a schema from before the checks
+	}
+	defer rows.Close()
+	var labels []string
+	seen := map[string]bool{}
+	var since time.Time
+	n := 0
+	for rows.Next() {
+		var label string
+		var at time.Time
+		if err := rows.Scan(&label, &at); err != nil {
+			log.Printf("booksCheckFindings: scan: %v", err)
+			return nil
+		}
+		n++
+		if !seen[label] { // two reports can carry one name
+			seen[label] = true
+			labels = append(labels, label)
+		}
+		if since.IsZero() || at.Before(since) {
+			since = at
+		}
+	}
+	if err := rows.Err(); err != nil {
+		log.Printf("booksCheckFindings: rows: %v", err)
+		return nil
+	}
+	if n == 0 {
+		return nil
+	}
+	return []HealthFinding{{Code: "BOOKS_NOT_TIED", Severity: HealthWarning,
+		Title:  fmt.Sprintf("Books checks not tied: %d", n),
+		Detail: fmt.Sprintf("Since %s: %s", since.Format("02/01/2006"), strings.Join(labels, "; ")),
+		Next:   "Open each report and read the note beside its totals", Runbook: runbookJobs}}
+}
+
+// A client's prints are failing when at least printFailureMin were refused in the
+// last day and they are a quarter or more of that day's prints.
+const printFailureMin = 5
+
+// printFailureFindings (575.5) is one row when a client's printer refuses its
+// prints. 306 of minn's stickers failed over three days in December before a
+// photo from the shop said so.
+func printFailureFindings(schema string) []HealthFinding {
+	var total, failed int
+	var reason string
+	if err := db.DB.QueryRow(fmt.Sprintf(`SELECT COUNT(*), COUNT(*) FILTER (WHERE status = 'Failed'),
+		COALESCE((ARRAY_AGG(error_detail ORDER BY printed_at DESC) FILTER (WHERE status = 'Failed'))[1], '')
+		FROM %s.print_job_log WHERE printed_at > CURRENT_TIMESTAMP - INTERVAL '24 hours'`, schema)).Scan(&total, &failed, &reason); err != nil {
+		return nil // a schema from before the print log
+	}
+	if failed < printFailureMin || failed*4 < total {
+		return nil
+	}
+	return []HealthFinding{{Code: "PRINTS_FAILING", Severity: HealthWarning,
+		Title:  fmt.Sprintf("Prints failed in the last day: %d of %d", failed, total),
+		Detail: redactAndBoundLogField(reason, 200),
+		Next:   "Open Sticker Printing, Print history, and check that printer", Runbook: runbookJobs}}
 }
 
 // connectorFinding says whether one channel needs a person: it cannot connect,

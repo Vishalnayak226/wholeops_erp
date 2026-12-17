@@ -4,7 +4,9 @@
 package engines
 
 import (
+	"database/sql"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"regexp"
 	"strconv"
@@ -430,6 +432,7 @@ type ChannelTemplateLoadResult struct {
 	Added            []string `json:"added"`
 	Removed          []string `json:"removed"`
 	Unmapped         []string `json:"unmapped"`
+	Filled           []string `json:"filled"` // given a formula from their heading
 	Warnings         []string `json:"warnings"`
 }
 
@@ -466,7 +469,7 @@ func LoadChannelTemplate(tenantID, user, channel, category string, file []byte, 
 	if err != nil {
 		return nil, err
 	}
-	res := &ChannelTemplateLoadResult{Added: []string{}, Removed: []string{}, Unmapped: []string{}, Warnings: parsed.Warnings}
+	res := &ChannelTemplateLoadResult{Added: []string{}, Removed: []string{}, Unmapped: []string{}, Filled: []string{}, Warnings: parsed.Warnings}
 	if res.Warnings == nil {
 		res.Warnings = []string{}
 	}
@@ -548,23 +551,49 @@ func LoadChannelTemplate(tenantID, user, channel, category string, file []byte, 
 		return nil, err
 	}
 	generated := map[string]bool{strings.ToLower(parentage): opt.ParentRows, strings.ToLower(parentSKU): opt.ParentRows, strings.ToLower(theme): opt.ParentRows}
+	exportID := "TPL-" + cctSlug(channel) + "-" + cctSlug(category)
+	written, err := writtenTemplateFormulas(schema, exportID)
+	if err != nil {
+		return nil, err
+	}
+	words, err := newTemplateWords(tenantID, RoleSuperAdmin, "export", "")
+	if err != nil {
+		return nil, err
+	}
+	heads := make([]string, len(cols))
+	for i, c := range cols {
+		heads[i] = c.Column
+	}
+	guess := words.suggest("export", heads)
 	mappings := make([]map[string]string, 0, len(cols))
-	for _, c := range cols {
+	for i, c := range cols {
 		key := c.Column
 		if sku != "" && strings.EqualFold(c.Column, sku) {
 			key = "item_code"
 		}
 		lk := strings.ToLower(key)
-		if !pimExportChannelFields[lk] && !targets[lk] && !(generated[lk] && lk != "") {
+		mapped := pimExportChannelFields[lk] || targets[lk] || (generated[lk] && lk != "")
+		row := map[string]string{"field_key": key, "column_header": c.Column}
+		// 573.1: a formula someone wrote stays when the file is loaded again; a
+		// column nothing fills gets the one its heading tells, where the
+		// marketplace asks for it or takes any value.
+		was, had := written[strings.ToLower(c.Column)]
+		switch {
+		case had && was != "":
+			row["formula"], mapped = was, true
+		case !had && !mapped && guess[i].Formula != "" && (c.Mandatory || len(c.AllowedValues) == 0):
+			row["formula"], mapped = guess[i].Formula, true
+			res.Filled = append(res.Filled, c.Column)
+		}
+		if !mapped {
 			res.Unmapped = append(res.Unmapped, c.Column)
 		}
-		mappings = append(mappings, map[string]string{"field_key": key, "column_header": c.Column})
+		mappings = append(mappings, row)
 		if c.Mandatory {
 			res.Mandatory++
 		}
 	}
 	res.Columns = len(cols)
-	exportID := "TPL-" + cctSlug(channel) + "-" + cctSlug(category)
 	var exists bool
 	_ = db.DB.QueryRow(fmt.Sprintf(`SELECT TRUE FROM %s.documents WHERE id = $1 AND doctype = 'PIMExportTemplate'`, schema), exportID).Scan(&exists)
 	exportData := map[string]interface{}{"code": exportID, "name": channel + " - " + category, "channel": channel,
@@ -575,6 +604,29 @@ func LoadChannelTemplate(tenantID, user, channel, category string, file []byte, 
 	}
 	res.TemplateID, res.ExportTemplateID = id, exportID
 	return res, nil
+}
+
+// writtenTemplateFormulas is each column of an export template and its
+// formula, "" where it has none.
+func writtenTemplateFormulas(schema, id string) (map[string]string, error) {
+	out := map[string]string{}
+	var raw []byte
+	err := db.DB.QueryRow(fmt.Sprintf(`SELECT data FROM %s.documents WHERE id = $1 AND doctype = 'PIMExportTemplate' AND deleted_at IS NULL`, schema), id).Scan(&raw)
+	if errors.Is(err, sql.ErrNoRows) {
+		return out, nil
+	}
+	if err != nil {
+		return nil, err
+	}
+	var d map[string]interface{}
+	if err := json.Unmarshal(raw, &d); err != nil {
+		return nil, err
+	}
+	cols, err := decodePIMExportColumns(d["column_mappings"])
+	for _, c := range cols {
+		out[strings.ToLower(strings.TrimSpace(c.ColumnHeader))] = strings.TrimSpace(c.Formula)
+	}
+	return out, err
 }
 
 func upsertTemplateDoc(schema, id, doctype string, data map[string]interface{}, user string, exists bool) error {
@@ -821,6 +873,42 @@ func exportChannelTemplate(tenantID, exportTemplateID string) *ChannelTemplate {
 	return t
 }
 
+// templateFormulaColumns is the formulas of the export template that uses a
+// marketplace template, ready to run, and where each column's answer is; nil
+// when it has none.
+func templateFormulaColumns(tenantID, schema string, t *ChannelTemplate) (*exportReader, map[string]int, error) {
+	var id string
+	err := db.DB.QueryRow(fmt.Sprintf(`SELECT id FROM %s.documents WHERE doctype = 'PIMExportTemplate' AND deleted_at IS NULL AND status = 'Active'
+		AND data->>'channel_template' = $1 ORDER BY id LIMIT 1`, schema), t.ID).Scan(&id)
+	if err != nil { // no export template uses it
+		return nil, nil, nil
+	}
+	_, channel, all, _, _, err := fetchPIMExportTemplate(tenantID, id)
+	if err != nil {
+		return nil, nil, err
+	}
+	var cols []PIMExportColumn
+	at := map[string]int{}
+	for _, c := range all {
+		if strings.TrimSpace(c.Formula) != "" {
+			at[strings.ToLower(strings.TrimSpace(c.ColumnHeader))] = len(cols)
+			cols = append(cols, c)
+		}
+	}
+	if len(cols) == 0 {
+		return nil, nil, nil
+	}
+	compiled, problem, err := compileTemplateColumns(tenantID, "", channel, cols)
+	if err != nil {
+		return nil, nil, err
+	}
+	if problem != nil {
+		return nil, nil, templateErr("PIM-0954", "Columns", problem.Error())
+	}
+	e, err := newExportReader(tenantID, schema, channel, compiled, map[string]int{})
+	return e, at, err
+}
+
 // templateColumnNames is what ValidatePIMExportTemplateDocument adds to a
 // channel's allowed column keys when the template names a channel template.
 func templateColumnNames(tenantID, ref string) []string {
@@ -917,12 +1005,41 @@ func ChannelTemplateCoverage(tenantID, templateID string) (*TemplateCoverage, er
 	}
 	extra := channelExportExtras(tenantID, t.Channel)
 	filled := make([]int, len(t.Columns))
+	maps, err := loadChannelFieldMaps(tenantID, t.Channel)
+	if err != nil {
+		return nil, err
+	}
+	// 573.1: a column its export template works out with a formula is counted
+	// by what the formula gives.
+	written, byFormula, err := templateFormulaColumns(tenantID, schema, t)
+	if err != nil {
+		return nil, err
+	}
+	if written != nil {
+		for at := 0; at < len(ids); at += ruleBatch {
+			batch := ids[at:min(at+ruleBatch, len(ids))]
+			if err := written.prepare(batch); err != nil {
+				return nil, err
+			}
+			for _, id := range batch {
+				record, _, _ := written.record(id)
+				for i, c := range t.Columns {
+					if at, ok := byFormula[strings.ToLower(c.Column)]; ok && record != nil && record[at] != "" {
+						filled[i]++
+					}
+				}
+			}
+		}
+	}
 	for _, id := range ids {
-		payload, err := buildChannelPayload(tenantID, id, t.Channel, false)
+		payload, err := buildChannelPayload(tenantID, id, t.Channel, false, maps)
 		if err != nil {
 			continue
 		}
 		for i, c := range t.Columns {
+			if _, ok := byFormula[strings.ToLower(c.Column)]; ok {
+				continue
+			}
 			key := keyOf(c)
 			v, ok := extra(id, key)
 			if !ok {
@@ -937,6 +1054,9 @@ func ChannelTemplateCoverage(tenantID, templateID string) (*TemplateCoverage, er
 		key := keyOf(c)
 		col := TemplateCoverageColumn{Column: c.Column, Mandatory: c.Mandatory, Active: c.Active, Filled: filled[i],
 			Mapped: pimExportChannelFields[key] || targets[key] || generated[key]}
+		if _, ok := byFormula[strings.ToLower(c.Column)]; ok {
+			col.Mapped = true
+		}
 		cov.Columns = append(cov.Columns, col)
 		if !c.Active {
 			continue

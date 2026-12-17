@@ -163,6 +163,8 @@ var outboundCallKinds = map[string]*regexp.Regexp{
 	"http-shorthand": regexp.MustCompile(`http\.(Get|Post|PostForm|Head)\(`),
 	"smtp":           regexp.MustCompile(`smtp\.(SendMail|Dial|PlainAuth)\(`),
 	"raw-socket":     regexp.MustCompile(`net\.Dial(Timeout)?\(`),
+	// 571.2: a file left on an outside server (internal/sftp, 556.13).
+	"sftp": regexp.MustCompile(`\bsftp\.(Open|Fingerprint)\(`),
 }
 
 // ScanSurface walks the repository rooted at root and returns its inventory.
@@ -558,7 +560,13 @@ func scanGoMod(root string, s *Surface) (string, error) {
 			inRequire = true
 			continue
 		}
-		if inRequire {
+		// 571.2: a module on a line of its own, as Go writes a lone
+		// "require x v1 // indirect", counts like one in the block.
+		rest, alone := strings.CutPrefix(trimmed, "require ")
+		if alone {
+			line = rest
+		}
+		if inRequire || alone {
 			if trimmed == ")" {
 				inRequire = false
 				continue

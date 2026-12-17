@@ -2049,7 +2049,7 @@ func UseSourceStockValues(tenantID, id, userID string) (map[string]interface{}, 
 			return nil, err
 		}
 		rate := int64(math.Round(float64(s.Value) / s.Qty))
-		if err := writeItemCostTx(tx, schema, sku, rate, 0, 0); err != nil {
+		if err := writeItemCostTx(tx, schema, sku, rate, 0, 0, "0"); err != nil {
 			return nil, err
 		}
 		changed++

@@ -11,9 +11,9 @@ Evidence, not one number (Stage 49.17.4). Judged as of 2026-12-17, the newest da
 
 | Area | Measure | State | Evidence |
 |---|---|---|---|
-| Attack surface | 1312 routes: integration-credential 5, none 7, public 33, session 1262, static 5 | classified (every route has a capability; tests fail otherwise) | `docs/security/attack_surface.json` |
+| Attack surface | 1318 routes: integration-credential 5, none 7, public 33, session 1268, static 5 | classified (every route has a capability; tests fail otherwise) | `docs/security/attack_surface.json` |
 | Configuration | 57 environment flags, 15 security-critical | listed | `docs/security/attack_surface.json` |
-| Dependencies | 2 modules, 2 direct | pinned by go.sum | `docs/security/attack_surface.json` |
+| Dependencies | 3 modules, 2 direct | pinned by go.sum | `docs/security/attack_surface.json` |
 | Dependency provenance | ledger updated 2026-11-19 | current | `docs/security/dependency-ledger.json` |
 | Open risks | 11 open | attention: 3 review date(s) passed | `docs/security/risk-register.md` |
 | Detections | 27 rules (8 page, 19 queue for review) | every rule fires in the drill test | `engines/security_detection.go`, `TestStage49118DetectionDrillCoversEveryRule` |

@@ -569,6 +569,7 @@ func rateLimitCategory(path, method string) (category string, limit int) {
 		return "login", 5
 	case (strings.HasPrefix(path, "/api/v1/import/") && method != "GET") ||
 		(strings.HasPrefix(path, "/api/v1/pim/import-templates/") && (strings.HasSuffix(path, "/preview") || strings.HasSuffix(path, "/import"))) ||
+		path == "/api/v1/pim/templates/inspect-file" || // 573.4: a workbook opened for its headings
 		strings.HasPrefix(path, "/api/v1/pim/product-sheet/"): // 146.5.4: same file work, same budget
 		// Bulk Upload API: file processing is the heaviest per-request cost
 		// in this codebase, so it gets the tightest non-login budget.

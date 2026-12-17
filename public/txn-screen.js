@@ -83,9 +83,10 @@ export function txnTabs(fn, active, tabs) {
 // survives a look at the list. history.state is the one record of which page
 // shows: a screen re-rendered on a New entry (a setup detour returning, a
 // refresh) comes back on New; a save ends with txnDone(), back on the list.
-const lastPane = {};
-const forceLanding = {};
-const pageHandlers = {};
+// Kept on the window (573.8): a Reset, or a retry after a lost connection, loads
+// this file again, and both copies must know every screen's pages.
+const firstCopy = !window.txnPages;
+const { lastPane, forceLanding, pageHandlers } = window.txnPages = window.txnPages || { lastPane: {}, forceLanding: {}, pageHandlers: {} };
 
 function statePane(screenId) {
   const t = history.state && history.state.txnPane;
@@ -142,12 +143,16 @@ window.txnShowPane = function(target) {
   showPage(screenId, pane);
 };
 
-window.addEventListener('popstate', () => {
+if (firstCopy) window.addEventListener('popstate', () => {
   // The Back txnShowPane started has landed: clear its forceLanding for every
   // screen, not just those in #view-root - a re-render is often mid-flight here
   // (renderView builds off-root while it fetches), and a flag left set made
   // every later + New render the list (the PO screen's dead + New, 2026-10-17).
   Object.keys(forceLanding).forEach(id => { if (!statePane(id)) delete forceLanding[id]; });
+  // 573.8: the address names another screen (a link followed from a half-typed
+  // PO): app.js draws that one; drawing this one's list here put its address back.
+  const screenOf = link => String(link || '').split('?')[0];
+  if (window.currentScreenLink && screenOf(window.currentScreenLink()) !== screenOf(location.hash)) return;
   document.querySelectorAll('#view-root [data-landing]').forEach(screen => {
     const pane = statePane(screen.id);
     const want = pane || screen.dataset.landing;

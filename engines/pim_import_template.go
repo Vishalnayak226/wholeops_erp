@@ -10,6 +10,8 @@ import (
 	"log"
 	"strings"
 	"wholeops_erp/db"
+
+	"github.com/lib/pq"
 )
 
 // Stage 36.3: import depth. PIMImportTemplate is a reusable column mapping
@@ -34,6 +36,9 @@ type PIMImportColumnMapping struct {
 	TargetField   string `json:"target_field"`
 	TransformRule string `json:"transform_rule,omitempty"`
 	DefaultValue  string `json:"default_value,omitempty"`
+	// Formula works the value out from the file's columns and is used instead
+	// of source_column and transform_rule (573.2, pim_import_formula.go).
+	Formula string `json:"formula,omitempty"`
 }
 
 func decodePIMImportColumnMappings(raw interface{}) ([]PIMImportColumnMapping, error) {
@@ -46,6 +51,7 @@ func decodePIMImportColumnMappings(raw interface{}) ([]PIMImportColumnMapping, e
 		mappings = append(mappings, PIMImportColumnMapping{
 			SourceColumn: pimString(row["source_column"]), TargetField: pimString(row["target_field"]),
 			TransformRule: pimString(row["transform_rule"]), DefaultValue: pimString(row["default_value"]),
+			Formula: strings.TrimSpace(pimString(row["formula"])),
 		})
 	}
 	return mappings, nil
@@ -84,7 +90,7 @@ func ValidatePIMImportTemplateDocument(tenantID string, payload map[string]inter
 
 	seenTarget := map[string]bool{}
 	for i, m := range mappings {
-		if strings.TrimSpace(m.SourceColumn) == "" {
+		if strings.TrimSpace(m.SourceColumn) == "" && m.Formula == "" {
 			return &ValidationError{Code: "GLOBAL-0001", SubFor: "Column Mappings",
 				Message: fmt.Sprintf("mapping %d has no source column", i+1)}
 		}
@@ -98,6 +104,19 @@ func ValidatePIMImportTemplateDocument(tenantID string, payload map[string]inter
 				Message: fmt.Sprintf("target field %q is mapped more than once - an import row cannot write two different values to the same field", m.TargetField)}
 		}
 		seenTarget[target] = true
+		if kind, _ := importTargetParts(m.TargetField); kind != "" && targetFieldSet != nil {
+			if targetDoctype != "Item" {
+				return &ValidationError{Code: "META-0198", SubFor: "Column Mappings", Message: fmt.Sprintf("mapping %d: properties are filled on items only", i+1)}
+			}
+			why, err := importTargetProblem(tenantID, m.TargetField)
+			if err != nil {
+				return err
+			}
+			if why != "" {
+				return &ValidationError{Code: "META-0198", SubFor: "Column Mappings", Message: fmt.Sprintf("mapping %d: %s", i+1, why)}
+			}
+			continue
+		}
 		if targetFieldSet != nil && target != "id" && !targetFieldSet[target] {
 			return &ValidationError{Code: "META-0198", SubFor: "Column Mappings",
 				Message: fmt.Sprintf("mapping %d targets %q, which is not a field on %s", i+1, m.TargetField, targetDoctype)}
@@ -108,6 +127,12 @@ func ValidatePIMImportTemplateDocument(tenantID string, payload map[string]inter
 					Message: fmt.Sprintf("mapping %d names transform rule %q: %v", i+1, rule, ruleErr)}
 			}
 		}
+	}
+	if _, problem := compileImportColumns(mappings, nil); problem != nil {
+		return &ValidationError{Code: "GLOBAL-0002", SubFor: "Column Mappings", Message: fmt.Sprintf("%s (%s)", problem.Error(), mappings[problem.Row].TargetField)}
+	}
+	if fillsMoreThanFields(mappings) && !seenTarget["code"] && !seenTarget["id"] {
+		return &ValidationError{Code: "GLOBAL-0001", SubFor: "Column Mappings", Message: "fill Code too, so each row names its item"}
 	}
 	return nil
 }
@@ -212,10 +237,19 @@ func PreviewPIMImportTemplateMapping(tenantID, templateID string) (*PIMImportTem
 			labelByField[strings.ToLower(f.Fieldname)] = f.Label
 		}
 	}
+	if fillsMoreThanFields(mappings) {
+		targets, tErr := ImportTemplateTargets(tenantID, RoleSuperAdmin, targetDoctype)
+		if tErr != nil {
+			return nil, tErr
+		}
+		for _, f := range targets {
+			labelByField[strings.ToLower(f.Target)] = f.Label
+		}
+	}
 	out := &PIMImportTemplateMappingPreview{TemplateID: canonicalID, TargetDoctype: targetDoctype}
 	for _, m := range mappings {
 		out.Mappings = append(out.Mappings, PIMImportTemplateMappingRow{
-			SourceColumn: m.SourceColumn, TargetField: m.TargetField,
+			SourceColumn: firstNonEmpty(m.SourceColumn, m.Formula), TargetField: m.TargetField,
 			TargetLabel:   labelByField[strings.ToLower(m.TargetField)],
 			TransformRule: m.TransformRule, DefaultValue: m.DefaultValue,
 		})
@@ -312,15 +346,16 @@ func RunPIMImportTemplateContext(ctx context.Context, tenantID, templateID strin
 	}
 
 	src := newImportSourceReader(r) // 47.13.3: lineage of the bytes as parsed
-	records, err := readCSVRecordsContext(ctx, tenantID, src)
+	records, above, err := readImportFile(ctx, tenantID, src)
 	if err != nil {
 		return nil, err
 	}
 	sourceHeaders := records[0]
-	sourceIndex := map[string]int{}
-	for i, h := range sourceHeaders {
-		sourceIndex[strings.ToLower(strings.TrimSpace(h))] = i
+	cols, problem := compileImportColumns(mappings, sourceHeaders)
+	if problem != nil {
+		return nil, &ValidationError{Code: "GLOBAL-0002", SubFor: "Column Mappings", Message: fmt.Sprintf("%s (%s)", problem.Message, mappings[problem.Row].TargetField)}
 	}
+	sourceIndex := headingPlaces(sourceHeaders)
 
 	mappedTargetSet := map[string]bool{}
 	var mappedTargetHeaders []string
@@ -331,47 +366,55 @@ func RunPIMImportTemplateContext(ctx context.Context, tenantID, templateID strin
 			mappedTargetHeaders = append(mappedTargetHeaders, key)
 		}
 	}
+	dataRows := records[1:]
+	cells := make([][]string, len(dataRows)) // each row as the template's targets
+	preErrors := make([]string, len(dataRows))
+	for i, row := range dataRows {
+		cells[i] = make([]string, len(cols))
+		for c := range cols {
+			val, cErr := cols[c].cell(tenantID, sourceIndex, row)
+			if cErr != nil {
+				preErrors[i] = fmt.Sprintf("%s -> %q: %v", firstNonEmpty(cols[c].SourceColumn, cols[c].Formula), cols[c].TargetField, cErr)
+				break
+			}
+			cells[i][c] = val
+		}
+	}
+	finish := func(res *ImportResult, err error) (*ImportResult, error) {
+		if err == nil {
+			attachFailedSourceRows(res, sourceHeaders, dataRows, targetDoctype, templateID)
+			stampImportSource(res, src, userID)
+			if above > 0 {
+				res.Warnings = append(res.Warnings, fmt.Sprintf("The headings are on row %d of the sheet; row numbers here count from them as row 1.", above+1))
+			}
+		}
+		return res, err
+	}
+	if targetDoctype == "Item" && fillsMoreThanFields(mappings) {
+		return finish(runImportThroughSheet(ctx, tenantID, cols, cells, preErrors, userID, role, dryRun))
+	}
+
+	docRows := make([]map[string]interface{}, len(dataRows))
+	for i := range cells {
+		docRows[i] = make(map[string]interface{}, len(cols))
+		for c := range cols {
+			docRows[i][strings.ToLower(strings.TrimSpace(cols[c].TargetField))] = sanitizeCSVCell(cells[i][c])
+		}
+	}
 	// DATAIM-0164, checked against the template's OWN target fields rather
 	// than the source file's raw headers - the whole point of a template is
 	// that the source header names don't have to match the doctype's own
 	// field names, so this cannot reuse BulkImportCSV's header-level check.
+	// A file that only changes records already here (new prices) needs no
+	// more than their code (573.2); a new one in it is refused on its own row.
 	if missing := missingMandatoryColumns(tenantID, targetDoctype, mappedTargetHeaders); len(missing) > 0 {
-		return nil, &ValidationError{Code: "DATAIM-0164", Message: fmt.Sprintf("template %q does not map mandatory field(s): %s", templateID, strings.Join(missing, ", "))}
-	}
-
-	dataRows := records[1:]
-	docRows := make([]map[string]interface{}, len(dataRows))
-	preErrors := make([]string, len(dataRows))
-	for i, row := range dataRows {
-		docData := make(map[string]interface{})
-		for _, m := range mappings {
-			var val string
-			if idx, ok := sourceIndex[strings.ToLower(strings.TrimSpace(m.SourceColumn))]; ok && idx < len(row) {
-				val = strings.TrimSpace(row[idx])
-			}
-			if val == "" && m.DefaultValue != "" {
-				val = m.DefaultValue
-			}
-			if m.TransformRule != "" {
-				rowRef := row
-				transformed, tErr := ApplyPIMTransformRuleCtx(m.TransformRule, val, PIMTransformContext{
-					TenantID: tenantID,
-					Lookup: func(attribute string) string {
-						if idx, ok := sourceIndex[strings.ToLower(strings.TrimSpace(attribute))]; ok && idx < len(rowRef) {
-							return strings.TrimSpace(rowRef[idx])
-						}
-						return ""
-					},
-				})
-				if tErr != nil {
-					preErrors[i] = fmt.Sprintf("column %q -> %q: %v", m.SourceColumn, m.TargetField, tErr)
-					break
-				}
-				val = transformed
-			}
-			docData[strings.ToLower(strings.TrimSpace(m.TargetField))] = sanitizeCSVCell(val)
+		known, kErr := importNamesStored(tenantID, targetDoctype, docRows)
+		if kErr != nil {
+			return nil, kErr
 		}
-		docRows[i] = docData
+		if !known {
+			return nil, &ValidationError{Code: "DATAIM-0164", Message: fmt.Sprintf("template %q does not map mandatory field(s): %s", templateID, strings.Join(missing, ", "))}
+		}
 	}
 
 	if strings.EqualFold(targetDoctype, "Item") {
@@ -382,12 +425,29 @@ func RunPIMImportTemplateContext(ctx context.Context, tenantID, templateID strin
 		}
 	}
 
-	res, err := runDocDataImportContext(ctx, tenantID, targetDoctype, userID, role, dryRun, docRows, preErrors)
-	if err == nil {
-		attachFailedSourceRows(res, sourceHeaders, dataRows, targetDoctype, templateID)
-		stampImportSource(res, src, userID)
+	return finish(runDocDataImportContext(ctx, tenantID, targetDoctype, userID, role, dryRun, docRows, preErrors))
+}
+
+// importNamesStored says whether any row names a record that is already here.
+func importNamesStored(tenantID, doctype string, docRows []map[string]interface{}) (bool, error) {
+	master, err := IsMasterDoctype(tenantID, doctype)
+	if err != nil {
+		return false, err
 	}
-	return res, err
+	var ids []string
+	for _, row := range docRows {
+		if id := importUpdateTarget(row, master); id != "" {
+			ids = append(ids, id)
+		}
+	}
+	schema, err := db.GetTenantSchema(tenantID)
+	if err != nil || len(ids) == 0 {
+		return false, err
+	}
+	var known bool
+	err = db.DB.QueryRow(fmt.Sprintf(`SELECT EXISTS(SELECT 1 FROM %s.documents WHERE doctype = $1 AND deleted_at IS NULL AND id = ANY($2))`, schema),
+		doctype, pq.Array(ids)).Scan(&known)
+	return known, err
 }
 
 // ImportTemplateVariantFamily selects GenerateItemFamilyCSVTemplate on

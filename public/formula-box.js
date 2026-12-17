@@ -1,6 +1,7 @@
 // The help a formula box gives while it is typed (556.5, 556.6): names and
 // functions offered for the word being written, the place of a mistake marked,
-// and a name put where the cursor is. Used by Value Rules and Workflows.
+// and a name put where the cursor is. Used by Value Rules, Workflows and the
+// PIM templates.
 // The language itself is the server's (internal/formula); nothing is worked
 // out here. Styles: formula-box.css.
 const esc = v => escapeHTMLText(v == null ? '' : String(v));
@@ -85,6 +86,7 @@ export function formulaBoxes(root, names, changed) {
   // put writes text where the cursor is, back characters before its end.
   function put(text, back = 0) {
     const box = into && boxes.has(into) ? into : boxes.keys().next().value;
+    if (!box) return;
     const at = box.selectionStart ?? box.value.length, end = box.selectionEnd ?? at;
     const before = box.value.slice(0, at), after = box.value.slice(end);
     if (boxes.get(box).braces && open(box) < 0) { text = `{${text}}`; if (back) back += 1; }
@@ -112,6 +114,7 @@ export function formulaBoxes(root, names, changed) {
         if (first) { e.preventDefault(); take(box, first.dataset.fxTake); }
       });
     },
+    remove(box) { boxes.delete(box); if (into === box) into = null; }, // a row taken off the page
     clear() { for (const { host } of boxes.values()) host.innerHTML = ''; },
     // say shows one mistake in host and marks box, the one it is in. Its place
     // is counted in characters, so the text is cut the same way.

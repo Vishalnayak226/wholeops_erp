@@ -847,7 +847,7 @@ func handleGenericDocInner(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 		if err := engines.RejectRestrictedFieldWrites(tenantID, role, doctype, payload); err != nil {
-			writeAPIErrorGeneric(w, r, http.StatusForbidden, err.Error())
+			writeEngineError(w, r, err, http.StatusForbidden) // 573.1: a mistake in a formula is said as one, not as a missing right
 			return
 		}
 

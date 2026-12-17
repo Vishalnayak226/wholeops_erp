@@ -1,0 +1,327 @@
+{
+  "tokens": {
+    "brand": {"label": "Brand", "names": ["brand", "brand_name"]},
+    "collection": {"label": "Collection", "names": ["collection", "collection_name"]},
+    "color": {"label": "Colour", "names": ["color", "colour", "base_colour", "base_color", "metal_colour", "metal_color"]},
+    "gender": {"label": "Gender", "names": ["gender", "ideal_for", "department", "target_gender"]},
+    "material": {"label": "Material", "names": ["base_material", "base_metal", "material", "metal", "metal_type", "fabric"]},
+    "occasion": {"label": "Occasion", "names": ["occasion"]},
+    "polish": {"label": "Polish", "names": ["polish", "plating", "plating_type", "finish"]},
+    "size": {"label": "Size", "names": ["size", "ring_size", "bangle_size"]},
+    "stone": {"label": "Stone", "names": ["stone_type", "stone", "gemstone", "gem_type", "stone_color", "stone_colour"]},
+    "style": {"label": "Style", "names": ["style", "design_type", "pattern", "jewellery_type", "ornamentation_type"]}
+  },
+  "templates": [
+    {
+      "code": "SHOPIFY-PRODUCTS", "side": "export", "name": "Shopify products", "for": "Website",
+      "columns": [
+        ["Title", "first(title, name)"],
+        ["URL handle", "lower(replace(first(parent_product_code, item_code), \" \", \"-\"))"],
+        ["Description", "first(long_desc, short_desc)"],
+        ["Vendor", "{brand}"],
+        ["Type", "first(product_type, category)"],
+        ["Tags", "join(\", \", tags, {collection}, {occasion})"],
+        ["Published on online store", "\"true\""],
+        ["Status", "\"draft\""],
+        ["SKU", "item_code"],
+        ["Barcodes", "first(gtin, barcode)"],
+        ["Option1 name", "CASE WHEN {color} IS NOT EMPTY THEN \"Colour\" WHEN {size} IS NOT EMPTY THEN \"Size\" END"],
+        ["Option1 value", "first({color}, {size})"],
+        ["Option2 name", "IF {color} IS NOT EMPTY AND {size} IS NOT EMPTY THEN \"Size\""],
+        ["Option2 value", "IF {color} IS NOT EMPTY THEN {size}"],
+        ["Price", "first(sale_price, mrp)"],
+        ["Compare-at price", "IF mrp > sale_price THEN mrp"],
+        ["Charge tax", "\"true\""],
+        ["Inventory tracker", "\"shopify\""],
+        ["Inventory quantity", "stock"],
+        ["Continue selling when out of stock", "\"deny\""],
+        ["Weight value (grams)", "weight"],
+        ["Weight unit for display", "\"g\""],
+        ["Requires shipping", "\"true\""],
+        ["Fulfillment service", "\"manual\""],
+        ["Product image URL", "image_url"],
+        ["Image alt text", "join(\" \", first(title, name), {color})"],
+        ["SEO title", "first(seo_title, left(first(title, name), 70))"],
+        ["SEO description", "left(short_desc, 160)"]
+      ]
+    },
+    {
+      "code": "GOOGLE-SHOPPING", "side": "export", "name": "Google Shopping (jewellery)", "for": "Adverts", "site": true,
+      "columns": [
+        ["id", "item_code"],
+        ["title", "left(join(\" \", {brand}, first(title, name), {color}), 150)"],
+        ["description", "first(long_desc, short_desc, name)"],
+        ["link", "\"{site}/products/\" & lower(replace(first(parent_product_code, item_code), \" \", \"-\"))"],
+        ["image_link", "image_url"],
+        ["additional_image_link", "join(\",\", image_url_2, image_url_3, image_url_4, image_url_5)"],
+        ["availability", "IF stock > 0 THEN \"in_stock\" ELSE \"out_of_stock\""],
+        ["price", "decimals(first(mrp, sale_price), 2) & \" INR\""],
+        ["sale_price", "IF sale_price < mrp THEN decimals(sale_price, 2) & \" INR\""],
+        ["maximum_retail_price", "decimals(mrp, 2) & \" INR\""],
+        ["brand", "{brand}"],
+        ["gtin", "gtin"],
+        ["mpn", "IF gtin IS EMPTY THEN item_code"],
+        ["condition", "\"new\""],
+        ["google_product_category", "\"Apparel & Accessories > Jewelry\""],
+        ["product_type", "category"],
+        ["item_group_id", "parent_product_code"],
+        ["color", "{color}"],
+        ["size", "{size}"],
+        ["material", "{material}"],
+        ["gender", "CASE WHEN {gender} CONTAINS \"women\" OR {gender} CONTAINS \"girl\" THEN \"female\" WHEN {gender} CONTAINS \"men\" OR {gender} CONTAINS \"boy\" THEN \"male\" ELSE \"unisex\" END"],
+        ["age_group", "\"adult\""]
+      ]
+    },
+    {
+      "code": "META-CATALOGUE", "side": "export", "name": "Facebook and Instagram catalogue", "for": "Adverts", "site": true,
+      "columns": [
+        ["id", "item_code"],
+        ["title", "left(first(title, name), 200)"],
+        ["description", "first(long_desc, short_desc, name)"],
+        ["availability", "IF stock > 0 THEN \"in stock\" ELSE \"out of stock\""],
+        ["condition", "\"new\""],
+        ["price", "decimals(first(mrp, sale_price), 2) & \" INR\""],
+        ["sale_price", "IF sale_price < mrp THEN decimals(sale_price, 2) & \" INR\""],
+        ["link", "\"{site}/products/\" & lower(replace(first(parent_product_code, item_code), \" \", \"-\"))"],
+        ["image_link", "image_url"],
+        ["additional_image_link", "join(\",\", image_url_2, image_url_3, image_url_4, image_url_5)"],
+        ["brand", "{brand}"],
+        ["gtin", "gtin"],
+        ["item_group_id", "parent_product_code"],
+        ["google_product_category", "\"Apparel & Accessories > Jewelry\""],
+        ["product_type", "category"],
+        ["color", "{color}"],
+        ["size", "{size}"],
+        ["material", "{material}"]
+      ]
+    },
+    {
+      "code": "AMAZON-JEWELLERY", "side": "export", "name": "Amazon jewellery", "for": "Marketplace", "compare": true,
+      "columns": [
+        ["item_sku", "item_code"],
+        ["item_name", "left(title(join(\" \", {brand}, first(title, name), {color}, {polish}, {gender})), 200)"],
+        ["external_product_id", "gtin"],
+        ["external_product_id_type", "IF gtin IS NOT EMPTY THEN \"EAN\""],
+        ["brand_name", "{brand}"],
+        ["manufacturer", "{brand}"],
+        ["part_number", "item_code"],
+        ["product_description", "first(long_desc, short_desc)"],
+        ["bullet_point1", "IF {material} IS NOT EMPTY THEN \"Material: \" & {material}"],
+        ["bullet_point2", "IF {polish} IS NOT EMPTY THEN \"Finish: \" & {polish}"],
+        ["bullet_point3", "IF {stone} IS NOT EMPTY THEN \"Stone: \" & {stone}"],
+        ["bullet_point4", "IF {occasion} IS NOT EMPTY THEN \"Occasion: \" & {occasion}"],
+        ["bullet_point5", "IF weight > 0 THEN \"Weight: \" & decimals(weight, 2) & \" g\""],
+        ["generic_keywords", "lower(join(\" \", tags, category, {color}, {collection}))"],
+        ["standard_price", "first(sale_price, mrp)"],
+        ["maximum_retail_price", "mrp"],
+        ["quantity", "stock"],
+        ["main_image_url", "image_url"],
+        ["other_image_url1", "image_url_2"],
+        ["other_image_url2", "image_url_3"],
+        ["other_image_url3", "image_url_4"],
+        ["parent_child", "IF parent_product_code IS NOT EMPTY THEN \"child\""],
+        ["parent_sku", "parent_product_code"],
+        ["relationship_type", "IF parent_product_code IS NOT EMPTY THEN \"variation\""],
+        ["variation_theme", "CASE WHEN parent_product_code IS EMPTY THEN \"\" WHEN {color} IS NOT EMPTY AND {size} IS NOT EMPTY THEN \"SizeColor\" WHEN {size} IS NOT EMPTY THEN \"Size\" WHEN {color} IS NOT EMPTY THEN \"Color\" END"],
+        ["color_name", "title({color})"],
+        ["size_name", "{size}"],
+        ["metal_type", "lower({material})"],
+        ["gem_type", "lower({stone})"],
+        ["country_of_origin", "country_of_origin"]
+      ]
+    },
+    {
+      "code": "FLIPKART-JEWELLERY", "side": "export", "name": "Flipkart jewellery", "for": "Marketplace", "compare": true,
+      "columns": [
+        ["Seller SKU ID", "item_code"],
+        ["Listing Status", "IF stock > 0 THEN \"Active\" ELSE \"Inactive\""],
+        ["MRP (INR)", "mrp"],
+        ["Your selling price (INR)", "first(sale_price, mrp)"],
+        ["Stock", "stock"],
+        ["HSN", "hsn_code"],
+        ["Tax Code", "\"GST_\" & gst_rate"],
+        ["Country Of Origin", "first(country_of_origin, \"India\")"],
+        ["Brand", "{brand}"],
+        ["Style Code", "first(parent_product_code, item_code)"],
+        ["Type", "first({style}, product_type, category)"],
+        ["Color", "title({color})"],
+        ["Base Material", "{material}"],
+        ["Plating", "{polish}"],
+        ["Gemstone", "first({stone}, \"NA\")"],
+        ["Size", "{size}"],
+        ["Ideal For", "first({gender}, \"Women\")"],
+        ["Occasion", "{occasion}"],
+        ["Package Weight (KG)", "IF weight > 0 THEN round(weight / 1000, 3)"],
+        ["Description", "first(long_desc, short_desc)"],
+        ["Search Keywords", "join(\", \", tags, category)"],
+        ["Main Image URL", "image_url"],
+        ["Other Image URL 1", "image_url_2"],
+        ["Other Image URL 2", "image_url_3"],
+        ["Other Image URL 3", "image_url_4"]
+      ]
+    },
+    {
+      "code": "MYNTRA-JEWELLERY", "side": "export", "name": "Myntra jewellery", "for": "Marketplace", "compare": true,
+      "columns": [
+        ["vendorSkuCode", "item_code"],
+        ["vendorArticleNumber", "first(parent_product_code, item_code)"],
+        ["vendorArticleName", "name"],
+        ["brand", "{brand}"],
+        ["Country Of Origin", "first(country_of_origin, \"India\")"],
+        ["articleType", "first(product_type, category)"],
+        ["Standard Size", "first({size}, \"Onesize\")"],
+        ["Brand Colour (Remarks)", "{color}"],
+        ["GTIN", "gtin"],
+        ["HSN", "hsn_code"],
+        ["SKUCode", "item_code"],
+        ["MRP", "mrp"],
+        ["AgeGroup", "CASE WHEN {gender} CONTAINS \"girl\" THEN \"Kids-Girls\" WHEN {gender} CONTAINS \"boy\" THEN \"Kids-Boys\" WHEN {gender} = \"men\" THEN \"Adults-Men\" ELSE \"Adults-Women\" END"],
+        ["Prominent Colour", "title({color})"],
+        ["Usage", "first({occasion}, \"Casual\")"],
+        ["productDisplayName", "title(join(\" \", {brand}, {gender}, {color}, name))"],
+        ["Product Details", "first(long_desc, short_desc)"],
+        ["tags", "join(\",\", tags, {collection})"],
+        ["Color Variant GroupId", "parent_product_code"],
+        ["Base Metal", "{material}"],
+        ["Plating", "{polish}"],
+        ["Stone Type", "{stone}"],
+        ["Front Image", "image_url"],
+        ["Side Image", "image_url_2"],
+        ["Back Image", "image_url_3"]
+      ]
+    },
+    {
+      "code": "PRICE-LIST", "side": "export", "name": "Price list", "for": "Customers and stores",
+      "columns": [
+        ["Item code", "item_code"],
+        ["Name", "title(first(title, name))"],
+        ["Category", "category"],
+        ["Colour", "{color}"],
+        ["Polish", "{polish}"],
+        ["Size", "{size}"],
+        ["HSN", "hsn_code"],
+        ["GST", "gst_rate & \"%\""],
+        ["MRP", "mrp"],
+        ["Price", "first(sale_price, mrp)"],
+        ["Discount", "IF mrp > sale_price AND sale_price > 0 THEN round((1 - sale_price / mrp) * 100, 1) & \"%\""],
+        ["Stock", "stock"],
+        ["Picture", "image_url"]
+      ]
+    },
+    {
+      "code": "ALL-PROPERTIES", "side": "export", "name": "All properties (edit and upload back)", "for": "Excel", "all": true,
+      "columns": [
+        ["id", "item_code"],
+        ["name", "name"],
+        ["category", "category"],
+        ["product_type", "product_type"],
+        ["barcode", "barcode"],
+        ["hsn_code", "hsn_code"],
+        ["gst_rate", "gst_rate"],
+        ["weight", "weight"],
+        ["mrp", "mrp"],
+        ["sale_price", "sale_price"]
+      ]
+    },
+    {
+      "code": "SUPPLIER-ITEMS", "side": "import", "name": "New items from a supplier", "for": "Items",
+      "columns": [
+        ["code", "upper(join(\"-\", [Style No], left([Colour], 3), [Size]))"],
+        ["name", "title(trim([Item Name]))"],
+        ["category", "title(trim([Category]))"],
+        ["hsn_code", "[HSN]"],
+        ["gst_rate", "number(replace([GST %], \"%\", \"\"))"],
+        ["weight", "number([Weight (g)])"],
+        ["standard_cost", "number([Cost])"],
+        ["mrp", "first(number([MRP]), roundup(number([Cost]) * 3, 100) - 1)"],
+        ["sale_price", "first(number([MRP]), roundup(number([Cost]) * 3, 100) - 1)"],
+        ["{color}", "title(trim([Colour]))"],
+        ["{polish}", "switch(upper(trim([Polish])), \"RG\", \"Rose Gold\", \"YG\", \"Yellow Gold\", \"SL\", \"Silver\", title([Polish]))"],
+        ["{size}", "trim([Size])"]
+      ],
+      "sample": {
+        "headers": ["Style No", "Item Name", "Category", "Colour", "Polish", "Size", "Weight (g)", "HSN", "GST %", "Cost", "MRP"],
+        "rows": [["SN101", "kundan stud earring", "earrings", "Red", "RG", "S", "8.5", "7117", "3%", "210", ""], ["SN102", "temple necklace", "necklaces", "Green", "YG", "", "42", "7117", "3%", "640", "2499"]]
+      }
+    },
+    {
+      "code": "COLOUR-POLISH-SIZE", "side": "import", "name": "Colour, polish and size for items already here", "for": "Items",
+      "columns": [
+        ["code", "trim([Item Code])"],
+        ["{color}", "title(trim([Colour]))"],
+        ["{polish}", "switch(upper(trim([Polish])), \"RG\", \"Rose Gold\", \"YG\", \"Yellow Gold\", \"SL\", \"Silver\", title([Polish]))"],
+        ["{size}", "trim([Size])"],
+        ["weight", "number([Weight (g)])"]
+      ],
+      "sample": {
+        "headers": ["Item Code", "Colour", "Polish", "Size", "Weight (g)"],
+        "rows": [["I00001", "Red", "RG", "2.4", "18.2"], ["I00002", "Green", "Silver", "2.6", "19"]]
+      }
+    },
+    {
+      "code": "NEW-PRICES", "side": "import", "name": "New MRP and sale price", "for": "Prices",
+      "columns": [
+        ["code", "trim([Item Code])"],
+        ["mrp", "number([MRP])"],
+        ["sale_price", "IF [Discount %] IS EMPTY THEN number([MRP]) ELSE roundup(number([MRP]) * (1 - number(replace([Discount %], \"%\", \"\")) / 100), 10) - 1"]
+      ],
+      "sample": {
+        "headers": ["Item Code", "MRP", "Discount %"],
+        "rows": [["I00001", "1399", "20%"], ["I00002", "2499", ""]]
+      }
+    },
+    {
+      "code": "WEBSITE-TEXT", "side": "import", "name": "Website title and description", "for": "Website text",
+      "columns": [
+        ["code", "trim([Item Code])"],
+        ["content:title", "title(trim([Title]))"],
+        ["content:short_desc", "trim([Short description])"],
+        ["content:long_desc", "first([Long description], [Short description])"],
+        ["content:seo_title", "left(title(trim([Title])), 70)"],
+        ["content:tags", "lower(replace([Tags], \";\", \",\"))"]
+      ],
+      "sample": {
+        "headers": ["Item Code", "Title", "Short description", "Long description", "Tags"],
+        "rows": [["I00001", "red kundan stud earring", "Handmade kundan studs in red.", "", "Kundan;Studs;Wedding"]]
+      }
+    }
+  ],
+  "words": [
+    {"is": ["sku", "seller sku", "seller sku id", "item sku", "sku code", "vendor sku code", "item code", "product code", "style code", "style no", "style number", "design no", "article no", "article number", "handle", "id", "code", "part number", "variant sku"], "export": "item_code", "import": "code"},
+    {"is": ["name", "product name", "vendor article name", "item description", "particulars"], "export": "name", "import": "name"},
+    {"is": ["item name"], "export": "first(title, name)", "import": "name", "first": true},
+    {"is": ["title", "product title", "product display name", "listing title"], "export": "first(title, name)", "import": "name"},
+    {"is": ["description", "product description", "long description", "product details", "body html"], "export": "first(long_desc, short_desc)", "import": "content:long_desc"},
+    {"is": ["short description", "style note"], "export": "short_desc", "import": "content:short_desc"},
+    {"is": ["seo title", "meta title"], "export": "first(seo_title, title, name)", "import": "content:seo_title"},
+    {"is": ["tags", "keywords", "search keywords", "generic keywords"], "export": "tags", "import": "content:tags"},
+    {"is": ["category", "product type", "article type", "type", "item category"], "export": "first(product_type, category)", "import": "category"},
+    {"is": ["mrp", "maximum retail price", "compare at price", "variant compare at price", "list price"], "export": "mrp", "import": "mrp"},
+    {"is": ["selling price", "your selling price", "sale price", "price", "standard price", "variant price", "our price", "offer price"], "export": "first(sale_price, mrp)", "import": "sale_price"},
+    {"is": ["cost", "cost price", "purchase price", "rate", "cost per item"], "import": "standard_cost"},
+    {"is": ["hsn", "hsn code", "hsn sac"], "export": "hsn_code", "import": "hsn_code"},
+    {"is": ["gst", "gst rate", "gst percent", "tax rate", "tax percent"], "export": "gst_rate", "import": "gst_rate"},
+    {"is": ["barcode", "barcodes", "variant barcode"], "export": "first(gtin, barcode)", "import": "barcode"},
+    {"is": ["gtin", "ean", "upc", "external product id"], "export": "gtin", "import": "gtin"},
+    {"is": ["stock", "quantity", "qty", "inventory", "inventory quantity", "available stock"], "export": "stock"},
+    {"is": ["weight", "item weight", "net weight", "gross weight", "weight g", "weight grams", "weight value"], "export": "weight", "import": "weight"},
+    {"is": ["country of origin", "origin country", "made in"], "export": "first(country_of_origin, \"India\")", "import": "country_of_origin"},
+    {"is": ["main image", "main image url", "main image link", "image link", "image src", "image url", "product image url", "front image", "picture"], "export": "image_url"},
+    {"is": ["other image url 1", "image 2", "side image", "other image url1"], "export": "image_url_2"},
+    {"is": ["other image url 2", "image 3", "back image", "other image url2"], "export": "image_url_3"},
+    {"is": ["other image url 3", "image 4", "detail angle", "other image url3"], "export": "image_url_4"},
+    {"is": ["other image url 4", "image 5", "look shot image"], "export": "image_url_5"},
+    {"is": ["parent sku", "parent code", "item group id", "style group id", "color variant groupid", "group id"], "export": "parent_product_code", "import": "parent_product_code"},
+    {"is": ["condition", "item condition"], "export": "\"new\""},
+    {"is": ["brand", "brand name", "vendor", "manufacturer"], "export": "{brand}", "import": "{brand}"},
+    {"is": ["color", "colour", "color name", "colour name", "prominent colour", "prominent color", "brand colour remarks", "shade"], "export": "{color}", "import": "{color}"},
+    {"is": ["size", "size name", "brand size", "standard size", "ring size", "bangle size"], "export": "{size}", "import": "{size}"},
+    {"is": ["polish", "plating", "finish", "plating type"], "export": "{polish}", "import": "{polish}"},
+    {"is": ["material", "base material", "base metal", "metal", "metal type", "material type", "fabric"], "export": "{material}", "import": "{material}"},
+    {"is": ["stone", "stone type", "gemstone", "gem type", "stone colour", "stone color"], "export": "{stone}", "import": "{stone}"},
+    {"is": ["gender", "ideal for", "department", "department name", "target gender"], "export": "{gender}", "import": "{gender}"},
+    {"is": ["occasion", "usage"], "export": "{occasion}", "import": "{occasion}"},
+    {"is": ["collection", "collection name"], "export": "{collection}", "import": "{collection}"},
+    {"is": ["style", "pattern", "design type"], "export": "{style}", "import": "{style}"}
+  ]
+}
