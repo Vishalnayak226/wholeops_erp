@@ -19,9 +19,11 @@ applies_to: source registries; not release acceptance
 
 # Release notes
 
-Generated from `docs/project_ledger.md`'s own Stage sections - the newest **223** of **529** entries as of this build. Each excerpt is that section's own opening paragraph, not a rewritten summary, so it reads like an engineering build log because that is what it is. Older entries, and the full detail behind any entry, including what was verified and how, are in the ledger itself.
+Generated from `docs/project_ledger.md`'s own Stage sections - the newest **223** of **530** entries as of this build. Each excerpt is that section's own opening paragraph, not a rewritten summary, so it reads like an engineering build log because that is what it is. Older entries, and the full detail behind any entry, including what was verified and how, are in the ledger itself.
 
 ## 2026-12-17
+
+**"Once all the current dev done, Push and releaase all" / "Once I told go-live go-live. no approval" - 0.50.0 live on app and minn, and go-live needs no second yes** *(asks 574 and 576, Wait, push, and release)*
 
 **"All recomeneded yes. & Is all modules simplified? PO manufacturing POS, & PIMS where is all attribute/property and template mapping and complex rule logic ... in import and export side ... build some template for me" - templates that fill themselves, and buying counted in presses** *(ask 573, Omnichannel ERP planning and build; uncommitted)*
 
@@ -522,8 +524,4 @@ The roadmap records the POS cancellation retry and legacy-bin Heal attribution f
 **"Billing and Shipping add will be same as TOP store selection" - a new PO's addresses start as the top-bar store** *(view-procurement.js + guides, ask 268)*
 
 **"Push and deploy all if nothing is pending to build" - release 0.29.0 (9db21d3) deployed to app and minn** *(release scripts + securityscan + styles.css + one test, ask 265)*
-
-## 2026-11-24
-
-**"Why it is printing so much when i connected printer" - PrintBridge refuses a print to a printer that is off or unplugged instead of letting Windows hold it** *(PrintBridge agent 0.3.3 + public/downloads + guides, ask 249; not committed, held from release)*
 

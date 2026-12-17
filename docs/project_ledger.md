@@ -44,6 +44,14 @@ Started as a static, client-side HTML dashboard. Brand/Style data lived in a moc
 > This file carries the project genesis/architecture sections plus SS 63 onward.
 > Append new Stage sections here as usual.
 
+## 693. "Once all the current dev done, Push and releaase all" / "Once I told go-live go-live. no approval" - 0.50.0 live on app and minn, and go-live needs no second yes (2026-12-17, asks 574 and 576, Wait, push, and release)
+
+- **What went live:** asks 572, 573 and 575 (§690-§692): pay for the days employed and a refused sticker print that says Failed; formulas and ready-made templates in PIM import and export; checks that tell the truth about the books. Plus the security scan and release title fixes (571.2, 571.4).
+- **Release:** rehearsal clean at 12:39; the real click took 6 minutes; all 14 GitHub jobs green in 18 minutes; deployed 20:59. Three additive migrations; both clients have the new columns and every item's rounding starts at 0. edgecheck 29 of 29 on both hosts.
+- **The lost eight hours:** the release sat from 12:39 to 20:31 because the session kept asking for the two G6 reasons the owner's go-live should have covered. The First principle now says a go-live approves every step and nobody asks again (576.1).
+- **Not checked:** the new screens by hand on production. **Next morning:** minn's two Sales Register checks should tie for the first time since 2026-12-10 (575).
+- Item ids: micro_checklist 574.1, 571.2, 571.4, 576.1, 576.2.
+
 ## 692. "All recomeneded yes. & Is all modules simplified? PO manufacturing POS, & PIMS where is all attribute/property and template mapping and complex rule logic ... in import and export side ... build some template for me" - templates that fill themselves, and buying counted in presses (2026-12-17, ask 573, Omnichannel ERP planning and build; uncommitted)
 
 - **Templates (573.1-573.5):** each column of an export or import template is a property or a formula in the language of Value Rules. **PIM → Import and export → Export Templates** and **Import Templates**: choose a ready one (8 to send out, 4 to bring in) or a file, see real values beside each column, save and download or import. An import also fills design options, PIM properties and website text; it goes through the product sheet's writer (146.5.4), so every check there holds. A channel's field map takes the same formula. `engines/pim_template_formula.go`, `pim_import_formula.go`, `pim_ready_templates.go` and `.json`, `public/view-pim-templates.js`.

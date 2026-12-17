@@ -649,7 +649,7 @@
     },
     {
       "path": "internal/kb/content/articles/release-notes.html",
-      "sha256": "7a5e4338328dd347f8b895d8f422888d8670f6a2bca7339b0ac9d4b0b2aeb8e6",
+      "sha256": "9204c9ccbe315c8e866f1a9a00bf8730b83692b932fb6c9ba4b99d9e871ea3bb",
       "sources": [
         "docs/kb/**/*.md",
         "internal/kb/*.go",
@@ -1018,7 +1018,7 @@
     },
     {
       "path": "internal/kb/content/index.json",
-      "sha256": "046e9415670f1e6698be7f2b2d2f0f34ae945e6a941ebc17493a75a6ef09d785",
+      "sha256": "c17ab01b8d31b719d0610b83f48cf19e75de17e6b94b7bb57c6f9de4e39e8a05",
       "sources": [
         "docs/kb/**/*.md",
         "internal/kb/*.go",

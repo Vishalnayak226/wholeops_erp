@@ -49,6 +49,11 @@ must never overload it. This comes before every article below.
   time. It runs a multi-agent workflow only when the owner asks for one.
 - **Stop what you start.** Dev servers, browsers and background jobs end with the task.
 
+**Go-live means go live.** When the owner says release, push, deploy or go-live, that is the
+approval for every step of that release, to the live sites. Nobody asks for approval again. The
+checks still run: what fails is fixed, not skipped, and the final report lists every security and
+data change that went out.
+
 ## Article 1 - Lightweight, future-proof, solid
 
 Every change keeps the server lightweight, the codebase future-proof and the implementation solid.
@@ -293,3 +298,4 @@ Those are checked in review against this file.
 | 2026-11-26 | Article 1: `public/` is still served from disk with no build step, but the server drops comments from scripts and stylesheets as it sends them, about a fifth of what a browser downloads. Article 10 gained its row. Approved by the owner ("All recommended approved", item 283.1, ask 285). |
 | 2026-11-27 | Article 7: one page, one job. Each function is its own page with its own sidebar entry, and a module's tiles and queues sit on its Home. Approved by the owner ("All recomened", item 284.4, ask 300). |
 | 2026-12-14 | Article 3: the root keeps only what a tool reads from there. `manage.ps1`, `promote.ps1` and `environments.json` moved to `scripts/`, and the local-only list lost `CLAUDE.md` and `Open-ERP.cmd`, which now sit in `.claude/` and `.local/`. Article 6 states the header-comment rule and Article 10 gained its row. Approved by the owner ("All approved", items 292.2 and 292.3, ask 542). |
+| 2026-12-17 | First principle: go-live means go live. The owner's go-live approves every step of a release, and nobody asks again; the checks still run. Checked in review. Asked for by the owner ("Once I told go-live go-live. no approval", "Make change in the 1st priciple we have", item 576.1, ask 576). |
