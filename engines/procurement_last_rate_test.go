@@ -74,7 +74,7 @@ func TestPOLinesShowTheLastRatePaid(t *testing.T) {
 		if got.LastRateUpPct != 10.5 || !got.LastRateAlert {
 			t.Fatalf("105 against 95: up %v alert %v, want 10.5 and red above the default 5%%", got.LastRateUpPct, got.LastRateAlert)
 		}
-		if !strings.Contains(got.LastRateNote, "Last ₹95 · PO-2, 1 Oct 2026") || !strings.Contains(got.LastRateNote, "now +10.5%") {
+		if !strings.Contains(got.LastRateNote, "Last ₹95 · PO-2, 01/10/2026") || !strings.Contains(got.LastRateNote, "now +10.5%") {
 			t.Fatalf("note = %q", got.LastRateNote)
 		}
 		if got.BetterVendor != "Vendor Two" || got.BetterRate != 92 || !strings.Contains(got.BetterRateNote, "Cheaper: Vendor Two ₹92") {

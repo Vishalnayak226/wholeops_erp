@@ -78,6 +78,7 @@ var apiDoctypeClasses = map[string]string{
 	"ConsumptionEntry":               APIDoctypeRW,
 	"ContentAssistLog":               APIDoctypeRO,
 	"CorporateCard":                  APIDoctypeRW,
+	"City":                           APIDoctypeRW,
 	"CostCenter":                     APIDoctypeRW,
 	"CouponOnPurchase":               APIDoctypeRW, // 397.4
 	"CourierServiceArea":             APIDoctypeRW,

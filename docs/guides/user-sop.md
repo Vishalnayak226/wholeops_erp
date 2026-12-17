@@ -446,6 +446,8 @@ Reached via the **Stock** flyout → **Bin**. A standard record-list screen (§1
 
 Reached via the **Stock** flyout → **Putaway**. Places stock you have accepted into a specific bin.
 
+**Waiting for putaway** lists what was received and the bin each item should go to. **Put all away** does every line that has a bin. For one item, or another bin:
+
 1. Enter the **Location**, the **SKU**, the **Bin Code** it is going into, and the **Qty**.
 2. The screen shows **Qty on hand to place** — the quantity at that location not yet assigned to any bin. **You cannot put away more than this**; the attempt is refused rather than inventing stock.
 3. Click **Put Away**.
@@ -487,9 +489,9 @@ Reached via the **Stock** flyout → **LPN / Cartons / Pallets**. Groups bin sto
 
 Reached via the **Stock** flyout → **Bin Replenishment**. Finds pick-face bins that have run low.
 
-1. Enter the **Location** and click **Get Suggestions**.
+1. The list opens for your store. For another, enter the **Location** and click **Get Suggestions**.
 2. The table lists every bin below its configured minimum quantity, with a suggested reserve bin to draw from.
-3. Move the stock with **Stock Transfer** (§19) or **Putaway** (§20A) as appropriate.
+3. Click **Refill all** to make every suggested move, or **Replenish** on one row.
 
 The minimums come from the **BinReplenishmentRule** list (Setup → Advanced). With no rules configured, this screen correctly reports nothing to do.
 
@@ -532,8 +534,8 @@ Designed for a phone or handheld held one-handed in an aisle; it works on a desk
 
 Reached via the **Stock** flyout → **Cycle Count**. Counts stock in place, without shutting the warehouse.
 
-1. **Stock → ABC count plan** (its own page): **Get Plan** with a **Location** suggests which bins are due a count. How often a bin comes round depends on its ABC tier, and the intervals are configurable (ADMIN_SOP Part A → Configuration). Items marked **Leave out of cycle counts** on the Item form are left off the plan.
-2. **Stock → Count lines** (its own page) holds the lines for a **Count Session**. Enter the **Counted Qty (blind)** for each — *blind* means the counter is not shown the expected figure, so the count is not anchored by it.
+1. **Stock → ABC count plan** (its own page) lists your store's items, the due ones ticked; **Get Plan** with a **Location** shows another store. **Start count** opens one sheet for the ticked items: type what you counted, choose one reason and **Save count**, which also does step 3. How often a bin comes round depends on its ABC tier, and the intervals are configurable (ADMIN_SOP Part A → Configuration). Items marked **Leave out of cycle counts** on the Item form are left off the plan.
+2. To count item by item instead, **Stock → Count lines** (its own page) holds the lines for a **Count Session**. Enter the **Counted Qty (blind)** for each — *blind* means the counter is not shown the expected figure, so the count is not anchored by it.
 3. Click **Reconcile Session**:
    - Lines that match the system exactly **post immediately**.
    - Lines with a variance route to **Approvals** for a Store Manager, and do not adjust stock until decided.
@@ -575,12 +577,13 @@ Reached via the **Stock** flyout → **Sticker Printing**.
 
 ## 23. HR
 
-Each HR page is its own entry in the **HRM** flyout: **My Requests**, **Attendance**, **Leave**, **Shift Roster**, **Payroll**, **Payroll Export**, **Loans/Advances**, **Onboarding/Offboarding**, **Appraisals**, **Training**, **Grievances**. Each page that records something opens on its list with a **+ New …** button (§1): **+ Mark Attendance**, **+ Apply Leave**, **+ Run Payroll**, **+ New Loan/Advance**, and on **My Requests** **+ Request Leave**, **+ Expense Claim** and **+ Grievance**.
+Each HR page is its own entry in the **HRM** flyout: **My Requests**, **Attendance**, **Leave**, **Shift Roster**, **Payroll**, **Payroll Export**, **Loans/Advances**, **Onboarding/Offboarding**, **Appraisals**, **Training**, **Grievances**. Each page that records something opens on its list with a **+ New …** button (§1): **+ Mark the day**, **+ Apply Leave**, **+ Run Payroll**, **+ New Loan/Advance**, and on **My Requests** **+ Request Leave**, **+ Expense Claim** and **+ Grievance**.
 
 ### 23.1 Attendance
 
-1. Click **+ Mark Attendance**. Pick an **Employee**, a **Date**, a **Location**, and a **Status** (Present/Absent/Late/Leave/Holiday/WeeklyOff). **Attendance Code** is issued on save (see §1).
-2. Click **Save**. You're back on the attendance list with the new record on it.
+1. Click **+ Mark the day**. Today and your store are filled in, and everyone there is listed with a status: leave, holidays and weekly offs are already set.
+2. Change the exceptions and click **Save**. Each person's **Attendance Code** is issued on save (see §1).
+3. **+ One person** marks a single employee.
 
 ### 23.2 Leave
 
@@ -604,7 +607,7 @@ On the Employee form, **Department** and **Location** are picked from their list
 
 Reached via the **HRM** flyout → **Fixed Assets**. Lifecycle: Draft → Capitalised → (any number of Transfers) → Disposed.
 
-1. The screen opens on the asset register. Click **+ New Asset**, fill in **Asset Number**, **Category**, **Cost**, **Useful Life (yrs)**, **Location**, **Custodian**, and **Acquisition Date** — all required except Category/Custodian — then click **Create**. It starts **Draft** and you're back on the register.
+1. The screen opens on the asset register. Click **+ New Asset**, fill in **Asset Number**, **Category**, **Cost**, **Useful Life (yrs)**, **Location**, **Custodian**, and **Acquisition Date** — all required except Category/Custodian — then click **Create and capitalise** and confirm the entry. **Save draft** keeps it **Draft** on the register instead.
 2. Click **Capitalise** on a Draft asset to bring it onto the books — it becomes **Capitalised**, and depreciation starts being calculated automatically from here on (it's computed live on every view, not stored, so the numbers you see are always current as of today).
 3. From **Capitalised**, click **Transfer** to move it to a new location/custodian (you'll be prompted for both — custodian is optional), or **Dispose** to write it off. Disposal asks for a **disposal type** (Sale, Scrap, or WriteOff) and warns that it writes off the asset's remaining net book value permanently.
 4. The list shows **Cost**, **Accum. Depreciation**, and **Net Block** (Cost minus Accumulated Depreciation) live for every asset.
@@ -615,10 +618,10 @@ Reached via the **HRM** flyout → **Fixed Assets**. Lifecycle: Draft → Capita
 
 Reached via the **HRM** flyout → **Expenses**. Lifecycle: Claim → Manager Approval → Finance Verification → Payment. **HRM → Home** counts the claims, and their amount, waiting at each step.
 
-1. The screen opens on the list of claims. Click **+ New Expense Claim**, then fill in **Employee**, **Location**, **Expense Date**, **Category** (Conveyance/Travel/Food/Hotel/Fuel/Repair/Medical/Marketing/StoreExpense/Other), **Amount**, **GST Amount** (optional), **Advance Adjusted** (optional), and **Purpose**. Click **Create Draft**. **Claim Number** is issued on save (see §1).
-2. Click **Submit for Approval** — this routes through the same Approvals screen (§6) as everything else; a manager approves or rejects it there.
-3. Once **Approved**, click **Finance Verify** on the claim (this is a separate step from the manager approval — Finance checks the claim independently).
-4. Once **Verified**, click **Mark Paid**, confirm — this posts the payment to the ledger and closes the claim out.
+1. The screen opens on the list of claims. Click **+ New Expense Claim**, then fill in **Employee**, **Location**, **Expense Date**, **Category** (Conveyance/Travel/Food/Hotel/Fuel/Repair/Medical/Marketing/StoreExpense/Other), **Amount**, **GST Amount** (optional), **Advance Adjusted** (optional), and **Purpose**. Click **Submit**. **Claim Number** is issued on save (see §1). **Save draft** keeps it to finish later; **Submit for Approval** on its row sends it.
+2. The claim routes through the same Approvals screen (§6) as everything else; a manager approves or rejects it there.
+3. Once **Approved**, Finance checks it and clicks **Check and pay**, then confirms — this posts the payment to the ledger and closes the claim out.
+4. Where one person checks and another pays, the first clicks **Finance Verify** and the second **Mark Paid**.
 
 ---
 

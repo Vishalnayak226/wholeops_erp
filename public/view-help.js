@@ -273,7 +273,7 @@ async function renderHelpArticle(slug) {
     ${toc.length > 1 ? `<details class="kb-toc" open><summary>Contents</summary><ul>${toc.map(h => `<li><a href="#${escapeHTMLText(h.slug)}">${escapeHTMLText(h.text)}</a></li>`).join('')}</ul></details>` : ''}
     <div class="kb-body">${article.html}</div>
     <footer class="kb-footer">
-      ${article.last_verified ? `<span class="text-muted">Last verified ${escapeHTMLText(article.last_verified)}.</span>` : ''}
+      ${article.last_verified ? `<span class="text-muted">Last verified ${escapeHTMLText(formatDay(article.last_verified))}.</span>` : ''}
       <div class="kb-feedback">${helpFeedbackAlreadyGiven(slug)
         ? '<span class="text-muted">Thanks for the feedback.</span>'
         : 'Was this helpful? <button type="button" class="btn btn-outline btn-sm" data-helpful="Yes">Yes</button> <button type="button" class="btn btn-outline btn-sm" data-helpful="No">No</button>'}</div>

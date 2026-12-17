@@ -113,9 +113,9 @@ Sidebar: **Settings** → **Database Schema Design** (internally still called "D
 
 ### A.6 Activity Log — audit trail and error console
 
-Sidebar: **Settings** → **Activity Log** (internally still called "Log Hub"). Three tabs.
+Sidebar: **Settings** → **Activity Log** (internally still called "Log Hub"). **System Errors**, **Integration Payloads** and **Async Jobs** are their own entries beside it.
 
-1. **Audit Logs** (default tab): every logged user action — who, what action, details, and timestamp. Read-only, no filters beyond what's on screen.
+1. **Activity Log**: every logged user action — who, what action, details, and timestamp. Read-only, no filters beyond what's on screen.
 2. **System Errors**: the open faults the server has caught, one row per fault. Each row shows its severity, module, message, **Count** (how many times it happened) and **Last seen**. Click a row to see the full **stack trace**. Use this when a user reports a "Something Went Wrong" screen, especially if they gave you a correlation ID.
    - **Copy for fix** puts a ready-made fix request on the clipboard: module, severity, message, how often it happened, a reference and the trace. Paste it to whoever fixes the code.
    - **Resolve** (Super Admin only) closes the fault once its fix has shipped. It disappears from the list and comes back by itself if it happens again.
@@ -145,7 +145,7 @@ Sidebar: **Settings** → **Approval Rules**. The routing table behind every app
 2. To add or change one, fill in the form and click **Save Rule**. Re-saving the same record type and amount band replaces that rule rather than adding a second.
 3. **Leave no gap between bands.** A document whose amount falls in no band cannot be submitted for approval — it is refused with "has no approval rule configured". If one band ends at 49,999 the next must start at 50,000.
 4. Overlapping bands are rejected at save time with a message naming the conflict.
-5. Every change is written to the Activity Log's Audit Logs tab as `SAVE_APPROVAL_RULE`.
+5. Every change is written to the Activity Log as `SAVE_APPROVAL_RULE`.
 
 ### A.8 Configuration — every operational setting, per module
 

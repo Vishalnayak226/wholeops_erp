@@ -3,6 +3,7 @@
 /* Stage 40.4: the platform UI font replaces the Google Fonts @import: no third-party request, no FOUT. */
 
 :root {
+  color-scheme: light; /* 560.2: the browser's own parts (date picker, ticks, lists) follow the theme */
   --logo-light-display: block; /* Stage 120: logo copy per theme */
   --logo-dark-display: none;
   --primary-color: #44546a;
@@ -47,13 +48,17 @@
      blocks" rule documented above the dark block. `-color` is foreground on a
      normal panel, `-strong` is foreground on the matching `-soft-bg` tint. */
   --on-primary: #ffffff;
-  --text-placeholder: #cbd5e1;
-  --danger-color: #ef4444;
-  --danger-hover: #dc2626;
+  /* 560.2: the accent as TEXT (links, active tabs, chosen rows). In dark the
+     accent itself is only 3.3-4.0:1 on a panel, so text takes this lifted one. */
+  --accent-text: #44546a;
+  --focus-ring: rgba(68, 84, 106, 0.22);
+  --text-placeholder: #64748b;
+  --danger-color: #d02424;
+  --danger-hover: #b01c1c;
   --danger-strong: #b91c1c;
   --danger-soft-bg: #fef2f2;
   --danger-soft-border: #fecaca;
-  --warning-color: #d97706;
+  --warning-color: #b45309;
   /* -strong is foreground ON --warning-soft-bg, so it cannot be the same
      value as -color: #d97706 on #fef3c7 measures 2.86:1, well under the
      4.5:1 AA minimum for normal text (WCAG SC 1.4.3). #92400e is 6.37:1 and
@@ -62,13 +67,14 @@
   --warning-strong: #92400e;
   --warning-soft-bg: #fef3c7;
   --warning-soft-border: #fde68a;
-  --success-color: #059669;
+  --success-color: #047857;
   --success-strong: #065f46;
   --success-soft-bg: #d1fae5;
 }
 
 /* Dark theme tokens (Stage 28.2): the token block above is the single source of colour; this overrides it for explicit Dark and for System + OS dark (the two blocks are kept in sync by hand; explicit Light wins). RULE (28.5): no rule below may use a literal colour for text, background or border; use a token. Exceptions: print-only .receipt / .sticker-label and translucent rgba() scrims. */
 :root[data-theme="dark"] {
+  color-scheme: dark;
   --logo-light-display: none;
   --logo-dark-display: block;
   --primary-color: #6b82a8;
@@ -90,7 +96,9 @@
      darkening the accent, which would have cost it its contrast against
      --panel-bg and made primary buttons recede into the page. 4.58:1. */
   --on-primary: #0f172a;
-  --text-placeholder: #64748b;
+  --accent-text: #9db4dc;
+  --focus-ring: rgba(157, 180, 220, 0.35);
+  --text-placeholder: #8494ab;
   --danger-color: #f87171;
   --danger-hover: #ef4444;
   --danger-strong: #fca5a5;
@@ -107,6 +115,7 @@
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
+    color-scheme: dark;
     --logo-light-display: none;
     --logo-dark-display: block;
     --primary-color: #6b82a8;
@@ -127,7 +136,9 @@
        must agree; a token that is correct in one and not the other is exactly
        the drift the token-block rule exists to prevent. */
     --on-primary: #0f172a;
-    --text-placeholder: #64748b;
+    --accent-text: #9db4dc;
+    --focus-ring: rgba(157, 180, 220, 0.35);
+    --text-placeholder: #8494ab;
     --danger-color: #f87171;
     --danger-hover: #ef4444;
     --danger-strong: #fca5a5;
@@ -296,7 +307,7 @@ body {
 
 .menu-item.active {
   background-color: var(--primary-light);
-  color: var(--primary-color);
+  color: var(--accent-text);
   border-left-color: var(--primary-color);
   font-weight: 600;
 }
@@ -334,7 +345,7 @@ body {
 }
 
 .submenu-item.active {
-  color: var(--primary-color);
+  color: var(--accent-text);
   background-color: var(--primary-light);
 }
 
@@ -651,7 +662,7 @@ body {
   height: 36px;
   border-radius: 50%;
   background-color: var(--primary-light);
-  color: var(--primary-color);
+  color: var(--accent-text);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -719,7 +730,7 @@ body {
 .header-search:focus-within {
   background-color: var(--panel-bg);
   border-color: var(--primary-color);
-  box-shadow: 0 0 0 3px rgba(68, 84, 106, 0.15);
+  box-shadow: 0 0 0 3px var(--focus-ring);
 }
 
 .header-search input {
@@ -823,6 +834,7 @@ body {
               color var(--transition-fast) ease,
               transform var(--transition-fast) var(--ease-out);
   border: 1px solid transparent;
+  background-color: transparent; /* 560.2: a bare .btn showed the browser's grey */
   user-select: none;
   -webkit-tap-highlight-color: transparent;
 }
@@ -893,33 +905,37 @@ body {
   margin-bottom: 24px;
 }
 
-/* 287.1 (user 2026-11-26: every page reflows "like a river" at any zoom): a
-   card's parts (label, value, note) sit side by side while they fit and wrap
-   onto the next line when they do not. Words stay whole: break-word splits one
-   only when it alone is wider than the card (a long code or address), where
-   "anywhere" let the row squeeze each part down to a letter ("Clie nts"). */
+/* 560.3: one figure tile on every screen: the figure, its label under it, a
+   note last, whatever order the screen wrote them in. Before, each Home drew
+   its own (label first, label beside, figure in another font).
+   287.1 (user 2026-11-26: every page reflows "like a river" at any zoom): words
+   stay whole; break-word splits one only when it alone is wider than the card
+   (a long code or address), where "anywhere" gave "Clie nts". */
 .stat-card {
   background-color: var(--panel-bg);
   border: 1px solid var(--border-color);
   border-radius: 8px;
-  padding: 20px;
+  padding: 14px 16px;
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 6px 16px;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
   box-shadow: var(--shadow-sm);
 }
-.stat-card > * { min-width: 0; overflow-wrap: break-word; }
+.stat-card > * { min-width: 0; max-width: 100%; overflow-wrap: break-word; }
+:is(.stat-card, .stat-info) > .stat-val { order: -1; }
 
 .stat-info {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 2px;
 }
 
 .stat-val {
   font-size: 24px;
   font-weight: 700;
+  line-height: 1.25;
+  font-variant-numeric: tabular-nums;
   color: var(--text-main);
 }
 
@@ -935,7 +951,7 @@ body {
 .stat-card[role="button"]:hover,
 .stat-card[role="button"]:focus-visible {
   border-color: var(--primary-color);
-  box-shadow: 0 0 0 3px rgba(68, 84, 106, 0.15);
+  box-shadow: 0 0 0 3px var(--focus-ring);
 }
 
 /* box-shadow is not repainted under forced-colors (Windows High Contrast) -
@@ -1005,6 +1021,8 @@ body {
 .home-stats-row .stat-card {
   max-width: 280px;
 }
+/* 560.3: five tiles fit one row from a small laptop up, two a row on a phone. */
+.home-stats-row { grid-template-columns: repeat(auto-fit, minmax(min(150px, 100%), 1fr)); }
 
 /* Data Table Panel */
 .table-panel {
@@ -1042,7 +1060,7 @@ body {
 
 .search-box:focus-within {
   border-color: var(--primary-color);
-  box-shadow: 0 0 0 3px rgba(68, 84, 106, 0.15);
+  box-shadow: 0 0 0 3px var(--focus-ring);
 }
 
 .search-box input {
@@ -1050,6 +1068,7 @@ body {
   background: transparent;
   outline: none;
   font-size: 13.5px;
+  color: var(--text-main);
   width: 100%;
 }
 
@@ -1092,6 +1111,11 @@ body {
 .table-panel:has(> table) {
   overflow-x: auto;
 }
+
+/* 560.2: a bare link or button takes the theme's colours, not the browser's blue and black. */
+:where(a) { color: var(--accent-text); }
+:where(button) { color: var(--text-main); }
+th small { font-size: 12px; }
 
 table {
   width: 100%;
@@ -1475,7 +1499,6 @@ tr:hover td {
   flex-direction: column;
   gap: 6px;
 }
-.form-group[hidden] { display: none; }
 
 .form-label {
   font-size: 13.5px;
@@ -1501,13 +1524,15 @@ tr:hover td {
   width: 100%;
 }
 
-.form-input::placeholder, .form-textarea::placeholder {
+/* Every box, not only .form-input: a bare one fell back to the browser's own grey. */
+::placeholder {
   color: var(--text-placeholder);
+  opacity: 1;
 }
 
 .form-input:focus, .form-select:focus, .form-textarea:focus {
   border-color: var(--primary-color);
-  box-shadow: 0 0 0 3px rgba(68, 84, 106, 0.15);
+  box-shadow: 0 0 0 3px var(--focus-ring);
 }
 
 /* Server-issued values (Stage 30.6): document numbers come from the tenant's
@@ -1567,29 +1592,9 @@ tr:hover td {
 }
 
 /* Toggle Switch */
-.toggle-group {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 4px 0;
-}
 
-.toggle-container {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
 
-.toggle-label {
-  font-size: 13.5px;
-  font-weight: 600;
-  color: var(--text-main);
-}
 
-.toggle-desc {
-  font-size: 12px;
-  color: var(--text-muted);
-}
 
 .switch {
   position: relative;
@@ -1643,7 +1648,8 @@ input:checked + .slider:before {
 }
 
 /* Utility Helpers */
-.hidden {
+.hidden,
+[hidden]:not(.pos-pay-rows > input) { /* a class that sets display beats the attribute's own rule */
   display: none !important;
 }
 
@@ -1664,7 +1670,7 @@ input:checked + .slider:before {
 /* A link to a saved document (view-document-links.js) - theme colour, not the
    browser's default blue, which is unreadable on the dark theme (Stage 84.4). */
 .doc-link {
-  color: var(--primary-color);
+  color: var(--accent-text);
 }
 
 /* A number past GST's 16 characters (Prefix Configurations, Stage 86.2). */
@@ -1698,6 +1704,7 @@ input:checked + .slider:before {
   border-radius: 4px;
   border: 1px solid var(--border-color);
   background: var(--panel-bg);
+  color: var(--text-main);
   cursor: pointer;
   font-size: 13.5px;
   font-weight: 500;
@@ -1864,7 +1871,7 @@ pre {
 }
 
 .custom-dialog-body a {
-  color: var(--primary-color);
+  color: var(--accent-text);
 }
 
 .custom-dialog-body small,
@@ -2027,35 +2034,8 @@ pre {
   break-after: page;
 }
 
-/* Stage 52 template designer canvas - a to-scale (4px/mm), draggable/
-   resizable positioning surface. First pointer-drag UI in this app; kept
-   deliberately plain (no library). */
-.sticker-designer-el {
-  position: absolute;
-  box-sizing: border-box;
-  border: 1px dashed #94a3b8;
-  background: rgba(59, 130, 246, 0.06);
-  cursor: move;
-  overflow: hidden;
-}
-
-.sticker-designer-el.selected {
-  border: 2px solid var(--primary-color, #2563eb);
-  background: rgba(37, 99, 235, 0.1);
-}
-
-.sticker-designer-resize-handle {
-  position: absolute;
-  right: -4px;
-  bottom: -4px;
-  width: 10px;
-  height: 10px;
-  background: var(--primary-color, #2563eb);
-  border-radius: 2px;
-  cursor: nwse-resize;
-}
-
 @media print {
+  :root, :root[data-theme] { color-scheme: light; } /* paper is white in either theme */
   body > *:not(#sticker-print-area):not(#receipt-print-area):not(#invoice-print-area):not(#bol-print-area) {
     display: none !important;
   }
@@ -2228,7 +2208,7 @@ pre {
   background: var(--bg-color);
   border: 1px solid var(--border-color);
   border-radius: 8px;
-  font-family: var(--font-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
+  font-family: var(--font-numeric);
   font-size: 13.5px;
   letter-spacing: 0.04em;
   white-space: normal;
@@ -2286,14 +2266,14 @@ pre {
   border: 1px solid var(--border-color);
   border-radius: 999px;
   background: transparent;
-  color: var(--primary-color);
+  color: var(--accent-text);
   font: inherit;
   font-size: 12px;
   font-weight: 600;
   line-height: 1.6;
   cursor: pointer;
 }
-.toast-action:hover { background: var(--hover-bg, rgba(0, 0, 0, 0.05)); }
+.toast-action:hover { background: var(--surface-subtle); }
 
 .toast-danger { border-left-color: var(--danger-color); }
 .toast-warning { border-left-color: var(--warning-color); }
@@ -2370,7 +2350,7 @@ pre {
 }
 
 .empty-state-link {
-  color: var(--primary-color);
+  color: var(--accent-text);
   font-weight: 600;
   text-decoration: none;
   cursor: pointer;
@@ -2414,7 +2394,7 @@ pre {
 /* 303.1: the create row under results that only partly match the typed name. */
 .typeahead-item-create {
   border-top: 1px solid var(--border-color);
-  color: var(--primary-color);
+  color: var(--accent-text);
   font-weight: 600;
   white-space: normal;
   overflow-wrap: anywhere;
@@ -2451,34 +2431,6 @@ pre {
 
 /* 349.1: the Query plan box's SQL suggestions - the picker menu at the caret,
    a name and what it is (column type, table, keyword). */
-.sql-assist-menu {
-  min-width: 240px;
-  max-width: min(480px, calc(100vw - 8px));
-}
-.sql-assist-item {
-  display: flex;
-  justify-content: space-between;
-  gap: 16px;
-  padding: 5px 10px;
-  font-family: monospace;
-  font-size: 12px;
-}
-.sql-assist-item > span:first-child {
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-.sql-assist-hint {
-  flex-shrink: 0;
-  max-width: 45%;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  color: var(--text-muted);
-}
-.sql-assist-item.active .sql-assist-hint,
-.sql-assist-item:hover .sql-assist-hint {
-  color: inherit;
-  opacity: 0.85;
-}
 
 /* No number spinners anywhere (user rule 2026-10-17) */
 input[type=number]::-webkit-inner-spin-button, input[type=number]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
@@ -2666,11 +2618,6 @@ input.form-input.num {
   margin-bottom: 16px;
 }
 
-.po-composer-head h2 {
-  font-size: 18px;
-  font-weight: 700;
-  margin: 0;
-}
 
 .po-header-grid {
   display: grid;
@@ -2722,19 +2669,7 @@ input.form-input.num {
   color: var(--warning-strong);
 }
 
-.po-override {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  font-weight: 600;
-  white-space: nowrap;
-  cursor: pointer;
-}
 
-.po-override input {
-  width: auto;
-  margin: 0;
-}
 
 .po-lines-head {
   display: flex;
@@ -2826,25 +2761,8 @@ input.form-input.num {
   font-size: 13.5px;
 }
 
-.po-total-row {
-  display: flex;
-  justify-content: space-between;
-  gap: 24px;
-  padding: 4px 0;
-  color: var(--text-muted);
-  font-variant-numeric: tabular-nums;
-}
 
-.po-total-grand {
-  margin-top: 6px;
-  padding-top: 8px;
-  border-top: 1px solid var(--border-color);
-  font-size: 18px;
-  font-weight: 700;
-  color: var(--text-main);
-}
 
-.po-total-mode,
 .po-total-hint {
   margin-top: 8px;
   font-size: 12px;
@@ -3069,7 +2987,6 @@ body {
 /* Money and quantity columns in the platform's mono face, with tabular
    figures, so a column of numbers lines up digit for digit. */
 .po-lines .num,
-.po-total-row,
 td.num {
   font-variant-numeric: tabular-nums;
   font-feature-settings: "tnum" 1;
@@ -3171,7 +3088,7 @@ td .setup-hint.visible:not(.setup-hint-missing) { top: auto; bottom: 100%; }
   margin-left: 4px;
   padding: 2px;
   border-radius: 3px;
-  color: var(--primary-color);
+  color: var(--accent-text);
   vertical-align: -2px;
   transition: background-color var(--transition-fast) ease, color var(--transition-fast) ease;
 }
@@ -3310,7 +3227,7 @@ td .setup-hint.visible:not(.setup-hint-missing) { top: auto; bottom: 100%; }
   grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
   gap: 16px;
   padding-bottom: 16px;
-  border-bottom: 1px solid var(--border);
+  border-bottom: 1px solid var(--border-color);
 }
 
 .oms-detail-empty {
@@ -3452,11 +3369,18 @@ html[data-boot~="snap"] #login-screen.hidden ~ #app-root.hidden :is(.sidebar > :
     height: 100%;
     max-width: 86vw;
     transform: translateX(-100%);
-    transition: transform var(--transition-speed) ease;
-    box-shadow: 4px 0 24px rgba(15, 23, 42, 0.18);
+    /* 560.1: hidden while closed - its shadow lay down the left edge of every
+       page, and Tab walked through a menu nobody could see. */
+    visibility: hidden;
+    transition: transform var(--transition-speed) ease, visibility 0s linear var(--transition-speed);
   }
 
-  .app-container.nav-open .sidebar { transform: translateX(0); }
+  .app-container.nav-open .sidebar {
+    transform: translateX(0);
+    visibility: visible;
+    transition: transform var(--transition-speed) ease, visibility 0s;
+    box-shadow: 4px 0 24px rgba(15, 23, 42, 0.18);
+  }
   .app-container.nav-open .nav-scrim { display: block; }
 
   /* 353.2: a swipe that reaches the end of the page or the menu stops there,
@@ -3611,9 +3535,9 @@ th.row-actions-cell {
 }
 
 /* Shared date picker (57.6): the date input itself. The picker and the inline
-   quick-create dialog style themselves from view-pickers.js. The native input keeps its value and typing;
-   only the browser's own picker is swapped for this one. */
-input[type="date"][data-date-picker="1"] {
+   quick-create dialog style themselves from view-pickers.js. app.js makes each date
+   box a text box in the client's date order (ask 564). */
+input[data-date-picker="1"] {
   cursor: pointer;
   padding-right: 34px;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2364748b' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='4' width='18' height='18' rx='2'/%3E%3Cline x1='16' y1='2' x2='16' y2='6'/%3E%3Cline x1='8' y1='2' x2='8' y2='6'/%3E%3Cline x1='3' y1='10' x2='21' y2='10'/%3E%3C/svg%3E");
@@ -3621,7 +3545,6 @@ input[type="date"][data-date-picker="1"] {
   background-position: right 10px center;
   background-size: 16px 16px;
 }
-input[type="date"][data-date-picker="1"]::-webkit-calendar-picker-indicator { display: none; }
 
 /* 49.4.3: classes that replace inline style attributes in the cold core (generated by hash of the declarations). */
 .s-02213e.s-02213e.s-02213e { font-size: 13.5px; color: var(--warning-strong); margin: 0 0 12px; }
@@ -3786,3 +3709,96 @@ body:has(#read-only-banner) #busy-strip { bottom: 46px; }
 .btn + .btn-effect { margin-top: 4px; }
 .row-menu-effect { margin-top: 2px; }
 .oms-action-bar:has(.btn-with-effect) { align-items: flex-start; }
+
+/* 560.3: names the screens already used with no style behind them - a row of
+   controls, an error, an empty list, a button that reads as a link. */
+:where(.toolbar, .filter-bar, .form-row, .form-actions) { display: flex; flex-wrap: wrap; gap: 8px 12px; margin-bottom: 12px; }
+:where(.toolbar, .filter-bar) { align-items: stretch; }
+:where(.form-row, .form-actions) { align-items: flex-end; }
+:is(.toolbar, .filter-bar) > :is(.form-input, .form-select) { flex: 0 1 220px; width: auto; min-width: 120px; }
+:is(.toolbar, .filter-bar) > input[type="file"] { align-self: center; max-width: 100%; }
+.panel-link { padding: 10px 16px; font-size: 13.5px; }
+.text-danger { color: var(--danger-strong); }
+:where(.empty-state, .empty-state-text) { padding: 24px 16px; text-align: center; color: var(--text-muted); }
+.btn-link { color: var(--accent-text); text-decoration: underline; padding-left: 0; padding-right: 0; }
+:where(.table-panel) > .btn { align-self: flex-start; } /* a panel is a column; a button in it is not a bar */
+.table-panel:not([style*="padding"]):has(> :is(.toolbar, .filter-bar)) { padding: 16px 20px; }
+.table-compact :is(th, td) { padding-top: 6px; padding-bottom: 6px; }
+td .badge { white-space: nowrap; } /* a pill in two lines is not a pill */
+/* 560.3: a tile that is only a way to another screen (Finance home). */
+.link-tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(200px, 100%), 1fr)); gap: 12px; }
+.link-tile {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 52px;
+  padding: 10px 14px;
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  color: var(--text-main);
+  font-weight: 600;
+  text-decoration: none;
+}
+.link-tile::after { content: '›'; color: var(--text-muted); font-size: 18px; }
+.link-tile:hover { border-color: var(--primary-color); background: var(--surface-subtle); }
+
+/* ===========================================================================
+   560.1: a phone. One row of top bar, less margin, tools side by side, so a
+   list's first row is near the top of the screen. Same controls as the desktop.
+   =========================================================================== */
+@media (max-width: 560px) {
+  .app-header { flex-wrap: nowrap; min-height: 56px; padding: 6px 10px; gap: 6px; }
+  .app-header .nav-toggle { margin-right: 0; }
+  .header-search { flex: 1 1 0; padding: 0 10px; margin-right: 0; }
+  .header-actions { flex: 0 0 auto; flex-wrap: nowrap; gap: 4px; }
+  .header-actions .btn-icon { width: 38px; min-width: 38px; padding: 0; justify-content: center; }
+  .header-actions .store-switch { margin-right: 0; }
+  .header-actions :is(.store-switch-btn, .store-switch-name) { width: auto; max-width: 92px; padding: 0 8px; gap: 4px; }
+  .header-actions .store-switch-btn svg { display: none; }
+  /* While the search box is in use it has the whole bar. */
+  .app-header:has(.header-search:focus-within) .header-actions { display: none; }
+
+  .page-container { --view-pad-top: 12px; --view-gap: 12px; padding: 0 12px 16px; }
+  .page-header { gap: 8px; margin-bottom: 0; }
+  input:placeholder-shown { text-overflow: ellipsis; }
+
+  .dashboard-stats-row { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-bottom: 12px; }
+  .stat-card { padding: 10px 12px; max-width: none; }
+  .stat-val { font-size: 18px; }
+  .home-stats-row .stat-card { max-width: none; }
+  /* an odd last tile takes the whole row instead of leaving a hole beside it */
+  :is(.dashboard-stats-row, .crm-tiles) > :last-child:nth-child(odd) { grid-column: 1 / -1; }
+
+  .table-controls { padding: 10px 12px; gap: 8px; justify-content: flex-start; }
+  .table-controls .search-box { flex: 1 1 100%; width: auto; padding: 0 12px; }
+  .table-controls > :is(select, .form-select, .form-input) { flex: 1 1 0; min-width: 120px; width: auto; }
+  th { padding: 8px 10px; }
+  td { padding: 8px 10px; }
+}
+/* A 320 px window: two rows again rather than a search box nobody can read. */
+@media (max-width: 345px) {
+  .app-header { flex-wrap: wrap; }
+  .header-search { flex-basis: 140px; }
+}
+
+/* 560.1: a finger needs about 36 px. The small controls grow on a touch screen
+   only; text links grow by padding that takes no room in the line. The screens
+   with a scan box keep their own 44 px (370.8 above). */
+@media (pointer: coarse) {
+  /* :root, so a screen's own sheet, loaded later, does not win by its place. */
+  :root :is(.header-search, .search-box) input { min-height: 40px; }
+  :root .search-box { padding-top: 0; padding-bottom: 0; }
+  :root :is(.action-btn, .pagination-btn, .modal-close, .txn-tab, .sc-back, .sc-star, .row-menu-btn, .header-brand) { min-width: 36px; min-height: 36px; }
+  :root :is(.btn, summary, .crm-bar, .kb-nav-link, .kb-nav-anchor, .fx-chip) { min-height: 36px; }
+  :root .copy-chip { min-width: 36px; min-height: 36px; margin: -10px -10px -10px -4px; }
+  :root :is(.link-btn, .txn-crumb, .crm-crumb, .doc-link, .empty-state-link, .approval-ref, .page-title-section > a, td > a) { display: inline-block; padding-top: 9px; padding-bottom: 9px; margin-top: -9px; margin-bottom: -9px; }
+  :root:root input:is([type="checkbox"], [type="radio"]) { width: 24px; height: 24px; }
+  :root input[type="file"] { min-height: 36px; padding: 4px 0; }
+  :root .approval-ref { min-width: 24px; }
+  :root :is(.gs-tab, .crm-var) { min-height: 36px; padding-left: 12px; padding-right: 12px; }
+  :root :is(.kb-breadcrumb, .kb-pager) a { display: inline-block; padding: 8px 4px; }
+  :root:root .hs-dot { box-sizing: content-box; width: 10px; height: 10px; padding: 8px; background-clip: content-box; border-color: transparent; box-shadow: none; }
+  :root:root .hs-dot:not(.current) { background-color: var(--text-muted); }
+  :root tr[tabindex] > td { padding-top: 12px; padding-bottom: 12px; }
+}

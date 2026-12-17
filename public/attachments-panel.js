@@ -30,7 +30,7 @@ export async function renderAttachmentsPanel(holder, doctype, id, opts = {}) {
   holder.innerHTML = `<div class="att-panel">
     <strong>${esc(opts.title || 'Attached files')}</strong>
     ${files.length === 0 ? `<div class="text-muted">${esc(opts.empty || 'Nothing attached.')}</div>` : `<table><thead><tr><th>File</th><th>Size</th><th>Added by</th><th>Added</th><th></th></tr></thead><tbody>
-      ${files.map(f => `<tr><td>${esc(f.file_name)}</td><td>${size(f.size_bytes)}</td><td>${esc(f.uploaded_by || '')}</td><td>${esc((f.created_at || '').replace('T', ' ').slice(0, 16))}</td>
+      ${files.map(f => `<tr><td>${esc(f.file_name)}</td><td>${size(f.size_bytes)}</td><td>${esc(f.uploaded_by || '')}</td><td>${esc(formatDateTime(f.created_at || ''))}</td>
         <td><button type="button" class="action-btn" data-att-view="${esc(f.id)}">View</button>${f.can_remove ? ` <button type="button" class="action-btn" data-att-remove="${esc(f.id)}">Remove</button>` : ''}</td></tr>`).join('')}
     </tbody></table>`}
     ${body.can_add ? `<div class="att-add">

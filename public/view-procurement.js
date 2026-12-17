@@ -3684,7 +3684,7 @@ function renderGRNLinesList() {
               ${grnMultiPO ? `<td class="s-fc459a">${copyableCell(line.po_id, line.po_id)}</td>` : ''}
               <td>${escapeHTMLText(info(line.sku).name || '')}</td>
               <td>${escapeHTMLText(info(line.sku).design || '') || '<span class="text-muted">&mdash;</span>'}</td>
-              <td class="s-355794">${escapeHTMLText(line.sku)}${line.barcode && line.barcode !== line.sku ? `<div><span class="badge badge-secondary s-263f9c">${line.barcode}</span></div>` : ''}</td>
+              <td class="s-355794">${escapeHTMLText(line.sku)}${line.barcode && line.barcode !== line.sku ? `<div><span class="badge badge-secondary s-263f9c">${escapeHTMLText(line.barcode)}</span></div>` : ''}</td>
               ${attrCols.map(c => `<td>${escapeHTMLText((info(line.sku).attrs || {})[c.code] || '')}</td>`).join('')}
               ${grnHasBatches ? `<td>${batchCellHTML({ batch_no: line.batch_no, expiry_date: line.expiry_date })}</td>` : ''}
               ${grnHasSerials ? `<td>${line.serial_numbers && line.serial_numbers.length ? `<span class="badge badge-secondary" title="${line.serial_numbers.map(escapeHTMLText).join(', ')}">${line.serial_numbers.length} unit(s)</span>` : ''}</td>` : ''}
@@ -4710,7 +4710,7 @@ function renderASNLinesList() {
       <tbody>
         ${asnLineItems.map((line, idx) => `
           <tr>
-            <td class="s-355794">${line.sku}</td>
+            <td class="s-355794">${escapeHTMLText(line.sku)}</td>
             <td>${line.qty}</td>
             <td><button class="action-btn action-btn-danger" type="button" ${actionAttrs('removeASNLine', [idx])}>Remove</button></td>
           </tr>

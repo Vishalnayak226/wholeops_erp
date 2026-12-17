@@ -39,7 +39,7 @@ export async function renderMarketHarvest(container) {
         : '<p class="text-muted">Only an admin can start a run.</p>';
     const runRows = runs.length
       ? `<div class="table-wrapper"><table><thead><tr><th>Started</th><th>By</th><th>Result</th></tr></thead><tbody>${runs.map(r =>
-        `<tr><td>${esc(String(r.created_at || '').replace('T', ' ').slice(0, 16))}</td><td>${esc(r.actor)}</td><td>${logLine(r)}</td></tr>`).join('')}</tbody></table></div>`
+        `<tr><td>${esc(formatDateTime(r.created_at || ''))}</td><td>${esc(r.actor)}</td><td>${logLine(r)}</td></tr>`).join('')}</tbody></table></div>`
       : '<p class="text-muted">No runs yet.</p>';
     const priceRows = prices.length
       ? `<div class="table-wrapper"><table><thead><tr><th>Product</th><th>Brand</th><th>Price</th><th>MRP</th><th>Off %</th><th>Rating</th><th>Keyword</th><th>Date</th></tr></thead><tbody>${prices.map(p =>

@@ -532,24 +532,39 @@ func postApprovedPriceListVersion(tenantID, versionID string) {
 }
 
 // ResolvePriceForSKU finds the Approved PriceListVersion for priceListCode
-// whose effective window contains asOfDate and returns that SKU's price -
+// whose effective window contains asOfDate and returns that SKU's price with
+// GST, as the till and the web sell (price_list_gst.go) -
 // ResolveExchangeRate's own findExchangeRate query shape (engines/currency.go).
 func ResolvePriceForSKU(tenantID, priceListCode, sku, asOfDate string) (price float64, found bool, err error) {
-	prices, err := PriceListPrices(tenantID, priceListCode, asOfDate)
+	prices, says, err := listedPrices(tenantID, priceListCode, asOfDate)
 	if err != nil {
 		return 0, false, err
 	}
-	price, found = prices[sku]
-	return price, found, nil
+	if price, found = prices[sku]; !found {
+		return 0, false, nil
+	}
+	if price, err = priceWithGSTAs(tenantID, sku, says, price, true); err != nil {
+		return 0, false, err
+	}
+	return price, true, nil
 }
 
-// PriceListPrices is every SKU's price on the price list's version in force
-// on asOfDate, read once: a channel pushing a whole catalogue (402.2) asks
-// for thousands of SKUs. A list with no version in force is empty.
+// PriceListPrices is every SKU's price with GST on the price list's version in
+// force on asOfDate, read once: a channel pushing a whole catalogue (402.2)
+// asks for thousands of SKUs. A list with no version in force is empty.
 func PriceListPrices(tenantID, priceListCode, asOfDate string) (map[string]float64, error) {
+	prices, says, err := listedPrices(tenantID, priceListCode, asOfDate)
+	if err != nil || !gstDiffers(says, true) {
+		return prices, err
+	}
+	return pricesWithGST(tenantID, prices)
+}
+
+// listedPrices is the list as it was typed, and what it says about GST.
+func listedPrices(tenantID, priceListCode, asOfDate string) (map[string]float64, string, error) {
 	schema, err := db.GetTenantSchema(tenantID)
 	if err != nil {
-		return nil, err
+		return nil, "", err
 	}
 	prices := map[string]float64{}
 	if asOfDate == "" {
@@ -560,21 +575,21 @@ func PriceListPrices(tenantID, priceListCode, asOfDate string) (map[string]float
 	// within a since-superseded version's own (now-truncated) effective
 	// window must still resolve to what was really priced then, e.g. for a
 	// backdated document. Only Draft/Pending Approval/Rejected are excluded.
-	var itemsRaw string
+	var itemsRaw, says string
 	err = db.DB.QueryRow(fmt.Sprintf(`
-		SELECT data->>'items' FROM %s.documents
+		SELECT data->>'items', COALESCE(data->>'rates_include_gst', '') FROM %s.documents
 		WHERE doctype = 'PriceListVersion' AND deleted_at IS NULL AND status IN ('Approved', 'Superseded')
 		  AND data->>'price_list_code' = $1 AND COALESCE(data->>'vendor','') = ''
 		  AND data->>'effective_from' <= $2
 		  AND (COALESCE(data->>'effective_to','') = '' OR data->>'effective_to' >= $2)
 		ORDER BY data->>'effective_from' DESC LIMIT 1`, schema),
-		priceListCode, asOfDate).Scan(&itemsRaw)
+		priceListCode, asOfDate).Scan(&itemsRaw, &says)
 	if err != nil {
-		return prices, nil
+		return prices, "", nil
 	}
 	var items []map[string]interface{}
 	if err := json.Unmarshal([]byte(itemsRaw), &items); err != nil {
-		return prices, nil
+		return prices, "", nil
 	}
 	for _, item := range items {
 		if customerRowOnly(item) { // 148.26: a karat / weight band or quota row is the B2B resolver's
@@ -585,7 +600,7 @@ func PriceListPrices(tenantID, priceListCode, asOfDate string) (map[string]float
 			prices[sku], _ = parityNumber(item["price"])
 		}
 	}
-	return prices, nil
+	return prices, says, nil
 }
 
 func init() {

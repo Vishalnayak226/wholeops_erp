@@ -600,7 +600,7 @@ function previewEditPrefix() {
   stores.forEach((st, i) => {
     const cell = document.querySelector(`#edit-prefix-stores [data-store-sample="${i}"]`);
     if (!cell) return;
-    cell.textContent = prefixConfigSample(s, st);
+    cell.title = cell.textContent = prefixConfigSample(s, st);
     cell.classList.toggle('series-too-long', !seriesNumberOK(s, cell.textContent));
   });
   const status = document.getElementById('edit-prefix-length');
@@ -814,10 +814,10 @@ window.openApprovalRuleModal = function(ruleId) {
       <div class="modal-header"><h3 class="modal-title">${rule ? 'Edit' : 'New'} Approval Rule</h3><button type="button" class="modal-close" aria-label="Close">×</button></div>
       <form>
         <div class="modal-body">
-          <div class="form-group"><label class="form-label">Doctype</label><input type="text" class="form-input" id="ar-doctype" value="${rule ? escapeHTMLText(rule.doctype) : ''}" placeholder="e.g. PurchaseOrder" required></div>
-          <div class="form-group"><label class="form-label">Min Amount</label><input type="number" step="0.01" class="form-input" id="ar-min" value="${rule ? rule.min_amount : '0'}" required></div>
-          <div class="form-group"><label class="form-label">Max Amount (blank = no upper bound)</label><input type="number" step="0.01" class="form-input" id="ar-max" value="${rule && rule.max_amount != null ? rule.max_amount : ''}"></div>
-          <div class="form-group"><label class="form-label">Required Role</label><select class="form-select" id="ar-role">${roleOptions}</select></div>
+          <div class="form-group"><label class="form-label" for="ar-doctype">Doctype</label><input type="text" class="form-input" id="ar-doctype" value="${rule ? escapeHTMLText(rule.doctype) : ''}" placeholder="e.g. PurchaseOrder" required></div>
+          <div class="form-group"><label class="form-label" for="ar-min">Min Amount</label><input type="number" step="0.01" class="form-input" id="ar-min" value="${rule ? rule.min_amount : '0'}" required></div>
+          <div class="form-group"><label class="form-label" for="ar-max">Max Amount (blank = no upper bound)</label><input type="number" step="0.01" class="form-input" id="ar-max" value="${rule && rule.max_amount != null ? rule.max_amount : ''}"></div>
+          <div class="form-group"><label class="form-label" for="ar-role">Required Role</label><select class="form-select" id="ar-role">${roleOptions}</select></div>
         </div>
         <div class="modal-footer"><button type="button" class="btn btn-secondary">Cancel</button><button type="submit" class="btn btn-primary">Save Rule</button></div>
       </form>
@@ -1018,7 +1018,7 @@ async function renderExtensionHooksView(container) {
               <td class="s-e6d304">${escapeHTMLText(h.target_url)}</td>
               <td><span class="badge ${h.enabled ? 'badge-success' : 'badge-secondary'}">${h.enabled ? 'Enabled' : 'Disabled'}</span></td>
               <td>${h.timeout_ms}ms</td>
-              <td>${h.created_by || ''}</td>
+              <td>${escapeHTMLText(h.created_by || '')}</td>
               <td>${h.created_at ? formatDateTime(h.created_at) : ''}</td>
               <td>
                 <button class="action-btn" ${actionAttrs('viewExtensionHookLog', [h.id])}>View Log</button>
@@ -1361,7 +1361,6 @@ async function renderLogHubView(container) {
   function renderAuditPane() {
     tabContent.innerHTML = `
       <div class="table-panel">
-        <h3 class="s-d965ea">Audit Logs</h3>
         ${auditLoadFailed ? `<p class="s-3b614c">Failed to load audit logs. <button class="btn btn-outline btn-sm" ${actionAttrs('renderView', ['audit-logs'])}>Try Again</button></p>` : ''}
         <div class="table-wrapper">
           <table>
@@ -1396,7 +1395,6 @@ async function renderLogHubView(container) {
     const canResolve = !!state.permissions.isSuperAdmin;
     tabContent.innerHTML = `
       <div class="table-panel">
-        <h3 class="s-d965ea">Open errors</h3>
         ${sysLoadFailed ? `<p class="s-3b614c">Failed to load system logs. <button class="btn btn-outline btn-sm" ${actionAttrs('renderView', ['audit-logs'])}>Try Again</button></p>` : ''}
         <div class="table-wrapper">
           <table>
@@ -1475,7 +1473,6 @@ async function renderLogHubView(container) {
   function renderIntegrationPane() {
     tabContent.innerHTML = `
       <div class="table-panel">
-        <h3 class="s-d965ea">Integration Payloads</h3>
         ${intLoadFailed ? `<p class="s-3b614c">Failed to load integration logs. <button class="btn btn-outline btn-sm" ${actionAttrs('renderView', ['audit-logs'])}>Try Again</button></p>` : ''}
         <div class="table-wrapper">
           <table>
@@ -1496,7 +1493,7 @@ async function renderLogHubView(container) {
                   <td><span class="badge ${l.status === 'Dispatched' || l.status === 'Success' ? 'badge-success' : l.status === 'Failed' ? 'badge-danger' : 'badge-secondary'}">${escapeHTMLText(l.status)}</span></td>
                   <td>${escapeHTMLText(l.attempts)}</td>
                   <td class="s-9a3fc7" title="${escapeHTMLText(JSON.stringify(l.payload || {}))}">${escapeHTMLText(JSON.stringify(l.payload || {}))}</td>
-                  <td class="s-73e1c9">${escapeHTMLText(l.created_at)}</td>
+                  <td class="s-73e1c9">${escapeHTMLText(formatDateTime(l.created_at))}</td>
                   <td>
                     ${l.status === 'Failed' ? `<button class="btn btn-sm btn-outline" data-integration-retry-id="${escapeHTMLText(l.id)}">Retry</button>` : '<span class="s-adb23a">-</span>'}
                   </td>
@@ -1534,7 +1531,6 @@ async function renderLogHubView(container) {
     const manage = state.permissions.isAdmin || state.permissions.capabilities.has('jobs.manage');
     tabContent.innerHTML = `
       <div class="table-panel">
-        <h3 class="s-d965ea">Async Jobs</h3>
         ${jobsLoadFailed ? `<p class="s-3b614c">Failed to load async jobs. <button class="btn btn-outline btn-sm" id="log-hub-jobs-retry-btn">Try Again</button></p>` : ''}
         <div class="table-wrapper">
           <table>
@@ -1559,7 +1555,7 @@ async function renderLogHubView(container) {
                   <td>${j.attempts}/${j.max_attempts}</td>
                   <td>${j.progress_pct}%</td>
                   <td class="s-c6e5af" title="${escapeHTMLText(j.last_error || '')}">${escapeHTMLText(j.last_error || '-')}</td>
-                  <td class="s-73e1c9">${j.updated_at}</td>
+                  <td class="s-73e1c9">${escapeHTMLText(formatDateTime(j.updated_at))}</td>
                   <td>
                     ${manage && (j.status === 'Failed' || j.status === 'DeadLettered' || j.status === 'Cancelled') ? `<button class="btn btn-sm btn-outline" data-job-action="retry" data-job-id="${escapeHTMLText(j.id)}">Retry</button>` : ''}
                     ${manage && j.status === 'Quarantined' ? `<button class="btn btn-sm btn-outline" data-job-action="retry" data-job-id="${escapeHTMLText(j.id)}">Replay</button>` : ''}
@@ -2239,7 +2235,7 @@ async function renderConfigIntegrations(host) {
 }
 
 // 49.8.5: a credential's owner, last use and expiry on one short line.
-const cfgWhen = (v) => v ? String(v).slice(0, 16).replace('T', ' ') : '—';
+const cfgWhen = (v) => v ? formatDateTime(v) : '—';
 const cfgCredentialMeta = (row) => `${cfgEsc(row.saved_by || '—')} · ${cfgWhen(row.last_used_at)} · ${row.expired ? '<span class="badge badge-danger">Expired</span>' : cfgWhen(row.expires_at)}`;
 
 function configIntegrationSectionHtml(def, rows, unavailable) {
@@ -2569,7 +2565,7 @@ async function renderSystemStatusView(container) {
               <td class="s-3aae58">${escapeHTMLText((d.git_commit || '').slice(0, 10))}</td>
               <td>${escapeHTMLText(d.app_version || '')}</td>
               <td>${escapeHTMLText(d.promoted_by || '')}</td>
-              <td class="s-73e1c9">${escapeHTMLText(d.promoted_at || '')}</td>
+              <td class="s-73e1c9">${escapeHTMLText(d.promoted_at ? formatDateTime(d.promoted_at) : '')}</td>
             </tr>
           `).join('')}
         </tbody>
@@ -2591,7 +2587,7 @@ async function renderSystemStatusView(container) {
               <td><span class="badge ${d.build_status === 'passed' ? 'badge-success' : d.build_status === 'failed' ? 'badge-danger' : 'badge-secondary'}">${escapeHTMLText(d.build_status)}</span></td>
               <td class="s-3aae58">${escapeHTMLText((d.git_commit || '').slice(0, 10))}</td>
               <td>${escapeHTMLText(d.promoted_by || '')}</td>
-              <td class="s-73e1c9">${escapeHTMLText(d.promoted_at || '')}</td>
+              <td class="s-73e1c9">${escapeHTMLText(d.promoted_at ? formatDateTime(d.promoted_at) : '')}</td>
               <td class="s-8cadba">${escapeHTMLText(d.notes || '')}</td>
             </tr>
           `).join('')}
@@ -2617,8 +2613,8 @@ async function renderSystemStatusView(container) {
                 ${o.code ? `<div class="s-292a21">${escapeHTMLText(o.code)}: ${escapeHTMLText(o.message || '')}</div>` : ''}
               </td>
               <td class="s-8cadba">${escapeHTMLText(o.detail || '')}</td>
-              <td class="s-73e1c9">${o.started_at || ''}</td>
-              <td class="s-73e1c9">${o.finished_at || ''}</td>
+              <td class="s-73e1c9">${o.started_at ? escapeHTMLText(formatDateTime(o.started_at)) : ''}</td>
+              <td class="s-73e1c9">${o.finished_at ? escapeHTMLText(formatDateTime(o.finished_at)) : ''}</td>
             </tr>
           `).join('')}
         </tbody>
@@ -2756,7 +2752,7 @@ async function renderTenantEntitlementsView(container) {
     <label class="stat-label s-3bcc24" for="tenant-entitlements-select">Tenant</label>
     <select id="tenant-entitlements-select" class="form-select s-43f22a">
       <option value="">Select a tenant...</option>
-      ${tenants.map(t => `<option value="${t.tenant_id}">${t.name} (${t.tenant_id})</option>`).join('')}
+      ${tenants.map(t => `<option value="${escapeHTMLText(t.tenant_id)}">${escapeHTMLText(t.name)} (${escapeHTMLText(t.tenant_id)})</option>`).join('')}
     </select>
   `;
   container.appendChild(pickerPanel);
@@ -2915,7 +2911,7 @@ async function renderTenantUsageView(container) {
             const otherLimits = Object.entries(t.configured_limits || {}).filter(([k]) => k !== 'max_users');
             return `
               <tr>
-                <td class="s-eed0f8">${t.name} <span class="s-9b0454">(${t.tenant_id})</span></td>
+                <td class="s-eed0f8">${escapeHTMLText(t.name)} <span class="s-9b0454">(${escapeHTMLText(t.tenant_id)})</span></td>
                 <td><span class="badge ${usersBadge}">${t.active_users}${maxUsers != null ? ' / ' + maxUsers : ''}</span></td>
                 <td><span class="badge ${concurrencyBadge}">${t.in_flight_requests} / ${t.concurrency_cap}</span></td>
                 <td>${otherLimits.length === 0 ? '<span class="s-adb23a">-</span>' : otherLimits.map(([k, v]) => `<span class="badge badge-secondary s-c6b76b">${k}: ${v}</span>`).join('')}</td>

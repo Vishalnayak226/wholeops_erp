@@ -3,7 +3,7 @@
 // are published by the loader for legacy cross-view calls.
 // Stage 69: each tab that records something is a list with + New, the form a
 // page of its own (txn-screen.js, the standard ERP shape).
-const { txnPagedSection, txnRestorePane, txnDone, txnPageOf } = await import('./txn-screen.js' + new URL(import.meta.url).search);
+const { txnPagedSection, txnRestorePane, txnDone, txnPageOf, onePageTitle } = await import('./txn-screen.js' + new URL(import.meta.url).search);
 
 let currentHRTab = 'attendance';
 const HR_TABS = [
@@ -12,6 +12,7 @@ const HR_TABS = [
   { id: 'leave', label: 'Leave' },
   { id: 'payroll-export', label: 'Payroll Export' },
   { id: 'roster', label: 'Shift Roster' },
+  { id: 'give-shifts', label: 'Give shifts' }, // 562.9: opened from the roster
   { id: 'payroll', label: 'Payroll' },
   { id: 'loans', label: 'Loans/Advances' },
   { id: 'payroll-tax', label: 'Tax & Benefits' },
@@ -33,7 +34,7 @@ const HR_TABS = [
 ];
 // Stage 55.14: the doctype each tab reads, for hiding what a role cannot open.
 const HR_TAB_DOCTYPE = {
-  attendance: 'Attendance', leave: 'Leave', roster: 'ShiftAssignment', payroll: 'Payslip',
+  attendance: 'Attendance', leave: 'Leave', roster: 'ShiftAssignment', 'give-shifts': 'ShiftAssignment', payroll: 'Payslip',
   'payroll-export': 'Payslip', loans: 'EmployeeLoan', onboarding: 'OnboardingChecklist',
   calibration: 'Appraisal', 'payroll-tax': 'Payslip', appraisals: 'Appraisal', training: 'TrainingRecord', grievances: 'Grievance', people: 'Employee',
   // 288.2: the pages split out of Calibration, Tax & Benefits and People.
@@ -48,7 +49,9 @@ const HR_PAYROLL_TABS = ['payroll', 'payroll-export', 'loans', 'payroll-tax', 'p
 const HR_ADMIN_TABS = ['onboarding-login', 'joiner'];
 const hrCanRunPayroll = () => state.permissions.isAdmin || state.permissions.capabilities.has('hr.payroll');
 // Stage 151: each tab is its own HRM sidebar entry ("hr:<tab>"), so the tab strip is gone.
-const hrMenuId = tab => tab === 'my-requests' ? 'menu-hr' : `menu-hr-${tab}`;
+const hrMenuId = tab => tab === 'my-requests' ? 'menu-hr' : `menu-hr-${tab === 'give-shifts' ? 'roster' : tab}`;
+// 562.2, 562.3, 562.9: the many-people-in-one-press pages.
+const hrDay = () => import('./view-hr-day.js' + new URL(import.meta.url).search);
 const hrReload = () => renderView(`hr:${currentHRTab}`);
 // 288.2: the pages view-hr-pay-extras.js and view-hr-people.js draw, by tab.
 const HR_EXTRA_PAGES = {
@@ -79,7 +82,7 @@ async function renderHRView(container) {
   if (!visible.some(t => t.id === currentHRTab)) currentHRTab = (visible[0] || HR_TABS[HR_TABS.length - 1]).id;
   currentViewTab = currentHRTab;
   setActiveMenu(hrMenuId(currentHRTab));
-  if (currentHRTab === 'home') header.querySelector('.page-title').textContent = 'HRM home';
+  header.querySelector('.page-title').textContent = currentHRTab === 'home' ? 'HRM home' : HR_TABS.find(t => t.id === currentHRTab).label;
 
   // Stage 30.5.8: the whole Employee list used to be fetched here, on every
   // HR tab render, purely to build <option>s - including for the eight tabs
@@ -99,6 +102,13 @@ async function renderHRView(container) {
     currentSearchQuery = '';
     currentTablePage = 1;
     await renderLazyView('hr', container, LAZY_VIEW_MODULES['doctype-table']);
+    const add = container.querySelector('#doc-create-button');
+    if (add) { // 562.9: a week for the whole store, not a form per person per day
+      add.insertAdjacentHTML('beforebegin', `<button type="button" class="btn btn-primary" ${actionAttrs('renderView', ['hr:give-shifts'])}>Give shifts</button>`);
+      add.className = 'btn btn-outline';
+    }
+  } else if (currentHRTab === 'give-shifts') {
+    (await hrDay()).renderGiveShifts(container);
   } else if (currentHRTab === 'payroll') {
     await renderPayrollTab(container);
   } else if (currentHRTab === 'loans') {
@@ -126,6 +136,7 @@ async function renderHRView(container) {
   } else if (currentHRTab === 'my-requests') {
     await renderMyRequestsTab(container);
   }
+  onePageTitle(container); // 560.3: a page that draws its own title keeps only that one
 }
 
 // The employee picker, in one place (Stage 30.5.8).
@@ -204,8 +215,8 @@ ${employeePickerField('att-employee', '200px')}
       `).join('');
   html += `</tbody></table>`;
   listPanel.innerHTML = html;
-  container.appendChild(txnPagedSection({ id: 'hr-att', title: 'Attendance', page: 'Mark attendance', count: records.length,
-    newLabel: 'Mark Attendance', form: formPanel, list: listPanel, heading: 'h2' }));
+  container.appendChild(txnPagedSection({ id: 'hr-att', title: 'Attendance', count: records.length, list: listPanel, heading: 'h2',
+    forms: { new: ['Mark the day', (await hrDay()).attendanceDayForm(hrReload)], one: ['One person', formPanel] } }));
   txnRestorePane('hr-att');
 
   document.getElementById('att-save-btn').addEventListener('click', saveAttendance);
@@ -520,12 +531,13 @@ ${employeePickerField('payroll-run-employee', '200px')}
 
   const payslipsRes = await apiFetch('/api/v1/doc/Payslip');
   const payslips = payslipsRes && payslipsRes.ok ? await payslipsRes.json() : [];
+  const drafts = payslips.filter(p => p.status === 'Draft');
 
   const listPanel = document.createElement('div');
   listPanel.className = 'table-panel';
   let html = `
     <table>
-      <thead><tr><th>Payslip</th><th>Employee</th><th>Period</th><th>Gross</th><th>Deductions</th><th>Net Pay</th><th>Status</th><th></th></tr></thead>
+      <thead><tr><th>Payslip</th><th>Employee</th><th>Period</th><th>Gross</th><th class="num">Deductions</th><th>Net Pay</th><th>Status</th><th></th></tr></thead>
       <tbody>
   `;
   // Stage 55.14: the deductions between gross and net, itemised on hover.
@@ -538,9 +550,9 @@ ${employeePickerField('payroll-run-employee', '200px')}
           <td class="s-355794">${copyableCell(p.code || p.id, p.code || p.id)}</td>
           <td>${hrEsc(p.employee_id)}</td>
           <td>${hrEsc(p.period_from)} to ${hrEsc(p.period_to)}</td>
-          <td>${p.gross_pay ?? ''}</td>
-          <td title="${dedParts(p).map(([k, v]) => `${k} ${v}`).join(', ') || 'none'}">${dedParts(p).reduce((s, [, v]) => s + Number(v), 0) || 0}${dedParts(p).length ? ` <small>(${dedParts(p).map(([k]) => k).join(', ')})</small>` : ''}</td>
-          <td>${p.net_pay ?? ''}</td>
+          <td>${p.gross_pay == null ? '' : formatMoney(p.gross_pay)}</td>
+          <td class="num" title="${dedParts(p).map(([k, v]) => `${k} ${v}`).join(', ') || 'none'}">${formatMoney(dedParts(p).reduce((s, [, v]) => s + Number(v), 0))}${dedParts(p).length ? ` <small>(${dedParts(p).map(([k]) => k).join(', ')})</small>` : ''}</td>
+          <td>${p.net_pay == null ? '' : formatMoney(p.net_pay)}</td>
           <td><span class="badge ${p.status === 'Posted' ? 'badge-success' : 'badge-secondary'}">${hrEsc(p.status)}</span></td>
           <td>${p.status === 'Draft' ? `<button class="action-btn" ${actionAttrs('postPayslipToGL', [p.id])}>Post to GL</button>` : ''}</td>
         </tr>
@@ -549,11 +561,15 @@ ${employeePickerField('payroll-run-employee', '200px')}
   listPanel.innerHTML = html;
   container.appendChild(txnPagedSection({ id: 'hr-payroll', title: 'Payslips', page: 'Run payroll', count: payslips.length,
     newLabel: 'Run Payroll', form: formPanel, list: listPanel, heading: 'h2',
-    extra: '<button class="btn btn-outline" id="payroll-reconcile-btn">Reconcile payroll</button> ' }));
+    extra: `${drafts.length > 1 ? `<button class="btn btn-outline" id="payroll-post-all-btn">Post all ${drafts.length}</button> ` : ''}<button class="btn btn-outline" id="payroll-reconcile-btn">Reconcile payroll</button> ` }));
   txnRestorePane('hr-payroll');
+  document.getElementById('payroll-post-all-btn')?.addEventListener('click', async e => { // 562.3
+    if (await (await hrDay()).postAllPayslips(e.currentTarget, drafts.map(p => p.id), drafts.reduce((s, p) => s + Number(p.net_pay || 0), 0))) hrReload();
+  });
 
   document.getElementById('payroll-run-btn').addEventListener('click', runPayrollForEmployee);
   attachEmployeePicker('payroll-run-employee');
+  document.getElementById('payroll-run-employee').placeholder = 'Everyone';
   // Stage 55.14: a run defaults to last month - the period payroll is
   // normally run for - written as plain dates, so no time zone can move it.
   const now = new Date();
@@ -574,9 +590,13 @@ async function runPayrollForEmployee() {
   const employeeId = document.getElementById('payroll-run-employee').value;
   const periodFrom = document.getElementById('payroll-run-from').value;
   const periodTo = document.getElementById('payroll-run-to').value;
-  if (!employeeId || !periodFrom || !periodTo) {
-    errorEl.textContent = 'Employee, Period From, and Period To are all required.';
+  if (!periodFrom || !periodTo) {
+    errorEl.textContent = 'Period From and Period To are required.';
     errorEl.classList.remove('hidden');
+    return;
+  }
+  if (!employeeId) { // 562.3: no one chosen = everyone
+    if (await (await hrDay()).runPayrollForAll(document.getElementById('payroll-run-btn'), periodFrom, periodTo)) { txnDone('hr-payroll'); hrReload(); }
     return;
   }
 
@@ -1763,7 +1783,7 @@ async function renderGrievancesTab(container) {
   listPanel.className = 'table-panel';
   listPanel.innerHTML = `<div class="hr-bar">
       ${hrSelect('hr-grv-filter', 'Status', [['', 'All'], ...Object.keys(HR_GRV_STATE).map(s => [s, HR_GRV_STATE[s][0]])], hrGrvFilter, '200px')}</div>
-    ${access ? `<div id="hr-grv-access" class="hr-muted hr-pad">${hrEsc(hrGrievanceAccessText(access))}<br>${hrEsc(hrGrievanceYouText(access))}</div>` : ''}
+    ${access ? `<details id="hr-grv-access" class="hr-muted hr-pad"><summary>Who can read these</summary>${hrEsc(hrGrievanceAccessText(access))}<br>${hrEsc(hrGrievanceYouText(access))}</details>` : ''}
     <table><thead><tr><th>Case</th><th>Employee</th><th>Category</th><th>Status</th><th>Updated</th><th></th></tr></thead><tbody>
     ${shown.length === 0 ? `<tr><td colspan="6" class="s-306094">${records.length === 0 ? (you.all_cases ? 'No grievances have been raised.' : 'You have raised no grievance. Raise one from My Requests.') : 'No case matches this status.'}</td></tr>`
       : shown.map(r => {

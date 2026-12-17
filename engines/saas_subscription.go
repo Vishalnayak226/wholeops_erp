@@ -468,7 +468,7 @@ func HandleSaaSSubscriptionWebhook(eventID string, body []byte) (string, error) 
 		}
 		expl = "Active."
 		if periodEnd != nil {
-			expl = "Paid up to " + periodEnd.In(istZone).Format("2 Jan 2006") + "."
+			expl = "Paid up to " + periodEnd.In(istZone).Format("02/01/2006") + "."
 		}
 	case "subscription.pending":
 		state = SaaSStatePastDue
@@ -480,7 +480,7 @@ func HandleSaaSSubscriptionWebhook(eventID string, body []byte) (string, error) 
 		if pay.ErrorDescription != "" {
 			why = " (" + pay.ErrorDescription + ")"
 		}
-		expl = "The last payment failed" + why + ". Everything keeps working until " + grace.In(istZone).Format("2 Jan 2006") + "; pay by then to avoid suspension."
+		expl = "The last payment failed" + why + ". Everything keeps working until " + grace.In(istZone).Format("02/01/2006") + "; pay by then to avoid suspension."
 	case "subscription.halted":
 		state = SaaSStateSuspended
 		expl = "Payments kept failing, so the subscription was stopped. Your data is safe; pay to resume."
@@ -491,7 +491,7 @@ func HandleSaaSSubscriptionWebhook(eventID string, body []byte) (string, error) 
 			a = *periodEnd
 		}
 		access = &a
-		expl = "Cancelled. Access continues until " + a.In(istZone).Format("2 Jan 2006") + "."
+		expl = "Cancelled. Access continues until " + a.In(istZone).Format("02/01/2006") + "."
 	case "subscription.paused", "subscription.resumed", "subscription.updated":
 		if err := record(tenantID, "noted", ev.Event+" does not change access"); err != nil {
 			return "", err

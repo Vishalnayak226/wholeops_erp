@@ -134,6 +134,15 @@
 /* 267.1: a filter or search box in the bar is a box's width, not the row's. */
 .txn-actions select.form-input { width: auto; max-width: 100%; }
 .txn-actions input[type="search"].form-input { width: 200px; max-width: 100%; }
+/* 560.3: boxes and buttons on one line are one height (28, 32 and 34 before). */
+:is(.txn-actions, .page-section-actions, .oms-view-actions, .einv-filters) > :is(.btn, .form-input, .form-select) { align-self: stretch; }
+
+@media (max-width: 560px) {
+  .page-section-actions { margin-left: 0; }
+  .page-section-actions:has(> .form-input) { display: flex; flex: 1 1 100%; }
+  .page-section-actions > :is(.form-input, .form-select) { flex: 1 1 calc(50% - 4px); min-width: 0; }
+  .page-section-actions > input[type=search] { flex-basis: 100%; }
+}
 
 .txn-tabs {
   display: inline-flex;
@@ -218,7 +227,7 @@ details.txn-pop.txn-pop-warn > summary { background-color: var(--warning-soft-bg
   padding: 0 5px;
   border-radius: 9px;
   background-color: var(--primary-color);
-  color: #fff;
+  color: var(--on-primary);
   font-size: 12px;
   line-height: 18px;
   text-align: center;
@@ -432,7 +441,7 @@ details.txn-pop > .txn-pop-body {
   background: none;
   font: inherit;
   font-size: 14px;
-  color: var(--primary-color);
+  color: var(--accent-text);
   cursor: pointer;
   white-space: nowrap;
 }
@@ -442,7 +451,7 @@ details.txn-pop > .txn-pop-body {
 
 /* The list page's bar has no totals; its actions sit at the right edge. */
 .txn-bar > .txn-landing-only.btn,
-.txn-bar > .txn-actions.txn-landing-only { margin-left: auto; }
+.txn-bar > .txn-actions:is(.txn-landing-only, .txn-main-only) { margin-left: auto; }
 
 /* A paged section inside an ordinary page (HR, Expenses...): its own small
    bar above the list or the form. */
@@ -537,14 +546,14 @@ details.txn-pop > .txn-pop-body {
 
 /* Ask 215.2/215.4: the buyer GSTIN, its B2B line (opens the buyer's details)
    and the high-value rule the bill has reached. */
-.txn-screen .pos-gstin { text-transform: uppercase; font-family: var(--font-mono, monospace); }
+.txn-screen .pos-gstin { text-transform: uppercase; font-family: var(--font-numeric); }
 .pos-gstin-note {
   border: 0;
   background: none;
   padding: 0;
   font: inherit;
   text-align: left;
-  color: var(--primary-color);
+  color: var(--accent-text);
   text-decoration: underline;
   cursor: pointer;
 }
@@ -626,6 +635,7 @@ details.txn-pop > .txn-pop-body {
 .pos-savings ul { list-style: none; margin: 0; padding: 0; }
 .pos-savings li { display: grid; grid-template-columns: 1fr auto minmax(2.2em, auto); gap: 8px; align-items: center; font-size: 13.5px; padding: 2px 0; }
 .pos-savings-amt { font-variant-numeric: tabular-nums; text-align: right; }
+.pos-points-used.form-input { display: inline-block; width: 90px; margin-left: 6px; padding: 4px 8px; }
 .pos-savings-total { font-weight: 600; border-top: 1px solid var(--border-color); margin-top: 4px; padding-top: 4px; }
 .pos-savings-warn { color: var(--warning-color, #b26a00); font-size: 12px; }
 .pos-savings-foot { display: flex; flex-wrap: wrap; gap: 4px 12px; margin-top: 8px; }
@@ -687,10 +697,10 @@ details.txn-pop > .txn-pop-body {
 .gs-stepper { display: flex; flex-wrap: wrap; gap: 6px 18px; list-style: none; margin: 0; padding: 0; font-size: 13.5px; }
 .gs-step { color: var(--text-muted); }
 .gs-step.gs-done { color: var(--success-color, #1a7f37); }
-.gs-step.gs-now { color: var(--text-color); font-weight: 700; }
+.gs-step.gs-now { color: var(--text-main); font-weight: 700; }
 .gs-step.gs-viewing { text-decoration: underline; text-underline-offset: 4px; }
 .gs-facts, .gs-totals, .gs-summary { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 18px; font-size: 13.5px; }
-.gs-totals { padding: 8px 12px; border: 1px solid var(--border-color); border-radius: 8px; background: var(--surface-color, var(--bg-color)); }
+.gs-totals { padding: 8px 12px; border: 1px solid var(--border-color); border-radius: 8px; background: var(--bg-color); }
 .gs-status { margin-left: auto; color: var(--text-muted); }
 .gs-ok { color: var(--success-color, #1a7f37); }
 .gs-amber { color: var(--warning-color, #b26a00); }
@@ -713,8 +723,8 @@ details.txn-pop > .txn-pop-body {
 .gs-effect { font-size: 13.5px; display: flex; flex-direction: column; gap: 4px; }
 .gs-log summary { cursor: pointer; font-size: 13.5px; color: var(--text-muted); }
 .gs-tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
-.gs-tab { border: 1px solid var(--border-color); background: transparent; color: var(--text-color); border-radius: 999px; padding: 4px 12px; font-size: 13.5px; cursor: pointer; }
-.gs-tab.active { border-color: var(--primary-color); color: var(--primary-color); font-weight: 600; }
+.gs-tab { border: 1px solid var(--border-color); background: transparent; color: var(--text-main); border-radius: 999px; padding: 4px 12px; font-size: 13.5px; cursor: pointer; }
+.gs-tab.active { border-color: var(--primary-color); color: var(--accent-text); font-weight: 600; }
 .grn-all-title { font-size: 14px; margin: 14px 12px 6px; }
 /* Stage 74.1.6: a document's attached files (attachments-panel.js). */
 .att-panel { display: flex; flex-direction: column; gap: 6px; font-size: 13.5px; }

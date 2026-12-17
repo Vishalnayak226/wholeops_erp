@@ -1078,9 +1078,6 @@ function setPath(obj, path, v) {
   for (let i = 0; i < parts.length - 1; i++) o = o[parts[i]];
   o[parts[parts.length - 1]] = v;
 }
-function getPath(obj, path) {
-  return path.split('.').reduce((o, k) => (o == null ? o : o[k]), obj);
-}
 
 function readInput(inp) {
   if (inp.dataset.type === 'bool') return inp.checked;

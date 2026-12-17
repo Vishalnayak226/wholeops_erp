@@ -185,7 +185,7 @@ async function renderMarkdown(container) {
 async function renderDrift(container) {
   const channels = await getList('Channel');
   const host = document.createElement('div');
-  const bar = panel(`<div class="pd-bar"><h2>Listing drift</h2>
+  const bar = panel(`<div class="pd-bar">
     <select id="dr-ch" class="form-select" aria-label="Channel">${opts(channels, 'Channel')}</select>
     <button type="button" class="btn btn-outline btn-sm hidden" id="dr-refresh">Refresh</button></div><div id="dr-out"></div>`);
   host.appendChild(bar);

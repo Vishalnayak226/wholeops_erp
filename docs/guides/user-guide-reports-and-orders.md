@@ -47,7 +47,7 @@ Part 7 of 9 of the [User Guide](user-guide.md). Previous: [Master data](user-gui
 
 ### 9.1 Your report catalog
 
-Your company's own report catalog — the two report spreadsheets the ERP was set up against — is built in: **252 reports** under **Reports → Sales & POS, Inventory, Procurement & GRN, Stock Transfer, GST & Compliance, E-commerce & Integration, Master Data & Audit, MIS & Management, OMS, PIM / PIMS, Accounting, Expense Management, CRM, HRMS, Manufacturing** and **WMS** (each next to the older group it extends, so *Sales & POS* sits above *Sales*). Every report has exactly the catalog's columns, in the catalog's order and with its names, so a report exported to Excel lines up with the spreadsheet you know.
+Your company's own report catalog — the two report spreadsheets the ERP was set up against — is built in: **252 reports** under **Reports → Sales & POS, Inventory, Procurement & GRN, Stock Transfer, GST & Compliance, E-commerce & Integration, Master Data & Audit, MIS & Management, OMS, PIM / PIMS, Accounting, Expense Management, CRM, HRMS, Manufacturing** and **WMS** (each next to the older group it extends, so *Sales & POS* sits above *Sales*). Every report has exactly the catalog's columns, in the catalog's order and with its names, so a report exported to Excel lines up with the spreadsheet you know. In every report that lists items, each item property (Item Name, Design No, Barcode, Colour, Size and your own attributes) is its own column, on screen and in Excel, CSV and PDF.
 
 **Finance reports need a finance role (140.12):** the trial balance, ledgers, statements and every other Finance report - run, exported, scheduled or on a dashboard tile - carry the same right as the Finance screens, so a Cashier no longer sees them. **Day Book** (R5084) lists every voucher of a day, line by line, and balances. **Customer 360** picks its customer by name or number and **Segment Members** picks its segment from a list.
 
@@ -216,7 +216,7 @@ For a daily starting point, open **OMS → Home**: **Allocation or payment holds
 
 **Two phone numbers on an online order (215.15).** The order keeps the customer's phone cleaned (*9876543210*) and, when the website or marketplace sent it another way (*+91 98765 43210*), shows **Sent as** under it. The bill, the till search and Sales History use the cleaned one. A number from abroad is stored with its country and shows on the bill with its code (*+447700900123*).
 
-Filters you use repeatedly can be kept: set them up, then **Save this view** and give it a name. It reappears in the **Saved views…** dropdown. Views are private to you.
+Filters you use repeatedly can be kept: set them up, then **Save this view** and give it a name. It reappears in the **Saved views…** dropdown. Both are on the title line, beside **+ New Order**. Views are private to you. On a phone the filters fold behind **Filters (2)**, the number being how many are on; tap it to open them.
 
 **Did my marketplace order actually sync in?** Every order — however it arrived — has a **Source** column showing the system it came from and, underneath, **that system's own order id**. Find the channel's order number there and you have your answer; if it isn't there, it hasn't arrived. You don't need anyone to check a database for you.
 

@@ -31,12 +31,9 @@
    answer from the help pages. */
 .guide-list-menu { min-width: 240px; max-width: min(460px, calc(100vw - 8px)); }
 .guide-list-item { display: flex; justify-content: space-between; gap: 16px; }
-.guide-list-item > span:first-child { overflow: hidden; text-overflow: ellipsis; }
-.guide-list-hint { flex-shrink: 0; max-width: 55%; overflow: hidden; text-overflow: ellipsis; font-size: 12px; color: var(--text-muted); }
-.guide-list-item.active .guide-list-hint, .guide-list-item:hover .guide-list-hint { color: inherit; opacity: .85; }
 .guide-line { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; min-height: 20px; margin: 6px 0 10px; font-size: 13.5px; color: var(--text-muted); }
 .guide-line > span { min-width: 0; overflow-wrap: anywhere; }
 .guide-says { color: var(--text-main); }
 .guide-needs { color: var(--danger-color, #b42318); }
-.guide-undo { border: 0; background: none; padding: 2px 4px; color: var(--primary-color); font: inherit; text-decoration: underline; cursor: pointer; }
+.guide-undo { border: 0; background: none; padding: 2px 4px; color: var(--accent-text); font: inherit; text-decoration: underline; cursor: pointer; }
 .guide-answer { max-width: 78ch; }

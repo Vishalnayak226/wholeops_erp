@@ -177,7 +177,7 @@ async function drawTrace(target) {
     <div class="table-panel s-ef1f18">
       <h3 class="s-c477f7">Trace a request</h3>
       <div class="s-b32917">
-        <input class="form-input s-cdf035" data-sec="corr" placeholder="Reference from an error message">
+        <input class="form-input s-cdf035" data-sec="corr" aria-label="Reference" placeholder="Reference from an error message">
         <button class="btn btn-outline" data-sec="trace">Trace</button>
       </div>
       <div data-sec="trail" class="s-56f435"></div>

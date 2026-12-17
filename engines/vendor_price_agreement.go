@@ -65,6 +65,7 @@ type vendorAgreementRow struct {
 	BuyQty, GetQty         int
 	ValidFrom, ValidTo     string
 	CommitQty, CommitValue float64
+	RatesGST               string // "Yes", "No" or not said: does Price include GST
 }
 
 func (r vendorAgreementRow) from() string { return firstNonEmpty(r.ValidFrom, r.VersionFrom) }
@@ -84,7 +85,7 @@ func (r vendorAgreementRow) specificity() int {
 	return 1
 }
 
-func parseAgreementRows(versionID, from, to, itemsRaw string) []vendorAgreementRow {
+func parseAgreementRows(versionID, from, to, ratesGST, itemsRaw string) []vendorAgreementRow {
 	var raw []map[string]interface{}
 	if strings.TrimSpace(itemsRaw) == "" || json.Unmarshal([]byte(itemsRaw), &raw) != nil {
 		return nil
@@ -99,7 +100,7 @@ func parseAgreementRows(versionID, from, to, itemsRaw string) []vendorAgreementR
 			PackMultiple: int(numFromInterface(m["pack_multiple"])), CountAcross: strings.EqualFold(strings.TrimSpace(pimString(m["count_across_po"])), "yes"),
 			BuyQty: int(numFromInterface(m["buy_qty"])), GetQty: int(numFromInterface(m["get_qty"])),
 			ValidFrom: strings.TrimSpace(pimString(m["valid_from"])), ValidTo: strings.TrimSpace(pimString(m["valid_to"])),
-			CommitQty: numFromInterface(m["commit_qty"]), CommitValue: numFromInterface(m["commit_value"]),
+			CommitQty: numFromInterface(m["commit_qty"]), CommitValue: numFromInterface(m["commit_value"]), RatesGST: ratesGST,
 		})
 	}
 	return rows
@@ -116,7 +117,7 @@ func loadVendorAgreementRows(tenantID, vendor string) []vendorAgreementRow {
 	if err != nil {
 		return nil
 	}
-	rs, err := db.DB.Query(fmt.Sprintf(`SELECT id, COALESCE(data->>'effective_from',''), COALESCE(data->>'effective_to',''), COALESCE(data->>'items','')
+	rs, err := db.DB.Query(fmt.Sprintf(`SELECT id, COALESCE(data->>'effective_from',''), COALESCE(data->>'effective_to',''), COALESCE(data->>'rates_include_gst',''), COALESCE(data->>'items','')
 		FROM %s.documents WHERE doctype = 'PriceListVersion' AND deleted_at IS NULL AND status IN ('Approved','Superseded')
 		  AND data->>'vendor' = $1 ORDER BY id`, schema), vendor)
 	if err != nil {
@@ -125,9 +126,9 @@ func loadVendorAgreementRows(tenantID, vendor string) []vendorAgreementRow {
 	defer rs.Close()
 	var out []vendorAgreementRow
 	for rs.Next() {
-		var id, from, to, items string
-		if rs.Scan(&id, &from, &to, &items) == nil {
-			out = append(out, parseAgreementRows(id, from, to, items)...)
+		var id, from, to, ratesGST, items string
+		if rs.Scan(&id, &from, &to, &ratesGST, &items) == nil {
+			out = append(out, parseAgreementRows(id, from, to, ratesGST, items)...)
 		}
 	}
 	if err := rs.Err(); err != nil {
@@ -355,6 +356,10 @@ func StampPOPricing(tenantID string, payload map[string]interface{}) error {
 			rule, why := resolveAgreementRule(rows, a, asOf, basis)
 			priced, _ := l["price_locked"].(bool)
 			if rule != nil && !priced {
+				var err error // 556.16: on this PO's own footing, with or without GST
+				if rule.Price, err = purchasePriceAs(tenantID, sku, rule.RatesGST, rule.Price, ResolvePOGSTMode(tenantID, payload) == GSTModeInclusive); err != nil {
+					return err
+				}
 				rate := numFromInterface(l["rate"])
 				prev, hadPrev := l["agreement_rate"]
 				if rule.Price > 0 && (rate <= 0 || (hadPrev && rate == numFromInterface(prev))) {
@@ -591,7 +596,7 @@ func poLineUnitRate(l POLineInput) float64 {
 // window must neither overlap nor leave a gap.
 func ValidateVendorAgreementRows(payload map[string]interface{}) error {
 	itemsRaw, _ := payload["items"].(string)
-	rows := parseAgreementRows("v", pimString(payload["effective_from"]), pimString(payload["effective_to"]), itemsRaw)
+	rows := parseAgreementRows("v", pimString(payload["effective_from"]), pimString(payload["effective_to"]), "", itemsRaw)
 	for i, r := range rows {
 		label := fmt.Sprintf("row %d", i+1)
 		if r.specificity() == 1 && r.Price > 0 {

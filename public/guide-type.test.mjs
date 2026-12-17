@@ -7,6 +7,8 @@ import { slips, nearWord, nearNames } from './guide-spell.js';
 import { slotAt, complete, correct, reading, rank, nameFor } from './guide-type.js';
 import { noRight, notReady, notFound, failed, notRead, noFit, takes, broke, noDocument, noStore, notOffered } from './guide-why.js';
 
+globalThis.formatDay = d => d.split('-').reverse().join('/'); // app.js's own, in the default date order (564.2)
+
 const CUSTOMER = [{ name: 'name', label: 'Name', type: 'Data' }, { name: 'phone', label: 'Phone', type: 'Data' }, { name: 'city', label: 'City', type: 'Data' },
   { name: 'status', label: 'Status', type: 'Select', options: ['Active', 'Inactive'] }, { name: 'credit_limit', label: 'Credit Limit', type: 'Float' }];
 const known = {
@@ -114,7 +116,7 @@ test('what it understood, and what is missing', () => {
   assert.deepEqual(reading('order 5', known), { says: 'Order · 5 × ?', needs: ['an item', 'a supplier'], jobs: 1 });
   assert.deepEqual(reading('move 5 SKU-1 from HO', known).needs, ['the store it goes to']);
   assert.equal(reading('receive PO 42 then print stickers', known).jobs, 2);
-  assert.equal(reading('stock ledger report last month for HSR', known).says, 'Run report · stock ledger · 1 Nov to 30 Nov · BLR HSR');
+  assert.equal(reading('stock ledger report last month for HSR', known).says, 'Run report · stock ledger · 01/11/2026 to 30/11/2026 · BLR HSR');
   assert.deepEqual(reading('change phone of customer Ravi', known).needs, ['the new value']);
   assert.equal(reading('', known).says, '');
 });

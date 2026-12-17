@@ -26,6 +26,9 @@ async function renderDocTableView(container) {
     const { renderTemplatesPage } = await import('./templates-page.js' + new URL(import.meta.url).search);
     return renderTemplatesPage(container);
   }
+  if (currentDoctype === 'City') { // 563.2: the built-in cities are listed too
+    return (await import('./view-cities.js' + new URL(import.meta.url).search)).renderCitiesView(container);
+  }
   const doctypeAtRequestTime = currentDoctype;
   const pageAtRequestTime = currentTablePage;
   const searchAtRequestTime = currentSearchQuery;
@@ -83,28 +86,6 @@ async function renderDocTableView(container) {
     state.docSearchByNumber = dataRes.headers.get('X-Search-Scope') === 'number';
   }
   bulkSelectedDocIDs = new Set();
-
-  // Stay inside the PIM shell (title + sub-tab bar) for doctypes reached via
-  // a PIM tab, instead of this view's own header replacing it outright -
-  // otherwise clicking e.g. "Product Families" feels like it left PIM
-  // entirely for an unrelated full-page master list.
-  // 386.3: Channel reached through OMS or CRM (no PIM held) keeps this view's own header.
-  const reachedVia = (state.activeDoctypes.find(d => d.name === currentDoctype) || {}).module_key;
-  if (PIM_DOCTYPES.has(currentDoctype) && (!reachedVia || reachedVia === 'pim')) {
-    // Setup's direct Product Family/Attribute links can be the first PIM
-    // route a user opens. Since BLD-041 split PIM into its own native module,
-    // its shell header is not a global until that module has been imported.
-    // Load only the shared header here rather than making every Setup record
-    // screen eagerly fetch the PIM module.
-    try {
-      const pimModule = await loadViewModule('/view-pim.js?v=1');
-      pimModule.renderPIMShellHeader(container);
-    } catch (error) {
-      console.error('[BLD-041] PIM shell failed to load for a Setup record', error);
-      renderErrorPanel(container, 'The Product screen could not be started. Check your connection and try again.', () => renderView('doctype-table'));
-      return;
-    }
-  }
 
   // Stage 2026-09-22: shown only when this list was reached via a
   // "create the missing master" shortcut from inside another screen (e.g.
@@ -1133,7 +1114,7 @@ window.viewTaxonomyHistory = async function(id) {
   overlay.id = 'pim-history-modal';
   const rows = entries.length === 0
     ? `<tr><td colspan="3" class="text-center text-muted">No history recorded yet. Entries appear here the first time this record is edited.</td></tr>`
-    : entries.map(e => `<tr><td>${e.created_at || ''}</td><td>${escapeHTMLText(e.user_id || '')}</td><td>${escapeHTMLText(e.details || '')}</td></tr>`).join('');
+    : entries.map(e => `<tr><td>${e.created_at ? escapeHTMLText(formatDateTime(e.created_at)) : ''}</td><td>${escapeHTMLText(e.user_id || '')}</td><td>${escapeHTMLText(e.details || '')}</td></tr>`).join('');
   overlay.innerHTML = `
     <div class="modal-container">
       <div class="modal-header"><h3 class="modal-title">History: ${escapeHTMLText(getDoctypeLabel(currentDoctype))} ${escapeHTMLText(id)}</h3><button type="button" class="modal-close" aria-label="Close">×</button></div>
@@ -2576,7 +2557,7 @@ async function renderDocTypeBuilderView(container) {
           </svg>
         </a>
         <ul class="menu-flyout">
-          ${doctypesByModule[mod].map(d => `<li><a class="menu-item" ${actionAttrs('loadDoctypeConfig', [d.name])}><span>${d.name} (${d.document_type})</span></a></li>`).join('')}
+          ${doctypesByModule[mod].map(d => `<li><a class="menu-item" ${actionAttrs('loadDoctypeConfig', [d.name])}><span>${escapeHTMLText(d.name)} (${escapeHTMLText(d.document_type)})</span></a></li>`).join('')}
         </ul>
       </li>
     `;

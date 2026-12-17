@@ -116,10 +116,10 @@
 .kb-nav-module > ul { padding-left: 10px; }
 .kb-nav-section .kb-nav-toc { margin: 2px 0 6px 10px; border-left: 1px solid var(--border-color); }
 .kb-nav-section .kb-nav-toc a { padding: 3px 8px; font-size: 12px; color: var(--text-muted); border-radius: 0 6px 6px 0; }
-.kb-nav-section .kb-nav-toc a.current { color: var(--primary-color); font-weight: 600; background: var(--primary-light); }
+.kb-nav-section .kb-nav-toc a.current { color: var(--accent-text); font-weight: 600; background: var(--primary-light); }
 
 .kb-breadcrumb { font-size: 13.5px; color: var(--text-muted); margin-bottom: 12px; }
-.kb-breadcrumb a { color: var(--primary-color); text-decoration: none; }
+.kb-breadcrumb a { color: var(--accent-text); text-decoration: none; }
 .kb-breadcrumb span { margin: 0 4px; }
 
 .kb-toc {
@@ -133,7 +133,7 @@
 
 .kb-toc summary { cursor: pointer; font-weight: 600; }
 .kb-toc ul { margin: 8px 0 0; padding-left: 18px; }
-.kb-toc a { color: var(--primary-color); text-decoration: none; }
+.kb-toc a { color: var(--accent-text); text-decoration: none; }
 
 .kb-body { line-height: 1.65; max-width: 78ch; }
 .kb-body h1 { font-size: 24px; margin: 0 0 16px; }
@@ -142,7 +142,7 @@
 .kb-body p { margin: 0 0 12px; }
 .kb-body ul, .kb-body ol { margin: 0 0 12px; padding-left: 22px; }
 .kb-body li { margin-bottom: 4px; }
-.kb-body a { color: var(--primary-color); }
+.kb-body a { color: var(--accent-text); }
 .kb-body code {
   background: var(--bg-color);
   border: 1px solid var(--border-color);
@@ -258,7 +258,7 @@
   margin-top: 8px;
 }
 
-.kb-pager a { color: var(--primary-color); text-decoration: none; }
+.kb-pager a { color: var(--accent-text); text-decoration: none; }
 
 .kb-drawer-container { max-width: 720px; width: 92vw; }
 .kb-drawer-container .modal-body { max-height: 65vh; overflow-y: auto; }
@@ -287,7 +287,6 @@
 .hs-link.on { stroke: var(--primary-color); stroke-width: 2.5; }
 .hs-link.off { opacity: 0.3; }
 .hs-head { fill: var(--border-hover); }
-.hs-head-on { fill: var(--primary-color); }
 .hs-node rect, .hs-node, .hs-link { transition: fill 0.2s, stroke 0.2s, opacity 0.2s; }
 .hs-count { margin: 0; color: var(--text-muted); font-size: 0.85rem; }
 .hs-title { margin: 2px 0 6px; font-weight: 600; font-size: 1.05rem; }

@@ -12,7 +12,7 @@ async function openGstr1Months() {
   overlay.className = 'modal-overlay open';
   overlay.id = 'g1-dialog';
   const rows = months.length ? months.map(m => `<tr><td>${escapeHTMLText(m.month)}</td><td>${m.locked ? 'Filed' : 'Unmarked'}</td>
-      <td>${escapeHTMLText(m.filed_by)} · ${escapeHTMLText(m.filed_at)}</td>
+      <td>${escapeHTMLText(m.filed_by)} · ${escapeHTMLText(formatDateTime(m.filed_at))}</td>
       <td>${m.locked ? `<button type="button" class="btn btn-outline btn-sm" data-g1-unmark="${escapeHTMLText(m.month)}">Unmark</button>` : escapeHTMLText(m.unmark_reason || '')}</td></tr>`).join('')
     : '<tr><td colspan="4" class="s-306094">None yet</td></tr>';
   overlay.innerHTML = `<div class="modal-container s-5fa6d7" role="dialog" aria-modal="true" aria-labelledby="g1-title">

@@ -522,7 +522,7 @@ func GetBinReplenishmentSuggestions(tenantID, locationCode string) ([]BinRepleni
 		return nil, err
 	}
 
-	rules, err := loadBinReplenishmentRules(schema)
+	rules, err := loadBinReplenishmentRules(schema, locationCode)
 	if err != nil {
 		return nil, err
 	}
@@ -598,24 +598,34 @@ func ExecuteBinReplenishment(tenantID, fromBin, toBin, sku string, qty int, user
 // dynamic pick-face triggers alongside 26.5.5's static min/max
 // ------------------------------------------------------------------
 
-func loadBinReplenishmentRules(schema string) ([]binReplenishmentRule, error) {
+// loadBinReplenishmentRules reads the rules for one location's bins. The rule
+// form saves its Bin link as the Bin record's id and stock is kept by bin
+// code, so the code is looked up here (562.12); a rule that holds the code
+// itself, or a bin with no record, is taken as written.
+func loadBinReplenishmentRules(schema, location string) ([]binReplenishmentRule, error) {
 	ruleRows, err := db.DB.Query(fmt.Sprintf(`
-		SELECT data FROM %s.documents WHERE doctype = 'BinReplenishmentRule' AND status = 'Active' AND deleted_at IS NULL`, schema))
+		SELECT r.data, COALESCE(b.code, r.data->>'bin_code', '')
+		  FROM %[1]s.documents r
+		  LEFT JOIN LATERAL (
+			SELECT d.data->>'bin_code' AS code, COALESCE(d.data->>'location', '') AS location FROM %[1]s.documents d
+			 WHERE d.doctype = 'Bin' AND d.deleted_at IS NULL AND (d.id = r.data->>'bin_code' OR d.data->>'bin_code' = r.data->>'bin_code')
+			 ORDER BY (d.data->>'location' = $1) DESC, d.id LIMIT 1) b ON TRUE
+		 WHERE r.doctype = 'BinReplenishmentRule' AND r.status = 'Active' AND r.deleted_at IS NULL
+		   AND COALESCE(b.location, '') IN ('', $1)`, schema), location)
 	if err != nil {
 		return nil, err
 	}
 	defer ruleRows.Close()
 	var rules []binReplenishmentRule
 	for ruleRows.Next() {
-		var dataStr string
-		if err := ruleRows.Scan(&dataStr); err != nil {
+		var dataStr, binCode string
+		if err := ruleRows.Scan(&dataStr, &binCode); err != nil {
 			return nil, err
 		}
 		var data map[string]interface{}
 		if err := json.Unmarshal([]byte(dataStr), &data); err != nil {
 			continue
 		}
-		binCode, _ := data["bin_code"].(string)
 		sku, _ := data["sku"].(string)
 		if binCode == "" || sku == "" {
 			continue
@@ -694,7 +704,7 @@ func GetDemandDrivenReplenishmentSuggestions(tenantID, locationCode string) ([]B
 	if err != nil {
 		return nil, err
 	}
-	rules, err := loadBinReplenishmentRules(schema)
+	rules, err := loadBinReplenishmentRules(schema, locationCode)
 	if err != nil {
 		return nil, err
 	}
@@ -771,7 +781,7 @@ func GetWaveReplenishmentSuggestions(tenantID, waveID string) ([]BinReplenishmen
 		return nil, nil
 	}
 
-	rules, err := loadBinReplenishmentRules(schema)
+	rules, err := loadBinReplenishmentRules(schema, wave.LocationCode)
 	if err != nil {
 		return nil, err
 	}
@@ -833,7 +843,7 @@ func GetDynamicPickFaceSuggestions(tenantID, locationCode string, coverageDays i
 	if err != nil {
 		return nil, err
 	}
-	rules, err := loadBinReplenishmentRules(schema)
+	rules, err := loadBinReplenishmentRules(schema, locationCode)
 	if err != nil {
 		return nil, err
 	}
@@ -872,8 +882,9 @@ func ApplyDynamicPickFaceMinMax(tenantID, binCode, sku string, minQty, maxQty in
 	}
 	var id, dataStr string
 	if err := db.DB.QueryRow(fmt.Sprintf(
-		`SELECT id, data FROM %s.documents WHERE doctype = 'BinReplenishmentRule' AND status = 'Active' AND deleted_at IS NULL
-		 AND data->>'bin_code' = $1 AND data->>'sku' = $2`, schema), binCode, sku).
+		`SELECT id, data FROM %[1]s.documents WHERE doctype = 'BinReplenishmentRule' AND status = 'Active' AND deleted_at IS NULL
+		 AND (data->>'bin_code' = $1 OR data->>'bin_code' IN (SELECT id FROM %[1]s.documents WHERE doctype = 'Bin' AND deleted_at IS NULL AND data->>'bin_code' = $1))
+		 AND data->>'sku' = $2`, schema), binCode, sku).
 		Scan(&id, &dataStr); err != nil {
 		if err == sql.ErrNoRows {
 			return fmt.Errorf("no Active BinReplenishmentRule for bin %s / sku %s", binCode, sku)

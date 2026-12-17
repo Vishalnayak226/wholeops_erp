@@ -148,7 +148,7 @@ export async function renderGoLiveGraph(host) {
         ${n.state === 'out' ? `<div class="text-muted">Out of scope: ${gEsc(n.out_by)} · ${gEsc(n.out_at)} · ${gEsc(n.reason)}</div>` : ''}
         <div class="s-c441ff">
           ${n.fix ? '<button type="button" class="btn btn-outline" data-gl="fix">Open</button>' : ''}
-          ${n.doc && n.state !== 'out' ? '<input class="form-control s-55585d" maxlength="1000" placeholder="Reason" data-gl="reason"><button type="button" class="btn btn-outline" data-gl="out">Out of scope</button>' : ''}
+          ${n.doc && n.state !== 'out' ? '<input class="form-input s-55585d" maxlength="1000" placeholder="Reason" data-gl="reason"><button type="button" class="btn btn-outline" data-gl="out">Out of scope</button>' : ''}
           ${n.doc && n.state === 'out' ? '<button type="button" class="btn btn-outline" data-gl="in">Bring back</button>' : ''}
         </div></div>`;
       const fix = detail.querySelector('[data-gl="fix"]');
@@ -196,7 +196,7 @@ export async function renderGoLivePack(host, pack) {
     <div class="table-panel s-758a28">
       ${p.sign_off ? `<div class="s-fdf33f"><strong>Signed</strong> · ${gEsc(p.sign_off.by)} · ${gEsc(p.sign_off.at)} ${gEsc(p.sign_off.note)}${p.sign_off.reopened ? ' · Reopened' : ''}</div>` : ''}
       <div class="s-73d754">
-        <input class="form-control s-4a724c" maxlength="2000" placeholder="Note" data-gl="so-note">
+        <input class="form-input s-4a724c" maxlength="2000" placeholder="Note" data-gl="so-note">
         <button type="button" class="btn btn-primary" data-gl="signoff">Sign off</button>
         ${p.open ? `<span class="text-muted">${gEsc(p.open)} open</span>` : ''}
       </div>
@@ -206,8 +206,8 @@ export async function renderGoLivePack(host, pack) {
   host.querySelectorAll('[data-gl-fix]').forEach(b => b.addEventListener('click', () => gFix(b.dataset.glFix)));
   host.querySelectorAll('[data-gl-ev]').forEach(b => b.addEventListener('click', () => {
     const id = b.dataset.glEv;
-    form(id, `<input class="form-control s-aef3df" maxlength="2000" placeholder="Note" data-gl="note">
-      <input class="form-control s-a5d7a0" maxlength="500" placeholder="Reference" data-gl="ref">
+    form(id, `<input class="form-input s-aef3df" maxlength="2000" placeholder="Note" data-gl="note">
+      <input class="form-input s-a5d7a0" maxlength="500" placeholder="Reference" data-gl="ref">
       <button type="button" class="btn btn-primary btn-sm" data-gl="attach">Attach</button>`);
     const f = host.querySelector(`[data-gl-form="${CSS.escape(id)}"]`);
     f.querySelector('[data-gl="attach"]').addEventListener('click', async () => {
@@ -217,8 +217,8 @@ export async function renderGoLivePack(host, pack) {
   }));
   host.querySelectorAll('[data-gl-wv]').forEach(b => b.addEventListener('click', () => {
     const id = b.dataset.glWv;
-    form(id, `<input class="form-control s-aef3df" maxlength="1000" placeholder="Reason" data-gl="reason">
-      <input type="date" class="form-control s-132d31" data-gl="exp" aria-label="Until">
+    form(id, `<input class="form-input s-aef3df" maxlength="1000" placeholder="Reason" data-gl="reason">
+      <input type="date" class="form-input s-132d31" data-gl="exp" aria-label="Until">
       <button type="button" class="btn btn-primary btn-sm" data-gl="waive">Waive</button>`);
     const f = host.querySelector(`[data-gl-form="${CSS.escape(id)}"]`);
     f.querySelector('[data-gl="waive"]').addEventListener('click', async () => {

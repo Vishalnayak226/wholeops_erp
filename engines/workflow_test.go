@@ -94,6 +94,7 @@ var heldOrder = Workflow{Name: "Held", Doctype: "SalesOrder", When: WhenReaches,
 
 func TestReadyWorkflowsCanAllBeSaved(t *testing.T) {
 	w := wfSetup(t)
+	w.insert("WEB", "Channel", "Active", map[string]interface{}{"code": "WEB", "name": "Website"})
 	w.insert("EXP-1", "PIMExportTemplate", "Active", map[string]interface{}{"code": "EXP-1", "name": "Marketplace"})
 	for _, r := range readyList {
 		f := r.Workflow
@@ -105,6 +106,9 @@ func TestReadyWorkflowsCanAllBeSaved(t *testing.T) {
 		}
 		if f.File == FileTemplate {
 			f.Template = "EXP-1"
+		}
+		if f.Do == DoPublish {
+			f.Channel = "WEB"
 		}
 		f.Status = "Active"
 		saved, err := SaveWorkflow(w.tenant, "owner", "Super Admin", f)

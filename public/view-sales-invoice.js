@@ -52,7 +52,7 @@ export async function renderSalesInvoiceEntry(container, onDone) {
     </div>
     <div class="txn-hint s-761d3a" data-si="supply"></div>
     <div class="table-wrapper"><table><thead><tr><th>Item</th><th>HSN</th><th class="num">Qty</th><th class="num">Rate (before GST)</th><th class="num">Discount (₹)</th><th class="num">GST %</th><th class="num">Taxable</th><th class="num">GST</th><th class="num">Amount</th><th></th></tr></thead><tbody data-si="lines"></tbody></table></div>
-    <div class="s-918f5b"><input class="form-input s-3521b3" data-si="add" placeholder="Add by Design, Combination ID or barcode" autocomplete="off"><input class="form-input s-a5d7a0" data-si="free" placeholder="Add a line by description" autocomplete="off"></div>
+    <div class="s-918f5b"><input class="form-input s-3521b3" data-si="add" aria-label="Add an item" placeholder="Add by Design, Combination ID or barcode" autocomplete="off"><input class="form-input s-a5d7a0" data-si="free" aria-label="Add a line by description" placeholder="Add a line by description" autocomplete="off"></div>
     <div data-si="totals" class="s-140432"></div>
     <div class="login-error hidden s-56f435" data-si="error"></div>
     <div class="s-1b0f49"><button type="button" class="btn btn-primary" data-si="save">Save as draft</button></div>`;
@@ -107,7 +107,7 @@ export async function renderSalesInvoiceEntry(container, onDone) {
   // 148.26: a blank rate comes from the customer's price list (setting off: nothing changes).
   const priceLine = async (l) => {
     if (l.rateTyped || !S.customer && !v('#si-customer')) return;
-    const res = await apiFetch('/api/v1/pricing/line', { method: 'POST', body: JSON.stringify({ customer_id: (S.customer && (S.customer.id || S.customer.code)) || '', customer: v('#si-customer'), sku: l.sku, qty: num(l.qty), as_of: v('#si-date') }) });
+    const res = await apiFetch('/api/v1/pricing/line', { method: 'POST', body: JSON.stringify({ customer_id: (S.customer && (S.customer.id || S.customer.code)) || '', customer: v('#si-customer'), sku: l.sku, qty: num(l.qty), as_of: v('#si-date'), before_gst: true }) });
     if (!res || !res.ok) return;
     const p = await res.json();
     if (p.found) { l.rate = p.rate; l.why = p.reason || ''; } else { l.why = ''; }

@@ -13,12 +13,7 @@ const SCREEN = 'slh-screen';
 const PAGE = 50;
 
 const isoDay = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-// "2026-11-16 14:05" from the server, shown as 16-11-2026 14:05 like the
-// other POS lists.
-const shown = (s) => {
-  const m = /^(\d{4})-(\d{2})-(\d{2})(.*)$/.exec(s || '');
-  return m ? `${m[3]}-${m[2]}-${m[1]}${m[4]}` : (s || '');
-};
+const shown = (s) => formatDateTime(s || '');
 
 const slh = { q: '', from: '', to: '', kind: '', source: '', scope: 'mine', offset: 0 };
 let slhRows = [];

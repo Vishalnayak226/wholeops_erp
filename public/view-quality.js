@@ -15,6 +15,7 @@
 const { txnPagedSection, txnRestorePane, txnDone } = await import('./txn-screen.js' + new URL(import.meta.url).search);
 
 const scarMod = await import('./view-quality-scar.js' + new URL(import.meta.url).search);
+const fillMod = await import('./view-quality-fill.js' + new URL(import.meta.url).search); // 562.11
 
 const esc = v => escapeHTMLText(v == null ? '' : String(v));
 const num = v => { const x = Number(v) || 0; return x === Math.round(x) ? String(x) : x.toFixed(2); };
@@ -206,12 +207,15 @@ async function renderInspections(container) {
     Outgoing: 'A fail holds the quantity from sale.'
   };
   const typeSel = form.querySelector('#qi-type');
+  const fillFrom = fillMod.wireSourceFill(form, active, () => sourceDoctype[typeSel.value]);
   const setType = () => {
     const old = form.querySelector('#qi-source');
     const fresh = document.createElement('input');
     fresh.type = 'text'; fresh.id = 'qi-source'; fresh.className = 'form-input'; fresh.style.width = '220px'; fresh.autocomplete = 'off';
     old.replaceWith(fresh);
     attachLinkTypeahead(fresh, sourceDoctype[typeSel.value], { noSetupHint: true });
+    form.querySelector('#qi-line-wrap')?.remove();
+    fillFrom(fresh);
     form.querySelector('#qi-source-label').textContent = sourceLabel[typeSel.value];
     form.querySelector('#qi-hint').textContent = hint[typeSel.value];
   };
@@ -232,9 +236,8 @@ async function renderInspections(container) {
     };
     const out = await post('/api/v1/quality/inspection', body, 'The inspection could not be recorded.', 'Quality Inspection');
     if (!out) return;
-    showToast(`Inspection ${out.id} recorded: ${out.result}.${body.source_type === 'Production' ? ' Submit it for approval.' : ' Decide it from the list.'}`, { variant: out.result === 'Pass' ? 'success' : 'info' });
     txnDone('qi-screen');
-    renderView('manufacturing');
+    await fillMod.finishInspection(out, body, { post, decide: decideInspection, reload: () => renderView('manufacturing') });
   }));
 
   list.querySelectorAll('[data-qi-act]').forEach(btn => btn.addEventListener('click', async () => {

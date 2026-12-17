@@ -10,7 +10,7 @@
 // exports preserve the legacy globals needed by existing screen callbacks.
 // Stage 69: the Orders tab is a list with + New, each form a page of its own
 // (txn-screen.js, the standard ERP shape).
-const { txnPagedSection, txnRestorePane, txnDone } = await import('./txn-screen.js' + new URL(import.meta.url).search);
+const { txnPagedSection, txnRestorePane, txnDone, onePageTitle } = await import('./txn-screen.js' + new URL(import.meta.url).search);
 
 adoptCss('mfg-bill-css', `
 .mfg-bill { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 8px 16px; padding: 10px 4px; }
@@ -20,7 +20,7 @@ adoptCss('mfg-bill-css', `
 
 let currentMfgTab = 'orders';
 const MFG_TABS = [
-  { id: 'orders', label: 'Orders' },
+  { id: 'orders', label: 'Production Orders' },
   { id: 'quality', label: 'Quality Inspections' },
   { id: 'certificates', label: 'Certificates' },
   { id: 'ncr', label: 'Non-conformance' },
@@ -51,7 +51,7 @@ async function renderManufacturingView(container) {
   header.className = 'page-header';
   header.innerHTML = `
     <div class="page-title-section">
-      <h1 class="page-title">Manufacturing</h1>
+      <h1 class="page-title">${MFG_TABS.find(t => t.id === currentMfgTab)?.label || 'Manufacturing'}</h1>
     </div>
   `;
   container.appendChild(header);
@@ -77,6 +77,7 @@ async function renderManufacturingView(container) {
     const mod = await import('./view-jobwork.js' + new URL(import.meta.url).search);
     await mod.renderJobWorkTab(container);
   }
+  onePageTitle(container); // 560.3
 }
 
 // 57.26(e): the BOM picker names the item each BOM makes, not its code -

@@ -824,7 +824,7 @@ func SweepAPIKeyWatch(tenantID string, now time.Time) (int, error) {
 			}
 			if step > 0 && (!k.reminded.Valid || int(k.reminded.Int64) > step) {
 				subject := fmt.Sprintf("API key %q ends in %d day(s)", k.name, step)
-				body := fmt.Sprintf("The API key %q ends on %s. Rotate it on the API access screen before then, so the apps using it keep working.", k.name, k.expires.Time.In(BusinessLocation()).Format("2 Jan 2006"))
+				body := fmt.Sprintf("The API key %q ends on %s. Rotate it on the API access screen before then, so the apps using it keep working.", k.name, k.expires.Time.In(BusinessLocation()).Format(ClientDateLayout(tenantID)))
 				queueAPIKeyEmail(schema, apiKeyEmails(schema, k.owner), subject, body)
 				_, _ = db.DB.Exec(fmt.Sprintf(`UPDATE %s.api_credentials SET expiry_reminded_days=$2 WHERE id=$1`, schema), k.id, step)
 				sent++

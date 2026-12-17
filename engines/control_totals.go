@@ -116,7 +116,7 @@ func RunReportWithControlTotals(ctx context.Context, tenantID, reportID, role, u
 	}
 	// 515.2/515.3: the totals tie the whole report; column filters and sort
 	// shape only the rows shown, after masking for the caller below.
-	view, whole := takeReportView(params, reportRegistry[reportID].Columns)
+	view, whole := takeReportView(params, withItemColumns(reportRegistry[reportID], reportItemAttributes(tenantID)).Columns)
 	def, rawRows, _, err := RunReportContext(runCtx, tenantID, reportID, RoleSuperAdmin, userID, whole)
 	if err != nil {
 		// Too big to total. A report that pages in its own query still opens,

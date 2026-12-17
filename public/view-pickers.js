@@ -52,12 +52,12 @@ adoptCss('view-pickers-css', `
 .date-picker .dp-day.is-outside { color: var(--text-muted); opacity: 0.55; }
 .date-picker .dp-day.is-today { box-shadow: inset 0 0 0 1px var(--primary-color); font-weight: 600; }
 .date-picker .dp-day.is-selected,
-.date-picker .dp-cell.is-selected { background-color: var(--primary-color); color: #fff; font-weight: 600; }
+.date-picker .dp-cell.is-selected { background-color: var(--primary-color); color: var(--on-primary); font-weight: 600; }
 .date-picker .dp-cells { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
 .date-picker .dp-cell { height: 44px; border-radius: 8px; }
 .date-picker .dp-cell:hover:not(.is-selected) { background-color: var(--surface-subtle); }
 .date-picker .dp-footer { display: flex; justify-content: space-between; margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--border-color); }
-.date-picker .dp-link { padding: 6px 10px; border-radius: 6px; color: var(--primary-color); font-weight: 600; }
+.date-picker .dp-link { padding: 6px 10px; border-radius: 6px; color: var(--accent-text); font-weight: 600; }
 .date-picker .dp-link:hover:not(:disabled) { background-color: var(--primary-light); }
 /* Stage 66: one-click GST rates under the GST box - the HSN's own first. */
 .hsn-rate-chips { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; margin-top: 6px; font-size: 12px; }
@@ -159,7 +159,7 @@ function onDatePickerInputKey(e) {
 
 function onDatePickerInputTyped() {
   if (!datePicker) return;
-  const d = parseISODate(datePicker.input.value);
+  const d = parseISODate(datePicker.input.value.slice(0, 10));
   if (d) { datePicker.focus = d; datePicker.mode = 'days'; renderDatePicker(); }
 }
 
@@ -174,8 +174,8 @@ function onDatePickerViewportChange(e) {
 function openDatePicker(input, focusInside) {
   if (datePicker && datePicker.input === input) { if (focusInside) focusDatePickerCell(); return; }
   closeDatePicker(false);
-  const selected = parseISODate(input.value);
-  const p = { input, min: parseISODate(input.min), max: parseISODate(input.max), mode: 'days' };
+  const selected = parseISODate(input.value.slice(0, 10));
+  const p = { input, min: parseISODate(input.min.slice(0, 10)), max: parseISODate(input.max.slice(0, 10)), mode: 'days' };
   let start = selected || new Date();
   if (p.min && start < p.min) start = p.min;
   if (p.max && start > p.max) start = p.max;
@@ -217,7 +217,7 @@ function positionDatePicker() {
 function renderDatePicker() {
   const p = datePicker;
   if (!p) return;
-  const selected = parseISODate(p.input.value);
+  const selected = parseISODate(p.input.value.slice(0, 10));
   const today = new Date();
   const y = p.focus.getFullYear();
   const m = p.focus.getMonth();
@@ -681,7 +681,6 @@ async function openCustomerForm({ id = '', phone = '', name = '', title = '', ne
     shown.forEach(n => { const f = byName.get(n); if (f.fieldtype === 'Link' && f.options) attachLinkTypeahead(form.elements[n], f.options); });
     const gst = form.elements.gstin;
     if (gst) gst.addEventListener('input', () => fillStateFromTaxId(gst));
-    if (country === 'IN') attachCityPinLists(form);
 
     const close = (result) => {
       overlay.remove();
@@ -976,24 +975,120 @@ function loadPinDirectory() {
   return pinDirectory;
 }
 
-// attachCityPinLists: once a State is chosen, City offers that state's cities
-// and PIN Code the chosen city's PINs (or the whole state's). A list only
-// suggests - anything else can still be typed. 294.1: in the app's own menu,
-// read at each search, so a State or City change needs no refill.
-function attachCityPinLists(form) {
-  const st = form.elements.state, city = form.elements.city, pin = form.elements.pincode;
-  if (!st || st.tagName !== 'SELECT' || (!city && !pin)) return;
-  let dir = {};
-  const cities = () => dir[st.value] || {};
-  const pins = () => {
-    const typed = String((city && city.value) || '').trim().toLowerCase();
-    const match = Object.keys(cities()).find(c => c.toLowerCase() === typed);
-    return match ? cities()[match].split(' ')
-      : [...new Set(Object.values(cities()).flatMap(p => p.split(' ')))].sort();
+// ---- City master (563.1) -------------------------------------------------
+// Every City box in the ERP is this one list: the built-in cities and the
+// client's own (Settings > Cities), read once and searched here, so a letter
+// typed answers at once. State may come before or after: with one chosen its
+// own cities are offered, and a pick fills State and then PIN Code offers that
+// district's. A place not in the list can still be typed (261.1).
+let cityList = null;
+function loadCityList() {
+  if (!cityList) {
+    cityList = apiFetch('/api/v1/cities').then(r => (r && r.ok ? r.json() : Promise.reject(new Error('cities'))))
+      .then(rows => rows.map(([name, state, district, also]) => ({ name, state, district, also, key: `${name}\n${also}`.toLowerCase() })))
+      .catch(() => { cityList = null; return []; });
+  }
+  return cityList;
+}
+export function forgetCityList() { cityList = null; }
+
+// addressBox finds the box of the same address as el: "ship_city" goes with
+// "ship_state", "mo-city" with "mo-pin".
+function addressBox(el, endings) {
+  const root = el.form || el.closest('[role="dialog"], .modal, .modal-overlay, .table-panel') || document;
+  for (const own of [el.name, el.id]) {
+    const base = /^(.*?)(city|pincode|pin_code|postal_code|pin)$/i.exec(own || '');
+    for (const end of base ? endings : []) {
+      const want = CSS.escape(base[1] + end);
+      const box = root.querySelector(`[name="${want}"], [id="${want}"]`);
+      if (box && box !== el) return box;
+    }
+  }
+  return null;
+}
+const stateBoxOf = el => addressBox(el, ['state']);
+
+// searchCities: names that start with the text, then other names ("Bangalore"),
+// then a word inside; the list is biggest first and stays so in each group.
+export function searchCities(list, text, state, max = 50) {
+  const t = text.trim().toLowerCase();
+  const inState = state ? list.filter(c => c.state === state) : list;
+  const groups = [[], [], []];
+  const look = from => {
+    for (const c of from) {
+      if (!t) { groups[0].push(c); if (groups[0].length >= max) break; continue; }
+      const at = c.key.indexOf(t);
+      if (at < 0) continue;
+      const g = at === 0 ? 0 : /[\n,]/.test(c.key[at - 1]) ? 1 : 2;
+      if (groups[g].length < max) groups[g].push(c);
+    }
+    return groups.flat().slice(0, max);
   };
-  if (city) attachSuggestList(city, () => Object.keys(cities()));
-  if (pin) attachSuggestList(pin, pins);
-  loadPinDirectory().then(d => { dir = d; });
+  const found = look(inState);
+  return found.length || !state ? found : look(list); // the State chosen may be the mistake
+}
+
+export async function attachCityBox(el) {
+  if (el.dataset.cityBox || el.readOnly || el.disabled) return;
+  el.dataset.cityBox = '1';
+  let picked = null;
+  const list = await loadCityList();
+  if (!list.length) { delete el.dataset.cityBox; return; } // offline: typed as before, tried again next time
+  const stateOf = () => { const s = stateBoxOf(el); return s ? s.value : ''; };
+  window.attachTypeahead(el, '', {
+    showAllOnFocus: true,
+    menuWidth: 240,
+    labelFn: r => r.label,
+    source: (q) => {
+      if (picked !== null && q === picked) return null;
+      picked = null;
+      const rows = searchCities(list, q, stateOf());
+      const times = {};
+      rows.forEach(c => { const k = `${c.name}|${c.state}`; times[k] = (times[k] || 0) + 1; });
+      const t = q.toLowerCase();
+      return rows.length ? rows.map(c => {
+        const other = t && !c.name.toLowerCase().includes(t) ? c.also.split(',').find(a => a.toLowerCase().includes(t)) : '';
+        return { city: c, label: `${c.name}${other ? ` (${other})` : ''}${times[`${c.name}|${c.state}`] > 1 && c.district ? `, ${c.district}` : ''} · ${c.state}` };
+      }) : null;
+    },
+    onPick: ({ city }) => {
+      picked = city.name;
+      el.value = city.name;
+      el.dataset.cityDistrict = `${city.state}|${city.district}`;
+      const st = stateBoxOf(el);
+      if (st && !st.disabled && !st.readOnly && st.value !== city.state &&
+          (st.tagName !== 'SELECT' || [...st.options].some(o => o.value === city.state))) {
+        st.value = city.state;
+        st.dispatchEvent(new Event('input', { bubbles: true }));
+        st.dispatchEvent(new Event('change', { bubbles: true }));
+      }
+      el.dispatchEvent(new Event('input', { bubbles: true }));
+      el.dispatchEvent(new Event('change', { bubbles: true }));
+    },
+  });
+  delete el.dataset.ta; // a typed word box, as attachSuggestList says
+  if (document.activeElement === el) el.dispatchEvent(new FocusEvent('focus'));
+}
+
+// attachCityPinBox: the PIN codes of the city's district, else of its State.
+export async function attachCityPinBox(el) {
+  if (el.dataset.cityBox || el.readOnly || el.disabled) return;
+  const city = addressBox(el, ['city']);
+  if (!city) return;
+  el.dataset.cityBox = '1';
+  const [dir, list] = await Promise.all([loadPinDirectory(), loadCityList()]);
+  attachSuggestList(el, () => {
+    const name = city.value.trim().toLowerCase();
+    const st = stateBoxOf(el);
+    const state = (st && st.value) || (list.find(c => c.name.toLowerCase() === name) || {}).state || '';
+    const all = dir[state] || {};
+    const hits = list.filter(c => c.state === state && c.name.toLowerCase() === name).map(c => c.district);
+    const chosen = (city.dataset.cityDistrict || '').split('|');
+    const of = chosen[0] === state && hits.includes(chosen[1]) ? [chosen[1]] : hits;
+    const pins = of.concat(of.length ? [] : Object.keys(all).filter(d => d.toLowerCase() === name)).flatMap(d => (all[d] || '').split(' ')).filter(Boolean);
+    return pins.length ? pins : [...new Set(Object.values(all).flatMap(v => v.split(' ')))].sort();
+  });
+  if (document.activeElement === el) el.dispatchEvent(new FocusEvent('focus'));
 }
 
 // taxIdLabel: the field the product calls "gstin" is a TRN in the UAE, a VAT

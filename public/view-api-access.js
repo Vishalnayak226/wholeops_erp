@@ -44,7 +44,7 @@ function expiryDate(code, picked) {
   return d;
 }
 
-const fmtDay = (d) => d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+const fmtDay = (d) => formatDateTime(d, true);
 
 async function loadStores() {
   try {
@@ -225,7 +225,7 @@ async function renderAPIAccessPanel(container) {
       const link = body.developer_link;
       const full = /^https?:/.test(link.url) ? link.url : location.origin + link.url;
       created.className = 'table-panel api-pad';
-      created.innerHTML = `<p class="api-muted">One use. Valid until ${esc(link.expires_at ? new Date(link.expires_at).toLocaleString() : '48 hours')}.</p>
+      created.innerHTML = `<p class="api-muted">One use. Valid until ${esc(link.expires_at ? formatDateTime(link.expires_at) : '48 hours')}.</p>
         <div class="api-keybox"><span class="api-mono">${esc(full)}</span><button type="button" class="btn btn-primary btn-sm" data-copy-link>Copy</button>
         <a class="btn btn-outline btn-sm" href="mailto:?subject=${encodeURIComponent('Your API key')}&body=${encodeURIComponent(full)}">Email</a></div>
         <div class="api-actions"><button type="button" class="btn btn-primary" data-done>Done</button></div>`;

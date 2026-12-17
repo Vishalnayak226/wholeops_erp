@@ -67,19 +67,11 @@ type IssuedCoupon struct {
 }
 
 // Line is the coupon as one line of a receipt.
-func (c *IssuedCoupon) Line() string {
+func (c *IssuedCoupon) Line(tenantID string) string {
 	if c == nil {
 		return ""
 	}
-	return fmt.Sprintf("Next visit: %s with code %s, %s to %s", c.Gives, c.Code, couponDay(c.From), couponDay(c.To))
-}
-
-// couponDay prints an ISO date as "5 Jan 2027", the same for every client.
-func couponDay(iso string) string {
-	if t, err := time.Parse("2006-01-02", iso); err == nil {
-		return t.Format("2 Jan 2006")
-	}
-	return iso
+	return fmt.Sprintf("Next visit: %s with code %s, %s to %s", c.Gives, c.Code, ClientDay(tenantID, c.From), ClientDay(tenantID, c.To))
 }
 
 // crmRewardCoupon is one coupon to give one customer.
@@ -156,10 +148,15 @@ func crmIssueRewardCouponTx(tx *sql.Tx, schema string, c crmRewardCoupon) (*Issu
 		if _, err := tx.Exec("SAVEPOINT coupon_send"); err != nil {
 			return nil, err
 		}
-		vars := map[string]string{"voucher.code": code, "voucher.value": out.Gives, "voucher.from": couponDay(out.From), "voucher.expiry": couponDay(out.To)}
+		tenantID, err := tenantIDForSchema(schema) // for its date order
+		if err != nil {
+			return nil, err
+		}
+		first, last := ClientDay(tenantID, out.From), ClientDay(tenantID, out.To)
+		vars := map[string]string{"voucher.code": code, "voucher.value": out.Gives, "voucher.from": first, "voucher.expiry": last}
 		body := ""
 		if c.TemplateID == "" {
-			body = fmt.Sprintf("%s: your coupon %s gives %s on your next visit, %s to %s.", firstNonEmpty(crmBusinessName(schema), "Thank you"), code, out.Gives, couponDay(out.From), couponDay(out.To))
+			body = fmt.Sprintf("%s: your coupon %s gives %s on your next visit, %s to %s.", firstNonEmpty(crmBusinessName(schema), "Thank you"), code, out.Gives, first, last)
 		}
 		if _, _, err := crmQueueSend(tx, schema, CRMSendRequest{RunKind: "coupon", RunID: id, CustomerID: c.CustomerID, Channel: ch, Purpose: CRMPurposeMarketing,
 			TemplateID: c.TemplateID, Body: body, Vars: vars, ExpiresInHours: 72, CreatedBy: "coupon"}); err != nil {

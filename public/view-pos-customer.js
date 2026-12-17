@@ -55,8 +55,23 @@ export async function posSyncCustomer() {
   if (!c || c.id !== code) return;
   const phone = phoneEl();
   if (phone) { phone.value = c.walk_in ? '' : (c.phone || ''); phone.dataset.resolved = '1'; }
+  const display = displayEl(); // a resumed bill knows only the code (568.1)
+  if (display && (!display.value || display.value === code)) { display.value = c.walk_in ? 'Walk-in' : c.name; display.dataset.resolved = '1'; }
   syncB2BWithCustomer();
   if (typeof renderPOSCustomerNote === 'function') renderPOSCustomerNote();
+}
+
+// posLoadPoints (569.1) reads the points the customer on the bill has now;
+// posCustomerPoints is the balance last read and its worth, or null when it is not known.
+let pointsHeld = { id: '', balance: null, worth: 0 };
+export function posCustomerPoints(code) { return code && pointsHeld.id === code && pointsHeld.balance !== null ? pointsHeld : null; }
+export async function posLoadPoints() {
+  const code = (hiddenEl() || {}).value || '';
+  pointsHeld = { id: code, balance: null, worth: 0 };
+  if (!code || (attached && attached.id === code && attached.walk_in) || !navigator.onLine) return;
+  const res = await apiFetch(`/api/v1/pos/customer-context?customer_id=${encodeURIComponent(code)}`).catch(() => null);
+  const c = res && res.ok ? await res.json().catch(() => null) : null;
+  if (c && pointsHeld.id === code) Object.assign(pointsHeld, { balance: Number(c.balance) || 0, worth: Number(c.points_value) || 0 });
 }
 
 // posCustomerSummary is the one line under the box (85.C5): who, their
@@ -65,10 +80,15 @@ export function posCustomerSummary(code, shown) {
   if (!code) return 'No customer attached.';
   const c = attached && attached.id === code ? attached : null;
   if (c && c.walk_in) return 'Walk-in - no number taken. No points, not on the bill.';
-  const parts = [c ? c.name : (shown || code)];
-  if (c && c.phone) parts.push(c.phone);
+  // 567.1: the Name, Mobile and GSTIN boxes already show these; the line adds
+  // only what they do not.
+  const digits = v => String(v || '').replace(/\D/g, '').slice(-10);
+  const parts = [];
+  const name = c ? c.name : (shown || code);
+  if (name !== shown) parts.push(name);
+  if (c && c.phone && digits(c.phone) !== digits((phoneEl() || {}).value)) parts.push(c.phone);
   if (c && c.gstin && !b2b) parts.push(`GST bill (${c.gstin})`);
-  return parts.join(' · ');
+  return parts.join(' · ') || 'Customer attached.';
 }
 
 async function loadPolicy() {
@@ -680,7 +700,7 @@ async function posStoreCreditCode(cart) {
   const res = await apiFetch('/api/v1/pos/store-credit/otp/start', { method: 'POST', body: JSON.stringify({ customer_id: customer, cart_number: cart }) }).catch(() => null);
   if (!res || !res.ok) { await showApiError(res, 'The code was not sent.'); return false; }
   const started = await res.json().catch(() => ({}));
-  const otp = await showCustomPrompt('Code sent to the customer. Blank = manager reason.', '', 'Store credit code');
+  const otp = await showCustomPrompt('Code sent to the customer (blank: manager reason)', '', 'Store credit code');
   if (otp === null || otp === undefined) return false;
   if (otp.trim()) {
     const v = await apiFetch('/api/v1/pos/store-credit/otp/verify', { method: 'POST', body: JSON.stringify({ challenge_id: started.challenge_id, otp: otp.trim() }) }).catch(() => null);
@@ -835,7 +855,7 @@ async function loadAdvanceList(pane) {
   const res = await apiFetch(`/api/v1/pos/advances?${qs}`).catch(() => null);
   const list = res && res.ok ? (await res.json().catch(() => [])) || [] : [];
   body.innerHTML = list.length ? list.map(a => `<tr>
-      <td>${copyableCell(a.number, a.number)}</td><td>${esc(a.taken_at)}</td><td>${esc(a.customer_name)}</td><td>${esc(a.purpose)}${a.expected_date ? `<div class="txn-hint">by ${esc(a.expected_date)}</div>` : ''}</td>
+      <td>${copyableCell(a.number, a.number)}</td><td>${esc(formatDateTime(a.taken_at))}</td><td>${esc(a.customer_name)}</td><td>${esc(a.purpose)}${a.expected_date ? `<div class="txn-hint">by ${esc(a.expected_date)}</div>` : ''}</td>
       <td>${money2(a.amount)}<div class="txn-hint">${esc(a.payment_mode)}${a.tax ? ` · GST ${money2(a.tax)}` : ''}</div></td>
       <td>${money2(a.applied)}</td><td>${money2(a.refunded)}</td><td><b>${money2(a.balance)}</b></td><td>${esc(a.status)}</td>
       <td class="s-86abda"><button type="button" class="action-btn" data-adv-print="${esc(a.number)}">Print</button>
@@ -872,11 +892,13 @@ async function takeAdvance(pane) {
 
 async function refundAdvance(pane, a) {
   if (!a) return;
-  const amountStr = await showCustomPrompt(`Refund how much of ${a.number}? It goes back by ${a.payment_mode}, the way it was paid.`, money2(a.balance), 'Refund Advance', 'number');
-  if (amountStr === null) return;
-  const reason = await showCustomPrompt('Why is the advance refunded?', '', 'Refund Advance');
-  if (reason === null) return;
-  const amount = parseFloat(amountStr) || 0;
+  // 568.1: one box, already filled - OK refunds the whole balance.
+  const picked = await (await import('./view-pos-extras.js' + new URL(import.meta.url).search)).posFormDialog('Refund advance', `${a.number} · by ${a.payment_mode}`,
+    `<div class="form-group"><label class="form-label" for="adv-rf-amount">Amount</label><input id="adv-rf-amount" type="number" min="0" step="0.01" class="form-input" value="${money2(a.balance)}"></div>
+     <div class="form-group"><label class="form-label" for="adv-rf-reason">Reason</label><input id="adv-rf-reason" class="form-input" maxlength="200" autocomplete="off" value="Customer asked"></div>`,
+    extra => ({ amount: parseFloat(extra.querySelector('#adv-rf-amount').value) || 0, reason: extra.querySelector('#adv-rf-reason').value }), null, 'Refund');
+  if (!picked) return;
+  const { amount, reason } = picked;
   const res = await apiFetch('/api/v1/pos/advances/refund', { method: 'POST', body: JSON.stringify({
     number: a.number, amount, reason: reason.trim(), location: posLocation, idempotency_key: `advr-${a.number}-${Date.now()}` }) });
   if (!res) return;

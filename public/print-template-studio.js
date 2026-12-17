@@ -200,7 +200,7 @@ async function showVersions() {
 
 async function closeStudio() {
   if (S.dirty && !(await window.showCustomConfirm('Close without saving your changes?', 'Unsaved changes'))) return;
-  document.removeEventListener('keydown', onKey, true);
+  document.removeEventListener('keydown', onKey, true); window.removeEventListener('resize', onResize);
   S.root.remove();
   S = null;
   // The gallery sits in Sticker Printing and in Setup → Print Templates;
@@ -321,8 +321,10 @@ function buildShell() {
   });
   canvas.addEventListener('pointerdown', e => { if (e.target === canvas || e.target.closest('.tdp-page')) { S.sel = null; renderOverlay(); renderInspector(); } });
   document.addEventListener('keydown', onKey, true);
-  window.addEventListener('resize', () => { if (S && !S.zoom) renderCanvas(); });
+  window.addEventListener('resize', onResize);
 }
+
+function onResize() { if (S && !S.zoom) renderCanvas(); }
 
 function onKey(e) {
   if (!S) return;

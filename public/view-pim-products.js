@@ -63,7 +63,6 @@ async function paintList(host) {
   const views = [[TO_DO, `To do · ${list.to_do || 0}`], ...STAGES.map(s => [s, `${s} · ${counts[s] || 0}`]), ['', 'All']];
   const page = { docs: rows, whole: false, total: list.total || 0, estimated: false };
   host.innerHTML = `<section class="table-panel pp-list">
-    <div class="page-section-bar"><h2 class="txn-title">Products</h2><span class="txn-count">${esc(list.total || 0)}</span></div>
     ${txnListBar(listState, page, views, 'Search design or name')}
     ${rows.length ? `<div class="table-wrapper"><table class="pp-table"><thead><tr><th>Design</th><th>Name</th><th>Stage</th><th>Next</th><th>Combinations</th><th>Photos</th><th>AI</th></tr></thead><tbody>
       ${rows.map(r => `<tr data-pp-open="${esc(r.design)}" tabindex="0">
@@ -92,7 +91,7 @@ async function renderProduct(container, design) {
   page.className = 'pp-page';
   page.innerHTML = `<div class="page-section-bar"><div class="txn-titlebox">
       <button type="button" class="txn-crumb" data-pp-back>Products</button><span class="txn-crumb-sep" aria-hidden="true">›</span>
-      <h2 class="txn-title">${esc(p.design)}${p.name ? ` · ${esc(p.name)}` : ''}</h2></div>
+      <h1 class="page-title txn-title">${esc(p.design)}${p.name ? ` · ${esc(p.name)}` : ''}</h1></div>
       <span class="pp-head-stage">${stageBadge(p.stage)} <span class="pp-next">${esc(p.next)}</span></span></div>`;
   container.appendChild(page);
   page.querySelector('[data-pp-back]').addEventListener('click', () => openProduct(''));

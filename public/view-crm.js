@@ -86,9 +86,12 @@ window.addEventListener('popstate', (e) => {
 
 // crmFrame is a page: a breadcrumb back (for a sub-page), the title, actions.
 export function crmFrame(host, { title, back, backLabel, actions = '', count }) {
-  host.innerHTML = `<div class="crm-head">
+  // 560.3: a tab's first page is already named by the page title above it; only
+  // a page opened from it (New campaign, a customer) says its own name here.
+  const bare = !back && !actions && count == null;
+  host.innerHTML = `<div class="crm-head${bare ? ' hidden' : ''}">
       ${back ? `<button type="button" class="crm-crumb" data-crm-back>${crmEsc(backLabel || 'Back')}</button><span class="crm-crumb-sep" aria-hidden="true">›</span>` : ''}
-      <h2 class="crm-title">${crmEsc(title)}</h2>${count != null ? `<span class="crm-count">${count}</span>` : ''}
+      ${back ? `<h2 class="crm-title">${crmEsc(title)}</h2>` : ''}${count != null ? `<span class="crm-count">${count}</span>` : ''}
       <span class="crm-actions">${actions}</span></div><div class="crm-body"></div>`;
   const b = host.querySelector('[data-crm-back]');
   if (b) b.addEventListener('click', () => { if (history.state && history.state.crm) history.back(); else back(); });
@@ -518,7 +521,7 @@ async function crmSegmentEdit(host, id) {
       ${crmField('sg-ch', 'For a message by', crmSelect('sg-ch', [['', 'Any channel'], 'WhatsApp', 'SMS', 'Email']))}
       <div id="sg-count" class="crm-waterfall"><p class="text-muted">Counting…</p></div>
       <h3 class="crm-section">Why is a customer in it?</h3>
-      <div class="crm-form-row"><input class="form-input" id="sg-why-c" placeholder="Customer"><button class="btn btn-outline btn-sm" type="button" id="sg-why">Check</button></div><div id="sg-why-out"></div>
+      <div class="crm-form-row"><input class="form-input" id="sg-why-c" aria-label="Customer" placeholder="Customer"><button class="btn btn-outline btn-sm" type="button" id="sg-why">Check</button></div><div id="sg-why-out"></div>
     </aside></div>`;
   const tree = body.querySelector('#sg-tree');
   const whyPick = crmCustomerPicker(body.querySelector('#sg-why-c'));

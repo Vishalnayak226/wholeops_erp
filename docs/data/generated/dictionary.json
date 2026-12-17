@@ -17508,6 +17508,15 @@
     "Workflow": [
       {
         "doctype": "Workflow",
+        "field": "login",
+        "category": "integration.secret",
+        "can_read": false,
+        "can_write": false,
+        "reason": "Workflow SFTP password and key, sealed",
+        "sensitive": true
+      },
+      {
+        "doctype": "Workflow",
         "field": "secret",
         "category": "integration.secret",
         "can_read": false,

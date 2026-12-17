@@ -84,7 +84,7 @@ export async function renderJobWorkTab(container) {
     </div>
     <div class="table-wrapper"><table><thead><tr><th>Item sent</th><th class="num">Qty</th><th>Lot</th><th class="num">Gross wt</th><th class="num">Net wt</th><th class="num">Fine wt</th><th>Purity</th><th>Comes back as</th><th class="num">Output per unit</th><th></th></tr></thead><tbody data-jw-lines></tbody></table></div>
     <div class="s-ac2f58">
-      <input class="form-input s-3521b3" data-jw-add-input placeholder="Add by Design, Combination ID or barcode" autocomplete="off">
+      <input class="form-input s-3521b3" data-jw-add-input aria-label="Add an item" placeholder="Add by Design, Combination ID or barcode" autocomplete="off">
     </div>
     <div class="login-error hidden s-56f435" data-jw-error></div>
     <div class="s-1b0f49"><button type="button" class="btn btn-primary" data-jw-save>Save order</button></div>`;

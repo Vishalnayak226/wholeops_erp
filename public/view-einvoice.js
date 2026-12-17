@@ -68,8 +68,8 @@ async function renderWorkbench(container) {
     `<button class="btn btn-outline" id="einv-run">Check now</button> <button class="btn btn-outline" data-go-settings>Settings</button> <button class="btn btn-outline" data-go-ewb>E-Way Bills</button>`,
     `<div class="einv-filters s-27a626">
        <div>${chips}</div>
-       <input class="form-input s-532b40" id="einv-q" placeholder="Number or IRN" value="${esc(wb.q)}">
-       <input class="form-input s-132d31" id="einv-gstin" placeholder="GSTIN" value="${esc(wb.gstin)}">
+       <input class="form-input s-532b40" id="einv-q" aria-label="Number or IRN" placeholder="Number or IRN" value="${esc(wb.q)}">
+       <input class="form-input s-132d31" id="einv-gstin" aria-label="GSTIN" placeholder="GSTIN" value="${esc(wb.gstin)}">
        <input class="form-input s-7eba57" type="date" id="einv-from" value="${esc(wb.from)}" aria-label="From date">
        <input class="form-input s-7eba57" type="date" id="einv-to" value="${esc(wb.to)}" aria-label="To date">
        <button class="btn btn-outline btn-sm" id="einv-apply">Apply</button>
@@ -85,7 +85,7 @@ async function renderWorkbench(container) {
              <td class="s-72126d" title="${esc(r.irn)}">${copyableCell(r.irn ? r.irn.slice(0, 12) + '…' : '', r.irn)}</td>
              <td class="num">${r.attempts || 0}</td>
              <td class="s-3521b3">${esc(nextStep(r))}</td>
-             <td><button class="action-btn" data-einv-open="${r.id}">Open</button></td></tr>`).join('')}
+             <td><button class="action-btn" data-einv-open="${esc(r.id)}">Open</button></td></tr>`).join('')}
        </tbody>
      </table>
      <div class="s-493a8f">

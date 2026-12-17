@@ -114,7 +114,7 @@ func CheckUnusualValues(tenantID, userID, doctype, id string, doc map[string]int
 	}
 	switch doctype {
 	case "VendorInvoice", "ExpenseClaim":
-		return unusualSameAmount(schema, doctype, id, doc)
+		return unusualSameAmount(tenantID, schema, doctype, id, doc)
 	case "POSCart":
 		return unusualTillDiscount(schema, userID, doc, band)
 	case "JournalVoucher":
@@ -296,7 +296,7 @@ func unusualLineValues(schema, doctype, id string, spec unusualLineDoc, doc map[
 
 // unusualSameAmount: a vendor bill or expense claim with the same party and
 // amount as another of the same kind within unusualSameAmtDays.
-func unusualSameAmount(schema, doctype, id string, doc map[string]interface{}) ([]UnusualValue, error) {
+func unusualSameAmount(tenantID, schema, doctype, id string, doc map[string]interface{}) ([]UnusualValue, error) {
 	partyKeys, dateKey, refKey, partyWord, docWord := []string{"vendor_id", "vendor"}, "invoice_date", "invoice_number", "vendor", "bill"
 	if doctype == "ExpenseClaim" {
 		partyKeys, dateKey, refKey, partyWord, docWord = []string{"employee_id"}, "expense_date", "claim_number", "employee", "claim"
@@ -346,7 +346,7 @@ func unusualSameAmount(schema, doctype, id string, doc map[string]interface{}) (
 		}
 		if math.Abs(unusualDocAmount(doctype, other)-amount) < 1 {
 			out = append(out, UnusualValue{Field: "amount", Message: fmt.Sprintf("Same %s and amount (%s) as %s %s of %s.",
-				partyWord, rupeeText(amount), docWord, ref, lastRateDay(date))})
+				partyWord, rupeeText(amount), docWord, ref, ClientDay(tenantID, date))})
 		}
 	}
 	rows.Close()

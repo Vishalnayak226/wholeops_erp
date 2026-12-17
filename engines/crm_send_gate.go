@@ -294,14 +294,15 @@ var crmIdleSkipTicks = map[string]bool{"campaign runs": true, "events": true, "j
 // sending. Each condition takes in its tick's own (dispatch: Queued or
 // Deferred and due; unknown sweep: Sending and late). On any error it says
 // yes, so every tick runs as before. Alerts and the daily jobs always run.
+// 553.6: prepared like the cross-client checks (worker_sweep.go, 329.6), so it
+// is planned once per connection instead of on every tick.
 func crmWorkInFlight(schema string) bool {
-	var inFlight bool
-	err := db.DB.QueryRow(fmt.Sprintf(`SELECT EXISTS (SELECT 1 FROM %[1]s.crm_events WHERE processed_at IS NULL)
+	found, err := queryDueStmt("crm in flight\x00"+schema, fmt.Sprintf(`SELECT '1' WHERE EXISTS (SELECT 1 FROM %[1]s.crm_events WHERE processed_at IS NULL)
 		OR EXISTS (SELECT 1 FROM %[1]s.crm_campaign_runs WHERE status IN ('Scheduled', 'Running'))
 		OR EXISTS (SELECT 1 FROM %[1]s.documents WHERE doctype = 'Campaign' AND status = 'Running')
 		OR EXISTS (SELECT 1 FROM %[1]s.crm_journey_runs WHERE state IN ('Active', 'Waiting'))
-		OR EXISTS (SELECT 1 FROM %[1]s.crm_sends WHERE status IN ('Queued', 'Deferred', 'Sending'))`, schema)).Scan(&inFlight)
-	return err != nil || inFlight
+		OR EXISTS (SELECT 1 FROM %[1]s.crm_sends WHERE status IN ('Queued', 'Deferred', 'Sending'))`, schema))
+	return err != nil || len(found) > 0
 }
 
 func init() {

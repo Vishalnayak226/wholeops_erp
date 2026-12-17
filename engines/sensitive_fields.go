@@ -222,6 +222,7 @@ var sensitiveFields = map[string]map[string]sensitiveFieldRule{
 	// Typed on the Workflows page, which keeps it by its own route and never shows it again.
 	"Workflow": {
 		"secret": {Category: SensitiveCategorySecret, HiddenFromAll: true, Why: "Workflow signing key - a holder can forge signed calls"},
+		"login":  {Category: SensitiveCategorySecret, HiddenFromAll: true, Why: "Workflow SFTP password and key, sealed"},
 	},
 	"RoboticsIntegrationCredential": {
 		"api_key": {Category: SensitiveCategorySecret, Why: "Robotics integration credential"},

@@ -550,7 +550,7 @@ func TestMetaAdAccount(tenantID, id, actor string) (*MetaTestResult, error) {
 				scopes = append(scopes, crmString(s))
 			}
 			if expires != nil {
-				add("Token", time.Until(*expires) > 7*24*time.Hour, "expires "+expires.In(crmLocation(schema)).Format("2 Jan 2006"))
+				add("Token", time.Until(*expires) > 7*24*time.Hour, "expires "+expires.In(crmLocation(schema)).Format(ClientDateLayout(tenantID)))
 			} else {
 				add("Token", true, "never expires")
 			}

@@ -282,8 +282,13 @@ A rejected version is edited back to **Draft** and submitted again.
 - **Shopify** — **Price list Shopify sells at** on the channel's Shopify
   page (Admin Guide §B.3.20).
 
-Purchase orders do not use price lists; they price from the item's Purchase
-Price (see [Procurement](procurement.md)).
+- **Purchase orders** — a list with a **Vendor** on it holds that vendor's
+  agreed prices (see [Procurement](procurement.md)).
+
+**Rates include GST** on the version says whether its prices already hold the
+GST. The till, the Store app, Shopify and orders sell with GST inside; an
+invoice adds it on top; a purchase order says which it does. Each converts the
+price when the list says the other. Blank uses the price as it stands.
 
 ## Channels: category and field mapping
 

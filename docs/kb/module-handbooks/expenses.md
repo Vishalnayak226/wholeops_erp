@@ -42,23 +42,24 @@ Use **Expenses** to move a claim from Draft through approval, verification and p
 > same as reimbursed.
 
 > [!USECASE]
-> An employee travels to Jaipur and pays ₹2,400 for a taxi. You create a Draft
-> with the amount and a specific purpose, then choose **Submit for Approval**
-> so the manager can decide.
+> An employee travels to Jaipur and pays ₹2,400 for a taxi. You enter the
+> amount and a specific purpose, then choose **Submit** so the manager can
+> decide.
 
 ![A new expense claim: the spend, its category and the receipt](../img/expense-claim-new.webp)
 
 > [!HOW]
 
 1. Select the **Employee** and **Location**. Enter **Expense Date**, **Category**, **Amount**, **GST Amount**, **Advance Adjusted** and a specific **Purpose** using the supporting receipts and approved policy.
-2. Choose **Create Draft**. The system supplies the claim number; retain it and check the saved amounts before submission.
-3. Choose **Submit for Approval** on the Draft row. Follow the approval queue for the manager's decision. Do not treat Pending Approval as reimbursed.
+2. Choose **Submit**. The claim is saved, numbered and sent for approval. If a receipt could not be attached it stays a Draft, so the manager never gets a claim without it.
+3. To finish later, choose **Save draft**, then **Submit for Approval** on its row. Follow the approval queue for the manager's decision. Do not treat Pending Approval as reimbursed.
 
 ## Verify and settle
 
 > [!WHAT]
-> Finance Verify and Mark Paid are the two finance steps after the manager
-> approves a claim.
+> **Check and pay** is the finance step after the manager approves a claim.
+> Where one person checks and another pays, **Finance Verify** and **Mark
+> Paid** do it in two.
 
 > [!WHY]
 > Finance checks the receipt, policy, tax treatment and advance before a claim
@@ -66,21 +67,21 @@ Use **Expenses** to move a claim from Draft through approval, verification and p
 > bank settlement.
 
 > [!USECASE]
-> The manager approves the ₹2,400 taxi claim. A finance operator chooses
-> **Finance Verify**, checks the receipt, and then **Mark Paid** once payment
-> has gone out through the approved process.
+> The manager approves the ₹2,400 taxi claim. A finance operator checks the
+> receipt, pays it through the approved process, then chooses **Check and
+> pay**.
 
 > [!HOW]
 
-1. Open the manager-approved claim, check the receipts, policy, tax and
-   advance, then choose **Finance Verify**.
-2. On the Verified claim, choose **Mark Paid** only after the approved payment
-   is made.
+1. Open the manager-approved claim and check the receipts, policy, tax and
+   advance.
+2. Choose **Check and pay** once the approved payment is made. With two
+   people, the first chooses **Finance Verify** and the second **Mark Paid**.
 3. Check **Paid** against the settlement record and keep the claim and payment
    references.
 
 
-After manager approval, an authorized finance operator chooses **Finance Verify** and checks the receipt evidence, policy, tax treatment and advance reconciliation. A Verified claim offers **Mark Paid**. Record payment only after following the approved payment process, then verify **Paid** against the settlement record.
+After manager approval, an authorized finance operator checks the receipt evidence, policy, tax treatment and advance reconciliation, then chooses **Check and pay** (or **Finance Verify**, after which the claim offers **Mark Paid**). Record payment only after following the approved payment process, then verify **Paid** against the settlement record.
 
 The button records a workflow outcome; do not assume it independently proves bank settlement. Retain the claim and payment references for reconciliation. A rejected claim needs the reason addressed through the permitted workflow, not an unlinked duplicate claim.
 

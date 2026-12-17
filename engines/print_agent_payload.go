@@ -623,7 +623,7 @@ func BuildReceiptPayload(tenantID, cartNumber string, printer AgentPrinter) (*Ag
 		}
 		return c
 	}, pimString(data["remarks"])))
-	nextCoupon := issuedCouponFromCart(data).Line() // 397.4: the coupon this bill earned
+	nextCoupon := issuedCouponFromCart(data).Line(tenantID) // 397.4: the coupon this bill earned
 
 	var totals receiptTotals
 	type receiptLine struct {
@@ -788,7 +788,7 @@ func BuildReceiptPayload(tenantID, cartNumber string, printer AgentPrinter) (*Ag
 			b.WriteString(store.State + "\n")
 		}
 		b.WriteString("Bill No: " + billNo + "\n")
-		b.WriteString(createdAt.Format("02 Jan 2006 15:04") + "\n")
+		b.WriteString(createdAt.Format(ClientDateLayout(tenantID)+" 15:04") + "\n")
 		if cashier != "" {
 			b.WriteString("Cashier: " + cashier + "\n")
 		}
@@ -925,7 +925,7 @@ table{width:100%;border-collapse:collapse;} td{padding:1px 0;} td.r{text-align:r
 </style></head><body>
 <div class="c">` + storeHeader.String() + `
 <div>Bill No: ` + html.EscapeString(billNo) + `</div>
-<div>` + createdAt.Format("02 Jan 2006 15:04") + `</div>` + cashierLine + customerLine + `</div><hr>
+<div>` + createdAt.Format(ClientDateLayout(tenantID)+" 15:04") + `</div>` + cashierLine + customerLine + `</div><hr>
 <table>` + rows.String() + `<tr class="total"><td>TOTAL (` + html.EscapeString(paymentMode) + `)</td>
 <td class="r">` + money(totals.amountDue) + `</td></tr>` + func() string {
 				out := ""
@@ -1013,7 +1013,7 @@ func BuildInvoicePayload(tenantID, invoiceID string, printer AgentPrinter) (*Age
 		b.WriteString(escAlignLeft)
 		b.WriteString(strings.Repeat("-", cols) + "\n")
 		b.WriteString(escposRow("Invoice", number, cols))
-		b.WriteString(escposRow("Date", createdAt.Format("02 Jan 2006"), cols))
+		b.WriteString(escposRow("Date", createdAt.Format(ClientDateLayout(tenantID)), cols))
 		if customer != "" {
 			b.WriteString(escposRow("Customer", customer, cols))
 		}
@@ -1070,7 +1070,7 @@ table{border-collapse:collapse;} td{padding:4px 0;} td.k{font-weight:700;padding
 .total{margin-top:24px;font-size:22px;font-weight:700;}
 </style></head><body>
 <h1>Tax Invoice</h1>` + watermark + `<hr>
-<table>` + row("Invoice", number) + row("Date", createdAt.Format("02 Jan 2006")) +
+<table>` + row("Invoice", number) + row("Date", createdAt.Format(ClientDateLayout(tenantID))) +
 				row("Customer", customer) + row("Customer PO / Ref", customerRef) + row("Store", location) + row("Status", status) + `</table>
 <div class="total">Total: ` + money(amount) + `</div>
 </body></html>`,

@@ -452,6 +452,10 @@ func RunReportContext(ctx context.Context, tenantID, reportID, role, userID stri
 	if !ReportAllowedForRole(d, role) {
 		return nil, nil, false, reportRefused(d)
 	}
+	// 566.1: an item is named in its own columns, never stacked in one.
+	if reportItemColumn(d) >= 0 {
+		d = withItemColumns(d, reportItemAttributes(tenantID))
+	}
 	// 515.2/515.3: column filters and sort are worked below, on every row.
 	view, params := takeReportView(params, d.Columns)
 	for _, p := range d.Params {
@@ -581,9 +585,20 @@ func RunReportContext(ctx context.Context, tenantID, reportID, role, userID stri
 	logSensitiveReportRead(ctx, tenantID, userID, readRole, reportID, d.Columns, len(rows), params)
 	rows = maskSensitiveColumns(d.Columns, rows, role)
 	rows = maskContactColumns(tenantID, d.Columns, rows, role)
+	early := view.active() && view.usesItemColumns() // a filter on Color needs it on every row
+	if early {
+		if rows, err = fillItemColumns(tenantID, d, rows); err != nil {
+			return nil, nil, false, err
+		}
+	}
 	if view.active() {
 		// 515.2/515.3: after masking, so a hidden value is neither found nor ranked.
 		rows = cutReportView(rows, d.Columns, masked, page, view)
+	}
+	if !early {
+		if rows, err = fillItemColumns(tenantID, d, rows); err != nil {
+			return nil, nil, false, err
+		}
 	}
 	return &d, rows, masked, nil
 }
@@ -759,7 +774,7 @@ func RunReportDrillDownContext(ctx context.Context, tenantID, reportID, role, ro
 	if maxRows := GetSettingInt(tenantID, "platform.max_sync_report_rows"); maxRows > 0 && len(rows) > maxRows {
 		return nil, &ValidationError{Code: "REPORT-0161", Message: fmt.Sprintf("This detail has %d rows, and the limit is %d.", len(rows), maxRows)}
 	}
-	return maskContactColumns(tenantID, def.Columns, maskSensitiveColumns(def.Columns, rows, role), role), nil
+	return fillItemDrillRows(tenantID, maskContactColumns(tenantID, def.Columns, maskSensitiveColumns(def.Columns, rows, role), role))
 }
 
 // RunReportDrillDown runs a registered report's drill-down function (Stage

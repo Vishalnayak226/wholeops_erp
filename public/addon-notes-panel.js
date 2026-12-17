@@ -10,7 +10,7 @@ const esc = (s) => escapeHTMLText(s == null ? '' : String(s));
 const BADGE = { Passed: 'badge-success', Failed: 'badge-danger', Pending: 'badge-warning' };
 
 function noteHTML(n) {
-  const when = (n.updated_at || '').replace('T', ' ').slice(0, 16);
+  const when = formatDateTime(n.updated_at || '');
   const head = `<strong>${esc(n.title)}</strong>${n.addon_status === 'Paused' ? ' <span class="badge badge-secondary">Paused</span>' : ''}`;
   if (!n.status) return `<div class="att-panel">${head}<div class="text-muted">No note yet</div></div>`;
   const link = /^https:\/\//i.test(n.url || '') ? ` <a href="${esc(n.url)}" target="_blank" rel="noopener noreferrer">Open</a>` : '';

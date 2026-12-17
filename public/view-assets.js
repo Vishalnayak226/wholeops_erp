@@ -56,7 +56,8 @@ async function renderAssetsView(container) {
         <label class="form-label" for="asset-acquisition-date">Acquisition Date</label>
         <input type="date" id="asset-acquisition-date" class="form-input">
       </div>
-      <button class="btn btn-primary" id="asset-create-btn">Create</button>
+      <button class="btn btn-outline" id="asset-create-btn">Save draft</button>
+      <button class="btn btn-primary" id="asset-create-cap-btn">Create and capitalise</button>
     </div>
     <div id="asset-form-error" class="login-error hidden s-4c0544"></div>
   `;
@@ -96,7 +97,7 @@ async function renderAssetsView(container) {
   // an Accountant or a Super Admin only (the server enforces the same rule).
   const runButton = canRunAssetDepreciation()
     ? '<button class="btn btn-outline" type="button" data-asset-run-depreciation="1">Run depreciation</button>' : '';
-  container.appendChild(txnPagedSection({ id: 'asset-screen', title: 'Fixed Assets', page: 'New asset (draft)', count: assets.length,
+  container.appendChild(txnPagedSection({ id: 'asset-screen', title: 'Fixed Assets', page: 'New asset', count: assets.length,
     newLabel: 'New Asset', form: formPanel, list: listPanel, extra: runButton }));
   txnRestorePane('asset-screen');
   attachSuggestList(formPanel.querySelector('#asset-category'), [...new Set(assets.map(a => a.category).filter(Boolean))].sort()); // 294.1
@@ -114,7 +115,8 @@ async function renderAssetsView(container) {
     else assetExtras.runAssetExtra(button.dataset.assetAction, asset, { openPanel: openAssetActionPanel, panelError: assetActionError, reload: () => renderView('assets') });
   });
 
-  document.getElementById('asset-create-btn').addEventListener('click', createAsset);
+  document.getElementById('asset-create-btn').addEventListener('click', () => createAsset());
+  document.getElementById('asset-create-cap-btn').addEventListener('click', () => createAsset(true)); // 562.8
   attachLinkTypeahead(document.getElementById('asset-location'), 'Location');
   attachLinkTypeahead(document.getElementById('asset-custodian'), 'Employee');
 }
@@ -133,12 +135,16 @@ function renderAssetActions(asset) {
   return assetExtras.assetExtraButtons(asset);
 }
 
-async function createAsset() {
+async function createAsset(capitalise = false) {
   // BLD-036: guard against a double-click creating two Asset records.
-  await guardAgainstDoubleSubmit(document.getElementById('asset-create-btn'), 'Creating...', createAssetInner);
+  const both = ['asset-create-btn', 'asset-create-cap-btn'].map(id => document.getElementById(id));
+  if (both.some(b => b?.disabled)) return;
+  await guardAgainstDoubleSubmit(both[capitalise === true ? 1 : 0], 'Creating...', () => createAssetInner(capitalise === true));
 }
 
-async function createAssetInner() {
+// 562.8: capitalise posts the asset in the same press, after the question that
+// shows its entry; No leaves it a Draft.
+async function createAssetInner(capitalise = false) {
   const errorEl = document.getElementById('asset-form-error');
   errorEl.classList.add('hidden');
 
@@ -171,6 +177,7 @@ async function createAssetInner() {
     return;
   }
   txnDone('asset-screen');
+  if (capitalise && await capitalizeAsset(data.id || code, usefulLife, { code, cost })) return;
   renderView('assets');
 }
 
@@ -213,6 +220,7 @@ async function capitalizeAsset(assetId, usefulLifeYears, asset = {}) {
     return;
   }
   renderView('assets');
+  return true;
 }
 
 // 2026-10-09: Transfer and Dispose used plain text prompts - "New location:",

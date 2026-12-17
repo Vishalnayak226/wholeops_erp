@@ -231,11 +231,17 @@ function renderPOSView(container) {
   if (couponEl) couponEl.addEventListener('change', () => refreshPOSQuote());
   ['pos-discount-pct', 'pos-discount-mode'].forEach(id => document.getElementById(id).addEventListener('change', () => { posDiscountReason = ''; refreshPOSQuote(); }));
   document.getElementById('pos-customer').addEventListener('change', () => {
+    posLoyalty = null; // the last customer's points (569.1)
+    document.getElementById('pos-loyalty-info').textContent = '';
     renderPOSCustomerNote();
     refreshPOSQuote();
     // Stage 85.D3: the customer's open advances, for Use advance. Ask 215.1:
     // a name picked from the list shows its mobile and GSTIN too.
-    posCustomerMod().then(m => { m.posSyncCustomer(); return m.posLoadOpenAdvances(); }).catch(() => {});
+    posCustomerMod().then(m => {
+      m.posSyncCustomer();
+      if (!posCart.length) m.posLoadPoints().then(renderPOSPointsLine).catch(() => {}); // with items the quote says
+      return m.posLoadOpenAdvances();
+    }).catch(() => {});
   });
   document.getElementById('pos-advance-use-btn').addEventListener('click', () => posCustomerMod().then(m => m.posToggleAdvance(posCurrentCartNumber())));
   // Stage 85.C3: phone first - Enter looks the number up (view-pos-customer.js).
@@ -322,7 +328,7 @@ function renderPOSView(container) {
 
 // clearPOSTillState wipes everything this screen is holding, silently and with
 // no prompts. Split out from resetPOSTerminal so the two callers that need it
-// cannot drift apart: the Reset Terminal button (which asks first, below) and
+// cannot drift apart: the Reset Terminal button (with its Undo, below) and
 // the app-wide Reset in the header, which has already done its own asking.
 //
 // What it deliberately does NOT touch: the offline sale queue. That is not UI
@@ -364,18 +370,25 @@ function clearPOSTillState() {
   renderPOSCustomerNote();
 }
 
-// resetPOSTerminal clears the till. It confirms first and says what will be
-// lost, because the cart is cleared with it: a part-built cart vanishing
-// silently is a worse bug than the one this button exists to fix. The store
-// is not part of it (Stage 85.A5): it is the working store at the top.
+// resetPOSTerminal clears the till at once (568.1) and offers Undo, which puts
+// the lines, customer, coupon and discount back, so a wrong press loses
+// nothing. The store is not part of it (Stage 85.A5): it is the working store
+// at the top.
 async function resetPOSTerminal() {
-  const lines = posCart.length;
-  const warning = lines > 0
-    ? `This clears the ${lines} line(s) in the current cart. The cart is NOT saved.`
-    : 'This clears the customer, coupon, discount and tender on the till.';
-  if (!await showCustomConfirm(`${warning}\n\nReset the terminal?`, 'Reset Terminal')) return;
+  const box = id => document.getElementById(id);
+  const was = { cart: posCart, number: posCartNumber, ids: ['pos-customer', 'pos-customer-display', 'pos-customer-phone', 'pos-coupon-code', 'pos-discount-pct'].map(id => [id, (box(id) || {}).value || '']) };
 
   clearPOSTillState();
+  showToast(was.cart.length ? `${was.cart.length} line${was.cart.length === 1 ? '' : 's'} cleared.` : 'Till cleared.', {
+    action: was.cart.length || was.ids[0][1] ? { label: 'Undo', onClick: () => {
+      if (posCart.length || !box('pos-cart-body')) return; // a new bill has started
+      posCart = was.cart;
+      posCartNumber = was.number;
+      was.ids.forEach(([id, v]) => { if (box(id)) box(id).value = v; });
+      if (was.ids[0][1]) ['pos-customer-display', 'pos-customer-phone'].forEach(id => { box(id).dataset.resolved = '1'; });
+      box('pos-customer').dispatchEvent(new Event('change', { bubbles: true }));
+      renderPOSCartTable();
+    } } : null });
   renderPOSCartTable();
   renderPOSTender();
   await loadPOSStoreProfile();
@@ -398,6 +411,24 @@ function renderPOSCustomerNote() {
   // Stage 85.C5: one line - who, their number, GST bill when it is one.
   note.textContent = posCustomerRef ? posCustomerRef.posCustomerSummary(code, shown)
     : (code ? shown || code : 'No customer attached.');
+  if (code) renderPOSPointsLine();
+}
+
+// 569.1: the points the customer has now, what they are worth, and what this
+// bill earns. Before the first item there is no quote, so the balance comes
+// from the customer's own record.
+function renderPOSPointsLine() {
+  const el = document.getElementById('pos-loyalty-info');
+  if (!el) return;
+  const code = (document.getElementById('pos-customer') || {}).value || '';
+  const p = code ? posLoyalty : null;
+  const held = p ? { balance: p.balance, worth: p.balance * p.value_paise_per_point / 100 }
+    : code && posCustomerRef ? posCustomerRef.posCustomerPoints(code) : null;
+  const parts = [];
+  if (held) parts.push(`Available ${formatNumber(held.balance)} pts${held.worth > 0 ? ` (${formatMoney(held.worth)})` : ''}`);
+  if (p && p.earn_blocked) parts.push('No points: ' + p.earn_blocked);
+  else if (p && p.earn_points) parts.push(`Earns ${formatNumber(p.earn_points)} pts`);
+  el.textContent = parts.join(' · ');
 }
 
 // Stage 20.7: reflects whether the acting cashier already has an Open
@@ -452,7 +483,7 @@ async function openPOSSessionFlow() {
     await showCustomAlert('Pick the store you are working at, at the top of the screen.', 'Store Required');
     return;
   }
-  const openingStr = await showCustomPrompt('Opening cash float for this session?', '', 'Open Session', 'number');
+  const openingStr = await showCustomPrompt('Opening cash', '', 'Open Session', 'number');
   if (openingStr === null) return;
   const opening = parseFloat(openingStr);
   const res = await apiFetch('/api/v1/pos/session/open', {
@@ -1023,7 +1054,6 @@ let posQuoteVersion = '';
 // Set for exactly one retry after the cashier confirms a changed price, and
 // cleared immediately afterwards - so a confirmation can never leak into the
 // next sale and silently accept a price change nobody looked at.
-let posAcceptPriceChange = false;
 // Stage 72.4 / 72.7: from the quote - what this cart uses up with its lines
 // (box, butter paper) and the choices per line, the gifts it has earned and
 // any component the store is short of; plus the cashier's Packaging changes,
@@ -1079,8 +1109,17 @@ function posMRPCell(line) {
       ${choices.map(m => `<button class="btn btn-outline btn-sm" type="button" ${actionAttrs('pickPOSLineMRP', [line.sku, m])}>${posMRPText(m)}</button>`).join('')}
     </div>`;
   }
+  return '';
+}
+
+// 567.1: the MRP is in the Sale price column only. It is named there when the
+// line sells at another price; a picked one can be changed.
+function posMRPNote(line) {
   if (!line.mrp) return '';
-  return `<div class="s-40ab95">MRP ${posMRPText(line.mrp)}${line.mrpPicked ? ` <button class="link-btn" type="button" ${actionAttrs('pickPOSLineMRP', [line.sku, 0])}>change</button>` : ''}</div>`;
+  const change = line.mrpPicked ? ` <button class="link-btn" type="button" ${actionAttrs('pickPOSLineMRP', [line.sku, 0])}>change</button>` : '';
+  const shown = [line.salePrice, line.referencePrice].some(p => Math.abs(Number(p) - Number(line.mrp)) < 0.005);
+  if (!shown) return `<div class="s-40ab95">MRP ${posMRPText(line.mrp)}${change}</div>`;
+  return change ? `<div class="s-40ab95">${change}</div>` : '';
 }
 
 // 338.1: a cart line's picture. posLoadLineThumbs (view-pos-extras.js) looks
@@ -1120,7 +1159,7 @@ function posPriceCell(line) {
     : '';
   return `
     <div class="s-eed0f8">${struck}${Number(line.salePrice).toFixed(2)}</div>
-    ${label ? `<div class="s-40ab95">${cfgEsc(label)}</div>` : ''}`;
+    ${label ? `<div class="s-40ab95">${cfgEsc(label)}</div>` : ''}${posMRPNote(line)}`;
 }
 
 // openPOSPriceOverride and its line-discount dialog (215.6) are in
@@ -1157,6 +1196,7 @@ async function refreshPOSQuote() {
     posOfferDiscount = 0;
     posAppliedOffers = [];
     posQuoteVersion = '';
+    posLoyalty = null;
     row.innerHTML = '';
     clearPOSPackagingState();
     return;
@@ -1216,7 +1256,7 @@ async function refreshPOSQuote() {
   posLoyalty = data.loyalty || null;
   posGST = data.gst_breakdown ? { ...data.gst_breakdown, place_of_supply: data.place_of_supply || '' } : null;
   (data.warnings || []).forEach(w => { if (!window._posWarned) window._posWarned = new Set(); if (!window._posWarned.has(w)) { window._posWarned.add(w); showToast(w, { variant: "warning", title: "Item lifecycle" }); } });
-  { const e = document.getElementById('pos-loyalty-info'), p = posLoyalty; if (e && p) e.textContent = p.earn_blocked ? 'No points: ' + p.earn_blocked : p.earn_points ? 'Earns ' + p.earn_points + ' pts' : ''; }
+  if (posLoyalty) renderPOSPointsLine();
   posRedeemPoints = posLoyalty ? posLoyalty.points : 0;
   (data.lines || []).forEach(ql => {
     const line = posCart.find(l => l.sku === ql.sku);
@@ -1367,7 +1407,6 @@ async function submitPOSCheckoutInner() {
       // 47.2.4: what the cashier is looking at. If the server re-resolves to
       // something else, it says so rather than charging either figure.
       quote_version: posQuoteVersion,
-      accept_price_change: posAcceptPriceChange,
       // Stage 72.4: only the lines whose packaging the cashier changed.
       packaging_overrides: Object.values(posPackagingOverrides).map(o => ({ sku: o.sku, group: o.group, component: o.component, reason: o.reason })),
       items: cartItems
@@ -1444,24 +1483,16 @@ async function submitPOSCheckoutInner() {
         posLoyalty = data.quote.loyalty || null;
         renderPOSCartTable(true);
       }
-      const confirmed = await showCustomConfirm(
-        `${data.message || 'Prices for this cart changed.'}\n\nThe cart now totals ${Number((data.quote || {}).total || 0).toFixed(2)}. Charge the new price?`,
-        'Price Changed');
-      if (!confirmed) return;
-      posAcceptPriceChange = true;
-      try {
-        // Calls the unguarded inner function directly, not submitPOSCheckout -
-        // the guard already has the button disabled/busy for this whole retry,
-        // and re-entering the guard here would see it disabled and no-op.
-        await submitPOSCheckoutInner();
-      } finally {
-        posAcceptPriceChange = false;
-      }
+      // 568.1: no question. The bill now shows the new price, and the next
+      // Complete Sale takes payment for that total.
+      showToast(`Price changed. The bill is now ${Number((data.quote || {}).total || 0).toFixed(2)} - press Complete Sale again.`, { variant: 'warning', title: 'Price changed' });
       return;
     }
     if (!res.ok && data.code === 'POSOFF-0877') {
       // Stage 85.E7: over the limit the discount needs its reason.
-      const reason = await showCustomPrompt(`${data.detail || 'This discount needs a reason.'}`, '', 'Discount Reason');
+      // 568.1: what the cashier already typed under Remarks is the reason.
+      const remarks = posDiscountReason ? '' : String((document.getElementById('pos-remarks') || {}).value || '').trim();
+      const reason = remarks || await showCustomPrompt(`${data.detail || 'This discount needs a reason.'}`, '', 'Discount Reason');
       if (reason && reason.trim()) { posDiscountReason = reason.trim(); await submitPOSCheckoutInner(); }
       return;
     }
@@ -1590,8 +1621,7 @@ function posReceiptItems(cartItems) {
 // freezes on whatever that returns.)
 // posCouponLine is the coupon a bill earned (397.4), as the receipt prints it.
 function posCouponLine(c) {
-  const day = iso => { const d = new Date(`${iso}T00:00:00`); return isNaN(d) ? (iso || '') : d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }); };
-  return c && c.code ? `Next visit: ${c.gives} with code ${c.code}, ${day(c.from)} to ${day(c.to)}` : '';
+  return c && c.code ? `Next visit: ${c.gives} with code ${c.code}, ${formatDay(c.from)} to ${formatDay(c.to)}` : '';
 }
 
 function freezePOSTill(sale) {

@@ -38,8 +38,8 @@ covering all four categories:
 
 | Type | What's in it today |
 |---|---|
-| `go_module_direct` | None — this project has zero direct third-party Go dependencies. |
-| `go_module_indirect` | `github.com/lib/pq`, `golang.org/x/crypto` — the only two entries in `go.mod`. |
+| `go_module_direct` | `github.com/lib/pq` and `golang.org/x/crypto`. |
+| `go_module_indirect` | `golang.org/x/sys`, which the SSH package of `golang.org/x/crypto` needs (SFTP sending, item 556.13; approved by the owner on 2026-12-17). |
 | `go_toolchain` | The Go compiler/stdlib itself (`go.mod`'s `go` directive). |
 | `ci_action` | Every third-party GitHub Action referenced from `.github/workflows/*.yml`. |
 | `ci_tool` | `govulncheck`, installed via `go install ...@<pinned version>` rather than vendored. |

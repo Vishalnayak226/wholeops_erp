@@ -8,7 +8,6 @@ import (
 	"math"
 	"sort"
 	"strings"
-	"time"
 	"wholeops_erp/db"
 
 	"github.com/lib/pq"
@@ -161,7 +160,7 @@ func StampPOLastRates(tenantID string, payload map[string]interface{}, pv *POPre
 		for _, p := range past {
 			if vendor != "" && p.vendor == vendor {
 				l.LastRate, l.LastRatePO, l.LastRateDate = inMode(p), p.ref, p.date
-				note := "Last " + rupeeText(l.LastRate) + " · " + p.ref + ", " + lastRateDay(p.date)
+				note := "Last " + rupeeText(l.LastRate) + " · " + p.ref + ", " + ClientDay(tenantID, p.date)
 				if cur > 0 && l.LastRate > 0 {
 					l.LastRateUpPct = math.Round((cur-l.LastRate)/l.LastRate*1000) / 10
 					if l.LastRateUpPct != 0 {
@@ -191,18 +190,10 @@ func StampPOLastRates(tenantID string, payload map[string]interface{}, pv *POPre
 			}
 			if name := nameOf(p.vendor); name != "" {
 				l.BetterRate, l.BetterVendor = r, name
-				l.BetterRateNote = "Cheaper: " + name + " " + rupeeText(r) + ", " + lastRateDay(p.date)
+				l.BetterRateNote = "Cheaper: " + name + " " + rupeeText(r) + ", " + ClientDay(tenantID, p.date)
 				break
 			}
 		}
 	}
 	return nil
-}
-
-// lastRateDay shows a PO date as "12 Oct 2026".
-func lastRateDay(iso string) string {
-	if t, err := time.Parse("2006-01-02", iso); err == nil {
-		return t.Format("2 Jan 2006")
-	}
-	return iso
 }

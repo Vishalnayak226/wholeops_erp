@@ -38,16 +38,26 @@ func ClientDateOrder(tenantID string) string {
 	return DateOrderDMY
 }
 
-// ClientDateLayout is the Go layout a print shows a numeric date in, in the
-// client's order: 02-01-2006, 01-02-2006 or 2006-01-02.
-func ClientDateLayout(tenantID string) string {
-	switch ClientDateOrder(tenantID) {
+// ClientDateLayout is the Go layout every print, message and report shows a
+// date in (ask 564: dd/mm/yyyy everywhere), in the client's order.
+func ClientDateLayout(tenantID string) string { return dateLayoutOf(ClientDateOrder(tenantID)) }
+
+func dateLayoutOf(order string) string {
+	switch order {
 	case DateOrderMDY:
-		return "01-02-2006"
+		return "01/02/2006"
 	case DateOrderYMD:
-		return "2006-01-02"
+		return "2006/01/02"
 	}
-	return "02-01-2006"
+	return "02/01/2006"
+}
+
+// ClientDay shows an ISO date in the client's order; other text as given.
+func ClientDay(tenantID, iso string) string {
+	if t, err := time.Parse("2006-01-02", iso); err == nil {
+		return t.Format(ClientDateLayout(tenantID))
+	}
+	return iso
 }
 
 // dateOrderWords is how a refusal names each order: the order a numeric date

@@ -8,10 +8,7 @@
 const esc = (s) => window.escapeHTMLText(s == null ? '' : String(s));
 // printed_at is the database clock; shown as stored, not shifted by the
 // browser's time zone.
-const when = (ts) => {
-  const m = /^(\d{4})-(\d{2})-(\d{2})[T ](\d{2}):(\d{2})/.exec(String(ts || ''));
-  return m ? `${m[3]}-${m[2]}-${m[1]} ${m[4]}:${m[5]}` : '';
-};
+const when = (ts) => (ts ? formatDateTime(ts) : '');
 const docs = () => import('./trade-docs.js' + new URL(import.meta.url).search);
 let rpRows = [];
 

@@ -72,7 +72,7 @@ func handlePublicReports(w http.ResponseWriter, r *http.Request) {
 	role := engines.CanonicalRole(state.Role)
 	moduleOK := map[string]bool{}
 	out := []publicReportRow{}
-	for _, def := range engines.ListReportDefinitions() {
+	for _, def := range engines.WithItemColumns(tenantID, engines.ListReportDefinitions()) {
 		ok, seen := moduleOK[def.ModuleKey]
 		if !seen {
 			refusal, cerr := engines.CheckAPIKeyModule(tenantID, call.Credential, call.Access, def.ModuleKey, false)

@@ -61,16 +61,12 @@ async function renderFinanceView(container) {
   // As-of picker (29.7.4). Re-renders the whole view on change rather than
   // patching the table in place - same approach the tab bar above uses.
   const controls = document.createElement('div');
-  controls.className = 'form-group';
-  controls.style.cssText = 'display:flex; align-items:flex-end; gap:12px; margin-bottom:16px;';
+  controls.className = 'tb-controls';
   controls.innerHTML = `
     <div>
       <label class="form-label" for="tb-as-of">As Of Date<span class="required">*</span></label>
       <input type="date" id="tb-as-of" class="form-input s-54f91a" value="${financeTrialBalanceAsOf}">
     </div>
-    <span class="s-c45720">
-      Includes every GL posting up to and including this date.
-    </span>
     <button type="button" class="btn btn-outline" id="tb-auditor-pack">Auditor pack</button>
   `;
   container.appendChild(controls);
@@ -114,22 +110,22 @@ async function renderFinanceView(container) {
   summaryRow.innerHTML = `
     <div class="stat-card">
       <span class="stat-label">Total Debits</span>
-      <span class="stat-val">${formatNumber(data.total_debits)}</span>
+      <span class="stat-val">${formatMoney(data.total_debits)}</span>
     </div>
     <div class="stat-card">
       <span class="stat-label">Total Credits</span>
-      <span class="stat-val">${formatNumber(data.total_credits)}</span>
+      <span class="stat-val">${formatMoney(data.total_credits)}</span>
     </div>
     <div class="stat-card">
       <span class="stat-label">Ledger Status</span>
-      <div class="s-0afcb6">
+      <div class="stat-val s-0afcb6">
         <span class="pulse-dot ${data.balanced ? 'u-bg-green' : 'u-bg-red'}"></span>
         <span class="u-fs18 u-fw7 ${data.balanced ? 'u-green' : 'u-red2'}">${escapeHTMLText(data.status || '')}</span>
       </div>
     </div>
     <div class="stat-card">
       <span class="stat-label">As Of</span>
-      <span class="stat-val">${escapeHTMLText(data.as_of || financeTrialBalanceAsOf)}</span>
+      <span class="stat-val">${escapeHTMLText(formatDay(data.as_of || financeTrialBalanceAsOf))}</span>
     </div>
   `;
   container.appendChild(summaryRow);
@@ -158,8 +154,8 @@ async function renderFinanceView(container) {
         <td class="s-355794">${escapeHTMLText(b.account_code)}</td>
         <td class="s-eed0f8">${escapeHTMLText(b.account_name)}</td>
         <td>${escapeHTMLText(b.account_type)}</td>
-        <td>${formatNumber(b.debit)}</td>
-        <td>${formatNumber(b.credit)}</td>
+        <td>${formatMoney(b.debit)}</td>
+        <td>${formatMoney(b.credit)}</td>
       </tr>
     `;
   });
@@ -179,14 +175,12 @@ async function renderFinanceWorkPanel(container) {
     { title: 'Period close', tab: 'periods' }
   ];
   const panel = document.createElement('div');
-  panel.className = 'table-panel';
-  panel.style.padding = '24px';
+  panel.className = 'table-panel s-87c933';
   const list = document.createElement('div');
-  list.style.cssText = 'display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px';
+  list.className = 'link-tiles';
   cards.forEach(card => {
     const link = document.createElement('a');
-    link.className = 'btn btn-outline';
-    link.style.cssText = 'display:block;text-align:left;white-space:normal;min-height:92px';
+    link.className = 'link-tile';
     link.href = card.href || '#/view/finance';
     link.textContent = card.title;
     if (card.tab) link.addEventListener('click', event => {
@@ -487,7 +481,7 @@ async function renderPeriodCloseBoard(container, periodId) {
     ${closeSnapshotHTML(b.snapshot)}
     <h3 class="s-700061">History</h3>
     ${b.log.length === 0 ? '<p class="s-5872de">Nothing recorded yet.</p>' : `<table><thead><tr><th>When</th><th>Round</th><th>Event</th><th>Task</th><th>By</th><th>Detail</th></tr></thead><tbody>
-      ${b.log.map(e => `<tr><td>${escapeHTMLText(e.created_at)}</td><td>${e.close_round}</td><td>${escapeHTMLText(e.event)}</td><td>${escapeHTMLText(e.task_key)}</td><td>${escapeHTMLText(e.actor)}</td><td>${escapeHTMLText(e.detail)}</td></tr>`).join('')}
+      ${b.log.map(e => `<tr><td>${escapeHTMLText(formatDateTime(e.created_at))}</td><td>${e.close_round}</td><td>${escapeHTMLText(e.event)}</td><td>${escapeHTMLText(e.task_key)}</td><td>${escapeHTMLText(e.actor)}</td><td>${escapeHTMLText(e.detail)}</td></tr>`).join('')}
     </tbody></table>`}
   `;
   container.appendChild(panel);
@@ -889,7 +883,7 @@ async function renderPaymentProposalsView(container) {
         <tbody>
           ${invoices.map(v => `
             <tr>
-              <td><input type="checkbox" class="pp-invoice-check" value="${v.id}" aria-label="Select ${escapeHTMLText(v.invoice_number || v.id)}"></td>
+              <td><input type="checkbox" class="pp-invoice-check" value="${escapeHTMLText(v.id)}" aria-label="Select ${escapeHTMLText(v.invoice_number || v.id)}"></td>
               <td class="s-355794">${copyableCell(v.invoice_number || v.id, v.invoice_number || v.id)}</td>
               <td>${v.vendor_id || ''}</td>
               <td>${formatMoney(openBalance(v, 'invoice_amount', ['Matched']))}</td>
@@ -1344,8 +1338,8 @@ async function renderFinanceNotesView(container) {
               <td>${n.customer_id || ''}</td>
               <td>${documentSearchLink('SalesInvoice', n.sales_invoice_id)}${n.status === 'Posted' && n.applied_to_invoice != null ? `<div class="s-8cadba">Applied ${formatMoney(n.applied_to_invoice)}${Number(n.refunded_amount) > 0 ? `, refunded ${formatMoney(n.refunded_amount)}` : ''}</div>` : ''}</td>
               <td>${formatNumber(n.amount)}</td>
-              <td>${n.reason || ''}</td>
-              <td data-einv-id="${escapeHTMLText(n.id)}"><span class="badge ${n.status === 'Posted' ? 'badge-success' : 'badge-secondary'}">${n.status}</span></td>
+              <td>${escapeHTMLText(n.reason || '')}</td>
+              <td data-einv-id="${escapeHTMLText(n.id)}"><span class="badge ${n.status === 'Posted' ? 'badge-success' : 'badge-secondary'}">${escapeHTMLText(n.status)}</span></td>
               <td>${n.status === 'Draft' ? `<button class="action-btn" ${actionAttrs('postFinanceNote', ['CreditNote', n.id])}>Post</button> ` : ''}<button class="action-btn" ${actionAttrs('printTransactionDocument', ['CreditNote', n.id])}>Print</button></td>
             </tr>
           `).join('')}

@@ -70,9 +70,6 @@ async function renderStandardsTab(container) {
   std.className = 'table-panel';
   std.style.padding = '20px';
   std.innerHTML = `
-    <div class="s-85be8b">
-      <button class="btn btn-primary" id="ls-new" type="button">+ New labour standard</button>
-    </div>
     ${standards.length === 0 ? '<p class="s-aeec17">No labour standards yet.</p>' : `<div class="s-987eb2"><table>
       <thead><tr><th>Standard</th><th>Operation</th><th>Elements</th><th>Travel</th><th>Allowances</th><th>Worked example</th></tr></thead>
       <tbody>${standards.map(s => {
@@ -85,7 +82,9 @@ async function renderStandardsTab(container) {
           <tr class="hidden" id="ls-detail-${esc(s.code)}"><td colspan="6"></td></tr>`;
       }).join('')}</tbody></table></div>`}`;
   container.appendChild(std);
-  std.querySelector('#ls-new').addEventListener('click', () => openStandardWizard(operations));
+  // 560.3: + New sits on the title line, as on every list.
+  container.querySelector('.page-header').insertAdjacentHTML('beforeend', '<button class="btn btn-primary" id="ls-new" type="button">+ New labour standard</button>');
+  container.querySelector('#ls-new').addEventListener('click', () => openStandardWizard(operations));
   std.querySelectorAll('[data-ls-preview]').forEach(btn => btn.addEventListener('click', () => previewStandard(btn.dataset.lsPreview, std.querySelector(`.ls-qty[data-code="${CSS.escape(btn.dataset.lsPreview)}"]`).value)));
 }
 

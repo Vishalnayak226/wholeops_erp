@@ -280,17 +280,14 @@ type askPeriod struct {
 func (p *askPeriod) fromText() string { return p.from.Format("2006-01-02") }
 func (p *askPeriod) toText() string   { return p.to.Format("2006-01-02") }
 
-// rangeText is "1-29 Nov 2026", "29 Nov 2026" or "1 Oct 2025 - 31 Mar 2026".
-func (p *askPeriod) rangeText() string {
-	switch {
-	case p.from.Equal(p.to):
-		return p.to.Format("2 Jan 2006")
-	case p.from.Year() == p.to.Year() && p.from.Month() == p.to.Month():
-		return fmt.Sprintf("%d-%s", p.from.Day(), p.to.Format("2 Jan 2006"))
-	case p.from.Year() == p.to.Year():
-		return p.from.Format("2 Jan") + " - " + p.to.Format("2 Jan 2006")
+// rangeText is "29/11/2026" or "01/10/2025 - 31/03/2026" (ask 564), in the
+// client's date order.
+func (q *askQuery) rangeText(p *askPeriod) string {
+	layout := ClientDateLayout(q.tenantID)
+	if p.from.Equal(p.to) {
+		return p.to.Format(layout)
 	}
-	return p.from.Format("2 Jan 2006") + " - " + p.to.Format("2 Jan 2006")
+	return p.from.Format(layout) + " - " + p.to.Format(layout)
 }
 
 // before is the period to compare with, and how to say it.
@@ -969,7 +966,7 @@ func (q *askQuery) last30() *askPeriod {
 }
 
 func (q *askQuery) periodChip(a *AskAnswer, p *askPeriod) {
-	a.Understood = append(a.Understood, AskChip{"Period", p.label + " · " + p.rangeText()})
+	a.Understood = append(a.Understood, AskChip{"Period", p.label + " · " + q.rangeText(p)})
 }
 
 // salesParams are the catalog reports' filters for a period and the store.
@@ -1949,11 +1946,11 @@ func (q *askQuery) answerSales(a *AskAnswer) {
 		a.Answer = "No sales " + p.label + q.where() + "."
 		return
 	}
-	a.Answer = fmt.Sprintf("Net sales %s (%s)%s: %s from %s.", p.label, p.rangeText(), q.where(), askMoney(net), askPlural(int(bills), "bill"))
+	a.Answer = fmt.Sprintf("Net sales %s (%s)%s: %s from %s.", p.label, q.rangeText(p), q.where(), askMoney(net), askPlural(int(bills), "bill"))
 	if prev, how := p.before(); prev != nil {
 		if _, before, _, _, err := q.netSales(prev); err == nil {
 			a.Answer += fmt.Sprintf(" That is %s on %s.", askChange(net, before), how)
-			a.Facts = append(a.Facts, AskFact{"Before (" + prev.rangeText() + ")", askMoney(before)})
+			a.Facts = append(a.Facts, AskFact{"Before (" + q.rangeText(prev) + ")", askMoney(before)})
 		}
 	}
 	a.Facts = append([]AskFact{{"Net sales", askMoney(net)}, {"Bills", askQty(bills)}, {"Units", askQty(units)}}, a.Facts...)
@@ -2082,7 +2079,7 @@ func (q *askQuery) answerProfit(a *AskAnswer) {
 	if net < 0 {
 		word = "Net loss"
 	}
-	a.Answer = fmt.Sprintf("%s %s (%s): %s on income of %s.", word, p.label, p.rangeText(), askMoney(math.Abs(net)), askMoney(revenue))
+	a.Answer = fmt.Sprintf("%s %s (%s): %s on income of %s.", word, p.label, q.rangeText(p), askMoney(math.Abs(net)), askMoney(revenue))
 	a.Facts = append(a.Facts, AskFact{"Income", askMoney(revenue)}, AskFact{"Expenses", askMoney(expense)}, AskFact{word, askMoney(math.Abs(net))})
 	if revenue != 0 {
 		a.Facts = append(a.Facts, AskFact{"Net margin", askPct(net, revenue)})
@@ -2181,7 +2178,7 @@ func (q *askQuery) answerGST(a *AskAnswer) {
 		return
 	}
 	q.noStoreSplit(a)
-	a.Answer = fmt.Sprintf("GST %s (%s): %s payable - tax of %s less input credit of %s.", p.label, p.rangeText(),
+	a.Answer = fmt.Sprintf("GST %s (%s): %s payable - tax of %s less input credit of %s.", p.label, q.rangeText(p),
 		askMoney(askNum(row["net_tax_payable"])), askMoney(askNum(row["total_tax_liability"])), askMoney(askNum(row["input_tax_credit"])))
 	for _, k := range []string{"taxable_value", "output_cgst", "output_sgst", "output_igst", "total_tax_liability", "input_tax_credit", "net_tax_payable"} {
 		label := k

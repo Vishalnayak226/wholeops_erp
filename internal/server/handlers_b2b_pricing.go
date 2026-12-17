@@ -22,6 +22,7 @@ func handlePricingLine(w http.ResponseWriter, r *http.Request) {
 		SKU        string  `json:"sku"`
 		Qty        float64 `json:"qty"`
 		AsOf       string  `json:"as_of"`
+		BeforeGST  bool    `json:"before_gst"` // the Sales Invoice page adds GST on top (556.16)
 	}
 	if err := json.NewDecoder(r.Body).Decode(&req); err != nil || strings.TrimSpace(req.SKU) == "" {
 		writeAPIErrorGeneric(w, r, http.StatusUnprocessableEntity, "Field 'sku' is required")
@@ -32,7 +33,7 @@ func handlePricingLine(w http.ResponseWriter, r *http.Request) {
 	if cust == "" {
 		cust = engines.ResolveCustomerLink(tenantID, strings.TrimSpace(req.Customer))
 	}
-	res, err := engines.ResolveCustomerLinePrice(tenantID, engines.CustomerPriceQuery{CustomerID: cust, SKU: req.SKU, Qty: req.Qty, AsOf: req.AsOf})
+	res, err := engines.ResolveCustomerLinePrice(tenantID, engines.CustomerPriceQuery{CustomerID: cust, SKU: req.SKU, Qty: req.Qty, AsOf: req.AsOf, BeforeGST: req.BeforeGST})
 	if err != nil {
 		writeEngineError(w, r, err, http.StatusInternalServerError)
 		return

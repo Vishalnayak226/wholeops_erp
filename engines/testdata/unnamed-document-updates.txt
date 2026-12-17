@@ -140,7 +140,6 @@ engines/hr_certificates.go RunCertificateReminders 1
 engines/hr_journeys.go SetOnboardingStep 1
 engines/hr_payroll.go DisburseEmployeeLoan 1
 engines/hr_payroll.go PostPayslipToGL 1
-engines/hr_payroll.go RunPayroll 1
 engines/hr_payroll.go applyLoanDeduction 1
 engines/hr_recruitment.go LinkEmployeeLogin 1
 engines/hr_recruitment.go hrWriteDoc 1

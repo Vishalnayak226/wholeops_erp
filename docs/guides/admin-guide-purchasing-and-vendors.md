@@ -66,7 +66,7 @@ Continues [Part 4: Finance, integrations and go-live](admin-guide-finance-integr
 - **The PO** is made by the same rules as one saved on the PO screen: numbering for the receiving location, vendor price agreements, place of supply and GST. It starts as a **Draft**, and your PO approval rules apply when the buyer submits it.
 - **The transfers** are Drafts from the receiving location to the store, made like an allocation upload (User Guide §7.7). The first runs under the job's number, a later one under the number plus `/2`, `/3`... (481.1b). Each carries only units in stock that no live transfer carries yet, so goods received in parts go in parts, and a cancelled transfer's units go on the next one. Your transfer approval and dispatch rules apply.
 - **Limits:** up to 1,000 rows and 8 MB a file. The same file with the same choices on the same day opens the first job.
-- **Audit:** starting a job logs `PURCHASE_JOB_STARTED` and making its transfer logs `PURCHASE_JOB_TRANSFER` (Settings → Audit Logs).
+- **Audit:** starting a job logs `PURCHASE_JOB_STARTED` and making its transfer logs `PURCHASE_JOB_TRANSFER` (Settings → Activity Log).
 - A new client starts with no jobs; a test-data reset clears them with the documents.
 
 #### B.3.13a-3 Like last time (496.9)

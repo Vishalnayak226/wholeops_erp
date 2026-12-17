@@ -555,7 +555,7 @@ func askParseDay(words []string, used []bool, today time.Time) *askPeriod {
 			day = day.AddDate(-1, 0, 0)
 		}
 		askMark(used, at, 2)
-		return &askPeriod{from: day, to: day, label: "on " + day.Format("2 Jan 2006")}
+		return &askPeriod{from: day, to: day, label: "on " + day.Format("02/01/2006")}
 	}
 	return nil
 }

@@ -21,11 +21,12 @@ import (
 //
 //	When   a record reaches a value, is added, or on a schedule
 //	If     a formula over its fields (internal/formula), or every record
-//	Do     make a task, send an email, call a web address
-//	With   a message, and for an email a file
+//	Do     make a task, send an email, call a web address, leave a file on an
+//	       SFTP server, publish items to a channel
+//	With   a message, and for an email or SFTP a file
 //
 // This file says what a workflow may be and saves one. workflow_run.go finds
-// the records and does the work.
+// the records and does the work; workflow_send.go is SFTP and the channels.
 
 const (
 	WorkflowDoctype     = "Workflow"
@@ -35,9 +36,11 @@ const (
 	WhenAdded    = "Is added"
 	WhenSchedule = "On a schedule"
 
-	DoTask  = "Make a task"
-	DoEmail = "Send an email"
-	DoCall  = "Call a web address"
+	DoTask    = "Make a task"
+	DoEmail   = "Send an email"
+	DoCall    = "Call a web address"
+	DoSFTP    = "Send by SFTP"
+	DoPublish = "Publish to a channel"
 
 	FileNone     = ""
 	FileList     = "List"
@@ -82,6 +85,20 @@ type Workflow struct {
 	URL       string `json:"url"`
 	Secret    string `json:"secret,omitempty"` // written, never read back
 	HasSecret bool   `json:"has_secret,omitempty"`
+	Channel   string `json:"channel"` // publish: which website or marketplace
+
+	// An SFTP server (556.13). The password and key arrive typed, and are kept
+	// only sealed, in Login; HostKey is the server's identity, seen when the
+	// workflow was switched on.
+	Host       string `json:"host"`
+	Port       int    `json:"port"`
+	User       string `json:"user"`
+	Folder     string `json:"folder"`
+	Password   string `json:"password,omitempty"`
+	PrivateKey string `json:"private_key,omitempty"`
+	Login      string `json:"login,omitempty"`
+	HasLogin   bool   `json:"has_login,omitempty"`
+	HostKey    string `json:"host_key,omitempty"`
 
 	Status     string `json:"status"`
 	LastRunAt  string `json:"last_run_at,omitempty"`
@@ -289,10 +306,21 @@ func compileWorkflow(c *ruleCatalog, w Workflow) (*compiledWorkflow, *RuleProble
 		if err != nil || u.Host == "" || u.Scheme != "https" || u.User != nil {
 			return say("url", "Write the whole address, starting with https://.")
 		}
+	case DoSFTP:
+		if p := w.sftpProblem(); p != nil {
+			return nil, p
+		}
+	case DoPublish:
+		if _, ok := workflowItemField[w.Doctype]; !ok {
+			return say("do", "Only items go to a channel.")
+		}
+		if strings.TrimSpace(w.Channel) == "" {
+			return say("channel", "Choose the channel.")
+		}
 	default:
 		return say("do", "Choose what it does.")
 	}
-	if w.Do == DoEmail && w.File != FileNone {
+	if (w.Do == DoEmail || w.Do == DoSFTP) && w.File != FileNone {
 		if w.Each {
 			return say("file", "A file goes once for all the records.")
 		}
@@ -348,7 +376,7 @@ func workflowFromData(id, status string, d map[string]interface{}) Workflow {
 	_ = json.Unmarshal(raw, &w)
 	w.Code, w.Status = id, firstNonEmpty(status, w.Status)
 	w.startedAt = strField(d, "started_at")
-	w.HasSecret = w.Secret != ""
+	w.HasSecret, w.HasLogin = w.Secret != "", w.Login != ""
 	return w
 }
 
@@ -373,7 +401,7 @@ func readWorkflows(schema string, activeOnly bool) ([]Workflow, error) {
 	return out, err
 }
 
-// ListWorkflows is every workflow, without its signing key.
+// ListWorkflows is every workflow, without its signing key or its login.
 func ListWorkflows(tenantID string) ([]Workflow, error) {
 	schema, err := db.GetTenantSchema(tenantID)
 	if err != nil {
@@ -381,7 +409,7 @@ func ListWorkflows(tenantID string) ([]Workflow, error) {
 	}
 	all, err := readWorkflows(schema, false)
 	for i := range all {
-		all[i].Secret = ""
+		all[i].Secret, all[i].Login = "", ""
 	}
 	return all, err
 }
@@ -419,7 +447,7 @@ func SaveWorkflow(tenantID, userID, role string, w Workflow) (*Workflow, error) 
 	if err != nil {
 		return nil, err
 	}
-	for _, s := range []*string{&w.Code, &w.Name, &w.Field, &w.Value, &w.If, &w.Role, &w.To, &w.Subject, &w.URL, &w.Template} {
+	for _, s := range []*string{&w.Code, &w.Name, &w.Field, &w.Value, &w.If, &w.Role, &w.To, &w.Subject, &w.URL, &w.Template, &w.Channel, &w.Host, &w.User, &w.Folder} {
 		*s = strings.TrimSpace(*s)
 	}
 	if w.Name == "" {
@@ -428,7 +456,7 @@ func SaveWorkflow(tenantID, userID, role string, w Workflow) (*Workflow, error) 
 	if len([]rune(w.Name)) > 120 {
 		return nil, &RuleProblem{Part: "name", Message: "The name can be at most 120 characters."}
 	}
-	if len(w.Message) > 8000 || len(w.Subject) > 300 || len(w.Secret) > 200 || len(w.Columns) > 200 {
+	if len(w.Message) > 8000 || len(w.Subject) > 300 || len(w.Secret) > 200 || len(w.Columns) > 200 || len(w.Host)+len(w.User)+len(w.Folder) > 1000 || len(w.Password) > 500 || len(w.PrivateKey) > 20000 {
 		return nil, &RuleProblem{Part: "message", Message: "This text is too long."}
 	}
 	if w.Status != "Inactive" {
@@ -448,6 +476,9 @@ func SaveWorkflow(tenantID, userID, role string, w Workflow) (*Workflow, error) 
 		if err := validateWebhookURL(w.URL); err != nil {
 			return nil, &RuleProblem{Part: "url", Message: "This address cannot be used: " + err.Error()}
 		}
+	}
+	if err := w.readyToSend(tenantID, schema, role); err != nil {
+		return nil, err
 	}
 	// The columns are fixed now, by what their writer may see.
 	w.Columns = w.columnsOrAll(c)
@@ -513,6 +544,7 @@ func SaveWorkflow(tenantID, userID, role string, w Workflow) (*Workflow, error) 
 	}
 	LogAuditEvent(tenantID, userID, "WORKFLOW_SAVED", "SUCCESS", fmt.Sprintf("%s %q: %s %s, %s", w.Code, w.Name, w.Doctype, w.When, w.Do))
 	w.HasSecret, w.Secret = w.Secret != "", ""
+	w.HasLogin, w.Login = w.Login != "", ""
 	return &w, nil
 }
 
@@ -557,6 +589,7 @@ type WorkflowHelp struct {
 	Fields    []RuleField         `json:"fields,omitempty"`
 	Values    map[string][]string `json:"values,omitempty"` // field -> what it can reach
 	Templates []WorkflowTemplate  `json:"templates,omitempty"`
+	Channels  []WorkflowTemplate  `json:"channels,omitempty"`
 	Functions []formula.Function  `json:"functions,omitempty"`
 }
 
@@ -567,7 +600,7 @@ type WorkflowType struct {
 	Items   bool   `json:"items,omitempty"` // an export template can be its file
 }
 
-// WorkflowTemplate is a PIM export template.
+// WorkflowTemplate is a PIM export template, or a channel.
 type WorkflowTemplate struct {
 	Code string `json:"code"`
 	Name string `json:"name"`
@@ -647,6 +680,9 @@ func LoadWorkflowHelp(tenantID, userID, role, doctype string) (*WorkflowHelp, er
 			return err
 		})
 		if err != nil {
+			return nil, err
+		}
+		if out.Channels, err = workflowChannels(schema); err != nil {
 			return nil, err
 		}
 	}
@@ -735,8 +771,9 @@ type ReadyWorkflow struct {
 	Open bool `json:"open"`
 }
 
-// readyList is the workflows most businesses want, one or two a module. Each
-// is off until someone switches it on.
+// readyList is the workflows most businesses want, one to three a module
+// (every module whose records move on by themselves, 556.18). Each is off
+// until someone switches it on.
 var readyList = []ReadyWorkflow{
 	{Module: "oms", Workflow: Workflow{Name: "Order on hold", Doctype: "SalesOrder", When: WhenReaches, Field: "order_status", Value: "On Hold",
 		Do: DoTask, Each: true, Role: "Store Manager", Subject: "Order {id} is on hold", Message: "{hold_reason}"}},
@@ -755,6 +792,41 @@ var readyList = []ReadyWorkflow{
 		Do: DoTask, Each: true, Role: "Store Manager", Subject: "Bill or send production order {id}", Message: "{completed_qty} made at {location}"}},
 	{Module: "hr", Workflow: Workflow{Name: "New joiner", Doctype: "Employee", When: WhenAdded,
 		Do: DoTask, Each: true, Role: "HR/Admin", Subject: "Set up {name}", Message: "{designation} at {location}, from {date_of_joining}: ID card, bank details, login"}},
+	{Module: "hr", Workflow: Workflow{Name: "Offer accepted", Doctype: "JobOffer", When: WhenReaches, Field: "status", Value: "Accepted",
+		Do: DoTask, Each: true, Role: "HR/Admin", Subject: "Make the joiner for offer {id}", Message: "{applicant}, joining {joining_date}"}},
+	{Module: "oms", Workflow: Workflow{Name: "Courier could not deliver", Doctype: "NDRCase", When: WhenReaches, Field: "status", Value: "Open",
+		Do: DoTask, Each: true, Role: "Store Manager", Subject: "Call the customer: {first(code, id)}", Message: "{reason}"}},
+	{Module: "pim", Workflow: Workflow{Name: "Certified items to a channel", Doctype: "PIMWorkflowRun", When: WhenReaches, Field: "current_stage", Do: DoPublish}, Open: true},
+	{Module: "sales", Workflow: Workflow{Name: "Till closed with a difference", Doctype: "POSSession", When: WhenReaches, Field: "status", Value: "Closed", If: "variance IS NOT EMPTY AND variance <> 0",
+		Do: DoTask, Each: true, Role: "Store Manager", Subject: "Till at {location} is off by {variance}", Message: "{cashier}: {variance_reason}"}},
+	{Module: "sales", Workflow: Workflow{Name: "Customer bills past due", Doctype: "SalesInvoice", When: WhenSchedule, Field: "status", Value: "Approved", Day: "Monday", Time: "09:00",
+		If: "due_date IS NOT EMPTY AND days(today(), due_date) < 0", Do: DoEmail, File: FileList, Columns: []string{"invoice_number", "customer", "total_amount", "due_date"},
+		Subject: "Customer bills past due", Message: "The bills past their due date are attached."}, Open: true},
+	{Module: "crm_loyalty", Workflow: Workflow{Name: "Quotations about to lapse", Doctype: "SalesQuotation", When: WhenSchedule, Field: "status", Value: "Approved", Day: workflowEveryDay, Time: "10:00",
+		If: "valid_until IS NOT EMPTY AND days(today(), valid_until) <= 3", Do: DoTask, Role: "Store Manager", Subject: "Follow up quotation {id}", Message: "{customer}, valid until {valid_until}"}},
+	{Module: "finance", Workflow: Workflow{Name: "Vendor payment approved", Doctype: "PaymentProposal", When: WhenReaches, Field: "status", Value: "Approved",
+		Do: DoTask, Each: true, Role: "Accountant", Subject: "Pay proposal {first(proposal_number, id)}", Message: "Total {total_amount}"}},
+	{Module: "finance", Workflow: Workflow{Name: "GST credit missing in 2B", Doctype: "Gstr2bLine", When: WhenReaches, Field: "status", Value: "In books not in 2B",
+		Do: DoTask, Role: "Accountant", Subject: "Ask {supplier_name} to file bill {doc_number}", Message: "{supplier_name}: {doc_number}, GST {tax}"}},
+	{Module: "expenses", Workflow: Workflow{Name: "Expense claim approved", Doctype: "ExpenseClaim", When: WhenReaches, Field: "status", Value: "Approved",
+		Do: DoTask, Each: true, Role: "Accountant", Subject: "Pay claim {first(code, id)}", Message: "{employee_id}: {amount}, {purpose}"}},
+	{Module: "quality", Workflow: Workflow{Name: "Goods to inspect", Doctype: "InspectionLot", When: WhenReaches, Field: "status", Value: "Pending",
+		Do: DoTask, Each: true, Role: "Store Manager", Subject: "Inspect {sku}", Message: "{qty} from {vendor}, {reason}"}},
+	{Module: "quality", Workflow: Workflow{Name: "Machine service due", Doctype: "MaintenanceOrder", When: WhenSchedule, Field: "status", Value: "Scheduled", Day: workflowEveryDay, Time: "08:00",
+		If: "scheduled_date IS NOT EMPTY AND days(today(), scheduled_date) <= 0", Do: DoTask, Role: "Store Manager", Subject: "Service {asset}", Message: "{description}"}},
+	{Module: "rfq", Workflow: Workflow{Name: "Vendor quotes to compare", Doctype: "RFQ", When: WhenSchedule, Field: "status", Value: "Sent", Day: workflowEveryDay, Time: "10:00",
+		If: "response_due_date IS NOT EMPTY AND days(today(), response_due_date) < 0", Do: DoTask, Role: "Store Manager", Subject: "Compare quotes for {first(code, id)}", Message: "{description}"}},
+	{Module: "master_data", Workflow: Workflow{Name: "Batches near expiry", Doctype: "Batch", When: WhenSchedule, Field: "status", Value: "Active", Day: "Monday", Time: "09:00",
+		If: "expiry_date IS NOT EMPTY AND days(today(), expiry_date) <= 30", Do: DoEmail, File: FileList, Columns: []string{"batch_no", "item", "location", "expiry_date", "received_qty"},
+		Subject: "Batches near expiry", Message: "The batches to sell first are attached."}, Open: true},
+	{Module: "wms", Workflow: Workflow{Name: "Help asked on the floor", Doctype: "FloorAssistRequest", When: WhenReaches, Field: "status", Value: "Open",
+		Do: DoTask, Each: true, Role: "Store Manager", Subject: "Help needed: {request}", Message: "Task {task}"}},
+	{Module: "assets", Workflow: Workflow{Name: "New asset to tag", Doctype: "Asset", When: WhenReaches, Field: "status", Value: "Capitalised",
+		Do: DoTask, Each: true, Role: "Store Manager", Subject: "Tag asset {first(code, id)}", Message: "{item_code} at {location}"}},
+	{Module: "custom_orders", Workflow: Workflow{Name: "Custom order to make", Doctype: "CustomOrderQuote", When: WhenAdded,
+		Do: DoTask, Each: true, Role: "Store Manager", Subject: "Make {description}", Message: "{customer_name}, order {order_id}"}},
+	{Module: "service", Workflow: Workflow{Name: "Service contracts ending", Doctype: "ServiceContract", When: WhenSchedule, Field: "status", Value: "Active", Day: workflowMonthStart, Time: "09:00",
+		If: "end_date IS NOT EMPTY AND days(today(), end_date) <= 31", Do: DoTask, Role: "Store Manager", Subject: "Renew the contract of {customer}", Message: "{customer}: ends {end_date}"}},
 	{Module: "service", Workflow: Workflow{Name: "Urgent service ticket", Doctype: "ServiceTicket", When: WhenAdded, If: `priority IN ("High", "Urgent", "Critical")`,
 		Do: DoTask, Each: true, Role: "Store Manager", Subject: "Urgent: {description}", Message: "Ticket {id}, {customer}"}},
 }

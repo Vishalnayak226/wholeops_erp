@@ -65,6 +65,11 @@ async function renderOMSWorkbenchView(container) {
     <div class="page-section-bar">
       ${txnPageTitle({ screen: 'oms-screen', title: 'Orders', page: 'New manual order', landing: 'list' })}
       <span class="page-section-actions txn-landing-only">
+        <span class="oms-view-actions">
+          <select id="oms-saved-views" class="form-input s-27af89" aria-label="Saved views"><option value="">Saved views…</option></select>
+          <button class="btn btn-outline" id="oms-save-view">Save this view</button>
+          <button class="btn btn-outline" id="oms-delete-view">Delete view</button>
+        </span>
         <button class="btn btn-outline" id="oms-refresh">Refresh</button>
         ${txnNewButton({ screen: 'oms-screen', label: 'New Order' })}
       </span>
@@ -74,19 +79,13 @@ async function renderOMSWorkbenchView(container) {
          attention chips, exception queues and assistant drafts are OMS home
          (renderOMSHomeView); the page title already says Orders. -->
     <div class="table-panel s-ddaf9e">
-      <div class="oms-console-head oms-console-head-end">
-        <div class="oms-view-actions">
-          <select id="oms-saved-views" class="form-input s-27af89" aria-label="Saved views"><option value="">Saved views…</option></select>
-          <button class="btn btn-outline btn-sm" id="oms-save-view">Save this view</button>
-          <button class="btn btn-outline btn-sm" id="oms-delete-view">Delete view</button>
-        </div>
-      </div>
       <div class="oms-filter-row">
         <div class="oms-facet oms-facet-search"><span>Search</span>
           <div class="oms-search-row">
             <input type="search" id="oms-global-search" class="form-input" aria-label="Search orders" placeholder="Order, AWB, phone or SKU">
             <button class="btn btn-outline btn-sm" id="oms-search-btn">Search</button>
             <button class="btn btn-outline btn-sm" id="oms-search-clear">Clear</button>
+            <button class="btn btn-outline btn-sm oms-filters-toggle" id="oms-filters-toggle" aria-expanded="false" aria-controls="oms-facets">Filters</button>
           </div>
         </div>
         <div id="oms-facets" class="oms-facets"></div>
@@ -108,6 +107,11 @@ async function renderOMSWorkbenchView(container) {
   txnRestorePane('oms-screen');
 
   document.getElementById('oms-refresh').addEventListener('click', () => renderView('oms'));
+  // 560.1: on a phone the seven filters took the whole first screen; they fold behind this button.
+  document.getElementById('oms-filters-toggle').addEventListener('click', e => {
+    const open = e.currentTarget.closest('.oms-filter-row').classList.toggle('oms-filters-open');
+    e.currentTarget.setAttribute('aria-expanded', String(open));
+  });
   document.getElementById('oms-search-btn').addEventListener('click', runOMSGlobalSearch);
   document.getElementById('oms-global-search').addEventListener('keydown', e => { if (e.key === 'Enter') runOMSGlobalSearch(); });
   document.getElementById('oms-search-clear').addEventListener('click', () => {
@@ -522,6 +526,10 @@ function renderOMSFacets(facets) {
         <option value="1440"${omsConsoleState.filter.sla_minutes == 1440 ? ' selected' : ''}>24 hours</option>
       </select></label>
     <button class="btn btn-outline btn-sm" id="oms-clear-filters">Clear filters</button>`;
+
+  const set = Object.values(omsConsoleState.filter).filter(Boolean).length;
+  const toggle = document.getElementById('oms-filters-toggle');
+  if (toggle) toggle.textContent = set ? `Filters (${set})` : 'Filters';
 
   host.querySelectorAll('[data-facet]').forEach(control => {
     control.addEventListener('change', () => {
@@ -1708,7 +1716,7 @@ async function renderOMSSettlementsView(container) {
           : settlements.map(s => `
             <tr>
               <td class="s-355794">${copyableCell(s.code || s.id, s.code || s.id)}</td>
-              <td>${s.channel || ''}</td>
+              <td>${escapeHTMLText(s.channel || '')}</td>
               <td>${formatNumber(s.total_sale)}</td>
               <td>${formatNumber(s.commission)}</td>
               <td>${formatNumber(s.net_payout)}</td>

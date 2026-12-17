@@ -5,12 +5,7 @@
 
 const esc = (s) => window.escapeHTMLText(String(s ?? ''));
 // Stored in UTC; shown in the user's own time.
-const when = (v) => {
-  const d = new Date(v);
-  if (!v || isNaN(d)) return v ? String(v) : '';
-  const p = n => String(n).padStart(2, '0');
-  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`;
-};
+const when = (v) => (v ? formatDateTime(v) : '');
 
 function historyRows(history) {
   if (!history.length) return '<tr><td colspan="4" class="text-center text-muted">No corrections</td></tr>';

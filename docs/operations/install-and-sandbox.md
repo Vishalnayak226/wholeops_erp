@@ -123,7 +123,7 @@ The domain's DNS is on Cloudflare (free plan). Cloudflare then stands in front o
 
     - It refuses to run until `app.<domain>` resolves to Cloudflare.
     - It writes Cloudflare's current address ranges into Caddy (`trusted_proxies`) and into the app (`TRUSTED_PROXY_CIDRS`), so each visitor keeps their own sign-in limit.
-    - It switches Caddy to the origin certificate and restarts the app: about 30 seconds of 503 while Caddy sees it come back.
+    - It switches Caddy to the origin certificate and restarts the app. Later restarts and deploys make pages wait a second or two instead of failing: Caddy holds each request for up to 20 seconds.
 15. **SSL/TLS mode: Full (strict)** (SSL/TLS › Overview).
 16. **Lock the web ports to Cloudflare** (SSH stays open), as root:
 

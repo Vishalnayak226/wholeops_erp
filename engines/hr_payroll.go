@@ -107,6 +107,12 @@ func RunPayroll(tenantID, employeeID, periodFrom, periodTo, actorUserID string) 
 	if err != nil {
 		return "", err
 	}
+	return runPayrollOn(tenantID, employeeID, periodFrom, periodTo, actorUserID, export)
+}
+
+// runPayrollOn is RunPayroll over a period's attendance already read, so
+// paying everyone (hr_payroll_everyone.go) reads it once.
+func runPayrollOn(tenantID, employeeID, periodFrom, periodTo, actorUserID string, export []PayrollExportEntry) (string, error) {
 	var att *PayrollExportEntry
 	for i := range export {
 		if export[i].EmployeeID == employeeID {
@@ -187,6 +193,9 @@ func RunPayroll(tenantID, employeeID, periodFrom, periodTo, actorUserID string) 
 		return "", err
 	}
 	defer tx.Rollback()
+	if err := SetAuditActorTx(tx, actorUserID); err != nil {
+		return "", err
+	}
 	if _, err := tx.Exec(`SELECT pg_advisory_xact_lock(hashtext($1))`, schema+":payslip:"+employeeID+":"+periodFrom+":"+periodTo); err != nil {
 		return "", err
 	}
@@ -212,7 +221,7 @@ func RunPayroll(tenantID, employeeID, periodFrom, periodTo, actorUserID string) 
 		}
 	}
 	payload := map[string]interface{}{
-		"code": code, "employee_id": employeeID,
+		"code": code, "employee_id": employeeID, "status": "Draft", // in the record too: lists filter on it
 		"period_from": periodFrom, "period_to": periodTo,
 		"gross_pay": sc.Gross, "pf_deduction": sc.PF, "esi_deduction": sc.ESI,
 		"pt_deduction": sc.PT, "tds_deduction": tdsAmount, "loan_deduction": loanDeduction,

@@ -203,7 +203,6 @@ body.stk-studio-open .typeahead-menu { z-index: 2100; }
 }
 .stk-drawer[hidden] { display: none; }
 .stk-drawer-head { display: flex; justify-content: space-between; align-items: center; }
-.stk-drawer-hint { font-size: 12px; color: var(--text-muted); margin: 0; }
 .stk-drawer-list { overflow-y: auto; display: flex; flex-direction: column; gap: 4px; padding-bottom: 12px; }
 .stk-drawer-list h5 { margin: 10px 0 2px; font-size: 12px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-muted); }
 .stk-field-chip {
@@ -679,8 +678,6 @@ body.stk-studio-open .typeahead-menu { z-index: 2100; }
 .stk-cat { font-size: 12px; padding: 2px 8px; border-radius: 999px; background: var(--primary-light); color: var(--text-main); }
 .stk-card-actions { display: flex; gap: 6px; margin-top: 4px; }
 .stk-gallery-empty { text-align: center; padding: 40px 16px; color: var(--text-muted); }
-.stk-gallery-empty h3 { color: var(--text-main); margin: 12px 0 6px; }
-.stk-gallery-empty p { max-width: 420px; margin: 0 auto 16px; }
 
 /* Sticker print sheet pages (sticker-engine.js printSheet) - print-only ink. */
 .stk-page { position: relative; overflow: hidden; break-after: page; page-break-after: always; }

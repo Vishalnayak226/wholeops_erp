@@ -51,12 +51,11 @@ You paid ₹300 for a courier from your own pocket. Ask for it back.
 1. Open **HRM → Expenses** and click **+ New Expense Claim**.
 2. Type the amount, the tax on the bill, and what it was for.
 3. Add a photo of the bill.
-4. Click **Create Draft**, then **Submit for Approval**.
+4. Click **Submit**.
 
 ![A new expense claim](../img/expense-claim-new.webp)
 
-**You will see:** the claim move from *Draft* to *Pending Approval*, *Approved*,
-*Verified* and *Paid*.
+**You will see:** the claim at *Pending Approval*, then *Approved* and *Paid*.
 
 ### Tell HR about a problem
 
@@ -85,9 +84,10 @@ must be right.
 Do this once a month.
 
 1. Check attendance and leave for the month.
-2. Open **HRM → Payroll → Payroll** and click **+ Run Payroll**.
+2. Open **HRM → Payroll → Payroll** and click **+ Run Payroll**. Leave the
+   employee empty to pay everyone.
 3. Look at each payslip. An absent day without leave makes the pay less.
-4. All right? Click **Post to GL**. Now it is in the books.
+4. All right? Click **Post all**. Now it is in the books.
 
 > [!WARNING]
 > Pay is private. Never leave this screen open, and never talk about another
@@ -105,9 +105,9 @@ move it or sell it.
 |---|---|
 | **Home** | Today's people numbers |
 | **My Requests** | Your own leave, claims and problems |
-| **Attendance** | Who came today |
+| **Attendance** | Who came today: **+ Mark the day** lists the whole store |
 | **Leave** | Everybody's leave |
-| **Shift Roster** | Who works when |
+| **Shift Roster** | Who works when: **Give shifts** fills a week |
 | **Payroll** | Work out the salaries |
 | **Payroll Export** | Pay numbers for another program |
 | **Tax & Benefits** | Tax rules and extra benefits |

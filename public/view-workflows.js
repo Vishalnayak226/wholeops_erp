@@ -14,14 +14,14 @@ const ID = 'workflows';
 const URL_BASE = '/api/v1/workflows';
 const esc = v => escapeHTMLText(v == null ? '' : String(v));
 const REACHES = 'Reaches', ADDED = 'Is added', SCHEDULE = 'On a schedule';
-const TASK = 'Make a task', EMAIL = 'Send an email', CALL = 'Call a web address';
-const MODULES = { core: 'General', crm_loyalty: 'Customers', custom_orders: 'Custom orders', master_data: 'Masters', oms: 'Orders', pim: 'Products', hr: 'HR', rfq: 'RFQ', wms: 'Warehouse', sales_incentives: 'Incentives' };
+const TASK = 'Make a task', EMAIL = 'Send an email', CALL = 'Call a web address', SFTP = 'Send by SFTP', PUBLISH = 'Publish to a channel';
+const MODULES = { core: 'General', crm_loyalty: 'Customers', custom_orders: 'Custom orders', sales: 'Sales', master_data: 'Masters', oms: 'Orders', pim: 'Products', hr: 'HR', rfq: 'RFQ', wms: 'Warehouse', sales_incentives: 'Incentives' };
 const moduleName = key => MODULES[key] || (key || 'general').replace(/_/g, ' ').replace(/^./, c => c.toUpperCase());
 
 // A time saved in a workflow is UTC, without saying so.
 const when = v => {
   const d = new Date(/^\d{4}-\d\d-\d\d \d/.test(v || '') ? v.replace(' ', 'T') + 'Z' : v || '');
-  return isNaN(d) ? '' : d.toLocaleString([], { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' });
+  return isNaN(d) ? '' : formatDateTime(d);
 };
 
 async function send(path, body, options = {}) {
@@ -48,6 +48,8 @@ const startsText = w => {
 const doesText = w => {
   if (w.do === TASK) return `Task · ${w.role || '…'}`;
   if (w.do === EMAIL) return `Email · ${w.to || '…'}${w.file === 'Template' ? ' · file' : w.file ? ' · list' : ''}`;
+  if (w.do === SFTP) return `SFTP · ${w.host || '…'}`;
+  if (w.do === PUBLISH) return `Channel · ${w.channel || '…'}`;
   let host = w.url || '…';
   try { host = new URL(w.url).host; } catch (_) { /* not written yet */ }
   return `Web address · ${host}`;
@@ -145,16 +147,24 @@ function workflowEditor(help) {
         <div class="fx-suggest" id="wf-suggest-if"></div></div>
       <h2>Do</h2>
       <div class="wf-row">
-        <div class="form-group"><label class="form-label" for="wf-do">Action</label><select id="wf-do" class="form-input">${options([TASK, EMAIL, CALL])}</select></div>
+        <div class="form-group"><label class="form-label" for="wf-do">Action</label><select id="wf-do" class="form-input">${options([TASK, EMAIL, CALL, SFTP, PUBLISH])}</select></div>
         <div class="form-group" data-for="${TASK}"><label class="form-label" for="wf-role">For</label><select id="wf-role" class="form-input">${options(help.roles || [], 'Choose')}</select></div>
         <div class="form-group" data-for="${EMAIL}"><label class="form-label" for="wf-to">To</label><input id="wf-to" class="form-input" autocomplete="off" spellcheck="false" autocapitalize="off"><div class="fx-suggest" id="wf-suggest-to"></div></div>
         <div class="form-group" data-for="${CALL}"><label class="form-label" for="wf-url">Address</label><input id="wf-url" class="form-input" type="url" placeholder="https://" autocomplete="off"></div>
         <div class="form-group" data-for="${CALL}"><label class="form-label" for="wf-secret">Signing key</label><input id="wf-secret" class="form-input" type="password" autocomplete="new-password"></div>
-        <div class="form-group"><label class="form-label" for="wf-each">Send</label><select id="wf-each" class="form-input"><option value="1">One for each record</option><option value="">One for all together</option></select></div>
+        <div class="form-group" data-for="${PUBLISH}"><label class="form-label" for="wf-channel">Channel</label><select id="wf-channel" class="form-input"></select></div>
+        <div class="form-group" data-for="${SFTP}"><label class="form-label" for="wf-host">Server</label><input id="wf-host" class="form-input" placeholder="sftp.example.com" autocomplete="off" spellcheck="false" autocapitalize="off"></div>
+        <div class="form-group" data-for="${SFTP}"><label class="form-label" for="wf-port">Port</label><input id="wf-port" class="form-input" type="number" min="1" max="65535" placeholder="22"></div>
+        <div class="form-group" data-for="${SFTP}"><label class="form-label" for="wf-user">User</label><input id="wf-user" class="form-input" autocomplete="off" spellcheck="false" autocapitalize="off"></div>
+        <div class="form-group" data-for="${SFTP}"><label class="form-label" for="wf-password">Password</label><input id="wf-password" class="form-input" type="password" autocomplete="new-password"></div>
+        <div class="form-group" data-for="${SFTP}"><label class="form-label" for="wf-folder">Folder</label><input id="wf-folder" class="form-input" placeholder="/incoming" autocomplete="off" spellcheck="false" autocapitalize="off"></div>
+        <div class="form-group" data-for="${TASK}|${EMAIL}|${CALL}"><label class="form-label" for="wf-each">Send</label><select id="wf-each" class="form-input"><option value="1">One for each record</option><option value="">One for all together</option></select></div>
       </div>
+      <details data-for="${SFTP}" id="wf-key-box"><summary>Private key</summary><textarea id="wf-private_key" class="form-input fx-code" rows="4" aria-label="Private key" autocomplete="off" spellcheck="false" placeholder="Paste the whole key file"></textarea></details>
+      <div id="wf-host-key" class="text-muted" data-for="${SFTP}"></div>
       <div class="form-group" data-for="${TASK}|${EMAIL}"><label class="form-label" for="wf-subject" id="wf-subject-label">Subject</label>
         <input id="wf-subject" class="form-input" maxlength="300" autocomplete="off"><div class="fx-suggest" id="wf-suggest-subject"></div></div>
-      <div class="form-group"><label class="form-label" for="wf-message">Message</label>
+      <div class="form-group" data-for="${TASK}|${EMAIL}|${CALL}"><label class="form-label" for="wf-message">Message</label>
         <textarea id="wf-message" class="form-input" rows="3"></textarea><div class="fx-suggest" id="wf-suggest-message"></div></div>
       <div class="wf-row" id="wf-files">
         <div class="form-group"><label class="form-label" for="wf-file">File</label><select id="wf-file" class="form-input"><option value="">None</option><option value="List">List (CSV)</option><option value="Template">Export template</option></select></div>
@@ -189,8 +199,12 @@ function workflowEditor(help) {
     const now = [of('when').value, of('do').value], does = of('do').value;
     el.querySelectorAll('[data-for]').forEach(g => g.classList.toggle('hidden', !g.dataset.for.split('|').some(x => now.includes(x))));
     q('#wf-subject-label').textContent = does === TASK ? 'What to do' : 'Subject';
-    const filed = does === EMAIL && !of('each').value, template = of('file').querySelector('[value="Template"]');
-    template.disabled = template.hidden = !(help.types || []).find(t => t.doctype === of('doctype').value)?.items;
+    const filed = does === SFTP || (does === EMAIL && !of('each').value), template = of('file').querySelector('[value="Template"]');
+    const items = !!(help.types || []).find(t => t.doctype === of('doctype').value)?.items;
+    template.disabled = template.hidden = !items;
+    // Only an item can go to a channel.
+    const publish = [...of('do').options].find(o => o.value === PUBLISH);
+    publish.disabled = publish.hidden = !items && does !== PUBLISH;
     if (template.disabled && of('file').value === 'Template') of('file').value = '';
     q('#wf-files').classList.toggle('hidden', !filed);
     el.querySelectorAll('[data-file]').forEach(g => g.classList.toggle('hidden', of('file').value !== 'Template'));
@@ -204,7 +218,7 @@ function workflowEditor(help) {
     if (type && !about) {
       const got = await load(`${URL_BASE}/help?doctype=${encodeURIComponent(type)}`);
       if (!got || of('doctype').value !== type) return;
-      about = abouts[type] = { fields: got.fields || [], values: got.values || {}, templates: got.templates || [] };
+      about = abouts[type] = { fields: got.fields || [], values: got.values || {}, templates: got.templates || [], channels: got.channels || [] };
     }
     const fields = about ? about.fields : [], scheduled = of('when').value === SCHEDULE;
     const own = fields.filter(f => f.group === 'Record' && f.name !== 'id' && f.name !== 'product_groups');
@@ -216,6 +230,8 @@ function workflowEditor(help) {
     if (of('field').selectedIndex < 0) of('field').value = '';
     of('template').innerHTML = `<option value="">Choose</option>${(about ? about.templates : []).map(t => `<option value="${esc(t.code)}">${esc(t.name)}</option>`).join('')}`;
     of('template').value = keep.template || '';
+    of('channel').innerHTML = `<option value="">Choose</option>${(about ? about.channels : []).map(c => `<option value="${esc(c.code)}">${esc(c.name)}</option>`).join('')}`;
+    of('channel').value = keep.channel || '';
     const chosen = new Set(keep.columns || []);
     q('#wf-columns').innerHTML = fields.map(f => `<label><input type="checkbox" value="${esc(f.name)}"${(chosen.size ? chosen.has(f.name) : f.group === 'Record') ? ' checked' : ''}> ${esc(f.label)}</label>`).join('');
     values();
@@ -248,8 +264,16 @@ function workflowEditor(help) {
     if (w.when !== ADDED) { w.field = of('field').value; w.value = w.field ? of('value').value.trim() : ''; }
     if (w.do === TASK) w.role = of('role').value;
     if (w.do === CALL) { w.url = of('url').value.trim(); w.secret = of('secret').value; w.columns = columns(); }
-    if (w.do === EMAIL) {
-      w.to = of('to').value.trim();
+    if (w.do === PUBLISH || w.do === SFTP) { w.each = false; w.subject = w.message = ''; }
+    if (w.do === PUBLISH) w.channel = of('channel').value;
+    if (w.do === SFTP) {
+      ['host', 'user', 'folder'].forEach(p => { w[p] = of(p).value.trim(); });
+      w.port = Number(of('port').value) || 0;
+      w.password = of('password').value;
+      w.private_key = of('private_key').value;
+    }
+    if (w.do === EMAIL || w.do === SFTP) {
+      if (w.do === EMAIL) w.to = of('to').value.trim();
       w.file = w.each ? '' : of('file').value;
       if (w.file === 'List') w.columns = columns();
       if (w.file === 'Template') { w.template = of('template').value; w.format = of('format').value; }
@@ -259,7 +283,7 @@ function workflowEditor(help) {
 
   async function fill() {
     const w = flow || { each: true };
-    ['name', 'doctype', 'value', 'if', 'role', 'to', 'url', 'subject', 'message', 'file'].forEach(p => { of(p).value = w[p] || ''; });
+    ['name', 'doctype', 'value', 'if', 'role', 'to', 'url', 'subject', 'message', 'file', 'host', 'port', 'user', 'folder'].forEach(p => { of(p).value = w[p] || ''; });
     of('when').value = w.when || REACHES;
     of('do').value = w.do || TASK;
     of('each').value = w.each ? '1' : '';
@@ -268,9 +292,13 @@ function workflowEditor(help) {
     of('format').value = w.format || 'xlsx';
     of('secret').value = '';
     of('secret').placeholder = w.has_secret ? 'Saved' : '';
+    of('password').value = of('private_key').value = '';
+    of('password').placeholder = w.has_login ? 'Saved' : '';
+    q('#wf-key-box').open = false;
+    q('#wf-host-key').textContent = w.host_key ? `Server identity ${w.host_key}` : '';
     boxes.clear();
     say(null);
-    await learn({ field: flow ? w.field || '' : undefined, template: w.template, columns: w.columns });
+    await learn({ field: flow ? w.field || '' : undefined, template: w.template, channel: w.channel, columns: w.columns });
     check(0);
   }
 
@@ -294,7 +322,7 @@ function workflowEditor(help) {
       }
       say(null);
       now.innerHTML = `<div>${esc([`${out.fitting} fit now`, out.next && `Next: ${out.next}`].filter(Boolean).join(' · '))}</div>${out.record ? `<div class="wf-sample"><div class="text-muted">${esc(out.record)}</div>
-        ${out.to ? `<div>${esc(out.to)}</div>` : ''}${out.subject && w.do !== CALL ? `<strong>${esc(out.subject)}</strong>` : ''}<div>${esc(out.message || '')}</div></div>` : ''}`;
+        ${out.to ? `<div>${esc(out.to)}</div>` : ''}${out.subject && (w.do === TASK || w.do === EMAIL) ? `<strong>${esc(out.subject)}</strong>` : ''}<div>${esc(out.message || '')}</div></div>` : ''}`;
     }, wait);
   }
 
@@ -315,14 +343,14 @@ function workflowEditor(help) {
   el.addEventListener('change', async e => {
     const id = e.target.id;
     if (id === 'wf-doctype') { of('value').value = ''; await learn(); }
-    else if (id === 'wf-when') await learn({ field: of('field').value || undefined, template: of('template').value, columns: columns() });
+    else if (id === 'wf-when') await learn({ field: of('field').value || undefined, template: of('template').value, channel: of('channel').value, columns: columns() });
     else if (id === 'wf-field') { of('value').value = ''; values(); }
     else if (e.target.closest('#wf-columns')) countColumns();
     else if (e.target.tagName !== 'SELECT') return;
     layout();
     check(0);
   });
-  ['value', 'url', 'time'].forEach(p => of(p).addEventListener('input', () => check()));
+  ['value', 'url', 'time', 'host', 'port', 'user', 'folder'].forEach(p => of(p).addEventListener('input', () => check()));
   q('#wf-find').addEventListener('input', drawHelp);
   el.addEventListener('click', e => { const b = e.target.closest('[data-wf-tab]'); if (b) { tab = b.dataset.wfTab; drawHelp(); } });
   of('on').addEventListener('click', e => save(e.currentTarget, true));

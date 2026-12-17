@@ -88,11 +88,13 @@ foreach ($p in $Patch) {
     if (-not $targets.Count) { Write-Output "No '+++ b/<file>' line in $p - make it with git diff."; exit 2 }
     foreach ($t in $targets) { $patched[$t] = $p }
 }
+# Full paths: the worktree applies them from its own folder (a relative one failed there, 560).
+$Patch = @($Patch | ForEach-Object { (Resolve-Path -LiteralPath $_).Path })
 $copyFiles = @($Files | Where-Object { -not $patched.Contains($_) })   # copied whole into HEAD
 $Files = @(@($copyFiles) + @($patched.Keys) | Select-Object -Unique)    # every file of the ask
 if (-not $Files.Count) { Write-Output "No files: pass -Files, or put them on your card (Set-Card.ps1 -Ask $Ask -Files ...)."; exit 2 }
 $card.ask = $Ask; $card.files = $Files; if ($Items.Count) { $card.items = $Items }
-$card.patches = @($Patch | ForEach-Object { (Resolve-Path -LiteralPath $_).Path })   # none clears the last ask's
+$card.patches = @($Patch)   # none clears the last ask's
 $card.pid = Get-BoardSessionPid
 
 $deleted = @()

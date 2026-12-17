@@ -39,6 +39,7 @@ var egressKinds = map[string]*regexp.Regexp{
 	"http-shorthand": regexp.MustCompile(`\bhttp\.(Get|Post|PostForm|Head)\(`),
 	"dial":           regexp.MustCompile(`\bnet\.Dial(Timeout)?\(|\bnet\.Dialer\{|\btls\.(Dial(WithDialer)?|Client)\(`),
 	"smtp":           regexp.MustCompile(`\bsmtp\.(SendMail|Dial|NewClient)\(`),
+	"sftp":           regexp.MustCompile(`\bsftp\.(Open|Fingerprint)\(`),
 	"dns":            regexp.MustCompile(`\bnet\.(Lookup[A-Za-z]+\(|DefaultResolver\b)`),
 }
 
@@ -121,6 +122,16 @@ var reviewedEgress = map[string]egressEntry{
 		KillSwitch: `Off in a sandbox client, for a client whose Outside calls are off, outside production
 			and under the emergency switch: the delivery is simulated, and the job's result says why.`,
 		Evidence: []string{viaGuard, viaOutsideCalls},
+	},
+	"engines/workflow_send.go": {
+		Uses:        map[string]int{"sftp": 3},
+		Destination: `The SFTP server of a workflow (556.13): an address typed by someone who may write workflows.`,
+		Guard: `outboundDial, the outbound guard's own connection: private addresses refused, connected to the
+			address that was checked. The server's identity is kept when the workflow is switched on, and
+			nothing, the password included, is given to one that answers with another.`,
+		KillSwitch: `mayLeaveTheServer, the web address action's gate: nothing is sent in a sandbox client, with
+			the client's Outside calls off, outside production or under the emergency switch.`,
+		Evidence: []string{"outboundDial", "mayLeaveTheServer(", "HostKey"},
 	},
 	"engines/extensions.go": {
 		Uses:        map[string]int{"http-request": 1},
@@ -442,7 +453,7 @@ func TestEgressScannerStillDetects(t *testing.T) {
 	dir := t.TempDir()
 	src := "package x\n" +
 		"var a = &http.Client{}\nvar b = &http.Transport{}\nvar c = http.DefaultClient\n" +
-		"func f() { http.NewRequest(\"GET\", \"u\", nil); http.Get(\"u\"); net.Dial(\"tcp\", \"a\"); smtp.SendMail(\"a\", nil, \"\", nil, nil); net.LookupHost(\"h\") }\n"
+		"func f() { http.NewRequest(\"GET\", \"u\", nil); http.Get(\"u\"); net.Dial(\"tcp\", \"a\"); smtp.SendMail(\"a\", nil, \"\", nil, nil); net.LookupHost(\"h\"); sftp.Open(nil) }\n"
 	if err := os.WriteFile(filepath.Join(dir, "x.go"), []byte(src), 0o600); err != nil {
 		t.Fatal(err)
 	}

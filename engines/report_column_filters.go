@@ -209,15 +209,16 @@ func reportFilterTest(text string) func(v interface{}) bool {
 	}
 }
 
-// reportViewShownDate is a date as the screen writes it (27 Jul 2026 14:12),
-// so typing "Jul" or "27 Jul" finds it as well as 2026-07-27 does.
+// reportViewShownDate is a date as it is said and as the screen writes it
+// (27 Jul 2026 27/07/2026 14:12, ask 564), so typing "Jul" or "27/07" finds it
+// as well as 2026-07-27 does.
 func reportViewShownDate(v interface{}) string {
 	if ts, ok := reportCellTime(v); ok {
-		return ts.In(BusinessLocation()).Format("02 Jan 2006 15:04")
+		return ts.In(BusinessLocation()).Format("02 Jan 2006 02/01/2006 15:04")
 	}
 	if s, ok := v.(string); ok && len(s) == 10 {
 		if d, err := time.Parse("2006-01-02", s); err == nil {
-			return d.Format("02 Jan 2006")
+			return d.Format("02 Jan 2006 02/01/2006")
 		}
 	}
 	return ""

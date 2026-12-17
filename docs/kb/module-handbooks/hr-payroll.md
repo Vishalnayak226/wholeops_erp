@@ -107,12 +107,13 @@ A duplicate **Employee ID** is rejected outright (`HRPAYR-0149`). An
 
 > [!HOW]
 
-1. Mark **Attendance**: one row per employee per day (Present, Absent, Late,
-   Leave, Holiday or Weekly Off).
+1. Mark **Attendance** with **+ Mark the day**: the whole store on one page,
+   with leave, holidays and weekly offs already set. Change the exceptions and
+   **Save**.
 2. Raise a **Leave** request (Casual, Sick, Earned or Unpaid, with a day
    count). A Store Manager or HR/Admin approves it.
-3. To use shifts, define a **Shift** under Setup, then assign employees on the
-   **Shift Roster** page.
+3. To use shifts, define a **Shift** under Setup, then **Give shifts** on the
+   **Shift Roster** page: one shift for a store's people for a week.
 
 **Attendance** records one row per employee per day: Present, Absent, Late,
 Leave, Holiday or Weekly Off. **Leave** is a separate request/approval
@@ -125,7 +126,9 @@ no effect on pay.
 
 **Shifts and the roster** are a separate opt-in layer: define a **Shift**
 (start/end time, break minutes) under Setup, then assign employees to one
-via **ShiftAssignment** on **Shift Roster**. An employee with at least one
+via **ShiftAssignment** on **Shift Roster**. **Give shifts** makes one
+assignment per person per working day and leaves out holidays, weekly offs,
+approved leave and days already given (up to 800 in a press). An employee with at least one
 roster assignment is checked against it going forward (`HR-0269` if
 attendance is marked with no shift assigned that day) — an employee who has
 never been rostered is simply never checked, so adopting shifts is
@@ -169,7 +172,12 @@ the PF/ESI/PT breakdown without creating anything — a preview before
 committing to a run.
 
 **HRM → Payroll → Run Payroll** (`POST /api/v1/hr/run-payroll`, employee +
-period) computes and saves a **Draft Payslip**:
+period) computes and saves a **Draft Payslip**. With no employee chosen it
+does so for every employee on the books through the whole period
+(`POST /api/v1/hr/run-payroll/everyone`) and lists whoever could not be paid,
+with the reason. Someone who joined or left inside the period is listed too: a
+payslip pays every day not marked Absent, so mark the days they were not
+employed and run it for them alone. For each person it:
 
 1. Confirms attendance exists for the employee in that period at all —
    refused with `HRPAYR-0150` otherwise, since payroll without attendance
@@ -207,14 +215,14 @@ period) computes and saves a **Draft Payslip**:
 > payslip cannot be posted again.
 
 > [!USECASE]
-> You review a Draft payslip for a store employee, then choose **Post to GL**.
-> If the period is locked or the bank number is missing, the post is refused.
+> You review the month's Draft payslips, then choose **Post all**. If the period is locked or the bank number is missing, the post is refused.
 
 > [!HOW]
 
 1. Check that the employee has a **Bank Account Number** on file.
 2. On **HRM → Payroll**, review the Draft payslip.
-3. Click **Post to GL**. A locked accounting period refuses it.
+3. Click **Post to GL** on one payslip, or **Post all** for every Draft in the
+   list. A locked accounting period refuses it.
 
 **HRM → Payroll → Post to GL** (`POST /api/v1/hr/post-payslip`) is a
 separate, explicit step — computing a payslip and disbursing it are

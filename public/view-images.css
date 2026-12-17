@@ -37,7 +37,7 @@
 .img-tile-actions { display: flex; flex-direction: column; gap: 4px; margin-top: 5px; }
 .img-tile-actions .btn { width: 100%; padding: 2px 4px; font-size: 12px; min-height: 0; white-space: nowrap; }
 .img-add { width: 104px; height: 104px; border: 1px dashed var(--border-hover); border-radius: 8px; background: none; color: var(--text-muted); font: inherit; font-size: 12px; cursor: pointer; display: flex; align-items: center; justify-content: center; text-align: center; padding: 6px; }
-.img-add:hover, .img-add:focus-visible { border-color: var(--primary-color); color: var(--primary-color); }
+.img-add:hover, .img-add:focus-visible { border-color: var(--primary-color); color: var(--accent-text); }
 .img-none { font-size: 12px; color: var(--text-muted); align-self: center; }
 
 .img-drive { margin-bottom: 30px; max-width: 760px; }

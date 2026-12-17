@@ -376,7 +376,7 @@ export function strange(text, known = {}) {
 // --- What was understood -----------------------------------------------------------
 
 const cap = s => s.replace(/^./, c => c.toUpperCase());
-const shortDate = d => { const [y, m, n] = d.split('-').map(Number); return new Date(y, m - 1, n).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }); };
+const shortDate = d => formatDay(d);
 
 /** The field a typed word names, among these, or null. */
 export const fieldCalled = (name, fields) => findField(name, fields);

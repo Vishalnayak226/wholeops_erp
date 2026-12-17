@@ -105,7 +105,7 @@ export async function renderNotify(host) {
 
   const list = document.createElement('div');
   list.className = 'table-panel';
-  list.innerHTML = `<div class="s-69ffa6"><a href="/help/incident-response" target="_blank" rel="noopener">Incident runbook</a></div><div class="table-wrapper"><table>
+  list.innerHTML = `<div class="panel-link"><a href="/help/incident-response" target="_blank" rel="noopener">Incident runbook</a></div><div class="table-wrapper"><table>
     <thead><tr><th>Incident</th><th>Who to tell</th><th>Version</th><th>Noticed</th><th>Assess</th><th>Target</th><th>Status</th><th>Decision</th><th></th></tr></thead>
     <tbody>${decisions.length === 0 ? '<tr><td colspan="9" class="text-muted">None yet</td></tr>' : decisions.map(x => `<tr>
       <td>${esc(x.incident_title)}</td>
@@ -162,9 +162,9 @@ export async function renderNotify(host) {
     </div>`;
 
   const wrap = document.createElement('div');
-  wrap.style.marginTop = '16px';
-  wrap.appendChild(txnPagedSection({ id: 'sec-notify', title: 'Notification decisions', page: 'New incident', count: decisions.length,
-    forms: { new: ['New incident', form], matrix: ['Matrix', matrix] }, list, heading: 'h2' }));
+  document.querySelector('#view-root > .page-header')?.remove(); // 560.3: the list's own title is the page's
+  wrap.appendChild(txnPagedSection({ id: 'sec-notify', title: 'Breach Notifications', page: 'New incident', count: decisions.length,
+    forms: { new: ['New incident', form], matrix: ['Matrix', matrix] }, list }));
   wrap.appendChild(decide);
   host.appendChild(wrap);
   txnRestorePane('sec-notify');

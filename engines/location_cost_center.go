@@ -3,6 +3,7 @@
 package engines
 
 import (
+	"context"
 	"database/sql"
 	"encoding/json"
 	"fmt"
@@ -236,6 +237,9 @@ type postingDimensions struct {
 //
 // Only an Active record is taken; anything missing or Inactive gives "" - an
 // untagged posting, never a refused one.
+//
+// 553.6: called with the transaction's search path already set. Postgres drops
+// a kept plan when the path differs from the one it was made under.
 func postingDimensionsTx(tx *sql.Tx, schema, docID string) postingDimensions {
 	var out postingDimensions
 	if docID == "" {
@@ -245,7 +249,7 @@ func postingDimensionsTx(tx *sql.Tx, schema, docID string) postingDimensions {
 	if userDepartmentReady(tx, schema) {
 		creatorDept = fmt.Sprintf(`CASE WHEN src.doctype <> 'JournalVoucher' THEN (SELECT u.department FROM %s.users u WHERE u.id = src.created_by) END`, schema)
 	}
-	err := tx.QueryRow(fmt.Sprintf(`
+	query := fmt.Sprintf(`
 		WITH src AS (
 		  SELECT s.doctype, s.created_by, %[2]s AS ref, %[3]s AS parent, NULLIF(s.data->>'department', '') AS dept
 		    FROM %[1]s.documents s WHERE s.id = $1 LIMIT 1
@@ -275,12 +279,110 @@ func postingDimensionsTx(tx *sql.Tx, schema, docID string) postingDimensions {
 		  COALESCE((SELECT d.id FROM dept JOIN %[1]s.documents d ON d.id = dept.v
 		             AND d.doctype = 'Department' AND d.status = 'Active' AND d.deleted_at IS NULL
 		            ORDER BY dept.pref LIMIT 1), '')`,
-		schema, coalesceKeys("s", locationRefKeys), coalesceKeys("s", locationParentKeys), coalesceKeys("p", locationRefKeys), creatorDept),
-		docID).Scan(&out.CostCenter, &out.Entity, &out.Department)
-	if err != nil {
+		schema, coalesceKeys("s", locationRefKeys), coalesceKeys("s", locationParentKeys), coalesceKeys("p", locationRefKeys), creatorDept)
+	if stmt := dimensionStmtFor(schema, query); stmt != nil {
+		if tx.Stmt(stmt).QueryRow(docID).Scan(&out.CostCenter, &out.Entity, &out.Department) == nil {
+			return out
+		}
+		forgetDimensionStmt(schema, stmt)
+	}
+	if err := tx.QueryRow(query, docID).Scan(&out.CostCenter, &out.Entity, &out.Department); err != nil {
 		return postingDimensions{}
 	}
 	return out
+}
+
+// 553.6: the lookup above is kept prepared, one statement per client. It names
+// the documents table seven times, and planning it against that table's 94
+// indexes took 12 ms a posting, about three postings a sale; with a kept plan
+// it takes 0.5 ms.
+//
+// A kept plan is about 0.3 MB on each connection that client posts on, so only
+// the maxDimensionStmts busiest clients have one; the others run the lookup
+// as it is. A statement is prepared beside the posting, never by it: that
+// needs a second connection, and a posting that waits for one while it holds
+// its own could stop every posting when all connections are in use.
+const (
+	maxDimensionStmts    = 16
+	dimensionStmtIdle    = 5 * time.Minute
+	dimensionStmtPrepare = 10 * time.Second
+)
+
+type dimensionStmt struct {
+	owner  *sql.DB
+	query  string
+	stmt   *sql.Stmt // nil until it is prepared
+	usedAt time.Time
+}
+
+var dimensionStmts = struct {
+	sync.Mutex
+	bySchema map[string]*dimensionStmt
+}{bySchema: map[string]*dimensionStmt{}}
+
+// dimensionStmtFor gives the client's prepared lookup, or nil when there is
+// none yet; then it starts preparing one for the next posting.
+func dimensionStmtFor(schema, query string) *sql.Stmt {
+	owner, now := db.DB, time.Now()
+	dimensionStmts.Lock()
+	defer dimensionStmts.Unlock()
+	old := dimensionStmts.bySchema[schema]
+	if old != nil && old.owner == owner && old.query == query {
+		old.usedAt = now
+		return old.stmt
+	}
+	if old == nil && len(dimensionStmts.bySchema) >= maxDimensionStmts {
+		var oldest string
+		for s, e := range dimensionStmts.bySchema {
+			if old == nil || e.usedAt.Before(old.usedAt) {
+				oldest, old = s, e
+			}
+		}
+		if now.Sub(old.usedAt) < dimensionStmtIdle {
+			return nil
+		}
+		delete(dimensionStmts.bySchema, oldest)
+	}
+	next := &dimensionStmt{owner: owner, query: query, usedAt: now}
+	dimensionStmts.bySchema[schema] = next
+	var drop *sql.Stmt
+	if old != nil {
+		drop = old.stmt
+	}
+	go prepareDimensionStmt(schema, next, drop)
+	return nil
+}
+
+func prepareDimensionStmt(schema string, next *dimensionStmt, drop *sql.Stmt) {
+	if drop != nil {
+		drop.Close()
+	}
+	ctx, cancel := context.WithTimeout(context.Background(), dimensionStmtPrepare)
+	defer cancel()
+	stmt, err := next.owner.PrepareContext(ctx, next.query)
+	dimensionStmts.Lock()
+	kept := dimensionStmts.bySchema[schema] == next
+	if kept && err != nil {
+		delete(dimensionStmts.bySchema, schema)
+	}
+	if kept && err == nil {
+		next.stmt = stmt
+	}
+	dimensionStmts.Unlock()
+	if !kept && err == nil {
+		stmt.Close()
+	}
+}
+
+// forgetDimensionStmt drops a statement that failed; the next posting starts a
+// new one.
+func forgetDimensionStmt(schema string, stmt *sql.Stmt) {
+	dimensionStmts.Lock()
+	if e := dimensionStmts.bySchema[schema]; e != nil && e.stmt == stmt {
+		delete(dimensionStmts.bySchema, schema)
+	}
+	dimensionStmts.Unlock()
+	go stmt.Close()
 }
 
 type userDepartmentCheck struct {

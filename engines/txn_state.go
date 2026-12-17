@@ -111,6 +111,7 @@ var commandViews = map[string]string{
 	"pos.cash":                 "pos",           // 495.25: cash in/out is made on the till
 	"production":               "manufacturing", // 556.7
 	"workflow":                 "workflow-log",  // 556.6
+	"wms.putaway":              "putaway",       // 562.4
 }
 
 func commandView(command string) string {
@@ -155,6 +156,7 @@ var commandLabels = map[string]string{
 	"pos.cash.movement":                       "Cash in/out",            // 495.25
 	"production.make.bill":                    "Make and bill",          // 556.7
 	"workflow.try":                            "Workflow trial",         // 556.6
+	"wms.putaway.all":                         "Put all away",           // 562.4
 }
 
 func commandLabel(command string) string {

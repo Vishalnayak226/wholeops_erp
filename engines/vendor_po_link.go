@@ -60,8 +60,12 @@ func vlBadLink() error {
 // vlPOOpen: a PO the vendor can still talk about.
 func vlPOOpen(status string) bool { return status == "Approved" || status == "Pending Approval" }
 
-func vlFmtTime(t time.Time) string {
-	return t.In(BusinessLocation()).Format("2 Jan 2006 15:04")
+func vlFmtTime(tenantID string, t time.Time) string {
+	return vlFmtDay(tenantID, t) + t.In(BusinessLocation()).Format(" 15:04")
+}
+
+func vlFmtDay(tenantID string, t time.Time) string {
+	return t.In(BusinessLocation()).Format(ClientDateLayout(tenantID))
 }
 
 // --- the signed token ----------------------------------------------------------
@@ -198,7 +202,7 @@ func vlInfo(tenantID, schema string, l vlLink) *VendorLinkInfo {
 		p += "&tenant_id=" + url.QueryEscape(tenantID)
 	}
 	return &VendorLinkInfo{Token: tok, Path: p, URL: crmPublicLink(schema, "/p/vendor.html", tok),
-		Expires: l.expires.In(BusinessLocation()).Format("2 Jan 2006")}
+		Expires: vlFmtDay(tenantID, l.expires)}
 }
 
 // CreateVendorPOLink makes a fresh 14-day link for an approved PO and revokes
@@ -302,7 +306,7 @@ func VendorLinkPublicView(tenantID, token string) (*VendorLinkView, error) {
 	}
 	v := &VendorLinkView{Vendor: strField(vlVendor(tenantID, l.vendorID), "name"),
 		PO: firstNonEmpty(strField(po, "po_number"), strField(po, "code"), l.poID), Lines: []VendorLinkLine{},
-		Expires: l.expires.In(BusinessLocation()).Format("2 Jan 2006")}
+		Expires: vlFmtDay(tenantID, l.expires)}
 	names := map[string]string{}
 	for i, ln := range lines {
 		sku := strField(ln, "sku")
@@ -847,7 +851,7 @@ func VendorLinkAdminView(tenantID, poID string) (*VendorLinkAdmin, error) {
 	if err == nil {
 		out.Link = vlInfo(tenantID, schema, l)
 		if opened.Valid {
-			out.LastOpen = vlFmtTime(opened.Time)
+			out.LastOpen = vlFmtTime(tenantID, opened.Time)
 		}
 	}
 	lines, _ := parsePOLineMaps(strField(po, "items"))
@@ -867,7 +871,7 @@ func VendorLinkAdminView(tenantID, poID string) (*VendorLinkAdmin, error) {
 			v := q.Float64
 			r.Qty = &v
 		}
-		r.At = vlFmtTime(at)
+		r.At = vlFmtTime(tenantID, at)
 		if r.LineNo >= 1 && r.LineNo <= len(lines) {
 			ln := lines[r.LineNo-1]
 			r.CurQty, r.CurDue = poLineDueQty(ln), vlLineDue(ln, po)
@@ -898,7 +902,7 @@ func VendorLinkAdminView(tenantID, poID string) (*VendorLinkAdmin, error) {
 			v := a.Float64
 			f.Amount = &v
 		}
-		f.At = vlFmtTime(at)
+		f.At = vlFmtTime(tenantID, at)
 		out.Files = append(out.Files, f)
 	}
 	if err := fs.Err(); err != nil {
@@ -964,7 +968,7 @@ func RunVendorLinkReminders(tenantID, schema string) error {
 			fmt.Fprintf(&b, "- %v: %v to come, due %v (%v days late)\n", firstNonEmpty(fmt.Sprint(r["name"]), fmt.Sprint(r["sku"])), r["pending"], r["due"], r["days_late"])
 		}
 		fmt.Fprintf(&b, "\nPlease confirm, or tell us the date you can deliver, here:\n%s\n\nThe link works until %s.\n",
-			link, l.expires.In(BusinessLocation()).Format("2 Jan 2006"))
+			link, vlFmtDay(tenantID, l.expires))
 		tx, e := db.DB.Begin()
 		if e != nil {
 			return e

@@ -260,7 +260,9 @@ certificate, the zone settings, `enable_tls.sh --cloudflare`, Full (strict) and
 the web ports locked to Cloudflare; app.wholeops.in since 2026-12-15, 26.1.3b)
 or Let's Encrypt straight on the box (`enable_tls.sh <domain> <acme-email>`).
 Never hand-edit `/etc/caddy/Caddyfile`: `enable_tls.sh` generates it from
-`deploy/Caddyfile`, validates it and rolls back if Caddy refuses it. Then set
+`deploy/Caddyfile`, validates it and rolls back if Caddy refuses it. The Deploy
+click does not run it: after a release that changes `deploy/Caddyfile`, run it
+again on the server with the same arguments. Then set
 `CORS_ALLOWED_ORIGINS=https://app.<domain>` in `/etc/erp/erp.env` and
 `sudo systemctl restart erp`.
 

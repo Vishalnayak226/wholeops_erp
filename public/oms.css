@@ -64,8 +64,6 @@ h3.oms-step-heading { font-size: 14px; margin-top: 18px; }
   flex: 1;
 }
 
-/* 284.1: Orders has no heading inside its panel - the saved views sit right. */
-.oms-console-head.oms-console-head-end { justify-content: flex-end; }
 .oms-console-head {
   display: flex;
   justify-content: space-between;
@@ -94,7 +92,7 @@ h3.oms-step-heading { font-size: 14px; margin-top: 18px; }
   align-items: flex-end;
   padding-bottom: 16px;
   margin-bottom: 8px;
-  border-bottom: 1px solid var(--border);
+  border-bottom: 1px solid var(--border-color);
 }
 
 .oms-facet {
@@ -112,7 +110,7 @@ h3.oms-step-heading { font-size: 14px; margin-top: 18px; }
   text-transform: none;
   letter-spacing: normal;
   font-size: 13.5px;
-  color: var(--text);
+  color: var(--text-main);
 }
 
 /* .stat-card is a flex ROW (label beside value), which reads well for a
@@ -141,12 +139,10 @@ h3.oms-step-heading { font-size: 14px; margin-top: 18px; }
   margin-bottom: 16px;
 }
 .oms-top-row > .dashboard-stats-row {
-  flex: 1 1 420px;
+  flex: 1 1 100%; /* 560.3: OMS home has the room since Orders left it (284.1) */
   margin: 0;
   gap: 10px;
-  grid-template-columns: repeat(auto-fit, minmax(96px, 1fr));
 }
-.oms-top-row .oms-tile { padding: 10px 12px; gap: 2px; }
 .oms-attention {
   flex: 1 1 520px;
   display: flex;
@@ -164,12 +160,24 @@ h3.oms-step-heading { font-size: 14px; margin-top: 18px; }
   align-items: flex-end;
   padding-bottom: 12px;
   margin-bottom: 8px;
-  border-bottom: 1px solid var(--border);
+  border-bottom: 1px solid var(--border-color);
 }
 .oms-filter-row > .oms-facets { display: contents; }
 .oms-filter-row .oms-facet .form-input { min-width: 120px; }
 .oms-facet-search { flex: 1 1 300px; }
 .oms-facet-search .form-input { min-width: 0; }
+.oms-filters-toggle { display: none; }
+@media (max-width: 560px) {
+  .page-section-actions > .oms-view-actions { order: 2; flex: 1 1 100%; flex-wrap: nowrap; }
+  .oms-view-actions > .form-input { flex: 1 1 0; min-width: 0; }
+  .oms-view-actions > .btn { padding-left: 10px; padding-right: 10px; white-space: nowrap; }
+  .oms-filters-toggle { display: inline-flex; }
+  .oms-filter-row:not(.oms-filters-open) > .oms-facets { display: none; }
+  .oms-filter-row .oms-facet:not(.oms-facet-search) { flex: 1 1 calc(50% - 6px); }
+  .oms-facet-search { flex-basis: 100%; }
+  .oms-search-row { flex-wrap: wrap; }
+  .oms-search-row .form-input { flex: 1 1 100%; }
+}
 #oms-search-results:not(:empty) { margin-bottom: 12px; }
 
 .oms-hold-reason {
@@ -202,7 +210,7 @@ h3.oms-step-heading { font-size: 14px; margin-top: 18px; }
 
 .oms-detail-address {
   padding: 16px 0;
-  border-bottom: 1px solid var(--border);
+  border-bottom: 1px solid var(--border-color);
 }
 
 .oms-action-bar {
@@ -210,7 +218,7 @@ h3.oms-step-heading { font-size: 14px; margin-top: 18px; }
   flex-wrap: wrap;
   gap: 8px;
   padding: 16px 0;
-  border-bottom: 1px solid var(--border);
+  border-bottom: 1px solid var(--border-color);
 }
 
 .oms-detail-heading {
@@ -246,3 +254,5 @@ h3.oms-step-heading { font-size: 14px; margin-top: 18px; }
 .oms-sheet-msg { white-space: pre-line; text-align: left; max-height: 50vh; overflow: auto; }
 /* 405.5: the stock difference list scrolls inside its dialog. */
 .oms-drift-table { max-height: 55vh; overflow: auto; margin-bottom: 12px; }
+/* 560.1: at 320 px the three no longer fit one line. */
+@media (max-width: 380px) { .page-section-actions > .oms-view-actions { flex-wrap: wrap; } }

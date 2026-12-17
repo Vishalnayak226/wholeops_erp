@@ -159,6 +159,14 @@ func TestDesignTokenContrastMeetsAA(t *testing.T) {
 		{"--warning-strong", "--warning-soft-bg"},
 		{"--success-strong", "--success-soft-bg"},
 		{"--on-primary", "--primary-color"},
+		// 560.2: text drawn straight on a panel or the page, outside a tinted chip.
+		{"--accent-text", "--panel-bg"},
+		{"--accent-text", "--primary-light"},
+		{"--danger-color", "--panel-bg"},
+		{"--warning-color", "--panel-bg"},
+		{"--success-color", "--panel-bg"},
+		{"--danger-color", "--surface-subtle"},
+		{"--text-placeholder", "--panel-bg"},
 	}
 
 	for theme, tokens := range themes {

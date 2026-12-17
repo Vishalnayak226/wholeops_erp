@@ -73,7 +73,7 @@ Every WMS screen is under **WMS**. Goods come in through a Goods Receipt, which 
    - **Procurement → Goods Receipt**: **Load Items from ASN** or **Add PO & Load Items**, then enter received, rejected and damaged quantities and any batch, manufacture and expiry dates. Use this for batch-tracked items.
    
    Accepted stock becomes available at the location. Rejected stock goes to QC hold and damaged stock to Damaged. When the ASN is fully received, its appointment is marked Completed.
-5. **WMS → Inbound → Putaway**: the list shows stock at the location that is not in a bin yet. It appears only at locations that have Active bins. Press **Put away** on a row, choose the bin (or **Suggest Bin**), then **Put Away**.
+5. **WMS → Inbound → Putaway**: the list shows stock at the location that is not in a bin yet. It appears only at locations that have Active bins. Each row shows the bin it should go to; **Put all away** does every row that has one. For another bin, press **Put away** on the row, choose the bin, then **Put Away**.
 6. For batch-tracked items, also open **WMS → Storage & Control → RF Lot & Serial** → **Put a lot away**. Until you do this, that stock cannot be picked.
 
 ## Keeping stock right
@@ -88,26 +88,26 @@ Every WMS screen is under **WMS**. Goods come in through a Goods Receipt, which 
 > Good condition stops being available to sell and is never picked.
 
 > [!USECASE]
-> A pick bin in Pune is below its minimum. You click **Get Suggestions** on
-> **Bin Replenishment**, then **Replenish** to move stock from a Reserve bin.
+> Six pick bins in Pune are below their minimum. You open **Bin
+> Replenishment** and click **Refill all** to fill them from the Reserve bins.
 
 > [!HOW]
 
 1. To move stock between bins, open **Location Movement**, choose the
    location, click **Show Bin Stock**, then **Move** on a row.
-2. To refill pick bins, click **Get Suggestions** on **Bin Replenishment**,
-   then **Replenish**.
+2. To refill pick bins, click **Refill all** on **Bin Replenishment**, or
+   **Replenish** on one row.
 3. To mark stock Damaged, QC-Hold or RTV, use **Bin Conditions**.
-4. To check quantities, enter count lines on **Cycle Count** and click
-   **Reconcile Session**.
+4. To check quantities, **Start count** on the **ABC count plan**, type what
+   you counted and **Save count**.
 
 - **Location Movement** (under Stock): move stock from one bin to another at the same location. Choose the location, then **Show Bin Stock**, then **Move** on a row. Only Good stock moves, and quantity reserved for open picks is refused. To move between locations, use **Stock Transfer**.
-- **Bin Replenishment**: **Get Suggestions** lists bins below their minimum, from your Bin Replenishment Rules, and proposes a refill to the maximum, taking from Reserve bins first. **Replenish** moves the stock bin to bin.
+- **Bin Replenishment**: lists your store's bins below their minimum, from your Bin Replenishment Rules, and proposes a refill to the maximum, taking from Reserve bins first. **Refill all** makes every move; **Replenish** makes one.
 - **Bin Conditions**: change the condition of stock in a bin between Good, Damaged, QC-Hold and RTV. Anything other than Good stops being available to sell and is never picked. Moving it back to Good restores it.
 - **Bin Generator**: make many bins from aisle, rack, shelf and bin ranges, preview first, and print Code 128 bin labels. Running it again only adds the new bins.
 - **Place Hold**: hold a quantity of an item at a location (for example for a quality check). It stops that quantity being sold or reserved for new orders. **Holds** lists every hold and is read-only. To release one, raise a **Hold Release Request** and **Submit for Approval**. When a Store Manager approves it, the hold is released.
 - **LPN / Cartons / Pallets**: **Assign** records that stock in a bin sits in a carton or pallet (an LPN). **Look up an LPN** (its own page) shows what is in one. This is a record only and moves no stock.
-- **Cycle Count**: count what is physically there (**Count lines**), then **Reconcile Session**. A line with no difference posts straight away. A large difference is sent for a blind recount, and other differences go to Approvals. Each variance needs a reason before it posts.
+- **Cycle Count**: count what is physically there on one sheet (**Start count** on the **ABC count plan**), then **Save count**. A line with no difference posts straight away. A large difference is sent for a blind recount, and other differences go to Approvals. Each variance needs a reason before it posts.
 - **RF Lot & Serial**: besides **Put a lot away**, use **Issue a lot**, **Change a serial** and **Sweep expired lots** (which quarantines lots past their expiry date).
 
 ## Cycle Count
@@ -132,14 +132,14 @@ Every WMS screen is under **WMS**. Goods come in through a Goods Receipt, which 
 
 > [!HOW]
 
-1. Open **WMS → ABC count plan**, enter the location and click **Get Plan**
-   to see what is due.
-2. Open **Count lines** and enter the counted quantity for each item
-   and bin in one count session.
-3. Open **Cycle Count** and enter that session in **Count Session** and click **Reconcile Session**.
-4. Click **Show lines** and choose a **Reason** for each difference.
-5. Once a difference is approved, click **Post** on its line. For a recount
-   line, enter the quantity and click **Save recount**.
+1. Open **WMS → ABC count plan**. Your store's due items are ticked; click
+   **Start count**.
+2. Type what you counted for each item (Enter goes to the next).
+3. Choose one **Reason for differences** and click **Save count**.
+4. A difference posts by itself once approved. For a recount line, enter the
+   quantity and click **Save recount**.
+5. To count by bin, enter **Count lines** for one count session, then
+   **Reconcile Session** on **Cycle Count**.
 
 Reasons come from Reason Codes in the category *Cycle Count Variance*; if
 there are none, **Add one** opens that list.
@@ -147,7 +147,7 @@ there are none, **Add one** opens that list.
 ## Shipping orders
 
 1. Releasing a sales order creates its fulfilment tasks.
-2. **Wave / Batch Picking**: tick orders under **Orders ready to wave**, then **Put N selected into the wave**. Then **Release** the wave and open its **Pick list**, which reserves bins oldest order first and shows the walking route and any shortfall. A wave covers one location only.
+2. **Wave / Batch Picking**: tick orders under **Orders ready to wave**, then **Release and pick**. The wave is made and released and its **Pick list** opens, which reserves bins oldest order first and shows the walking route and any shortfall. A wave covers one location only.
 3. Pick on paper from the pick list, or press **Pick on a phone** (**Mobile Picking**): confirm each line, then **Mark N order(s) packed**. Orders that are short stay as they are.
 4. **Sortation / Put-Wall** (optional): record which order goes into which slot of a sort station.
 5. **Loading**: **Open New Load** for a dock door and trailer, scan the invoiced packages, then **Complete Load** (which runs your pre-ship checks), **Record Exchange & Depart**, and **Print Bill of Lading** if you need one.
@@ -174,11 +174,10 @@ there are none, **Add one** opens that list.
 
 1. Open **WMS → Outbound → Wave / Batch Picking** and choose the location.
 2. Under **Orders ready to wave**, tick the orders, choose **A new wave** in
-   **Into**, and click **Put N selected into the wave**.
-3. Under **Open waves**, click **Release**.
-4. Click **Pick list** to pick on paper in bin order, or **Pick on a phone**
-   to confirm each line with **Confirm & Next**.
-5. When nothing is left to pick, click **Complete**, then load the packed
+   **Into**, and click **Release and pick**. The pick list opens.
+3. Pick on paper in bin order, or click **Pick on a phone** to confirm each
+   line with **Confirm & Next**.
+4. When nothing is left to pick, click **Complete**, then load the packed
    orders.
 
 A wave covers one location. Batch-tracked items are allocated oldest expiry

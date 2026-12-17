@@ -50,10 +50,10 @@ func TestStage47142aPrintsFollowTheClientsDateOrder(t *testing.T) {
 		s, _ := d.Fields["bill_datetime"].(string)
 		return s
 	}
-	if got := billDate(); !strings.HasPrefix(got, "03-02-2026 ") {
+	if got := billDate(); !strings.HasPrefix(got, "03/02/2026 ") {
 		t.Errorf("day first bill_datetime = %q, want 03-02-2026 hh:mm", got)
 	}
-	for order, want := range map[string]string{DateOrderMDY: "02-03-2026 ", DateOrderYMD: "2026-02-03 "} {
+	for order, want := range map[string]string{DateOrderMDY: "02/03/2026 ", DateOrderYMD: "2026/02/03 "} {
 		if err := SetSetting(tenantID, SettingKeyDateOrder, order, "system"); err != nil {
 			t.Fatal(err)
 		}

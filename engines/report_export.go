@@ -296,6 +296,8 @@ func reportCellText(v interface{}) string {
 		return ""
 	case string:
 		return t
+	case time.Time:
+		return t.Format(time.RFC3339)
 	case float64:
 		return strconv.FormatFloat(t, 'f', -1, 64)
 	case float32:
@@ -342,19 +344,41 @@ func reportExportNumber(cell string) (float64, bool) {
 	return f, err == nil
 }
 
+// reportExportDate reads an exported cell that is a date, or a date and time
+// (shown in the business's own clock).
+func reportExportDate(cell string) (at time.Time, clock, ok bool) {
+	if len(cell) == 10 {
+		at, err := time.Parse("2006-01-02", cell)
+		return at, false, err == nil
+	}
+	if at, ok := reportCellTime(cell); ok {
+		return at.In(BusinessLocation()), true, true
+	}
+	if len(cell) == 16 || len(cell) == 19 {
+		for _, layout := range []string{"2006-01-02 15:04", "2006-01-02T15:04", "2006-01-02 15:04:05"} {
+			if at, err := time.Parse(layout, cell); err == nil {
+				return at, true, true
+			}
+		}
+	}
+	return time.Time{}, false, false
+}
+
 // ReportExportCSVToXLSX turns a finished export's stored CSV into an Excel
 // workbook at download time (424.2), so one stored file serves both formats.
 // The header row is bold and stays in view, amounts become numbers, and the
 // apostrophe the CSV puts before a cell that starts like a formula is dropped
-// (an Excel text cell is never run as a formula).
-func ReportExportCSVToXLSX(csvBytes []byte, sheetName string) ([]byte, error) {
+// (an Excel text cell is never run as a formula). Ask 564: a date is a real
+// Excel date, read in dateOrder on any PC. The CSV itself keeps YYYY-MM-DD:
+// Excel on an English (US) PC would open 03/02/2026 as 2 March.
+func ReportExportCSVToXLSX(csvBytes []byte, sheetName, dateOrder string) ([]byte, error) {
 	r := csv.NewReader(bytes.NewReader(csvBytes))
 	r.FieldsPerRecord = -1
 	records, err := r.ReadAll()
 	if err != nil {
 		return nil, err
 	}
-	sheet := XLSXSheet{Name: sheetName, FreezeRows: 1}
+	sheet := XLSXSheet{Name: sheetName, FreezeRows: 1, DateOrder: dateOrder}
 	var codeCol []bool
 	for i, rec := range records {
 		row := make([]XLSXCell, len(rec))
@@ -381,6 +405,10 @@ func ReportExportCSVToXLSX(csvBytes []byte, sheetName string) ([]byte, error) {
 					row[j] = XLSXCell{Num: f, IsNum: true, Plain: !strings.Contains(cell, ".")}
 					continue
 				}
+			}
+			if at, clock, ok := reportExportDate(cell); ok {
+				row[j] = xlsxDate(at, clock)
+				continue
 			}
 			row[j] = XLSXCell{Text: cell}
 		}

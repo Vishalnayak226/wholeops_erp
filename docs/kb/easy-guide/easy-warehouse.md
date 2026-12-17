@@ -52,8 +52,8 @@ A small shop may not need this chapter at all.
    then **Assign to Door**.
 3. **Count the goods.** Receive them on **Procurement → Goods Receipt**, or scan
    them on **WMS → RF Receiving** and click **Post Receipt**.
-4. **Put them in a bin.** Open **WMS → Putaway**. Pick the item, type how many
-   and click **Suggest Bin**. Carry the goods there, then click **Put Away**.
+4. **Put them in a bin.** Open **WMS → Putaway**. The list says which bin each
+   item goes to. Carry the goods there, then click **Put all away**.
 
 > [!TIP]
 > Put away at once. Goods on the floor are in the ERP, but no picker can find
@@ -61,9 +61,8 @@ A small shop may not need this chapter at all.
 
 ## Goods go out
 
-1. Open **WMS → Wave / Batch Picking**. Tick the orders and put them in **A new
-   wave**.
-2. Click **Release**.
+1. Open **WMS → Wave / Batch Picking** and tick the orders.
+2. Click **Release and pick**.
 3. The picker opens **WMS → Mobile Picking** on a phone. It shows the first bin,
    the item and how many.
 4. Take the goods, then press **Confirm & Next**. The list follows the shortest
@@ -82,7 +81,7 @@ click **Move** beside the item, type how many, pick the new bin, then click
 **Move Stock**.
 
 Is the bin near the packing table nearly empty? Open **WMS → Bin
-Replenishment**, click **Get Suggestions**, then **Replenish**.
+Replenishment** and click **Refill all**.
 
 ## Count a little every day
 
@@ -91,13 +90,12 @@ This is a **cycle count**.
 
 ![The cycle count screen](../img/cycle-count.webp)
 
-1. Open **WMS → ABC count plan**, pick the place and click **Get Plan**. It says
-   what to count today.
-2. Count the bin. Do not look at the ERP's number first.
-3. Type your number on **WMS → Count lines**.
-4. Open **WMS → Cycle Count**, type the **Count Session** and click **Reconcile
-   Session**.
-5. A difference? Count again, then give the reason.
+1. Open **WMS → ABC count plan**. What to count today is ticked. Click **Start
+   count**.
+2. Count the goods and type your numbers on the sheet.
+3. Choose one reason for differences and click **Save count**.
+4. A difference goes to your manager. When they say yes, it is put right by
+   itself.
 
 ## Something is wrong with the goods
 

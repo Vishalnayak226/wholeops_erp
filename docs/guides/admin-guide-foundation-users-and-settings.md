@@ -155,7 +155,7 @@ On Windows the server answers on this computer only (`http://localhost:<port>`),
 
 The **Store app** is an installable web app (PWA) at your ERP address followed by **/store/**. Store staff install it on a phone from the browser - there is no app store and nothing to publish; how they do it is in USER_GUIDE §10A.
 
-The **full ERP** also works in a phone's browser (Safari on iPhone, Chrome on Android), with nothing to set up. On a phone, the menu is a drawer and each screen fits between the browser's bars. On an iPhone or iPad, tapping a box does not zoom the page, because the page sets `maximum-scale=1` there only. Safari still allows pinch-zoom, so that is not a barrier for anyone who needs larger text. Android keeps pinch-zoom as it was (item 353).
+The **full ERP** also works in a phone's browser (Safari on iPhone, Chrome on Android), with nothing to set up. On a phone, the menu is a drawer and each screen fits between the browser's bars. On an iPhone or iPad, tapping a box does not zoom the page, because the page sets `maximum-scale=1` there only. Safari still allows pinch-zoom, so that is not a barrier for anyone who needs larger text. Android keeps pinch-zoom as it was (item 353). The top bar is one row on a phone, controls are finger-size on any touch screen, and light and dark are each checked for readable contrast (ask 560); none of it has a setting.
 
 - **Nothing to set up.** It uses the same users, roles, store access (§B.2 *Which stores a person works at*) and approval rules as the ERP: a person sees only the stores they may work at and only the approvals routed to them, and decides them through the same approval engine, so every decision is in the approval log as usual.
 - **Sign-in** is the ERP's own, two-factor included, and each person's own **Auto Logout** time applies. First-time two-factor setup, and replacing an administrator-set password, are done once in the full ERP. A sign-in or sign-out in the app is a sign-in or sign-out of the ERP in that browser too.
@@ -369,7 +369,7 @@ What to know:
 - **A master is strict; an order is not.** A Customer with a wrong-length number is refused, with a message naming the expected shape and an example. A Sales Order arriving from a channel is **never** rejected or put on hold over its phone number — it is cleaned as far as possible, tagged with whatever country could be resolved, and saved. The order-hold reasons exist to answer "can this be shipped?", and a contact number cannot answer that.
 - **Changing the home country does not rewrite existing records.** Numbers already stored keep their stored value and their country stamp. The new setting applies from the next save onwards.
 
-**City and PIN lists on the customer form (India, 261.1).** With India as home country, the customer form (the till's, and **+ Create** on any Customer box) lists the chosen State's cities under **City** and the chosen city's PIN codes under **PIN Code**. A list only suggests: anything else can be typed. The lists come with the app from India Post's All India Pincode Directory (data.gov.in, Government Open Data Licence - India), as `public/pin-directory.json`; a "city" is the directory's district (*Bengaluru Urban*, *Mumbai Suburban*), and Delhi is also listed as one city. Nothing to set up. To refresh it, download the directory's CSV and run `py -I scripts/gen_pin_directory.py <pincode.csv> public/pin-directory.json`. Other countries see plain City and Postal code boxes.
+**Cities (ask 563).** **Setup → City** lists 6,551 Indian towns with State, District and other names (*Bangalore* finds Bengaluru). Every **City** box picks from it: the pick fills **State** and narrows **PIN Code**. **New** adds a town; open one to rename it, add other names or set it to **Switched off**. An unlisted city can still be typed. The towns are from GeoNames (geonames.org, CC BY 4.0); refresh them with `scripts/gen_cities.py`. PIN codes are from India Post's All India Pincode Directory (data.gov.in, Government Open Data Licence - India); refresh them with `py -I scripts/gen_pin_directory.py <pincode.csv> public/pin-directory.json`. Other countries see plain boxes.
 
 The country list covers 54 countries. If one you need is missing, that is a one-line addition to the table in `engines/phone.go` — the settings dropdown, the validation, and the browser's typing limit are all generated from it.
 
@@ -377,17 +377,17 @@ The country list covers 54 countries. If one you need is missing, that is a one-
 
 **Settings → Configuration → Localization → Date order** → pick one → **Save Changes**. Day first is the default, so an untouched system reads dates the way it always did.
 
-| Date order | `03/02/2026` typed in an import, a record form or the API is | Lists show 3 February 2026 as |
+| Date order | `03/02/2026` typed in an import, a record form or the API is | Screens, prints and Excel show 3 February 2026 as |
 |---|---|---|
-| **Day first - DD/MM/YYYY** (default) | 3 February 2026 | 03 Feb 2026 |
-| **Month first - MM/DD/YYYY** | 2 March 2026 | Feb 03, 2026 |
-| **Year first - YYYY/MM/DD** | refused - type `2026/02/03` | 2026 Feb 03 |
+| **Day first - DD/MM/YYYY** (default) | 3 February 2026 | 03/02/2026 |
+| **Month first - MM/DD/YYYY** | 2 March 2026 | 02/03/2026 |
+| **Year first - YYYY/MM/DD** | refused - type `2026/02/03` | 2026/02/03 |
 
 - **A date that does not fit the order is refused, never swapped.** Day first refuses `02/13/2026`; month first refuses `13/02/2026`; an impossible date such as 31 February is refused in every order. An import names the row.
-- **Some forms read the same in every order:** `2026-02-03`, `2026/02/03` and dates with the month as a word (`3 Feb 2026`, `3-Feb-2026`, `Feb 3, 2026`). The date picker always sends `2026-02-03`, so picking a date is never affected.
+- **Some forms read the same in every order:** `2026-02-03`, `2026/02/03` and dates with the month as a word (`3 Feb 2026`, `3-Feb-2026`, `Feb 3, 2026`). Every date box shows and takes the order you set, whatever the computer's own setting. Type `03022026` and the slashes fill in.
 - **Bulk Purchase Upload** and the **Sales Upload from Excel** (User Guide §9B.3b) read a typed invoice date in the same order (an Excel date cell is read as it is).
-- **Prints follow it too:** a template field with the **Date (Date order setting)** format prints `03-02-2026`, `02-03-2026` or `2026-02-03`, and so do a till receipt's bill date-time and an e-invoice's acknowledgement date. The e-invoice sent to the IRP keeps the government's DD/MM/YYYY.
-- **Changing the order does not change saved dates.** They are stored as `2026-02-03`; only how new typed dates are read and how lists and prints show dates changes. Users see the new order the next time they load the app.
+- **Prints follow it too:** a template field with the **Date (Date order setting)** format prints `03/02/2026`, `02/03/2026` or `2026/02/03`, and so do a till receipt's bill date-time and an e-invoice's acknowledgement date. The e-invoice sent to the IRP keeps the government's DD/MM/YYYY.
+- **Changing the order does not change saved dates.** They are stored as `2026-02-03`, and CSV downloads keep that form; only how dates are read and shown changes. Users see the new order the next time they load the app.
 
 #### B.3.0.3 Settings › Stores — every store, warehouse and HO (item 301)
 

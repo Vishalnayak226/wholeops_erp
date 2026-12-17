@@ -376,6 +376,7 @@ func TestStage4938EveryRoleAndSensitiveFieldIsRegistered(t *testing.T) {
 	jsonOnly := map[string]bool{
 		"Item.cost_price": true,
 		"Workflow.secret": true, // 556.6: typed on the Workflows page, never shown again
+		"Workflow.login":  true, // 556.13: the SFTP login, typed there too, never shown again
 		// Stage 148.1: the posting writes these into the record; no form shows them.
 		"Batch.receipt_cost_paise":        true,
 		"Batch.receipt_cost_qty":          true,

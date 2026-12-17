@@ -247,11 +247,11 @@ function readSetup(panel) {
 export async function renderAIPhotosSetup(container) {
   const panel = document.createElement('section');
   panel.className = 'table-panel ai-page';
-  panel.innerHTML = '<h2 class="ai-h">AI Photos</h2><span class="img-none">Loading…</span>';
+  panel.innerHTML = '<span class="img-none">Loading…</span>';
   container.appendChild(panel);
   const res = await apiFetch('/api/v1/admin/ai-photos');
   if (!res || !res.ok) {
-    panel.innerHTML = '<h2 class="ai-h">AI Photos</h2><div class="img-drive-state">Only an administrator can set AI photos.</div>';
+    panel.innerHTML = '<div class="img-drive-state">Only an administrator can set AI photos.</div>';
     return;
   }
   const v = await res.json();
@@ -266,7 +266,6 @@ export async function renderAIPhotosSetup(container) {
     ? `${balanceHtml(st.balance, recharge)}<h3 class="ai-h3">This month</h3>${usageHtml(st.usage)}` : '');
   const paint = (view, st) => {
     panel.innerHTML = `
-    <h2 class="ai-h">AI Photos</h2>
     ${stateHtml(view)}
     <div class="ai-block" data-ai-status>${statusHtml(st)}</div>
     <h3 class="ai-h3">Setup</h3>
@@ -346,13 +345,12 @@ function makeFormHtml(instructions) {
 export async function renderAIDrafts(container) {
   const panel = document.createElement('section');
   panel.className = 'table-panel ai-page';
-  panel.innerHTML = '<h2 class="ai-h">AI Drafts</h2><span class="img-none">Loading…</span>';
+  panel.innerHTML = '<span class="img-none">Loading…</span>';
   container.appendChild(panel);
   const status = await getJSON(`${API}/status`);
   if (!status) { panel.remove(); renderErrorPanel(container, 'Unable to load AI drafts.', () => renderView('pim:ai-drafts')); return; }
   // Off, drafts already made can still be approved or rejected; only Make is gone.
   panel.innerHTML = `
-    <h2 class="ai-h">AI Drafts</h2>
     ${status.enabled ? '' : '<div class="img-drive-state">AI photos are off.</div>'}
     <div class="ai-row">
       ${status.enabled ? '<button type="button" class="btn btn-primary" data-ai-make-open>Make photos</button>' : ''}

@@ -265,7 +265,7 @@ function drawExecDashboardBody(panel, tiles, results) {
     card.innerHTML = `
       <span class="stat-label">${escapeHTMLText(t.title || t.report_id)}</span>
       <span class="stat-val ${value > 0 ? 'u-red' : 'u-green'}">${value}</span>
-      <span data-remove-tile="${i}" title="Remove tile" class="s-596941">&times;</span>
+      <button type="button" data-remove-tile="${i}" aria-label="Remove ${escapeHTMLText(t.title || t.report_id)}" title="Remove tile" class="s-596941 u-tile-x">&times;</button>
     `;
     makeClickable(card, (e) => {
       if (e.target.closest('[data-remove-tile]')) return;
@@ -1603,6 +1603,7 @@ async function flipReportCatalogPage(offset) {
 const REPORT_TIMESTAMP_RE = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/;
 function reportCellText(val) {
   if (val === null || val === undefined) return '';
+  if (typeof val === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(val)) return formatDay(val); // ask 564
   if (typeof val === 'string' && REPORT_TIMESTAMP_RE.test(val)) {
     const d = new Date(val);
     if (!isNaN(d)) return formatDateTime(d);
@@ -1818,9 +1819,11 @@ async function runReportCatalogDrillDown(reportId, rowKey, rowIdx) {
   // readable headings and dates.
   const scope = Object.entries(params).map(([k, v]) => `${k} ${v}`).join(', ');
   let inner = `<div class="s-d8c022"><div class="s-c7d929">${drillRows.length} line(s) behind "${escapeHTMLText(rowKey)}"${scope ? ` - same filters (${escapeHTMLText(scope)})` : ''}</div><table class="s-046678"><thead><tr>${keys.map(k => `<th>${escapeHTMLText(k.replace(/_/g, ' '))}</th>`).join('')}</tr></thead><tbody>`;
+  // 566.1: the item's properties are columns here, so its code stays a code.
+  const code = k => /^(sku|item|item_code)$/.test(k) ? ' data-link-swept="1"' : '';
   inner += drillRows.length === 0
     ? `<tr><td colspan="${keys.length || 1}" class="s-306094">No underlying rows for this figure.</td></tr>`
-    : drillRows.map(r => `<tr>${keys.map(k => `<td>${escapeHTMLText(reportCellText(r[k] === null || r[k] === undefined ? '' : r[k]))}</td>`).join('')}</tr>`).join('');
+    : drillRows.map(r => `<tr>${keys.map(k => `<td${code(k)}>${escapeHTMLText(reportCellText(r[k] === null || r[k] === undefined ? '' : r[k]))}</td>`).join('')}</tr>`).join('');
   inner += `</tbody></table></div>`;
   targetRow.classList.remove('hidden');
   targetRow.querySelector('td').innerHTML = inner;

@@ -8,6 +8,7 @@
 //   inner scroll positions and focus, and only the parts whose text changed
 //   flash (renderView calls steadyMemo before the swap, steadyApply after).
 // - A list wider than its box keeps a sideways scrollbar on screen (439.11).
+// - Amount and quantity columns line up on the right on every list (560.3).
 // - A refresh keeps the screen itself: its boxes, ticks, the search last run,
 //   an open dialog, its scroll (513.1-513.3, keepApply at the end).
 // Loaded once signed in (app.js); exports land on window.
@@ -15,6 +16,8 @@
 const V = new URL(import.meta.url).search;
 const KEY = 'erp_shell';
 const MAX_VIEW = 800000; // characters; a bigger screen is redrawn, not kept
+// The page's CSP blocks a style attribute read back from HTML and warns on each.
+const noStyle = (html) => html.replace(/\sstyle="[^"]*"/g, '');
 
 if (!document.querySelector('link[href*="shell-steady.css"]')) {
   const link = document.createElement('link');
@@ -81,7 +84,7 @@ addEventListener('pagehide', () => {
     // 200.2: the page's CSP drops a style="" read back from HTML, so a screen
     // that set its own padding painted without it and jumped when the real one
     // came; paintLastShell puts these back through the style object.
-    view = view.replace(/(<[a-z][^<>]*?\s)style="/gi, '$1data-snap-style="');
+    view = view.replace(/\sstyle="/g, ' data-snap-style="');
     const shell = {
       who: localStorage.getItem('erp_username'),
       hash: location.hash,
@@ -89,7 +92,7 @@ addEventListener('pagehide', () => {
       act: document.querySelector('.sidebar-menu > li > a.active')?.id || '',
       view,
       sc: view ? scrollsOf(root) : [],
-      store: document.querySelector('#store-switch:not(.hidden)')?.innerHTML || '',
+      store: noStyle(document.querySelector('#store-switch:not(.hidden)')?.innerHTML || ''),
       ver: document.querySelector('#app-version-line:not(.hidden)')?.textContent || '',
       // 488.1: what theme-boot.js needs to paint all of it before the first
       // frame - the screen's stylesheets in their order (styles.css is in the
@@ -105,12 +108,12 @@ addEventListener('pagehide', () => {
         .map(s => ({ id: s.erpId, css: [...s.cssRules].map(r => r.cssText).join('\n') })),
       title: document.title,
       ph: document.getElementById('global-search')?.placeholder || '',
-      user: ['sidebar-avatar', 'sidebar-username', 'sidebar-role'].map(id => document.getElementById(id)?.innerHTML ?? null),
+      user: ['sidebar-avatar', 'sidebar-username', 'sidebar-role'].map(id => { const h = document.getElementById(id)?.innerHTML; return h == null ? null : noStyle(h); }),
       // parts added beside the page a moment after load: a waiting heal's
       // strip, the client's name in the top bar
       extras: ['heal-strip', 'header-company'].map(id => {
         const el = document.getElementById(id) || document.querySelector(`[data-boot-copy="${id}"]`);
-        return el ? { id, html: el.outerHTML } : null;
+        return el ? { id, html: noStyle(el.outerHTML) } : null;
       }).filter(Boolean),
       build: document.querySelector('script[src*="/app.js"]')?.getAttribute('src') || ''
     };
@@ -300,12 +303,17 @@ function dockScrollBoxes(root) {
   return [...out];
 }
 
+// Where the page ends: the window's foot, or the strip held there (Data Healer).
+function dockFoot(root) {
+  const pc = root?.closest('.page-container');
+  return Math.min(innerHeight, pc ? pc.getBoundingClientRect().bottom : innerHeight);
+}
+
 function dockPick() {
   const root = document.getElementById('view-root');
   if (!root || !finePointer.matches || root.closest('.hidden')) return null;
   if (dockStale) { dockBoxes = dockScrollBoxes(root); dockStale = false; }
-  const pc = root.closest('.page-container');
-  const foot = Math.min(innerHeight, pc ? pc.getBoundingClientRect().bottom : innerHeight);
+  const foot = dockFoot(root);
   let pick = null;
   for (const el of dockBoxes) {
     if (!el.isConnected) continue;
@@ -327,6 +335,7 @@ function dockPlace() {
   const r = el.getBoundingClientRect();
   const left = Math.max(0, r.left + el.clientLeft);
   dock.style.left = `${left}px`;
+  dock.style.bottom = `${Math.max(0, innerHeight - dockFoot(document.getElementById('view-root')))}px`;
   dock.style.width = `${Math.max(0, Math.min(el.clientWidth, innerWidth - left))}px`;
   dockFill.style.width = `${el.scrollWidth}px`;
   dock.hidden = false;
@@ -353,6 +362,60 @@ finePointer.addEventListener?.('change', dockQueue);
 const dockRoot = document.getElementById('view-root');
 if (dockRoot) new MutationObserver(() => { dockStale = true; dockQueue(); }).observe(dockRoot, { childList: true, subtree: true });
 dockQueue();
+
+// ---------------------------------------------------------------------------
+// 560.3: figures line up on the right on every list. About 80 amount columns
+// in 40 files were drawn on the left, so 7,38,085.60 and 600.00 could not be
+// compared down the column. A column counts as figures when its heading names
+// an amount or a quantity and every value under it is a number; a code, phone
+// or HSN number is neither. The table carries the column numbers (data-num)
+// and shell-steady.css aligns them, so rows added later need no work.
+// ---------------------------------------------------------------------------
+const FIGURE_HEAD = /\b(amount|amt|total|value|debit|credit|balance|price|rate|cost|gross|net|paid|payable|receivable|taxable|tax|cgst|sgst|igst|cess|discount|deductions?|mrp|qty|quantity|units?|pcs|pieces|stock|on hand|reserved|available|received|ordered|accepted|rejected|spend|due|outstanding|limit|budget|actual|variance|salary|commission|points|lines|items|count|bills|days|free|opening|closing|in|out)\b/i;
+const FIGURE_NOT = /\b(no|number|code|id|phone|mobile|pin|pincode|hsn|sac|barcode|year|date|status|type|name|by|on)\b|no\./i;
+const FIGURE = /^[₹$€£]?\s?[(−-]?[₹$€£]?\s?\d[\d,]*(\.\d+)?\)?\s?(%|cr|dr)?$/i;
+
+function figureColumns(table) {
+  const head = table.tHead?.rows[table.tHead.rows.length - 1];
+  if (!head || head.cells.length > 40) return '';
+  const rows = [];
+  for (const body of table.tBodies) for (const r of body.rows) {
+    if (r.cells.length === head.cells.length) rows.push(r);
+    if (rows.length === 12) break;
+  }
+  if (!rows.length) return table.dataset.num || ''; // still loading: keep what was found
+  const out = [];
+  [...head.cells].forEach((th, i) => {
+    const label = th.textContent.trim();
+    if (!label || !FIGURE_HEAD.test(label) || FIGURE_NOT.test(label)) return;
+    let seen = 0;
+    for (const r of rows) {
+      const v = r.cells[i].textContent.trim();
+      if (!v || /^[-—–]$/.test(v)) continue;
+      if (!FIGURE.test(v) || r.cells[i].querySelector('input, select, button:not(.copy-chip)')) return;
+      seen++;
+    }
+    if (seen) out.push(i + 1);
+  });
+  return out.join(' ');
+}
+
+let figuresQueued = false;
+function alignFigures() {
+  figuresQueued = false;
+  for (const table of document.querySelectorAll('#view-root table, .modal-overlay.open table')) {
+    const cols = figureColumns(table);
+    if (cols !== (table.dataset.num || '')) table.dataset.num = cols;
+  }
+}
+// In the frame the rows arrive in, so a column never jumps after it is seen.
+function figuresQueue() {
+  if (figuresQueued) return;
+  figuresQueued = true;
+  requestAnimationFrame(alignFigures);
+}
+if (dockRoot) new MutationObserver(figuresQueue).observe(dockRoot, { childList: true, subtree: true });
+figuresQueue();
 
 // ---------------------------------------------------------------------------
 // 513.1-513.3: a refresh keeps the screen. As the page closes, what the screen

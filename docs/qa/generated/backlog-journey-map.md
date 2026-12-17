@@ -36,9 +36,9 @@ BLD-002: the 163 open checklist items reconciled into the business journeys they
 | JRN-23 knowledge/implementation | REF-RETAIL-IN, REF-WAREHOUSE-IN | Documentation/implementation; Stage 39/47.15/48.7 | 5 | 0 | 5 |
 | Cross-journey acceptance and audits | - | - | 30 | 1 | 25 |
 | Engineering housekeeping | - | - | 1 | 0 | 1 |
-| Unmapped - place these stages | - | - | 71 | 7 | 29 |
+| Unmapped - place these stages | - | - | 71 | 5 | 28 |
 
-**Unmapped:** Stage 143 (2), Stage 146 (2), Stage 154 (1), Stage 176 (1), Stage 177 (1), Stage 184 (1), Stage 185 (1), Stage 194 (1), Stage 203 (2), Stage 213 (2), Stage 214 (1), Stage 251 (1), Stage 254 (1), Stage 255 (1), Stage 258 (1), Stage 267 (4), Stage 269 (1), Stage 275 (2), Stage 286 (1), Stage 289 (1), Stage 290 (1), Stage 310 (1), Stage 313 (1), Stage 320 (1), Stage 323 (1), Stage 328 (1), Stage 332 (1), Stage 340 (1), Stage 348 (1), Stage 352 (1), Stage 370 (2), Stage 384 (1), Stage 390 (1), Stage 398 (1), Stage 402 (2), Stage 405 (1), Stage 409 (2), Stage 411 (2), Stage 412 (1), Stage 415 (1), Stage 441 (2), Stage 442 (2), Stage 444 (1), Stage 450 (1), Stage 453 (1), Stage 484 (1), Stage 489 (1), Stage 505 (1), Stage 509 (3), Stage 530 (1), Stage 537 (1), Stage 553 (1), Stage 556 (3) - add each to `stageJourney` in `cmd/gendocs/journeys.go`.
+**Unmapped:** Stage 143 (2), Stage 146 (2), Stage 154 (1), Stage 176 (1), Stage 184 (1), Stage 185 (1), Stage 194 (1), Stage 203 (2), Stage 213 (2), Stage 214 (1), Stage 251 (1), Stage 254 (1), Stage 255 (1), Stage 258 (1), Stage 267 (4), Stage 269 (1), Stage 275 (2), Stage 286 (1), Stage 289 (1), Stage 290 (1), Stage 310 (1), Stage 313 (1), Stage 320 (1), Stage 323 (1), Stage 328 (1), Stage 332 (1), Stage 340 (1), Stage 348 (1), Stage 352 (1), Stage 370 (2), Stage 384 (1), Stage 390 (1), Stage 398 (1), Stage 402 (2), Stage 405 (1), Stage 409 (2), Stage 411 (2), Stage 412 (1), Stage 415 (1), Stage 441 (2), Stage 442 (2), Stage 444 (1), Stage 450 (1), Stage 453 (1), Stage 484 (1), Stage 489 (1), Stage 505 (1), Stage 509 (3), Stage 530 (1), Stage 537 (1), Stage 556 (1), Stage 562 (1), Stage 570 (1), Stage 571 (2) - add each to `stageJourney` in `cmd/gendocs/journeys.go`.
 
 ## JRN-01 POS/store
 
@@ -166,13 +166,13 @@ BLD-002: the 163 open checklist items reconciled into the business journeys they
 
 - **409.3** minn's items carry no colour, polish, size or weight, so the tag prints none *(blocked)*
 - **415.2** Set up on app, test, then disassociate
-- **556.16** A price list says whether its rates include GST *(decision)*
 - **320.2** After the upload, "Print stickers?" prints every received bill's stickers at once
 - **323.30** Optimal allocator, only if measured *(blocked)*
 - **146.3.9** Weighing scale at pack *(blocked)*
 - **398.2** Owner: webhook in Razorpay, then one test payment *(blocked)*
 - **556.15** Past GSTR-1 files are compared with the corrected one *(blocked)*
 - **340.9** File GSTR-1 and GSTR-3B through a GSP, and fetch GSTR-2B *(blocked)*
+- **562.13** Pay a joiner or a leaver only for the days employed *(decision)*
 - **176.7** Finite capacity scheduling *(blocked)*
 - **348.3** Optional open-source AI brain *(blocked)*
 - **143.6** Barcode print sorted: select the GRN and print *(blocked)*
@@ -214,14 +214,14 @@ BLD-002: the 163 open checklist items reconciled into the business journeys they
 - **185.3** Razorpay payment links *(blocked)*
 - **384.2** BharatPe live API (BharatPeX) *(blocked)*
 - **332.18** Hops reach the channel
-- **556.13** Workflows: send the file by SFTP *(decision)*
-- **553.6** Two queries that are planned afresh every time *(decision)*
 - **267.7** Keep speed while the 267 items land
 - **313.4** Grow the server only where the load test points *(blocked)*
 - **370.6** Role Home lists assigned actions; Back restores where you were *(blocked)*
-- **177.5** The click's own gates must take about a minute *(blocked)*
+- **571.1** Release and deploy asks 560 to 570
+- **571.2** The security gate misses a new SFTP connection and an indirect module
 - **450.3** The release commit names a held ask as held
 - **489.7** After the deploy, minn works
+- **570.1** A deploy is a short wait, not an error
 - **267.6** One evidence pack for what runs where *(blocked)*
 - **290.2** Point-in-time recovery: archive the write-ahead log *(blocked)*
 - **370.15** System health page an admin can act on

@@ -160,21 +160,13 @@ function whenButton(kind, ms = 4000) {
   });
 }
 
-// 551.1: what Guide opens - a screen's New page, and a screen by its name.
+// 551.1: what Guide opens - a screen's New page.
 export async function openNewRecord(doctype) {
   await codesReady;
   const c = codes.find(x => x.doctype === doctype);
   if (c) return openCode(c, { fresh: true });
   if (!await openDest({ t: 'setup', doctype })) return undefined;
   return window.openDynamicModal();
-}
-export async function openScreenNamed(text) {
-  await codesReady;
-  await loadReports();
-  const hit = commandEntries(text)[0] || matchEntries(buildGlobalSearchIndex(), text.replace(/\b(?:screen|page|list|report)\b/gi, ' ').trim())[0];
-  if (!hit) return false;
-  if (hit.run) await hit.run(); else if (hit.el) hit.el.click(); else await openDest(hit.dest);
-  return true;
 }
 
 // 555.2: every place this box can open, and the sidebar screen a record type
@@ -1103,7 +1095,7 @@ function offerDraft(host) {
   if (!fields.some(f => draft.values[fieldKey(f)] !== undefined)) return;
   const note = document.createElement('div');
   note.className = 'sc-draft';
-  const when = new Date(draft.at).toLocaleString([], { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+  const when = window.formatDateTime(new Date(draft.at));
   note.innerHTML = `<span>Unsaved entry from ${esc(when)}</span><button type="button" class="btn btn-sm btn-primary">Restore</button><button type="button" class="btn btn-sm btn-outline">Discard</button>`;
   const [restore, discard] = note.querySelectorAll('button');
   restore.addEventListener('click', () => {

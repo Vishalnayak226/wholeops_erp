@@ -14,7 +14,10 @@ type DesignRowPrice struct {
 	Note string  `json:"note,omitempty"`
 }
 
-const designRowNoPrice = "agreement sets no price"
+const (
+	designRowNoPrice  = "agreement sets no price"
+	designRowOtherGST = "type the rate: the agreement's GST differs from this PO's"
+)
 
 // designRowItemAttrs reads an existing item as StampPOPricing does.
 func designRowItemAttrs(tenantID, sku string) (poItemAttrs, bool) {
@@ -98,7 +101,13 @@ func PriceDesignRows(tenantID string, payload map[string]interface{}) []DesignRo
 				out[i].Note = why
 			}
 		case rule.Price > 0:
-			out[i].Rate = rule.Price
+			// 556.16: an item not made yet has no GST rate to convert with.
+			rate, err := purchasePriceAs(tenantID, a.sku, rule.RatesGST, rule.Price, ResolvePOGSTMode(tenantID, payload) == GSTModeInclusive)
+			if err != nil {
+				out[i].Note = designRowOtherGST
+				continue
+			}
+			out[i].Rate = rate
 		default:
 			out[i].Note = designRowNoPrice
 		}

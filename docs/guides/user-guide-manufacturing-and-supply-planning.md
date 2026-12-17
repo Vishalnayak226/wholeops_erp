@@ -99,14 +99,14 @@ An order made before this (one item out, one back) works as a one-line order.
 
 **Manufacturing → Quality Inspections.** **+ New Inspection**:
 
-1. **Inspecting**: *Goods received (GRN)*, *Production output* or *Goods going out (sales order)*, then the document. For goods received, the **Item** must be one received on that GRN; give the **Location** the stock is at and the **Quantity inspected**. For production output, item and location come from the order.
-2. Optionally pick an **Inspection plan** — its parameters and specifications fill the readings table, and every one needs a reading. Without a plan, add your own readings (**+ Add reading**).
+1. **Inspecting**: *Goods received (GRN)*, *Production output* or *Goods going out (sales order)*, then the document. Its item, batch, location and quantity fill in, and the item's own **Inspection plan** is chosen. A document with several items offers a **Line** to pick. For goods received, the **Item** must be one received on that GRN.
+2. An **Inspection plan** — its parameters and specifications fill the readings table, and every one needs a reading. Without a plan, add your own readings (**+ Add reading**).
 3. Mark each reading **Pass** or **Fail** and click **Record inspection**. One Fail fails the inspection.
 
-What happens next is on the list (**Readings** shows what was measured):
+What happens next (**Readings** on the list shows what was measured):
 
-- **Production output** → **Submit for approval**. The approver decides it under Approvals; the production order cannot be completed until it is approved, and an approved **Fail** blocks completion.
-- **Goods received / going out** → **Decide**. A pass is **accepted** (no stock changes). A fail cannot be accepted: choose **Hold stock** (the quantity stays on hand but cannot be sold or issued until a hold release is approved), **Rework** (held the same way until reworked and released), or **Use as-is (concession)** — this needs a note, and someone other than the inspector must record it. A failed inspection raises a **non-conformance report**; its number appears on the row — click it to go there.
+- **Production output** goes for approval as you record it. The approver decides it under Approvals; the production order cannot be completed until it is approved, and an approved **Fail** blocks completion.
+- **Goods received / going out**: a pass is **accepted** as you record it (no stock changes). A fail asks for its decision at once; close the question to decide later with **Decide** on the list. A fail cannot be accepted: choose **Hold stock** (the quantity stays on hand but cannot be sold or issued until a hold release is approved), **Rework** (held the same way until reworked and released), or **Use as-is (concession)** — this needs a note, and someone other than the inspector must record it. A failed inspection raises a **non-conformance report**; its number appears on the row — click it to go there.
 
 **Certificates.** **+ New Certificate** records a lot's test results (item, batch/lot, optional plan, each result Pass/Fail). A passed certificate can be **Released**; **Reject** moves every bin holding that lot to QC-Hold. A certificate records your own tests — it is not a regulatory certification.
 

@@ -29,16 +29,16 @@ Stage 49.5.1. Every command of the families below, one row each. **Actor** is th
 | Quote / discount / override | 9 |
 | Return / refund / exchange | 15 |
 | Sale | 14 |
-| Allocation / pick / ship | 23 |
-| Adjustment / count | 18 |
+| Allocation / pick / ship | 24 |
+| Adjustment / count | 21 |
 | Vendor / payment | 10 |
 | Journal / period | 15 |
-| Payroll | 1 |
+| Payroll | 2 |
 | Master merge | 3 |
 | Staged import | 10 |
 | Channel listing | 3 |
 | Assistant order | 1 |
-| **Total** | **172** |
+| **Total** | **177** |
 
 ## Export
 
@@ -177,6 +177,7 @@ Stage 49.5.1. Every command of the families below, one row each. **Actor** is th
 | `POST /api/v1/oms/shipping-packages/{id}/split` | authenticated · oms.default; module oms | new package numbers | a package not yet shipped | the parts sum to the original | none - a repeat is a second command | GLOBAL-0011 / Error; SPLIT_SHIPPING_PACKAGE / SUCCESS; refusal: <error code> / Error (AuditRequired entries) |
 | `POST /api/v1/oms/shipping-packages/{id}/update` | authenticated · oms.default; module oms | update stamp | a package not yet shipped | a shipped package's contents do not change | none - a repeat is a second command | GLOBAL-0011 / Error; UPDATE_SHIPPING_PACKAGE / SUCCESS; refusal: <error code> / Error (AuditRequired entries) |
 | `POST /api/v1/transfer/dispatch` | authenticated · inventory.default; module inventory | dispatch stamp, in-transit posting | an approved transfer; stock available at source | dispatched never exceeds requested; source stock falls and in-transit rises by the same quantity | none - a repeat is a second command | DISPATCH_TRANSFER_ORDER / SUCCESS; refusal: <error code> / Error (AuditRequired entries) |
+| `POST /api/v1/wms/bin-replenishment/all` | authenticated · wms.default; module wms | location | bins under their minimum, with reserve stock | the list is read inside a lock, so a second press finds the bins full; totals on hand unchanged; a move refused is named and the rest go on | none - a repeat is a second command | refusal: <error code> / Error (AuditRequired entries) |
 | `POST /api/v1/wms/bin-replenishment/dynamic-pickface/apply` | authenticated · wms.default; module wms | pick-face assignment | a computed suggestion | one pick face per SKU per zone | none - a repeat is a second command | GLOBAL-0011 / Error; WMS_DYNAMIC_PICKFACE_APPLY / SUCCESS; refusal: <error code> / Error (AuditRequired entries) |
 | `POST /api/v1/wms/bin-replenishment/execute` | authenticated · wms.default; module wms | bin movements | a replenishment plan | bin stock moves once per plan line; totals on hand unchanged | none - a repeat is a second command | GLOBAL-0011 / Error; WMS_BIN_MOVE / SUCCESS; refusal: <error code> / Error (AuditRequired entries) |
 | `POST /api/v1/wms/pack-complete` | authenticated · wms.default; module oms,wms | package number, status Packed | every picked line packed | a task completes packing once | none - a repeat is a second command | GLOBAL-0011 / Error; WMS_PACKING_VALIDATION_PASSED / SUCCESS; refusal: <error code> / Error (AuditRequired entries) |
@@ -204,9 +205,12 @@ Stage 49.5.1. Every command of the families below, one row each. **Actor** is th
 | `POST /api/v1/store-app/inspections/dispose` | authenticated · quality.default; module quality | Scrap or Release, reason code or note, the lot's held units | a failed lot of the user's own store with units still in QC hold | held units leave QC hold once; a scrap is a stock adjustment with its journal; a failure puts them back | none - a repeat is a second command | INSPECTION_LOT_DISPOSED / SUCCESS |
 | `POST /api/v1/store-app/inspections/result` | authenticated · quality.default; module quality | result lines, readings, karat and weight, lot status | a pending lot at the user's own store | lines total the lot; blank is Fail; passed units move from QC hold to available once | none - a repeat is a second command | INSPECTION_LOT_DECIDED / SUCCESS |
 | `POST /api/v1/wms/cycle-count/post-adjustment` | authenticated · wms.default; module wms | adjustment number, stock and GL posting | a reconciled count; reasons on variances | the adjustment equals the reconciled variance and posts once | none - a repeat is a second command | GLOBAL-0011 / Error; POST_CYCLE_COUNT_ADJUSTMENT / SUCCESS; refusal: <error code> / Error (AuditRequired entries) |
+| `POST /api/v1/wms/cycle-count/post-approved` | authenticated · wms.default; module wms | count session | Approved lines with a reason | each line posts once, as post-adjustment does; one refused does not hold the others back | none - a repeat is a second command | GLOBAL-0011 / Error; POST_CYCLE_COUNT_ADJUSTMENT / SUCCESS; WMS_VARIANCE_REASON_SET / SUCCESS; refusal: <error code> / Error (AuditRequired entries) |
 | `POST /api/v1/wms/cycle-count/reconcile` | authenticated · wms.default; module wms | variance per bin | all counts submitted; *approval rule may gate it* | variance = counted - system, per bin | none - a repeat is a second command | GLOBAL-0011 / Error; WMS_RECOUNT_REQUESTED / SUCCESS; refusal: <error code> / Error (AuditRequired entries); approval_log (approval engine) |
 | `POST /api/v1/wms/cycle-count/recount/request` | authenticated · wms.default; module wms | recount task | a counted task | one open recount per task | none - a repeat is a second command | GLOBAL-0011 / Error; WMS_RECOUNT_REQUESTED / SUCCESS; refusal: <error code> / Error (AuditRequired entries) |
 | `POST /api/v1/wms/cycle-count/recount/submit` | authenticated · wms.default; module wms | recount result | an open recount | the recount replaces the count, never adds to it | none - a repeat is a second command | GLOBAL-0011 / Error; refusal: <error code> / Error (AuditRequired entries) |
+| `POST /api/v1/wms/cycle-count/sheet` | authenticated · wms.default; module wms | location, items, the count session or none for a new one | items that exist; up to 500 a press | one line per item per session; the book quantity is not shown | none - a repeat is a second command | GLOBAL-0011 / Error; WMS_COUNT_STARTED / SUCCESS; refusal: <error code> / Error (AuditRequired entries) |
+| `POST /api/v1/wms/cycle-count/sheet/save` | authenticated · wms.default; module wms | quantity per line, one reason | Draft lines of the session; an active count reason; *approval rule may gate it* | only Draft lines take a quantity; the reason goes on differences that have none; approval rules as for one line | none - a repeat is a second command | GLOBAL-0011 / Error; WMS_VARIANCE_REASON_SET / SUCCESS; refusal: <error code> / Error (AuditRequired entries); approval_log (approval engine) |
 | `POST /api/v1/wms/cycle-count/variance-reason` | authenticated · wms.default; module wms | reason stamp | a counted task with a variance | a variance over tolerance needs a reason before it can post | none - a repeat is a second command | GLOBAL-0011 / Error; WMS_VARIANCE_REASON_SET / SUCCESS; refusal: <error code> / Error (AuditRequired entries) |
 | `POST /api/v1/wms/physical-inventory/cancel` | authenticated · wms.default; module wms | cancel stamp | an open count | a cancelled count posts nothing | none - a repeat is a second command | GLOBAL-0011 / Error; WMS_PHYSICAL_INVENTORY_CANCEL / SUCCESS; refusal: <error code> / Error (AuditRequired entries) |
 | `POST /api/v1/wms/physical-inventory/close` | authenticated · wms.default; module wms | adjustment postings, close stamp | a reconciled count | closing posts the variance once; a closed count cannot reopen | none - a repeat is a second command | GLOBAL-0011 / Error; WMS_PHYSICAL_INVENTORY_CLOSE / SUCCESS; refusal: <error code> / Error (AuditRequired entries) |
@@ -254,6 +258,7 @@ Stage 49.5.1. Every command of the families below, one row each. **Actor** is th
 | Command | Actor | Authoritative inputs | Preconditions | Invariants | Idempotency | Audit row |
 |---|---|---|---|---|---|---|
 | `POST /api/v1/hr/run-payroll` | authenticated · hr.payroll (Admin, Administrator, HR Manager, HR/Admin, Super Admin); module hr | every payslip's gross, PF, ESI, PT, TDS, loan EMI, net and the GL posting | attendance and salary structures for the month; approval where a rule matches | net = gross - statutory - deductions to the paise; a month runs once per employee; each payslip's GL balances | ClaimCommand(hr.payroll.run) via commandKeyed | PAYROLL_RUN / SUCCESS; refusal: <error code> / Error (AuditRequired entries) |
+| `POST /api/v1/hr/run-payroll/everyone` | authenticated · hr.payroll (Admin, Administrator, HR Manager, HR/Admin, Super Admin); module hr | period | as run-payroll, per employee | one payslip per employee per period however often it is pressed; a Posted payslip is left alone; whoever is left out is named with the reason | none - a repeat is a second command | PAYROLL_RUN / SUCCESS; PAYROLL_RUN_ALL / SUCCESS; refusal: <error code> / Error (AuditRequired entries) |
 
 ## Master merge
 

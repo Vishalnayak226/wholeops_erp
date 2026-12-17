@@ -190,8 +190,7 @@ func InboundWork(tenantID, location string) (InboundWorkList, error) {
 		}
 		_ = db.DB.QueryRow(fmt.Sprintf(`SELECT id FROM %s.documents WHERE doctype = 'GRN' AND deleted_at IS NULL
 			AND status NOT IN ('Draft', 'Cancelled', 'Rejected') AND data->>'location' = $1
-			AND ((jsonb_typeof(data->'items') = 'array' AND data->'items' @> jsonb_build_array(jsonb_build_object('sku', $2::text)))
-			  OR (jsonb_typeof(data->'items') = 'string' AND data->>'items' LIKE '%%"sku":"' || $2 || '"%%'))
+			AND position('"' || $2 || '"' IN COALESCE(data->>'received_items', data->>'items', '')) > 0
 			ORDER BY created_at DESC LIMIT 1`, schema), out.Putaway[i].Location, out.Putaway[i].Sku).Scan(&out.Putaway[i].GRN)
 	}
 	_ = db.DB.QueryRow(fmt.Sprintf(`SELECT EXISTS(SELECT 1 FROM %s.documents WHERE doctype = 'Bin' AND status = 'Active' AND deleted_at IS NULL

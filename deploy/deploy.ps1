@@ -242,7 +242,9 @@ if ($LASTEXITCODE -ne 0) { throw "could not mark deploy/backup.sh executable on 
 # Stage 49.10.6a: restore_media.sh, the only way back from the encrypted media copy.
 # Item 290.2: pitr.sh and its installer; remote_deploy.sh refreshes the copy Postgres
 # calls only on a box where point-in-time recovery is already on.
-foreach ($script in @("server_cleanup.sh", "install_cleanup_cron.sh", "erp.service", "install_service_unit.sh", "restore_drill.sh", "restore_media.sh", "pitr.sh", "install_pitr.sh", "rename_database.sh")) {
+# Item 570.1: Caddyfile and enable_tls.sh, so running it again never puts back an old
+# proxy config. Copying them changes nothing live; only enable_tls.sh does.
+foreach ($script in @("server_cleanup.sh", "install_cleanup_cron.sh", "erp.service", "install_service_unit.sh", "restore_drill.sh", "restore_media.sh", "pitr.sh", "install_pitr.sh", "rename_database.sh", "Caddyfile", "enable_tls.sh")) {
     & scp "$RepoRoot\deploy\$script" "${Target}:$RemoteDir/deploy/$script"
     if ($LASTEXITCODE -ne 0) { throw "scp of deploy/$script failed" }
 }

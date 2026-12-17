@@ -12,7 +12,7 @@
 
 const esc = (s) => window.escapeHTMLText(String(s ?? ''));
 // 49.8.5: a credential timestamp on one short line.
-const shpWhen = (v) => v ? String(v).slice(0, 16).replace('T', ' ') : '—';
+const shpWhen = (v) => v ? formatDateTime(v) : '—';
 // 386.1/386.2: the modules the link serves, by their API short name.
 const SHP_MODULES = { pim: 'PIM', oms: 'OMS', crm: 'CRM' };
 let lastCheck = null;
@@ -110,7 +110,7 @@ export async function renderShopifyPage(root, channel, from) {
     <div class="table-panel s-7effd2">
       <h2 class="card-title">3. Webhooks</h2>
       <div class="s-0487b9">${esc(s.webhook_url || '')}</div>
-      <div>${s.webhooks_registered_at ? `<span class="badge badge-success">Registered ${esc(s.webhooks_registered_at.slice(0, 16).replace('T', ' '))}</span> ` : ''}
+      <div>${s.webhooks_registered_at ? `<span class="badge badge-success">Registered ${esc(formatDateTime(s.webhooks_registered_at))}</span> ` : ''}
         <button type="button" class="btn btn-outline" id="shp-webhooks"${ov.credentials_set ? '' : ' disabled'}>${s.webhooks_registered_at ? 'Register again' : 'Register'}</button></div>
     </div>
     <div class="table-panel s-7effd2"${hide(has('pim', 'oms'))}>

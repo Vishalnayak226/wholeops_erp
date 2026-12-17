@@ -312,7 +312,7 @@ async function openReversePickupDialog(row) {
   const { posFormDialog } = await import('./view-pos-extras.js' + new URL(import.meta.url).search);
   const field = (id, label, input) => `<div class="form-group"><label class="form-label" for="${id}">${label}</label>${input}</div>`;
   const picked = await posFormDialog(`Book pickup for ${row.number}`, '',
-    field('rp-pin', 'PIN code', '<input id="rp-pin" class="form-input" inputmode="numeric" maxlength="6" autocomplete="postal-code">')
+    field('rp-pin', 'PIN code', '<input id="rp-pin" class="form-input" inputmode="numeric" maxlength="6" autocomplete="off">')
     + field('rp-courier', 'Courier', '<input id="rp-courier" class="form-input" placeholder="Automatic">')
     + field('rp-name', 'Contact name', '<input id="rp-name" class="form-input">')
     + field('rp-address', 'Pickup address', '<textarea id="rp-address" class="form-input" rows="2"></textarea>'),

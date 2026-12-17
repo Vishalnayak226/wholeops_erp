@@ -60,6 +60,9 @@ type CustomerPriceQuery struct {
 	AsOf       string
 	// UsedExtra is quota already used by earlier lines of the order being built.
 	UsedExtra map[string]float64
+	// BeforeGST is an asker that adds GST on top of the rate: the Sales Invoice
+	// page and Make and bill. An order and a quote carry the rate with GST.
+	BeforeGST bool
 }
 
 // CustomerPrice is the answer. Floor is returned even when no rate is found
@@ -189,14 +192,14 @@ func ResolveCustomerLinePrice(tenantID string, q CustomerPriceQuery) (CustomerPr
 	if code == "" {
 		return out, nil
 	}
-	var versionID, itemsRaw string
+	var versionID, itemsRaw, says string
 	if err := db.DB.QueryRow(fmt.Sprintf(`
-		SELECT id, COALESCE(data->>'items', '[]') FROM %s.documents
+		SELECT id, COALESCE(data->>'items', '[]'), COALESCE(data->>'rates_include_gst', '') FROM %s.documents
 		WHERE doctype = 'PriceListVersion' AND deleted_at IS NULL AND status IN ('Approved', 'Superseded')
 		  AND data->>'price_list_code' = $1 AND COALESCE(data->>'vendor','') = ''
 		  AND data->>'effective_from' <= $2
 		  AND (COALESCE(data->>'effective_to','') = '' OR data->>'effective_to' >= $2)
-		ORDER BY data->>'effective_from' DESC LIMIT 1`, schema), code, asOf).Scan(&versionID, &itemsRaw); err != nil {
+		ORDER BY data->>'effective_from' DESC LIMIT 1`, schema), code, asOf).Scan(&versionID, &itemsRaw, &says); err != nil {
 		return out, nil
 	}
 	type cand struct {
@@ -265,8 +268,14 @@ func ResolveCustomerLinePrice(tenantID string, q CustomerPriceQuery) (CustomerPr
 	if best == nil {
 		return out, nil
 	}
+	// 556.16: the row's rate and floor, with or without GST as the asker works.
+	if best.row.price, err = priceWithGSTAs(tenantID, sku, says, best.row.price, !q.BeforeGST); err != nil {
+		return out, err
+	}
 	if best.row.floor > 0 {
-		out.Floor = best.row.floor
+		if out.Floor, err = priceWithGSTAs(tenantID, sku, says, best.row.floor, !q.BeforeGST); err != nil {
+			return out, err
+		}
 	}
 	out.ListCode = code
 	out.RowID = fmt.Sprintf("%s#%d", versionID, best.row.idx)
@@ -275,6 +284,9 @@ func ResolveCustomerLinePrice(tenantID string, q CustomerPriceQuery) (CustomerPr
 	}
 	out.Found, out.Rate, out.QuotaLeft = true, best.row.price, best.left
 	out.Reason = best.row.reasonText(code, best.left)
+	if gstDiffers(says, !q.BeforeGST) {
+		out.Reason += map[bool]string{true: ", less GST", false: ", plus GST"}[q.BeforeGST]
+	}
 	return out, nil
 }
 
@@ -287,10 +299,10 @@ func lessScore(a, b [4]float64) bool {
 	return false
 }
 
-// LineFloor is the lowest rate a line may carry without a reason: the list
-// row's floor, else the item's floor price. 0 = no floor.
+// LineFloor is the lowest rate an invoice line may carry without a reason: the
+// list row's floor, else the item's floor price. 0 = no floor.
 func LineFloor(tenantID, customerID, sku string, qty float64, asOf string) float64 {
-	res, _ := ResolveCustomerLinePrice(tenantID, CustomerPriceQuery{CustomerID: customerID, SKU: sku, Qty: qty, AsOf: asOf})
+	res, _ := ResolveCustomerLinePrice(tenantID, CustomerPriceQuery{CustomerID: customerID, SKU: sku, Qty: qty, AsOf: asOf, BeforeGST: true})
 	return res.Floor
 }
 

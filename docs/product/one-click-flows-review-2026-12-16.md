@@ -126,3 +126,10 @@ Three earlier runs the same day found faults 10 to 16; each was fixed before the
 
 Before: counted in the screens of 0.47.0 after the list is open. Scans and typed values are not counted.
 Make and bill was planned as one click; the second shows the bill and confirms it.
+
+## After this review (2026-12-17)
+
+The owner said yes to the SFTP module and to the GST setting. Both are built: workflows send files by
+SFTP and publish items to a channel (556.13, 556.17), and a price list says whether its rates include
+GST (556.16). Ask 562 then counted the clicks of the other modules and gave HR, warehouse, expenses,
+assets and quality their whole-list presses. The GSTR-1 check (556.15) stays with the owner.

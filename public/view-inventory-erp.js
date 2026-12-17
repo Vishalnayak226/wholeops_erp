@@ -31,11 +31,6 @@ function panel(container, html) {
   return el;
 }
 
-function goPage(page) {
-  setActiveMenu(`menu-inventory-${page}`);
-  renderView(`inventory:${page}`);
-}
-
 // ---------------------------------------------------------------------------
 // 88.5.1 Dashboard - Stage 145.1 (user, 2026-10-31: "Need management level
 // dashboard. It should not scrol."): how much stock there is at the top-bar
@@ -75,7 +70,7 @@ async function renderDashboard(container) {
       <td class="num">${fmtQty(r.designs)}</td><td class="num">${fmtQty(r.units)}</td>
       <td class="inv-dash-share"><div class="inv-dash-bar"><span data-css="width:${Math.max(0, Math.min(100, num(r.units) / max * 100)).toFixed(1)}%"></span></div></td>
       ${showValue ? `<td class="num">${formatMoney(r.value)}</td>` : ''}</tr>`;
-    const others = rest.length ? `<tr class="inv-dash-other"><td class="inv-dash-name">Others (${rest.length})</td><td></td>
+    const others = rest.length ? `<tr class="inv-dash-other"><td class="inv-dash-name" title="Others (${rest.length})">Others (${rest.length})</td><td></td>
       <td class="num">${fmtQty(rest.reduce((t, r) => t + num(r.units), 0))}</td><td></td>
       ${showValue ? `<td class="num">${formatMoney(rest.reduce((t, r) => t + num(r.value), 0))}</td>` : ''}</tr>` : '';
     const cols = showValue ? 5 : 4;
@@ -212,7 +207,7 @@ async function renderMRPChanges(container) {
     </div>
     <div class="table-wrapper"><table><thead><tr><th>Item</th><th class="num">Current MRP</th><th class="num">Sale price</th><th class="num">New MRP</th><th></th></tr></thead><tbody data-mrp-lines></tbody></table></div>
     <div class="s-ac2f58">
-      <input class="form-input s-3521b3" data-mrp-add-input placeholder="Add by Design, Combination ID or barcode" autocomplete="off">
+      <input class="form-input s-3521b3" data-mrp-add-input aria-label="Add an item" placeholder="Add by Design, Combination ID or barcode" autocomplete="off">
       <button type="button" class="btn btn-outline" data-mrp-add>Add item</button>
     </div>
     <div class="login-error hidden s-56f435" data-mrp-error></div>
@@ -351,7 +346,7 @@ async function renderAdjustments(container) {
     </div>
     <div class="table-wrapper"><table><thead><tr><th>Item</th><th class="num">Change (+ / -)</th><th>Reason</th><th>Bin</th><th>Lot</th><th>To Damaged</th><th>Note</th><th></th></tr></thead><tbody data-adj-lines></tbody></table></div>
     <div class="s-ac2f58">
-      <input class="form-input s-3521b3" data-adj-add-input placeholder="Add by Design, Combination ID or barcode" autocomplete="off">
+      <input class="form-input s-3521b3" data-adj-add-input aria-label="Add an item" placeholder="Add by Design, Combination ID or barcode" autocomplete="off">
       <button type="button" class="btn btn-outline" data-adj-add>Add item</button>
     </div>
     <div class="login-error hidden s-56f435" data-adj-error></div>
@@ -538,7 +533,7 @@ async function renderMaterials(container) {
     </div>
     <div class="table-wrapper"><table><thead><tr><th>Item</th><th class="num">Qty</th><th></th></tr></thead><tbody data-mi-lines></tbody></table></div>
     <div class="s-ac2f58">
-      <input class="form-input s-3521b3" data-mi-add-input placeholder="Add by Design, Combination ID or barcode" autocomplete="off">
+      <input class="form-input s-3521b3" data-mi-add-input aria-label="Add an item" placeholder="Add by Design, Combination ID or barcode" autocomplete="off">
       <button type="button" class="btn btn-outline" data-mi-add>Add item</button>
     </div>
     <div class="login-error hidden s-56f435" data-mi-error></div>
@@ -721,7 +716,7 @@ async function renderChallans(container) {
     </div>
     <div class="table-wrapper"><table><thead><tr><th>Item</th><th class="num">Qty</th><th>Lot</th><th>Serial numbers</th><th class="num">Value</th><th></th></tr></thead><tbody data-dc-lines></tbody></table></div>
     <div class="s-ac2f58">
-      <input class="form-input s-3521b3" data-dc-add-input placeholder="Add by Design, Combination ID or barcode" autocomplete="off">
+      <input class="form-input s-3521b3" data-dc-add-input aria-label="Add an item" placeholder="Add by Design, Combination ID or barcode" autocomplete="off">
       <button type="button" class="btn btn-outline" data-dc-add>Add item</button>
     </div>
     <div class="login-error hidden s-56f435" data-dc-error></div>

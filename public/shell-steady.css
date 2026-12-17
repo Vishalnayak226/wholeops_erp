@@ -141,3 +141,29 @@ tr.back-picked > td { background-color: var(--primary-light); }
 .hscroll-dock[hidden] { display: none; }
 .hscroll-dock > div { height: 1px; }
 @media print { .hscroll-dock { display: none; } }
+
+/* 560.3: the columns shell-steady.js found to hold figures (data-num). */
+table[data-num~="1"] > * > tr > :nth-child(1):not([colspan]),
+table[data-num~="2"] > * > tr > :nth-child(2):not([colspan]),
+table[data-num~="3"] > * > tr > :nth-child(3):not([colspan]),
+table[data-num~="4"] > * > tr > :nth-child(4):not([colspan]),
+table[data-num~="5"] > * > tr > :nth-child(5):not([colspan]),
+table[data-num~="6"] > * > tr > :nth-child(6):not([colspan]),
+table[data-num~="7"] > * > tr > :nth-child(7):not([colspan]),
+table[data-num~="8"] > * > tr > :nth-child(8):not([colspan]),
+table[data-num~="9"] > * > tr > :nth-child(9):not([colspan]),
+table[data-num~="10"] > * > tr > :nth-child(10):not([colspan]),
+table[data-num~="11"] > * > tr > :nth-child(11):not([colspan]),
+table[data-num~="12"] > * > tr > :nth-child(12):not([colspan]),
+table[data-num~="13"] > * > tr > :nth-child(13):not([colspan]),
+table[data-num~="14"] > * > tr > :nth-child(14):not([colspan]),
+table[data-num~="15"] > * > tr > :nth-child(15):not([colspan]),
+table[data-num~="16"] > * > tr > :nth-child(16):not([colspan]),
+table[data-num~="17"] > * > tr > :nth-child(17):not([colspan]),
+table[data-num~="18"] > * > tr > :nth-child(18):not([colspan]),
+table[data-num~="19"] > * > tr > :nth-child(19):not([colspan]),
+table[data-num~="20"] > * > tr > :nth-child(20):not([colspan]),
+table[data-num~="21"] > * > tr > :nth-child(21):not([colspan]),
+table[data-num~="22"] > * > tr > :nth-child(22):not([colspan]),
+table[data-num~="23"] > * > tr > :nth-child(23):not([colspan]),
+table[data-num~="24"] > * > tr > :nth-child(24):not([colspan]) { text-align: right; font-variant-numeric: tabular-nums; }

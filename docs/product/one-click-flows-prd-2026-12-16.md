@@ -34,7 +34,7 @@ a setting or a small change to reverse.
 | D3 | Which language for rules? | Our own small formula language, read like Excel and SQL | Python or JavaScript on the server can run anything; a library breaks the no-dependency rule. A formula can only read the item and return a value. |
 | D4 | Who wins, a typed value or a rule? | The typed value, unless the rule says *Replace* | People trust a rule that does not undo their work |
 | D5 | How does a workflow know something happened? | It reads what changed since it last looked, every minute | One place catches every route into the ERP: screens, imports, channels, the API |
-| D6 | SFTP | Written and set aside (556.13). Email and web address are in. | While building it showed that it needs one more module of the Go team, `golang.org/x/sys`. A new dependency is the owner's decision. |
+| D6 | SFTP | Written and set aside (556.13). Email and web address are in. | While building it showed that it needs one more module of the Go team, `golang.org/x/sys`. A new dependency is the owner's decision. **Decided 2026-12-17: yes.** Built, with the action *Publish to a channel* (556.17). |
 | D7 | Do ready-made workflows start on? | No. They are listed, one press switches one on | Nothing is sent out of a client's ERP without someone asking |
 
 ## What is built, in order
@@ -124,7 +124,7 @@ fixed.
 |---|---|
 | Load | Process, rules and workflows run on the existing job runner, one job per client at a time, in small batches. The workflow reader uses the index on recently changed records and does nothing for a client with no workflow switched on. |
 | Safety of the rule language | Parsed by our own reader; no reflection, no files, no network. Limits: 4,000 characters, 400 steps, 40 levels. It sees one item's fields. |
-| Outbound files | Web addresses use the existing guarded connection, which refuses private addresses, and each call is signed. SFTP is not in (D6). |
+| Outbound files | Web addresses use the existing guarded connection, which refuses private addresses, and each call is signed. SFTP (D6, added 2026-12-17) refuses them too, keeps its login encrypted and stops when the server's identity changes. |
 | Data safety | New columns and records only, safe to run twice. No existing record changes at deploy. Both stock settings default to today's behaviour at the till. |
 | Reuse | Approval, courier, bill, package, feed, mail, job and task code is called, not copied. |
 | Reversal | Each part is a button or a setting; switching it off returns to today's steps. |

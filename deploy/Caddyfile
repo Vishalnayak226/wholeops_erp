@@ -114,8 +114,21 @@
 	reverse_proxy localhost:8080 {
 		# The Go server binds 127.0.0.1 (HOST in erp.env), so this is the only
 		# way in from outside.
+		#
+		# 570.1: there is one app to send a visitor to, so its restart on a
+		# deploy must be a short wait, not an error. A request that cannot
+		# connect is held and tried again for up to 20 s: longer than the
+		# app's 15 s drain (routes.go) plus its start. Caddy retries a POST
+		# only when it never reached the app, so nothing is saved twice.
+		lb_try_duration 20s
+		lb_try_interval 250ms
+
+		# Three misses in a row mean down: 20 s or more, longer than any
+		# restart. One check landing in the 1 s restart used to refuse
+		# everyone until the next check, 30 s later.
 		health_uri /api/v1/health
-		health_interval 30s
+		health_interval 10s
+		health_fails 3
 		health_timeout 5s
 
 		# Slightly above the app's own WriteTimeout (60s, routes.go) so the

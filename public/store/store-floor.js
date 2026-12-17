@@ -16,7 +16,7 @@ function loadBasket(ls) {
 
 async function barcodeSVG(text) {
   try {
-    const { encodeCode128 } = await import('/sticker-engine.js?v=9');
+    const { encodeCode128 } = await import('/sticker-engine.js?v=10');
     const modules = encodeCode128(text);
     if (!modules) return '';
     const w = modules.length + 20;
@@ -144,7 +144,7 @@ async function renderOrder(ctx, params) {
   }
   const keyName = `store_app_order_key_${item.code}`;
   const others = (item.stock || []).filter(s => !s.working && s.available > 0);
-  main.innerHTML = `<form class="card" id="ord-form" autocomplete="on">
+  main.innerHTML = `<form class="card" id="ord-form" autocomplete="off">
     <h2>${esc(item.name)}</h2><div class="sub">${esc(item.code)}${item.price ? ` · ${esc(money(item.price, item.currency))}` : ''}</div>
     <label class="field"><span>How many</span><input class="input qty-input" id="ord-qty" type="number" inputmode="numeric" min="1" value="1" required></label>
     <label class="field"><span>Ship from</span><select class="input" id="ord-from">
@@ -153,15 +153,15 @@ async function renderOrder(ctx, params) {
     </select></label>
     ${others.length ? '' : '<p class="hint">No other store you can see has it free.</p>'}
     <h3 class="section-title">Deliver to</h3>
-    <label class="field"><span>Customer name</span><input class="input" id="ord-name" autocomplete="name" required></label>
-    <label class="field"><span>Phone</span><input class="input" id="ord-phone" type="tel" inputmode="tel" autocomplete="tel" required></label>
-    <label class="field"><span>Address</span><input class="input" id="ord-addr" autocomplete="address-line1" required></label>
-    <label class="field"><span>Address line 2 (optional)</span><input class="input" id="ord-addr2" autocomplete="address-line2"></label>
+    <label class="field"><span>Customer name</span><input class="input" id="ord-name" required></label>
+    <label class="field"><span>Phone</span><input class="input" id="ord-phone" type="tel" inputmode="tel" required></label>
+    <label class="field"><span>Address</span><input class="input" id="ord-addr" autocomplete="one-time-code" required></label>
+    <label class="field"><span>Address line 2 (optional)</span><input class="input" id="ord-addr2" autocomplete="one-time-code"></label>
     <div class="field-row">
-      <label class="field"><span>City</span><input class="input" id="ord-city" autocomplete="address-level2"></label>
-      <label class="field"><span>PIN code</span><input class="input" id="ord-pin" inputmode="numeric" autocomplete="postal-code" required></label>
+      <label class="field"><span>City</span><input class="input" id="ord-city"></label>
+      <label class="field"><span>PIN code</span><input class="input" id="ord-pin" inputmode="numeric" required></label>
     </div>
-    <label class="field"><span>State</span><input class="input" id="ord-state" autocomplete="address-level1"></label>
+    <label class="field"><span>State</span><input class="input" id="ord-state"></label>
     <label class="field"><span>Payment</span><select class="input" id="ord-pay">
       <option value="cod">Customer pays on delivery</option><option value="paid">Already paid</option></select></label>
     <label class="field"><span>Note for the order desk (optional)</span><input class="input" id="ord-note" maxlength="300" placeholder="e.g. size M, gift wrap"></label>

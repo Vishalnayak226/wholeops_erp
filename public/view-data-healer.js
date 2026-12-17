@@ -24,7 +24,7 @@ const PAST = '#past-names';
 adoptCss('data-healer-css', `
 .heal-strip { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; padding: 8px 16px; margin: 0;
   position: sticky; bottom: 0; z-index: 5; flex-shrink: 0; animation: heal-strip-in .35s ease both;
-  background: var(--warning-bg, #fff4e5); color: var(--warning-text, #7a4a00); border-top: 1px solid var(--warning-border, #f0c36d); font-size: 13.5px; }
+  background: var(--warning-soft-bg); color: var(--warning-strong); border-top: 1px solid var(--warning-soft-border); font-size: 13.5px; }
 .heal-strip.heal-steady { animation: none; }
 @keyframes heal-strip-in { from { opacity: 0; } to { opacity: 1; } }
 .heal-strip .btn { padding: 4px 12px; }

@@ -19,7 +19,19 @@ applies_to: source registries; not release acceptance
 
 # Release notes
 
-Generated from `docs/project_ledger.md`'s own Stage sections - the newest **223** of **520** entries as of this build. Each excerpt is that section's own opening paragraph, not a rewritten summary, so it reads like an engineering build log because that is what it is. Older entries, and the full detail behind any entry, including what was verified and how, are in the ledger itself.
+Generated from `docs/project_ledger.md`'s own Stage sections - the newest **223** of **525** entries as of this build. Each excerpt is that section's own opening paragraph, not a rewritten summary, so it reads like an engineering build log because that is what it is. Older entries, and the full detail behind any entry, including what was verified and how, are in the ledger itself.
+
+## 2026-12-17
+
+**"Is the erp functinality & what i asked is complted in all module?" / "wms & other hrms & other module is all are like that only less clicks?" - every module counted in clicks, the slow ones given one press** *(ask 562, Omnichannel ERP planning and build; uncommitted)*
+
+**"I want city maser. Everywhere" / "Make all date ddmmyyyy, everywhere" / "This pop up not required anywhere" / "Reports each proprt will be coulmn" / "MRP is not required in left box as column has mrp" / "In each butoon of fuction in pos asking so many question ... just do the work" / "Need avl points" - seven fixes from till screenshots** *(asks 563-569, One-click flows city master [b08abe]; uncommitted)*
+
+**"Can erp be made much more better in resposbive and UI. Make it worldclass. Recheck and revisit and ever piece of code and make it best" - every screen measured for fit, reading and touch, then fixed in the shared parts** *(ask 560, ERP responsive UI redesign [267703]; uncommitted)*
+
+**"fix the above 2" - two slow queries keep their plan, and the Release click's nine minutes are accepted** *(ask 561, ERP project wrap-up [704191]; uncommitted)*
+
+**"https://www.instagram.com/reel/DgeoWunN1m-/ see & fix" - a deploy is a short wait, not an error** *(ask 570; not released)*
 
 ## 2026-12-16
 
@@ -514,16 +526,4 @@ The roadmap records the POS cancellation retry and legacy-bin Heal attribution f
 **"Rename all thos QZ as well" - no "qz" names left in the code; old names keep working where an install depends on them** *(renamed Go/JS files + routes + settings + one migration + one heal + guides + release gate + Guide tool, ask 263; not committed)*
 
 **"Need multi tender & need Tender master to add" / "Need remarks" - split payment and Add tender in the till's Payment Mode box, and remarks on a bill** *(one handler + two engine files + three JS files + tests + user and admin guides, ask 260; not committed)*
-
-**"Show only in one not non inv one" / "Show qty avl as well in the selctn" / "throw error if inv not avl" / "after loading/scanning" - the till sells only what is in stock here** *(engines + one handler + two JS files + test + user guide, ask 262; not committed)*
-
-**"I need city Master after State selctuon. Else cane typed also. Samefor pincode after state can be typed also. Size not required. ..." - City and PIN lists on the customer form; a shorter till form** *(one JS file + shipped PIN directory + generator + guides, ask 261; not committed)*
-
-## 2026-11-23
-
-**"Alredy number typed don't ask number agin. Prepolulate nmber" - the till's New customer form starts with the number already typed** *(one JS file + user guide, ask 259; not committed)*
-
-**"Why QZ is mentioned in checklist. No where QZ should be there as in code as we eliminated aqz from erp. if marketplce rqd then fine keep it" - QZ Tray taken out of everything a user reads** *(two JS files + one Go string + guides + KB + trackers, ask 258; not committed)*
-
-**"so many are crossed in checklist and why present. Move to archive which is done" - every Done item moved out of the live tracker** *(trackers only, ask 256; not committed)*
 

@@ -6,7 +6,7 @@
 .ask-form .btn { flex: none; }
 .ask-chips { display: flex; flex-wrap: wrap; gap: 6px; }
 .ask-chip {
-  font: inherit; font-size: 13.5px; color: var(--primary-color); background: var(--panel-bg);
+  font: inherit; font-size: 13.5px; color: var(--accent-text); background: var(--panel-bg);
   border: 1px solid var(--border-color); border-radius: 999px; padding: 4px 12px; cursor: pointer;
   max-width: 100%; overflow-wrap: anywhere; text-align: left;
 }
@@ -20,7 +20,7 @@
 }
 .ask-hint-word { font-weight: 600; }
 .ask-hint-pick {
-  font: inherit; font-size: 13.5px; color: var(--primary-color); background: var(--primary-light);
+  font: inherit; font-size: 13.5px; color: var(--accent-text); background: var(--primary-light);
   border: 1px solid transparent; border-radius: 6px; padding: 2px 4px; max-width: 100%; min-width: 0; cursor: pointer;
 }
 .ask-hint-pick:focus-visible { border-color: var(--primary-color); outline: none; }

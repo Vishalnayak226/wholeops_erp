@@ -383,7 +383,7 @@ func TestBLD026SubscriptionLifecycle(t *testing.T) {
 	// A failed payment: grace with full access, in plain words; then the late older "charged" arrives.
 	send("evt-4", "subscription.pending", 500, "pay_A8_fail", 118000, "Card declined")
 	s := stateNow()
-	if s.State != SaaSStatePastDue || s.GraceUntil == nil || !strings.Contains(s.Explanation, "Card declined") || !strings.Contains(s.Explanation, "8 Nov 2026") || status() != "active" {
+	if s.State != SaaSStatePastDue || s.GraceUntil == nil || !strings.Contains(s.Explanation, "Card declined") || !strings.Contains(s.Explanation, "08/11/2026") || status() != "active" {
 		t.Fatalf("pending: %+v tenant %s", s, status())
 	}
 	if r := send("evt-5", "subscription.charged", 400, "pay_A8_2", 118000, ""); !strings.HasPrefix(r, "stale") && r != "applied" {

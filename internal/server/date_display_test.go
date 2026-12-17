@@ -6,10 +6,12 @@ import (
 	"testing"
 )
 
-// TestStage47142DatesDisplayUnambiguously is the static half of 47.14.2: the
-// one shared formatDay helper builds "03 Feb 2026" from the ISO parts (never
-// toLocaleDateString, which reads month first on a US-locale browser), and
-// the record list's Date cells and a batch's expiry go through it.
+// TestStage47142DatesDisplayUnambiguously is the static half of 47.14.2 and
+// ask 564 (dd/mm/yyyy everywhere): the one shared formatDay helper builds
+// "03/02/2026" from the ISO parts in the client's order (never
+// toLocaleDateString, which reads month first on a US-locale browser), the
+// record list's Date cells and a batch's expiry go through it, and every
+// browser date box becomes one that shows and takes that order too.
 func TestStage47142DatesDisplayUnambiguously(t *testing.T) {
 	app := moduleSource(t, "../../public/app.js")
 	body := regexp.MustCompile(`(?s)function formatDay\(value\) \{(.*?)\n\}`).FindStringSubmatch(app)
@@ -19,8 +21,11 @@ func TestStage47142DatesDisplayUnambiguously(t *testing.T) {
 	if strings.Contains(body[1], "toLocale") {
 		t.Error("formatDay uses a locale formatter - build it from the ISO parts")
 	}
-	if !strings.Contains(app, `const FORMAT_DAY_MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];`) {
-		t.Error("formatDay must name the month as a word")
+	if !strings.Contains(body[1], "`${m[3]}/${m[2]}/${m[1]}`") {
+		t.Error("formatDay must read dd/mm/yyyy for a day-first client")
+	}
+	if !strings.Contains(app, `querySelectorAll('input[type="date"], input[type="datetime-local"]').forEach(enhanceDateInput)`) {
+		t.Error("a date box is left to the browser, which draws it in the PC's language")
 	}
 	batch := regexp.MustCompile(`(?s)function batchCellHTML\(line\) \{(.*?)\n\}`).FindStringSubmatch(app)
 	if batch == nil || !strings.Contains(batch[1], "formatDay(expiry)") {

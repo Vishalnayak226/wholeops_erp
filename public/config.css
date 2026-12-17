@@ -3,7 +3,6 @@
    Lazy (Stage 152): loaded by the screen's registry entry in app.js. */
 .config-toolbar { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 20px; }
 .config-toolbar .form-input { flex: 1 1 240px; max-width: 420px; }
-#config-screen [hidden] { display: none !important; }
 #config-screen .setup-guide { min-height: 0; } /* .table-panel min-height would hold the folded card open */
 .config-group { margin-bottom: 28px; }
 .config-group-title { font-size: 14px; font-weight: 600; color: var(--text-main); margin: 0 0 10px; }
@@ -37,7 +36,6 @@
   border: 1px solid var(--border-color); border-radius: 8px; box-shadow: 0 -4px 12px rgba(15, 23, 42, 0.08);
 }
 /* 496.21: display:flex above beat the hidden attribute, so the bar sat over the cards with nothing to save. */
-.config-savebar[hidden] { display: none; }
 .config-savebar .text-muted { font-size: 13.5px; }
 @media (max-width: 600px) {
   .config-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }

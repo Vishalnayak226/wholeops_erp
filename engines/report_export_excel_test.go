@@ -31,7 +31,7 @@ func TestReportExportCSVToXLSX(t *testing.T) {
 	csvText := "Item Code,Mobile,Qty,Amount,Note\n" +
 		"0012,9876543210,5,1500000.5,'=SUM(A1)\n" +
 		"I00001,,-3,0.25,plain\n"
-	book, err := ReportExportCSVToXLSX([]byte(csvText), "Report")
+	book, err := ReportExportCSVToXLSX([]byte(csvText), "Report", "")
 	if err != nil {
 		t.Fatal(err)
 	}

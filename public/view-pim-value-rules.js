@@ -16,7 +16,7 @@ const KEEP = 'Fill empty', REPLACE = 'Replace', AUTO = 'On every change', HAND =
 let lastTask = ''; // "job:<id>" of the last run, shown until it is closed
 let stopWatch = null;
 
-const when = iso => { const d = new Date(iso || ''); return isNaN(d) ? '' : d.toLocaleString([], { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' }); };
+const when = iso => { const d = new Date(iso || ''); return isNaN(d) ? '' : formatDateTime(d); };
 
 function panel(html, cls = '') {
   const el = document.createElement('div');

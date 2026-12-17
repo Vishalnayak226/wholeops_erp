@@ -68,6 +68,7 @@ var documentNumberSeriesByDoctype = map[string]documentNumberSeries{
 	"JobOffer":          {SeriesKey: "OFR", NumberFields: []string{"code"}}, // 170.18
 	"ProductionOrder":   {SeriesKey: "PRO", NumberFields: []string{"code"}, StoreFields: []string{"location"}},
 	"Attendance":        {SeriesKey: "ATT", NumberFields: []string{"code"}, StoreFields: []string{"location"}},
+	"ShiftAssignment":   {SeriesKey: "SHA", NumberFields: []string{"code"}, StoreFields: []string{"location"}}, // 562.9
 	"PurchaseReturn":    {SeriesKey: "PRT", NumberFields: []string{"code"}, StoreFields: []string{"location"}},
 	// Stage 76.9: tax documents. A manual note or invoice on the record form
 	// is issued its number, not typed; the ones engines create keep their

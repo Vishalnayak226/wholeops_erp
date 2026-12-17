@@ -117,7 +117,7 @@ func PlanMakeAndBill(tenantID, orderID string, in MakeBillInput) (*MakeBill, err
 		b.Rate, b.RateFrom = numFromInterface(order["sale_rate"]), "From the order"
 	}
 	if b.Rate <= 0 {
-		found, err := ResolveCustomerLinePrice(tenantID, CustomerPriceQuery{CustomerID: b.Customer, SKU: b.Item, Qty: b.Qty, AsOf: BusinessToday()})
+		found, err := ResolveCustomerLinePrice(tenantID, CustomerPriceQuery{CustomerID: b.Customer, SKU: b.Item, Qty: b.Qty, AsOf: BusinessToday(), BeforeGST: true})
 		if err != nil {
 			return nil, err
 		}

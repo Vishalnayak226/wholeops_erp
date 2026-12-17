@@ -2,7 +2,7 @@
   "schema_version": 1,
   "generator": "cmd/genkb",
   "generator_version": "stage48-v1",
-  "release": "0.48.0",
+  "release": "0.49.0",
   "scope": "repository registries; not deployed-release or tenant assurance",
   "schema": "source registries",
   "tenant": "none",
@@ -37,7 +37,7 @@
     },
     {
       "path": "internal/kb/content/articles/assets.html",
-      "sha256": "d11d19fc952efe70679a97c105e7cd3a4f3d69d1b2431f12583416d6436fd909",
+      "sha256": "63f7315700e49577779d595142ab4215866ebb78dd0f101aac7769536587ce1c",
       "sources": [
         "docs/kb/**/*.md",
         "internal/kb/*.go",
@@ -163,7 +163,7 @@
     },
     {
       "path": "internal/kb/content/articles/easy-people.html",
-      "sha256": "4b9c51043f3b2542e33e26bd15aee30ee15707a30c03d6cc450b317702c0b28e",
+      "sha256": "2bff80bc0abc7669e0bc4b2e85eae3fe1f84ce5828dc39fa11c5fb05510da0fe",
       "sources": [
         "docs/kb/**/*.md",
         "internal/kb/*.go",
@@ -253,7 +253,7 @@
     },
     {
       "path": "internal/kb/content/articles/easy-warehouse.html",
-      "sha256": "296d9a8b3c485139303e9877499a4b46eb10667f2ec71f6dd68e09598f33784a",
+      "sha256": "cc3fc0ddf5fa859517a892c7da22548222714ce2828d92f5580216692aec1988",
       "sources": [
         "docs/kb/**/*.md",
         "internal/kb/*.go",
@@ -307,7 +307,7 @@
     },
     {
       "path": "internal/kb/content/articles/expenses.html",
-      "sha256": "f7407da5544d0c935ed24a11478b2ae4e2be11fd7d46370bf29eecbe9522ca61",
+      "sha256": "d476cd786e35d828ea15a4d6bcdf5bb7ad3ed02c3aa867cecc7f46fe208dec9e",
       "sources": [
         "docs/kb/**/*.md",
         "internal/kb/*.go",
@@ -397,7 +397,7 @@
     },
     {
       "path": "internal/kb/content/articles/hr-payroll.html",
-      "sha256": "42dbc3f20e2333184b1da120d318ef5b5535408d959233794bf12d2c4b5eef30",
+      "sha256": "f62db845798698b79e139c46fde61271689792606b0a3ef289595c502b1e4168",
       "sources": [
         "docs/kb/**/*.md",
         "internal/kb/*.go",
@@ -415,7 +415,7 @@
     },
     {
       "path": "internal/kb/content/articles/inventory-wms-operations.html",
-      "sha256": "aec94276d60ac6d1fab14b294b021d30aae2be20f4c74b932d04f25631c2023b",
+      "sha256": "a233480b99a07e6cf07104d0e7f0ead9f6e8801c2faeba0804115b9750a733c2",
       "sources": [
         "docs/kb/**/*.md",
         "internal/kb/*.go",
@@ -541,7 +541,7 @@
     },
     {
       "path": "internal/kb/content/articles/pim-pxm.html",
-      "sha256": "33479e46be3e70d76650b3a78e7ee43e0f063c6de0e2e2457f771ee39b04b984",
+      "sha256": "f4df34470dee4ed5815ce61b1f6d5d04580382e8c8ff5bf665a1d92078916f98",
       "sources": [
         "docs/kb/**/*.md",
         "internal/kb/*.go",
@@ -649,7 +649,7 @@
     },
     {
       "path": "internal/kb/content/articles/release-notes.html",
-      "sha256": "f5926eab331bec693aacf7bb41d97b0043d645914421f52745990246f45d8101",
+      "sha256": "e5848ed1e1f5c8ff69b7db6420291fc9552b2ceca54fcc88c22dd71c0e1ca744",
       "sources": [
         "docs/kb/**/*.md",
         "internal/kb/*.go",
@@ -820,7 +820,7 @@
     },
     {
       "path": "internal/kb/content/articles/wms-start-here.html",
-      "sha256": "3556ccb66b13f0deb27b7b2f0f799c535f8f3941f998d9de8834202b479e13b6",
+      "sha256": "13b6915112f000f88cc3f604e10083d58fb1d892ec83a18f574f68a874121b32",
       "sources": [
         "docs/kb/**/*.md",
         "internal/kb/*.go",
@@ -829,7 +829,7 @@
     },
     {
       "path": "internal/kb/content/articles/workflows.html",
-      "sha256": "bd3a054eeadbb1f510fefae337f84cfe114d3f6090253c76016a9da04779661a",
+      "sha256": "e6280ba3a5e20fced334e55ab52d8c921831d402cd436b6a33ac3ac06f806c87",
       "sources": [
         "docs/kb/**/*.md",
         "internal/kb/*.go",
@@ -1018,7 +1018,7 @@
     },
     {
       "path": "internal/kb/content/index.json",
-      "sha256": "c2352a685fa726bd200f8ed7bffc45844fafe85d1b9b09bff99e685c30d4ffe3",
+      "sha256": "af6ec1146cabfec9eb1254e7aaf0101625bd7b9a7f01f8d223ffd7fd2d090389",
       "sources": [
         "docs/kb/**/*.md",
         "internal/kb/*.go",
@@ -1027,7 +1027,7 @@
     },
     {
       "path": "internal/kb/content/search.json",
-      "sha256": "3a718d814c51377d0fe031b9190a3b476a05f1581058615438ba15e38eb20892",
+      "sha256": "922a5600fcb4ef04e33257db40544d9768df1834ccb9169aa7cf29d362121a94",
       "sources": [
         "docs/kb/**/*.md",
         "internal/kb/*.go",

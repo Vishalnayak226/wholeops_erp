@@ -33,7 +33,7 @@ async function prJson(path, opts, failText) {
   return res.json();
 }
 
-const prDate = v => (v ? new Date(v).toLocaleDateString() : '');
+const prDate = v => (v ? formatDateTime(v, true) : '');
 
 function prActions(r) {
   const id = escapeHTMLText(r.ID);

@@ -34,7 +34,7 @@
   border: 2px solid var(--border-color);
   border-radius: 8px;
   background: var(--panel-bg);
-  color: var(--text-color);
+  color: var(--text-main);
   font-size: 15px;
   font-weight: 600;
   cursor: pointer;
@@ -49,7 +49,7 @@
   font-size: 24px;
   font-weight: 700;
   line-height: 1.2;
-  color: var(--text-color);
+  color: var(--text-main);
 }
 
 .rf-instruction {
@@ -70,7 +70,7 @@
   border: 2px solid var(--border-color);
   border-radius: 10px;
   background: var(--panel-bg);
-  color: var(--text-color);
+  color: var(--text-main);
   cursor: pointer;
 }
 
@@ -94,7 +94,7 @@
   font-size: 15px;
   font-weight: 600;
   margin-bottom: 6px;
-  color: var(--text-color);
+  color: var(--text-main);
 }
 
 .rf-input {
@@ -108,8 +108,8 @@
   padding: 10px 12px;
   border: 2px solid var(--border-color);
   border-radius: 8px;
-  background: var(--input-bg, var(--panel-bg));
-  color: var(--text-color);
+  background: var(--panel-bg);
+  color: var(--text-main);
 }
 
 .rf-primary,
@@ -132,7 +132,7 @@
 
 .rf-secondary {
   background: transparent;
-  color: var(--text-color);
+  color: var(--text-main);
   border: 2px solid var(--border-color);
 }
 
@@ -148,7 +148,7 @@
   text-align: center;
   border-top: 4px solid transparent;
   background: var(--panel-bg);
-  color: var(--text-color);
+  color: var(--text-main);
 }
 
 .rf-status:empty { display: none; }
@@ -177,7 +177,7 @@
 .rf-status-offline {
   border-top-color: var(--text-muted);
   background: var(--bg-color);
-  color: var(--text-color);
+  color: var(--text-main);
 }
 
 /* The three outcomes 47.6.4 names that are neither a plain success nor a plain

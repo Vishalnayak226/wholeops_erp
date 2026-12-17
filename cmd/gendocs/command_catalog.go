@@ -247,6 +247,8 @@ var commandNotes = map[string]commandNote{
 		Inputs: "package number", Preconditions: "a transfer picked", Invariants: "packed never exceeds picked"},
 	"POST /api/v1/wms/bin-replenishment/execute": {
 		Inputs: "bin movements", Preconditions: "a replenishment plan", Invariants: "bin stock moves once per plan line; totals on hand unchanged"},
+	"POST /api/v1/wms/bin-replenishment/all": {
+		Inputs: "location", Preconditions: "bins under their minimum, with reserve stock", Invariants: "the list is read inside a lock, so a second press finds the bins full; totals on hand unchanged; a move refused is named and the rest go on"},
 	"POST /api/v1/wms/bin-replenishment/dynamic-pickface/apply": {
 		Inputs: "pick-face assignment", Preconditions: "a computed suggestion", Invariants: "one pick face per SKU per zone"},
 	"POST /api/v1/oms/shipping-packages": {
@@ -279,6 +281,12 @@ var commandNotes = map[string]commandNote{
 		Inputs: "stock movement, GL posting at cost, posting stamp", Preconditions: "a Draft adjustment; approval where a rule matches; stock never below zero unless allowed", Invariants: "the stock movement and the GL entry post together once (RunEconomicCommand); the GL value equals quantity x cost"},
 	"POST /api/v1/inventory/adjustments/{id}/reverse": {
 		Inputs: "the reversal's own number and postings", Preconditions: "a Posted adjustment", Invariants: "a reversal mirrors the original and happens once"},
+	"POST /api/v1/wms/cycle-count/sheet": {
+		Inputs: "location, items, the count session or none for a new one", Preconditions: "items that exist; up to 500 a press", Invariants: "one line per item per session; the book quantity is not shown"},
+	"POST /api/v1/wms/cycle-count/sheet/save": {
+		Inputs: "quantity per line, one reason", Preconditions: "Draft lines of the session; an active count reason", Invariants: "only Draft lines take a quantity; the reason goes on differences that have none; approval rules as for one line"},
+	"POST /api/v1/wms/cycle-count/post-approved": {
+		Inputs: "count session", Preconditions: "Approved lines with a reason", Invariants: "each line posts once, as post-adjustment does; one refused does not hold the others back"},
 	"POST /api/v1/wms/cycle-count/variance-reason": {
 		Inputs: "reason stamp", Preconditions: "a counted task with a variance", Invariants: "a variance over tolerance needs a reason before it can post"},
 	"POST /api/v1/wms/cycle-count/recount/request": {
@@ -365,6 +373,8 @@ var commandNotes = map[string]commandNote{
 	// --- Payroll -------------------------------------------------------------
 	"POST /api/v1/hr/run-payroll": {
 		Inputs: "every payslip's gross, PF, ESI, PT, TDS, loan EMI, net and the GL posting", Preconditions: "attendance and salary structures for the month; approval where a rule matches", Invariants: "net = gross - statutory - deductions to the paise; a month runs once per employee; each payslip's GL balances"},
+	"POST /api/v1/hr/run-payroll/everyone": {
+		Inputs: "period", Preconditions: "as run-payroll, per employee", Invariants: "one payslip per employee per period however often it is pressed; a Posted payslip is left alone; whoever is left out is named with the reason"},
 
 	// --- Master merge --------------------------------------------------------
 	"POST /api/v1/crm/customer/merge": {

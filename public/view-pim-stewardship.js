@@ -89,7 +89,7 @@ export async function renderStewardship(container) {
       <label>Channels<input class="form-input" id="stw-chs"></label>
       <label>Languages<input class="form-input" id="stw-lng"></label>
       <div class="pd-bar"><button type="button" class="btn btn-primary" id="stw-send">Send for approval</button></div>
-      <p class="text-danger hidden" id="stw-err"></p></div>`);
+      <p class="login-error hidden" id="stw-err"></p></div>`);
     const f = (id) => form.querySelector(id);
     const showRef = () => {
       f('#stw-ref-ch').classList.toggle('hidden', f('#stw-sor').value !== 'Channel');
@@ -165,7 +165,7 @@ export async function mountChannelOrder(host) {
   const cr = await apiFetch('/api/v1/doc/Channel?limit=200');
   const channels = cr && cr.ok ? await cr.json() : [];
   const box = panel(`<h3 class="pd-sub">Image order per channel</h3><div class="pd-bar">
-    <input class="form-input" id="mo-item" placeholder="Item code">
+    <input class="form-input" id="mo-item" aria-label="Item code" placeholder="Item code">
     <select class="form-select" id="mo-ch" aria-label="Channel">${opts(channels.map(c => ({ id: c.id, name: c.name || c.id })), 'Channel')}</select>
     <button type="button" class="btn btn-outline" id="mo-show">Show</button>
     <button type="button" class="btn btn-primary hidden" id="mo-save">Save order</button>

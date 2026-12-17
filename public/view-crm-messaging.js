@@ -49,7 +49,7 @@ async function crmTemplateEdit(host, id) {
         ${id && t.channel === 'WhatsApp' ? '<button class="btn btn-outline" type="button" id="tp-sync">Check approval with WhatsApp</button>' : ''}</div>` : ''}
       ${id ? `<p class="text-muted crm-small">Version ${t.current_version}${cur.wa_status ? ` · WhatsApp: ${crmEsc(cur.wa_status)}` : ''}.</p>` : ''}
     </form><aside class="crm-aside"><h3 class="crm-section">Preview</h3>
-      <div class="crm-form-row"><input class="form-input" id="tp-pc" placeholder="Customer (blank = sample values)"><button class="btn btn-outline btn-sm" type="button" id="tp-prev">Preview</button></div>
+      <div class="crm-form-row"><input class="form-input" id="tp-pc" aria-label="Customer" placeholder="Customer (blank = sample values)"><button class="btn btn-outline btn-sm" type="button" id="tp-prev">Preview</button></div>
       <div id="tp-pout" class="crm-preview"></div></aside></div>`;
   const pick = crmCustomerPicker(body.querySelector('#tp-pc'));
   const sync = () => {

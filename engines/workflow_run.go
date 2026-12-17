@@ -704,6 +704,10 @@ func (w *compiledWorkflow) do(ctx context.Context, tenantID, schema, runID strin
 		return w.makeTask(schema, runID, l, live)
 	case DoEmail:
 		return w.email(tenantID, runID, l, live)
+	case DoSFTP:
+		return w.sftp(ctx, tenantID, schema, runID, l, live)
+	case DoPublish:
+		return w.publish(tenantID, live)
 	}
 	return w.call(ctx, tenantID, schema, runID, l, live)
 }
@@ -767,41 +771,21 @@ func (w *compiledWorkflow) email(tenantID, runID string, l *workflowLookup, docs
 			return "", errNotSent{err.Error()}
 		}
 	}
-	switch w.File {
-	case FileList:
-		data, err := w.list(l, docs)
+	if w.File != FileNone {
+		f, err := w.file(tenantID, l, docs)
 		if err != nil {
 			return "", err
 		}
-		m.Attach, m.AttachType, m.AttachName = data, "text/csv", workflowFileName(w.Name, "csv")
-	case FileTemplate:
-		var items []string
-		for _, d := range docs {
-			items = append(items, workflowItemOf(d))
+		m.Attach, m.AttachType, m.AttachName = f.data, f.kind, workflowFileName(w.Name, f.ext, time.Now())
+		if n := len(f.left); n > 0 {
+			m.Body += fmt.Sprintf("\n\n%d left out: %s", n, skippedList(f.left))
 		}
-		out, err := RunPIMExport(tenantID, w.Template, PIMExportFilter{Format: w.Format, Items: items})
-		if err != nil {
-			return "", errNotSent{err.Error()}
+	} else if len(docs) > 1 && !anyFormula(w.message) {
+		var ids []string
+		for _, d := range docs[:min(len(docs), 200)] {
+			ids = append(ids, d.ID)
 		}
-		if out.Rows == 0 {
-			why := "the template left every item out"
-			if len(out.Skipped) > 0 {
-				why += " - " + out.Skipped[0].Item + ": " + out.Skipped[0].Reason
-			}
-			return "", errNotSent{why}
-		}
-		m.Attach, m.AttachType, m.AttachName = out.Data, out.ContentType, workflowFileName(w.Name, out.Extension)
-		if n := len(out.Skipped); n > 0 {
-			m.Body += fmt.Sprintf("\n\n%d left out: %s", n, skippedList(out.Skipped))
-		}
-	case FileNone:
-		if len(docs) > 1 && !anyFormula(w.message) {
-			var ids []string
-			for _, d := range docs[:min(len(docs), 200)] {
-				ids = append(ids, d.ID)
-			}
-			m.Body += "\n\n" + strings.Join(ids, "\n")
-		}
+		m.Body += "\n\n" + strings.Join(ids, "\n")
 	}
 	status, note := SendOutboxEmail(tenantID, m)
 	switch status {
@@ -814,6 +798,36 @@ func (w *compiledWorkflow) email(tenantID, runID string, l *workflowLookup, docs
 	return "", errNotSent{note}
 }
 
+type workflowFile struct {
+	data      []byte
+	kind, ext string
+	left      []PIMExportSkip
+}
+
+// file is the records as the workflow's list, or in its export template.
+func (w *compiledWorkflow) file(tenantID string, l *workflowLookup, docs []changedDoc) (workflowFile, error) {
+	if w.File == FileList {
+		data, err := w.list(l, docs)
+		return workflowFile{data: data, kind: "text/csv", ext: "csv"}, err
+	}
+	var items []string
+	for _, d := range docs {
+		items = append(items, workflowItemOf(d))
+	}
+	out, err := RunPIMExport(tenantID, w.Template, PIMExportFilter{Format: w.Format, Items: items})
+	if err != nil {
+		return workflowFile{}, errNotSent{err.Error()}
+	}
+	if out.Rows == 0 {
+		why := "the template left every item out"
+		if len(out.Skipped) > 0 {
+			why += " - " + out.Skipped[0].Item + ": " + out.Skipped[0].Reason
+		}
+		return workflowFile{}, errNotSent{why}
+	}
+	return workflowFile{data: out.Data, kind: out.ContentType, ext: out.Extension, left: out.Skipped}, nil
+}
+
 func skippedList(skipped []PIMExportSkip) string {
 	var parts []string
 	for _, s := range skipped[:min(len(skipped), 20)] {
@@ -822,14 +836,14 @@ func skippedList(skipped []PIMExportSkip) string {
 	return strings.Join(parts, ", ")
 }
 
-func workflowFileName(name, ext string) string {
+func workflowFileName(name, ext string, at time.Time) string {
 	clean := strings.Map(func(r rune) rune {
 		if r >= 'a' && r <= 'z' || r >= 'A' && r <= 'Z' || r >= '0' && r <= '9' {
 			return r
 		}
 		return '-'
 	}, truncateRunes(name, 60))
-	return fmt.Sprintf("%s-%s.%s", strings.Trim(clean, "-"), time.Now().In(BusinessLocation()).Format("2006-01-02-1504"), strings.TrimPrefix(ext, "."))
+	return fmt.Sprintf("%s-%s.%s", strings.Trim(clean, "-"), at.In(BusinessLocation()).Format("2006-01-02-150405"), strings.TrimPrefix(ext, "."))
 }
 
 // list is the records as a CSV of the workflow's columns.
@@ -855,16 +869,25 @@ func (w *compiledWorkflow) list(l *workflowLookup, docs []changedDoc) ([]byte, e
 	return b.Bytes(), out.Error()
 }
 
+// mayLeaveTheServer is nil when this client's records may go to an outside
+// address now.
+func mayLeaveTheServer(schema, host string) error {
+	if sandbox, _ := IsSandboxSchema(schema); sandbox {
+		noteSandboxSuppressed(schema, "workflow -> "+host)
+		return errNotSent{"sandbox client: nothing was sent"}
+	}
+	if ok, reason := OutsideCallsAllowed(schema); !ok {
+		return errNotSent{firstNonEmpty(reason, "outside calls are off") + ": nothing was sent"}
+	}
+	return nil
+}
+
 // call posts the records to the workflow's web address, signed like every
 // other webhook. The run's number stays the same when it is tried again, so
 // the other side can tell a repeat.
 func (w *compiledWorkflow) call(ctx context.Context, tenantID, schema, runID string, l *workflowLookup, docs []changedDoc) (string, error) {
-	if sandbox, _ := IsSandboxSchema(schema); sandbox {
-		noteSandboxSuppressed(schema, "workflow -> "+sandboxHostOf(w.URL))
-		return "", errNotSent{"sandbox client: nothing was sent"}
-	}
-	if ok, reason := OutsideCallsAllowed(schema); !ok {
-		return "", errNotSent{firstNonEmpty(reason, "outside calls are off") + ": nothing was sent"}
+	if err := mayLeaveTheServer(schema, sandboxHostOf(w.URL)); err != nil {
+		return "", err
 	}
 	if err := validateWebhookURL(w.URL); err != nil {
 		return "", errNotSent{err.Error()}

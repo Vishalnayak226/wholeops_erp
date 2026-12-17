@@ -732,6 +732,13 @@ func registerRoutes() {
 	// product (see engines/modules.go's ProductPackages) - a tenant that
 	// never bought WMS must not be able to reach these.
 	http.HandleFunc("POST /api/v1/wms/putaway", apiMiddleware(moduleGate("wms", handlePutaway)))
+	// Items 562.4 to 562.6: the whole list in one press (handlers_wms_all.go).
+	http.HandleFunc("GET /api/v1/wms/putaway/plan", apiMiddleware(moduleGate("wms", handlePutawayPlan)))
+	http.HandleFunc("POST /api/v1/wms/putaway/all", apiMiddleware(moduleGate("wms", commandKeyed("wms.putaway.all", handlePutAllAway))))
+	http.HandleFunc("POST /api/v1/wms/bin-replenishment/all", apiMiddleware(moduleGate("wms", handleRefillAllBins)))
+	http.HandleFunc("POST /api/v1/wms/cycle-count/sheet", apiMiddleware(moduleGate("wms", handleStartCountSheet)))
+	http.HandleFunc("POST /api/v1/wms/cycle-count/sheet/save", apiMiddleware(moduleGate("wms", handleSaveCountSheet)))
+	http.HandleFunc("POST /api/v1/wms/cycle-count/post-approved", apiMiddleware(moduleGate("wms", handlePostApprovedCounts)))
 	http.HandleFunc("POST /api/v1/wms/hold/place", apiMiddleware(moduleGate("wms", handlePlaceHold)))
 	http.HandleFunc("GET /api/v1/wms/pick-list", apiMiddleware(moduleGate("wms", handlePickList)))
 	http.HandleFunc("POST /api/v1/wms/condition-transition", apiMiddleware(moduleGate("wms", handleBinConditionTransition)))
@@ -1254,6 +1261,12 @@ func registerRoutes() {
 	http.HandleFunc("GET /api/v1/hr/salary-components", apiMiddleware(moduleGate("hr", handleSalaryComponentsPreview)))
 	http.HandleFunc("POST /api/v1/hr/run-payroll", apiMiddleware(moduleGate("hr", commandKeyed("hr.payroll.run", handleRunPayroll))))
 	http.HandleFunc("POST /api/v1/hr/post-payslip", apiMiddleware(moduleGate("hr", handlePostPayslip)))
+	// Items 562.2, 562.3, 562.9: many people in one press (handlers_hr_day.go).
+	http.HandleFunc("POST /api/v1/hr/run-payroll/everyone", apiMiddleware(moduleGate("hr", handleRunPayrollForEveryone)))
+	http.HandleFunc("POST /api/v1/hr/post-payslips", apiMiddleware(moduleGate("hr", handlePostPayslips)))
+	http.HandleFunc("GET /api/v1/hr/attendance-day", apiMiddleware(moduleGate("hr", handleAttendanceDay)))
+	http.HandleFunc("POST /api/v1/hr/attendance-day", apiMiddleware(moduleGate("hr", handleSaveAttendanceDay)))
+	http.HandleFunc("POST /api/v1/hr/give-shifts", apiMiddleware(moduleGate("hr", handleGiveShifts)))
 	http.HandleFunc("POST /api/v1/hr/disburse-loan", apiMiddleware(moduleGate("hr", commandKeyed("hr.loan.disburse", handleDisburseEmployeeLoan))))
 	// Ask 170 group F (170.22-170.25): calibration, ECR, Form 24Q, revision arrears
 	http.HandleFunc("GET /api/v1/hr/appraisal-cycles/{id}/rating-spread", apiMiddleware(moduleGate("hr", handleAppraisalRatingSpread)))
@@ -2134,6 +2147,7 @@ func registerRoutes() {
 	http.HandleFunc("GET /api/v1/admin/industry/lock", apiMiddleware(handleGetIndustryLock))
 	// Stage 66: ranked HSN/SAC codes (and their GST rates) for the item being named.
 	http.HandleFunc("GET /api/v1/hsn/suggest", apiMiddleware(handleHSNSuggest))
+	http.HandleFunc("GET /api/v1/cities", apiMiddleware(handleCities)) // 563.1: the City master
 
 	// Bulk CSV Import
 	http.HandleFunc("POST /api/v1/import/{doctype}", apiMiddleware(handleBulkImport))

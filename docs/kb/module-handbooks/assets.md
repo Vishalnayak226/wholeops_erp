@@ -48,9 +48,9 @@ Use **Fixed Assets** to maintain asset records and review the calculated straigh
 
 > [!HOW]
 
-1. Under **New Asset (Draft)** enter **Asset Number**, **Category**, **Cost**, **Useful Life (yrs)**, **Location**, **Custodian** and **Acquisition Date**.
-2. Choose **Create** and verify the saved row is **Draft**. Creation alone does not capitalize the asset.
-3. Reconcile the acquisition evidence, cost, location and useful life with the finance owner. For a valid Draft, choose **Capitalise** and verify **Capitalised**.
+1. Under **New asset** enter **Asset Number**, **Category**, **Cost**, **Useful Life (yrs)**, **Location**, **Custodian** and **Acquisition Date**.
+2. Choose **Create and capitalise** when the figures are already checked, and confirm the entry it shows. Otherwise choose **Save draft**: the row is **Draft** and nothing is posted yet.
+3. For a Draft, reconcile the acquisition evidence, cost, location and useful life with the finance owner. Then choose **Capitalise** and verify **Capitalised**.
 4. Review accumulated depreciation and net block alongside the approved accounting policy. A calculated figure alone is not a signed accounting or tax determination.
 
 ## Transfer or dispose

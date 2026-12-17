@@ -10,7 +10,7 @@
 const VERSION = new URL(import.meta.url).search;
 const SKIP = new Set(['id', 'doctype', 'status', 'name', 'code', 'escalated_to_role', 'approval_reminded_at', 'approval_escalated_at']);
 const esc = (s) => escapeHTMLText(s == null ? '' : String(s));
-const when = (s) => String(s || '').replace('T', ' ').slice(0, 16);
+const when = (s) => formatDateTime(s || '');
 
 async function getJSON(url) {
   const res = await apiFetch(url);

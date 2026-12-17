@@ -63,6 +63,8 @@ func ValidateMasterDataRules(tenantID, docID, doctype string, payload map[string
 		return validateSerialMasterRules(tenantID, docID, payload)
 	case "LottableConstraint":
 		return validateLottableConstraintMasterRules(tenantID, docID, payload)
+	case CityDoctype: // 563.1
+		return validateCityRules(tenantID, docID, payload)
 	case "UOMConversion":
 		return validateUOMConversionMasterRules(tenantID, docID, payload)
 	case "TaskDispatchStrategy":

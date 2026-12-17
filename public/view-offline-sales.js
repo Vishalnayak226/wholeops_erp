@@ -9,13 +9,7 @@
 
 const V = new URL(import.meta.url).search;
 const esc = (s) => window.escapeHTMLText(s == null ? '' : String(s));
-const when = (ts) => {
-  if (!ts) return '';
-  const d = new Date(ts);
-  if (isNaN(d)) return '';
-  const p = (n) => String(n).padStart(2, '0');
-  return `${p(d.getDate())}-${p(d.getMonth() + 1)}-${d.getFullYear()} ${p(d.getHours())}:${p(d.getMinutes())}`;
-};
+const when = (ts) => (ts ? formatDateTime(ts) : '');
 const money = (v) => (typeof window.formatMoney === 'function' ? window.formatMoney(Number(v) || 0) : (Number(v) || 0).toFixed(2));
 const SCREEN = 'ofs-screen';
 let ofsStatus = 'Pending';

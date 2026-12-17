@@ -364,14 +364,10 @@ async function submitPOSReturnInner() {
   // next, and offer to take the cashier there. 267.12: by its number (SR/...).
   const { back, number } = await describeReturnRefund(data.return_request_id);
   if (data.replayed) {
-    await showCustomAlert(`This return was already raised as ${number}. Nothing was duplicated.`, 'Return Raised');
+    showToast(`Already raised as ${number}.`, { title: 'Return raised' });
     return;
   }
-  const open = await showCustomConfirm(
-    `Return ${number} raised.${back ? ` When it is refunded the customer gets back ${back}.` : ''}` +
-    ' Next, on Returns: Approve, Receive Goods, Inspect, then Refund - no refund is paid until the goods have been inspected. Open Returns now?',
-    'Return Raised');
-  if (open) renderView('returns');
+  showToast(`Return ${number} raised.${back ? ` Refund: ${back}.` : ''}`, { variant: 'success', title: 'Return raised', action: { label: 'Open', onClick: () => renderView('returns') } });
 }
 
 // defaultPOSStore (Stage 55.5) is gone (Stage 85.A5): the till always works
@@ -504,7 +500,9 @@ export async function checkPOSLoyaltyBalance() {
   await posFormDialog('Customer', '', html, () => true);
 }
 
-export async function redeemPOSLoyaltyPoints(t) {
+// 568.1: the press uses every point this bill can take, at once. want is the
+// number typed in the Savings panel's Points box, to use fewer.
+export async function redeemPOSLoyaltyPoints(t, want = 0) {
   till = t;
   const infoEl = document.getElementById('pos-loyalty-info');
   const customerId = document.getElementById('pos-customer').value.trim();
@@ -529,17 +527,10 @@ export async function redeemPOSLoyaltyPoints(t) {
     return;
   }
   if (l.max_points <= 0) {
-    infoEl.textContent = l.balance > 0 ? `${customerId} has ${l.balance} point(s), but none can be used on this bill.` : `${customerId} has no loyalty points to redeem.`;
+    infoEl.textContent = l.balance > 0 ? `Available ${l.balance} pts · none can be used on this bill` : 'Available 0 pts';
     return;
   }
-  const pointsStr = await showCustomPrompt(`How many points to redeem? ${customerId} has ${l.balance}; 1 point = ${(l.value_paise_per_point / 100).toFixed(2).replace(".00", "")} off. Up to ${l.max_points} here${l.limited ? " (some items not payable by points)" : ""}.`, '', 'Redeem Points', 'number');
-  const points = parseInt(pointsStr, 10);
-  if (!points || points <= 0) return;
-  if (points > l.max_points) {
-    infoEl.textContent = `This bill can take at most ${l.max_points} point(s).`;
-    return;
-  }
-  till.redeemPoints = points;
+  till.redeemPoints = want > 0 ? Math.min(want, l.max_points) : l.max_points;
   await till.quote();
   const q = till.loyalty || {};
 
@@ -586,7 +577,7 @@ export async function redeemPOSLoyaltyPoints(t) {
 
   // Nothing is burned here. The points ride on the cart and are spent by the
   // server only if the sale completes.
-  infoEl.textContent = `${q.points} point(s) (${Number(q.value).toFixed(2)} off) will be applied to this sale. They are only deducted once the sale completes.`;
+  infoEl.textContent = `Using ${q.points} of ${q.balance} pts · ${Number(q.value).toFixed(2)} off`;
 }
 
 // pickLoyaltyReason asks for the reason a large redemption is being made, from
@@ -655,20 +646,18 @@ export async function closePOSSessionFlow(t) {
     await showCustomAlert(`${stillQueued} sale${stillQueued === 1 ? '' : 's'} still need${stillQueued === 1 ? 's' : ''} to sync before this session can close. Reconnect and try again, or click the offline badge above to sync now.`, 'Offline Sales Pending');
     return;
   }
-  const countedStr = await showCustomPrompt('Counted cash in the till?', '', 'Close Session', 'number');
-  if (countedStr === null) return;
-  const counted = parseFloat(countedStr);
-  // 140.12.12: the terminal's card total and the UPI app's total, asked only
-  // when the till's bills took card or UPI - kept beside what the bills say.
-  const declared = {};
+  // 568.1: one box for the whole close. 140.12.12: the terminal's card total
+  // and the UPI app's total, there only when the till's bills took card or UPI
+  // - kept beside what the bills say.
   const sumRes = await apiFetch(`/api/v1/pos/session/summary?session_id=${encodeURIComponent(sessionId)}`);
   const tenders = (sumRes && sumRes.ok ? (await sumRes.json()).tenders : null) || {};
-  for (const [mode, key] of [['Card', 'declared_card'], ['UPI', 'declared_upi']]) {
-    if (!tenders[mode]) continue;
-    const v = await showCustomPrompt(`${mode} total on the ${mode === 'Card' ? 'card terminal' : 'UPI app'}? (bills say ${Number(tenders[mode]).toFixed(2)})`, '', 'Close Session', 'number');
-    if (v === null) return;
-    if (String(v).trim() !== '' && !isNaN(parseFloat(v))) declared[key] = parseFloat(v);
-  }
+  const amountBox = (key, label) => `<div class="form-group"><label class="form-label" for="cs-${key}">${label}</label><input id="cs-${key}" type="number" min="0" step="0.01" class="form-input" data-cs="${key}" placeholder="0.00" autocomplete="off"></div>`;
+  const typed = await posFormDialog('Close session', '', amountBox('cash', 'Counted cash')
+    + (tenders.Card ? amountBox('declared_card', `Card terminal total (bills ${Number(tenders.Card).toFixed(2)})`) : '')
+    + (tenders.UPI ? amountBox('declared_upi', `UPI app total (bills ${Number(tenders.UPI).toFixed(2)})`) : ''),
+  extra => Object.fromEntries([...extra.querySelectorAll('[data-cs]')].filter(i => i.value.trim() !== '').map(i => [i.dataset.cs, parseFloat(i.value) || 0])), null, 'Close session');
+  if (!typed) return;
+  const { cash: counted = NaN, ...declared } = typed;
   const send = (reason) => apiFetch('/api/v1/pos/session/close', {
     method: 'POST',
     body: JSON.stringify({ session_id: sessionId, counted_cash: isNaN(counted) ? 0 : counted, variance_reason: reason || '', ...declared })
@@ -732,7 +721,7 @@ async function openPOSCashMovement() {
   const res = await apiFetch('/api/v1/pos/session/cash-movement', { method: 'POST', commandKey: 'pos.cash.movement', body: JSON.stringify({ session_id: sessionId, ...picked }) });
   if (!res || !res.ok) { await showApiError(res, 'The cash movement was not recorded.'); return; }
   const data = await res.json();
-  await showCustomAlert(`${picked.movement_type} of ${picked.amount.toFixed(2)} recorded.${data.position ? '\n\n' + posCashBreakdown(data.position) : ''}`, 'Cash in / out');
+  showToast(`${picked.movement_type} ${picked.amount.toFixed(2)} recorded.${data.position ? ` In the till: ${Number(data.position.expected_cash).toFixed(2)}.` : ''}`, { variant: 'success', title: 'Cash in / out' });
 }
 
 async function openPOSTakeover() {
@@ -744,7 +733,7 @@ async function openPOSTakeover() {
     await showCustomAlert('Pick the store first.', 'Take over');
     return;
   }
-  const countedStr = await showCustomPrompt('Count the cash in the till and type it here. That closes the current cashier\'s session against your count and opens yours with it as the float.', '', 'Take over this till', 'number');
+  const countedStr = await showCustomPrompt('Counted cash', '', 'Take over till', 'number');
   if (countedStr === null) return;
   const counted = parseFloat(countedStr) || 0;
   const send = (reason) => apiFetch('/api/v1/pos/session/takeover', { method: 'POST', body: JSON.stringify({ location: till.location, counted_cash: counted, variance_reason: reason || '' }) });
@@ -761,7 +750,7 @@ async function openPOSTakeover() {
   if (!res || !res.ok) { await showApiError(res, 'The till was not taken over.'); return; }
   const data = await res.json();
   const prev = data.previous || {};
-  await showCustomAlert(`The till is yours, with ${counted.toFixed(2)} as your float. The previous session closed with a variance of ${Number(prev.variance || 0).toFixed(2)}${prev.status === 'Pending Approval' ? ' and waits for a manager under Approvals' : ''}.`, 'Take over');
+  showToast(`The till is yours with ${counted.toFixed(2)}. Last session: ${Number(prev.variance || 0).toFixed(2)} off${prev.status === 'Pending Approval' ? ', waiting in Approvals' : ''}.`, { variant: prev.status === 'Pending Approval' ? 'warning' : 'success', title: 'Take over till' });
   await till.refreshSession();
 }
 
@@ -782,6 +771,11 @@ export function posFormDialog(title, message, html, collect, onOpen, okText) {
     document.getElementById('custom-dialog-cancel-btn').style.display = '';
     backdrop.classList.remove('hidden');
     if (onOpen) onOpen(extraEl);
+    else {
+      // 568.1: ready to type, and Enter is OK - no reach for the mouse.
+      extraEl.querySelector('input:not([type="radio"]), select')?.focus();
+      extraEl.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.tagName === 'INPUT') { e.preventDefault(); document.getElementById('custom-dialog-ok-btn').click(); } });
+    }
     const done = (value) => {
       backdrop.classList.add('hidden');
       extraEl.innerHTML = '';
@@ -1006,7 +1000,7 @@ async function openPOSExchange() {
   const infoEl = document.getElementById('pos-loyalty-info');
   if (!till.location) { infoEl.textContent = 'Pick the store first.'; return; }
   if (till.exchangeActive) { await showCustomAlert('This bill already has an exchange credit on it.', 'Exchange'); return; }
-  const asked = showCustomPrompt('Bill number the items were bought on (from the receipt)?', '', 'Exchange');
+  const asked = showCustomPrompt('Bill number', '', 'Exchange');
   const billBox = document.getElementById('custom-dialog-prompt-input');
   posAttachBillSuggest(billBox, () => '&scope=mine', b => { billBox.value = b.cart_number; });
   const billNo = await asked;
@@ -1091,8 +1085,10 @@ async function holdPOSBill() {
     infoEl.textContent = 'There is nothing on the bill to hold.';
     return;
   }
-  const note = await showCustomPrompt('Hold this bill? Add a note so it is easy to find (optional) - e.g. the customer\'s name.', '', 'Hold this bill');
-  if (note === null) return;
+  // 568.1: held at once. It is found by what is already on the till: the
+  // customer's name and the Remarks.
+  const boxText = id => String((document.getElementById(id) || {}).value || '').trim();
+  const note = [...new Set([boxText('pos-customer-display'), boxText('pos-customer-phone'), boxText('pos-remarks')].filter(Boolean))].join(' · ');
   const customerId = document.getElementById('pos-customer').value.trim();
   const coupon = (document.getElementById('pos-coupon-code') || {}).value || '';
   const res = await apiFetch('/api/v1/pos/held-bills', {
@@ -1108,7 +1104,7 @@ async function holdPOSBill() {
   const bill = await res.json();
   till.clear();
   till.renderCart();
-  document.getElementById('pos-loyalty-info').textContent = `Bill ${bill.cart_number} held (${bill.line_count} item line${bill.line_count === 1 ? '' : 's'}). Resume it from More… → Resume.`;
+  showToast(`${note || 'Walk-in'} · ${bill.line_count} line${bill.line_count === 1 ? '' : 's'}. More… → Resume brings it back.`, { variant: 'success', title: 'Bill held' });
 }
 
 async function resumePOSBill() {
@@ -1132,7 +1128,8 @@ async function resumePOSBill() {
       <span class="s-5872de">&middot; ${cfgEsc(b.cashier)}, ${cfgEsc(b.held_at || '')}</span></label>`).join('')
     + `<div class="form-group s-56f435"><label class="form-label">Do</label><select class="form-select" data-held="act"><option value="resume">Resume it on this till</option><option value="discard">Discard it (the customer is not coming back)</option></select></div>
        <input class="form-input" data-held="reason" placeholder="Reason (needed to discard)">`;
-  const picked = await posFormDialog('Resume a held bill', '', html, extra => {
+  // 568.1: the only held bill comes straight back.
+  const picked = bills.length === 1 ? { id: bills[0].id, act: 'resume', reason: '' } : await posFormDialog('Resume a held bill', '', html, extra => {
     const find = extra.querySelector('[data-held="find"]').value.trim().toUpperCase();
     const match = find ? bills.find(b => String(b.cart_number).toUpperCase() === find || basketCode(b).toUpperCase() === find) : null;
     return {
@@ -1240,7 +1237,7 @@ const POS_PAD_ICONS = {
   resume: '<path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/><path d="M10 9l5 3-5 3z"/>',
   exchange: '<path d="M8 3 4 7l4 4"/><path d="M4 7h16"/><path d="m16 21 4-4-4-4"/><path d="M20 17H4"/>',
   upload: '<path d="M12 15V3"/><path d="m7 8 5-5 5 5"/><path d="M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/>',
-  split: '<path d="M12 21v-7"/><path d="M12 14 5 7"/><path d="m12 14 7-7"/><path d="M5 12V7h5"/><path d="M19 12V7h-5"/>',
+  tender: '<path d="M12 21v-7"/><path d="M12 14 5 7"/><path d="m12 14 7-7"/><path d="M5 12V7h5"/><path d="M19 12V7h-5"/>',
   cash: '<rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/><path d="M6 12h.01M18 12h.01"/>',
   takeover: '<path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><path d="m10 17 5-5-5-5"/><path d="M15 12H3"/>',
   switch: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8"/><path d="M18.5 14.5a6.5 6.5 0 0 1 3 5.5"/>',
@@ -1310,7 +1307,8 @@ export function renderPOSSavings(t, f) {
   f.unmatched.forEach(([code, why]) => rows.push([`<span class="pos-chip">${cfgEsc(code)}</span> <span class="pos-savings-warn">${cfgEsc(why || 'Did not apply')}</span>`, '', x('coupon', code, code)]));
   t.skipped.forEach((name, id) => rows.push([`<s>${cfgEsc(name || id)}</s> <span class="pos-chip">Removed</span>`, '', `<button type="button" class="action-btn" data-savings-x="undo" data-arg="${cfgEsc(id)}">Undo</button>`]));
   if (f.itemDisc > 0.004) rows.push(['Item discounts', `-${money(f.itemDisc)}`, '']);
-  if (f.pointsValue > 0.004) rows.push(['Points', `-${money(f.pointsValue)}`, x('points', '', 'points')]);
+  const used = t.loyalty || {};
+  if (f.pointsValue > 0.004) rows.push([`Points <input type="number" class="form-input pos-points-used" min="1" max="${used.max_points || used.points}" step="1" value="${used.points}" data-savings-points aria-label="Points to use">`, `-${money(f.pointsValue)}`, x('points', '', 'points')]);
   const saved = f.offers.reduce((s, o) => s + (Number(o.discount) || 0), 0) + (f.itemDisc > 0.004 ? f.itemDisc : 0) + (f.pointsValue || 0);
   const paid = [];
   if (f.giftPaid > 0.004) paid.push(['Gift card', `-${money(f.giftPaid)}`, '']);
@@ -1318,6 +1316,12 @@ export function renderPOSSavings(t, f) {
   const li = ([a, b, c]) => `<li><span>${a}</span><span class="pos-savings-amt">${b}</span><span>${c}</span></li>`;
   row.innerHTML = rows.length || paid.length ? `<div class="s-2c237e">Savings</div><ul>${rows.map(li).join('')}${
     saved > 0.004 ? `<li class="pos-savings-total"><span>Saved</span><span class="pos-savings-amt">-${money(saved)}</span><span></span></li>` : ''}${paid.map(li).join('')}</ul>` : '';
+  row.onchange = (e) => {
+    if (!e.target.matches('[data-savings-points]')) return;
+    const n = parseInt(e.target.value, 10);
+    if (n > 0) redeemPOSLoyaltyPoints(t, n);
+    else { t.redeemPoints = 0; t.auth = {}; t.quote(); }
+  };
   row.onclick = (e) => {
     const b = e.target.closest('[data-savings-x]');
     if (!b) return;
@@ -1634,8 +1638,6 @@ async function posPayWithGiftCard(p) {
 async function posIssueGiftCard(p) {
   if (!posLocation) { await showCustomAlert('Choose the store first.', 'Gift Card'); return; }
   if (!p.card || !(p.amount > 0)) { await showCustomAlert('Scan the card and enter the amount the customer is paying.', 'Gift Card'); return; }
-  const ok = await showCustomConfirm(`Load ${p.amount.toFixed(2)} on card ending ${p.card.slice(-4)}, paid by ${p.mode}? Take the payment first - the card is funded only now.`, 'Issue Gift Card');
-  if (!ok) return;
   const key = `gc-${posLocation}-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
   const res = await apiFetch('/api/v1/pos/gift-card/issue', { method: 'POST', commandKey: 'pos.gift-card.issue', body: JSON.stringify({
     card_number: p.card, amount: p.amount, payment_mode: p.mode, location: posLocation,

@@ -200,6 +200,25 @@ export function txnPageTitle({ screen, title, page, count, landing = 'history', 
     <div class="txn-titlebox txn-page-only"><button type="button" class="txn-crumb" ${window.actionAttrs('txnShowPane', [`${screen}:${landing}`])}>${title}</button>${page ? `<span class="txn-crumb-sep" aria-hidden="true">›</span><${h} class="txn-title">${page}</${h}>` : ''}</div>`;
 }
 
+// 560.3: a page has one title. A module drew its own name ("HR") over each
+// page's heading ("Payslips"); the page's heading takes the title's place and
+// the module's goes. A header that holds a control, or that something else
+// follows, stays.
+export function onePageTitle(host) {
+  const header = host?.querySelector(':scope > .page-header');
+  if (!header?.querySelector('.page-title')) return;
+  if ([...host.querySelectorAll('.page-title')].some(t => !header.contains(t))) { header.remove(); return; }
+  if (header.querySelector('button:not(.sc-star, .sc-back), input, select, a')) return;
+  const next = header.nextElementSibling;
+  const h2 = next?.matches('.txn-paged') ? next.querySelector(':scope > .page-section-bar h2.txn-title') : null;
+  if (!h2) return;
+  const h1 = document.createElement('h1');
+  h1.className = `page-title ${h2.className}`;
+  h1.append(...h2.childNodes);
+  h2.replaceWith(h1);
+  header.remove();
+}
+
 // txnNewButton is the list page's + New.
 export function txnNewButton({ screen, label, page = 'new', id = '', primary = true }) {
   return `<button type="button" class="btn ${primary ? 'btn-primary' : 'btn-outline'} txn-landing-only"${id ? ` id="${id}"` : ''} ${window.actionAttrs('txnShowPane', [`${screen}:${page}`])}>+ ${label}</button>`;
@@ -230,6 +249,8 @@ export function txnPagedSection({ id, title, page, count, newLabel, form, list, 
     p.appendChild(el);
     section.appendChild(p);
   });
+  // The caller attaches it next; by this microtask it has its page around it.
+  if (heading === 'h2') queueMicrotask(() => onePageTitle(section.parentElement));
   return section;
 }
 

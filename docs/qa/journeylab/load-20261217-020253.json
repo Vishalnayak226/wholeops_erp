@@ -1,0 +1,2526 @@
+{
+  "generators": [
+    "laptop-default",
+    "laptop-t1",
+    "laptop-t2",
+    "laptop-t3",
+    "laptop-t4",
+    "laptop-t5",
+    "laptop-t6",
+    "laptop-t7"
+  ],
+  "base_url": "http://127.0.0.1:18561",
+  "database": "erp_bench561",
+  "tenant": "default",
+  "users": 200,
+  "cashiers": 160,
+  "managers": 40,
+  "started": "2026-12-17T01:50:48Z",
+  "sign_in_window_s": 115.62,
+  "steady_s": 604.55,
+  "every_s": [
+    10,
+    30
+  ],
+  "pages": {
+    "approvals": {
+      "kind": "read",
+      "ok": 196,
+      "failed": 0,
+      "due": {
+        "counts": {
+          "100": 5,
+          "101": 4,
+          "102": 10,
+          "103": 7,
+          "104": 4,
+          "105": 11,
+          "106": 2,
+          "107": 3,
+          "109": 3,
+          "110": 1,
+          "111": 6,
+          "112": 2,
+          "113": 4,
+          "114": 1,
+          "115": 4,
+          "116": 5,
+          "118": 1,
+          "119": 1,
+          "121": 1,
+          "125": 1,
+          "135": 2,
+          "137": 1,
+          "139": 5,
+          "140": 3,
+          "141": 3,
+          "142": 5,
+          "143": 6,
+          "144": 2,
+          "145": 1,
+          "146": 2,
+          "79": 1,
+          "82": 2,
+          "83": 1,
+          "85": 1,
+          "86": 1,
+          "87": 1,
+          "88": 8,
+          "89": 7,
+          "90": 9,
+          "91": 8,
+          "92": 4,
+          "93": 4,
+          "94": 3,
+          "95": 7,
+          "96": 12,
+          "97": 7,
+          "98": 7,
+          "99": 7
+        },
+        "n": 196,
+        "sum_ms": 5209.618,
+        "max_ms": 123.407
+      },
+      "service": {
+        "counts": {
+          "100": 6,
+          "101": 11,
+          "102": 3,
+          "103": 8,
+          "104": 10,
+          "105": 3,
+          "106": 2,
+          "107": 2,
+          "109": 3,
+          "110": 5,
+          "111": 2,
+          "112": 6,
+          "114": 2,
+          "115": 4,
+          "116": 5,
+          "118": 1,
+          "120": 1,
+          "125": 1,
+          "135": 2,
+          "137": 1,
+          "139": 6,
+          "140": 2,
+          "141": 4,
+          "142": 4,
+          "143": 6,
+          "144": 2,
+          "145": 1,
+          "146": 2,
+          "77": 1,
+          "79": 1,
+          "80": 2,
+          "84": 1,
+          "85": 1,
+          "86": 6,
+          "87": 6,
+          "88": 7,
+          "89": 6,
+          "90": 10,
+          "91": 4,
+          "92": 2,
+          "93": 3,
+          "94": 6,
+          "95": 16,
+          "96": 5,
+          "97": 7,
+          "98": 4,
+          "99": 3
+        },
+        "n": 196,
+        "sum_ms": 5114.138000000001,
+        "max_ms": 123.298
+      }
+    },
+    "item list": {
+      "kind": "read",
+      "ok": 343,
+      "failed": 0,
+      "due": {
+        "counts": {
+          "100": 2,
+          "101": 2,
+          "103": 2,
+          "104": 2,
+          "105": 2,
+          "106": 3,
+          "107": 9,
+          "108": 6,
+          "109": 10,
+          "110": 10,
+          "111": 10,
+          "112": 18,
+          "113": 11,
+          "114": 13,
+          "115": 12,
+          "116": 20,
+          "117": 23,
+          "118": 18,
+          "119": 18,
+          "120": 15,
+          "121": 16,
+          "122": 13,
+          "123": 7,
+          "124": 8,
+          "125": 6,
+          "126": 7,
+          "127": 4,
+          "128": 5,
+          "130": 1,
+          "131": 1,
+          "132": 2,
+          "133": 1,
+          "135": 2,
+          "136": 1,
+          "139": 3,
+          "140": 5,
+          "141": 4,
+          "142": 3,
+          "143": 6,
+          "144": 8,
+          "145": 4,
+          "146": 6,
+          "147": 6,
+          "148": 6,
+          "149": 4,
+          "151": 1,
+          "154": 1,
+          "157": 1,
+          "160": 1,
+          "97": 2,
+          "99": 2
+        },
+        "n": 343,
+        "sum_ms": 15545.987999999998,
+        "max_ms": 236.963
+      },
+      "service": {
+        "counts": {
+          "100": 3,
+          "101": 1,
+          "102": 2,
+          "104": 3,
+          "105": 2,
+          "106": 6,
+          "107": 9,
+          "108": 10,
+          "109": 3,
+          "110": 15,
+          "111": 19,
+          "112": 9,
+          "113": 12,
+          "114": 11,
+          "115": 12,
+          "116": 23,
+          "117": 23,
+          "118": 11,
+          "119": 18,
+          "120": 19,
+          "121": 13,
+          "122": 12,
+          "123": 10,
+          "124": 6,
+          "125": 5,
+          "126": 7,
+          "127": 3,
+          "128": 5,
+          "129": 1,
+          "131": 2,
+          "132": 1,
+          "133": 1,
+          "135": 2,
+          "136": 1,
+          "139": 4,
+          "140": 5,
+          "141": 3,
+          "142": 4,
+          "143": 6,
+          "144": 7,
+          "145": 5,
+          "146": 6,
+          "147": 6,
+          "148": 6,
+          "149": 3,
+          "151": 1,
+          "154": 1,
+          "157": 1,
+          "160": 1,
+          "96": 2,
+          "98": 1,
+          "99": 1
+        },
+        "n": 343,
+        "sum_ms": 15385.512,
+        "max_ms": 236.802
+      }
+    },
+    "item pick": {
+      "kind": "read",
+      "ok": 1025,
+      "failed": 0,
+      "due": {
+        "counts": {
+          "100": 16,
+          "101": 29,
+          "102": 24,
+          "103": 20,
+          "104": 35,
+          "105": 33,
+          "106": 31,
+          "107": 44,
+          "108": 27,
+          "109": 28,
+          "110": 38,
+          "111": 28,
+          "112": 37,
+          "113": 24,
+          "114": 32,
+          "115": 37,
+          "116": 22,
+          "117": 28,
+          "118": 24,
+          "119": 13,
+          "120": 8,
+          "121": 13,
+          "122": 14,
+          "123": 5,
+          "124": 11,
+          "125": 3,
+          "126": 1,
+          "127": 1,
+          "128": 4,
+          "129": 4,
+          "130": 2,
+          "131": 2,
+          "133": 1,
+          "134": 2,
+          "135": 5,
+          "136": 4,
+          "137": 7,
+          "138": 19,
+          "139": 20,
+          "140": 18,
+          "141": 43,
+          "142": 29,
+          "143": 30,
+          "144": 32,
+          "145": 31,
+          "146": 13,
+          "147": 15,
+          "148": 9,
+          "149": 6,
+          "150": 1,
+          "151": 1,
+          "153": 3,
+          "154": 1,
+          "163": 1,
+          "88": 1,
+          "93": 4,
+          "94": 7,
+          "95": 14,
+          "96": 10,
+          "97": 19,
+          "98": 23,
+          "99": 18
+        },
+        "n": 1025,
+        "sum_ms": 46075.143999999986,
+        "max_ms": 273.715
+      },
+      "service": {
+        "counts": {
+          "100": 26,
+          "101": 21,
+          "102": 29,
+          "103": 28,
+          "104": 26,
+          "105": 32,
+          "106": 33,
+          "107": 42,
+          "108": 29,
+          "109": 35,
+          "110": 24,
+          "111": 35,
+          "112": 32,
+          "113": 21,
+          "114": 34,
+          "115": 36,
+          "116": 24,
+          "117": 24,
+          "118": 20,
+          "119": 12,
+          "120": 7,
+          "121": 18,
+          "122": 8,
+          "123": 6,
+          "124": 8,
+          "125": 3,
+          "126": 1,
+          "127": 2,
+          "128": 4,
+          "129": 5,
+          "131": 2,
+          "133": 1,
+          "134": 2,
+          "135": 5,
+          "136": 4,
+          "137": 8,
+          "138": 23,
+          "139": 15,
+          "140": 23,
+          "141": 39,
+          "142": 30,
+          "143": 31,
+          "144": 30,
+          "145": 30,
+          "146": 13,
+          "147": 17,
+          "148": 8,
+          "149": 6,
+          "150": 1,
+          "153": 3,
+          "154": 1,
+          "163": 1,
+          "86": 1,
+          "92": 5,
+          "93": 8,
+          "94": 11,
+          "95": 9,
+          "96": 22,
+          "97": 15,
+          "98": 22,
+          "99": 14
+        },
+        "n": 1025,
+        "sum_ms": 45577.189999999995,
+        "max_ms": 273.273
+      }
+    },
+    "item search": {
+      "kind": "read",
+      "ok": 1926,
+      "failed": 0,
+      "due": {
+        "counts": {
+          "100": 8,
+          "101": 16,
+          "102": 31,
+          "103": 27,
+          "104": 32,
+          "105": 51,
+          "106": 48,
+          "107": 63,
+          "108": 63,
+          "109": 68,
+          "110": 89,
+          "111": 79,
+          "112": 82,
+          "113": 77,
+          "114": 76,
+          "115": 91,
+          "116": 91,
+          "117": 92,
+          "118": 82,
+          "119": 75,
+          "120": 71,
+          "121": 58,
+          "122": 46,
+          "123": 48,
+          "124": 38,
+          "125": 31,
+          "126": 22,
+          "127": 7,
+          "128": 8,
+          "129": 7,
+          "130": 8,
+          "131": 6,
+          "132": 2,
+          "133": 3,
+          "134": 2,
+          "135": 1,
+          "136": 3,
+          "138": 9,
+          "139": 9,
+          "140": 18,
+          "141": 22,
+          "142": 26,
+          "143": 52,
+          "144": 40,
+          "145": 43,
+          "146": 30,
+          "147": 25,
+          "148": 19,
+          "149": 11,
+          "150": 6,
+          "151": 2,
+          "154": 1,
+          "155": 2,
+          "156": 1,
+          "157": 1,
+          "160": 1,
+          "161": 2,
+          "166": 1,
+          "98": 1,
+          "99": 2
+        },
+        "n": 1926,
+        "sum_ms": 80361.04500000001,
+        "max_ms": 322.699
+      },
+      "service": {
+        "counts": {
+          "100": 13,
+          "101": 29,
+          "102": 28,
+          "103": 33,
+          "104": 36,
+          "105": 49,
+          "106": 53,
+          "107": 59,
+          "108": 71,
+          "109": 71,
+          "110": 80,
+          "111": 87,
+          "112": 78,
+          "113": 79,
+          "114": 75,
+          "115": 93,
+          "116": 86,
+          "117": 95,
+          "118": 76,
+          "119": 70,
+          "120": 69,
+          "121": 49,
+          "122": 46,
+          "123": 48,
+          "124": 33,
+          "125": 31,
+          "126": 18,
+          "127": 8,
+          "128": 6,
+          "129": 9,
+          "130": 6,
+          "131": 5,
+          "132": 2,
+          "133": 3,
+          "134": 2,
+          "135": 1,
+          "136": 3,
+          "138": 11,
+          "139": 8,
+          "140": 18,
+          "141": 25,
+          "142": 30,
+          "143": 46,
+          "144": 42,
+          "145": 40,
+          "146": 31,
+          "147": 27,
+          "148": 16,
+          "149": 11,
+          "150": 5,
+          "151": 2,
+          "154": 1,
+          "155": 2,
+          "156": 1,
+          "157": 1,
+          "160": 1,
+          "161": 2,
+          "166": 1,
+          "98": 3,
+          "99": 2
+        },
+        "n": 1926,
+        "sum_ms": 79451.584,
+        "max_ms": 318.911
+      }
+    },
+    "report catalog": {
+      "kind": "read",
+      "ok": 368,
+      "failed": 0,
+      "due": {
+        "counts": {
+          "100": 3,
+          "101": 5,
+          "102": 8,
+          "103": 5,
+          "104": 16,
+          "105": 10,
+          "106": 14,
+          "107": 11,
+          "108": 17,
+          "109": 17,
+          "110": 15,
+          "111": 19,
+          "112": 18,
+          "113": 8,
+          "114": 24,
+          "115": 15,
+          "116": 13,
+          "117": 19,
+          "118": 15,
+          "119": 10,
+          "120": 6,
+          "121": 10,
+          "122": 3,
+          "123": 6,
+          "124": 2,
+          "125": 2,
+          "126": 6,
+          "127": 4,
+          "129": 3,
+          "130": 1,
+          "132": 1,
+          "134": 1,
+          "137": 2,
+          "138": 1,
+          "140": 4,
+          "141": 2,
+          "142": 3,
+          "143": 4,
+          "144": 2,
+          "145": 2,
+          "146": 3,
+          "147": 2,
+          "148": 1,
+          "149": 2,
+          "150": 1,
+          "91": 1,
+          "93": 6,
+          "94": 3,
+          "95": 1,
+          "96": 5,
+          "97": 7,
+          "98": 3,
+          "99": 6
+        },
+        "n": 368,
+        "sum_ms": 11214.125,
+        "max_ms": 144.999
+      },
+      "service": {
+        "counts": {
+          "100": 6,
+          "101": 8,
+          "102": 5,
+          "103": 13,
+          "104": 9,
+          "105": 7,
+          "106": 16,
+          "107": 13,
+          "108": 18,
+          "109": 18,
+          "110": 15,
+          "111": 20,
+          "112": 11,
+          "113": 15,
+          "114": 23,
+          "115": 10,
+          "116": 16,
+          "117": 19,
+          "118": 13,
+          "119": 7,
+          "120": 7,
+          "121": 8,
+          "122": 4,
+          "123": 6,
+          "124": 1,
+          "125": 2,
+          "126": 6,
+          "127": 4,
+          "128": 1,
+          "129": 3,
+          "132": 1,
+          "134": 1,
+          "136": 1,
+          "137": 1,
+          "138": 1,
+          "139": 1,
+          "140": 3,
+          "141": 2,
+          "142": 3,
+          "143": 4,
+          "144": 2,
+          "145": 2,
+          "146": 4,
+          "147": 2,
+          "149": 2,
+          "150": 1,
+          "90": 1,
+          "91": 1,
+          "92": 3,
+          "93": 4,
+          "94": 2,
+          "95": 4,
+          "96": 8,
+          "97": 3,
+          "98": 4,
+          "99": 3
+        },
+        "n": 368,
+        "sum_ms": 11046.144000000002,
+        "max_ms": 144.758
+      }
+    },
+    "sale": {
+      "kind": "write",
+      "ok": 1534,
+      "failed": 0,
+      "due": {
+        "counts": {
+          "149": 13,
+          "150": 33,
+          "151": 30,
+          "152": 50,
+          "153": 68,
+          "154": 70,
+          "155": 96,
+          "156": 104,
+          "157": 93,
+          "158": 93,
+          "159": 82,
+          "160": 96,
+          "161": 78,
+          "162": 62,
+          "163": 76,
+          "164": 75,
+          "165": 64,
+          "166": 60,
+          "167": 62,
+          "168": 39,
+          "169": 43,
+          "170": 46,
+          "171": 26,
+          "172": 25,
+          "173": 13,
+          "174": 12,
+          "175": 9,
+          "176": 6,
+          "177": 5,
+          "178": 1,
+          "179": 2,
+          "180": 1,
+          "182": 1
+        },
+        "n": 1534,
+        "sum_ms": 396522.63899999997,
+        "max_ms": 691.583
+      },
+      "service": {
+        "counts": {
+          "148": 1,
+          "149": 15,
+          "150": 32,
+          "151": 33,
+          "152": 47,
+          "153": 68,
+          "154": 77,
+          "155": 89,
+          "156": 105,
+          "157": 94,
+          "158": 91,
+          "159": 84,
+          "160": 95,
+          "161": 75,
+          "162": 66,
+          "163": 77,
+          "164": 71,
+          "165": 64,
+          "166": 60,
+          "167": 62,
+          "168": 38,
+          "169": 45,
+          "170": 44,
+          "171": 26,
+          "172": 25,
+          "173": 13,
+          "174": 12,
+          "175": 9,
+          "176": 6,
+          "177": 5,
+          "178": 1,
+          "179": 2,
+          "180": 1,
+          "182": 1
+        },
+        "n": 1534,
+        "sum_ms": 395791.92699999997,
+        "max_ms": 684.912
+      }
+    },
+    "sales history": {
+      "kind": "read",
+      "ok": 1002,
+      "failed": 0,
+      "due": {
+        "counts": {
+          "124": 6,
+          "125": 13,
+          "126": 21,
+          "127": 56,
+          "128": 67,
+          "129": 62,
+          "130": 56,
+          "131": 70,
+          "132": 85,
+          "133": 84,
+          "134": 91,
+          "135": 67,
+          "136": 61,
+          "137": 34,
+          "138": 20,
+          "139": 12,
+          "140": 10,
+          "141": 4,
+          "142": 4,
+          "143": 3,
+          "144": 6,
+          "145": 9,
+          "146": 8,
+          "147": 19,
+          "148": 21,
+          "149": 24,
+          "150": 16,
+          "151": 21,
+          "152": 19,
+          "153": 18,
+          "154": 8,
+          "155": 3,
+          "156": 2,
+          "157": 1,
+          "159": 1
+        },
+        "n": 1002,
+        "sum_ms": 77423.471,
+        "max_ms": 228.782
+      },
+      "service": {
+        "counts": {
+          "124": 9,
+          "125": 10,
+          "126": 32,
+          "127": 59,
+          "128": 65,
+          "129": 58,
+          "130": 58,
+          "131": 72,
+          "132": 79,
+          "133": 96,
+          "134": 80,
+          "135": 70,
+          "136": 53,
+          "137": 34,
+          "138": 20,
+          "139": 11,
+          "140": 9,
+          "141": 5,
+          "142": 3,
+          "143": 3,
+          "144": 8,
+          "145": 7,
+          "146": 9,
+          "147": 19,
+          "148": 22,
+          "149": 22,
+          "150": 17,
+          "151": 20,
+          "152": 22,
+          "153": 15,
+          "154": 8,
+          "155": 4,
+          "156": 2,
+          "159": 1
+        },
+        "n": 1002,
+        "sum_ms": 76932.41300000002,
+        "max_ms": 227.999
+      }
+    },
+    "sign in": {
+      "kind": "write",
+      "ok": 200,
+      "failed": 0,
+      "due": {
+        "counts": {
+          "148": 14,
+          "149": 39,
+          "150": 30,
+          "151": 46,
+          "152": 11,
+          "153": 8,
+          "154": 5,
+          "155": 1,
+          "156": 7,
+          "157": 1,
+          "158": 7,
+          "159": 8,
+          "160": 11,
+          "161": 4,
+          "162": 1,
+          "163": 2,
+          "168": 1,
+          "169": 1,
+          "170": 2,
+          "171": 1
+        },
+        "n": 200,
+        "sum_ms": 34431.971,
+        "max_ms": 415.148
+      },
+      "service": {
+        "counts": {
+          "148": 16,
+          "149": 37,
+          "150": 32,
+          "151": 45,
+          "152": 11,
+          "153": 7,
+          "154": 5,
+          "155": 1,
+          "156": 7,
+          "157": 1,
+          "158": 7,
+          "159": 9,
+          "160": 10,
+          "161": 4,
+          "162": 1,
+          "163": 2,
+          "168": 1,
+          "169": 1,
+          "170": 2,
+          "171": 1
+        },
+        "n": 200,
+        "sum_ms": 34343.518,
+        "max_ms": 414.873
+      }
+    },
+    "transfer draft": {
+      "kind": "write",
+      "ok": 173,
+      "failed": 0,
+      "due": {
+        "counts": {
+          "118": 1,
+          "121": 4,
+          "122": 5,
+          "123": 3,
+          "124": 5,
+          "125": 8,
+          "126": 9,
+          "127": 10,
+          "128": 12,
+          "129": 12,
+          "130": 9,
+          "131": 14,
+          "132": 11,
+          "133": 12,
+          "134": 9,
+          "135": 3,
+          "136": 3,
+          "137": 5,
+          "138": 1,
+          "139": 2,
+          "140": 1,
+          "142": 2,
+          "143": 1,
+          "145": 1,
+          "146": 3,
+          "147": 2,
+          "148": 8,
+          "149": 1,
+          "150": 2,
+          "151": 6,
+          "152": 3,
+          "153": 1,
+          "154": 2,
+          "161": 1,
+          "162": 1
+        },
+        "n": 173,
+        "sum_ms": 12680.821000000002,
+        "max_ms": 258.244
+      },
+      "service": {
+        "counts": {
+          "118": 1,
+          "120": 1,
+          "121": 4,
+          "122": 6,
+          "123": 3,
+          "124": 5,
+          "125": 7,
+          "126": 8,
+          "127": 15,
+          "128": 8,
+          "129": 12,
+          "130": 14,
+          "131": 8,
+          "132": 14,
+          "133": 10,
+          "134": 8,
+          "135": 4,
+          "136": 4,
+          "137": 4,
+          "139": 2,
+          "140": 1,
+          "142": 2,
+          "143": 1,
+          "145": 1,
+          "146": 3,
+          "147": 4,
+          "148": 6,
+          "149": 1,
+          "150": 3,
+          "151": 5,
+          "152": 3,
+          "153": 1,
+          "154": 2,
+          "161": 1,
+          "162": 1
+        },
+        "n": 173,
+        "sum_ms": 12594.512,
+        "max_ms": 257.919
+      }
+    }
+  },
+  "requests": 9326,
+  "steady_requests": 8330,
+  "late_starts": 0,
+  "max_late_ms": 0,
+  "relogins": 0,
+  "unknown_sales": 0,
+  "units_sold": 1534,
+  "retries": 0,
+  "server_all": {
+    "available": true,
+    "cpu_ms": 123375,
+    "rss_kb": 71080,
+    "peak_rss_kb": 77940
+  },
+  "server_steady": {
+    "available": true,
+    "cpu_ms": 91531.25,
+    "rss_kb": 71080,
+    "peak_rss_kb": 77940
+  },
+  "server_sign_in_window_cpu_ms": 31859.38,
+  "db_steady": {
+    "source": "pg_stat_statements",
+    "query_count": 220098,
+    "query_count_available": true,
+    "db_time_ms": 564086.74,
+    "plan_time_ms": 481177.26,
+    "planning_counted": true,
+    "transactions": 231932,
+    "rollbacks": 129,
+    "tuples_inserted": 319121,
+    "tuples_updated": 132151,
+    "tuples_deleted": 1060,
+    "blocks_read": 166421,
+    "blocks_hit": 19490792,
+    "db_growth_bytes": 0,
+    "heap_growth_bytes": 0,
+    "index_growth_bytes": 0,
+    "wal_bytes": 0,
+    "audit_rows_added": 422,
+    "outbox_rows_added": 167
+  },
+  "generator_cpu": {
+    "cores": 8,
+    "avg_pct": 0.14,
+    "peak_pct": 2.21
+  },
+  "reconciliation": [
+    {
+      "kind": "gl",
+      "name": "default: ledger total debits = credits",
+      "pass": true,
+      "detail": "debits 38486098, credits 38486098"
+    },
+    {
+      "kind": "money",
+      "name": "default: every voucher balances (debits = credits per document)",
+      "pass": true,
+      "detail": "0 unbalanced voucher(s)"
+    },
+    {
+      "kind": "stock",
+      "name": "default: no negative on-hand",
+      "pass": true,
+      "detail": "0 row(s) below zero"
+    },
+    {
+      "kind": "subledger",
+      "name": "default: engine: advance-outstanding-ageing",
+      "pass": true
+    },
+    {
+      "kind": "stock",
+      "name": "default: engine: bin-stock",
+      "pass": true
+    },
+    {
+      "kind": "subledger",
+      "name": "default: engine: cat-ap-aging",
+      "pass": true,
+      "detail": "A receipt is carried at its taxable cost; the GST on its bill goes to 1500 GST Input Credit when paid, so an item here is the goods value still owed, not the bi"
+    },
+    {
+      "kind": "subledger",
+      "name": "default: engine: cat-ar-aging",
+      "pass": true
+    },
+    {
+      "kind": "subledger",
+      "name": "default: engine: cat-gst-document-tax-detail",
+      "pass": true,
+      "detail": "Returns and credit notes are not in these reports (the ERP's credit notes carry no tax split); the ledger figure is sales postings only, so they do not distort "
+    },
+    {
+      "kind": "subledger",
+      "name": "default: engine: cat-gstr-1-b2b-b2c-summary",
+      "pass": true,
+      "detail": "Returns and credit notes are not in these reports (the ERP's credit notes carry no tax split); the ledger figure is sales postings only, so they do not distort "
+    },
+    {
+      "kind": "subledger",
+      "name": "default: engine: cat-gstr-1-hsn-summary",
+      "pass": true,
+      "detail": "Returns and credit notes are not in these reports (the ERP's credit notes carry no tax split); the ledger figure is sales postings only, so they do not distort "
+    },
+    {
+      "kind": "subledger",
+      "name": "default: engine: cat-hsn-tax-summary",
+      "pass": true,
+      "detail": "Returns and credit notes are not in these reports (the ERP's credit notes carry no tax split); the ledger figure is sales postings only, so they do not distort "
+    },
+    {
+      "kind": "subledger",
+      "name": "default: engine: cat-sales-register",
+      "pass": true,
+      "detail": "Ledger is the revenue and output GST posted for these same bills and invoices. A difference is a sale whose posting failed or an invoice not yet posted - check "
+    },
+    {
+      "kind": "stock",
+      "name": "default: engine: cat-stock-valuation-summary",
+      "pass": true,
+      "detail": "Ledger is the inventory control account. A difference is stock valued at standard cost (never received, so never posted) or a movement whose posting failed - ch"
+    },
+    {
+      "kind": "stock",
+      "name": "default: engine: custody-with-party",
+      "pass": true
+    },
+    {
+      "kind": "subledger",
+      "name": "default: engine: gst-return-summary",
+      "pass": true,
+      "detail": "Detail is the tax lines View Details lists; summary is the Total Tax Liability column."
+    },
+    {
+      "kind": "stock",
+      "name": "default: engine: inventory-valuation",
+      "pass": true,
+      "detail": "A remaining difference is stock moved without a GL entry (e.g. cycle-count variances, which post no GL) or GL posted to 1200 without stock (a journal) - review "
+    },
+    {
+      "kind": "subledger",
+      "name": "default: engine: payables-ageing",
+      "pass": true,
+      "detail": "A receipt is carried at its taxable cost; the GST on its bill goes to 1500 GST Input Credit when paid, so an item here is the goods value still owed, not the bi"
+    },
+    {
+      "kind": "subledger",
+      "name": "default: engine: po-commitments",
+      "pass": true,
+      "detail": "No GL account carries purchase-order commitments, so there is no ledger tie for this report. Goods received but not yet paid sit in 2100 GRN Suspense: -0.00 at "
+    },
+    {
+      "kind": "subledger",
+      "name": "default: engine: points-liability",
+      "pass": true,
+      "detail": "Points are expensed when redeemed (Loyalty -\u003e Account for loyalty points), so no GL account carries this liability and there is no ledger tie. Choose \"liability"
+    },
+    {
+      "kind": "subledger",
+      "name": "default: engine: print-evidence",
+      "pass": true
+    },
+    {
+      "kind": "subledger",
+      "name": "default: engine: receivables-ageing",
+      "pass": true
+    },
+    {
+      "kind": "subledger",
+      "name": "default: engine: sales-register",
+      "pass": true,
+      "detail": "Ledger is the revenue and output GST posted for these same sales. A difference is bill-level discounts and offers (the register shows the line price before them"
+    },
+    {
+      "kind": "stock",
+      "name": "default: engine: stock-ledger",
+      "pass": true
+    },
+    {
+      "kind": "stock",
+      "name": "default: engine: stock-pools",
+      "pass": true
+    },
+    {
+      "kind": "subledger",
+      "name": "default: engine: store-credit-liability",
+      "pass": true
+    },
+    {
+      "kind": "subledger",
+      "name": "default: engine: stored-value-liability",
+      "pass": true
+    },
+    {
+      "kind": "audit",
+      "name": "default: audit checkpoint sealed",
+      "pass": true,
+      "detail": "rows 121283-241532 sealed"
+    },
+    {
+      "kind": "audit",
+      "name": "default: audit evidence verifies (no tampered row, no bad checkpoint)",
+      "pass": true,
+      "detail": "601 signed row(s) verified, 122169 unsigned legacy, 0 unverifiable, 2 checkpoint(s) verified"
+    },
+    {
+      "kind": "audit",
+      "name": "default: audit checkpoints present",
+      "pass": true,
+      "detail": "2 verified checkpoint(s)"
+    },
+    {
+      "kind": "stock",
+      "name": "default: the shops' stock fell by the units sold",
+      "pass": true,
+      "detail": "sold 193, no answer 0, stock moved -193"
+    },
+    {
+      "kind": "tenant",
+      "name": "default: this tenant holds only its own marker",
+      "pass": true,
+      "detail": "own marker 1, other tenants' markers 0"
+    },
+    {
+      "kind": "gl",
+      "name": "t1: ledger total debits = credits",
+      "pass": true,
+      "detail": "debits 38648004, credits 38648004"
+    },
+    {
+      "kind": "money",
+      "name": "t1: every voucher balances (debits = credits per document)",
+      "pass": true,
+      "detail": "0 unbalanced voucher(s)"
+    },
+    {
+      "kind": "stock",
+      "name": "t1: no negative on-hand",
+      "pass": true,
+      "detail": "0 row(s) below zero"
+    },
+    {
+      "kind": "subledger",
+      "name": "t1: engine: advance-outstanding-ageing",
+      "pass": true
+    },
+    {
+      "kind": "stock",
+      "name": "t1: engine: bin-stock",
+      "pass": true
+    },
+    {
+      "kind": "subledger",
+      "name": "t1: engine: cat-ap-aging",
+      "pass": true,
+      "detail": "A receipt is carried at its taxable cost; the GST on its bill goes to 1500 GST Input Credit when paid, so an item here is the goods value still owed, not the bi"
+    },
+    {
+      "kind": "subledger",
+      "name": "t1: engine: cat-ar-aging",
+      "pass": true
+    },
+    {
+      "kind": "subledger",
+      "name": "t1: engine: cat-gst-document-tax-detail",
+      "pass": true,
+      "detail": "Returns and credit notes are not in these reports (the ERP's credit notes carry no tax split); the ledger figure is sales postings only, so they do not distort "
+    },
+    {
+      "kind": "subledger",
+      "name": "t1: engine: cat-gstr-1-b2b-b2c-summary",
+      "pass": true,
+      "detail": "Returns and credit notes are not in these reports (the ERP's credit notes carry no tax split); the ledger figure is sales postings only, so they do not distort "
+    },
+    {
+      "kind": "subledger",
+      "name": "t1: engine: cat-gstr-1-hsn-summary",
+      "pass": true,
+      "detail": "Returns and credit notes are not in these reports (the ERP's credit notes carry no tax split); the ledger figure is sales postings only, so they do not distort "
+    },
+    {
+      "kind": "subledger",
+      "name": "t1: engine: cat-hsn-tax-summary",
+      "pass": true,
+      "detail": "Returns and credit notes are not in these reports (the ERP's credit notes carry no tax split); the ledger figure is sales postings only, so they do not distort "
+    },
+    {
+      "kind": "subledger",
+      "name": "t1: engine: cat-sales-register",
+      "pass": true,
+      "detail": "Ledger is the revenue and output GST posted for these same bills and invoices. A difference is a sale whose posting failed or an invoice not yet posted - check "
+    },
+    {
+      "kind": "stock",
+      "name": "t1: engine: cat-stock-valuation-summary",
+      "pass": true,
+      "detail": "Ledger is the inventory control account. A difference is stock valued at standard cost (never received, so never posted) or a movement whose posting failed - ch"
+    },
+    {
+      "kind": "stock",
+      "name": "t1: engine: custody-with-party",
+      "pass": true
+    },
+    {
+      "kind": "subledger",
+      "name": "t1: engine: gst-return-summary",
+      "pass": true,
+      "detail": "Detail is the tax lines View Details lists; summary is the Total Tax Liability column."
+    },
+    {
+      "kind": "stock",
+      "name": "t1: engine: inventory-valuation",
+      "pass": true,
+      "detail": "A remaining difference is stock moved without a GL entry (e.g. cycle-count variances, which post no GL) or GL posted to 1200 without stock (a journal) - review "
+    },
+    {
+      "kind": "subledger",
+      "name": "t1: engine: payables-ageing",
+      "pass": true,
+      "detail": "A receipt is carried at its taxable cost; the GST on its bill goes to 1500 GST Input Credit when paid, so an item here is the goods value still owed, not the bi"
+    },
+    {
+      "kind": "subledger",
+      "name": "t1: engine: po-commitments",
+      "pass": true,
+      "detail": "No GL account carries purchase-order commitments, so there is no ledger tie for this report. Goods received but not yet paid sit in 2100 GRN Suspense: -0.00 at "
+    },
+    {
+      "kind": "subledger",
+      "name": "t1: engine: points-liability",
+      "pass": true,
+      "detail": "Points are expensed when redeemed (Loyalty -\u003e Account for loyalty points), so no GL account carries this liability and there is no ledger tie. Choose \"liability"
+    },
+    {
+      "kind": "subledger",
+      "name": "t1: engine: print-evidence",
+      "pass": true
+    },
+    {
+      "kind": "subledger",
+      "name": "t1: engine: receivables-ageing",
+      "pass": true
+    },
+    {
+      "kind": "subledger",
+      "name": "t1: engine: sales-register",
+      "pass": true,
+      "detail": "Ledger is the revenue and output GST posted for these same sales. A difference is bill-level discounts and offers (the register shows the line price before them"
+    },
+    {
+      "kind": "stock",
+      "name": "t1: engine: stock-ledger",
+      "pass": true
+    },
+    {
+      "kind": "stock",
+      "name": "t1: engine: stock-pools",
+      "pass": true
+    },
+    {
+      "kind": "subledger",
+      "name": "t1: engine: store-credit-liability",
+      "pass": true
+    },
+    {
+      "kind": "subledger",
+      "name": "t1: engine: stored-value-liability",
+      "pass": true
+    },
+    {
+      "kind": "audit",
+      "name": "t1: audit checkpoint sealed",
+      "pass": true,
+      "detail": "rows 1022-1760 sealed"
+    },
+    {
+      "kind": "audit",
+      "name": "t1: audit evidence verifies (no tampered row, no bad checkpoint)",
+      "pass": true,
+      "detail": "611 signed row(s) verified, 1149 unsigned legacy, 0 unverifiable, 2 checkpoint(s) verified"
+    },
+    {
+      "kind": "audit",
+      "name": "t1: audit checkpoints present",
+      "pass": true,
+      "detail": "2 verified checkpoint(s)"
+    },
+    {
+      "kind": "stock",
+      "name": "t1: the shops' stock fell by the units sold",
+      "pass": true,
+      "detail": "sold 194, no answer 0, stock moved -194"
+    },
+    {
+      "kind": "tenant",
+      "name": "t1: this tenant holds only its own marker",
+      "pass": true,
+      "detail": "own marker 1, other tenants' markers 0"
+    },
+    {
+      "kind": "gl",
+      "name": "t2: ledger total debits = credits",
+      "pass": true,
+      "detail": "debits 38486098, credits 38486098"
+    },
+    {
+      "kind": "money",
+      "name": "t2: every voucher balances (debits = credits per document)",
+      "pass": true,
+      "detail": "0 unbalanced voucher(s)"
+    },
+    {
+      "kind": "stock",
+      "name": "t2: no negative on-hand",
+      "pass": true,
+      "detail": "0 row(s) below zero"
+    },
+    {
+      "kind": "subledger",
+      "name": "t2: engine: advance-outstanding-ageing",
+      "pass": true
+    },
+    {
+      "kind": "stock",
+      "name": "t2: engine: bin-stock",
+      "pass": true
+    },
+    {
+      "kind": "subledger",
+      "name": "t2: engine: cat-ap-aging",
+      "pass": true,
+      "detail": "A receipt is carried at its taxable cost; the GST on its bill goes to 1500 GST Input Credit when paid, so an item here is the goods value still owed, not the bi"
+    },
+    {
+      "kind": "subledger",
+      "name": "t2: engine: cat-ar-aging",
+      "pass": true
+    },
+    {
+      "kind": "subledger",
+      "name": "t2: engine: cat-gst-document-tax-detail",
+      "pass": true,
+      "detail": "Returns and credit notes are not in these reports (the ERP's credit notes carry no tax split); the ledger figure is sales postings only, so they do not distort "
+    },
+    {
+      "kind": "subledger",
+      "name": "t2: engine: cat-gstr-1-b2b-b2c-summary",
+      "pass": true,
+      "detail": "Returns and credit notes are not in these reports (the ERP's credit notes carry no tax split); the ledger figure is sales postings only, so they do not distort "
+    },
+    {
+      "kind": "subledger",
+      "name": "t2: engine: cat-gstr-1-hsn-summary",
+      "pass": true,
+      "detail": "Returns and credit notes are not in these reports (the ERP's credit notes carry no tax split); the ledger figure is sales postings only, so they do not distort "
+    },
+    {
+      "kind": "subledger",
+      "name": "t2: engine: cat-hsn-tax-summary",
+      "pass": true,
+      "detail": "Returns and credit notes are not in these reports (the ERP's credit notes carry no tax split); the ledger figure is sales postings only, so they do not distort "
+    },
+    {
+      "kind": "subledger",
+      "name": "t2: engine: cat-sales-register",
+      "pass": true,
+      "detail": "Ledger is the revenue and output GST posted for these same bills and invoices. A difference is a sale whose posting failed or an invoice not yet posted - check "
+    },
+    {
+      "kind": "stock",
+      "name": "t2: engine: cat-stock-valuation-summary",
+      "pass": true,
+      "detail": "Ledger is the inventory control account. A difference is stock valued at standard cost (never received, so never posted) or a movement whose posting failed - ch"
+    },
+    {
+      "kind": "stock",
+      "name": "t2: engine: custody-with-party",
+      "pass": true
+    },
+    {
+      "kind": "subledger",
+      "name": "t2: engine: gst-return-summary",
+      "pass": true,
+      "detail": "Detail is the tax lines View Details lists; summary is the Total Tax Liability column."
+    },
+    {
+      "kind": "stock",
+      "name": "t2: engine: inventory-valuation",
+      "pass": true,
+      "detail": "A remaining difference is stock moved without a GL entry (e.g. cycle-count variances, which post no GL) or GL posted to 1200 without stock (a journal) - review "
+    },
+    {
+      "kind": "subledger",
+      "name": "t2: engine: payables-ageing",
+      "pass": true,
+      "detail": "A receipt is carried at its taxable cost; the GST on its bill goes to 1500 GST Input Credit when paid, so an item here is the goods value still owed, not the bi"
+    },
+    {
+      "kind": "subledger",
+      "name": "t2: engine: po-commitments",
+      "pass": true,
+      "detail": "No GL account carries purchase-order commitments, so there is no ledger tie for this report. Goods received but not yet paid sit in 2100 GRN Suspense: -0.00 at "
+    },
+    {
+      "kind": "subledger",
+      "name": "t2: engine: points-liability",
+      "pass": true,
+      "detail": "Points are expensed when redeemed (Loyalty -\u003e Account for loyalty points), so no GL account carries this liability and there is no ledger tie. Choose \"liability"
+    },
+    {
+      "kind": "subledger",
+      "name": "t2: engine: print-evidence",
+      "pass": true
+    },
+    {
+      "kind": "subledger",
+      "name": "t2: engine: receivables-ageing",
+      "pass": true
+    },
+    {
+      "kind": "subledger",
+      "name": "t2: engine: sales-register",
+      "pass": true,
+      "detail": "Ledger is the revenue and output GST posted for these same sales. A difference is bill-level discounts and offers (the register shows the line price before them"
+    },
+    {
+      "kind": "stock",
+      "name": "t2: engine: stock-ledger",
+      "pass": true
+    },
+    {
+      "kind": "stock",
+      "name": "t2: engine: stock-pools",
+      "pass": true
+    },
+    {
+      "kind": "subledger",
+      "name": "t2: engine: store-credit-liability",
+      "pass": true
+    },
+    {
+      "kind": "subledger",
+      "name": "t2: engine: stored-value-liability",
+      "pass": true
+    },
+    {
+      "kind": "audit",
+      "name": "t2: audit checkpoint sealed",
+      "pass": true,
+      "detail": "rows 1012-1740 sealed"
+    },
+    {
+      "kind": "audit",
+      "name": "t2: audit evidence verifies (no tampered row, no bad checkpoint)",
+      "pass": true,
+      "detail": "591 signed row(s) verified, 1149 unsigned legacy, 0 unverifiable, 2 checkpoint(s) verified"
+    },
+    {
+      "kind": "audit",
+      "name": "t2: audit checkpoints present",
+      "pass": true,
+      "detail": "2 verified checkpoint(s)"
+    },
+    {
+      "kind": "stock",
+      "name": "t2: the shops' stock fell by the units sold",
+      "pass": true,
+      "detail": "sold 193, no answer 0, stock moved -193"
+    },
+    {
+      "kind": "tenant",
+      "name": "t2: this tenant holds only its own marker",
+      "pass": true,
+      "detail": "own marker 1, other tenants' markers 0"
+    },
+    {
+      "kind": "gl",
+      "name": "t3: ledger total debits = credits",
+      "pass": true,
+      "detail": "debits 37514662, credits 37514662"
+    },
+    {
+      "kind": "money",
+      "name": "t3: every voucher balances (debits = credits per document)",
+      "pass": true,
+      "detail": "0 unbalanced voucher(s)"
+    },
+    {
+      "kind": "stock",
+      "name": "t3: no negative on-hand",
+      "pass": true,
+      "detail": "0 row(s) below zero"
+    },
+    {
+      "kind": "subledger",
+      "name": "t3: engine: advance-outstanding-ageing",
+      "pass": true
+    },
+    {
+      "kind": "stock",
+      "name": "t3: engine: bin-stock",
+      "pass": true
+    },
+    {
+      "kind": "subledger",
+      "name": "t3: engine: cat-ap-aging",
+      "pass": true,
+      "detail": "A receipt is carried at its taxable cost; the GST on its bill goes to 1500 GST Input Credit when paid, so an item here is the goods value still owed, not the bi"
+    },
+    {
+      "kind": "subledger",
+      "name": "t3: engine: cat-ar-aging",
+      "pass": true
+    },
+    {
+      "kind": "subledger",
+      "name": "t3: engine: cat-gst-document-tax-detail",
+      "pass": true,
+      "detail": "Returns and credit notes are not in these reports (the ERP's credit notes carry no tax split); the ledger figure is sales postings only, so they do not distort "
+    },
+    {
+      "kind": "subledger",
+      "name": "t3: engine: cat-gstr-1-b2b-b2c-summary",
+      "pass": true,
+      "detail": "Returns and credit notes are not in these reports (the ERP's credit notes carry no tax split); the ledger figure is sales postings only, so they do not distort "
+    },
+    {
+      "kind": "subledger",
+      "name": "t3: engine: cat-gstr-1-hsn-summary",
+      "pass": true,
+      "detail": "Returns and credit notes are not in these reports (the ERP's credit notes carry no tax split); the ledger figure is sales postings only, so they do not distort "
+    },
+    {
+      "kind": "subledger",
+      "name": "t3: engine: cat-hsn-tax-summary",
+      "pass": true,
+      "detail": "Returns and credit notes are not in these reports (the ERP's credit notes carry no tax split); the ledger figure is sales postings only, so they do not distort "
+    },
+    {
+      "kind": "subledger",
+      "name": "t3: engine: cat-sales-register",
+      "pass": true,
+      "detail": "Ledger is the revenue and output GST posted for these same bills and invoices. A difference is a sale whose posting failed or an invoice not yet posted - check "
+    },
+    {
+      "kind": "stock",
+      "name": "t3: engine: cat-stock-valuation-summary",
+      "pass": true,
+      "detail": "Ledger is the inventory control account. A difference is stock valued at standard cost (never received, so never posted) or a movement whose posting failed - ch"
+    },
+    {
+      "kind": "stock",
+      "name": "t3: engine: custody-with-party",
+      "pass": true
+    },
+    {
+      "kind": "subledger",
+      "name": "t3: engine: gst-return-summary",
+      "pass": true,
+      "detail": "Detail is the tax lines View Details lists; summary is the Total Tax Liability column."
+    },
+    {
+      "kind": "stock",
+      "name": "t3: engine: inventory-valuation",
+      "pass": true,
+      "detail": "A remaining difference is stock moved without a GL entry (e.g. cycle-count variances, which post no GL) or GL posted to 1200 without stock (a journal) - review "
+    },
+    {
+      "kind": "subledger",
+      "name": "t3: engine: payables-ageing",
+      "pass": true,
+      "detail": "A receipt is carried at its taxable cost; the GST on its bill goes to 1500 GST Input Credit when paid, so an item here is the goods value still owed, not the bi"
+    },
+    {
+      "kind": "subledger",
+      "name": "t3: engine: po-commitments",
+      "pass": true,
+      "detail": "No GL account carries purchase-order commitments, so there is no ledger tie for this report. Goods received but not yet paid sit in 2100 GRN Suspense: -0.00 at "
+    },
+    {
+      "kind": "subledger",
+      "name": "t3: engine: points-liability",
+      "pass": true,
+      "detail": "Points are expensed when redeemed (Loyalty -\u003e Account for loyalty points), so no GL account carries this liability and there is no ledger tie. Choose \"liability"
+    },
+    {
+      "kind": "subledger",
+      "name": "t3: engine: print-evidence",
+      "pass": true
+    },
+    {
+      "kind": "subledger",
+      "name": "t3: engine: receivables-ageing",
+      "pass": true
+    },
+    {
+      "kind": "subledger",
+      "name": "t3: engine: sales-register",
+      "pass": true,
+      "detail": "Ledger is the revenue and output GST posted for these same sales. A difference is bill-level discounts and offers (the register shows the line price before them"
+    },
+    {
+      "kind": "stock",
+      "name": "t3: engine: stock-ledger",
+      "pass": true
+    },
+    {
+      "kind": "stock",
+      "name": "t3: engine: stock-pools",
+      "pass": true
+    },
+    {
+      "kind": "subledger",
+      "name": "t3: engine: store-credit-liability",
+      "pass": true
+    },
+    {
+      "kind": "subledger",
+      "name": "t3: engine: stored-value-liability",
+      "pass": true
+    },
+    {
+      "kind": "audit",
+      "name": "t3: audit checkpoint sealed",
+      "pass": true,
+      "detail": "rows 1013-1742 sealed"
+    },
+    {
+      "kind": "audit",
+      "name": "t3: audit evidence verifies (no tampered row, no bad checkpoint)",
+      "pass": true,
+      "detail": "611 signed row(s) verified, 1131 unsigned legacy, 0 unverifiable, 2 checkpoint(s) verified"
+    },
+    {
+      "kind": "audit",
+      "name": "t3: audit checkpoints present",
+      "pass": true,
+      "detail": "2 verified checkpoint(s)"
+    },
+    {
+      "kind": "stock",
+      "name": "t3: the shops' stock fell by the units sold",
+      "pass": true,
+      "detail": "sold 187, no answer 0, stock moved -187"
+    },
+    {
+      "kind": "tenant",
+      "name": "t3: this tenant holds only its own marker",
+      "pass": true,
+      "detail": "own marker 1, other tenants' markers 0"
+    },
+    {
+      "kind": "gl",
+      "name": "t4: ledger total debits = credits",
+      "pass": true,
+      "detail": "debits 36867038, credits 36867038"
+    },
+    {
+      "kind": "money",
+      "name": "t4: every voucher balances (debits = credits per document)",
+      "pass": true,
+      "detail": "0 unbalanced voucher(s)"
+    },
+    {
+      "kind": "stock",
+      "name": "t4: no negative on-hand",
+      "pass": true,
+      "detail": "0 row(s) below zero"
+    },
+    {
+      "kind": "subledger",
+      "name": "t4: engine: advance-outstanding-ageing",
+      "pass": true
+    },
+    {
+      "kind": "stock",
+      "name": "t4: engine: bin-stock",
+      "pass": true
+    },
+    {
+      "kind": "subledger",
+      "name": "t4: engine: cat-ap-aging",
+      "pass": true,
+      "detail": "A receipt is carried at its taxable cost; the GST on its bill goes to 1500 GST Input Credit when paid, so an item here is the goods value still owed, not the bi"
+    },
+    {
+      "kind": "subledger",
+      "name": "t4: engine: cat-ar-aging",
+      "pass": true
+    },
+    {
+      "kind": "subledger",
+      "name": "t4: engine: cat-gst-document-tax-detail",
+      "pass": true,
+      "detail": "Returns and credit notes are not in these reports (the ERP's credit notes carry no tax split); the ledger figure is sales postings only, so they do not distort "
+    },
+    {
+      "kind": "subledger",
+      "name": "t4: engine: cat-gstr-1-b2b-b2c-summary",
+      "pass": true,
+      "detail": "Returns and credit notes are not in these reports (the ERP's credit notes carry no tax split); the ledger figure is sales postings only, so they do not distort "
+    },
+    {
+      "kind": "subledger",
+      "name": "t4: engine: cat-gstr-1-hsn-summary",
+      "pass": true,
+      "detail": "Returns and credit notes are not in these reports (the ERP's credit notes carry no tax split); the ledger figure is sales postings only, so they do not distort "
+    },
+    {
+      "kind": "subledger",
+      "name": "t4: engine: cat-hsn-tax-summary",
+      "pass": true,
+      "detail": "Returns and credit notes are not in these reports (the ERP's credit notes carry no tax split); the ledger figure is sales postings only, so they do not distort "
+    },
+    {
+      "kind": "subledger",
+      "name": "t4: engine: cat-sales-register",
+      "pass": true,
+      "detail": "Ledger is the revenue and output GST posted for these same bills and invoices. A difference is a sale whose posting failed or an invoice not yet posted - check "
+    },
+    {
+      "kind": "stock",
+      "name": "t4: engine: cat-stock-valuation-summary",
+      "pass": true,
+      "detail": "Ledger is the inventory control account. A difference is stock valued at standard cost (never received, so never posted) or a movement whose posting failed - ch"
+    },
+    {
+      "kind": "stock",
+      "name": "t4: engine: custody-with-party",
+      "pass": true
+    },
+    {
+      "kind": "subledger",
+      "name": "t4: engine: gst-return-summary",
+      "pass": true,
+      "detail": "Detail is the tax lines View Details lists; summary is the Total Tax Liability column."
+    },
+    {
+      "kind": "stock",
+      "name": "t4: engine: inventory-valuation",
+      "pass": true,
+      "detail": "A remaining difference is stock moved without a GL entry (e.g. cycle-count variances, which post no GL) or GL posted to 1200 without stock (a journal) - review "
+    },
+    {
+      "kind": "subledger",
+      "name": "t4: engine: payables-ageing",
+      "pass": true,
+      "detail": "A receipt is carried at its taxable cost; the GST on its bill goes to 1500 GST Input Credit when paid, so an item here is the goods value still owed, not the bi"
+    },
+    {
+      "kind": "subledger",
+      "name": "t4: engine: po-commitments",
+      "pass": true,
+      "detail": "No GL account carries purchase-order commitments, so there is no ledger tie for this report. Goods received but not yet paid sit in 2100 GRN Suspense: -0.00 at "
+    },
+    {
+      "kind": "subledger",
+      "name": "t4: engine: points-liability",
+      "pass": true,
+      "detail": "Points are expensed when redeemed (Loyalty -\u003e Account for loyalty points), so no GL account carries this liability and there is no ledger tie. Choose \"liability"
+    },
+    {
+      "kind": "subledger",
+      "name": "t4: engine: print-evidence",
+      "pass": true
+    },
+    {
+      "kind": "subledger",
+      "name": "t4: engine: receivables-ageing",
+      "pass": true
+    },
+    {
+      "kind": "subledger",
+      "name": "t4: engine: sales-register",
+      "pass": true,
+      "detail": "Ledger is the revenue and output GST posted for these same sales. A difference is bill-level discounts and offers (the register shows the line price before them"
+    },
+    {
+      "kind": "stock",
+      "name": "t4: engine: stock-ledger",
+      "pass": true
+    },
+    {
+      "kind": "stock",
+      "name": "t4: engine: stock-pools",
+      "pass": true
+    },
+    {
+      "kind": "subledger",
+      "name": "t4: engine: store-credit-liability",
+      "pass": true
+    },
+    {
+      "kind": "subledger",
+      "name": "t4: engine: stored-value-liability",
+      "pass": true
+    },
+    {
+      "kind": "audit",
+      "name": "t4: audit checkpoint sealed",
+      "pass": true,
+      "detail": "rows 994-1704 sealed"
+    },
+    {
+      "kind": "audit",
+      "name": "t4: audit evidence verifies (no tampered row, no bad checkpoint)",
+      "pass": true,
+      "detail": "583 signed row(s) verified, 1121 unsigned legacy, 0 unverifiable, 2 checkpoint(s) verified"
+    },
+    {
+      "kind": "audit",
+      "name": "t4: audit checkpoints present",
+      "pass": true,
+      "detail": "2 verified checkpoint(s)"
+    },
+    {
+      "kind": "stock",
+      "name": "t4: the shops' stock fell by the units sold",
+      "pass": true,
+      "detail": "sold 183, no answer 0, stock moved -183"
+    },
+    {
+      "kind": "tenant",
+      "name": "t4: this tenant holds only its own marker",
+      "pass": true,
+      "detail": "own marker 1, other tenants' markers 0"
+    },
+    {
+      "kind": "gl",
+      "name": "t5: ledger total debits = credits",
+      "pass": true,
+      "detail": "debits 38324192, credits 38324192"
+    },
+    {
+      "kind": "money",
+      "name": "t5: every voucher balances (debits = credits per document)",
+      "pass": true,
+      "detail": "0 unbalanced voucher(s)"
+    },
+    {
+      "kind": "stock",
+      "name": "t5: no negative on-hand",
+      "pass": true,
+      "detail": "0 row(s) below zero"
+    },
+    {
+      "kind": "subledger",
+      "name": "t5: engine: advance-outstanding-ageing",
+      "pass": true
+    },
+    {
+      "kind": "stock",
+      "name": "t5: engine: bin-stock",
+      "pass": true
+    },
+    {
+      "kind": "subledger",
+      "name": "t5: engine: cat-ap-aging",
+      "pass": true,
+      "detail": "A receipt is carried at its taxable cost; the GST on its bill goes to 1500 GST Input Credit when paid, so an item here is the goods value still owed, not the bi"
+    },
+    {
+      "kind": "subledger",
+      "name": "t5: engine: cat-ar-aging",
+      "pass": true
+    },
+    {
+      "kind": "subledger",
+      "name": "t5: engine: cat-gst-document-tax-detail",
+      "pass": true,
+      "detail": "Returns and credit notes are not in these reports (the ERP's credit notes carry no tax split); the ledger figure is sales postings only, so they do not distort "
+    },
+    {
+      "kind": "subledger",
+      "name": "t5: engine: cat-gstr-1-b2b-b2c-summary",
+      "pass": true,
+      "detail": "Returns and credit notes are not in these reports (the ERP's credit notes carry no tax split); the ledger figure is sales postings only, so they do not distort "
+    },
+    {
+      "kind": "subledger",
+      "name": "t5: engine: cat-gstr-1-hsn-summary",
+      "pass": true,
+      "detail": "Returns and credit notes are not in these reports (the ERP's credit notes carry no tax split); the ledger figure is sales postings only, so they do not distort "
+    },
+    {
+      "kind": "subledger",
+      "name": "t5: engine: cat-hsn-tax-summary",
+      "pass": true,
+      "detail": "Returns and credit notes are not in these reports (the ERP's credit notes carry no tax split); the ledger figure is sales postings only, so they do not distort "
+    },
+    {
+      "kind": "subledger",
+      "name": "t5: engine: cat-sales-register",
+      "pass": true,
+      "detail": "Ledger is the revenue and output GST posted for these same bills and invoices. A difference is a sale whose posting failed or an invoice not yet posted - check "
+    },
+    {
+      "kind": "stock",
+      "name": "t5: engine: cat-stock-valuation-summary",
+      "pass": true,
+      "detail": "Ledger is the inventory control account. A difference is stock valued at standard cost (never received, so never posted) or a movement whose posting failed - ch"
+    },
+    {
+      "kind": "stock",
+      "name": "t5: engine: custody-with-party",
+      "pass": true
+    },
+    {
+      "kind": "subledger",
+      "name": "t5: engine: gst-return-summary",
+      "pass": true,
+      "detail": "Detail is the tax lines View Details lists; summary is the Total Tax Liability column."
+    },
+    {
+      "kind": "stock",
+      "name": "t5: engine: inventory-valuation",
+      "pass": true,
+      "detail": "A remaining difference is stock moved without a GL entry (e.g. cycle-count variances, which post no GL) or GL posted to 1200 without stock (a journal) - review "
+    },
+    {
+      "kind": "subledger",
+      "name": "t5: engine: payables-ageing",
+      "pass": true,
+      "detail": "A receipt is carried at its taxable cost; the GST on its bill goes to 1500 GST Input Credit when paid, so an item here is the goods value still owed, not the bi"
+    },
+    {
+      "kind": "subledger",
+      "name": "t5: engine: po-commitments",
+      "pass": true,
+      "detail": "No GL account carries purchase-order commitments, so there is no ledger tie for this report. Goods received but not yet paid sit in 2100 GRN Suspense: -0.00 at "
+    },
+    {
+      "kind": "subledger",
+      "name": "t5: engine: points-liability",
+      "pass": true,
+      "detail": "Points are expensed when redeemed (Loyalty -\u003e Account for loyalty points), so no GL account carries this liability and there is no ledger tie. Choose \"liability"
+    },
+    {
+      "kind": "subledger",
+      "name": "t5: engine: print-evidence",
+      "pass": true
+    },
+    {
+      "kind": "subledger",
+      "name": "t5: engine: receivables-ageing",
+      "pass": true
+    },
+    {
+      "kind": "subledger",
+      "name": "t5: engine: sales-register",
+      "pass": true,
+      "detail": "Ledger is the revenue and output GST posted for these same sales. A difference is bill-level discounts and offers (the register shows the line price before them"
+    },
+    {
+      "kind": "stock",
+      "name": "t5: engine: stock-ledger",
+      "pass": true
+    },
+    {
+      "kind": "stock",
+      "name": "t5: engine: stock-pools",
+      "pass": true
+    },
+    {
+      "kind": "subledger",
+      "name": "t5: engine: store-credit-liability",
+      "pass": true
+    },
+    {
+      "kind": "subledger",
+      "name": "t5: engine: stored-value-liability",
+      "pass": true
+    },
+    {
+      "kind": "audit",
+      "name": "t5: audit checkpoint sealed",
+      "pass": true,
+      "detail": "rows 1013-1742 sealed"
+    },
+    {
+      "kind": "audit",
+      "name": "t5: audit evidence verifies (no tampered row, no bad checkpoint)",
+      "pass": true,
+      "detail": "593 signed row(s) verified, 1149 unsigned legacy, 0 unverifiable, 2 checkpoint(s) verified"
+    },
+    {
+      "kind": "audit",
+      "name": "t5: audit checkpoints present",
+      "pass": true,
+      "detail": "2 verified checkpoint(s)"
+    },
+    {
+      "kind": "stock",
+      "name": "t5: the shops' stock fell by the units sold",
+      "pass": true,
+      "detail": "sold 192, no answer 0, stock moved -192"
+    },
+    {
+      "kind": "tenant",
+      "name": "t5: this tenant holds only its own marker",
+      "pass": true,
+      "detail": "own marker 1, other tenants' markers 0"
+    },
+    {
+      "kind": "gl",
+      "name": "t6: ledger total debits = credits",
+      "pass": true,
+      "detail": "debits 39295628, credits 39295628"
+    },
+    {
+      "kind": "money",
+      "name": "t6: every voucher balances (debits = credits per document)",
+      "pass": true,
+      "detail": "0 unbalanced voucher(s)"
+    },
+    {
+      "kind": "stock",
+      "name": "t6: no negative on-hand",
+      "pass": true,
+      "detail": "0 row(s) below zero"
+    },
+    {
+      "kind": "subledger",
+      "name": "t6: engine: advance-outstanding-ageing",
+      "pass": true
+    },
+    {
+      "kind": "stock",
+      "name": "t6: engine: bin-stock",
+      "pass": true
+    },
+    {
+      "kind": "subledger",
+      "name": "t6: engine: cat-ap-aging",
+      "pass": true,
+      "detail": "A receipt is carried at its taxable cost; the GST on its bill goes to 1500 GST Input Credit when paid, so an item here is the goods value still owed, not the bi"
+    },
+    {
+      "kind": "subledger",
+      "name": "t6: engine: cat-ar-aging",
+      "pass": true
+    },
+    {
+      "kind": "subledger",
+      "name": "t6: engine: cat-gst-document-tax-detail",
+      "pass": true,
+      "detail": "Returns and credit notes are not in these reports (the ERP's credit notes carry no tax split); the ledger figure is sales postings only, so they do not distort "
+    },
+    {
+      "kind": "subledger",
+      "name": "t6: engine: cat-gstr-1-b2b-b2c-summary",
+      "pass": true,
+      "detail": "Returns and credit notes are not in these reports (the ERP's credit notes carry no tax split); the ledger figure is sales postings only, so they do not distort "
+    },
+    {
+      "kind": "subledger",
+      "name": "t6: engine: cat-gstr-1-hsn-summary",
+      "pass": true,
+      "detail": "Returns and credit notes are not in these reports (the ERP's credit notes carry no tax split); the ledger figure is sales postings only, so they do not distort "
+    },
+    {
+      "kind": "subledger",
+      "name": "t6: engine: cat-hsn-tax-summary",
+      "pass": true,
+      "detail": "Returns and credit notes are not in these reports (the ERP's credit notes carry no tax split); the ledger figure is sales postings only, so they do not distort "
+    },
+    {
+      "kind": "subledger",
+      "name": "t6: engine: cat-sales-register",
+      "pass": true,
+      "detail": "Ledger is the revenue and output GST posted for these same bills and invoices. A difference is a sale whose posting failed or an invoice not yet posted - check "
+    },
+    {
+      "kind": "stock",
+      "name": "t6: engine: cat-stock-valuation-summary",
+      "pass": true,
+      "detail": "Ledger is the inventory control account. A difference is stock valued at standard cost (never received, so never posted) or a movement whose posting failed - ch"
+    },
+    {
+      "kind": "stock",
+      "name": "t6: engine: custody-with-party",
+      "pass": true
+    },
+    {
+      "kind": "subledger",
+      "name": "t6: engine: gst-return-summary",
+      "pass": true,
+      "detail": "Detail is the tax lines View Details lists; summary is the Total Tax Liability column."
+    },
+    {
+      "kind": "stock",
+      "name": "t6: engine: inventory-valuation",
+      "pass": true,
+      "detail": "A remaining difference is stock moved without a GL entry (e.g. cycle-count variances, which post no GL) or GL posted to 1200 without stock (a journal) - review "
+    },
+    {
+      "kind": "subledger",
+      "name": "t6: engine: payables-ageing",
+      "pass": true,
+      "detail": "A receipt is carried at its taxable cost; the GST on its bill goes to 1500 GST Input Credit when paid, so an item here is the goods value still owed, not the bi"
+    },
+    {
+      "kind": "subledger",
+      "name": "t6: engine: po-commitments",
+      "pass": true,
+      "detail": "No GL account carries purchase-order commitments, so there is no ledger tie for this report. Goods received but not yet paid sit in 2100 GRN Suspense: -0.00 at "
+    },
+    {
+      "kind": "subledger",
+      "name": "t6: engine: points-liability",
+      "pass": true,
+      "detail": "Points are expensed when redeemed (Loyalty -\u003e Account for loyalty points), so no GL account carries this liability and there is no ledger tie. Choose \"liability"
+    },
+    {
+      "kind": "subledger",
+      "name": "t6: engine: print-evidence",
+      "pass": true
+    },
+    {
+      "kind": "subledger",
+      "name": "t6: engine: receivables-ageing",
+      "pass": true
+    },
+    {
+      "kind": "subledger",
+      "name": "t6: engine: sales-register",
+      "pass": true,
+      "detail": "Ledger is the revenue and output GST posted for these same sales. A difference is bill-level discounts and offers (the register shows the line price before them"
+    },
+    {
+      "kind": "stock",
+      "name": "t6: engine: stock-ledger",
+      "pass": true
+    },
+    {
+      "kind": "stock",
+      "name": "t6: engine: stock-pools",
+      "pass": true
+    },
+    {
+      "kind": "subledger",
+      "name": "t6: engine: store-credit-liability",
+      "pass": true
+    },
+    {
+      "kind": "subledger",
+      "name": "t6: engine: stored-value-liability",
+      "pass": true
+    },
+    {
+      "kind": "audit",
+      "name": "t6: audit checkpoint sealed",
+      "pass": true,
+      "detail": "rows 1027-1770 sealed"
+    },
+    {
+      "kind": "audit",
+      "name": "t6: audit evidence verifies (no tampered row, no bad checkpoint)",
+      "pass": true,
+      "detail": "603 signed row(s) verified, 1167 unsigned legacy, 0 unverifiable, 2 checkpoint(s) verified"
+    },
+    {
+      "kind": "audit",
+      "name": "t6: audit checkpoints present",
+      "pass": true,
+      "detail": "2 verified checkpoint(s)"
+    },
+    {
+      "kind": "stock",
+      "name": "t6: the shops' stock fell by the units sold",
+      "pass": true,
+      "detail": "sold 198, no answer 0, stock moved -198"
+    },
+    {
+      "kind": "tenant",
+      "name": "t6: this tenant holds only its own marker",
+      "pass": true,
+      "detail": "own marker 1, other tenants' markers 0"
+    },
+    {
+      "kind": "gl",
+      "name": "t7: ledger total debits = credits",
+      "pass": true,
+      "detail": "debits 38648004, credits 38648004"
+    },
+    {
+      "kind": "money",
+      "name": "t7: every voucher balances (debits = credits per document)",
+      "pass": true,
+      "detail": "0 unbalanced voucher(s)"
+    },
+    {
+      "kind": "stock",
+      "name": "t7: no negative on-hand",
+      "pass": true,
+      "detail": "0 row(s) below zero"
+    },
+    {
+      "kind": "subledger",
+      "name": "t7: engine: advance-outstanding-ageing",
+      "pass": true
+    },
+    {
+      "kind": "stock",
+      "name": "t7: engine: bin-stock",
+      "pass": true
+    },
+    {
+      "kind": "subledger",
+      "name": "t7: engine: cat-ap-aging",
+      "pass": true,
+      "detail": "A receipt is carried at its taxable cost; the GST on its bill goes to 1500 GST Input Credit when paid, so an item here is the goods value still owed, not the bi"
+    },
+    {
+      "kind": "subledger",
+      "name": "t7: engine: cat-ar-aging",
+      "pass": true
+    },
+    {
+      "kind": "subledger",
+      "name": "t7: engine: cat-gst-document-tax-detail",
+      "pass": true,
+      "detail": "Returns and credit notes are not in these reports (the ERP's credit notes carry no tax split); the ledger figure is sales postings only, so they do not distort "
+    },
+    {
+      "kind": "subledger",
+      "name": "t7: engine: cat-gstr-1-b2b-b2c-summary",
+      "pass": true,
+      "detail": "Returns and credit notes are not in these reports (the ERP's credit notes carry no tax split); the ledger figure is sales postings only, so they do not distort "
+    },
+    {
+      "kind": "subledger",
+      "name": "t7: engine: cat-gstr-1-hsn-summary",
+      "pass": true,
+      "detail": "Returns and credit notes are not in these reports (the ERP's credit notes carry no tax split); the ledger figure is sales postings only, so they do not distort "
+    },
+    {
+      "kind": "subledger",
+      "name": "t7: engine: cat-hsn-tax-summary",
+      "pass": true,
+      "detail": "Returns and credit notes are not in these reports (the ERP's credit notes carry no tax split); the ledger figure is sales postings only, so they do not distort "
+    },
+    {
+      "kind": "subledger",
+      "name": "t7: engine: cat-sales-register",
+      "pass": true,
+      "detail": "Ledger is the revenue and output GST posted for these same bills and invoices. A difference is a sale whose posting failed or an invoice not yet posted - check "
+    },
+    {
+      "kind": "stock",
+      "name": "t7: engine: cat-stock-valuation-summary",
+      "pass": true,
+      "detail": "Ledger is the inventory control account. A difference is stock valued at standard cost (never received, so never posted) or a movement whose posting failed - ch"
+    },
+    {
+      "kind": "stock",
+      "name": "t7: engine: custody-with-party",
+      "pass": true
+    },
+    {
+      "kind": "subledger",
+      "name": "t7: engine: gst-return-summary",
+      "pass": true,
+      "detail": "Detail is the tax lines View Details lists; summary is the Total Tax Liability column."
+    },
+    {
+      "kind": "stock",
+      "name": "t7: engine: inventory-valuation",
+      "pass": true,
+      "detail": "A remaining difference is stock moved without a GL entry (e.g. cycle-count variances, which post no GL) or GL posted to 1200 without stock (a journal) - review "
+    },
+    {
+      "kind": "subledger",
+      "name": "t7: engine: payables-ageing",
+      "pass": true,
+      "detail": "A receipt is carried at its taxable cost; the GST on its bill goes to 1500 GST Input Credit when paid, so an item here is the goods value still owed, not the bi"
+    },
+    {
+      "kind": "subledger",
+      "name": "t7: engine: po-commitments",
+      "pass": true,
+      "detail": "No GL account carries purchase-order commitments, so there is no ledger tie for this report. Goods received but not yet paid sit in 2100 GRN Suspense: -0.00 at "
+    },
+    {
+      "kind": "subledger",
+      "name": "t7: engine: points-liability",
+      "pass": true,
+      "detail": "Points are expensed when redeemed (Loyalty -\u003e Account for loyalty points), so no GL account carries this liability and there is no ledger tie. Choose \"liability"
+    },
+    {
+      "kind": "subledger",
+      "name": "t7: engine: print-evidence",
+      "pass": true
+    },
+    {
+      "kind": "subledger",
+      "name": "t7: engine: receivables-ageing",
+      "pass": true
+    },
+    {
+      "kind": "subledger",
+      "name": "t7: engine: sales-register",
+      "pass": true,
+      "detail": "Ledger is the revenue and output GST posted for these same sales. A difference is bill-level discounts and offers (the register shows the line price before them"
+    },
+    {
+      "kind": "stock",
+      "name": "t7: engine: stock-ledger",
+      "pass": true
+    },
+    {
+      "kind": "stock",
+      "name": "t7: engine: stock-pools",
+      "pass": true
+    },
+    {
+      "kind": "subledger",
+      "name": "t7: engine: store-credit-liability",
+      "pass": true
+    },
+    {
+      "kind": "subledger",
+      "name": "t7: engine: stored-value-liability",
+      "pass": true
+    },
+    {
+      "kind": "audit",
+      "name": "t7: audit checkpoint sealed",
+      "pass": true,
+      "detail": "rows 1010-1736 sealed"
+    },
+    {
+      "kind": "audit",
+      "name": "t7: audit evidence verifies (no tampered row, no bad checkpoint)",
+      "pass": true,
+      "detail": "587 signed row(s) verified, 1149 unsigned legacy, 0 unverifiable, 2 checkpoint(s) verified"
+    },
+    {
+      "kind": "audit",
+      "name": "t7: audit checkpoints present",
+      "pass": true,
+      "detail": "2 verified checkpoint(s)"
+    },
+    {
+      "kind": "stock",
+      "name": "t7: the shops' stock fell by the units sold",
+      "pass": true,
+      "detail": "sold 194, no answer 0, stock moved -194"
+    },
+    {
+      "kind": "tenant",
+      "name": "t7: this tenant holds only its own marker",
+      "pass": true,
+      "detail": "own marker 1, other tenants' markers 0"
+    }
+  ],
+  "sizing": {
+    "rps": 13.78,
+    "rps_per_user": 0.0689,
+    "server_cpu_ms_per_request": 10.99,
+    "db_ms_per_request": 67.72,
+    "db_plan_ms_per_request": 57.76,
+    "server_cpu_ms_per_sign_in": 159.3,
+    "for": [
+      {
+        "label": "500 requests/s",
+        "rps": 500,
+        "server_cores": 9.16,
+        "db_cores": 56.43
+      },
+      {
+        "label": "1,000 requests/s",
+        "rps": 1000,
+        "server_cores": 18.32,
+        "db_cores": 112.87
+      },
+      {
+        "label": "10000 users at this run's pace",
+        "rps": 689,
+        "server_cores": 12.62,
+        "db_cores": 77.77
+      }
+    ]
+  },
+  "verdict": "pass",
+  "host": "",
+  "tenants": [
+    "default",
+    "t1",
+    "t2",
+    "t3",
+    "t4",
+    "t5",
+    "t6",
+    "t7"
+  ],
+  "other_tenant_answers": 0,
+  "own_marker_answers": 1357,
+  "imports": [
+    {
+      "tenant": "default",
+      "rows": 60001,
+      "valid_rows": 59381,
+      "seconds": 81.42,
+      "stage": "reconciled",
+      "pass": true,
+      "detail": "59381 records of 59381 valid, quantity 237520 of 237520, 1 ImportJob, reconcile balanced=true",
+      "sale_during": {
+        "counts": {
+          "151": 1,
+          "154": 1,
+          "157": 2,
+          "159": 3,
+          "160": 1,
+          "161": 3,
+          "162": 2,
+          "165": 2,
+          "166": 2,
+          "167": 2,
+          "169": 2,
+          "170": 5,
+          "171": 1,
+          "174": 1,
+          "179": 1
+        },
+        "n": 29,
+        "sum_ms": 9090.416999999998,
+        "max_ms": 614.342
+      }
+    }
+  ]
+}

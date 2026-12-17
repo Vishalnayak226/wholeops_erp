@@ -9,11 +9,11 @@ audience: [maintainers, qa]
 applies_to: scratch copies only, never client data
 authority: source
 confidentiality: internal
-last_verified: 2026-12-16
+last_verified: 2026-12-17
 review_by: 2027-02-10
 supersedes: none
 superseded_by: none
-verification_scope: journeys, a 15-minute soak and an epic compare run on a scratch copy on 2026-11-10 (erp-5c); a 200-user load run on a scratch copy on 2026-11-28 (erp-59); 8-tenant load runs of 200, 480 and 2,000 users with a 60,000-row import on a scratch copy on 2026-11-28 (ask 329); the 2,000-user run again on 2026-11-29 after 329.6 (c) and (d) (ask 347); the 8-tenant 200-user run again on 0.48.0 on 2026-12-16 (ask 553); the 24-hour soak not run
+verification_scope: journeys, a 15-minute soak and an epic compare run on a scratch copy on 2026-11-10 (erp-5c); a 200-user load run on a scratch copy on 2026-11-28 (erp-59); 8-tenant load runs of 200, 480 and 2,000 users with a 60,000-row import on a scratch copy on 2026-11-28 (ask 329); the 2,000-user run again on 2026-11-29 after 329.6 (c) and (d) (ask 347); the 8-tenant 200-user run again on 0.48.0 on 2026-12-16 (ask 553), and on 0.48.0 without and with 553.6 on 2026-12-17 (ask 561); the 24-hour soak not run
 ---
 
 # Journey lab, soak run and epic ledger
@@ -141,6 +141,8 @@ journeylab load -merge a.json,b.json -out <folder>
   | 480 (8×60) | FAIL | 2.83% | 1.6 s | 5.6 s | pass, 169 s |
   | 200 (8×25) | PASS | 0 | 97 ms | 363 ms | pass, 69 s |
   | 200 (8×25), 2026-12-16, on 0.48.0 | PASS | 0 | 118 ms | 400 ms | pass, 69 s |
+  | 200 (8×25), 2026-12-17, on 0.48.0 | PASS | 0 | 130 ms | 463 ms | pass, 86 s |
+  | 200 (8×25), 2026-12-17, on 0.48.0 with 553.6 | PASS | 0 | 130 ms | 420 ms | pass, 81 s |
 
 - In every run no answer held another tenant's rows, stock fell by exactly the units sold, and every voucher balanced.
 - **Why it failed:** query planning. Each tenant's `documents` table carries 89 indexes, and the driver plans every query afresh. At 200 users a request cost the database 52 ms, 42 ms of it planning. The fix is the owner's decision (329.6).
@@ -161,7 +163,23 @@ journeylab load -merge a.json,b.json -out <folder>
 
   - The added time is planning; running the queries took slightly less. Each tenant's `documents` table went from 89 to 94 indexes in between, which adds to planning, but one run on each side does not prove the cause.
   - Two queries planned afresh on every call took 15% of the planning time, counted over that day's two load runs: the cost-center lookup on each ledger posting (11 ms a call, about three a sale) and the CRM idle check (49 ms a call, for each tenant). Item 553.6 covers them.
-- Evidence: `docs/qa/journeylab/load-20261128-200943.md`, `-210555`, `-214048`, `-220940`, `load-20261129-173829.md` (the 2,000-user rerun) and `load-20261216-104535.md` (the 200-user rerun).
+- **The same mix without and with 553.6, 2026-12-17 (ask 561).** 553.6 makes those two queries keep their plan. Both runs used one database on one morning, 0.48.0 first:
+
+  | Measure | 0.48.0 | With 553.6 |
+  |---|---|---|
+  | Cost-center lookup, planning a call | 13.28 ms | 3.32 ms |
+  | CRM idle check, planning a call | 62.19 ms | 27.15 ms |
+  | All query planning in the run | 630 s | 551 s |
+  | Database time a request | 75.50 ms | 67.72 ms |
+  | Sale, typical (p50) | 299 ms | 246 ms |
+  | Sale, p95 | 486 ms | 420 ms |
+  | Sale, slowest | 1,055 ms | 692 ms |
+  | Reads p95 | 130 ms | 130 ms |
+
+  - The two queries account for 56 of the 79 seconds of planning saved. On a sale that is about 30 ms (three lookups, 10 ms each); the rest of the 53 ms is within the difference between runs. The same 0.48.0 took 234 ms the day before.
+  - What is left in the CRM check is mostly Postgres reading a client's table definitions on each new connection. A kept plan does not remove it.
+  - Planning is still 85% of the database time. The 94 indexes on each `documents` table set that cost (329.6 b).
+- Evidence: `docs/qa/journeylab/load-20261128-200943.md`, `-210555`, `-214048`, `-220940`, `load-20261129-173829.md` (the 2,000-user rerun) `load-20261216-104535.md` (the 200-user rerun), `load-20261217-013356.md` (0.48.0) and `load-20261217-020253.md` (with 553.6).
 
 ## Epic ledger
 

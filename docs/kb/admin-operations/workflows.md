@@ -46,6 +46,10 @@ marketplace. Press **Turn on**. One that needs an address or a template says
    - **Make a task** - for a role. It appears in **My work**; **Done** closes it.
    - **Send an email** - to one or more addresses.
    - **Call a web address** - the other system's `https://` address.
+   - **Send by SFTP** - a file to the other side's server: server, user,
+     folder, and a password or a private key.
+   - **Publish to a channel** - items only. One that is not ready is left out,
+     and the log says what is missing.
 5. **Send**: one for each record, or one for all together. **File** adds a list
    of the records or a PIM export template, as CSV or Excel.
 6. Put a field in the text between braces: `Order {order_id} is on hold`.
@@ -56,6 +60,10 @@ marketplace. Press **Turn on**. One that needs an address or a template says
 Record *PIM workflow run*, *When it reaches a value*, field **Current stage** is
 *Certified*, **If** `product_groups = "Rings"`, **Call a web address**, one for
 all together, with your export template.
+
+## Example: new items to your website
+
+Record *Item*, *When it is added*, **Publish to a channel**, channel *Website*.
 
 ## Check what it did
 
@@ -69,3 +77,5 @@ once.
 - It acts on changes made after it is turned on, never on old records.
 - It looks every minute.
 - A record acts once each time it reaches the value.
+- An SFTP login is kept encrypted and never shown again. If the other server's
+  identity changes, nothing is sent until you type the password again.

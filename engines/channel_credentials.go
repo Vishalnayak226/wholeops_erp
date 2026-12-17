@@ -201,5 +201,6 @@ func ReencryptChannelCredentials(tenantID string) (migrated int, err error) {
 		}
 		migrated++
 	}
-	return migrated, nil
+	n, err := reencryptWorkflowLogins(schema) // 556.13: sealed under the same keys
+	return migrated + n, err
 }

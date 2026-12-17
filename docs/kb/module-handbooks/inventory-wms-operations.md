@@ -183,6 +183,15 @@ as soon as you pick it.
 against stock already `available` at a location but not yet assigned to a
 bin.
 
+### Put all away
+
+**WMS → Putaway** lists what was received and is not in a bin yet, with the bin
+each item should go to: the bin the putaway strategy picks, else the bin that
+item is already in, else the only Active bin at the location. **Put all away**
+puts every line that has a bin there, and its batch with it. A line is left for
+you when no bin can be chosen, when it has serial numbers, or when more than
+one lot is waiting; the list says which.
+
 ### Manual putaway
 
 > [!WHAT]
@@ -268,8 +277,9 @@ into one walk instead of one per order:
 
 1. **Orders ready to wave** — choose the **Location**, tick the orders under
    *1. Orders ready to wave*, choose **Into** (*A new wave* or an open one) and
-   click **Put N selected into the wave**.
-2. **Release it** — under *Open waves*, click **Release**. Then **Pick list**
+   click **Release and pick**: the wave is made, released and its pick list
+   opens. **Put N selected into the wave** makes it without releasing.
+2. **Release a planned one** — under *Open waves*, click **Release**. **Pick list**
    shows the consolidated, walk-route-sorted pick list and, per order, what
    could be allocated and what is short. **Pick on a phone** opens Mobile
    Picking with that wave.
@@ -347,12 +357,12 @@ the picking/packing basics this handbook focuses on.
 
 > [!HOW]
 
-1. On **WMS → Count lines**, enter, or **Bulk Import**, the counted
-   quantities for one Count Session.
-2. On **WMS → Cycle Count**, enter the **Count Session** and click **Reconcile Session**. Lines with no
-   difference post; any other difference goes for approval.
-3. For a line with a difference, enter its **Line ID** and a **Reason Code**,
-   click **Set Variance Reason**, then **Retry Post**.
+1. On **WMS → ABC count plan**, tick the items (the due ones are ticked) and
+   click **Start count**.
+2. On the sheet, type what was counted, choose one **Reason for differences**
+   and click **Save count**. Lines with no difference post; any other goes for
+   approval and posts by itself once approved.
+3. **Post approved** posts any approved line that had no reason yet.
 4. If a count looks wrong, click **Recount** for a blind second count.
 
 Cycle counting is three pages since 288.2: **Count lines**, **Cycle Count**
@@ -365,7 +375,8 @@ document (fields: **Count Session**, **Location**, **Bin** (optional),
 **SKU**, **Counted Qty** — all except Bin required), entered the same way
 any other bulk line-item load happens in this app: **Count lines**
 opens the generic doctype table for `CycleCountLine`, where **Bulk Import**
-takes a CSV. There's no bespoke count-entry form.
+takes a CSV. For a count by hand, **Start count** on the **ABC count plan**
+makes the lines and opens them on one sheet.
 
 **2. Reconcile a session.** Enter the **Count Session** value your lines
 share and click **Reconcile Session**

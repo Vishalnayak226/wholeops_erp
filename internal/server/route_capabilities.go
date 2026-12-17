@@ -284,6 +284,7 @@ var routeCapabilities = map[string]RouteClassification{
 	"GET /api/v1/dashboards/home":                                      {LevelAuthenticated, "reports.default"},
 	"GET /api/v1/doc/{doctype}/meta":                                   {LevelAuthenticated, "doc.default"},
 	"POST /api/v1/unusual-values/check":                                {LevelAuthenticated, "doc.default"}, // 496.6
+	"GET /api/v1/cities":                                               {LevelAuthenticated, "doc.default"}, // 563.1: place names; the client's own need the City read right on its screen
 	"GET /api/v1/hsn/suggest":                                          {LevelAuthenticated, "doc.default"}, // Stage 66
 	"GET /api/v1/finance/fx-revaluation":                               {LevelAuthenticated, "finance.default"},
 	"GET /api/v1/finance/payment-proposal/{id}/payment-file":           {LevelAuthenticated, "finance.default"},
@@ -873,6 +874,11 @@ var routeCapabilities = map[string]RouteClassification{
 	"GET /api/v1/hr/certificates-expiring":                          {LevelAuthenticated, "hr.default"}, // 170.21
 	"GET /api/v1/hr/people-analytics":                               {LevelAuthenticated, "hr.default"}, // 170.27
 	"POST /api/v1/hr/post-payslip":                                  {LevelAuthenticated, "hr.payroll"},
+	"POST /api/v1/hr/post-payslips":                                 {LevelAuthenticated, "hr.payroll"}, // 562.3
+	"POST /api/v1/hr/run-payroll/everyone":                          {LevelAuthenticated, "hr.payroll"}, // 562.3
+	"GET /api/v1/hr/attendance-day":                                 {LevelAuthenticated, "hr.default"}, // 562.2
+	"POST /api/v1/hr/attendance-day":                                {LevelAuthenticated, "hr.default"}, // 562.2
+	"POST /api/v1/hr/give-shifts":                                   {LevelAuthenticated, "hr.default"}, // 562.9
 	"POST /api/v1/hr/run-payroll":                                   {LevelAuthenticated, "hr.payroll"},
 	"POST /api/v1/import/{doctype}":                                 {LevelAuthenticated, "import.default"},
 	"POST /api/v1/import/{doctype}/detect-columns":                  {LevelAuthenticated, "import.default"}, // 419.2
@@ -1309,6 +1315,12 @@ var routeCapabilities = map[string]RouteClassification{
 	"POST /api/v1/wms/physical-inventory/submit-count":                 {LevelAuthenticated, "wms.default"},
 	"POST /api/v1/wms/pick-scan":                                       {LevelAuthenticated, "wms.default"},
 	"POST /api/v1/wms/putaway":                                         {LevelAuthenticated, "wms.default"},
+	"GET /api/v1/wms/putaway/plan":                                     {LevelAuthenticated, "wms.default"}, // 562.4
+	"POST /api/v1/wms/putaway/all":                                     {LevelAuthenticated, "wms.default"}, // 562.4
+	"POST /api/v1/wms/bin-replenishment/all":                           {LevelAuthenticated, "wms.default"}, // 562.5
+	"POST /api/v1/wms/cycle-count/sheet":                               {LevelAuthenticated, "wms.default"}, // 562.6
+	"POST /api/v1/wms/cycle-count/sheet/save":                          {LevelAuthenticated, "wms.default"}, // 562.6
+	"POST /api/v1/wms/cycle-count/post-approved":                       {LevelAuthenticated, "wms.default"}, // 562.6
 	"POST /api/v1/wms/robotics/event":                                  {LevelAuthenticated, "wms.default"},
 	"POST /api/v1/wms/serial/putaway":                                  {LevelAuthenticated, "wms.default"},
 	"POST /api/v1/wms/serial/status":                                   {LevelAuthenticated, "wms.default"},

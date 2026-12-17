@@ -327,7 +327,11 @@ func memoAgreedRatePaise(tenantID, vendor, sku string, qty float64) int64 {
 	if rule == nil || !(rule.Price > 0) {
 		return 0
 	}
-	return RupeesToPaise(rule.Price * (1 - rule.DiscountPct/100))
+	price, err := purchasePriceAs(tenantID, sku, rule.RatesGST, rule.Price, false) // the bill adds GST on top
+	if err != nil {
+		return 0
+	}
+	return RupeesToPaise(price * (1 - rule.DiscountPct/100))
 }
 
 type memoLot struct {

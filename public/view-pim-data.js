@@ -86,7 +86,7 @@ async function renderFeeds(container) {
     ${feeds.map(f => `<tr><td>${esc(f.name || f.id)}</td><td>${esc(f.product_group)}</td><td>${esc(f.ready_only || 'No')}</td><td>${esc(f.destination || 'Download')}</td>
       <td>${f.status === 'Active' ? `<button type="button" class="btn btn-primary btn-sm" data-pd-run="${esc(f.id)}">Run</button>` : ''}</td></tr>`).join('')}</tbody></table></div>` : '<p class="text-muted">None yet.</p>'}
     ${runs.length ? `<h3 class="pd-sub">Runs <a class="pd-all-runs" href="${deepLinkForDoctype('PIMExportRun')}">All runs</a></h3><div class="table-wrapper"><table><thead><tr><th>When</th><th>Feed</th><th>Status</th><th>Rows</th><th>Left out</th><th>Delivery</th></tr></thead><tbody>
-    ${runs.map(x => `<tr><td>${esc(String(x.started_at).replace('T', ' ').slice(0, 16))}</td><td>${esc(x.feed)}</td><td>${esc(x.status)}</td><td>${x.rows}</td>
+    ${runs.map(x => `<tr><td>${esc(formatDateTime(x.started_at || ''))}</td><td>${esc(x.feed)}</td><td>${esc(x.status)}</td><td>${x.rows}</td>
       <td title="${esc((x.skipped || []).slice(0, 20).map(s => `${s.item}: ${s.reason}`).join('\n'))}">${x.skipped_count}</td><td title="${esc(x.delivery_message)}">${esc(x.delivery_status)}</td></tr>`).join('')}</tbody></table></div>` : ''}`);
   const form = panel(`<div class="pd-form">
     <label>Code<input class="form-input" id="pf-code"></label><label>Name<input class="form-input" id="pf-name"></label>
@@ -96,7 +96,7 @@ async function renderFeeds(container) {
     <label>Format<select class="form-select" id="pf-fmt"><option value="csv">CSV</option><option value="xlsx">XLSX</option></select></label>
     <label>Goes to<select class="form-select" id="pf-dest"><option>Download</option><option>Email</option></select></label>
     <label>Email to<input class="form-input" id="pf-mail"></label>
-    <div><button type="button" class="btn btn-primary" id="pf-save">Save</button></div><div id="pf-err" class="form-error hidden"></div></div>`);
+    <div><button type="button" class="btn btn-primary" id="pf-save">Save</button></div><div id="pf-err" class="login-error hidden"></div></div>`);
   container.appendChild(txnPagedSection({ id: 'pim-feeds', title: 'Feeds', page: 'New feed', count: feeds.length, newLabel: 'New Feed', form, list, heading: 'h2' }));
   txnRestorePane('pim-feeds');
 

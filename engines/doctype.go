@@ -610,6 +610,9 @@ func validateDocumentWith(tenantID string, doctype string, docData map[string]in
 	if err := applyDocumentRegions(tenantID, doctype, lk.country, *lk.isMaster, fields, docData); err != nil {
 		return err
 	}
+	if *lk.isMaster && doctype != CityDoctype { // 563.1: the City master's spelling
+		applyDocumentCities(documentCountry(lk.country, docData), fields, docData)
+	}
 
 	for _, f := range fields {
 		val, exists := docData[f.Fieldname]

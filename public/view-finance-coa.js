@@ -71,7 +71,7 @@ export function renderChartOfAccounts(container, accounts) {
     <label>No manual posting<select class="form-select" id="coa-flag"><option value="">As is</option><option>Yes</option><option>No</option></select></label>
     <label>Reason<input class="form-input" id="coa-reason"></label>
     <div><button type="button" class="btn btn-primary" id="coa-send">Send for approval</button></div>
-    <div class="text-danger hidden" id="coa-err"></div></div>`;
+    <div class="login-error hidden" id="coa-err"></div></div>`;
   const section = txnPagedSection({ id: 'finance-coa', title: 'Chart of Accounts', page: 'Account request', count: accounts.length,
     newLabel: 'Account', form, list, heading: 'h2', extra: rows.length ? columnsButtonHTML('coa-columns-btn') : '' });
   container.appendChild(section);

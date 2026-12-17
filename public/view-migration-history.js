@@ -24,7 +24,7 @@ adoptCss('migration-history-css', `
 .mh-tools { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 8px 12px; padding: 12px 16px; }
 .mh-bar { width: 100%; max-width: 320px; height: 8px; }
 .mh-pick { min-width: 10em; max-width: 260px; }
-.mh-stop { color: var(--color-danger, #b42318); }
+.mh-stop { color: var(--danger-strong); }
 `);
 
 function openRun(id) {

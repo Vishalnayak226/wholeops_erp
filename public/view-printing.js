@@ -101,10 +101,10 @@ async function agentRefreshStatus() {
         : stuck
           ? `PrintBridge ${have} could not update itself to ${latest.trim()}. Download PrintBridge and run it once.`
           : `${have ? `PrintBridge ${have}` : 'An older PrintBridge'} is running. ${latest.trim()} is out: Download PrintBridge and run it once - it updates itself after that.`;
-    el.style.color = older && !selfUpdating ? 'var(--color-warning, #b45309)' : 'var(--color-success, #15803d)';
+    el.style.color = older && !selfUpdating ? 'var(--warning-strong)' : 'var(--success-strong)';
   } else {
     el.textContent = agentLastError + ' Download PrintBridge and run it once; until then prints open the browser dialog.';
-    el.style.color = 'var(--color-warning, #b45309)';
+    el.style.color = 'var(--warning-strong)';
   }
 }
 

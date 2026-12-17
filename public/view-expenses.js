@@ -119,7 +119,8 @@ ${employeePickerField('exp-employee', '180px')}
         <label class="form-label" for="exp-purpose">Purpose</label>
         <input type="text" id="exp-purpose" class="form-input">
       </div>
-      <button class="btn btn-primary" id="exp-create-btn">Create Draft</button>
+      <button class="btn btn-outline" id="exp-create-btn">Save draft</button>
+      <button class="btn btn-primary" id="exp-submit-btn">Submit</button>
     </div>
     <div id="exp-total" class="page-subtitle s-4bb900"></div>
     <div id="exp-form-error" class="login-error hidden s-4c0544"></div>
@@ -159,7 +160,8 @@ ${employeePickerField('exp-employee', '180px')}
     newLabel: 'New Expense Claim', form: formPanel, list: listPanel }));
   txnRestorePane('exp-screen');
 
-  document.getElementById('exp-create-btn').addEventListener('click', createExpenseClaim);
+  document.getElementById('exp-create-btn').addEventListener('click', () => createExpenseClaim());
+  document.getElementById('exp-submit-btn').addEventListener('click', () => createExpenseClaim(true)); // 562.7
   attachEmployeePicker('exp-employee');
   attachLinkTypeahead(document.getElementById('exp-location'), 'Location');
 
@@ -191,7 +193,7 @@ ${employeePickerField('exp-employee', '180px')}
     set('exp-employee', c.employee_id); set('exp-location', c.location); set('exp-date', c.expense_date);
     set('exp-category', c.category); set('exp-amount', c.amount); set('exp-gst', c.gst_amount);
     set('exp-advance', c.advance_adjusted); set('exp-receipt', c.receipt_number); set('exp-purpose', c.purpose);
-    document.getElementById('exp-create-btn').textContent = `Save correction to ${c.code || c.id}`;
+    document.getElementById('exp-submit-btn').textContent = `Submit ${c.code || c.id} again`;
     showTotal();
     window.txnShowPane('exp-screen:new');
   }));
@@ -211,7 +213,7 @@ async function showExpenseHistory(claimId, claims) {
     + (claim.status === 'Rejected' ? ' &rarr; <span class="badge badge-danger">Rejected</span>' : '');
   row.querySelector('td').innerHTML = `<div class="s-d8c022">${path}</div>
     ${entries.length === 0 ? '<div class="s-5872de">No approval decisions yet.</div>' : `<table><thead><tr><th>When</th><th>Action</th><th>By</th><th>Comment</th></tr></thead><tbody>
-      ${entries.map(e => `<tr><td>${escapeHTMLText((e.created_at || '').replace('T', ' ').slice(0, 16))}</td><td>${escapeHTMLText(e.action || '')}</td><td>${escapeHTMLText(e.actor_user_id || '')} (${escapeHTMLText(e.actor_role || '')})</td><td>${escapeHTMLText(e.comment || '')}</td></tr>`).join('')}
+      ${entries.map(e => `<tr><td>${escapeHTMLText(formatDateTime(e.created_at || ''))}</td><td>${escapeHTMLText(e.action || '')}</td><td>${escapeHTMLText(e.actor_user_id || '')} (${escapeHTMLText(e.actor_role || '')})</td><td>${escapeHTMLText(e.comment || '')}</td></tr>`).join('')}
     </tbody></table>`}
     <div data-exp-receipts></div>`;
   row.classList.remove('hidden');
@@ -292,7 +294,7 @@ async function renderExpenseReceipts(holder, claimId) {
   setExpenseClip(claimId, files.length);
   holder.innerHTML = `<div class="s-56f435"><strong>Receipts</strong></div>
     ${files.length === 0 ? '<div class="s-5872de">No receipt attached.</div>' : `<table><thead><tr><th>File</th><th>Size</th><th>Added by</th><th>Added</th><th></th></tr></thead><tbody>
-      ${files.map(f => `<tr><td>${escapeHTMLText(f.file_name)}</td><td>${receiptSize(f.size_bytes)}</td><td>${escapeHTMLText(f.uploaded_by || '')}</td><td>${escapeHTMLText((f.created_at || '').replace('T', ' ').slice(0, 16))}</td>
+      ${files.map(f => `<tr><td>${escapeHTMLText(f.file_name)}</td><td>${receiptSize(f.size_bytes)}</td><td>${escapeHTMLText(f.uploaded_by || '')}</td><td>${escapeHTMLText(formatDateTime(f.created_at || ''))}</td>
         <td><button class="action-btn" data-exp-receipt-view="${escapeHTMLText(f.id)}">View</button>${f.can_remove ? ` <button class="action-btn" data-exp-receipt-remove="${escapeHTMLText(f.id)}">Remove</button>` : ''}</td></tr>`).join('')}
     </tbody></table>`}
     ${body.can_add ? `<div class="s-83a9c1">
@@ -369,7 +371,7 @@ function renderExpenseActions(claim) {
     return `<button class="action-btn" ${actionAttrs('submitExpenseForApproval', [claim.id])}>Submit for Approval</button>`;
   }
   if (claim.status === 'Approved') {
-    return `<button class="action-btn" ${actionAttrs('verifyExpenseClaim', [claim.id])}>Finance Verify</button>`;
+    return `<button class="action-btn" ${actionAttrs('payExpenseClaim', [claim.id, true])}>Check and pay</button> <button class="action-btn" ${actionAttrs('verifyExpenseClaim', [claim.id])}>Finance Verify</button>`;
   }
   if (claim.status === 'Verified') {
     return `<button class="action-btn" ${actionAttrs('payExpenseClaim', [claim.id])}>Mark Paid</button>`;
@@ -380,12 +382,20 @@ function renderExpenseActions(claim) {
   return '';
 }
 
-async function createExpenseClaim() {
+async function createExpenseClaim(submit = false) {
   // BLD-036: guard against a double-click creating two ExpenseClaims.
-  await guardAgainstDoubleSubmit(document.getElementById('exp-create-btn'), 'Saving...', createExpenseClaimInner);
+  const [pressed, other] = [submit === true ? 'exp-submit-btn' : 'exp-create-btn', submit === true ? 'exp-create-btn' : 'exp-submit-btn'].map(id => document.getElementById(id));
+  if (other?.disabled) return;
+  other?.setAttribute('disabled', '');
+  try {
+    await guardAgainstDoubleSubmit(pressed, 'Saving...', () => createExpenseClaimInner(submit === true));
+  } finally {
+    other?.removeAttribute('disabled');
+  }
 }
 
-async function createExpenseClaimInner() {
+// 562.7: submit sends the saved claim for approval in the same press.
+async function createExpenseClaimInner(submit = false) {
   const errorEl = document.getElementById('exp-form-error');
   errorEl.classList.add('hidden');
 
@@ -450,10 +460,12 @@ async function createExpenseClaimInner() {
   expenseEditingId = null;
   txnDone('exp-screen');
   if (failed.length) {
+    submit = false; // the approver needs the receipt
     showToast(`Claim saved as Draft, but ${failed.length === 1 ? 'a receipt was' : `${failed.length} receipts were`} not attached - ${failed.join(' ')} Attach it again from History.`, { variant: 'warning' });
-  } else if (corrected) {
+  } else if (corrected && !submit) {
     showToast('Correction saved as Draft - submit it for approval again.', { variant: 'success' });
   }
+  if (submit && claimId) { await submitExpenseForApproval(claimId); return; }
   renderView('expenses');
 }
 
@@ -477,8 +489,10 @@ async function submitExpenseForApproval(claimId) {
   if (!res) return;
   if (!res.ok) {
     await showApiError(res, 'Failed to submit for approval.', 'Submit Failed');
+    renderView('expenses'); // the claim is there as a Draft
     return;
   }
+  showToast('Sent for approval.', { variant: 'success' });
   renderView('expenses');
 }
 
@@ -495,10 +509,16 @@ async function verifyExpenseClaim(claimId) {
   renderView('expenses');
 }
 
-async function payExpenseClaim(claimId) {
+// verifyFirst (562.7): the finance check and the payment in one press.
+async function payExpenseClaim(claimId, verifyFirst = false) {
   const confirmed = await showCustomConfirm('This posts the reimbursement (the claim less any advance) to the GL and marks the claim Paid. It can be paid once. Continue?', 'Pay Expense Claim');
   if (!confirmed) return;
 
+  if (verifyFirst === true) {
+    const checked = await apiFetch('/api/v1/expenses/verify', { method: 'POST', body: JSON.stringify({ claim_id: claimId }) });
+    if (!checked) return;
+    if (!checked.ok) { await showApiError(checked, 'Failed to verify claim.', 'Verification Failed'); return; }
+  }
   const res = await apiFetch('/api/v1/expenses/pay', {
     method: 'POST',
     body: JSON.stringify({ claim_id: claimId })
@@ -506,6 +526,7 @@ async function payExpenseClaim(claimId) {
   if (!res) return;
   if (!res.ok) {
     await showApiError(res, 'Failed to pay claim.', 'Payment Failed');
+    if (verifyFirst === true) renderView('expenses'); // it is Verified now
     return;
   }
   renderView('expenses');

@@ -105,7 +105,7 @@ func TestCouponOnPurchaseAndReferralCoupons(t *testing.T) {
 	if n := e.count(`SELECT COUNT(*) FROM {s}.crm_sends WHERE run_kind = 'coupon' AND run_id = $1`, nike.ID); n != 0 {
 		t.Errorf("a rule that sends on None queues nothing: %d", n)
 	}
-	if line := nike.Line(); !strings.Contains(line, nike.Code) || !strings.Contains(line, today.Format("2 Jan 2006")) {
+	if line := nike.Line(""); !strings.Contains(line, nike.Code) || !strings.Contains(line, today.Format("02/01/2006")) {
 		t.Errorf("the receipt line has the code and the dates: %q", line)
 	}
 

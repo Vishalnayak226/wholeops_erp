@@ -364,9 +364,10 @@ async function loadPutawayWaiting() {
   const el = document.getElementById('putaway-waiting');
   if (!el) return;
   const loc = (document.getElementById('putaway-wait-location')?.value || '').trim();
-  const res = await apiFetch(`/api/v1/wms/inbound-work?location=${encodeURIComponent(loc)}`);
+  const res = await apiFetch(`/api/v1/wms/putaway/plan?location=${encodeURIComponent(loc)}`);
   if (!res) return;
   if (!res.ok) { await showApiError(res, 'Could not load what is waiting for putaway.', 'Putaway'); return; }
+  const all = await loadWmsAll(); // 562.4
   const work = await res.json();
   let rows = work.putaway || [];
   let fromGRN = '';
@@ -380,10 +381,11 @@ async function loadPutawayWaiting() {
     return;
   }
   el.innerHTML = fromGRN + (rows.length === 0 ? `<p class="s-aeec17">Nothing waiting${loc ? ' at ' + escapeHTMLText(loc) : ''} - every received unit is in a bin.</p>` : `<div class="s-987eb2"><table>
-    <thead><tr><th>Item</th><th>Location</th><th class="num">On hand</th><th class="num">In bins</th><th class="num">Waiting</th><th></th></tr></thead>
+    <thead><tr><th>Item</th><th>Location</th><th class="num">On hand</th><th class="num">In bins</th><th class="num">Waiting</th><th>Bin</th><th></th></tr></thead>
     <tbody>${rows.map(p => `<tr><td>${escapeHTMLText(p.name || p.sku)}<div class="s-428d6b">${escapeHTMLText(p.sku)}</div></td>
-      <td>${escapeHTMLText(p.location)}</td><td class="num">${p.on_hand}</td><td class="num">${p.binned}</td><td class="num"><b>${p.waiting}</b></td>
+      <td>${escapeHTMLText(p.location)}</td><td class="num">${p.on_hand}</td><td class="num">${p.binned}</td><td class="num"><b>${p.waiting}</b></td><td>${all.putawayBins(p)}</td>
       <td><button type="button" class="btn btn-outline btn-sm" data-putaway-sku="${escapeHTMLText(p.sku)}" data-putaway-loc="${escapeHTMLText(p.location)}" data-putaway-qty="${p.waiting}" data-putaway-grn="${escapeHTMLText(p.grn || '')}">Put away</button></td></tr>`).join('')}</tbody></table></div>`);
+  all.addPutAllAway(el, rows, loadPutawayWaiting);
   el.querySelectorAll('[data-putaway-sku]').forEach(btn => btn.addEventListener('click', async () => {
     putawayRowGRN = btn.dataset.putawayGrn || '';
     document.getElementById('putaway-sku').value = btn.dataset.putawaySku;
@@ -408,7 +410,6 @@ async function renderPlaceHoldView(container) {
   header.innerHTML = `
     <div class="page-title-section">
       <h1 class="page-title">Place Hold</h1>
-      <a href="#/view/inventory">← Back to Inventory</a>
     </div>
   `;
   container.appendChild(header);
@@ -540,6 +541,8 @@ window.startHoldReleaseRequest = async function(holdId) {
 // only by the screens here that record something (Yard Board, Location
 // Movement).
 const loadTxnScreen = () => import('./txn-screen.js' + new URL(import.meta.url).search);
+// Ask 562: the one button that does a whole list.
+const loadWmsAll = () => import('./view-wms-all.js' + new URL(import.meta.url).search);
 
 async function renderYardBoardView(container) {
   const { txnPagedSection, txnRestorePane } = await loadTxnScreen();
@@ -917,7 +920,7 @@ async function loadAppointmentCalendar() {
         const leftPct = Math.max(0, (startMin - rangeStart) / (rangeEnd - rangeStart) * 100);
         const widthPct = Math.max(2, (endMin - startMin) / (rangeEnd - rangeStart) * 100);
         html += `<div title="${escapeHTMLText(a.carrier || '')} ${escapeHTMLText(a.trailer_no || '')} ${escapeHTMLText(a.start_time)}-${escapeHTMLText(a.end_time)}"
-          data-css="position:absolute; left:${leftPct}%; width:${widthPct}%; top:2px; bottom:2px; background:var(--accent, #4f46e5); color:#fff; font-size:12px; border-radius:3px; overflow:hidden; padding:2px 4px; white-space:nowrap;">
+          data-css="position:absolute; left:${leftPct}%; width:${widthPct}%; top:2px; bottom:2px; background:var(--primary-color); color:var(--on-primary); font-size:12px; border-radius:3px; overflow:hidden; padding:2px 4px; white-space:nowrap;">
           ${escapeHTMLText(a.appointment_type === 'Outbound' ? 'OUT' : 'IN')} ${escapeHTMLText(a.trailer_no || a.carrier || '')}</div>`;
       }
       html += '</div></div>';
@@ -1414,7 +1417,7 @@ async function loadSortationSlots() {
       <div class="table-wrapper"><table>
         <thead><tr><th>Slot</th><th>Status</th><th>Order</th><th>SKU</th><th>Confirmed / Expected</th><th></th></tr></thead>
         <tbody>${slots.map(s => `<tr>
-            <td>${s.slot_no}</td><td>${s.status}</td><td>${s.fulfillment_task_id || '&mdash;'}</td><td>${s.sku || '&mdash;'}</td>
+            <td>${s.slot_no}</td><td>${escapeHTMLText(s.status)}</td><td>${s.fulfillment_task_id ? escapeHTMLText(s.fulfillment_task_id) : '&mdash;'}</td><td>${s.sku ? escapeHTMLText(s.sku) : '&mdash;'}</td>
             <td>${s.qty_confirmed} / ${s.qty_expected || '?'}</td>
             <td>
               ${(s.status === 'Assigned' || s.status === 'Filled') ? `
@@ -2070,7 +2073,7 @@ async function lookupLPNContents() {
     <table>
       <thead><tr><th>Bin</th><th>SKU</th><th>Condition</th><th>Qty</th></tr></thead>
       <tbody>
-        ${lines.map(l => `<tr><td>${l.bin_code}</td><td>${l.sku}</td><td>${l.condition}</td><td>${l.qty}</td></tr>`).join('')}
+        ${lines.map(l => `<tr><td>${escapeHTMLText(l.bin_code)}</td><td>${escapeHTMLText(l.sku)}</td><td>${escapeHTMLText(l.condition)}</td><td>${l.qty}</td></tr>`).join('')}
       </tbody>
     </table>
   `;
@@ -2105,6 +2108,7 @@ async function renderBinReplenishmentView(container) {
   container.appendChild(panel);
   document.getElementById('replen-fetch-btn').addEventListener('click', fetchBinReplenishmentSuggestions);
   attachLinkTypeahead(document.getElementById('replen-location'), 'Location');
+  if ((await loadWmsAll()).startAtMyStore(document.getElementById('replen-location'))) await fetchBinReplenishmentSuggestions(); // 562.5
 }
 
 async function fetchBinReplenishmentSuggestions() {
@@ -2125,9 +2129,9 @@ async function fetchBinReplenishmentSuggestions() {
       <tbody>
         ${suggestions.map((s, idx) => `
           <tr>
-            <td>${s.bin_code}</td><td>${s.sku}</td><td>${s.current_qty}</td><td>${s.min_qty}</td><td>${s.max_qty}</td>
+            <td>${escapeHTMLText(s.bin_code)}</td><td>${escapeHTMLText(s.sku)}</td><td>${s.current_qty}</td><td>${s.min_qty}</td><td>${s.max_qty}</td>
             <td><span class="badge badge-warning">${s.shortage}</span></td>
-            <td>${s.from_bin_code || '&mdash;'}</td>
+            <td>${s.from_bin_code ? escapeHTMLText(s.from_bin_code) : '&mdash;'}</td>
             <td>${s.move_qty || 0}</td>
             <td>${s.from_bin_code ? `<button class="action-btn" ${actionAttrs('executeBinReplenishmentRow', [idx])}>Replenish</button>` : ''}</td>
           </tr>
@@ -2136,6 +2140,7 @@ async function fetchBinReplenishmentSuggestions() {
     </table>
   `;
   window._replenSuggestions = suggestions;
+  (await loadWmsAll()).addRefillAll(resultEl, location, suggestions, fetchBinReplenishmentSuggestions);
 }
 
 window.executeBinReplenishmentRow = async function(idx) {
@@ -2147,7 +2152,7 @@ window.executeBinReplenishmentRow = async function(idx) {
   });
   if (!res) return;
   if (!res.ok) { await showApiError(res, 'Failed to execute replenishment.', 'Replenishment Failed'); return; }
-  await showCustomAlert(`Moved ${s.move_qty} x ${s.sku} from ${s.from_bin_code} to ${s.bin_code}.`, 'Replenishment Complete');
+  showToast(`Moved ${s.move_qty} x ${s.sku} from ${s.from_bin_code} to ${s.bin_code}.`, { variant: 'success' });
   fetchBinReplenishmentSuggestions();
 };
 
@@ -2415,7 +2420,8 @@ async function loadWaveWork() {
       <div class="s-cdbe80">
         <div class="form-group s-50435f"><label class="form-label" for="wave-target">Into</label>
           <select id="wave-target" class="form-select"><option value="">A new wave</option>${openWaves.filter(w => w.status).map(w => `<option value="${escapeHTMLText(w.wave_id)}">${escapeHTMLText(w.wave_id)} (${escapeHTMLText(w.status)}, ${w.tasks} task(s))</option>`).join('')}</select></div>
-        <button class="btn btn-primary" id="wave-assign-btn" type="button" disabled>Put 0 selected into the wave</button>
+        <button class="btn btn-outline" id="wave-assign-btn" type="button" disabled>Put 0 selected into the wave</button>
+        <button class="btn btn-primary" id="wave-go-btn" type="button" disabled>Release and pick</button>
       </div>`}
       <div id="wave-assign-result" class="s-fe3d9d"></div>
     </div>
@@ -2430,11 +2436,23 @@ async function loadWaveWork() {
     <div id="wave-pick-result"></div>`;
   const boxes = [...body.querySelectorAll('.wave-pick')];
   const btn = document.getElementById('wave-assign-btn');
-  const recount = () => { const n = boxes.filter(b => b.checked).length; if (btn) { btn.disabled = n === 0; btn.textContent = `Put ${n} selected into the wave`; } };
+  const recount = () => { const n = boxes.filter(b => b.checked).length; if (btn) { btn.disabled = n === 0; btn.textContent = `Put ${n} selected into the wave`; document.getElementById('wave-go-btn').disabled = n === 0; } };
   boxes.forEach(b => { if (keep.has(b.value)) b.checked = true; b.addEventListener('change', recount); });
   recount();
   document.getElementById('wave-all')?.addEventListener('change', e => { boxes.forEach(b => { b.checked = e.target.checked; }); recount(); });
   if (btn) btn.addEventListener('click', () => guardAgainstDoubleSubmit(btn, 'Saving...', submitWaveAssign));
+  document.getElementById('wave-go-btn')?.addEventListener('click', e => guardAgainstDoubleSubmit(e.currentTarget, 'Releasing…', async () => { // 562.10
+    const wave = await submitWaveAssign();
+    if (!wave) return;
+    if ((waveWork.waves || []).some(w => w.wave_id === wave && w.status === 'Planned')) {
+      const r = await apiFetch('/api/v1/wms/wave/transition', { method: 'POST', body: JSON.stringify({ wave_id: wave, status: 'Released' }) });
+      if (!r) return;
+      if (!r.ok) { await showApiError(r, 'The wave could not be released.', 'Wave'); return; }
+      await loadWaveWork();
+    }
+    await submitWavePickList(wave);
+    document.getElementById('wave-pick-result')?.scrollIntoView({ block: 'start' });
+  }));
   body.querySelectorAll('[data-wave-act]').forEach(b => b.addEventListener('click', async () => {
     const wave = b.dataset.wave;
     if (b.dataset.waveAct === 'picklist') return submitWavePickList(wave);
@@ -2464,6 +2482,7 @@ async function submitWaveAssign() {
   const el = document.getElementById('wave-assign-result');
   if (el && refused.length) el.innerHTML = `<span class="badge badge-warning">Not added</span> ${refused.map(([id, why]) => `${escapeHTMLText(id)} (${escapeHTMLText(why)})`).join(', ')}`;
   else if (resultEl && el) el.textContent = '';
+  return (data.tagged || []).length ? data.wave_id : '';
 }
 
 async function submitWavePickList(waveId) {
@@ -2831,6 +2850,7 @@ async function renderCycleCountView(container) {
   document.getElementById('cyclecount-lines-btn').addEventListener('click', loadCycleCountLines);
   const lastSession = sessionStorage.getItem('erp_cycle_count_last_session');
   if (lastSession) document.getElementById('cyclecount-session').value = lastSession;
+  if (lastSession && !stockContext) await loadCycleCountLines(); // 562.6: the open sheet, ready to type
   // 460.2: Count on a Stock on Hand row opens the count itself, item and
   // store filled: type what was counted and save. (This render gives way.)
   if (stockContext?.sku && stockContext?.location && canCreateDoctype('CycleCountLine')) {
@@ -2840,7 +2860,7 @@ async function renderCycleCountView(container) {
 
 // Stage 26.5.9: ABC cycle-count planner - which SKUs are due for their next
 // count, ranked by velocity tier. Its own page since 288.2.
-function renderABCPlanView(container) {
+async function renderABCPlanView(container) {
   container.insertAdjacentHTML('beforeend', '<div class="page-header"><div class="page-title-section"><h1 class="page-title">ABC count plan</h1></div></div>');
   const abcPanel = document.createElement('div');
   abcPanel.className = 'table-panel';
@@ -2858,6 +2878,7 @@ function renderABCPlanView(container) {
   container.appendChild(abcPanel);
   document.getElementById('abc-plan-btn').addEventListener('click', fetchABCCycleCountPlan);
   attachLinkTypeahead(document.getElementById('abc-location'), 'Location');
+  if ((await loadWmsAll()).startAtMyStore(document.getElementById('abc-location'))) await fetchABCCycleCountPlan(); // 562.6
 }
 
 async function submitCycleCountReconcile() {
@@ -2882,7 +2903,13 @@ async function submitCycleCountReconcile() {
     await showApiError(res, 'Failed to reconcile the count session.', 'Reconcile Failed');
     return;
   }
-  const data = await res.json();
+  showCountResult(await res.json());
+  await loadCycleCountLines(); // Stage 55.6
+}
+
+function showCountResult(data) {
+  const resultEl = document.getElementById('cyclecount-result');
+  if (!resultEl) return;
   // Stage 73.1.8: lines past a configured recount trigger go back for a blind
   // recount (listed, with the new line to count) instead of to an approver.
   const recounts = data.recounts || [];
@@ -2895,7 +2922,7 @@ async function submitCycleCountReconcile() {
     ${recounts.length ? `<table class="s-4bb900"><thead><tr><th>Item</th><th>Location</th><th>Why</th><th>Recount line</th></tr></thead><tbody>
       ${recounts.map(rc => `<tr><td>${escapeHTMLText(rc.sku)}</td><td>${escapeHTMLText(rc.location)}</td><td>${escapeHTMLText(rc.trigger)}</td><td class="s-355794">${escapeHTMLText(rc.recount_line_id)}</td></tr>`).join('')}
       </tbody></table><p class="s-0b2e36">Give each recount line to a different counter.</p>` : ''}
-  `;  await loadCycleCountLines(); // Stage 55.6
+  `;
 }
 
 // Stage 55.6: the session work table.
@@ -2914,6 +2941,7 @@ async function loadCycleCountLines() {
     const docs = rr && rr.ok ? await rr.json() : [];
     cycleCountReasons = (Array.isArray(docs) ? docs : (docs.data || [])).filter(d => d.category === 'Cycle Count Variance' && (d.status || 'Active') === 'Active');
   }
+  const all = await loadWmsAll(); // 562.6
   const n = v => (v === undefined || v === null) ? '' : (Number(v) === Math.round(Number(v)) ? String(Number(v)) : Number(v).toFixed(2));
   const reasonCell = l => {
     if (l.status === 'Posted' || l.status === 'Recount Requested' || l.variance === undefined || Number(l.variance) === 0) return escapeHTMLText(l.variance_reason_code || '');
@@ -2935,9 +2963,10 @@ async function loadCycleCountLines() {
       <td>${escapeHTMLText(l.item_name || l.sku)}<div class="s-428d6b">${escapeHTMLText(l.sku)}${l.recount_of ? ' · blind recount' : ''}</div></td>
       <td>${escapeHTMLText(l.location)}${l.bin ? ` / ${escapeHTMLText(l.bin)}` : ''}</td>
       <td><span class="badge ${l.status === 'Posted' ? 'badge-success' : l.status === 'Rejected' ? 'badge-danger' : 'badge-warning'}">${escapeHTMLText(l.status)}</span>${l.recount_trigger ? `<div class="s-a11453">${escapeHTMLText(l.recount_trigger)}</div>` : ''}</td>
-      <td class="num">${n(l.counted_qty)}${l.first_count_qty !== undefined ? `<div class="s-a11453">first count ${n(l.first_count_qty)}</div>` : ''}</td>
+      <td class="num">${all.countable(l) ? all.countInput(l) : n(l.counted_qty)}${l.first_count_qty !== undefined ? `<div class="s-a11453">first count ${n(l.first_count_qty)}</div>` : ''}</td>
       <td class="num">${n(l.system_qty)}</td><td class="num">${n(l.variance)}</td>
       <td>${reasonCell(l)}</td><td>${actions(l)}</td></tr>`).join('')}</tbody></table></div>`;
+  if (lines.length) all.addCountBar(el, session, lines, cycleCountReasons, loadCycleCountLines, showCountResult);
   el.querySelectorAll('.cc-reason').forEach(sel => sel.addEventListener('change', async () => {
     if (!sel.value) return;
     const r = await apiFetch('/api/v1/wms/cycle-count/variance-reason', { method: 'POST', body: JSON.stringify({ line_id: sel.dataset.line, reason_code: sel.value }) });
@@ -2981,7 +3010,7 @@ async function fetchABCCycleCountPlan() {
       <tbody>
         ${plan.map(s => `
           <tr>
-            <td class="s-355794">${s.sku}</td>
+            <td class="s-355794">${escapeHTMLText(s.sku)}</td>
             <td><span class="badge badge-secondary">${s.tier}</span></td>
             <td>${s.daily_velocity.toFixed(2)}</td>
             <td>${s.days_since_last_count < 0 ? 'never' : s.days_since_last_count}</td>
@@ -2992,6 +3021,7 @@ async function fetchABCCycleCountPlan() {
       </tbody>
     </table>
   `;
+  (await loadWmsAll()).addStartCount(resultEl, location, plan);
 }
 
 // Unified OMS workbench: the order-to-cash operational view over the

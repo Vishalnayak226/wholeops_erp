@@ -186,13 +186,13 @@ async function loadCustomer(panel) {
   const entries = ledger.ledger || ledger.entries || [];
   panel.querySelector('#loy-ledger').innerHTML = entries.length ? entries.map(e => {
     const [what, sign] = loyEntry(e);
-    return `<tr><td>${loyEsc(String(e.created_at || '').slice(0, 16).replace('T', ' '))}</td><td>${loyEsc(what)}</td>
+    return `<tr><td>${loyEsc(formatDateTime(e.created_at || ''))}</td><td>${loyEsc(what)}</td>
       <td class="u-fw6 ${sign > 0 ? 'u-good' : 'u-bad'}">${sign > 0 ? '+' : '-'}${e.points}</td>
       <td>${loyEsc(e.reference_id || '')}</td><td>${loyEsc(e.location || '')}</td><td>${loyEsc(e.created_by || '')}</td><td>${loyEsc(e.expires_at ? String(e.expires_at).slice(0, 10) : '')}</td></tr>`;
   }).join('') : '<tr><td colspan="7" class="txn-hint">No points yet.</td></tr>';
   loadCustomerContext(panel, id);
   const list = adj.adjustments || [];
-  panel.querySelector('#loy-adjustments').innerHTML = list.length ? list.map(a => `<tr><td>${loyEsc(a.created_at)}</td>
+  panel.querySelector('#loy-adjustments').innerHTML = list.length ? list.map(a => `<tr><td>${loyEsc(formatDateTime(a.created_at))}</td>
       <td>${a.points > 0 ? '+' : ''}${a.points}</td><td>${loyEsc(a.reason_code)}</td><td>${loyEsc(a.note || '')}</td><td>${loyEsc(a.status)}</td></tr>`).join('')
     : '<tr><td colspan="5" class="txn-hint">No manual adjustments.</td></tr>';
 }
@@ -302,10 +302,10 @@ async function loadTiers(panel) {
 function drawTiers(panel) {
   const body = panel.querySelector('#loy-tiers');
   body.innerHTML = loyTiers.length ? loyTiers.map((t, i) => `<tr data-tier="${i}">
-      <td><input class="form-input" data-f="tier" value="${loyEsc(t.tier)}" maxlength="50" placeholder="e.g. Gold"></td>
+      <td><input class="form-input" data-f="tier" aria-label="Tier" value="${loyEsc(t.tier)}" maxlength="50" placeholder="e.g. Gold"></td>
       <td><input type="number" min="0" step="1" class="form-input" data-f="min_spend" value="${t.min_spend}" aria-label="Spend from"></td>
       <td><input type="number" min="0.01" step="0.05" class="form-input" data-f="earn_multiplier" value="${t.earn_multiplier}" aria-label="Earn multiplier"></td>
-      <td><input class="form-input" data-f="benefits" value="${loyEsc(t.benefits || '')}" placeholder="e.g. Free alterations"></td>
+      <td><input class="form-input" data-f="benefits" aria-label="Benefits" value="${loyEsc(t.benefits || '')}" placeholder="e.g. Free alterations"></td>
       <td><input type="number" min="0" step="1" class="form-input" data-f="grace_days" value="${t.grace_days || 0}" aria-label="Grace days"></td>
       <td class="s-86abda"><button class="action-btn" type="button" data-tier-save="${i}">Save</button>
         ${t.id ? `<button class="action-btn action-btn-danger" type="button" data-tier-del="${i}">Delete</button>` : ''}</td></tr>`).join('')

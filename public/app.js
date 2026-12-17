@@ -406,7 +406,7 @@ const loadedViewModules = new Map();
 const viewModuleLoadAttempts = new Map();
 // 53.17: VIEW_MODULE_VERSION busts lazy view modules' cache after a deploy (the release bumps it
 // with index.html's app.js?v=); viewModuleCacheBust is set by Reset so it re-fetches them too.
-const VIEW_MODULE_VERSION = '124';
+const VIEW_MODULE_VERSION = '125';
 let viewModuleCacheBust = '';
 function loadViewModule(src) {
   if (loadedViewModules.has(src)) return loadedViewModules.get(src);
@@ -2440,6 +2440,24 @@ function columnLinkCells(root) {
   return out;
 }
 
+// showDatesIn (564.2) turns every YYYY-MM-DD a screen wrote into the client's
+// date order, so a screen that prints the stored date still reads dd/mm/yyyy.
+// Whole dates only: a number or code holding one (INV-2026-12-01/4), code
+// samples, the help articles and anything being typed stay as they are.
+const ISO_IN_TEXT = /(?<![\w/.:-])(\d{4})-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])(?:[T ](\d{2}:\d{2})(?::\d{2}(?:\.\d+)?)?(Z|[+-]\d{2}:?\d{2})?)?(?![\w/:-]|\.\d)/g;
+const NO_DATE_SWEEP = 'script, style, textarea, code, pre, .copyable-cell, [contenteditable], .api-mono, [class*="kb-"], [data-keep-dates]';
+function showDatesIn(node) {
+  const walk = document.createTreeWalker(node, NodeFilter.SHOW_TEXT);
+  for (let n = node.nodeType === Node.TEXT_NODE ? node : walk.nextNode(); n; n = walk.nextNode()) {
+    const t = n.data;
+    if (t.length < 10 || !t.includes('-')) continue;
+    ISO_IN_TEXT.lastIndex = 0;
+    if (!ISO_IN_TEXT.test(t) || n.parentElement?.closest(NO_DATE_SWEEP)) continue;
+    n.data = t.replace(ISO_IN_TEXT, (all, y, m, d, clock, zone) => (zone ? formatDateTime(all.replace(' ', 'T'))
+      : formatDay(`${y}-${m}-${d}`) + (clock ? ` ${clock}` : '')));
+  }
+}
+
 // now: only the types already fetched, run as the table is drawn (200.2).
 async function sweepLinkNames(root, now) {
   if (!root || now && (!linkNameReady.size || !root.querySelector('td:not([data-link-swept]), [data-link-ref]:not([data-link-swept]), [data-item-detail]:not([data-link-swept])'))) return;
@@ -2510,12 +2528,12 @@ async function sweepLinkNames(root, now) {
   items.forEach(t => {
     const it = ids.get(t.ref);
     if (!it || !t.el.isConnected || t.el.querySelector('.item-identity')) return;
-    t.el.append(...itemDetailLines(it, tableHeadings(t.el.closest('table'))));
+    t.el.append(...itemDetailLines(it, tableHeadings(t.el.closest('table')), rowTexts(t.el)));
   });
   // An entry line's grey code line becomes the same detail.
   lines.forEach(t => {
     const it = ids.get(t.ref);
-    const detail = it && t.el.isConnected ? itemDetailLines(it, tableHeadings(t.el.closest('table'))) : [];
+    const detail = it && t.el.isConnected ? itemDetailLines(it, tableHeadings(t.el.closest('table')), rowTexts(t.el)) : [];
     if (detail.length) t.el.replaceChildren(...detail);
   });
 }
@@ -2525,18 +2543,33 @@ function tableHeadings(table) {
   return head ? [...head.cells].map(th => th.textContent.trim().toLowerCase()) : [];
 }
 
+// 567.1: what the row's other cells already show, so an item's lines do not
+// repeat a design number, code or barcode that has its own cell.
+function rowTexts(el) {
+  const own = el.closest('td'), out = new Set();
+  if (!own || !own.parentElement) return out;
+  for (const td of own.parentElement.cells) {
+    if (td === own) continue;
+    const walk = document.createTreeWalker(td, NodeFilter.SHOW_TEXT);
+    while (walk.nextNode()) { const s = walk.currentNode.data.trim(); if (s) out.add(s); }
+    td.querySelectorAll('input').forEach(i => i.value && out.add(i.value.trim()));
+  }
+  return out;
+}
+
 // 375.1: the lines shown under an item's name, every value with its label:
 // "Design No D00004 · Combination ID D00004-Red · Barcode 890..." and then
 // "Colour Red · Polish Temple · Size 2". A value one of the table's columns
 // (heads, lower case) already shows is left out.
-function itemDetailLines(it, heads = []) {
+function itemDetailLines(it, heads = [], beside = new Set()) {
   const has = re => heads.some(h => re.test(h));
+  const headed = name => heads.some(h => h.replace('colour', 'color') === String(name || '').toLowerCase().replace('colour', 'color'));
   const ids = [
     !has(/\bdesign\b/) && it.design_no && ['Design No', it.design_no],
     !has(/\bcombination\b/) && it.code && ['Combination ID', it.code],
     !has(/\bbarcode\b/) && it.barcode && it.barcode !== it.code && ['Barcode', it.barcode]
-  ].filter(Boolean);
-  const attrs = (it.attrs || []).filter(a => a.value && !heads.includes(String(a.label || '').toLowerCase()) && !heads.includes(String(a.code || '').toLowerCase()))
+  ].filter(p => p && !beside.has(String(p[1])));
+  const attrs = (it.attrs || []).filter(a => a.value && !headed(a.label) && !headed(a.code))
     .map(a => [a.label || a.code, a.value]);
   return [ids, attrs].filter(l => l.length).map(pairs => {
     const line = document.createElement('small');
@@ -2591,21 +2624,109 @@ function localISODate(d) {
 }
 
 // ---------------------------------------------------------------------------
-// One date picker for every date field (Stage 57.6). The native input and its
-// YYYY-MM-DD value stay; only the picker is replaced, by view-pickers.js,
-// loaded on first open (NFR-COST-001). One observer marks every date input.
+// One date box for every date field (Stage 57.6; ask 564, the user: "Make all
+// date ddmmyyyy, everywhere"). A browser draws its own date box in the PC's
+// language - mm/dd/yyyy on most here - and no page can change that. So each
+// one becomes a text box that shows and takes the client's date order, while
+// .value still gives and takes YYYY-MM-DD, as every screen expects. One
+// observer does it as a box appears, before it is painted; a date-and-time
+// box likewise. The picker is view-pickers.js, loaded on first open.
 // ---------------------------------------------------------------------------
+const dateOrder = () => state.localization?.date_order || 'DMY';
+const DATE_PARTS = { DMY: [2, 2, 4], MDY: [2, 2, 4], YMD: [4, 2, 2] };
+const DATE_HINT = { DMY: 'dd/mm/yyyy', MDY: 'mm/dd/yyyy', YMD: 'yyyy/mm/dd' };
+
+// readDateText: what is typed in a date box as ISO, '' when it is not a date.
+// done: the user has left the box, so 26 is the year 2026.
+function readDateText(text, withTime, done) {
+  const t = String(text || '').trim();
+  let m = /^(\d{4})-(\d{2})-(\d{2})(?:[T ](\d{2}:\d{2}))?/.exec(t);
+  let y, mo, d, time;
+  if (m) [, y, mo, d, time] = m;
+  else {
+    m = /^(\d{1,4})[/.\- ](\d{1,2})[/.\- ](\d{1,4})(?:[ T]+(\d{1,2}:\d{2}))?$/.exec(t);
+    if (!m) return '';
+    const o = dateOrder();
+    [y, mo, d] = o === 'YMD' ? [m[1], m[2], m[3]] : o === 'MDY' ? [m[3], m[1], m[2]] : [m[3], m[2], m[1]];
+    if (done && y.length === 2) y = `20${y}`;
+    time = m[4];
+  }
+  const on = new Date(Number(y), Number(mo) - 1, Number(d));
+  if (y.length !== 4 || on.getMonth() !== Number(mo) - 1 || on.getDate() !== Number(d)) return '';
+  if (!withTime) return localISODate(on);
+  const [h, min] = (time || '').split(':').map(Number);
+  return time && h < 24 && min < 60 ? `${localISODate(on)}T${String(h).padStart(2, '0')}:${String(min).padStart(2, '0')}` : '';
+}
+
 function loadPickers() {
   return loadViewModule('/view-pickers.js?v=1');
 }
 
 function enhanceDateInput(input) {
-  if (!input || input.dataset.datePicker === '1' || input.readOnly || input.disabled) return;
+  if (!input || input.dataset.datePicker === '1') return;
+  const withTime = input.type === 'datetime-local';
+  const text = () => NATIVE_INPUT_VALUE.get.call(input);
+  const show = (v) => {
+    const iso = readDateText(v, withTime, true);
+    NATIVE_INPUT_VALUE.set.call(input, iso ? formatDay(iso) + (withTime ? ` ${iso.slice(11)}` : '') : '');
+  };
+  const held = input.value;
   input.dataset.datePicker = '1';
+  input.type = 'text';
+  input.size = withTime ? 16 : 10;
+  input.maxLength = withTime ? 16 : 10;
+  input.autocomplete = 'off';
+  input.inputMode = matchMedia('(pointer: coarse)').matches ? 'none' : 'numeric'; // a phone uses the picker
+  if (!input.placeholder) input.placeholder = DATE_HINT[dateOrder()] + (withTime ? ' hh:mm' : '');
+  Object.defineProperty(input, 'value', { configurable: true, get: () => readDateText(text(), withTime),
+    set: (v) => {
+      const s = String(v ?? '');
+      // The picker gives a day; a date-and-time box keeps its time.
+      show(withTime && /^\d{4}-\d{2}-\d{2}$/.test(s) ? `${s}T${readDateText(text(), true).slice(11) || '09:00'}` : s);
+      check();
+    } });
+  const check = () => {
+    const iso = readDateText(text(), withTime);
+    const was = input.validationMessage;
+    const said = !text() ? '' : !iso ? `Enter the date as ${DATE_HINT[dateOrder()]}${withTime ? ' hh:mm' : ''}.`
+      : input.min && iso < input.min ? `The date must be ${formatDay(input.min)} or later.`
+        : input.max && iso.slice(0, input.max.length) > input.max ? `The date must be ${formatDay(input.max)} or earlier.` : '';
+    input.setCustomValidity(said);
+    if (said) input.setAttribute('aria-invalid', 'true'); else input.removeAttribute('aria-invalid');
+    if (said || (was && input.title === was)) input.title = said;
+  };
+  show(held);
+  // Typing 03022026 or 3/2/2026 fills the slashes in; a pasted or filled
+  // YYYY-MM-DD is turned round.
+  input.addEventListener('input', (e) => {
+    const t = text();
+    if (/^\d{4}-\d{2}-\d{2}/.test(t) && readDateText(t, withTime)) show(t);
+    else if (!/^delete/.test(e.inputType || '') && input.selectionStart === t.length) {
+      const len = DATE_PARTS[dateOrder()];
+      const [day, clock] = withTime ? t.split(/ (?=.*$)/) : [t];
+      const parts = day.split(/[^\d]+/);
+      let out = '';
+      for (let i = 0; i < 3 && i < parts.length; i++) {
+        let p = parts[i];
+        if (p.length > len[i]) { parts[i + 1] = p.slice(len[i]) + (parts[i + 1] || ''); p = p.slice(0, len[i]); }
+        if (p && p.length < 2 && i < 2 && parts.length > i + 1) p = p.padStart(2, '0');
+        out += p + (i < 2 && p.length === len[i] ? '/' : '');
+      }
+      if (clock !== undefined) out += ` ${/^\d{3,4}$/.test(clock) ? clock.replace(/^(\d\d)(\d+)$/, '$1:$2') : clock}`;
+      if (out !== t) NATIVE_INPUT_VALUE.set.call(input, out);
+    }
+    if (input.validationMessage) check();
+  }, true);
+  input.addEventListener('change', () => { if (readDateText(text(), withTime, true)) show(text()); check(); }, true);
   // A click opens it beside the box and leaves focus in the box, so typing a
   // date still works; Alt+Down or F4 opens it and moves focus into it.
-  input.addEventListener('click', (e) => { e.preventDefault(); loadPickers().then(m => m.openDatePicker(input, false)); });
+  input.addEventListener('click', () => {
+    if (input.readOnly || input.disabled) return;
+    if (input.selectionStart === input.selectionEnd && !input.validationMessage) input.select(); // the next key replaces the date
+    loadPickers().then(m => m.openDatePicker(input, false));
+  });
   input.addEventListener('keydown', (e) => {
+    if (input.readOnly || input.disabled) return;
     if ((e.altKey && e.key === 'ArrowDown') || e.key === 'F4') { e.preventDefault(); loadPickers().then(m => m.openDatePicker(input, true)); }
   });
 }
@@ -2626,10 +2747,31 @@ function installNumberStepGuards() {
 let datePickerObserver = null;
 function startDatePickerEnhancer() {
   if (datePickerObserver) return;
-  const sweep = () => document.querySelectorAll('input[type="date"]:not([data-date-picker])').forEach(enhanceDateInput);
-  let timer = null;
-  datePickerObserver = new MutationObserver(() => { clearTimeout(timer); timer = setTimeout(sweep, 60); });
-  datePickerObserver.observe(document.body, { childList: true, subtree: true });
+  // 563.1: a City box on any screen picks from the City master, and the PIN
+  // Code box of the same address from that city's; attached as one is entered.
+  document.addEventListener('focusin', (e) => {
+    const el = e.target;
+    if (el.tagName !== 'INPUT' || el.dataset.cityBox) return;
+    const is = re => re.test(el.name) || re.test(el.id);
+    if (is(/(^|[-_])city$/i)) loadPickers().then(m => m.attachCityBox(el)).catch(() => {});
+    else if (is(/(^|[-_])(pincode|pin_code|postal_code)$|-pin$/i)) loadPickers().then(m => m.attachCityPinBox(el)).catch(() => {});
+  });
+  const sweep = () => {
+    document.querySelectorAll('input[type="date"], input[type="datetime-local"]').forEach(enhanceDateInput);
+    // 565.1: no "Save address?" bubble, and no earlier customer's details
+    // offered in the next form. Browsers ignore "off" for addresses; a box
+    // marked as a one-time code is never part of one.
+    document.querySelectorAll(':is(input, textarea):is([name*="address"], [id*="address"]):not([type="email"], [autocomplete="one-time-code"])')
+      .forEach(el => { el.autocomplete = 'one-time-code'; });
+  };
+  // Before the paint, so no box flashes mm/dd/yyyy and no cell 2026-12-01.
+  datePickerObserver = new MutationObserver((changes) => {
+    sweep();
+    changes.forEach(c => c.addedNodes.forEach(n => { if (n.isConnected) showDatesIn(n); }));
+  });
+  datePickerObserver.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['type'] });
+  // A cleared form puts each box's own text back, which is YYYY-MM-DD.
+  document.addEventListener('reset', e => setTimeout(() => e.target.querySelectorAll?.('[data-date-picker="1"]').forEach(i => { i.value = i.defaultValue; })), true);
   sweep();
 }
 
@@ -3114,7 +3256,7 @@ function fieldFormatFor(el) {
   // 472.9: a file box holds a file, never a typed value. The Media Library's
   // ".zip" upload (pim-medlib-bulk-zip) was read as a ZIP/PIN code, and the
   // pincode rule emptied the chosen file on every pick.
-  if (type === 'number' || type === 'checkbox' || type === 'radio' || type === 'hidden' || type === 'date' || type === 'file') return null;
+  if (type === 'number' || type === 'checkbox' || type === 'radio' || type === 'hidden' || type === 'date' || el.dataset.datePicker || type === 'file') return null;
   return detectFieldFormat(el.getAttribute('name') || el.id || '');
 }
 
@@ -3385,7 +3527,7 @@ const SETUP_MSG = {
   missingNoAccess: (label) => `No ${label} has been set up yet. You do not have access to add one &mdash; ask your administrator to set up ${label}.`,
   // Records exist; this is the quiet nudge for when none of them is the one
   // the user wants.
-  addMore: (label) => `Can't find the ${label} you need?`
+  addMore: () => 'Not listed?'
 };
 
 // --- deep links -----------------------------------------------------------
@@ -7625,17 +7767,15 @@ function batchCellHTML(line) {
   return `<strong>${safeBatch}</strong><br><small class="text-muted">${escapeHTMLText(formatDay(expiry))}</small> ${badge}`;
 }
 
-// Stage 47.14.2: "03 Feb 2026" from "2026-02-03" (or an ISO date-time) - the
-// month as a word, so 03/02 can never read as 2 March. Built from the ISO
-// parts, not toLocaleDateString (see formatReleaseDate). Anything else is
-// returned as given. 47.14.2a: in the client's date order (Feb 03, 2026 /
-// 2026 Feb 03).
-const FORMAT_DAY_MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+// Ask 564: "03/02/2026" from "2026-02-03" (or an ISO date-time), one form on
+// every screen and in every date box. Built from the ISO parts, not
+// toLocaleDateString (see formatReleaseDate). Anything else is returned as
+// given. 47.14.2a: in the client's date order (02/03/2026 / 2026/02/03).
 function formatDay(value) {
   const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(value ?? ''));
   if (!m || Number(m[2]) < 1 || Number(m[2]) > 12) return value == null ? '' : String(value);
-  const mon = FORMAT_DAY_MONTHS[Number(m[2]) - 1], order = state.localization?.date_order;
-  return order === 'MDY' ? `${mon} ${m[3]}, ${m[1]}` : order === 'YMD' ? `${m[1]} ${mon} ${m[3]}` : `${m[3]} ${mon} ${m[1]}`;
+  const order = state.localization?.date_order;
+  return order === 'MDY' ? `${m[2]}/${m[3]}/${m[1]}` : order === 'YMD' ? `${m[1]}/${m[2]}/${m[3]}` : `${m[3]}/${m[2]}/${m[1]}`;
 }
 
 
@@ -7746,17 +7886,6 @@ const PIM_TABS = [
 // row action in the generic doctype table - see viewTaxonomyHistory below.
 const TAXONOMY_HISTORY_DOCTYPES = new Set(['ProductFamily', 'ProductAttributeDef', 'ProductFamilyAttribute', 'ProductAttributeGroup']);
 
-// Doctypes reachable from a PIM tab (plus ProductContent, reachable from the
-// PIM dashboard's "pending approval" shortcut) - renderDocTableView() checks
-// this to decide whether to stay inside the PIM shell (header + tab bar)
-// instead of replacing it, so clicking e.g. "Product Families" doesn't feel
-// like it left PIM for an unrelated full-page master list.
-const PIM_DOCTYPES = new Set([...PIM_TABS.filter(t => t.doctype).map(t => t.doctype), 'ProductContent']);
-
-// Renders the "PIM" title + sub-tab bar shared by every PIM screen, whether
-// that's renderPIMView's own Dashboard/Workbench/Reports tabs or a
-// doctype-table view reached via one of the doctype-backed tabs (see
-// PIM_DOCTYPES above). Always reflects currentPIMTab - callers set it first.
 function docTableListParams(page, search) {
   const offset = (page - 1) * itemsPerPage;
   // count=true (BLD-034) is opt-in on the server - it runs a second real

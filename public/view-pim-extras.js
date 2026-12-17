@@ -21,7 +21,7 @@ async function renderLiveOn(container, itemCode) {
   el.className = 'table-panel';
   el.style.cssText = 'padding:16px;margin-top:16px';
   el.innerHTML = `<h3>Live on</h3><div class="table-wrapper"><table><thead><tr><th>Channel</th><th>Published</th><th>Page</th></tr></thead><tbody>
-    ${links.map(l => `<tr><td>${esc(l.channel)}</td><td>${esc(l.published_at)}</td><td>${/^https?:\/\//.test(l.url || '')
+    ${links.map(l => `<tr><td>${esc(l.channel)}</td><td>${esc(l.published_at ? formatDateTime(l.published_at) : '')}</td><td>${/^https?:\/\//.test(l.url || '')
       ? `<a href="${esc(l.url)}" target="_blank" rel="noopener noreferrer">Open</a>` : esc(l.external_id)}</td></tr>`).join('')}</tbody></table></div>`;
   container.appendChild(el);
 }
@@ -42,7 +42,7 @@ async function renderRelations(container, itemCode) {
   form.innerHTML = `<div class="form-row s-287f77">
     <label>Relation<select class="form-select" id="pr-type">${RELATION_TYPES.map(t => `<option>${esc(t)}</option>`).join('')}</select></label>
     <label>Item<input class="form-input" id="pr-item"></label>
-    <div><button type="button" class="btn btn-primary" id="pr-save">Save</button></div><div id="pr-err" class="form-error hidden"></div></div>`;
+    <div><button type="button" class="btn btn-primary" id="pr-save">Save</button></div><div id="pr-err" class="login-error hidden"></div></div>`;
   const id = 'pim-rel-' + itemCode.replace(/[^A-Za-z0-9]/g, '-');
   const section = txnPagedSection({ id, title: 'Related items', page: 'New relation', count: rows.length, newLabel: 'New Relation', form, list, heading: 'h3' });
   container.appendChild(section);
@@ -100,7 +100,7 @@ async function renderPIMItemChanges(container, itemCode) {
     <label class="hidden" id="sc-attr-row">Attribute<select class="form-select" id="sc-attr">${attrs.map(a => `<option value="${esc(a.id)}">${esc(a.name || a.id)}</option>`).join('')}</select></label>
     <label>New value<input class="form-input" id="sc-value"></label>
     <label>Day<input class="form-input" type="date" id="sc-date"></label>
-    <div><button type="button" class="btn btn-primary" id="sc-save">Save</button></div><div id="sc-err" class="form-error hidden"></div></div>`;
+    <div><button type="button" class="btn btn-primary" id="sc-save">Save</button></div><div id="sc-err" class="login-error hidden"></div></div>`;
   const id = 'pim-chg-' + itemCode.replace(/[^A-Za-z0-9]/g, '-');
   container.appendChild(txnPagedSection({ id, title: 'Changes scheduled', page: 'New change', count: rows.length, newLabel: 'New Change', form, list, heading: 'h3' }));
   txnRestorePane(id);
@@ -140,7 +140,7 @@ async function renderPIMItemMerge(container, itemCode) {
   form.innerHTML = `<div class="pd-form"><label>Keep this item<input class="form-input" id="mg-keep"></label>
     <div><button type="button" class="btn btn-outline" id="mg-prev">Preview</button></div>
     <div id="mg-out" class="pd-sub hidden"></div>
-    <div><button type="button" class="btn btn-primary hidden" id="mg-go">Merge</button></div><div id="mg-err" class="form-error hidden"></div></div>`;
+    <div><button type="button" class="btn btn-primary hidden" id="mg-go">Merge</button></div><div id="mg-err" class="login-error hidden"></div></div>`;
   const id = 'pim-merge-' + itemCode.replace(/[^A-Za-z0-9]/g, '-');
   container.appendChild(txnPagedSection({ id, title: 'Merge', page: 'Merge into', count: '', newLabel: 'Merge into...', form, list: info, heading: 'h3' }));
   txnRestorePane(id);

@@ -7,7 +7,9 @@ import (
 	"bytes"
 	"encoding/xml"
 	"fmt"
+	"strconv"
 	"strings"
+	"time"
 )
 
 // Stage 63.6: a minimal Office Open XML (.xlsx) writer - worksheets (one, or
@@ -30,6 +32,16 @@ type XLSXCell struct {
 	// Plain (424.2) shows a number as typed (Excel's General format), for
 	// counts and quantities; other numbers read #,##0.00.
 	Plain bool
+	// Date (ask 564) shows Num as a date in the sheet's DateOrder, Clock with
+	// its time. xlsxDate makes one.
+	Date, Clock bool
+}
+
+// xlsxDate is a cell Excel knows as a date: it sorts and filters as one, and
+// reads the same on every PC whatever its language.
+func xlsxDate(t time.Time, clock bool) XLSXCell {
+	day := time.Date(t.Year(), t.Month(), t.Day(), t.Hour(), t.Minute(), t.Second(), 0, time.UTC)
+	return XLSXCell{Num: day.Sub(time.Date(1899, 12, 30, 0, 0, 0, 0, time.UTC)).Hours() / 24, IsNum: true, Date: true, Clock: clock}
 }
 
 // XLSXImage is a picture placed over one cell.
@@ -50,7 +62,17 @@ type XLSXSheet struct {
 	// Validations give columns an in-cell drop-down.
 	FreezeRows  int
 	Validations []XLSXListValidation
+	DateOrder   string // how Date cells read; day first when empty
 }
+
+// xlsxDateStyles are the cell styles 7-12, one per date format above.
+var xlsxDateStyles = func() string {
+	var b strings.Builder
+	for id := 165; id <= 170; id++ {
+		fmt.Fprintf(&b, `<xf numFmtId="%d" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1" applyAlignment="1"><alignment vertical="center" horizontal="left"/></xf>`, id)
+	}
+	return b.String()
+}()
 
 func xlsxColName(i int) string {
 	name := ""
@@ -158,9 +180,10 @@ func WriteXLSXBook(sheets []XLSXSheet) ([]byte, error) {
 <workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets>` + wbSheets.String() + `</sheets></workbook>`},
 		{"xl/_rels/workbook.xml.rels", wbRels.String()},
 		// cellXfs: 0 text, 1 bold, 2 number, 3 bold number, 4 hint (small
-		// grey italic), 5 header (bold on grey), 6 plain number (General).
+		// grey italic), 5 header (bold on grey), 6 plain number (General),
+		// 7-12 dates: day, month, year first, each without and with the time.
 		{"xl/styles.xml", `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
-<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><numFmts count="1"><numFmt numFmtId="164" formatCode="#,##0.00"/></numFmts><fonts count="3"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font><font><i/><sz val="9"/><color rgb="FF6B7280"/><name val="Calibri"/></font></fonts><fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FFE5E7EB"/><bgColor indexed="64"/></patternFill></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="7"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyAlignment="1"><alignment vertical="center" wrapText="1"/></xf><xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1" applyAlignment="1"><alignment vertical="center" wrapText="1"/></xf><xf numFmtId="164" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1" applyAlignment="1"><alignment vertical="center"/></xf><xf numFmtId="164" fontId="1" fillId="0" borderId="0" xfId="0" applyNumberFormat="1" applyFont="1" applyAlignment="1"><alignment vertical="center"/></xf><xf numFmtId="0" fontId="2" fillId="0" borderId="0" xfId="0" applyFont="1" applyAlignment="1"><alignment vertical="top" wrapText="1"/></xf><xf numFmtId="0" fontId="1" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1" applyAlignment="1"><alignment vertical="center" wrapText="1"/></xf><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyAlignment="1"><alignment vertical="center"/></xf></cellXfs></styleSheet>`},
+<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><numFmts count="7"><numFmt numFmtId="164" formatCode="#,##0.00"/><numFmt numFmtId="165" formatCode="dd\/mm\/yyyy"/><numFmt numFmtId="166" formatCode="dd\/mm\/yyyy hh:mm"/><numFmt numFmtId="167" formatCode="mm\/dd\/yyyy"/><numFmt numFmtId="168" formatCode="mm\/dd\/yyyy hh:mm"/><numFmt numFmtId="169" formatCode="yyyy\/mm\/dd"/><numFmt numFmtId="170" formatCode="yyyy\/mm\/dd hh:mm"/></numFmts><fonts count="3"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font><font><i/><sz val="9"/><color rgb="FF6B7280"/><name val="Calibri"/></font></fonts><fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FFE5E7EB"/><bgColor indexed="64"/></patternFill></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="13"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyAlignment="1"><alignment vertical="center" wrapText="1"/></xf><xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1" applyAlignment="1"><alignment vertical="center" wrapText="1"/></xf><xf numFmtId="164" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1" applyAlignment="1"><alignment vertical="center"/></xf><xf numFmtId="164" fontId="1" fillId="0" borderId="0" xfId="0" applyNumberFormat="1" applyFont="1" applyAlignment="1"><alignment vertical="center"/></xf><xf numFmtId="0" fontId="2" fillId="0" borderId="0" xfId="0" applyFont="1" applyAlignment="1"><alignment vertical="top" wrapText="1"/></xf><xf numFmtId="0" fontId="1" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1" applyAlignment="1"><alignment vertical="center" wrapText="1"/></xf><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyAlignment="1"><alignment vertical="center"/></xf>` + xlsxDateStyles + `</cellXfs></styleSheet>`},
 	}
 	for _, st := range steps {
 		if err := put(st.name, st.body); err != nil {
@@ -203,7 +226,16 @@ func WriteXLSXBook(sheets []XLSXSheet) ([]byte, error) {
 				case cell.Bold:
 					style = 1
 				}
-				if cell.IsNum {
+				if cell.Date {
+					dateStyle := map[string]int{DateOrderMDY: 9, DateOrderYMD: 11}[s.DateOrder]
+					if dateStyle == 0 {
+						dateStyle = 7
+					}
+					if cell.Clock {
+						dateStyle++
+					}
+					fmt.Fprintf(&sh, `<c r="%s" s="%d"><v>%s</v></c>`, ref, dateStyle, strconv.FormatFloat(cell.Num, 'f', 6, 64))
+				} else if cell.IsNum {
 					numStyle := 2
 					if cell.Bold || cell.Header {
 						numStyle = 3

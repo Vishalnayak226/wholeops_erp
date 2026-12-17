@@ -20,9 +20,30 @@
       "version": "v0.57.0",
       "checksum": "h1:3ZVCjf8Ggz7zneR/EHRVx68Ctf+2pmIMP2UFhh9cC6M=",
       "owner": "security (engines/security_baseline.go, auth handlers)",
-      "purpose": "golang.org/x/crypto/bcrypt for password hashing; this is the only cryptographic primitive the application does not implement itself.",
+      "purpose": "golang.org/x/crypto/bcrypt for password hashing, and golang.org/x/crypto/ssh for a workflow that leaves a file on an SFTP server (internal/sftp, 556.13).",
       "license": "BSD-3-Clause",
       "provenance": "Official Go sub-repository, maintained by the Go team under the same governance as the standard library; version and checksum verified against go.sum."
+    },
+    {
+      "name": "golang.org/x/sys",
+      "type": "go_module_indirect",
+      "version": "v0.48.0",
+      "checksum": "h1:bbX/i/6MgT9BVLM9RT1thmxL04yeTAhbEz4SyadbXoo=",
+      "owner": "integrations (internal/sftp)",
+      "purpose": "golang.org/x/sys/cpu: the SSH package of golang.org/x/crypto reads the processor's features from it to choose its ChaCha20 code. Nothing in this repository imports it directly.",
+      "license": "BSD-3-Clause",
+      "provenance": "Official Go sub-repository, maintained by the Go team under the same governance as the standard library; v0.48.0 (2026-08-31) is the version golang.org/x/crypto v0.57.0 itself asks for; version and checksum verified against go.sum.",
+      "architecture_gate": {
+        "measured_bottleneck": "Workflows could send a file by mail or to a web address only. Of the 3 outside ways the owner named for ask 556 (mail, web address, SFTP) 1 was missing: `go build` of golang.org/x/crypto/ssh fails without this module, and the 1 other way is about 3,000 lines of our own SSH.",
+        "failure_mode_benefit": "The login, key exchange and encryption are the Go team's reviewed code, not our own; a fault in them is fixed by raising one version.",
+        "resource_budget": "One package of it is compiled in (x/sys/cpu, no goroutine, no allocation after start); no process, no memory while no workflow uses SFTP.",
+        "ops_budget": "Nothing to run. Raised together with golang.org/x/crypto, which names the version it needs; govulncheck covers it in CI.",
+        "security_budget": "The address typed by a client goes through the outbound guard (private addresses refused); the server's identity is kept and checked before the password is sent; the password and key are sealed with the channel credentials' keys. golang.org/x/crypto/ssh itself was already in the module, not in the binary.",
+        "license_budget": "BSD-3-Clause, the licence of the two Go modules already here.",
+        "migration_rollback": "Delete internal/sftp, the Send by SFTP action and this line of go.mod. A saved workflow with that action then says it must choose another; no data is lost.",
+        "removal_plan": "The same steps; or drop it alone if golang.org/x/crypto/ssh stops needing it (`go mod tidy` removes it).",
+        "date": "2026-12-17"
+      }
     },
     {
       "name": "go",

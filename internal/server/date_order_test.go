@@ -106,8 +106,8 @@ func TestStage47142aDatesShowInTheClientsOrder(t *testing.T) {
 	if body == nil {
 		t.Fatal("public/app.js has no formatDay(value) helper")
 	}
-	for _, want := range []string{"state.localization?.date_order", "order === 'MDY' ? `${mon} ${m[3]}, ${m[1]}`",
-		"order === 'YMD' ? `${m[1]} ${mon} ${m[3]}`", ": `${m[3]} ${mon} ${m[1]}`"} {
+	for _, want := range []string{"state.localization?.date_order", "order === 'MDY' ? `${m[2]}/${m[3]}/${m[1]}`",
+		"order === 'YMD' ? `${m[1]}/${m[2]}/${m[3]}`", ": `${m[3]}/${m[2]}/${m[1]}`"} {
 		if !strings.Contains(body[1], want) {
 			t.Errorf("formatDay does not contain %q", want)
 		}
@@ -162,8 +162,8 @@ func TestStage47142aPrintDateFormatFollowsTheOrder(t *testing.T) {
 	if body == nil {
 		t.Fatal("trade-docs.js formatValue has no 'date' case")
 	}
-	for _, want := range []string{"state.localization?.date_order", "order === 'MDY' ? `${m[2]}-${m[3]}-${m[1]}`",
-		"order === 'YMD' ? `${m[1]}-${m[2]}-${m[3]}`", ": `${m[3]}-${m[2]}-${m[1]}`"} {
+	for _, want := range []string{"state.localization?.date_order", "order === 'MDY' ? `${m[2]}/${m[3]}/${m[1]}`",
+		"order === 'YMD' ? `${m[1]}/${m[2]}/${m[3]}`", ": `${m[3]}/${m[2]}/${m[1]}`"} {
 		if !strings.Contains(body[1], want) {
 			t.Errorf("the print Date format does not contain %q", want)
 		}

@@ -1,14 +1,14 @@
 // BLD-041: native ES module, loaded on first authorized view visit.
 // Shared app services resolve from the classic shell; these named exports
 // are published by the loader for legacy cross-view calls.
-const PIM_GROUPS = [
-  { id: 'products', label: 'Products', tabs: ['dashboard', 'workbench', 'reports', 'families', 'attributes', 'attribute-groups', 'family-attributes'] },
-  { id: 'work', label: 'My work', tabs: ['my-work', 'supplier-submissions', 'task-templates', 'workflows'] },
-  { id: 'media', label: 'Media', tabs: ['media-library'] },
-  { id: 'channels', label: 'Channels & publishing', tabs: ['channels', 'channel-category-map', 'channel-field-map', 'channel-validation-rules', 'media-exceptions', 'catalogs', 'export-templates', 'export-schedules'] },
-  { id: 'advanced', label: 'Advanced setup', tabs: ['import-templates', 'import-schedules'] }
-];
+const { onePageTitle } = await import('./txn-screen.js' + new URL(import.meta.url).search);
 
+// 560.3: each page's own name, as the menu has it.
+const PIM_TITLES = {
+  dashboard: 'PIM home', products: 'Products', workbench: 'Workbench', reports: 'PIM Reports', 'my-work': 'My Work',
+  'workflow-runs': 'Workflow runs', 'media-library': 'Media Library', 'ai-photos': 'AI Photos', 'ai-drafts': 'AI Drafts',
+  drift: 'Listing Drift'
+};
 function openPIMTab(tab) {
   if (!tab) return;
   setActiveMenu('menu-pim');
@@ -39,7 +39,7 @@ function renderPIMShellHeader(container) {
   header.className = 'page-header';
   header.innerHTML = `
     <div class="page-title-section">
-      <h1 class="page-title">${currentPIMTab === 'dashboard' ? 'PIM home' : 'PIM'}</h1>
+      <h1 class="page-title">${PIM_TITLES[currentPIMTab] || 'PIM'}</h1>
     </div>
   `;
   container.appendChild(header);
@@ -89,6 +89,7 @@ async function renderPIMView(container) {
     const data = await loadViewModule('/view-pim-data.js' + new URL(import.meta.url).search);
     await data.renderPIMDataPage(container, currentPIMTab);
   }
+  onePageTitle(container); // a page that draws its own title keeps only that one
 }
 
 // 302.1: the setup path as numbered step tiles (.pim-steps in view-inline.css).
@@ -547,7 +548,6 @@ async function renderPIMWorkflowRunsTab(container) {
   workflowPanel.className = 'table-panel';
   workflowPanel.style.padding = '24px';
   workflowPanel.innerHTML = `
-    <h2 class="s-8406f1">Workflow runs</h2>
     <div class="table-controls s-f10932">
       ${mayStart ? `<div class="form-group s-116966"><label class="form-label" for="pim-workflow-select">Workflow</label><select class="form-select" id="pim-workflow-select"></select></div>
       <div class="form-group s-116966"><label class="form-label" for="pim-workflow-target">Start for</label><select class="form-select" id="pim-workflow-target"><option value="item">One product</option><option value="group">A product group</option></select></div>
@@ -824,7 +824,7 @@ async function openPIMTaskDetail(taskID) {
         <h4 class="s-84a09e">Comments</h4>
         <div id="pim-task-comments" class="s-354c12">
           ${(task.comments || []).length === 0 ? '<p class="text-muted s-116966">No comments yet.</p>' :
-            task.comments.map(c => `<p class="s-df6718"><strong>${escapeHTMLText(c.author)}</strong> <span class="text-muted">${escapeHTMLText((c.at || '').slice(0, 16).replace('T', ' '))}</span><br>${escapeHTMLText(c.comment)}</p>`).join('')}
+            task.comments.map(c => `<p class="s-df6718"><strong>${escapeHTMLText(c.author)}</strong> <span class="text-muted">${escapeHTMLText(formatDateTime(c.at || ''))}</span><br>${escapeHTMLText(c.comment)}</p>`).join('')}
         </div>
         <div class="form-group s-56f435">
           <label class="form-label" for="pim-task-comment-input">Add a comment</label>
@@ -955,7 +955,7 @@ async function loadPIMWorkflowRuns() {
       if (action === 'log') {
         const run = runs.find(r => r.id === runID);
         const lines = (run?.activity || []).map(a =>
-          `${(a.at || '').slice(0, 16).replace('T', ' ')} — ${a.actor}: ${a.event}${a.detail ? ' (' + a.detail + ')' : ''}`);
+          `${formatDateTime(a.at || '')} — ${a.actor}: ${a.event}${a.detail ? ' (' + a.detail + ')' : ''}`);
         showCustomAlert(lines.length ? lines.join('\n') : 'No activity recorded yet.', `Run ${runID}`);
         return;
       }
@@ -1706,7 +1706,7 @@ async function renderPIMPublishSection(itemCode) {
     // attempt be triaged at a glance (missing credential vs. duplicate SKU
     // vs. a blank required field) instead of only reading the raw message.
     : `<table><thead><tr><th>Channel</th><th>Status</th><th>External ID</th><th>Error Code</th><th>When</th></tr></thead><tbody>${
-        log.map(l => `<tr><td>${escapeHTMLText(l.channel_code)}</td><td><span class="badge ${l.status === 'Published' ? 'badge-success' : 'badge-danger'}">${escapeHTMLText(l.status)}</span></td><td class="s-355794">${escapeHTMLText(l.external_id || '')}</td><td class="s-355794">${escapeHTMLText(l.error_code || '')}</td><td>${escapeHTMLText(l.created_at || '')}</td></tr>`).join('')
+        log.map(l => `<tr><td>${escapeHTMLText(l.channel_code)}</td><td><span class="badge ${l.status === 'Published' ? 'badge-success' : 'badge-danger'}">${escapeHTMLText(l.status)}</span></td><td class="s-355794">${escapeHTMLText(l.external_id || '')}</td><td class="s-355794">${escapeHTMLText(l.error_code || '')}</td><td>${escapeHTMLText(l.created_at ? formatDateTime(l.created_at) : '')}</td></tr>`).join('')
       }</tbody></table>`;
 }
 
@@ -1858,13 +1858,13 @@ async function renderPIMContentHistory(itemCode) {
   const logHTML = log.length === 0
     ? `<div class="text-muted s-5e0faa">No approval history yet.</div>`
     : `<table><thead><tr><th>Action</th><th>By</th><th>Comment</th><th>When</th></tr></thead><tbody>${
-        log.map(l => `<tr><td>${escapeHTMLText(l.action)}</td><td>${escapeHTMLText(l.actor_user_id)}</td><td>${escapeHTMLText(l.comment || '')}</td><td>${escapeHTMLText(l.created_at || '')}</td></tr>`).join('')
+        log.map(l => `<tr><td>${escapeHTMLText(l.action)}</td><td>${escapeHTMLText(l.actor_user_id)}</td><td>${escapeHTMLText(l.comment || '')}</td><td>${escapeHTMLText(l.created_at ? formatDateTime(l.created_at) : '')}</td></tr>`).join('')
       }</tbody></table>`;
 
   const versionsHTML = versions.length === 0
     ? `<div class="text-muted s-5e0faa">No approved versions yet.</div>`
     : `<table><thead><tr><th>Version</th><th>Title</th><th>Approved At</th><th></th></tr></thead><tbody>${
-        versions.map(v => `<tr><td>${escapeHTMLText(v.version_no)}</td><td>${escapeHTMLText((v.data && v.data.title) || '')}</td><td>${escapeHTMLText(v.created_at || '')}</td><td><button class="btn btn-outline btn-sm" data-rollback-version="${escapeHTMLText(v.id)}">Restore</button></td></tr>`).join('')
+        versions.map(v => `<tr><td>${escapeHTMLText(v.version_no)}</td><td>${escapeHTMLText((v.data && v.data.title) || '')}</td><td>${escapeHTMLText(v.created_at ? formatDateTime(v.created_at) : '')}</td><td><button class="btn btn-outline btn-sm" data-rollback-version="${escapeHTMLText(v.id)}">Restore</button></td></tr>`).join('')
       }</tbody></table>`;
 
   container.innerHTML = `
@@ -2077,4 +2077,4 @@ async function submitPIMContent(itemCode) {
 // trips (limit/offset/q on the existing list endpoint), keyed by page+
 // search so the SWR cache below can't hand back the wrong page.
 
-export { renderPIMShellHeader, renderPIMView, renderPIMMediaLibraryTab, renderPIMDashboardTab, pimTaskQuery, renderPIMMyWorkTab, loadPIMAssignableUsers, loadPIMTaskTemplates, loadPIMWorkflowDefinitions, loadPIMTasks, pimTaskStatusBadge, renderPIMTaskTable, renderPIMDetailPanel, openPIMImportTemplateRun, updatePIMTaskBulkBar, runPIMTaskAction, runPIMTaskBulk, openPIMTaskDetail, runPIMTaskTemplate, startPIMWorkflowRun, loadPIMWorkflowRuns, renderPIMReportsTab, renderPIMWorkbenchTab, renderPIMRelatedProducts, runPIMContentAssist, renderPIMMediaGallery, uploadPIMMedia, renderPIMPublishSection, previewPIMPublish, renderPIMContentHistory, publishPIMItem, savePIMAttributeValue, pimContentPayload, savePIMContent, submitPIMContent };
+export { renderPIMView, renderPIMMediaLibraryTab, renderPIMDashboardTab, pimTaskQuery, renderPIMMyWorkTab, loadPIMAssignableUsers, loadPIMTaskTemplates, loadPIMWorkflowDefinitions, loadPIMTasks, pimTaskStatusBadge, renderPIMTaskTable, renderPIMDetailPanel, openPIMImportTemplateRun, updatePIMTaskBulkBar, runPIMTaskAction, runPIMTaskBulk, openPIMTaskDetail, runPIMTaskTemplate, startPIMWorkflowRun, loadPIMWorkflowRuns, renderPIMReportsTab, renderPIMWorkbenchTab, renderPIMRelatedProducts, runPIMContentAssist, renderPIMMediaGallery, uploadPIMMedia, renderPIMPublishSection, previewPIMPublish, renderPIMContentHistory, publishPIMItem, savePIMAttributeValue, pimContentPayload, savePIMContent, submitPIMContent };
