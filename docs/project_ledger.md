@@ -87,15 +87,16 @@ Started as a static, client-side HTML dashboard. Brand/Style data lived in a moc
 - **Checked:** three new tests, the package tests that read these files, and the ready check (one warning, from other asks' migrations on the shared database). **Not checked:** production, until the next release.
 - Item ids: micro_checklist 553.6, 177.5.
 
-## 684. "https://www.instagram.com/reel/DgeoWunN1m-/ see & fix" - a deploy is a short wait, not an error (2026-12-17, ask 570; not released)
+## 684. "https://www.instagram.com/reel/DgeoWunN1m-/ see & fix" - a deploy is a short wait, not an error (2026-12-17, ask 570; live on the server, repo change not released)
 
 - **The reel** lists 17 fixes for slow sites, slow queries, crashes, traffic spikes and deploys with downtime. Each was checked against the live server.
 - **One real fault:** the app restarts in 1 s, but Caddy checked it every 30 s and one miss closed the door. Seven deploys between 19 Oct and 14 Dec refused visitors, three of them for 17 to 26 s.
 - **Fix (570.1):** Caddy holds a request for up to 20 s and counts three misses as down. `deploy.ps1` now ships `Caddyfile` and `enable_tls.sh`, which it never did, and gate G9b names a changed Caddyfile.
-- **Proof:** a stand-in app restarted three ways behind Caddy 2.11.4, 448 requests: 221 failed with the old settings, none with the new, no POST saved twice. The run used two misses; three is not retested. It ran on private ports on the production server.
+- **Proof:** a stand-in app restarted three ways behind Caddy 2.11.4, 448 requests: 221 failed with the old settings, none with the new, no POST saved twice. The run used two misses and private ports on the production server.
 - **No change needed:** half of all browser requests answer in 2 ms and 95% in 73 ms; the database reads from memory through indexes; thumbnails load four at a time; Cloudflare is the CDN. Setup path's 1.2 s is one full trial balance, kept for a minute.
 - **Not adopted:** Redis, a cluster, a load balancer (one server, two clients) and a minify step (Article 1).
-- **Left:** release it, then run `enable_tls.sh` on the server with the owner's OK and watch one restart.
+- **Live (owner: "yes, do it"):** `enable_tls.sh` ran on 2026-12-17 at 03:04 UTC; its own restart, still under the old settings, refused 2 probe requests in 1 s. The app was then restarted on a health check under the new ones: 173 requests, none refused, longest wait 0.5 s. Old file: `/etc/caddy/Caddyfile.bak.20261217T030447Z`.
+- **Left:** the repo change goes out with the next release.
 - Item id: micro_checklist 570.1.
 
 ## 683. "Once all done, Wait for all, Push and release. DOn't wait for approval. Just do it" - 0.48.0 live on app and minn (2026-12-16, ask 559, Wait, push, and release [f30713]; records only)

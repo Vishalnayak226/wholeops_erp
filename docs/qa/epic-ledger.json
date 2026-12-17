@@ -5678,8 +5678,8 @@
     {
       "id": "release-0.49.0",
       "label": "release 0.49.0",
-      "recorded_at": "2026-12-17T02:57:31Z",
-      "commit": "6b38b16a05bf1b7ab800a73f83483192b271fadc",
+      "recorded_at": "2026-12-17T03:17:06Z",
+      "commit": "92e9b4fb2aa39f1e7f369455de55d399101c5577",
       "root": ".",
       "metrics": {
         "backup.seconds_to_verified_restore": {
@@ -5724,13 +5724,13 @@
           "status": "measured"
         },
         "budget.cold_core_gzip_bytes": {
-          "value": 128223,
+          "value": 128224,
           "unit": "bytes",
           "source": "release budget report",
           "status": "measured"
         },
         "budget.embedded_kb_raw_bytes": {
-          "value": 2060465,
+          "value": 2060497,
           "unit": "bytes",
           "source": "release budget report",
           "status": "measured"
@@ -5821,7 +5821,7 @@
           "note": "no -journeys evidence given"
         },
         "static.public_bytes": {
-          "value": 9320338,
+          "value": 9320362,
           "unit": "bytes",
           "source": "files under public/",
           "status": "measured"
@@ -5833,7 +5833,7 @@
           "status": "measured"
         },
         "static.public_gzip_bytes": {
-          "value": 4819375,
+          "value": 4819398,
           "unit": "bytes",
           "source": "each file gzipped on its own, summed (what a browser downloads)",
           "status": "measured"

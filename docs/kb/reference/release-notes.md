@@ -31,7 +31,7 @@ Generated from `docs/project_ledger.md`'s own Stage sections - the newest **223*
 
 **"fix the above 2" - two slow queries keep their plan, and the Release click's nine minutes are accepted** *(ask 561, ERP project wrap-up [704191]; uncommitted)*
 
-**"https://www.instagram.com/reel/DgeoWunN1m-/ see & fix" - a deploy is a short wait, not an error** *(ask 570; not released)*
+**"https://www.instagram.com/reel/DgeoWunN1m-/ see & fix" - a deploy is a short wait, not an error** *(ask 570; live on the server, repo change not released)*
 
 ## 2026-12-16
 

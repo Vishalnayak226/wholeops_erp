@@ -10,7 +10,7 @@
   "outputs": [
     {
       "path": "docs/brain/brain-map.md",
-      "sha256": "4f33ee10096f6d5c23ef102985c6859417623e8b5aa59e1e9337b68e94f752d5",
+      "sha256": "514efa1cafab54cef34ccd41763911615b8d4052e8dc233749bdd685cf141473",
       "sources": [
         "docs/brain/brain.map.json",
         "graphify-out/graph.json",
@@ -21,7 +21,7 @@
     },
     {
       "path": "docs/brain/brain.html",
-      "sha256": "d500a07d88078b3be63b52c551aa61a351ba476b42bbc618e349c4dc2172ce60",
+      "sha256": "78a2a616317e818394f3ec9736b79749e19ad01be14e6213c0e9c2090a345096",
       "sources": [
         "docs/brain/brain.map.json",
         "graphify-out/graph.json",

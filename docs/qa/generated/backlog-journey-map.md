@@ -7,7 +7,7 @@
 > **Generated 2026-09-10.** This page is produced from `docs/micro_checklist.md` open items, `docs/product/erp-build-checklist.md` JRN table, for this source revision.
 > It is not release or tenant assurance. Hand edits are lost on the next run - change the source instead.
 
-BLD-002: the 163 open checklist items reconciled into the business journeys they serve. Acceptance environment for every journey: Chromium at three viewports, en-IN, tenant tiers Small / Mid / Large (BLD-002 §9). Reference configurations: REF-RETAIL-IN (PIM, OMS, CRM) and REF-WAREHOUSE-IN (WMS, procurement, OMS); a journey in neither is deferred until a customer needs it, which is its exclusion rationale. Item IDs are kept as they are in the checklist.
+BLD-002: the 164 open checklist items reconciled into the business journeys they serve. Acceptance environment for every journey: Chromium at three viewports, en-IN, tenant tiers Small / Mid / Large (BLD-002 §9). Reference configurations: REF-RETAIL-IN (PIM, OMS, CRM) and REF-WAREHOUSE-IN (WMS, procurement, OMS); a journey in neither is deferred until a customer needs it, which is its exclusion rationale. Item IDs are kept as they are in the checklist.
 
 | Journey | Reference configuration | Owner | Open | Needs decision | Blocked |
 |---|---|---|---:|---:|---:|
@@ -36,9 +36,9 @@ BLD-002: the 163 open checklist items reconciled into the business journeys they
 | JRN-23 knowledge/implementation | REF-RETAIL-IN, REF-WAREHOUSE-IN | Documentation/implementation; Stage 39/47.15/48.7 | 5 | 0 | 5 |
 | Cross-journey acceptance and audits | - | - | 30 | 1 | 25 |
 | Engineering housekeeping | - | - | 1 | 0 | 1 |
-| Unmapped - place these stages | - | - | 71 | 5 | 28 |
+| Unmapped - place these stages | - | - | 72 | 3 | 29 |
 
-**Unmapped:** Stage 143 (2), Stage 146 (2), Stage 154 (1), Stage 176 (1), Stage 184 (1), Stage 185 (1), Stage 194 (1), Stage 203 (2), Stage 213 (2), Stage 214 (1), Stage 251 (1), Stage 254 (1), Stage 255 (1), Stage 258 (1), Stage 267 (4), Stage 269 (1), Stage 275 (2), Stage 286 (1), Stage 289 (1), Stage 290 (1), Stage 310 (1), Stage 313 (1), Stage 320 (1), Stage 323 (1), Stage 328 (1), Stage 332 (1), Stage 340 (1), Stage 348 (1), Stage 352 (1), Stage 370 (2), Stage 384 (1), Stage 390 (1), Stage 398 (1), Stage 402 (2), Stage 405 (1), Stage 409 (2), Stage 411 (2), Stage 412 (1), Stage 415 (1), Stage 441 (2), Stage 442 (2), Stage 444 (1), Stage 450 (1), Stage 453 (1), Stage 484 (1), Stage 489 (1), Stage 505 (1), Stage 509 (3), Stage 530 (1), Stage 537 (1), Stage 556 (1), Stage 562 (1), Stage 570 (1), Stage 571 (2) - add each to `stageJourney` in `cmd/gendocs/journeys.go`.
+**Unmapped:** Stage 143 (2), Stage 146 (2), Stage 154 (1), Stage 176 (1), Stage 184 (1), Stage 185 (1), Stage 194 (1), Stage 203 (2), Stage 213 (2), Stage 214 (1), Stage 251 (1), Stage 254 (1), Stage 255 (1), Stage 258 (1), Stage 267 (4), Stage 269 (1), Stage 275 (2), Stage 286 (1), Stage 289 (1), Stage 290 (1), Stage 310 (1), Stage 313 (1), Stage 320 (1), Stage 323 (1), Stage 328 (1), Stage 332 (1), Stage 340 (1), Stage 348 (1), Stage 352 (1), Stage 370 (2), Stage 384 (1), Stage 390 (1), Stage 398 (1), Stage 402 (2), Stage 405 (1), Stage 409 (2), Stage 411 (2), Stage 412 (1), Stage 415 (1), Stage 441 (2), Stage 442 (2), Stage 444 (1), Stage 450 (1), Stage 453 (1), Stage 484 (1), Stage 489 (1), Stage 505 (1), Stage 509 (3), Stage 530 (1), Stage 537 (1), Stage 556 (1), Stage 562 (1), Stage 571 (3), Stage 572 (1) - add each to `stageJourney` in `cmd/gendocs/journeys.go`.
 
 ## JRN-01 POS/store
 
@@ -172,9 +172,10 @@ BLD-002: the 163 open checklist items reconciled into the business journeys they
 - **398.2** Owner: webhook in Razorpay, then one test payment *(blocked)*
 - **556.15** Past GSTR-1 files are compared with the corrected one *(blocked)*
 - **340.9** File GSTR-1 and GSTR-3B through a GSP, and fetch GSTR-2B *(blocked)*
-- **562.13** Pay a joiner or a leaver only for the days employed *(decision)*
+- **562.13** Pay a joiner or a leaver only for the days employed
 - **176.7** Finite capacity scheduling *(blocked)*
 - **348.3** Optional open-source AI brain *(blocked)*
+- **572.1** The sticker print history says Failed when a print did not go out
 - **143.6** Barcode print sorted: select the GRN and print *(blocked)*
 - **286.1** Premium print on the LD0801: darker, crisper strokes *(blocked)*
 - **411.1** A refused template read never prints the built-in label
@@ -199,7 +200,7 @@ BLD-002: the 163 open checklist items reconciled into the business journeys they
 - **275.3** 😀 says where it kept the answer
 - **255.1** Fix from photo: the photo stays in its box and the result is never off screen
 - **258.5** PrintBridge and QZ Tray on one computer *(blocked)*
-- **289.3** Release, then close the LD0801 round *(decision)*
+- **289.3** Release, then close the LD0801 round *(blocked)*
 - **310.1** minn: stickers print on the store PC's DP27
 - **441.2** PrintBridge is ready before the first sticker Print
 - **444.1** A test server never offers the PrintBridge install; a live client site keeps 441.2
@@ -219,9 +220,9 @@ BLD-002: the 163 open checklist items reconciled into the business journeys they
 - **370.6** Role Home lists assigned actions; Back restores where you were *(blocked)*
 - **571.1** Release and deploy asks 560 to 570
 - **571.2** The security gate misses a new SFTP connection and an indirect module
+- **571.3** The Guide still named a button that is gone
 - **450.3** The release commit names a held ask as held
 - **489.7** After the deploy, minn works
-- **570.1** A deploy is a short wait, not an error
 - **267.6** One evidence pack for what runs where *(blocked)*
 - **290.2** Point-in-time recovery: archive the write-ahead log *(blocked)*
 - **370.15** System health page an admin can act on
