@@ -521,6 +521,9 @@ func checkPrinterActive(schema, printerCode string) error {
 type StickerPrintOptions struct {
 	RequestKey string
 	Preview    bool
+	// 589.1: the PrintBridge release on the PC that asked, kept on the
+	// history rows (blank when PrintBridge did not answer there).
+	AgentVersion string
 }
 
 func stickerRequestKey(opts []StickerPrintOptions) string {
@@ -528,6 +531,13 @@ func stickerRequestKey(opts []StickerPrintOptions) string {
 		return ""
 	}
 	return strings.TrimSpace(opts[0].RequestKey)
+}
+
+func stickerAgentVersion(opts []StickerPrintOptions) string {
+	if len(opts) == 0 {
+		return ""
+	}
+	return CleanAgentVersion(opts[0].AgentVersion)
 }
 
 func stickerPreview(opts []StickerPrintOptions) bool {
@@ -543,10 +553,10 @@ func stickerLabel(opts []StickerPrintOptions, tenantID, schema, sku string, copi
 	if stickerPreview(opts) {
 		return resolveStickerLabel(tenantID, schema, sku, printerCode, sourceDoctype, sourceDocID, batchNo, expiryDate, chosenTemplate, piece)
 	}
-	return resolveAndLogSticker(tenantID, schema, sku, copies, printerCode, printedBy, reprintReason, sourceDoctype, sourceDocID, batchNo, expiryDate, chosenTemplate, stickerRequestKey(opts), requestLine, piece)
+	return resolveAndLogSticker(tenantID, schema, sku, copies, printerCode, printedBy, reprintReason, sourceDoctype, sourceDocID, batchNo, expiryDate, chosenTemplate, stickerRequestKey(opts), stickerAgentVersion(opts), requestLine, piece)
 }
 
-func resolveAndLogSticker(tenantID, schema, sku string, copies int, printerCode, printedBy, reprintReason, sourceDoctype, sourceDocID, batchNo, expiryDate, chosenTemplate, requestKey string, requestLine int, pieceCodes ...string) (StickerLabel, error) {
+func resolveAndLogSticker(tenantID, schema, sku string, copies int, printerCode, printedBy, reprintReason, sourceDoctype, sourceDocID, batchNo, expiryDate, chosenTemplate, requestKey, agentVersion string, requestLine int, pieceCodes ...string) (StickerLabel, error) {
 	pieceCode := ""
 	if len(pieceCodes) > 0 {
 		pieceCode = pieceCodes[0]
@@ -556,13 +566,13 @@ func resolveAndLogSticker(tenantID, schema, sku string, copies int, printerCode,
 		return label, err
 	}
 	if _, err := db.DB.Exec(fmt.Sprintf(`
-		INSERT INTO %s.sticker_print_log (sku, barcode, printer_code, printed_by, copies, reprint_reason, source_doctype, source_doc_id, template_id, batch_no, request_key, request_line)
-		VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12)
+		INSERT INTO %s.sticker_print_log (sku, barcode, printer_code, printed_by, copies, reprint_reason, source_doctype, source_doc_id, template_id, batch_no, request_key, request_line, agent_version)
+		VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13)
 		ON CONFLICT DO NOTHING`, schema),
 		sku, label.Barcode, printerCode, printedBy, copies, reprintReason,
 		nullableString(sourceDoctype), nullableString(sourceDocID), nullableString(label.TemplateID),
 		// Stage 52.9: the lot, so two runs of one SKU on one GRN can be told apart.
-		nullableString(batchNo), nullableString(requestKey), requestLine); err != nil {
+		nullableString(batchNo), nullableString(requestKey), requestLine, nullableString(agentVersion)); err != nil {
 		return label, fmt.Errorf("failed to log print for %s: %v", sku, err)
 	}
 	return label, nil
@@ -744,14 +754,16 @@ type PrintHistoryEntry struct {
 	BatchNo       string    `json:"batch_no,omitempty"`
 	Outcome       string    `json:"outcome,omitempty"` // "Failed" when the print did not go out (572.1)
 	ErrorDetail   string    `json:"error_detail,omitempty"`
+	AgentVersion  string    `json:"agent_version,omitempty"` // the PrintBridge release that printed it (589.1)
 }
 
 // MarkStickerPrint records on a print's history rows whether it went out
 // (572.1). The rows are written when the labels are asked for; the browser
 // then says here that the printer refused them, with its reason, and says so
 // again if a later try gets them out. Only the user who asked for the print
-// can mark it.
-func MarkStickerPrint(tenantID, userID, requestKey string, failed bool, detail string) error {
+// can mark it. A try that names its PrintBridge release (589.1) keeps that
+// release on the rows: the one a retry went out on may be newer.
+func MarkStickerPrint(tenantID, userID, requestKey string, failed bool, detail, agentVersion string) error {
 	requestKey = strings.TrimSpace(requestKey)
 	if requestKey == "" {
 		return nil
@@ -769,8 +781,9 @@ func MarkStickerPrint(tenantID, userID, requestKey string, failed bool, detail s
 	if r := []rune(strings.TrimSpace(detail)); len(r) > 500 {
 		detail = string(r[:500])
 	}
-	_, err = db.DB.Exec(fmt.Sprintf(`UPDATE %s.sticker_print_log SET outcome = NULLIF($3, ''), error_detail = NULLIF($4, '')
-		WHERE request_key = $1 AND printed_by = $2`, schema), requestKey, userID, outcome, strings.TrimSpace(detail))
+	_, err = db.DB.Exec(fmt.Sprintf(`UPDATE %s.sticker_print_log SET outcome = NULLIF($3, ''), error_detail = NULLIF($4, ''),
+		agent_version = COALESCE(NULLIF($5, ''), agent_version)
+		WHERE request_key = $1 AND printed_by = $2`, schema), requestKey, userID, outcome, strings.TrimSpace(detail), CleanAgentVersion(agentVersion))
 	return err
 }
 
@@ -786,7 +799,7 @@ func GetPrintHistory(tenantID string) ([]PrintHistoryEntry, error) {
 	rows, err := db.DB.Query(fmt.Sprintf(`
 		SELECT sku, COALESCE(barcode, ''), printer_code, printed_by, copies, COALESCE(reprint_reason, ''), printed_at,
 		       COALESCE(source_doctype, ''), COALESCE(source_doc_id, ''), COALESCE(template_id, ''), COALESCE(batch_no, ''),
-		       COALESCE(outcome, ''), COALESCE(error_detail, '')
+		       COALESCE(outcome, ''), COALESCE(error_detail, ''), COALESCE(agent_version, '')
 		FROM %s.sticker_print_log ORDER BY printed_at DESC LIMIT 200`, schema))
 	if err != nil {
 		return nil, err
@@ -797,7 +810,7 @@ func GetPrintHistory(tenantID string) ([]PrintHistoryEntry, error) {
 	for rows.Next() {
 		var e PrintHistoryEntry
 		if err := rows.Scan(&e.SKU, &e.Barcode, &e.PrinterCode, &e.PrintedBy, &e.Copies, &e.ReprintReason, &e.PrintedAt,
-			&e.SourceDoctype, &e.SourceDocID, &e.TemplateID, &e.BatchNo, &e.Outcome, &e.ErrorDetail); err != nil {
+			&e.SourceDoctype, &e.SourceDocID, &e.TemplateID, &e.BatchNo, &e.Outcome, &e.ErrorDetail, &e.AgentVersion); err != nil {
 			return nil, err
 		}
 		results = append(results, e)

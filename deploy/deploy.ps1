@@ -73,6 +73,12 @@ if ($Version -notmatch '^\d+\.\d+\.\d+$') { throw "Release version '$Version' is
 # writes each release commit's titles as "- " lines in its body; a hand commit
 # has only its subject. One line per change since the live commit, without the
 # stage number - the Control Panel's Releases table shows them.
+# 576.2: a title is a ledger heading, "owner's words" / "more words" - plain line,
+# and clients read only the plain line (0.50.0 read "All recomeneded yes. & Is
+# all..."). A re-cut release's "N files changed", an "items ..." list and a release
+# record ("0.51.0 live on app and minn") are left out when a real change is named
+# (0.51.0 read "7 files changed · ..."). Release.cmd's G1 check keeps every new
+# heading's plain line short enough for the cut below.
 function Get-ReleaseSummary([string]$Repo, [string]$Since) {
     $enc = [Console]::OutputEncoding
     [Console]::OutputEncoding = [Text.Encoding]::UTF8   # git writes UTF-8; the default code page garbles the dashes
@@ -99,8 +105,11 @@ function Get-ReleaseSummary([string]$Repo, [string]$Since) {
     # Very small (user, 2026-10-24): each change's headline - the words before
     # its first colon, semicolon or comma, 32 characters at most - and the
     # first three on one line.
+    $owner = '^\s*(?:"[^"]*"\s*(?:\([^)]*\)\s*)?(?:/|\+|,)?\s*)+[-:' + $emDash + [char]0x2013 + ']\s+(\S.*)$'
     $out = foreach ($l in $lines) {
-        $t = (($l -replace $garbled, $emDash) -replace $stage, '$1') -replace '"', ''
+        $t = ($l -replace $garbled, $emDash) -replace $stage, '$1'
+        if ($t -match $owner) { $t = $Matches[1] }   # 576.2: the plain line, not the owner's words
+        $t = $t -replace '"', ''
         $t = ($t -replace 'https?://\S+', '').Trim()   # 571.4: an ask that was only a link made 0.49.0 read "Https"
         $t = ($t -split '[:;,]', 2)[0].Trim()
         if (-not $t) { continue }
@@ -108,6 +117,9 @@ function Get-ReleaseSummary([string]$Repo, [string]$Since) {
         $t.Substring(0, 1).ToUpper() + $t.Substring(1)
     }
     $out = @($out | Select-Object -Unique)
+    $record = '^\d+\.\d+\.\d+ live\b'
+    $real = @($out | Where-Object { $_ -notmatch '^\d+ files changed$' -and $_ -notmatch '^Items \d' -and $_ -notmatch $record })
+    $out = if ($real.Count) { $real } else { @($out | Where-Object { $_ -notmatch $record }) }
     if (-not $out.Count) { return "Guides and records only" }
     $note = ($out | Select-Object -First 3) -join " $([char]0xB7) "
     if ($out.Count -gt 3) { $note += " +$($out.Count - 3) more" }

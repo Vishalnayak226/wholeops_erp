@@ -19,9 +19,13 @@ applies_to: source registries; not release acceptance
 
 # Release notes
 
-Generated from `docs/project_ledger.md`'s own Stage sections - the newest **220** of **541** entries as of this build. Each excerpt is that section's own opening paragraph, not a rewritten summary, so it reads like an engineering build log because that is what it is. Older entries, and the full detail behind any entry, including what was verified and how, are in the ledger itself.
+Generated from `docs/project_ledger.md`'s own Stage sections - the newest **220** of **543** entries as of this build. Each excerpt is that section's own opening paragraph, not a rewritten summary, so it reads like an engineering build log because that is what it is. Older entries, and the full detail behind any entry, including what was verified and how, are in the ledger itself.
 
 ## 2026-12-18
+
+**"yes to 576.2" - release titles say what changed, not the owner's words** *(ask 576, Wait, push, and release; deploy/deploy.ps1, release/scripts/Invoke-Release.ps1, release/README.md, admin guide Control Panel)*
+
+**"i want how erp gets updated, i want print bridge will auto updated in erp with new version" / "yes, add the version to print history" - PrintBridge version on prints, shown in the print history** *(ask 589, One-click flows review [346311]; db/migrations stage589_1, engines/print_agent.go, print_history.go, print_issue.go, stickers.go, three handlers, public/print-agent.js, print-agent-flow.js, view-printing.js, trade-docs.js, view-reprint.js, three guides)*
 
 **"fix the sticker issue in minn, guide. if possible else if code change requires. do it" - a refused page never prints tags twice** *(ask 588, One-click flows review [346311]; ../PrintBridge agent/internal/print/gdi_windows.go and its test, agent/internal/agent/handlers.go, public/downloads, three guides)*
 
@@ -522,8 +526,4 @@ The roadmap records the POS cancellation retry and legacy-bin Heal attribution f
 **"See what is usefule. Keep knowledge. We can use or build bring it" (three learning sites) - system design lessons kept, two gaps found** *(docs + tracker, ask 290; not committed)*
 
 **"the alert URL ... the offsite storage credentials and the second copies of the key files; the devices for 267.5; running the script that drops the 4 scratch databases; Build above" / "MFA ... Why required? Why disabled?" - scratch databases dropped; the rest needs the owner's accounts, devices or word** *(local Postgres + tracker, ask 291; not committed)*
-
-**"Can erp be made more lightweight and optimized" / "All recommended approved, build all and don't loose feature." - comments stripped as served, lighter idle workers, abandoned queries stop in Postgres** *(server + workers + db driver + guides, asks 283 and 285; not committed)*
-
-**"See telegram. Print quality is not premium. Make it more premium ... It should left aligned barcode text can be center. MRP and Item alias swap. & The Right side text alos one alignement" - a darker, crisper Seznik tag on one grid, and a way for saved templates to take it** *(sticker engine + studio + guides, ask 286; not committed)*
 

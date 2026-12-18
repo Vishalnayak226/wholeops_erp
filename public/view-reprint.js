@@ -93,7 +93,7 @@ async function loadReprintRows() {
 // copies (one run is one set), how it went out, who approved a reprint.
 function printRunNote(r) {
   const bits = [r.revision > 1 ? `revision ${r.revision}` : '', r.copies > 1 ? `${r.copies} copies${r.copy_labels ? ` (${r.copy_labels})` : ''}` : '',
-    r.outcome || '', r.approved_by ? `approved by ${r.approved_by}` : ''].filter(Boolean);
+    r.outcome || '', r.agent_version ? `PrintBridge ${r.agent_version}` : '', r.approved_by ? `approved by ${r.approved_by}` : ''].filter(Boolean);
   return bits.length ? `<div class="text-muted s-6cb285">${esc(bits.join(' · '))}</div>` : '';
 }
 

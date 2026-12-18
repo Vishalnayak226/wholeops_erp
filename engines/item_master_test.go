@@ -158,7 +158,7 @@ func TestStage89ItemMasterAskedOnce(t *testing.T) {
 	if v := batchItemValues(schemaName, "IT-2", "B89"); v["weight"] != "12.5" {
 		t.Errorf("batch values: %v", v)
 	}
-	label, err := resolveAndLogSticker(tenantID, schemaName, "IT-2", 1, "", "system", "", "GRN", "GRN-89", "B89", "", "", "", 0)
+	label, err := resolveAndLogSticker(tenantID, schemaName, "IT-2", 1, "", "system", "", "GRN", "GRN-89", "B89", "", "", "", "", 0)
 	if err != nil || label.Fields["weight"] != "12.5" {
 		t.Errorf("sticker for batch B89 prints its weight: %v / %v", label.Fields["weight"], err)
 	}

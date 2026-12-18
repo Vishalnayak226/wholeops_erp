@@ -284,10 +284,13 @@ func recordIssuedPrint(tenantID, printedBy string, p *DocumentPrint) error {
 	switch p.Channel {
 	case "agent", "qz": // "qz": a page loaded before ask 263
 		p.Outcome = PrintOutcomeSubmitted
+		p.AgentVersion = CleanAgentVersion(p.AgentVersion) // 589.1
 	case "browser":
 		p.Outcome = PrintOutcomeSentToBrowser
+		p.AgentVersion = ""
 	default:
 		p.Outcome = PrintOutcomeUnknown
+		p.AgentVersion = ""
 	}
 	p.Reprinted = p.Action == PrintActionReprint
 	p.TemplateID = templateVersionLabel(tenantID, p.TemplateID) // Stage 130.16 (74.3.4): which version printed

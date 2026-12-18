@@ -504,6 +504,25 @@ if (Test-Path -LiteralPath $snapHandover) {
     $hWhy = "docs/ai_handover.md has $hLines lines in the snapshot, over its 150-line budget (doclint handover-budget): move released §6 entries, word for word, to the top of the list in the newest dated file under docs/archive/handovers/, and point their links to the archive at the archive itself"
     if ($hLines -gt 150) { if ($DryRun) { $script:dryStops.Add("G0 $hWhy"); Note "dry run goes on: $hWhy" } else { Stop-Release $hWhy } }
 }
+# 576.2: clients read a release by its ledger headings' plain lines - the words after
+# the owner's quoted ones, which deploy.ps1 cuts at the first comma, semicolon or colon
+# and at 32 characters. 0.50.0 read "All recomeneded yes. & Is all..." and 0.51.4 "A
+# refused page never prints...". Every section this release adds needs a plain line
+# that is read whole. Same pattern as Get-ReleaseSummary in deploy/deploy.ps1.
+$ownerWords = '^\s*(?:"[^"]*"\s*(?:\([^)]*\)\s*)?(?:/|\+|,)?\s*)+[-:' + [char]0x2014 + [char]0x2013 + ']\s+(\S.*)$'
+$titleBad = @(foreach ($h in @((Invoke-Git @('diff', 'HEAD', '--', 'docs/project_ledger.md') $wt) | Where-Object { $_ -match '^\+## \d+\. ' })) {
+    $sec = [regex]::Match($h, '^\+## (\d+)\.').Groups[1].Value
+    $t = ($h -replace '^\+## \d+\.\s*', '') -replace '\s*\(\d{4}-.*$', ''
+    $plain = if ($t -match $ownerWords) { $Matches[1] } elseif ($t.StartsWith('"')) { '' } else { $t }
+    $first = ((($plain -replace '"', '') -replace 'https?://\S+', '') -split '[:;,]', 2)[0].Trim()
+    if (-not $first) { "section $sec has no plain line after the owner's words" }
+    elseif ($first.Length -gt 32) { "section $sec reads `"$first`" ($($first.Length) characters)" }
+})
+if ($titleBad.Count) {
+    $tWhy = "docs/project_ledger.md: clients see each new section's plain line as the release title, 32 characters at most before its first comma, semicolon or colon (576.2). Rewrite the heading as `"owner's words`" - <what changed for clients>, then run Release with -SameSnapshot -Refresh docs/project_ledger.md: $($titleBad -join '; ')"
+    if ($DryRun) { $script:dryStops.Add("G1 $tWhy"); Note "dry run goes on: $tWhy" } else { Stop-Release $tWhy }
+}
+Note "release title: $(if ($titleBad.Count) { "$($titleBad.Count) heading(s) to fix" } else { 'every new ledger heading has a plain line clients can read whole' })"
 
 # ------------------------------------------------------------- G2 line endings
 # git apply / some editors write CRLF under core.autocrlf=true; the doc

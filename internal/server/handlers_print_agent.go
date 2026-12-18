@@ -113,7 +113,8 @@ func handleAgentPrintPayload(w http.ResponseWriter, r *http.Request) {
 		SourceDocID    string                         `json:"source_doc_id"`
 		CopiesOverride map[string]int                 `json:"copies_override"`
 		Lines          []engines.StickerLineSelection `json:"lines"`
-		RequestKey     string                         `json:"request_key"` // Stage 55.19
+		RequestKey     string                         `json:"request_key"`   // Stage 55.19
+		AgentVersion   string                         `json:"agent_version"` // 589.1: kept on the sticker history
 		// Stage 98.4: which computer is printing, for which store and kind of
 		// print, so its own chosen printer is used.
 		Computer  string `json:"computer"`
@@ -169,13 +170,13 @@ func handleAgentPrintPayload(w http.ResponseWriter, r *http.Request) {
 			// "print the whole document" and "print one line" the same
 			// request shape. Resolved by the same stickerSelections helper
 			// the browser-fallback handler uses.
-			labels, sErr = engines.PrintStickersForDocument(tenantID, req.SourceDoctype, req.SourceDocID, printer.Code, userID, req.Reprint, stickerSelections(req.Lines, req.SKUs, req.CopiesOverride), engines.StickerPrintOptions{RequestKey: req.RequestKey})
+			labels, sErr = engines.PrintStickersForDocument(tenantID, req.SourceDoctype, req.SourceDocID, printer.Code, userID, req.Reprint, stickerSelections(req.Lines, req.SKUs, req.CopiesOverride), engines.StickerPrintOptions{RequestKey: req.RequestKey, AgentVersion: req.AgentVersion})
 		} else {
 			if len(req.SKUs) == 0 {
 				writeAPIErrorGeneric(w, r, http.StatusUnprocessableEntity, "Field 'skus' is required for a sticker print")
 				return
 			}
-			labels, sErr = engines.PrintStickers(tenantID, req.SKUs, printer.Code, userID, req.Reprint, req.Copies, engines.StickerPrintOptions{RequestKey: req.RequestKey})
+			labels, sErr = engines.PrintStickers(tenantID, req.SKUs, printer.Code, userID, req.Reprint, req.Copies, engines.StickerPrintOptions{RequestKey: req.RequestKey, AgentVersion: req.AgentVersion})
 		}
 		if sErr != nil {
 			writeEngineError(w, r, sErr, http.StatusUnprocessableEntity)
@@ -404,13 +405,15 @@ func handleAgentPrintLog(w http.ResponseWriter, r *http.Request) {
 			// that print went out, for the sticker print history; the tries
 			// themselves are already in this log, so nothing is added to it.
 			StickerRequest string `json:"sticker_request"`
+			// 589.1: the PrintBridge release that printed it.
+			AgentVersion string `json:"agent_version"`
 		}
 		if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
 			writeAPIErrorGeneric(w, r, http.StatusUnprocessableEntity, "Invalid request payload")
 			return
 		}
 		if req.StickerRequest != "" {
-			if err := engines.MarkStickerPrint(tenantID, userID, req.StickerRequest, req.Status == engines.StickerPrintFailed, req.ErrorDetail); err != nil {
+			if err := engines.MarkStickerPrint(tenantID, userID, req.StickerRequest, req.Status == engines.StickerPrintFailed, req.ErrorDetail, req.AgentVersion); err != nil {
 				writeAPIErrorGeneric(w, r, http.StatusInternalServerError, err.Error())
 				return
 			}
@@ -421,7 +424,7 @@ func handleAgentPrintLog(w http.ResponseWriter, r *http.Request) {
 			req.OSPrinterName = req.LegacyPrinterName
 		}
 		if err := engines.LogPrintJob(tenantID, req.JobType, req.DocumentRef, req.PrinterCode,
-			req.OSPrinterName, req.Format, req.Copies, userID, req.Status, req.ErrorDetail); err != nil {
+			req.OSPrinterName, req.Format, req.Copies, userID, req.Status, req.ErrorDetail, req.AgentVersion); err != nil {
 			writeAPIErrorGeneric(w, r, http.StatusInternalServerError, err.Error())
 			return
 		}

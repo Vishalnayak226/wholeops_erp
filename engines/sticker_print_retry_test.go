@@ -96,7 +96,7 @@ func TestStickerHistorySaysAPrintFailed(t *testing.T) {
 	}
 	mark := func(user, key string, failed bool, detail string) {
 		t.Helper()
-		if err := MarkStickerPrint(tenantID, user, key, failed, detail); err != nil {
+		if err := MarkStickerPrint(tenantID, user, key, failed, detail, ""); err != nil {
 			t.Fatal(err)
 		}
 	}

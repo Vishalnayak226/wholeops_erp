@@ -391,7 +391,7 @@ async function renderStickerPrintTab(container) {
         <tr>
           <td class="s-355794">${escapeHTMLText(h.sku)}</td>
           <td class="s-355794">${escapeHTMLText(h.barcode)}</td>
-          <td>${escapeHTMLText(h.printer_code)}${h.outcome === 'Failed' ? ` <span class="badge badge-danger" title="${escapeHTMLText(h.error_detail || '')}">Failed</span>` : ''}</td>
+          <td>${escapeHTMLText(h.printer_code)}${h.outcome === 'Failed' ? ` <span class="badge badge-danger" title="${escapeHTMLText(h.error_detail || '')}">Failed</span>` : ''}${h.agent_version ? `<div class="text-muted s-6cb285">PrintBridge ${escapeHTMLText(h.agent_version)}</div>` : ''}</td>
           <td>${escapeHTMLText(h.printed_by)}</td>
           <td>${escapeHTMLText(h.copies)}</td>
           <td>${copyableCell(h.source_doc_id ? `${h.source_doctype} ${h.source_doc_id}` : '', h.source_doc_id)}</td>
@@ -1457,5 +1457,8 @@ function stickerPrintBody(payload) {
     stickerPendingPrint.set(json, crypto.randomUUID ? crypto.randomUUID() : `${Date.now()}-${Math.random()}`);
   }
   const requestKey = stickerPendingPrint.get(json);
-  return { body: JSON.stringify({ ...payload, request_key: requestKey }), key: json, requestKey };
+  // 589.1: the PrintBridge release on this PC, for the print history; not
+  // part of the key, so a retry after PrintBridge updates is the same print.
+  const agentVersion = window.PrintAgent?.release ? window.PrintAgent.release() : '';
+  return { body: JSON.stringify({ ...payload, request_key: requestKey, agent_version: agentVersion }), key: json, requestKey };
 }

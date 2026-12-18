@@ -698,10 +698,13 @@ async function logPrint(txn, id, doc, action, reason = '', extra = {}) {
     const labels = doc.fields?.print_profile?.copy_labels || [];
     let channel = '';
     try { const r = await window.loadViewModule('./print-routing.js'); channel = r.lastPrint.channel; r.lastPrint.channel = ''; } catch (e) { /* unknown */ }
+    // 589.1: which PrintBridge release printed it (the server keeps it for an agent print only).
+    const agentVersion = channel === 'agent' && window.PrintAgent?.releaseWithin ? await window.PrintAgent.releaseWithin(1500) : '';
     await window.apiFetch(`/api/v1/print/document/${encodeURIComponent(txn)}/${encodeURIComponent(id)}/log`, {
       method: 'POST',
       body: JSON.stringify({ action, number: doc.number || '', title: doc.title || '', store: doc.store?.code || '', reprint_reason: reason,
-        copies: Math.max(1, labels.length), copy_labels: labels, template_id: extra.templateId || '', channel, approval_id: doc.issue?.approved_request || '' })
+        copies: Math.max(1, labels.length), copy_labels: labels, template_id: extra.templateId || '', channel, approval_id: doc.issue?.approved_request || '',
+        agent_version: agentVersion })
     });
   } catch (e) {
     console.debug('[print] could not record the print', e);

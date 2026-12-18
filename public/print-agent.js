@@ -162,6 +162,17 @@
   var pending = {};          // uid -> {resolve, reject, timer}
   var certificatePEM = null;
   var trayVersion = null;
+  // 589.1: PrintBridge's own release (0.3.5; trayVersion is the protocol's),
+  // read once per connection for the print history. Connecting never waits
+  // for it, so a print never does. An agent before 0.2.0 has none.
+  var agentRelease = '', releaseRead = null;
+  function readRelease() {
+    agentRelease = '';
+    releaseRead = send('printbridge.version', null).then(function (v) {
+      agentRelease = /^[0-9.]{1,20}$/.test(String(v || '')) ? String(v) : '';
+      return agentRelease;
+    }, function () { return ''; });
+  }
 
   function newUID() {
     // Same 6-char base36 shape qz-tray.js uses; only needs to be unique
@@ -545,6 +556,7 @@
       return sendCertificate();
     }).then(function () {
       connecting = null;
+      readRelease();
       askUpdate();
       return true;
     }).catch(function (err) {
@@ -604,6 +616,13 @@
     agentVersion: function () { return connect().then(function () { return send('printbridge.version', null); }); },
     // 203.3: what the last update check found ({current, latest, status}), or null.
     updateStatus: function () { return lastUpdate; },
+    // 589.1: the connected PrintBridge's release for the print history: now
+    // ('' until it has answered), or once it has, waiting at most ms.
+    release: function () { return agentRelease; },
+    releaseWithin: function (ms) {
+      if (!releaseRead) return Promise.resolve('');
+      return Promise.race([releaseRead, new Promise(function (done) { setTimeout(function () { done(agentRelease); }, ms); })]);
+    },
     printItems: printItems,
     // Exposed for the self-test in the Configure Printers screen, which
     // proves the signing chain end-to-end before an operator relies on it.

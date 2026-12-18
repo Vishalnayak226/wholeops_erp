@@ -44,6 +44,8 @@ func handlePrintDocumentLog(w http.ResponseWriter, r *http.Request) {
 		ApprovalID string   `json:"approval_id"`
 		Channel    string   `json:"channel"`
 		Check      bool     `json:"check"` // reprint control's check before printing; nothing is logged
+		// 589.1: the PrintBridge release that printed it (kept for an agent print only).
+		AgentVersion string `json:"agent_version"`
 	}
 	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
 		writeAPIErrorGeneric(w, r, http.StatusBadRequest, "Invalid request body")
@@ -55,7 +57,7 @@ func handlePrintDocumentLog(w http.ResponseWriter, r *http.Request) {
 		Txn: txn, Doctype: doctype, DocID: r.PathValue("id"), Number: req.Number, Title: req.Title, Store: req.Store,
 		Action: strings.TrimSpace(req.Action), ReprintReason: req.ReprintReason, Printer: req.Printer,
 		Copies: req.Copies, CopyLabels: strings.Join(req.CopyLabels, " / "), TemplateID: req.TemplateID, ReasonCode: req.ReasonCode,
-		ApprovalID: req.ApprovalID, Channel: req.Channel, MayReprint: mayReprint, CheckOnly: req.Check,
+		ApprovalID: req.ApprovalID, Channel: req.Channel, MayReprint: mayReprint, CheckOnly: req.Check, AgentVersion: req.AgentVersion,
 	})
 	if err != nil {
 		writeEngineError(w, r, err, http.StatusUnprocessableEntity)

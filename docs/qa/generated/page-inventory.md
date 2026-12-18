@@ -251,9 +251,9 @@ Owners: not in the plan's table. Live inspection: not recorded.
 
 | Method | Route | Handler | Gate | Capability | Roles | Command | Tests |
 |---|---|---|---|---|---|---|---|
-| GET | `/api/v1/print/agent/log` | `handleAgentPrintLog` | stickers | signed-in: stickers.default | every signed-in role | `GetPrintJobLog`, `MarkStickerPrint` +1 | `engines/failure_modes_test.go` +1 |
-| POST | `/api/v1/print/agent/log` | `handleAgentPrintLog` | stickers | signed-in: stickers.default | every signed-in role | `GetPrintJobLog`, `MarkStickerPrint` +1 | `engines/failure_modes_test.go` +1 |
-| POST | `/api/v1/print/agent/payload` | `handleAgentPrintPayload` | stickers | signed-in: stickers.default | every signed-in role | `ListAgentPrinters`, `PrintKindForJob` +12 | `internal/server/request_envelope_test.go` +9 |
+| GET | `/api/v1/print/agent/log` | `handleAgentPrintLog` | stickers | signed-in: stickers.default | every signed-in role | `GetPrintJobLog`, `MarkStickerPrint` +1 | `engines/failure_modes_test.go` +2 |
+| POST | `/api/v1/print/agent/log` | `handleAgentPrintLog` | stickers | signed-in: stickers.default | every signed-in role | `GetPrintJobLog`, `MarkStickerPrint` +1 | `engines/failure_modes_test.go` +2 |
+| POST | `/api/v1/print/agent/payload` | `handleAgentPrintPayload` | stickers | signed-in: stickers.default | every signed-in role | `ListAgentPrinters`, `PrintKindForJob` +12 | `internal/server/request_envelope_test.go` +10 |
 
 ### `public/print-agent.js`
 
@@ -485,7 +485,7 @@ Owners: not in the plan's table. Live inspection: not recorded.
 
 | Method | Route | Handler | Gate | Capability | Roles | Command | Tests |
 |---|---|---|---|---|---|---|---|
-| POST | `/api/v1/print/document/{txn}/{id}/log` | `handlePrintDocumentLog` |  | signed-in: doc.default | every signed-in role | `PrintTxnDoctype`, `PrintRecordData` +1 | `internal/server/location_scope_test.go` +3 |
+| POST | `/api/v1/print/document/{txn}/{id}/log` | `handlePrintDocumentLog` |  | signed-in: doc.default | every signed-in role | `PrintTxnDoctype`, `PrintRecordData` +1 | `internal/server/location_scope_test.go` +4 |
 | POST | `/api/v1/print/document/{txn}/{id}/reprint-request` | `handleRequestReprint` |  | signed-in: doc.default | every signed-in role | `PrintTxnDoctype`, `PrintRecordData` +1 | `internal/server/location_scope_test.go` +2 |
 | POST | `/api/v1/print/document/{txn}/{id}/send` | `handlePrintDocumentSend` |  | signed-in: doc.default | every signed-in role | `PrintTxnDoctype`, `PrintRecordData` +3 | `engines/channel_shipping_test.go` +13 |
 | GET | `/api/v1/print/document/{txn}/{id}` | `handlePrintDocument` |  | signed-in: doc.default | every signed-in role | `PrintTxnDoctype`, `PrintRecordData` +5 | `internal/server/location_scope_test.go` +4 |
@@ -552,7 +552,7 @@ Owners: M01, M30. Live inspection: not recorded.
 | GET | `/api/v1/admin/tenant/module-entitlements` | `handleGetModuleEntitlements` |  | admin: admin.tenant | Super Admin | `IsSuperAdmin`, `ListModuleEntitlements` | `internal/server/platform_lockdown_test.go` +4 |
 | POST | `/api/v1/admin/tenant/package/impact` | `handlePackageImpact` |  | admin: admin.tenant | Super Admin | `ImpactOfPackages` | `engines/saas_subscription_test.go` |
 | POST | `/api/v1/admin/tenant/package` | `handleSetTenantPackage` |  | admin: admin.tenant | Super Admin | `TransitionTenantPackages`, `ListModuleEntitlements` | `internal/server/package_selection_test.go` +5 |
-| POST | `/api/v1/admin/tenant/provision` | `handleProvisionTenant` |  | admin: admin.tenant | Super Admin | `ProvisionTenantSchema`, `ApplyPackageSelection` +1 | `internal/server/platform_lockdown_test.go` +189 |
+| POST | `/api/v1/admin/tenant/provision` | `handleProvisionTenant` |  | admin: admin.tenant | Super Admin | `ProvisionTenantSchema`, `ApplyPackageSelection` +1 | `internal/server/platform_lockdown_test.go` +190 |
 | GET | `/api/v1/admin/tenants` | `handleListTenants` |  | admin: admin.tenants | Super Admin | - | `internal/server/platform_lockdown_test.go` |
 | ANY | `/api/v1/approval/rules` | `handleApprovalRules` |  | signed-in: approval.default | every signed-in role | `GetApprovalRules`, `UpsertApprovalRule` +1 | `engines/asset_cwip_test.go` +6 |
 | ANY | `/api/v1/doc/{doctype}` | `handleGenericDoc` |  | signed-in: doc.default | every signed-in role | `SupplierCodeForUser`, `ModuleForDoctype` +109 | `internal/server/action_only_status_test.go` +232 |
@@ -2237,9 +2237,9 @@ Owners: M27. Live inspection: not recorded.
 | ANY | `/api/v1/doc/{doctype}` | `handleGenericDoc` |  | signed-in: doc.default | every signed-in role | `SupplierCodeForUser`, `ModuleForDoctype` +109 | `internal/server/action_only_status_test.go` +232 |
 | GET | `/api/v1/print/agent/printers` | `handleAgentPrinters` | stickers | signed-in: stickers.default | every signed-in role | `ListAgentPrinters` | `engines/data_healer_printer_name_test.go` +2 |
 | GET | `/api/v1/stickers/documents` | `handleStickerSourceDocs` | stickers | signed-in: stickers.default | every signed-in role | `DoctypeIsTransaction`, `SearchStickerSourceDocs` | `engines/gate_entry_test.go` +3 |
-| GET | `/api/v1/stickers/history` | `handlePrintHistory` | stickers | signed-in: stickers.default | every signed-in role | `GetPrintHistory` | `engines/sticker_document_source_test.go` +1 |
+| GET | `/api/v1/stickers/history` | `handlePrintHistory` | stickers | signed-in: stickers.default | every signed-in role | `GetPrintHistory` | `engines/print_agent_version_test.go` +2 |
 | GET | `/api/v1/stickers/preview` | `handlePreviewStickers` | stickers | signed-in: stickers.default | every signed-in role | `PreviewDocumentStickerLines` | `engines/sticker_document_source_test.go` |
-| POST | `/api/v1/stickers/print` | `handlePrintStickers` | stickers | signed-in: stickers.default | every signed-in role | `PrintStickersForDocument`, `SKUSelections` +2 | `engines/sticker_document_source_test.go` +3 |
+| POST | `/api/v1/stickers/print` | `handlePrintStickers` | stickers | signed-in: stickers.default | every signed-in role | `PrintStickersForDocument`, `SKUSelections` +2 | `engines/print_agent_version_test.go` +4 |
 
 ### `public/view-privacy-requests.js`
 
@@ -2451,7 +2451,7 @@ Owners: M27. Live inspection: not recorded.
 | Method | Route | Handler | Gate | Capability | Roles | Command | Tests |
 |---|---|---|---|---|---|---|---|
 | ANY | `/api/v1/doc/{doctype}` | `handleGenericDoc` |  | signed-in: doc.default | every signed-in role | `SupplierCodeForUser`, `ModuleForDoctype` +109 | `internal/server/action_only_status_test.go` +232 |
-| GET | `/api/v1/print/history` | `handleDocumentPrintHistory` |  | signed-in: doc.default | every signed-in role | `EnabledModuleDoctypes`, `ListDocumentPrints` | `engines/print_history_test.go` |
+| GET | `/api/v1/print/history` | `handleDocumentPrintHistory` |  | signed-in: doc.default | every signed-in role | `EnabledModuleDoctypes`, `ListDocumentPrints` | `engines/print_agent_version_test.go` +1 |
 
 ### `public/view-returns.js`
 
@@ -3259,9 +3259,9 @@ Integration, device, webhook or customer-link routes, calls built in a way the s
 | GET | `/api/v1/print/qz/assignments` | `handleAgentPrinterChoices` | stickers | signed-in: stickers.default | every signed-in role | `PrinterChoices`, `ListAgentPrinters` +4 | `engines/data_healer_printer_name_test.go` +2 |
 | POST | `/api/v1/print/qz/assignments` | `handleAgentPrinterChoices` | stickers | signed-in: stickers.default | every signed-in role | `PrinterChoices`, `ListAgentPrinters` +4 | `engines/data_healer_printer_name_test.go` +2 |
 | GET | `/api/v1/print/qz/certificate` | `handleAgentCertificate` | stickers | signed-in: stickers.default | every signed-in role | `AgentCertificatePEM` | `engines/print_agent_test.go` |
-| GET | `/api/v1/print/qz/log` | `handleAgentPrintLog` | stickers | signed-in: stickers.default | every signed-in role | `GetPrintJobLog`, `MarkStickerPrint` +1 | `engines/failure_modes_test.go` +1 |
-| POST | `/api/v1/print/qz/log` | `handleAgentPrintLog` | stickers | signed-in: stickers.default | every signed-in role | `GetPrintJobLog`, `MarkStickerPrint` +1 | `engines/failure_modes_test.go` +1 |
-| POST | `/api/v1/print/qz/payload` | `handleAgentPrintPayload` | stickers | signed-in: stickers.default | every signed-in role | `ListAgentPrinters`, `PrintKindForJob` +12 | `engines/customer_reference_test.go` +8 |
+| GET | `/api/v1/print/qz/log` | `handleAgentPrintLog` | stickers | signed-in: stickers.default | every signed-in role | `GetPrintJobLog`, `MarkStickerPrint` +1 | `engines/failure_modes_test.go` +2 |
+| POST | `/api/v1/print/qz/log` | `handleAgentPrintLog` | stickers | signed-in: stickers.default | every signed-in role | `GetPrintJobLog`, `MarkStickerPrint` +1 | `engines/failure_modes_test.go` +2 |
+| POST | `/api/v1/print/qz/payload` | `handleAgentPrintPayload` | stickers | signed-in: stickers.default | every signed-in role | `ListAgentPrinters`, `PrintKindForJob` +12 | `engines/customer_reference_test.go` +9 |
 | GET | `/api/v1/print/qz/printers` | `handleAgentPrinters` | stickers | signed-in: stickers.default | every signed-in role | `ListAgentPrinters` | `engines/data_healer_printer_name_test.go` +2 |
 | POST | `/api/v1/print/qz/sign` | `handleAgentSign` | stickers | signed-in: stickers.default | every signed-in role | `AgentSignRequest` | `engines/print_agent_test.go` |
 | GET | `/api/v1/procurement/purchase-jobs/{id}` | `handleGetPurchaseJob` | procurement | signed-in: procurement.default | every signed-in role | `GetPurchaseJob` | `engines/procurement_purchase_to_store_test.go` +1 |

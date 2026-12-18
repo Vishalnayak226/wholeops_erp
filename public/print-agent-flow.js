@@ -16,9 +16,11 @@ export async function agentTryConnect(silent = true) {
 
 // Records what actually reached the printer. Best-effort: a failed log write
 // must never surface as a failed print, because the label is already out.
+// 589.1: each row says which PrintBridge release printed it.
 export async function agentLogJob(entry) {
   try {
-    await apiFetch('/api/v1/print/agent/log', { method: 'POST', body: JSON.stringify(entry) });
+    const agentVersion = window.PrintAgent?.releaseWithin ? await window.PrintAgent.releaseWithin(1500) : '';
+    await apiFetch('/api/v1/print/agent/log', { method: 'POST', body: JSON.stringify({ ...entry, agent_version: agentVersion }) });
   } catch (err) {
     console.debug('[PrintBridge] print log write failed', err);
   }

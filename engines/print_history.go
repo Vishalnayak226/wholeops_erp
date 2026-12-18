@@ -47,9 +47,12 @@ type DocumentPrint struct {
 	ApprovedBy string `json:"approved_by,omitempty"`
 	Checksum   string `json:"checksum,omitempty"`
 	Outcome    string `json:"outcome,omitempty"`
-	Channel    string `json:"-"` // agent or browser, as the page printed it ("qz" from a page loaded before ask 263)
-	MayReprint bool   `json:"-"` // the handler's DocumentReprint permission
-	CheckOnly  bool   `json:"-"` // check reprint control only: nothing is frozen or logged
+	// 589.1: the PrintBridge release that printed it; kept only for a print
+	// that went out through PrintBridge.
+	AgentVersion string `json:"agent_version,omitempty"`
+	Channel      string `json:"-"` // agent or browser, as the page printed it ("qz" from a page loaded before ask 263)
+	MayReprint   bool   `json:"-"` // the handler's DocumentReprint permission
+	CheckOnly    bool   `json:"-"` // check reprint control only: nothing is frozen or logged
 }
 
 // RecordDocumentPrint writes one document print. A reprint needs its reason.
@@ -83,13 +86,13 @@ func RecordDocumentPrint(tenantID, printedBy string, p DocumentPrint) error {
 	_, err = db.DB.Exec(fmt.Sprintf(`
 		INSERT INTO %s.print_job_log
 		  (job_type, document_ref, os_printer_name, copies, printed_by, status, txn, doctype, doc_id, doc_number, doc_title, store, print_action, reprint_reason,
-		   doc_revision, is_reprint, template_id, copy_labels, reason_code, approval_id, approved_by, payload_checksum, requested_count, outcome)
+		   doc_revision, is_reprint, template_id, copy_labels, reason_code, approval_id, approved_by, payload_checksum, requested_count, outcome, agent_version)
 		VALUES ('Document', $1, NULLIF($2, ''), $12, $3, 'Submitted', $4, $5, $6, $7, $8, NULLIF($9, ''), $10, NULLIF($11, ''),
-		   NULLIF($13, 0), $14, NULLIF($15, ''), NULLIF($16, ''), NULLIF($17, ''), NULLIF($18, ''), NULLIF($19, ''), NULLIF($20, ''), $12, $21)`, schema),
+		   NULLIF($13, 0), $14, NULLIF($15, ''), NULLIF($16, ''), NULLIF($17, ''), NULLIF($18, ''), NULLIF($19, ''), NULLIF($20, ''), $12, $21, NULLIF($22, ''))`, schema),
 		clip(firstNonEmpty(p.Number, p.DocID), 200), clip(p.Printer, 255), clip(printedBy, 200), clip(p.Txn, 100), clip(p.Doctype, 100),
 		clip(p.DocID, 200), clip(p.Number, 200), clip(p.Title, 200), clip(p.Store, 100), p.Action, clip(p.ReprintReason, 500),
 		p.Copies, p.Revision, p.Reprinted, clip(p.TemplateID, 100), clip(p.CopyLabels, 300), clip(p.ReasonCode, 40), clip(p.ApprovalID, 100),
-		clip(p.ApprovedBy, 200), p.Checksum, p.Outcome)
+		clip(p.ApprovedBy, 200), p.Checksum, p.Outcome, p.AgentVersion)
 	return err
 }
 
@@ -114,7 +117,7 @@ func ListDocumentPrints(tenantID string, f DocumentPrintFilter) ([]DocumentPrint
 		SELECT id, COALESCE(txn, ''), doctype, COALESCE(doc_id, ''), COALESCE(doc_number, ''), COALESCE(doc_title, ''),
 		       COALESCE(store, ''), COALESCE(print_action, ''), COALESCE(reprint_reason, ''), COALESCE(os_printer_name, qz_printer_name, ''),
 		       COALESCE(printed_by, ''), printed_at, COALESCE(doc_revision, 0), is_reprint, copies, COALESCE(copy_labels, ''),
-		       COALESCE(approved_by, ''), COALESCE(payload_checksum, ''), COALESCE(outcome, '')
+		       COALESCE(approved_by, ''), COALESCE(payload_checksum, ''), COALESCE(outcome, ''), COALESCE(agent_version, '')
 		  FROM %s.print_job_log
 		 WHERE doctype IS NOT NULL AND ($1 = '' OR doctype = $1)
 		   AND ($2 = '%%%%' OR LOWER(COALESCE(doc_number, '') || ' ' || COALESCE(doc_id, '') || ' ' || COALESCE(doc_title, '') || ' ' || COALESCE(printed_by, '')) LIKE $2)
@@ -128,7 +131,7 @@ func ListDocumentPrints(tenantID string, f DocumentPrintFilter) ([]DocumentPrint
 	for rows.Next() {
 		var p DocumentPrint
 		if err := rows.Scan(&p.ID, &p.Txn, &p.Doctype, &p.DocID, &p.Number, &p.Title, &p.Store, &p.Action, &p.ReprintReason,
-			&p.Printer, &p.PrintedBy, &p.PrintedAt, &p.Revision, &p.Reprinted, &p.Copies, &p.CopyLabels, &p.ApprovedBy, &p.Checksum, &p.Outcome); err != nil {
+			&p.Printer, &p.PrintedBy, &p.PrintedAt, &p.Revision, &p.Reprinted, &p.Copies, &p.CopyLabels, &p.ApprovedBy, &p.Checksum, &p.Outcome, &p.AgentVersion); err != nil {
 			return nil, err
 		}
 		out = append(out, p)

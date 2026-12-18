@@ -312,7 +312,7 @@ func TestStage4988PrinterUnavailableIsNotOfferedAndAFailureIsLogged(t *testing.T
 			t.Fatal("an inactive printer is offered for printing")
 		}
 	}
-	if err := LogPrintJob("default", "Shipping Label", "TEST-FM4988-LBL", "TEST-FM4988-PRN", "Zebra", "ZPL", 1, "tester", "Failed", "printer offline"); err != nil {
+	if err := LogPrintJob("default", "Shipping Label", "TEST-FM4988-LBL", "TEST-FM4988-PRN", "Zebra", "ZPL", 1, "tester", "Failed", "printer offline", ""); err != nil {
 		t.Fatal(err)
 	}
 	log, err := GetPrintJobLog("default", 50)

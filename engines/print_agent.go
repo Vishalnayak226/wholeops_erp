@@ -366,7 +366,7 @@ func ListAgentPrinters(tenantID string) ([]AgentPrinter, error) {
 // label they just printed, so the error is returned for the caller to note
 // but the print itself is already away.
 func LogPrintJob(tenantID, jobType, documentRef, printerCode, osPrinterName, format string,
-	copies int, printedBy, status, errorDetail string) error {
+	copies int, printedBy, status, errorDetail, agentVersion string) error {
 	schema, err := db.GetTenantSchema(tenantID)
 	if err != nil {
 		return err
@@ -379,10 +379,24 @@ func LogPrintJob(tenantID, jobType, documentRef, printerCode, osPrinterName, for
 	}
 	_, err = db.DB.Exec(fmt.Sprintf(`
 		INSERT INTO %s.print_job_log
-		  (job_type, document_ref, printer_code, os_printer_name, print_format, copies, printed_by, status, error_detail)
-		VALUES ($1, $2, $3, $4, $5, $6, $7, $8, NULLIF($9, ''))`, schema),
-		jobType, documentRef, printerCode, osPrinterName, format, copies, printedBy, status, errorDetail)
+		  (job_type, document_ref, printer_code, os_printer_name, print_format, copies, printed_by, status, error_detail, agent_version)
+		VALUES ($1, $2, $3, $4, $5, $6, $7, $8, NULLIF($9, ''), NULLIF($10, ''))`, schema),
+		jobType, documentRef, printerCode, osPrinterName, format, copies, printedBy, status, errorDetail, CleanAgentVersion(agentVersion))
 	return err
+}
+
+// 589.1: the PrintBridge release that printed a job, as the page read it
+// from the PC's agent. The page is not trusted to send a version: anything
+// but a plain release number (0.3.5) is kept as no version.
+var agentVersionPattern = regexp.MustCompile(`^[0-9]{1,4}(\.[0-9]{1,4}){1,3}$`)
+
+// CleanAgentVersion returns v when it is a release number, else "".
+func CleanAgentVersion(v string) string {
+	v = strings.TrimSpace(v)
+	if !agentVersionPattern.MatchString(v) {
+		return ""
+	}
+	return v
 }
 
 // PrintJobLogEntry is one row of the print audit trail.
@@ -397,6 +411,7 @@ type PrintJobLogEntry struct {
 	Status        string    `json:"status"`
 	ErrorDetail   string    `json:"error_detail"`
 	PrintedAt     time.Time `json:"printed_at"`
+	AgentVersion  string    `json:"agent_version,omitempty"` // 589.1
 }
 
 // GetPrintJobLog returns the most recent print jobs, newest first.
@@ -411,7 +426,7 @@ func GetPrintJobLog(tenantID string, limit int) ([]PrintJobLogEntry, error) {
 	rows, err := db.DB.Query(fmt.Sprintf(`
 		SELECT job_type, COALESCE(document_ref, ''), COALESCE(printer_code, ''),
 		       COALESCE(os_printer_name, qz_printer_name, ''), COALESCE(print_format, ''), copies,
-		       COALESCE(printed_by, ''), status, COALESCE(error_detail, ''), printed_at
+		       COALESCE(printed_by, ''), status, COALESCE(error_detail, ''), printed_at, COALESCE(agent_version, '')
 		FROM %s.print_job_log
 		ORDER BY printed_at DESC
 		LIMIT $1`, schema), limit)
@@ -424,7 +439,7 @@ func GetPrintJobLog(tenantID string, limit int) ([]PrintJobLogEntry, error) {
 	for rows.Next() {
 		var e PrintJobLogEntry
 		if err := rows.Scan(&e.JobType, &e.DocumentRef, &e.PrinterCode, &e.OSPrinterName,
-			&e.Format, &e.Copies, &e.PrintedBy, &e.Status, &e.ErrorDetail, &e.PrintedAt); err != nil {
+			&e.Format, &e.Copies, &e.PrintedBy, &e.Status, &e.ErrorDetail, &e.PrintedAt, &e.AgentVersion); err != nil {
 			return nil, err
 		}
 		entries = append(entries, e)

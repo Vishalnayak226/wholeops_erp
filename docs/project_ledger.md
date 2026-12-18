@@ -44,6 +44,25 @@ Started as a static, client-side HTML dashboard. Brand/Style data lived in a moc
 > This file carries the project genesis/architecture sections plus SS 63 onward.
 > Append new Stage sections here as usual.
 
+> **Section headings** read `## N. "the owner's words" - what changed for clients (date, ask n, session; files)`.
+> Clients see the plain line after the quoted words as the release title, cut at its first comma,
+> semicolon or colon and at 32 characters, so that part is read whole: "the till bill flows to its paper",
+> not "a refused page never prints tags twice". The Release click stops on a heading that breaks this (576.2).
+
+## 706. "yes to 576.2" - release titles say what changed, not the owner's words (2026-12-18, ask 576, Wait, push, and release; deploy/deploy.ps1, release/scripts/Invoke-Release.ps1, release/README.md, admin guide Control Panel)
+
+- **Judged:** clients read a release by its *What changed* line (Settings › Platform › Releases), which `deploy.ps1` cuts from the ledger headings in the release commit. Those headings start with the owner's quoted words, so 0.50.0 read "All recomeneded yes. & Is all…", and 0.51.0's rerun commit made it "7 files changed · …". Every heading already has a plain line after the quotes; the fix shows that line.
+- **Built (576.2):** `Get-ReleaseSummary` takes the plain line after the owner's words, and leaves out "N files changed", "Items …" and "0.51.0 live on app and minn" whenever the release names a real change. Release.cmd gained gate G1 Release title: right after the snapshot it stops on a new ledger heading with no plain line, or one over 32 characters before its first comma, and says to rerun with `-SameSnapshot -Refresh docs/project_ledger.md`. Gate row in `release/README.md`, the heading note above, and the Releases paragraph of the Control Panel admin guide.
+- **Verified:** ready check green (readers in seven packages, layout, brain, doclint; no Go changed). The summary on the real history since 0.50.0's records reads "A refused page never prints… · Vendor GSTIN required is a… · The till bill flows to its paper +6 more"; G1 passes the tree's one new heading (§705, 29 characters). The live proof is the next release's row on app.
+- Item ids: micro_checklist 576.2, the ask 576 run header.
+
+## 705. "i want how erp gets updated, i want print bridge will auto updated in erp with new version" / "yes, add the version to print history" - PrintBridge version on prints, shown in the print history (2026-12-18, ask 589, One-click flows review [346311]; db/migrations stage589_1, engines/print_agent.go, print_history.go, print_issue.go, stickers.go, three handlers, public/print-agent.js, print-agent-flow.js, view-printing.js, trade-docs.js, view-reprint.js, three guides)
+
+- **Judged:** PrintBridge already updates itself the way the ERP does. An open page sees a new build and reloads at a quiet moment, and the next print or Sticker Printing has the agent fetch the signed installer from that ERP and replace itself (203.3), with nothing to click or download. The owner's *"Not ask aging the download link"* is how it already works; it was answered in chat. The one gap was that the ERP could not tell which version a PC runs, so 588.1 could not be confirmed from minn's tables.
+- **Built (589.1):** an `agent_version` column on both print logs. The page reads `printbridge.version` once per connection and sends it with the PrintBridge job log, the sticker request and agent document prints. The server keeps only a release number. It shows under the printer in Sticker Printing's history and in Reprint's *how* detail.
+- **Verified:** two new engine tests and the touched print tests pass. Locally in headless Edge, this laptop's PrintBridge went from 0.3.4 to 0.3.5 by itself from the scratch server, and the version showed in the job log, the sticker history and Reprint.
+- Item ids: micro_checklist 589.1, the ask 589 run header.
+
 ## 704. "fix the sticker issue in minn, guide. if possible else if code change requires. do it" - a refused page never prints tags twice (2026-12-18, ask 588, One-click flows review [346311]; ../PrintBridge agent/internal/print/gdi_windows.go and its test, agent/internal/agent/handlers.go, public/downloads, three guides)
 
 - **Judged:** no setting causes it. minn's template SEZNIK-V3 and printers are unchanged since 12-01; the 12-18 runs went to *DP27 Label Printer* on DESKTOP-IHK182B through the PDF path on PrintBridge 0.3.4, and 4 of 17 jobs failed after every try. In the photographed 12:14 run page 1 came out again right after page 2, mid-tag: 0.3.4 (484.1) restarted a job whose page was refused, but a Windows queue prints while the job is still drawn, so the earlier pages were already out and the half-drawn page left the head mid-tag.

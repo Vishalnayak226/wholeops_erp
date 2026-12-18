@@ -2,7 +2,7 @@
   "schema_version": 1,
   "generator": "cmd/brainmap",
   "generator_version": "stage48-v1",
-  "release": "0.51.4",
+  "release": "0.52.0",
   "scope": "repository registries; not deployed-release or tenant assurance",
   "schema": "source registries",
   "tenant": "none",
@@ -10,7 +10,7 @@
   "outputs": [
     {
       "path": "docs/brain/brain-map.md",
-      "sha256": "7aa0a940273de6d2cb63fd170b9af1db39b56d0ad2e77924371478b6d447e5bd",
+      "sha256": "0bac5a9231a90172f8797c55b3c3165facf538324a2073997513e3b6697e584b",
       "sources": [
         "docs/brain/brain.map.json",
         "graphify-out/graph.json",
@@ -21,7 +21,7 @@
     },
     {
       "path": "docs/brain/brain.html",
-      "sha256": "a8042b32c0e2ea72454c224d013ef8285ad3fc86651bbdfe58039765be262a11",
+      "sha256": "a449be51d54306b60948b8653c8045cf00ab85d1c7fde376da983282ec2f1d7d",
       "sources": [
         "docs/brain/brain.map.json",
         "graphify-out/graph.json",

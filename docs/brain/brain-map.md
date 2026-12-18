@@ -12,7 +12,7 @@ Every part of this system, grouped into brain regions, wired by the call graph g
 | Graph built from commit | `8f96ef19` |
 | Brain redrawn | source graph 8f96ef19 |
 | Regions / lobes | 38 / 8 |
-| Files in the working tree | 3944 (3060 of them parsed into the graph) |
+| Files in the working tree | 3946 (3060 of them parsed into the graph) |
 | Files claimed by a region | **100.0%** |
 | Symbols in the graph | 36617 |
 | Cross-region relationships | 15555 extracted (95% inferred) + 8 declared by hand |
@@ -35,13 +35,13 @@ Every part of this system, grouped into brain regions, wired by the call graph g
 ```mermaid
 flowchart LR
   n_cortex["Cortex — Interface<br/><small>235 files · 3894 symbols</small>"]
-  n_brainstem["Brainstem — Kernel<br/><small>844 files · 3084 symbols</small>"]
+  n_brainstem["Brainstem — Kernel<br/><small>845 files · 3084 symbols</small>"]
   n_business["Functional Lobes — Business Operations<br/><small>828 files · 10501 symbols</small>"]
   n_peripheral["Peripheral Nerves — Integrations<br/><small>131 files · 2362 symbols</small>"]
   n_autonomic["Autonomic — Background & Reflexes<br/><small>41 files · 632 symbols</small>"]
   n_memory["Hippocampus — Written Memory<br/><small>599 files · 7035 symbols</small>"]
   n_motor["Motor Cortex — Build & Delivery<br/><small>92 files · 495 symbols</small>"]
-  n_verification["Cerebellum — Verification<br/><small>1174 files · 5776 symbols</small>"]
+  n_verification["Cerebellum — Verification<br/><small>1175 files · 5776 symbols</small>"]
   n_business -->|5142| n_brainstem
   n_business -->|1150| n_autonomic
   n_brainstem -->|655| n_business
@@ -102,13 +102,13 @@ flowchart LR
 | Lobe | What it is | Regions | Files | Symbols | Wiring inside the lobe |
 |---|---|---:|---:|---:|---:|
 | **Cortex — Interface** | What the user sees and touches. Every business intent enters here. | 4 | 235 | 3894 | 10 |
-| **Brainstem — Kernel** | Involuntary and non-negotiable. Every single request passes through here, whatever it is asking for. | 9 | 844 | 3084 | 1148 |
+| **Brainstem — Kernel** | Involuntary and non-negotiable. Every single request passes through here, whatever it is asking for. | 9 | 845 | 3084 | 1148 |
 | **Functional Lobes — Business Operations** | The specialised areas. Each one owns a domain and can be licensed on its own. | 16 | 828 | 10501 | 4128 |
 | **Peripheral Nerves — Integrations** | Contact with the outside world: storefronts, payment terminals, marketing clouds, third-party extensions. | 3 | 131 | 2362 | 20 |
 | **Autonomic — Background & Reflexes** | Runs without anyone asking it to: outbox drain, pollers, alerting, scheduled sweeps. | 2 | 41 | 632 | 56 |
 | **Hippocampus — Written Memory** | What this project knows about itself: the backlog, the ledger, the guides, the handover note. | 2 | 599 | 7035 | 347 |
 | **Motor Cortex — Build & Delivery** | How the system actually moves: build, migrate, promote, back up, restore. | 1 | 92 | 495 | 0 |
-| **Cerebellum — Verification** | Balance and correction. Kept out of the wiring diagrams on purpose — tests touch everything, so drawing them would grey out every real edge. | 1 | 1174 | 5776 | 0 |
+| **Cerebellum — Verification** | Balance and correction. Kept out of the wiring diagrams on purpose — tests touch everything, so drawing them would grey out every real edge. | 1 | 1175 | 5776 | 0 |
 
 ## 2. Region map
 
@@ -131,7 +131,7 @@ flowchart LR
     n_identity["Identity, RBAC & MFA<br/><small>50 files · 500 symbols</small>"]
     n_tenancy["Tenancy, Packaging & Settings<br/><small>97 files · 1167 symbols</small>"]
     n_approval["Approval Engine (maker-checker)<br/><small>13 files · 118 symbols</small>"]
-    n_persistence["Persistence & Migrations<br/><small>555 files · 60 symbols</small>"]
+    n_persistence["Persistence & Migrations<br/><small>556 files · 60 symbols</small>"]
     n_mixed_handlers["Cross-module API Handlers<br/><small>3 files · 84 symbols</small>"]
     n_security_program["Security Baseline & Attack Surface<br/><small>59 files · 523 symbols</small>"]
   end
@@ -1154,7 +1154,7 @@ flowchart LR
 | [Identity, RBAC & MFA](#identity-rbac--mfa) | Brainstem — Kernel | 50 | 500 | → Error & Message Catalog (87) |
 | [Tenancy, Packaging & Settings](#tenancy-packaging--settings) | Brainstem — Kernel | 97 | 1167 | ← CRM & Loyalty (80) |
 | [Approval Engine (maker-checker)](#approval-engine-maker-checker) | Brainstem — Kernel | 13 | 118 | ← Inventory & Planning (29) |
-| [Persistence & Migrations](#persistence--migrations) | Brainstem — Kernel | 555 | 60 | ← Warehouse Management (WMS) (210) |
+| [Persistence & Migrations](#persistence--migrations) | Brainstem — Kernel | 556 | 60 | ← Warehouse Management (WMS) (210) |
 | [Cross-module API Handlers](#cross-module-api-handlers) | Brainstem — Kernel | 3 | 84 | → Error & Message Catalog (107) |
 | [Finance & General Ledger](#finance--general-ledger) | Functional Lobes — Business Operations | 98 | 1244 | → Persistence & Migrations (209) |
 | [Tax & Statutory](#tax--statutory) | Functional Lobes — Business Operations | 25 | 422 | ← Procurement & Vendors (111) |
@@ -1181,7 +1181,7 @@ flowchart LR
 | [The Brain Map (this)](#the-brain-map-this) | Hippocampus — Written Memory | 7 | 120 | → Project Documentation (344) |
 | [Build, Deploy & Operate](#build-deploy--operate) | Motor Cortex — Build & Delivery | 92 | 495 | → Identity, RBAC & MFA (16) |
 | [Security Baseline & Attack Surface](#security-baseline--attack-surface) | Brainstem — Kernel | 59 | 523 | → Logging, Alerting & Notifications (55) |
-| [Test Suite](#test-suite) | Cerebellum — Verification | 1174 | 5776 | — |
+| [Test Suite](#test-suite) | Cerebellum — Verification | 1175 | 5776 | — |
 
 ## 5. Region detail
 
@@ -2002,7 +2002,7 @@ The Postgres connection, GetTenantSchema/SetSearchPath (the tenant boundary, enf
 - ← **Orders & Fulfillment (OMS)** — 114 relationships, 114 inferred
 - ← **Document Kernel** — 94 relationships, 94 inferred
 
-<details><summary>555 files</summary>
+<details><summary>556 files</summary>
 
 - [db/db.go](../../db/db.go)
 - [db/migrate.go](../../db/migrate.go)
@@ -2471,6 +2471,7 @@ The Postgres connection, GetTenantSchema/SetSearchPath (the tenant boundary, enf
 - [db/migrations/migrations_stage57_offer_group_targeting.sql](../../db/migrations/migrations_stage57_offer_group_targeting.sql)
 - [db/migrations/migrations_stage57_offer_scope_value_label.sql](../../db/migrations/migrations_stage57_offer_scope_value_label.sql)
 - [db/migrations/migrations_stage57_qa_round.sql](../../db/migrations/migrations_stage57_qa_round.sql)
+- [db/migrations/migrations_stage589_1_print_agent_version.sql](../../db/migrations/migrations_stage589_1_print_agent_version.sql)
 - [db/migrations/migrations_stage59_1_bin_allocation.sql](../../db/migrations/migrations_stage59_1_bin_allocation.sql)
 - [db/migrations/migrations_stage59_2_order_owner.sql](../../db/migrations/migrations_stage59_2_order_owner.sql)
 - [db/migrations/migrations_stage59_4_owner_movements.sql](../../db/migrations/migrations_stage59_4_owner_movements.sql)
@@ -5296,7 +5297,7 @@ Every *_test.go in the tree plus the shared test-DB fixture. Deliberately exclud
 - `newMC1481()` — [engines/moving_cost_test.go](../../engines/moving_cost_test.go#L26) · degree 121
 - `stage140Tenant()` — [engines/guide_enhancement_till_close_test.go](../../engines/guide_enhancement_till_close_test.go#L12) · degree 80
 
-<details><summary>1174 files</summary>
+<details><summary>1175 files</summary>
 
 - [cmd/doclint/capabilities_test.go](../../cmd/doclint/capabilities_test.go)
 - [cmd/doclint/external_test.go](../../cmd/doclint/external_test.go)
@@ -5888,6 +5889,7 @@ Every *_test.go in the tree plus the shared test-DB fixture. Deliberately exclud
 - [engines/print_agent_po_test.go](../../engines/print_agent_po_test.go)
 - [engines/print_agent_receipt_invoice_test.go](../../engines/print_agent_receipt_invoice_test.go)
 - [engines/print_agent_test.go](../../engines/print_agent_test.go)
+- [engines/print_agent_version_test.go](../../engines/print_agent_version_test.go)
 - [engines/print_export_test.go](../../engines/print_export_test.go)
 - [engines/print_formats_test.go](../../engines/print_formats_test.go)
 - [engines/print_generic_test.go](../../engines/print_generic_test.go)
@@ -6477,10 +6479,10 @@ Every *_test.go in the tree plus the shared test-DB fixture. Deliberately exclud
 
 ## 6. What the brain does not know yet
 
-Nothing — every one of the 3944 files in the working tree is claimed by a region (100.0% coverage). When that stops being true, the unclaimed files get listed here and `update-brain.ps1 -Check` fails, which is the signal to add a `match` pattern (or a whole new region) to `brain.map.json`.
+Nothing — every one of the 3946 files in the working tree is claimed by a region (100.0% coverage). When that stops being true, the unclaimed files get listed here and `update-brain.ps1 -Check` fails, which is the signal to add a `match` pattern (or a whole new region) to `brain.map.json`.
 
 Two other things the brain is honest about not seeing:
 
-- **3060 of 3944 files are parsed into the call graph.** The rest — `.sql` migrations, JSON industry profiles, PowerShell, CI config, Markdown — are filed into regions by path, but contribute no symbols or edges, because graphify has no extractor for them. A region can therefore be substantial and still show few symbols.
+- **3060 of 3946 files are parsed into the call graph.** The rest — `.sql` migrations, JSON industry profiles, PowerShell, CI config, Markdown — are filed into regions by path, but contribute no symbols or edges, because graphify has no extractor for them. A region can therefore be substantial and still show few symbols.
 - **2838 graph nodes are external type references** (`sql.Tx`, `context.Context` and friends) with no source file of their own. They belong to no region by design.
 
