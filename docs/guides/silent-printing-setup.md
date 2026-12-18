@@ -418,6 +418,24 @@ A printer that is out of paper or jammed still takes the job: Windows clears
 that state only when a job goes through, and the label prints once the roll is
 loaded.
 
+**Tags come out twice, or the print lands on the tails and the next tag (588.1)**
+The printer's driver refused a page partway through a run. Up to PrintBridge
+0.3.4 the labels before that page were already out when PrintBridge tried the
+run again, and the half-drawn page left the head mid-tag, so the second try
+printed over the die-cuts. From PrintBridge 0.3.5 each run is held in the
+Windows queue until its last page is in: a refused try is dropped whole and the
+next try prints every tag once, on its own tag. PrintBridge updates itself the
+next time the ERP is opened on that computer.
+
+- Press the printer's **Feed** button once after a misprint, so the next tag
+  starts at its edge.
+- If the error says **"Spool print documents"**, that printer's Windows queue
+  sends pages as they are drawn and cannot hold a run. Open **Settings →
+  Bluetooth & devices → Printers & scanners**, pick the printer, **Printer
+  properties → Advanced**, choose **Spool print documents so program finishes
+  printing faster** and **Start printing after last page is spooled**, then
+  **OK**.
+
 **A marketplace panel asks "PrintBridge - allow printing?"**
 The panel reached PrintBridge instead of QZ Tray. Click **No** (PrintBridge
 prints only for the ERP), make sure QZ Tray is installed and running, then

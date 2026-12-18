@@ -19,9 +19,11 @@ applies_to: source registries; not release acceptance
 
 # Release notes
 
-Generated from `docs/project_ledger.md`'s own Stage sections - the newest **220** of **540** entries as of this build. Each excerpt is that section's own opening paragraph, not a rewritten summary, so it reads like an engineering build log because that is what it is. Older entries, and the full detail behind any entry, including what was verified and how, are in the ledger itself.
+Generated from `docs/project_ledger.md`'s own Stage sections - the newest **220** of **541** entries as of this build. Each excerpt is that section's own opening paragraph, not a rewritten summary, so it reads like an engineering build log because that is what it is. Older entries, and the full detail behind any entry, including what was verified and how, are in the ledger itself.
 
 ## 2026-12-18
+
+**"fix the sticker issue in minn, guide. if possible else if code change requires. do it" - a refused page never prints tags twice** *(ask 588, One-click flows review [346311]; ../PrintBridge agent/internal/print/gdi_windows.go and its test, agent/internal/agent/handlers.go, public/downloads, three guides)*
 
 **"Make gst for vendor optional in minn. if config, guide please do it" - Vendor GSTIN required is a client's setting** *(ask 587, One-click flows review [346311]; engines/supply_state.go, engines/settings_definitions.go, internal/server/handlers_field_formats.go, internal/server/bulk_purchase.go, public/app.js, three docs)*
 
@@ -524,6 +526,4 @@ The roadmap records the POS cancellation retry and legacy-bin Heal attribution f
 **"Can erp be made more lightweight and optimized" / "All recommended approved, build all and don't loose feature." - comments stripped as served, lighter idle workers, abandoned queries stop in Postgres** *(server + workers + db driver + guides, asks 283 and 285; not committed)*
 
 **"See telegram. Print quality is not premium. Make it more premium ... It should left aligned barcode text can be center. MRP and Item alias swap. & The Right side text alos one alignement" - a darker, crisper Seznik tag on one grid, and a way for saved templates to take it** *(sticker engine + studio + guides, ask 286; not committed)*
-
-**"OMS home required. Order will show only order. Its for all module. One page will have only one pages required field nothing else" - OMS Home, Orders as a plain list, PIM task counts on the PIM Dashboard** *(screens + guides, ask 284; not committed)*
 
