@@ -49,6 +49,14 @@ Started as a static, client-side HTML dashboard. Brand/Style data lived in a moc
 > semicolon or colon and at 32 characters, so that part is read whole: "the till bill flows to its paper",
 > not "a refused page never prints tags twice". The Release click stops on a heading that breaks this (576.2).
 
+## 707. "push and release all" - 0.52.0 live on app and minn (2026-12-18, ask 590, Wait, push, and release)
+
+- **What went live:** asks 576.2 and 589.1 (§705, §706): release titles clients can read, and the PrintBridge version on every print log row, shown in Sticker Printing's history and Reprint.
+- **Release:** 0.52.0 = a0aa330, GitHub run 50352906528 green, main moved. The new G1 Release title check passed on its first real run. G6b: no high-risk change, only the migration.
+- **Deploy:** one migration, one blank `agent_version` column on the print logs; no client record changed. app and minn answer 0.52.0; rollback copy `/opt/erp/rollback_20261218_233539`. The Releases row reads "Release titles say what changed · PrintBridge version on prints", 576.2's live proof.
+- **Warnings to plan for:** embedded help text is at 99% of its budget, the help search index at 96%, the server binary at 94%; the release-candidate gate's outbox drill, rollback, race and dynamic evidence are still not recorded.
+- Item ids: micro_checklist 590.1.
+
 ## 706. "yes to 576.2" - release titles say what changed, not the owner's words (2026-12-18, ask 576, Wait, push, and release; deploy/deploy.ps1, release/scripts/Invoke-Release.ps1, release/README.md, admin guide Control Panel)
 
 - **Judged:** clients read a release by its *What changed* line (Settings › Platform › Releases), which `deploy.ps1` cuts from the ledger headings in the release commit. Those headings start with the owner's quoted words, so 0.50.0 read "All recomeneded yes. & Is all…", and 0.51.0's rerun commit made it "7 files changed · …". Every heading already has a plain line after the quotes; the fix shows that line.

@@ -9,13 +9,13 @@ Every part of this system, grouped into brain regions, wired by the call graph g
 
 | | |
 |---|---|
-| Graph built from commit | `8f96ef19` |
-| Brain redrawn | source graph 8f96ef19 |
+| Graph built from commit | `6a68af52` |
+| Brain redrawn | source graph 6a68af52 |
 | Regions / lobes | 38 / 8 |
-| Files in the working tree | 3946 (3060 of them parsed into the graph) |
+| Files in the working tree | 3946 (3061 of them parsed into the graph) |
 | Files claimed by a region | **100.0%** |
-| Symbols in the graph | 36617 |
-| Cross-region relationships | 15555 extracted (95% inferred) + 8 declared by hand |
+| Symbols in the graph | 36627 |
+| Cross-region relationships | 15557 extracted (95% inferred) + 8 declared by hand |
 
 **Interactive version: [brain.html](brain.html)** — open it in a browser and click any region.
 
@@ -36,18 +36,18 @@ Every part of this system, grouped into brain regions, wired by the call graph g
 flowchart LR
   n_cortex["Cortex — Interface<br/><small>235 files · 3894 symbols</small>"]
   n_brainstem["Brainstem — Kernel<br/><small>845 files · 3084 symbols</small>"]
-  n_business["Functional Lobes — Business Operations<br/><small>828 files · 10501 symbols</small>"]
-  n_peripheral["Peripheral Nerves — Integrations<br/><small>131 files · 2362 symbols</small>"]
+  n_business["Functional Lobes — Business Operations<br/><small>828 files · 10502 symbols</small>"]
+  n_peripheral["Peripheral Nerves — Integrations<br/><small>131 files · 2364 symbols</small>"]
   n_autonomic["Autonomic — Background & Reflexes<br/><small>41 files · 632 symbols</small>"]
-  n_memory["Hippocampus — Written Memory<br/><small>599 files · 7035 symbols</small>"]
+  n_memory["Hippocampus — Written Memory<br/><small>599 files · 7037 symbols</small>"]
   n_motor["Motor Cortex — Build & Delivery<br/><small>92 files · 495 symbols</small>"]
-  n_verification["Cerebellum — Verification<br/><small>1175 files · 5776 symbols</small>"]
+  n_verification["Cerebellum — Verification<br/><small>1175 files · 5779 symbols</small>"]
   n_business -->|5142| n_brainstem
   n_business -->|1150| n_autonomic
   n_brainstem -->|655| n_business
   n_peripheral -->|649| n_brainstem
   n_peripheral -->|429| n_business
-  n_business -->|407| n_peripheral
+  n_business -->|409| n_peripheral
   n_brainstem -->|297| n_autonomic
   n_autonomic -->|217| n_brainstem
   n_peripheral -->|169| n_autonomic
@@ -103,12 +103,12 @@ flowchart LR
 |---|---|---:|---:|---:|---:|
 | **Cortex — Interface** | What the user sees and touches. Every business intent enters here. | 4 | 235 | 3894 | 10 |
 | **Brainstem — Kernel** | Involuntary and non-negotiable. Every single request passes through here, whatever it is asking for. | 9 | 845 | 3084 | 1148 |
-| **Functional Lobes — Business Operations** | The specialised areas. Each one owns a domain and can be licensed on its own. | 16 | 828 | 10501 | 4128 |
-| **Peripheral Nerves — Integrations** | Contact with the outside world: storefronts, payment terminals, marketing clouds, third-party extensions. | 3 | 131 | 2362 | 20 |
+| **Functional Lobes — Business Operations** | The specialised areas. Each one owns a domain and can be licensed on its own. | 16 | 828 | 10502 | 4128 |
+| **Peripheral Nerves — Integrations** | Contact with the outside world: storefronts, payment terminals, marketing clouds, third-party extensions. | 3 | 131 | 2364 | 20 |
 | **Autonomic — Background & Reflexes** | Runs without anyone asking it to: outbox drain, pollers, alerting, scheduled sweeps. | 2 | 41 | 632 | 56 |
-| **Hippocampus — Written Memory** | What this project knows about itself: the backlog, the ledger, the guides, the handover note. | 2 | 599 | 7035 | 347 |
+| **Hippocampus — Written Memory** | What this project knows about itself: the backlog, the ledger, the guides, the handover note. | 2 | 599 | 7037 | 347 |
 | **Motor Cortex — Build & Delivery** | How the system actually moves: build, migrate, promote, back up, restore. | 1 | 92 | 495 | 0 |
-| **Cerebellum — Verification** | Balance and correction. Kept out of the wiring diagrams on purpose — tests touch everything, so drawing them would grey out every real edge. | 1 | 1175 | 5776 | 0 |
+| **Cerebellum — Verification** | Balance and correction. Kept out of the wiring diagrams on purpose — tests touch everything, so drawing them would grey out every real edge. | 1 | 1175 | 5779 | 0 |
 
 ## 2. Region map
 
@@ -144,7 +144,7 @@ flowchart LR
     n_wms["Warehouse Management (WMS)<br/><small>70 files · 714 symbols</small>"]
     n_oms["Orders & Fulfillment (OMS)<br/><small>63 files · 631 symbols</small>"]
     n_pos["Point of Sale<br/><small>58 files · 609 symbols</small>"]
-    n_pim["Product Information (PIM)<br/><small>105 files · 1264 symbols</small>"]
+    n_pim["Product Information (PIM)<br/><small>105 files · 1265 symbols</small>"]
     n_crm["CRM & Loyalty<br/><small>69 files · 897 symbols</small>"]
     n_hr["HR & Payroll<br/><small>24 files · 207 symbols</small>"]
     n_manufacturing["Manufacturing & MRP<br/><small>9 files · 133 symbols</small>"]
@@ -157,7 +157,7 @@ flowchart LR
   subgraph n_g_peripheral ["Peripheral Nerves — Integrations"]
     direction TB
     n_connectors["Channel Connectors<br/><small>45 files · 740 symbols</small>"]
-    n_printing["Device Printing (PrintBridge)<br/><small>39 files · 820 symbols</small>"]
+    n_printing["Device Printing (PrintBridge)<br/><small>39 files · 822 symbols</small>"]
     n_extensions["Extension Platform<br/><small>47 files · 802 symbols</small>"]
   end
   subgraph n_g_autonomic ["Autonomic — Background & Reflexes"]
@@ -167,7 +167,7 @@ flowchart LR
   end
   subgraph n_g_memory ["Hippocampus — Written Memory"]
     direction TB
-    n_docs_memory["Project Documentation<br/><small>592 files · 6915 symbols</small>"]
+    n_docs_memory["Project Documentation<br/><small>592 files · 6917 symbols</small>"]
     n_brain["The Brain Map (this)<br/><small>7 files · 120 symbols</small>"]
   end
   subgraph n_g_motor ["Motor Cortex — Build & Delivery"]
@@ -429,6 +429,7 @@ flowchart LR
   n_http_edge -.->|16| n_api_errors
   n_manufacturing -.->|16| n_wms
   n_ops_tooling -->|16| n_identity
+  n_pim -.->|16| n_printing
   n_printing -.->|16| n_finance
   n_reports -.->|16| n_tax
   n_security_program -.->|16| n_extensions
@@ -456,7 +457,6 @@ flowchart LR
   n_outbox -.->|14| n_api_errors
   n_outbox -.->|14| n_doc_kernel
   n_outbox -->|14| n_identity
-  n_pim -.->|14| n_printing
   n_connectors -.->|13| n_extensions
   n_expenses -.->|13| n_doc_kernel
   n_finance -.->|13| n_extensions
@@ -541,7 +541,7 @@ flowchart LR
     n_wms["Warehouse Management (WMS)<br/><small>70 files · 714 symbols</small>"]
     n_oms["Orders & Fulfillment (OMS)<br/><small>63 files · 631 symbols</small>"]
     n_pos["Point of Sale<br/><small>58 files · 609 symbols</small>"]
-    n_pim["Product Information (PIM)<br/><small>105 files · 1264 symbols</small>"]
+    n_pim["Product Information (PIM)<br/><small>105 files · 1265 symbols</small>"]
     n_crm["CRM & Loyalty<br/><small>69 files · 897 symbols</small>"]
     n_hr["HR & Payroll<br/><small>24 files · 207 symbols</small>"]
     n_manufacturing["Manufacturing & MRP<br/><small>9 files · 133 symbols</small>"]
@@ -554,7 +554,7 @@ flowchart LR
   subgraph n_g_peripheral ["Peripheral Nerves — Integrations"]
     direction TB
     n_connectors["Channel Connectors<br/><small>45 files · 740 symbols</small>"]
-    n_printing["Device Printing (PrintBridge)<br/><small>39 files · 820 symbols</small>"]
+    n_printing["Device Printing (PrintBridge)<br/><small>39 files · 822 symbols</small>"]
     n_extensions["Extension Platform<br/><small>47 files · 802 symbols</small>"]
   end
   subgraph n_g_autonomic ["Autonomic — Background & Reflexes"]
@@ -563,7 +563,7 @@ flowchart LR
   end
   subgraph n_g_memory ["Hippocampus — Written Memory"]
     direction TB
-    n_docs_memory["Project Documentation<br/><small>592 files · 6915 symbols</small>"]
+    n_docs_memory["Project Documentation<br/><small>592 files · 6917 symbols</small>"]
     n_brain["The Brain Map (this)<br/><small>7 files · 120 symbols</small>"]
   end
   subgraph n_g_motor ["Motor Cortex — Build & Delivery"]
@@ -752,6 +752,7 @@ flowchart LR
   n_data_io -->|16| n_inventory
   n_manufacturing -.->|16| n_wms
   n_ops_tooling -->|16| n_identity
+  n_pim -.->|16| n_printing
   n_printing -.->|16| n_finance
   n_reports -.->|16| n_tax
   n_security_program -.->|16| n_extensions
@@ -774,7 +775,6 @@ flowchart LR
   n_oms -->|14| n_crm
   n_outbox -.->|14| n_doc_kernel
   n_outbox -->|14| n_identity
-  n_pim -.->|14| n_printing
   n_connectors -.->|13| n_extensions
   n_expenses -.->|13| n_doc_kernel
   n_finance -.->|13| n_extensions
@@ -1163,7 +1163,7 @@ flowchart LR
 | [Warehouse Management (WMS)](#warehouse-management-wms) | Functional Lobes — Business Operations | 70 | 714 | → Persistence & Migrations (210) |
 | [Orders & Fulfillment (OMS)](#orders--fulfillment-oms) | Functional Lobes — Business Operations | 63 | 631 | → Document Kernel (121) |
 | [Point of Sale](#point-of-sale) | Functional Lobes — Business Operations | 58 | 609 | → Finance & General Ledger (156) |
-| [Product Information (PIM)](#product-information-pim) | Functional Lobes — Business Operations | 105 | 1264 | → Persistence & Migrations (206) |
+| [Product Information (PIM)](#product-information-pim) | Functional Lobes — Business Operations | 105 | 1265 | → Persistence & Migrations (206) |
 | [CRM & Loyalty](#crm--loyalty) | Functional Lobes — Business Operations | 69 | 897 | → Document Kernel (124) |
 | [HR & Payroll](#hr--payroll) | Functional Lobes — Business Operations | 24 | 207 | → Persistence & Migrations (49) |
 | [Manufacturing & MRP](#manufacturing--mrp) | Functional Lobes — Business Operations | 9 | 133 | → Finance & General Ledger (34) |
@@ -1173,15 +1173,15 @@ flowchart LR
 | [Shipping & Logistics](#shipping--logistics) | Functional Lobes — Business Operations | 9 | 170 | → Channel Connectors (35) |
 | [Bulk Data I/O](#bulk-data-io) | Functional Lobes — Business Operations | 42 | 714 | → Document Kernel (102) |
 | [Channel Connectors](#channel-connectors) | Peripheral Nerves — Integrations | 45 | 740 | → Error & Message Catalog (89) |
-| [Device Printing (PrintBridge)](#device-printing-printbridge) | Peripheral Nerves — Integrations | 39 | 820 | → Procurement & Vendors (77) |
+| [Device Printing (PrintBridge)](#device-printing-printbridge) | Peripheral Nerves — Integrations | 39 | 822 | → Procurement & Vendors (77) |
 | [Extension Platform](#extension-platform) | Peripheral Nerves — Integrations | 47 | 802 | → Error & Message Catalog (95) |
 | [Event Outbox & Async Job Runner](#event-outbox--async-job-runner) | Autonomic — Background & Reflexes | 23 | 407 | ← Product Information (PIM) (115) |
 | [Logging, Alerting & Notifications](#logging-alerting--notifications) | Autonomic — Background & Reflexes | 18 | 225 | ← Finance & General Ledger (99) |
-| [Project Documentation](#project-documentation) | Hippocampus — Written Memory | 592 | 6915 | ← The Brain Map (this) (344) |
+| [Project Documentation](#project-documentation) | Hippocampus — Written Memory | 592 | 6917 | ← The Brain Map (this) (344) |
 | [The Brain Map (this)](#the-brain-map-this) | Hippocampus — Written Memory | 7 | 120 | → Project Documentation (344) |
 | [Build, Deploy & Operate](#build-deploy--operate) | Motor Cortex — Build & Delivery | 92 | 495 | → Identity, RBAC & MFA (16) |
 | [Security Baseline & Attack Surface](#security-baseline--attack-surface) | Brainstem — Kernel | 59 | 523 | → Logging, Alerting & Notifications (55) |
-| [Test Suite](#test-suite) | Cerebellum — Verification | 1175 | 5776 | — |
+| [Test Suite](#test-suite) | Cerebellum — Verification | 1175 | 5779 | — |
 
 ## 5. Region detail
 
@@ -1798,7 +1798,7 @@ Schema-per-tenant provisioning, the sellable product packages (PIM/WMS/OMS/HR/�
 
 **Most connected symbols**
 
-- `ProvisionTenantSchema()` — [engines/saas.go](../../engines/saas.go#L66) · degree 279
+- `ProvisionTenantSchema()` — [engines/saas.go](../../engines/saas.go#L66) · degree 280
 - `SetSetting()` — [engines/settings_registry.go](../../engines/settings_registry.go#L328) · degree 254
 - `GetSettingBool()` — [engines/settings_registry.go](../../engines/settings_registry.go#L208) · degree 147
 - `GetSettingInt()` — [engines/settings_registry.go](../../engines/settings_registry.go#L164) · degree 134
@@ -1983,7 +1983,7 @@ The Postgres connection, GetTenantSchema/SetSearchPath (the tenant boundary, enf
 **Most connected symbols**
 
 - `GetTenantSchema()` — [db/db.go](../../db/db.go#L154) · degree 2522
-- `InitDB()` — [db/db.go](../../db/db.go#L60) · degree 1088
+- `InitDB()` — [db/db.go](../../db/db.go#L60) · degree 1089
 - `SetSearchPath()` — [db/db.go](../../db/db.go#L238) · degree 118
 - `SyncTenantSchemaTx()` — [db/tenant_schema_sync.go](../../db/tenant_schema_sync.go#L203) · degree 16
 - `ConnStringFromEnv()` — [db/db.go](../../db/db.go#L43) · degree 10
@@ -4209,7 +4209,7 @@ Silent one-click printing to named OS printers via PrintBridge, the print agent 
 
 - `BuildPrintDocumentAs()` — [engines/print_documents.go](../../engines/print_documents.go#L522) · degree 67
 - `truncateRunes()` — [engines/print_agent_payload.go](../../engines/print_agent_payload.go#L401) · degree 42
-- `printTransactionDocument()` — [public/trade-docs.js](../../public/trade-docs.js#L1096) · degree 28
+- `printTransactionDocument()` — [public/trade-docs.js](../../public/trade-docs.js#L1099) · degree 28
 - `mount()` — [public/sticker-studio.js](../../public/sticker-studio.js#L326) · degree 26
 - `refresh()` — [public/sticker-studio.js](../../public/sticker-studio.js#L517) · degree 26
 - `BuildReceiptPayload()` — [engines/print_agent_payload.go](../../engines/print_agent_payload.go#L587) · degree 23
@@ -4229,8 +4229,8 @@ Silent one-click printing to named OS printers via PrintBridge, the print agent 
 - ← **Tax & Statutory** — 25 relationships, 20 inferred
 - ← **Bulk Data I/O** — 24 relationships, 8 inferred
 - ← **Event Outbox & Async Job Runner** — 17 relationships, 17 inferred
+- ← **Product Information (PIM)** — 16 relationships, 16 inferred
 - ← **CRM & Loyalty** — 14 relationships, 14 inferred
-- ← **Product Information (PIM)** — 14 relationships, 14 inferred
 - ← **Reporting Engine** — 11 relationships, 11 inferred
 
 <details><summary>39 files</summary>
@@ -5290,9 +5290,9 @@ Every *_test.go in the tree plus the shared test-DB fixture. Deliberately exclud
 
 **Most connected symbols**
 
-- `testConnStr()` — [engines/testdb_test.go](../../engines/testdb_test.go#L24) · degree 846
-- `dropLifecycleTenant()` — [engines/tenant_lifecycle_test.go](../../engines/tenant_lifecycle_test.go#L24) · degree 250
-- `uniqueLifecycleTenant()` — [engines/tenant_lifecycle_test.go](../../engines/tenant_lifecycle_test.go#L18) · degree 246
+- `testConnStr()` — [engines/testdb_test.go](../../engines/testdb_test.go#L24) · degree 847
+- `dropLifecycleTenant()` — [engines/tenant_lifecycle_test.go](../../engines/tenant_lifecycle_test.go#L24) · degree 251
+- `uniqueLifecycleTenant()` — [engines/tenant_lifecycle_test.go](../../engines/tenant_lifecycle_test.go#L18) · degree 247
 - `testConnStr()` — [internal/server/testdb_test.go](../../internal/server/testdb_test.go#L15) · degree 228
 - `newMC1481()` — [engines/moving_cost_test.go](../../engines/moving_cost_test.go#L26) · degree 121
 - `stage140Tenant()` — [engines/guide_enhancement_till_close_test.go](../../engines/guide_enhancement_till_close_test.go#L12) · degree 80
@@ -6483,6 +6483,6 @@ Nothing — every one of the 3946 files in the working tree is claimed by a regi
 
 Two other things the brain is honest about not seeing:
 
-- **3060 of 3946 files are parsed into the call graph.** The rest — `.sql` migrations, JSON industry profiles, PowerShell, CI config, Markdown — are filed into regions by path, but contribute no symbols or edges, because graphify has no extractor for them. A region can therefore be substantial and still show few symbols.
-- **2838 graph nodes are external type references** (`sql.Tx`, `context.Context` and friends) with no source file of their own. They belong to no region by design.
+- **3061 of 3946 files are parsed into the call graph.** The rest — `.sql` migrations, JSON industry profiles, PowerShell, CI config, Markdown — are filed into regions by path, but contribute no symbols or edges, because graphify has no extractor for them. A region can therefore be substantial and still show few symbols.
+- **2840 graph nodes are external type references** (`sql.Tx`, `context.Context` and friends) with no source file of their own. They belong to no region by design.
 
