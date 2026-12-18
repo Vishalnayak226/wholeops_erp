@@ -1042,7 +1042,8 @@ func BulkPIMWorkflowRunAction(tenantID, actor, action string, runIDs []string) (
 		return nil, fmt.Errorf("bulk workflow actions are capped at 500 runs per request (%d selected)", len(runIDs))
 	}
 	result := &PIMWorkflowBulkResult{Action: action, Requested: len(runIDs), Outcomes: []PIMWorkflowBulkOutcome{}}
-	for _, runID := range runIDs {
+	for taskAt, runID := range runIDs {
+		TaskProgress(taskAt, len(runIDs))
 		message, err := SetPIMWorkflowRunState(tenantID, actor, runID, action)
 		outcome := PIMWorkflowBulkOutcome{Target: runID, OK: err == nil, Message: message}
 		if err != nil {

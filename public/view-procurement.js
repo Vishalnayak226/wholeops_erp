@@ -13,7 +13,8 @@ const TRADE_DOCS_QUERY = new URL(import.meta.url).search;
 const tradeDocsReady = import('./trade-docs.js' + TRADE_DOCS_QUERY);
 // Stage 68: the transaction-screen bar's shared pieces, same version.
 const { txnContext, txnMoney, txnRestorePane, txnPageTitle, txnNewButton, txnDone, txnPageOf, txnOnPage, txnPagedSection,
-  txnStockFromTo, mountStockFromTo, readStockFromTo, sessionStore, txnPopGroups, txnCompact } = await import('./txn-screen.js' + TRADE_DOCS_QUERY);
+  txnStockFromTo, mountStockFromTo, readStockFromTo, sessionStore, txnPopGroups, txnCompact,
+  txnListState, txnListLink, txnLoadList, txnListCount, txnListBar, txnWireListBar } = await import('./txn-screen.js' + TRADE_DOCS_QUERY);
 // 276.5: a row's main action plus a "⋯" menu for the rest.
 const { rowMenu } = await import('./row-actions.js' + TRADE_DOCS_QUERY);
 // 276.2: each user chooses the list's columns.
@@ -398,6 +399,10 @@ function poPageHead(count) {
     page: editing ? `Edit ${escapeHTMLText(poDraft.po_number || poDraft.id)}` : 'New purchase order' });
 }
 
+// 578.5: the list is paged on the server; To receive is Home's number.
+const PO_VIEWS = { all: {}, receive: { status: ['Approved', 'Partially Received'] }, approval: { status: 'Pending Approval' }, draft: { status: 'Draft' } };
+const poList = txnListState();
+
 async function renderPurchaseOrdersView(container) {
   // 446.1: a sign-out and in on this page since: the PO is the new person's kept one.
   const who = globalThis.keepWho?.() || '';
@@ -428,34 +433,33 @@ async function renderPurchaseOrdersView(container) {
   // 234.1: a revisit draws the last list at once and refreshes it behind,
   // redrawing only if it changed. The copy is used only under the same sign-in
   // and with no write since (apiWriteSeq), so a save never shows an old status.
+  txnListLink(poList, 'purchase-orders', Object.keys(PO_VIEWS));
+  const asked = JSON.stringify(poList);
   const fetchOrders = async () => {
     const seq = apiWriteSeq;
     const tok = localStorage.getItem('erp_token');
     // 267.11: last change first - in id order a new PO sat below the first rows drawn, and past 500 never came.
-    const res = await apiFetch('/api/v1/doc/PurchaseOrder?sort=recent');
-    if (!res) return null;
-    const got = { ok: res.ok, orders: res.ok ? await res.json() : [] };
-    got.key = JSON.stringify(got.orders);
-    if (got.ok && seq === apiWriteSeq) poListLast = { orders: got.orders, key: got.key, seq, tok };
-    return got;
+    const page = await txnLoadList('PurchaseOrder', poList, { filters: PO_VIEWS[poList.view] });
+    const key = JSON.stringify(page);
+    if (!page.error && seq === apiWriteSeq) poListLast = { page, key, seq, tok, asked };
+    return { page, key };
   };
-  const last = poListLast && poListLast.seq === apiWriteSeq && poListLast.tok === localStorage.getItem('erp_token') ? poListLast : null;
+  const last = poListLast && poListLast.asked === asked && poListLast.seq === apiWriteSeq && poListLast.tok === localStorage.getItem('erp_token') ? poListLast : null;
   if (last) {
-    drawPOList(screen, last.orders, false);
+    drawPOList(screen, last.page);
     fetchOrders().then(got => {
-      if (got && got.ok && got.key !== last.key && screen.isConnected && poPage === 'history') drawPOList(screen, got.orders, false);
+      if (!got.page.error && got.key !== last.key && screen.isConnected && poPage === 'history') drawPOList(screen, got.page);
     }).catch(() => {});
     return;
   }
-  const got = await fetchOrders();
-  if (!got) return;
-  drawPOList(screen, got.orders, !got.ok);
+  drawPOList(screen, (await fetchOrders()).page);
 }
 
 let poListLast = null;
 
-function drawPOList(screen, orders, ordersLoadFailed) {
-  screen.innerHTML = `<div class="txn-bar">${poPageHead(orders.length)}${txnContext()}
+function drawPOList(screen, page) {
+  const ordersLoadFailed = !!page.error, orders = page.docs || [];
+  screen.innerHTML = `<div class="txn-bar">${poPageHead(ordersLoadFailed ? undefined : txnListCount(page))}${txnContext()}
     <div class="txn-actions txn-landing-only">
       ${columnsButtonHTML('po-columns-btn')}
       ${canCreateDoctype('PurchaseOrder') ? `<button type="button" class="btn btn-outline" ${actionAttrs('txnShowPane', ['po-composer:upload'])}>Upload from Excel</button>` : ''}
@@ -470,6 +474,7 @@ function drawPOList(screen, orders, ordersLoadFailed) {
   let html = ordersLoadFailed
     ? `<p class="s-89ffe3">Failed to load existing purchase orders. <button class="btn btn-outline btn-sm" ${actionAttrs('renderView', ['purchase-orders'])}>Try Again</button></p>`
     : '';
+  if (!ordersLoadFailed) html += txnListBar(poList, page, [['all', 'All orders'], ['receive', 'To receive'], ['approval', 'Waiting for approval'], ['draft', 'Drafts']], 'PO number');
   html += `
     <div class="table-wrapper">
     <table>
@@ -489,7 +494,7 @@ function drawPOList(screen, orders, ordersLoadFailed) {
       <tbody>
   `;
   if (orders.length === 0) {
-    html += `<tr><td colspan="9" class="s-306094">No purchase orders yet.</td></tr>`;
+    html += `<tr><td colspan="9" class="s-306094">${ordersLoadFailed ? 'Not loaded.' : poList.view === 'all' && !poList.q ? 'No purchase orders yet.' : 'Nothing here.'}</td></tr>`;
   }
   // 234.4: the first LIST_FIRST_ROWS rows draw with the screen, the rest on scroll (app.js drawRestOfRows).
   const rowHTML = po => {
@@ -545,6 +550,7 @@ function drawPOList(screen, orders, ordersLoadFailed) {
   drawRestOfRows(panel.querySelector('tbody'), orders.slice(LIST_FIRST_ROWS), rowHTML);
   // The walk found Source requisition blank on every row: off unless chosen.
   wireColumns(panel.querySelector('table'), screen.querySelector('#po-columns-btn'), 'purchase-orders', ['Source requisition']);
+  txnWireListBar(panel, poList, () => renderView('purchase-orders'));
 }
 
 // Stage 95: a PO's Images page - its designs and Combination IDs with their
@@ -609,7 +615,7 @@ window.showPOBalance = async function(poId) {
   const totalOpen = (rec.lines || []).reduce((s, l) => s + (Number(l.open) || 0), 0);
   let reasons = [];
   if (rec.status === 'Approved' && totalOpen > 0) {
-    const rr = await apiFetch('/api/v1/doc/ReasonCode?limit=500');
+    const rr = await apiFetch('/api/v1/doc/ReasonCode?limit=all');
     if (rr && rr.ok) {
       const docs = await rr.json();
       reasons = (Array.isArray(docs) ? docs : (docs.data || [])).filter(d => d.category === 'Cancellation' && (d.status || 'Active') === 'Active');
@@ -743,7 +749,7 @@ window.showPOLineControl = async function(poId, lineNo) {
 
 // Stage 148.11: PO lines past their due date, with Close rest.
 window.showPOOverdue = async function() {
-  const [res, rr] = await Promise.all([apiFetch('/api/v1/reports/run/po-overdue-lines'), apiFetch('/api/v1/doc/ReasonCode?limit=500')]);
+  const [res, rr] = await Promise.all([apiFetch('/api/v1/reports/run/po-overdue-lines'), apiFetch('/api/v1/doc/ReasonCode?limit=all')]);
   if (!res || !res.ok) { if (res) await showApiError(res, 'The overdue lines could not be loaded.', 'Overdue lines'); return; }
   const data = await res.json();
   const rows = Array.isArray(data) ? data : (data.rows || []);
@@ -1764,7 +1770,7 @@ async function pickPOItemName(code) {
   const doc = await res.json();
   const cat = doc.category ? await lookupLinkDoc('Category', doc.category).catch(() => null) : null;
   d.itemName = { code: doc.code || doc.id, name: doc.name || doc.code, hsn_code: doc.hsn_code || '', gst_rate: doc.gst_rate, category: (cat && cat.name) || doc.category || '' };
-  const fRes = await apiFetch(`/api/v1/doc/ProductFamily?item_name=${encodeURIComponent(d.itemName.code)}&limit=500`);
+  const fRes = await apiFetch(`/api/v1/doc/ProductFamily?item_name=${encodeURIComponent(d.itemName.code)}&limit=all`);
   const fams = fRes && fRes.ok ? await fRes.json() : [];
   d.designs = (Array.isArray(fams) ? fams : []).slice().sort((a, b) => poDesignLabel(a).localeCompare(poDesignLabel(b), undefined, { numeric: true }));
   d.designNumber = '';
@@ -2533,7 +2539,7 @@ function renderPOStateAsks(el, pos) {
     lookupLinkDoc('Location', a.ref).then(async doc => {
       const slot = el.querySelector(`[data-po-state-save="${k}"]`);
       if (!doc || String(doc.legal_entity || '').trim() || !slot || el.querySelector(`[data-po-le="${k}"]`)) return;
-      const res = await apiFetch('/api/v1/doc/LegalEntity?limit=200');
+      const res = await apiFetch('/api/v1/doc/LegalEntity?limit=all');
       const list = res && res.ok ? await res.json() : [];
       if (!el.contains(slot)) return;
       const pick = document.createElement('select');
@@ -3575,7 +3581,7 @@ async function loadGRNInbox() {
   renderGRNLinesList();
   if (!(data.rows || []).length) return;
   const m = await grnStepsModule();
-  m.renderGRNInbox(el, data.rows, id => openGRNStepsPage(id));
+  m.renderGRNInbox(el, data.rows, id => openGRNStepsPage(id), window.takeViewQuery('grn')?.get?.('tab')); // 578.5: a link's tab
 }
 
 // grnPendingPOs (410.4, the owner: "show pending po to load" / "Only that

@@ -3630,13 +3630,32 @@ input[data-date-picker="1"] {
   text-overflow: ellipsis;
   pointer-events: none;
 }
+/* 578.1: a screen whose reads failed says so over what it could load (failed-reads.js). */
+#failed-reads {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  margin-bottom: 12px;
+  padding: 8px 12px;
+  border-radius: 8px;
+  border: 1px solid var(--warning-soft-border);
+  background-color: var(--warning-soft-bg);
+  color: var(--warning-strong);
+  font-size: 13.5px;
+  font-weight: 600;
+}
+.home-tile-old { padding: 0; border: 0; background: none; color: var(--warning-strong); font-size: 12px; text-align: left; text-decoration: underline; cursor: pointer; }
 body:has(#read-only-banner) #net-retry-strip,
 body:has(#read-only-banner) #busy-strip { bottom: 46px; }
 
-/* 297.3: the Tasks button (task-progress.js) - the user's own long tasks with
+/* 297.3: the Progress button (task-progress.js) - the user's own long tasks with
    a bar each. The panel hangs under the top bar and never wider than the
    window, so it fits a phone too. */
 .tasks-btn { position: relative; }
+/* 580.1: Guide in the top bar, lit while its page is open. */
+.guide-btn { white-space: nowrap; }
+.guide-btn.active { border-color: var(--primary-color); color: var(--accent-text); background-color: var(--surface-subtle); }
 .tasks-count {
   position: absolute;
   top: -4px;
@@ -3668,16 +3687,27 @@ body:has(#read-only-banner) #busy-strip { bottom: 46px; }
   padding: 10px 12px;
   z-index: 60;
 }
-.tasks-title { font-weight: 700; margin-bottom: 6px; }
+.tasks-title { display: flex; justify-content: space-between; align-items: center; font-weight: 700; margin-bottom: 6px; }
 .task-row { padding: 8px 0; border-top: 1px solid var(--border-color); }
 .task-head { display: flex; justify-content: space-between; gap: 8px; font-size: 13.5px; }
 .task-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
 .task-state { color: var(--text-muted); white-space: nowrap; }
 .task-failed .task-state { color: var(--danger-color); }
 .task-done .task-state { color: var(--success-color); }
-.task-row progress { display: block; width: 100%; height: 8px; margin-top: 6px; accent-color: var(--primary-color); }
+.task-row progress { display: block; width: 100%; margin-top: 6px; }
+/* Drawn here: beside a light accent the browser paints its own track white, which reads as full. */
+.task-row progress, .progress-page td progress { appearance: none; height: 8px; border: 0; border-radius: 4px; overflow: hidden; background: var(--border-color); }
+.task-row progress::-webkit-progress-bar, .progress-page td progress::-webkit-progress-bar { background: var(--border-color); }
+.task-row progress::-webkit-progress-value, .progress-page td progress::-webkit-progress-value { background: var(--primary-color); }
+.task-row progress::-moz-progress-bar, .progress-page td progress::-moz-progress-bar { background: var(--primary-color); }
+.task-row progress:indeterminate, .progress-page td progress:indeterminate { animation: task-busy 1s ease-in-out infinite alternate; }
+@keyframes task-busy { from { opacity: 0.35; } }
 .task-foot { font-size: 12px; color: var(--text-muted); margin-top: 4px; overflow-wrap: anywhere; }
 .task-empty { font-size: 13.5px; color: var(--text-muted); }
+/* 577.3: the Progress page's own columns. */
+.progress-page td progress { display: block; width: 100%; min-width: 120px; margin-bottom: 4px; }
+.progress-page .progress-why { font-size: 12px; color: var(--danger-color); overflow-wrap: anywhere; }
+.progress-page .progress-time { white-space: nowrap; }
 /* 297.2: a staged import's upload and running step. */
 .ib-progress { margin: 8px 0; font-size: 13.5px; overflow-wrap: anywhere; }
 .ib-progress progress { display: block; width: 100%; height: 8px; margin-top: 4px; accent-color: var(--primary-color); }
@@ -3752,7 +3782,8 @@ td .badge { white-space: nowrap; } /* a pill in two lines is not a pill */
   .app-header .nav-toggle { margin-right: 0; }
   .header-search { flex: 1 1 0; padding: 0 10px; margin-right: 0; }
   .header-actions { flex: 0 0 auto; flex-wrap: nowrap; gap: 4px; }
-  .header-actions .btn-icon { width: 38px; min-width: 38px; padding: 0; justify-content: center; }
+  .header-actions :is(.btn-icon, .guide-btn) { width: 38px; min-width: 38px; padding: 0; justify-content: center; }
+  .guide-btn span { display: none; }
   .header-actions .store-switch { margin-right: 0; }
   .header-actions :is(.store-switch-btn, .store-switch-name) { width: auto; max-width: 92px; padding: 0 8px; gap: 4px; }
   .header-actions .store-switch-btn svg { display: none; }
@@ -3775,6 +3806,10 @@ td .badge { white-space: nowrap; } /* a pill in two lines is not a pill */
   .table-controls > :is(select, .form-select, .form-input) { flex: 1 1 0; min-width: 120px; width: auto; }
   th { padding: 8px 10px; }
   td { padding: 8px 10px; }
+}
+/* 580.1: on a phone the Guide button takes the logo mark's place; the logo heads the menu drawer. */
+@media (min-width: 346px) and (max-width: 430px) {
+  .header-brand { display: none; }
 }
 /* A 320 px window: two rows again rather than a search box nobody can read. */
 @media (max-width: 345px) {

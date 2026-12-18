@@ -44,6 +44,92 @@ Started as a static, client-side HTML dashboard. Brand/Style data lived in a moc
 > This file carries the project genesis/architecture sections plus SS 63 onward.
 > Append new Stage sections here as usual.
 
+## 698. "tranfer has item blank & need avl invt. All response should be solid. this one example i tried & failed to show correctly" - Guide shows stock on transfers, and every kind of answer was checked (2026-12-18, ask 581, Unclear session intent; uncommitted)
+
+The owner's reply to ask 579. A transfer typed with no item showed a blank line, and nothing on the card said how much the From store had.
+
+- **581.1 Stock on transfers.**
+  - Every transfer line in `view-guide.js` shows how much the From store has, marked when the quantity is more than that. Asking for more is refused before saving ("Kurta: only 8 at HO."). **Check first** still opens the screen.
+  - Items that fit a name are listed in-stock first, each with its count.
+  - A transfer with no item lists the store's stock with a **Send** box on each line. It has **All** / **None**, and a Find box for long lists.
+  - Half of everything also works ("shift half stock").
+  - Stock comes from New Transfer's own Current stock list (507.2); no new route.
+- **581.2 Every kind of answer, checked.**
+  - The inspector suite `guidesay` types 192 sentences across 12 groups in Edge on the scratch copy. The first run found about 30 wrong or weak answers.
+  - Most fixes are in the shared reader `guide-read.js`:
+    - transfers typed store-first, or with the quantity after the code, or "2 each of";
+    - "Guide Test Store" no longer read as "Guide Test Store 2";
+    - "to Asha" no longer becomes "ha";
+    - "set mrp of X 500";
+    - "the last bill" (till bills are Bill);
+    - receive from a supplier, receive transfers;
+    - greetings, open till, cash in hand, unpaid bills, all customers, salary of X, pending transfers, change logo.
+  - New answers in `guide-jobs.js`:
+    - a supplier's or customer's balance from the books (AP Aging, open items), with an over-payment said plainly;
+    - one detail of a record ("price of SKU-1");
+    - a record found by its own name, code or phone.
+  - Page answers in `view-guide.js`:
+    - lists of orders and transfers waiting to be received;
+    - stickers for one item with copies;
+    - "Printing X.";
+    - a draft says "Submit it first";
+    - "what is GRN/HSN" from the help's Abbreviations and Glossary;
+    - "make item X inactive" offers Lifecycle;
+    - "expense 500 for tea" fills Amount and Purpose;
+    - a supplier's past items on a new order;
+    - never left on "Reading…".
+- **Verified:**
+  - 35 node tests.
+  - `ask579` suite: 17/17 checks, including the stock notes, the short line refused, and the pick list.
+  - `guidesay`: all 192 sentences answered. The two findings left were already there before this work: an item looked up by id before its code, by design; and a till-series call.
+- Item ids: micro_checklist 581.1, 581.2.
+
+## 697. "wholeops-improvement-roadmap.md - Can you check & fix" - the 2026-12-17 review's thirteen findings checked against the code (2026-12-18, ask 578, Wholeops improvement roadmap; uncommitted)
+
+Each open finding R1 to R13 was checked in the code first, fixed where every caller passes if it was real, and answered on the [roadmap](product/wholeops-improvement-roadmap.md#improvement-checklist), which keeps the status of each.
+
+- **Failed is not empty (R1):** `apiFetch` keeps the open screen's failed reads and `public/failed-reads.js` says so on the screen: one line with *Try again*, and no empty row, "No ..." line or zero count until the read answers. A transfer number that could not be looked up says so. Home's tiles keep the last number with its time.
+- **One pay run (R2):** **Post payslips** took every Draft of every period. It now names the period, payslips and net total, and leaves the rest.
+- **Outcomes that last (R3, R4):** `BulkOutcome` lists each record left, with its reason and a link, on the screen and on ask 577's Progress row. Pressing again does only the rest.
+- **Links that open the work (R5, R6):** Day End, Home, Today and setup open exactly the list, filter or form they counted. Every record list now takes a status group (`status=Approved&status=Packed`), as it took several ids and codes; without that the first two such links opened on an error. Day End counts each till and held bill, not each name.
+- **Whole lists (R7):** about 40 reads in 27 screens stopped at 200, 500 or 1,000 records and now read all or page through.
+- **Sales to ledger (R8):** the GST reports and the Sales Register list what stands between the report and the ledger, for one store as for all.
+- **Waiting presses (R11):** `OneAtATime` held a database connection for each press that waited; it now holds none and gives up after ten seconds.
+- **Two servers (R13):** the leader is asked each second, a job's result is written only by the claim that still holds it, and an outbox event is claimed before anything leaves.
+- **Found while checking, fixed:** the payroll button took every Draft of every period; an email the server had taken was sent again when only the goodbye was lost (`smtp.SendMail`); a recurring journal or a points expiry could run twice with two servers; a webhook that could not be queued was lost; a batch job that waited past its lease ran twice; manifested parcels were offered for booking again; HR lists lost the newest past 500.
+- **Verified:** engine and handler tests for each finding (`TestPostPayslipsPostsOneRunAsRead`, `TestOneAtATimeKeepsThePoolFree`, `TestGSTControlsNameEveryDifference`, `TestDayEndListsOneStoresOpenWork`, the three failover tests); Guide suite `ask578` in local Edge (reads refused on 15 screens, Day End at a seeded store with 11 lines, links, lists of 1,072 vendors and 646 attendance rows, the sales-to-ledger strip, phone sizes, setup on an empty database); a two-server drill with the 0.50.0 build alongside (takeover 1.6 s; rollout and revert send nothing twice).
+- **Left open:** R9 and R10 need a quiet machine; R12 needs the owner's decision before a second server (recommendation on the roadmap). One new read, `GET /api/v1/hr/draft-payslips`, and one migration, `stage578_13` (a blank `claimed_at` on the outbox).
+- Item ids: roadmap R1 to R13 (578.1 to 578.13).
+
+## 696. "I don't like the postion. Can itbe much std and betterpostion." - Guide is a button in the top bar (2026-12-18, ask 580, Position and style adjustment; uncommitted)
+
+Guide sat in the sidebar between Home and Favourites, as if it were a module, and scrolled away with the menu. The owner asked for a proposal first, then picked the first of three: a top bar button, a side panel, or a sidebar row beside Knowledge Center.
+
+- **580.1** `index.html` has the **Guide** button beside the store button. It keeps the id `menu-guide`, so the GDE code, Ctrl+K, favourites and old links open it as before; `shortcuts.js` adds it to the search list, which reads only the sidebar. `setActiveMenu` and `syncDocumentTitle` in `app.js` light it on its own page only, and a refresh paints it lit (`shell-steady.js`).
+- **Search box:** it already took a typed job, but did not say so. It now says *Search or type a job*.
+- **Found in the browser check:** on a 360 px phone the new icon pushed **?** off the edge, and at 390 px it left the search box 32 px. From 346 to 430 px the small logo mark gives up its place; the logo still heads the menu drawer.
+- **Rule:** Article 7 gives every page its own sidebar entry. Guide is now the one named exception.
+- **Verified:** in Edge on the scratch copy, admin and cashier, at nine widths from 1920 to 320 px (inspector suite `ask580`).
+- Item id: micro_checklist 580.1.
+
+## 695. "What is this? doing it wrong" - Guide: "transfer all" moves everything the store has (2026-12-18, ask 579, Unclear session intent; uncommitted)
+
+The owner typed `transfer all from HO to Guide Test Store` in Guide on app. Guide had no meaning for "all", so it searched the items for that word. It offered six earrings, because "all" sits inside "balli", and then stopped on "Line 1 needs an item and a quantity".
+
+- **579.1** `guide-read.js` reads "all", "everything", "all stock", "the whole stock" and "SKU-1 all" as what the From store has. `view-guide.js` gets that from New Transfer's own Current stock list (507.2, no new route), shows the items and units, and reads it again when From changes. "All earrings" keeps the items with that whole word in the name or code, so "all rings" never takes earrings. The line under the box says *everything in stock* and no longer asks for a quantity. After "all" the typing help offers *from* and *to*, not items.
+- **Verified:** 32 node tests; in a browser on the scratch copy (inspector suite `ask579`) the card, Check first and the saved transfer each matched the server's own list (17 items, 295 units), along with a part of the stock, a name nobody has, an empty store, a numbered line as before, and phone width.
+
+## 694. "ex- if something is exporting there is menu where i can see progress in each module ... i want to see the progress completion time and how much it took ... need where it may happen" - Progress, in the top bar and in every module's menu (2026-12-17, ask 577, PIMS import/export progress menu; uncommitted)
+
+- **What was missing:** the Tasks button (297.3) knew four job types, hid until a task was started in that browser, and never said how long a finished one took. An import, export, sync, payroll or stock run that works inside its own request showed nothing.
+- **One place, no opt-in (577.1):** `apiMiddleware` serves every signed-in call through `serveTracked` (`internal/server/task_tracking.go`). About 130 named long actions show from the first second; any other write past 3 seconds shows too. `engines/task_runs.go` holds the running ones in memory and keeps each finished one as a row in `async_jobs` (new column `module`; migration `stage577_1`).
+- **Progress (577.2, 577.3):** the button is always in the top bar with the time left or the time taken. Each of the 12 modules has a **Progress** entry that opens its own page: work, status, rows, started, time; by module, status and 1, 7 or 30 days. Called Progress, not Tasks, because PIM, WMS, CRM and Finance each have tasks of their own.
+- **Real counts (577.4):** `engines.TaskProgress(done, total)` in about 40 loops. Work that cannot count its rows takes its time left from its last five good runs and says *about*.
+- **Found while walking it in a browser:** the import dialog showed nothing for the 25 seconds an import ran, covered the Progress button and pulled the user back to the list when it ended; it now shows the bar, can be closed, and says the result in a toast. A preview was listed as an import; it is now *Check*. Photos go up one request each, which made a row per photo; a batch is now one. Delete or Submit of ticked records read the open list's type on every record, so opening another list midway would have sent the rest to that list's type; it now keeps the one it started with.
+- **Guard (577.5):** `TestLongRoutesAreTracked` fails when a route that reads like long work is in neither table.
+- **Not changed:** own work only; no new route, no new dependency. Background work a person did not start stays on Async Jobs.
+- Item ids: micro_checklist 577.1-577.5.
+
 ## 693. "Once all the current dev done, Push and releaase all" / "Once I told go-live go-live. no approval" - 0.50.0 live on app and minn, and go-live needs no second yes (2026-12-17, asks 574 and 576, Wait, push, and release)
 
 - **What went live:** asks 572, 573 and 575 (§690-§692): pay for the days employed and a refused sticker print that says Failed; formulas and ready-made templates in PIM import and export; checks that tell the truth about the books. Plus the security scan and release title fixes (571.2, 571.4).

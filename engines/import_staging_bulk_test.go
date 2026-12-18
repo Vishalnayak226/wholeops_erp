@@ -145,7 +145,7 @@ func TestImportBulkSlicesSurviveAStopAndMatchOnePass(t *testing.T) {
 		t.Fatalf("staged %s / %+v; want staging with a background job reading it", v.Stage, v.Work)
 	}
 	var label string
-	if err := db.DB.QueryRow(fmt.Sprintf(`SELECT label FROM %s.async_jobs WHERE id = $1`, schema), v.Work.JobID).Scan(&label); err != nil || label != "Import · "+stagingDoctype+" · bulk.csv" {
+	if err := db.DB.QueryRow(fmt.Sprintf(`SELECT label FROM %s.async_jobs WHERE id = $1`, schema), v.Work.JobID).Scan(&label); err != nil || label != "Import · "+TaskDoctypeName(stagingDoctype)+" · bulk.csv" {
 		t.Fatalf("job label %q (%v): the user's tasks name the import by it", label, err)
 	}
 	// The same upload staged again is the batch already made.

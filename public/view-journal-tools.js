@@ -63,7 +63,7 @@ function jtSplit(lines, total) {
 }
 
 async function jtTemplates() {
-  const res = await apiFetch('/api/v1/doc/JournalTemplate?limit=500');
+  const res = await apiFetch('/api/v1/doc/JournalTemplate?limit=all');
   if (!res) return null;
   if (!res.ok) { await showApiError(res, 'The templates could not be loaded.'); return null; }
   return (await res.json()).filter(t => t.status !== 'Inactive');

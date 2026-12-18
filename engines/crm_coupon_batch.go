@@ -95,6 +95,7 @@ func GenerateCoupons(tenantID, userID, username, role string, in CouponBatchInpu
 	defer tx.Rollback()
 	seen := map[string]bool{}
 	for i := 0; i < in.Count; i++ {
+		TaskProgress(i, in.Count)
 		var code string
 		for try := 0; ; try++ {
 			if try == 20 {

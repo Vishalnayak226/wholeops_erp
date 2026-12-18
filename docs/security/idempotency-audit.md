@@ -50,7 +50,7 @@ loyalty and voucher redemption - through `commandKeyed` in routes.go
 `idempotency_key` body field. The findings left are commands that move an
 existing record on, guarded by that record's status.
 
-Routes audited: **810**; keyed: **48**; findings (money / stock without a key): **170**.
+Routes audited: **810**; keyed: **54**; findings (money / stock without a key): **166**.
 
 ## Findings
 
@@ -114,8 +114,6 @@ A retry of any of these can repeat its effect. Each is either given a key throug
 | `POST /api/v1/grn-steps/{id}/price` | `handleGRNStepsPrice` | money, stock |
 | `POST /api/v1/grn-steps/{id}/receive` | `handleGRNStepsReceive` | stock |
 | `POST /api/v1/hr/post-payslip` | `handlePostPayslip` | stock |
-| `POST /api/v1/hr/post-payslips` | `handlePostPayslips` | stock |
-| `POST /api/v1/hr/run-payroll/everyone` | `handleRunPayrollForEveryone` | money |
 | `POST /api/v1/inventory/adjustments/{id}/post` | `handlePostInventoryAdjustment` | stock |
 | `POST /api/v1/inventory/adjustments/{id}/reverse` | `handleReverseInventoryAdjustment` | stock |
 | `POST /api/v1/inventory/challans/{id}/write-off` | `handleRequestChallanWriteOff` | money, stock |
@@ -197,12 +195,10 @@ A retry of any of these can repeat its effect. Each is either given a key throug
 | `POST /api/v1/wms/billing/invoices` | `handleCapturedChargeInvoice` | money |
 | `POST /api/v1/wms/bin-generator` | `handleBinGenerator` | stock |
 | `POST /api/v1/wms/bin-move` | `handleBinMove` | stock |
-| `POST /api/v1/wms/bin-replenishment/all` | `handleRefillAllBins` | stock |
 | `POST /api/v1/wms/bin-replenishment/dynamic-pickface/apply` | `handleApplyDynamicPickFaceMinMax` | stock |
 | `POST /api/v1/wms/bin-replenishment/execute` | `handleBinReplenishmentExecute` | stock |
 | `POST /api/v1/wms/cross-dock/putaway` | `handleCrossDockPutaway` | stock |
 | `POST /api/v1/wms/cycle-count/post-adjustment` | `handleRetryCycleCountPost` | stock |
-| `POST /api/v1/wms/cycle-count/post-approved` | `handlePostApprovedCounts` | stock |
 | `POST /api/v1/wms/cycle-count/reconcile` | `handleReconcileCycleCount` | stock |
 | `POST /api/v1/wms/cycle-count/recount/request` | `handleRequestRecount` | stock |
 | `POST /api/v1/wms/cycle-count/recount/submit` | `handleSubmitRecountValue` | stock |
@@ -537,17 +533,17 @@ A retry of any of these can repeat its effect. Each is either given a key throug
 | `POST /api/v1/heals/past-names/preview` | `handlePastRenamePreview` | n.a. (a question, not a command) | - | document |
 | `POST /api/v1/heals/{id}/run` | `handleRunHeal` | no | - | document |
 | `POST /api/v1/hr/appraisals/{id}/calibrate` | `handleCalibrateAppraisal` | no | - | document |
-| `POST /api/v1/hr/attendance-day` | `handleSaveAttendanceDay` | no | - | document |
+| `POST /api/v1/hr/attendance-day` | `handleSaveAttendanceDay` | yes (command key `hr.attendance.day`) | 7 days (command claim) | document |
 | `POST /api/v1/hr/disburse-loan` | `handleDisburseEmployeeLoan` | yes (command key `hr.loan.disburse`) | 7 days (command claim) | money |
 | `POST /api/v1/hr/employees/{id}/create-login` | `handleCreateLoginForEmployee` | no | - | document |
-| `POST /api/v1/hr/give-shifts` | `handleGiveShifts` | no | - | document |
+| `POST /api/v1/hr/give-shifts` | `handleGiveShifts` | yes (command key `hr.shifts.give`) | 7 days (command claim) | document |
 | `POST /api/v1/hr/job-offers/{id}/accept` | `handleAcceptJobOffer` | no | - | document |
 | `POST /api/v1/hr/onboarding/{id}/create-login` | `handleCreateLoginFromOnboarding` | no | - | document |
 | `POST /api/v1/hr/onboarding/{id}/steps` | `handleOnboardingStep` | no | - | document |
 | `POST /api/v1/hr/post-payslip` | `handlePostPayslip` | no | - | stock |
-| `POST /api/v1/hr/post-payslips` | `handlePostPayslips` | no | - | stock |
+| `POST /api/v1/hr/post-payslips` | `handlePostPayslips` | yes (command key `hr.payslips.post`) | 7 days (command claim) | stock |
 | `POST /api/v1/hr/run-payroll` | `handleRunPayroll` | yes (command key `hr.payroll.run`) | 7 days (command claim) | money |
-| `POST /api/v1/hr/run-payroll/everyone` | `handleRunPayrollForEveryone` | no | - | money |
+| `POST /api/v1/hr/run-payroll/everyone` | `handleRunPayrollForEveryone` | yes (command key `hr.payroll.run_everyone`) | 7 days (command claim) | money |
 | `POST /api/v1/images` | `handleUploadOwnerImage` | no | - | document |
 | `POST /api/v1/images/drop` | `handleDropImage` | no | - | document |
 | `POST /api/v1/images/main` | `handleOwnerImageAction` | no | - | document |
@@ -964,7 +960,7 @@ A retry of any of these can repeat its effect. Each is either given a key throug
 | `POST /api/v1/wms/billing/storage/snapshot` | `handleStorageBalanceSnapshot` | no | - | document |
 | `POST /api/v1/wms/bin-generator` | `handleBinGenerator` | no | - | stock |
 | `POST /api/v1/wms/bin-move` | `handleBinMove` | no | - | stock |
-| `POST /api/v1/wms/bin-replenishment/all` | `handleRefillAllBins` | no | - | stock |
+| `POST /api/v1/wms/bin-replenishment/all` | `handleRefillAllBins` | yes (command key `wms.refill.all`) | 7 days (command claim) | stock |
 | `POST /api/v1/wms/bin-replenishment/dynamic-pickface/apply` | `handleApplyDynamicPickFaceMinMax` | no | - | stock |
 | `POST /api/v1/wms/bin-replenishment/execute` | `handleBinReplenishmentExecute` | no | - | stock |
 | `POST /api/v1/wms/bundles/{operation}` | `handleBundleAssembly` | yes (command key) | per engine (see handler) | stock |
@@ -975,7 +971,7 @@ A retry of any of these can repeat its effect. Each is either given a key throug
 | `POST /api/v1/wms/cross-dock/planned-putaway` | `handlePlannedCrossDockPutaway` | no | - | document |
 | `POST /api/v1/wms/cross-dock/putaway` | `handleCrossDockPutaway` | no | - | stock |
 | `POST /api/v1/wms/cycle-count/post-adjustment` | `handleRetryCycleCountPost` | no | - | stock |
-| `POST /api/v1/wms/cycle-count/post-approved` | `handlePostApprovedCounts` | no | - | stock |
+| `POST /api/v1/wms/cycle-count/post-approved` | `handlePostApprovedCounts` | yes (command key `wms.count.post_approved`) | 7 days (command claim) | stock |
 | `POST /api/v1/wms/cycle-count/reconcile` | `handleReconcileCycleCount` | no | - | stock |
 | `POST /api/v1/wms/cycle-count/recount/request` | `handleRequestRecount` | no | - | stock |
 | `POST /api/v1/wms/cycle-count/recount/submit` | `handleSubmitRecountValue` | no | - | stock |

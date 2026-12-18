@@ -270,7 +270,28 @@ export const TXN_LIST_WHOLE = 500;
 
 // txnListState is one list's view, search and page. The view module keeps
 // it, so they outlast the re-render an action or a page step does.
-export function txnListState(view = 'all') { return { view, q: '', offset: 0 }; }
+export function txnListState(view = 'all') { return { view, q: '', offset: 0, only: {}, was: '', linked: false }; }
+
+// txnListLink puts a link's filters on the list (578.5): show is one of its
+// views (keys), was the records it was made for, any other a field the server
+// filters on - a store - shown as a chip with an x. A menu entry opens the list
+// without the last link's.
+export function txnListLink(state, route, keys) {
+  const link = window.takeViewQuery(route);
+  if (link === null && state.linked) Object.assign(state, txnListState());
+  if (!link) return;
+  const { show = '', was = '', ...only } = Object.fromEntries(link);
+  Object.assign(state, txnListState(keys.includes(show) ? show : 'all'), { was, only, linked: true });
+}
+
+// txnListGone says where the records a link was made for are now, when the
+// queue is empty by the time it opens: "TO-12 · Dispatched · 18/12/2026 14:05".
+export async function txnListGone(doctype, state, page, number) {
+  if (!state.was || state.q || page.error || page.docs.length) return '';
+  // Three numbers at most (day_end.go), one read each: a number is asked for once.
+  const now = await Promise.all(state.was.split(', ').map(n => txnLoadList(doctype, txnListState(), { filters: { [number]: n } })));
+  return now.flatMap(p => p.docs || []).map(d => `${d[number] || d.code || d.id} · ${d.status} · ${formatDateTime(d.updated_at)}`).join(', ');
+}
 
 // txnLoadList reads one page of doctype, newest first; whole reads the whole
 // set instead. filters are the view's server filters ({ status: [...] }); an
@@ -279,7 +300,7 @@ export function txnListState(view = 'all') { return { view, q: '', offset: 0 }; 
 export async function txnLoadList(doctype, state, { filters = {}, whole = false } = {}) {
   if (whole) state.offset = 0;
   const params = new URLSearchParams({ sort: 'recent', limit: String(whole ? TXN_LIST_WHOLE : TXN_LIST_PAGE), offset: String(state.offset), count: 'true' });
-  Object.entries(filters).forEach(([k, v]) => [].concat(v).forEach(x => params.append(k, x)));
+  Object.entries({ ...filters, ...state.only }).forEach(([k, v]) => [].concat(v).forEach(x => params.append(k, x)));
   if (state.q) params.set('q', state.q);
   const res = await window.apiFetch(`/api/v1/doc/${doctype}?${params}`);
   if (!res || !res.ok) return { error: res ? await window.getErrorMessage(res, 'The list could not be loaded.') : 'The list could not be loaded.' };
@@ -311,6 +332,7 @@ export function txnListBar(state, page, views, placeholder = 'Search') {
   const more = page.estimated ? page.docs.length === TXN_LIST_PAGE : to < page.total;
   return `<div class="txn-list-bar">
     ${views ? `<select class="form-select" data-txl-view aria-label="Show">${views.map(([k, l]) => `<option value="${esc(k)}"${k === state.view ? ' selected' : ''}>${esc(l)}</option>`).join('')}</select>` : ''}
+    ${Object.entries(state.only || {}).map(([k, v]) => `<button type="button" class="btn btn-outline btn-sm" data-txl-only="${esc(k)}" aria-label="Remove ${esc(v)}">${esc(v)} &times;</button>`).join('')}
     <input type="search" class="form-input" data-txl-q value="${esc(state.q)}" placeholder="${esc(placeholder)}" aria-label="Search" autocomplete="off">
     <span class="txn-list-range">${esc(range)}</span>
     ${page.whole || (state.offset === 0 && !more) ? '' : `<span class="txn-list-pager"><button type="button" class="btn btn-outline btn-sm" data-txl-prev${state.offset === 0 ? ' disabled' : ''}>Previous</button><button type="button" class="btn btn-outline btn-sm" data-txl-next${more ? '' : ' disabled'}>Next</button></span>`}
@@ -321,6 +343,7 @@ export function txnListBar(state, page, views, placeholder = 'Search') {
 // search applies on Enter (or its clear button) and keeps the cursor.
 export function txnWireListBar(list, state, rerender) {
   list.querySelector('[data-txl-view]')?.addEventListener('change', e => { state.view = e.target.value; state.offset = 0; rerender(); });
+  list.querySelectorAll('[data-txl-only]').forEach(b => b.addEventListener('click', () => { delete state.only[b.dataset.txlOnly]; state.offset = 0; rerender(); }));
   const q = list.querySelector('[data-txl-q]');
   if (q) {
     const apply = () => {

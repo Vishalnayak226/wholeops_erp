@@ -48,7 +48,7 @@ const fmtDay = (d) => formatDateTime(d, true);
 
 async function loadStores() {
   try {
-    const res = await apiFetch('/api/v1/doc/Location?limit=500');
+    const res = await apiFetch('/api/v1/doc/Location?limit=all');
     if (!res || !res.ok) return [];
     const rows = await res.json();
     return (Array.isArray(rows) ? rows : [])

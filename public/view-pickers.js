@@ -1211,7 +1211,7 @@ async function attachVariantOptionsEditor(input) {
   let defs = [];
   let closed = false;
   if (canReadDoctype('ItemAttribute')) {
-    const res = await apiFetch('/api/v1/doc/ItemAttribute?limit=500');
+    const res = await apiFetch('/api/v1/doc/ItemAttribute?limit=all');
     const all = res && res.ok ? ((await res.json()) || []) : [];
     // Stage 81: once the operator has set attributes up from the library they
     // are the whole list - the form offers no "Other..." to invent one.
@@ -1539,7 +1539,7 @@ async function wireNewLocationDefaults(body) {
 
   let locations = [];
   try {
-    const res = await apiFetch('/api/v1/doc/Location?limit=500');
+    const res = await apiFetch('/api/v1/doc/Location?limit=all');
     if (res && res.ok) locations = (await res.json()) || [];
   } catch (e) { /* the server still fills a blank Short / Facility Code */ }
   const taken = new Set(locations.flatMap(l => [l.short_code, l.code, l.id].map(v => String(v || '').trim().toUpperCase())));
@@ -1681,7 +1681,7 @@ function wireLocationRegion(body) {
   if (!el) return;
   let regions = null;
   attachSuggestList(el, () => regions || []);
-  apiFetch('/api/v1/doc/Location?limit=1000').then(async res => {
+  apiFetch('/api/v1/doc/Location?limit=all').then(async res => {
     if (!res || !res.ok) return;
     const seen = new Map();
     for (const loc of await res.json()) {

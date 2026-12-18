@@ -29,7 +29,7 @@ export async function renderShopifyPage(root, channel, from) {
   const base = `/api/v1/shopify/${encodeURIComponent(channel)}`;
   const [ov, storesRes, linksRes, segRes] = await Promise.all([
     call(base),
-    apiFetch('/api/v1/doc/Location?limit=500').then(r => (r && r.ok ? r.json() : [])).catch(() => []),
+    apiFetch('/api/v1/doc/Location?limit=all').then(r => (r && r.ok ? r.json() : [])).catch(() => []),
     apiFetch(`${base}/links`).then(r => (r && r.ok ? r.json() : { links: [] })).catch(() => ({ links: [] })),
     apiFetch('/api/v1/crm/segments').then(r => (r && r.ok ? r.json() : { segments: [] })).catch(() => ({ segments: [] })) // 412.1
   ]);

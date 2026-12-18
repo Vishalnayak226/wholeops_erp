@@ -353,7 +353,8 @@ func CreateSummaryInvoices(tenantID, userID, from, to, payerFilter string, keys 
 		return nil, err
 	}
 	var ids []string
-	for _, g := range chosen {
+	for taskAt, g := range chosen {
+		TaskProgress(taskAt, len(chosen))
 		id, err := insertSummaryInvoice(tenantID, schema, userID, from, to, g)
 		if err != nil {
 			return ids, err

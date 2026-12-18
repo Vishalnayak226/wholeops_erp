@@ -622,7 +622,8 @@ func BulkOrderAction(tenantID, action string, orderIDs []string, reasonCode, use
 	if len(orderIDs) > 500 {
 		return nil, fmt.Errorf("a bulk action is limited to 500 orders at a time, got %d", len(orderIDs))
 	}
-	for _, orderID := range orderIDs {
+	for taskAt, orderID := range orderIDs {
+		TaskProgress(taskAt, len(orderIDs))
 		var err error
 		switch action {
 		case "hold":

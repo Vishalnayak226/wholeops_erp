@@ -1,5 +1,39 @@
 // Bulk CSV import dialog handlers (164.4): moved out of app.js. They assign the same
 // window.* names the page buttons call; app.js keeps lazy stubs until this loads.
+
+// 577.2: while a file is read the dialog shows the work's own bar and its
+// buttons wait. Closed, the work goes on: the Progress button shows it, and
+// what it did comes as a toast. Returns a function that ends the wait and says
+// whether the dialog still shows this file.
+let importShown = 0;
+function importGoing(type, words) {
+  const mine = ++importShown;
+  const summary = document.getElementById('import-result-summary');
+  const buttons = [...document.querySelectorAll('#import-modal .modal-footer .btn:not([data-act="closeImportModal"])')];
+  buttons.forEach(b => { b.disabled = true; });
+  summary.classList.remove('hidden');
+  summary.removeAttribute('style');
+  summary.textContent = words;
+  let over = false;
+  let stop = () => {};
+  loadViewModule('/task-progress.js').then(m => {
+    if (!over) stop = m.taskLive(summary, type);
+  }).catch(() => {});
+  return () => {
+    over = true;
+    stop();
+    if (mine !== importShown) return false;
+    buttons.forEach(b => { b.disabled = false; });
+    summary.classList.add('hidden'); // the caller shows what came of it
+    return true;
+  };
+}
+function importToast(doctype, res, result) {
+  showToast(res && res.ok ? `${formatNumber(result.total_rows - result.failed_rows)} in${result.failed_rows ? ` · ${formatNumber(result.failed_rows)} not` : ''}` : 'The file was not read.',
+    { title: `Import · ${getDoctypeLabel(doctype)}`, variant: res && res.ok ? 'success' : 'danger', ms: 10000 });
+  if (res && res.ok && currentView === 'doctype-table' && currentDoctype === doctype) renderView('doctype-table');
+}
+
 window.openImportModal = function() {
   const modal = document.getElementById('import-modal');
   if (modal) {
@@ -61,7 +95,9 @@ async function runOfferListImport(dryRun) {
   const formData = new FormData();
   formData.append('file', fileInput.files[0]);
   const summary = document.getElementById('import-result-summary');
+  const ended = importGoing('run:POST /api/v1/pos/offers/item-lists', dryRun ? 'Checking…' : 'Importing…');
   const res = await apiUpload(`/api/v1/pos/offers/item-lists${dryRun ? '?dry_run=1' : ''}`, formData);
+  if (!ended()) { if (!dryRun) importToast('Offer', res, res && res.ok ? await res.json() : null); return; }
   if (!res) return;
   if (!res.ok) {
     const data = await res.json().catch(() => ({}));
@@ -81,7 +117,7 @@ async function runOfferListImport(dryRun) {
     html += `<div class="s-ef59b6">Row errors:</div><ul class="s-7ac255">${result.errors.map(e => `<li>Row ${escapeHTMLText(e.row_number)}: ${escapeHTMLText(e.message)}</li>`).join('')}</ul>`;
   }
   summary.innerHTML = html;
-  if (!dryRun && !result.failed_rows) setTimeout(() => { closeImportModal(); renderView('doctype-table'); }, 3000);
+  if (!dryRun && !result.failed_rows) closeWhenRead('Offer');
 }
 
 window.closeImportModal = function() {
@@ -89,6 +125,8 @@ window.closeImportModal = function() {
   if (modal) {
     modal.classList.remove('open');
     modal.inert = true;
+    importShown++; // a file still going no longer belongs to this dialog
+    modal.querySelectorAll('.modal-footer .btn').forEach(b => { b.disabled = false; });
     document.getElementById('import-modal-form').reset();
   }
 };
@@ -159,20 +197,27 @@ window.handleBulkImportSubmit = async function(e) {
 
   const summary = document.getElementById('import-result-summary');
   let res;
+  const doctype = currentDoctype;
+  const ended = importGoing('run:POST /api/v1/import/{doctype}', 'Importing…');
+  const callEnded = watchLongCall('/api/v1/import', false); // 577.1: the Progress button shows it going
   try {
-    res = await fetch(`/api/v1/import/${currentDoctype}`, {
+    res = await fetch(`/api/v1/import/${doctype}`, {
       method: 'POST',
       headers,
       body: formData
     });
   } catch (err) {
+    if (!ended()) { importToast(doctype); return; }
     summary.classList.remove('hidden');
     summary.style.backgroundColor = 'rgba(255, 71, 87, 0.1)';
     summary.style.border = '1px solid rgba(255, 71, 87, 0.3)';
     summary.style.color = '#ff4757';
     summary.innerHTML = `<strong>Import Failed:</strong> Unable to reach the server. Please check your connection and try again.`;
     return;
+  } finally {
+    callEnded();
   }
+  if (!ended()) { importToast(doctype, res, res.ok ? await res.json() : null); return; }
 
   if (res.ok) {
     const result = await res.json();
@@ -209,10 +254,7 @@ window.handleBulkImportSubmit = async function(e) {
       return;
     }
 
-    setTimeout(() => {
-      closeImportModal();
-      renderView('doctype-table');
-    }, 3000);
+    closeWhenRead(doctype);
   } else {
     summary.classList.remove('hidden');
     summary.style.backgroundColor = 'rgba(255, 71, 87, 0.1)';
@@ -221,6 +263,17 @@ window.handleBulkImportSubmit = async function(e) {
     summary.innerHTML = `<strong>Import Failed:</strong> Server returned an error processing the CSV request.`;
   }
 };
+
+// closeWhenRead leaves the result up for a moment, then closes the dialog and
+// reads the list again - unless the user closed it and moved on first.
+function closeWhenRead(doctype) {
+  const mine = importShown;
+  setTimeout(() => {
+    if (mine !== importShown) return;
+    closeImportModal();
+    if (currentView === 'doctype-table' && currentDoctype === doctype) renderView('doctype-table');
+  }, 3000);
+}
 
 // Stage 47.13.3: each Number column's total, accepted of the file's
 // ("Qty 5 of 10"), and a rerun that added nothing new.
@@ -246,8 +299,9 @@ window.handleBulkImportPreview = async function() {
 
   const summary = document.getElementById('import-result-summary');
   // 215.10: the plain import's dry run - the PIM preview route needs the PIM module.
+  const ended = importGoing('run:POST /api/v1/import/{doctype}', 'Checking…');
   const res = await apiUpload(`/api/v1/import/${currentDoctype}?dry_run=1`, formData);
-  if (!res) return;
+  if (!ended() || !res) return;
 
   summary.classList.remove('hidden');
   if (!res.ok) {

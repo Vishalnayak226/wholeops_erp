@@ -794,6 +794,8 @@ func (w *compiledWorkflow) email(tenantID, runID string, l *workflowLookup, docs
 		return fmt.Sprintf("Emailed %d to %s", len(docs), maskEmailAddress(m.To)), nil
 	case EmailFailed:
 		return "", errors.New(note)
+	case EmailUnconfirmed: // 578.13: a retry could send it twice
+		return "", JobStopError{errors.New(note)}
 	}
 	return "", errNotSent{note}
 }

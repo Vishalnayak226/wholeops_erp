@@ -147,16 +147,82 @@ func readTenantSchemas(operationalOnly bool) ([]string, map[string]string, error
 	return schemas, tenantOf, nil
 }
 
-// outboxDueWhere is the outbox rows a tick dispatches; dueSchemas asks every
-// client the same question first (283.2).
-const outboxDueWhere = `status IN ('Pending', 'Failed') AND attempts < 5`
+// outboxReadyWhere is the events a tick sends. outboxStaleWhere is the ones a
+// worker took and never finished - far past any send's own time limit, so that
+// worker is gone. outboxDueWhere is either; dueSchemas asks every client the
+// same question first (283.2).
+const (
+	outboxReadyWhere = `(status IN ('Pending', 'Failed') AND attempts < 5)`
+	outboxStaleWhere = `(status = 'Sending' AND claimed_at < CURRENT_TIMESTAMP - INTERVAL '15 minutes')`
+	outboxDueWhere   = outboxReadyWhere + ` OR ` + outboxStaleWhere
+)
+
+// claimOutboxEvent (578.13) takes one event before anything leaves the server:
+// a single UPDATE, so of two servers holding the same list one gets it. The
+// attempt counts from here, so an event that brings the server down still runs
+// out of attempts.
+func claimOutboxEvent(schema, id string, attempts int) bool {
+	res, err := db.DB.Exec(fmt.Sprintf(`UPDATE %s.integration_event_outbox
+		SET status = 'Sending', attempts = attempts + 1, claimed_at = CURRENT_TIMESTAMP
+		WHERE id = $1 AND attempts = $2 AND status IN ('Pending', 'Failed')`, schema), id, attempts)
+	if err != nil {
+		LogBackgroundJobError("OUTBOX", "claim", schema, err)
+		return false
+	}
+	n, _ := res.RowsAffected()
+	return n == 1
+}
+
+// settleOutboxEvent writes how a claimed event ended, with its log row, and
+// only while the claim still stands. When it cannot be written the event stays
+// claimed and releaseStaleOutbox decides.
+func settleOutboxEvent(schema, id string, attempt int, status, channel, logStatus string, note interface{}) {
+	tx, err := db.DB.Begin()
+	if err != nil {
+		LogBackgroundJobError("OUTBOX", "settle", schema, err)
+		return
+	}
+	defer tx.Rollback()
+	res, err := tx.Exec(fmt.Sprintf(`UPDATE %s.integration_event_outbox SET status = $1
+		WHERE id = $2 AND status = 'Sending' AND attempts = $3`, schema), status, id, attempt)
+	if err == nil {
+		if n, _ := res.RowsAffected(); n == 0 {
+			return
+		}
+		_, err = tx.Exec(fmt.Sprintf(`INSERT INTO %s.integration_event_log (event_id, channel, status, error_message)
+			VALUES ($1, $2, $3, $4)`, schema), id, channel, logStatus, note)
+	}
+	if err == nil {
+		err = tx.Commit()
+	}
+	if err != nil {
+		LogBackgroundJobError("OUTBOX", "settle", schema, err)
+	}
+}
+
+// releaseStaleOutbox settles events whose worker stopped part-way. An email may
+// already have reached its reader, and nothing on the mail server can be asked,
+// so it is held as Unconfirmed for a person to check and send again. Any other
+// event only queues deliveries that carry their own key, so it runs again.
+func releaseStaleOutbox(schema string) {
+	if _, err := db.DB.Exec(fmt.Sprintf(`
+		WITH stale AS (
+			UPDATE %[1]s.integration_event_outbox
+			   SET status = CASE WHEN event_name IN ('email.send', 'pim.export.scheduled_delivery') THEN 'Unconfirmed' ELSE 'Failed' END
+			 WHERE `+outboxStaleWhere+` RETURNING id, status)
+		INSERT INTO %[1]s.integration_event_log (event_id, channel, status, error_message)
+		SELECT id, CASE status WHEN 'Unconfirmed' THEN 'Email' ELSE 'WMS' END, status, 'The server stopped while sending it.' FROM stale`, schema)); err != nil {
+		LogBackgroundJobError("OUTBOX", "stale", schema, err)
+	}
+}
 
 func processOutbox(schema string) {
+	releaseStaleOutbox(schema)
 	// Query pending/failed events
 	query := fmt.Sprintf(`
 		SELECT id, event_name, payload, attempts, correlation_id
 		FROM %s.integration_event_outbox
-		WHERE `+outboxDueWhere+`
+		WHERE `+outboxReadyWhere+`
 		ORDER BY created_at LIMIT 10`, schema)
 
 	rows, err := db.DB.Query(query)
@@ -188,7 +254,9 @@ func processOutbox(schema string) {
 	for _, ev := range events {
 		nextAttempts := ev.Attempts + 1
 		status := "Dispatched"
-		errMsg := ""
+		if !claimOutboxEvent(schema, ev.ID, ev.Attempts) {
+			continue
+		}
 
 		// Simulate event dispatching to integrations (Shopify, WMS, OMS)
 		log.Printf("[OUTBOX] Dispatching event %s (%s) correlation=%s - Attempt %d", ev.EventName, ev.ID, ev.CorrelationID, nextAttempts)
@@ -200,7 +268,11 @@ func processOutbox(schema string) {
 		// same subscription, so re-dispatching here on a retry is safe.
 		var webhookPayloadMap map[string]interface{}
 		if err := json.Unmarshal([]byte(ev.Payload), &webhookPayloadMap); err == nil {
-			dispatchWebhooksForEvent(schema, ev.ID, ev.EventName, webhookPayloadMap, ev.CorrelationID)
+			if err := dispatchWebhooksForEvent(schema, ev.ID, ev.EventName, webhookPayloadMap, ev.CorrelationID); err != nil {
+				// 578.13: nothing has left yet, so the event simply runs again.
+				settleOutboxEvent(schema, ev.ID, nextAttempts, "Failed", "Webhook", "Failed", err.Error())
+				continue
+			}
 		}
 
 		if ev.EventName == "report.scheduled_delivery" {
@@ -247,43 +319,15 @@ func processOutbox(schema string) {
 					if note != "" {
 						logNote = note
 					}
-					if st == EmailFailed {
-						status = "Failed"
-						errMsg = note
+					if st == EmailFailed || st == EmailUnconfirmed {
+						status = st
+						log.Printf("[OUTBOX] event %s: %s: %s", ev.ID, st, note)
 					}
 				}
 			}
 		}
 
-		// 1. Transaction to update outbox and insert log
-		tx, err := db.DB.Begin()
-		if err != nil {
-			continue
-		}
-
-		_, _ = tx.Exec(fmt.Sprintf("SET LOCAL search_path TO %s, public", schema))
-
-		// Write to event log
-		_, errLog := tx.Exec(fmt.Sprintf(`
-			INSERT INTO %s.integration_event_log (event_id, channel, status, error_message) 
-			VALUES ($1, $2, $3, $4)`, schema), ev.ID, logChannel, logStatus, logNote)
-
-		if errLog != nil {
-			status = "Failed"
-			errMsg = errLog.Error()
-		}
-
-		// Update outbox row
-		_, _ = tx.Exec(fmt.Sprintf(`
-			UPDATE %s.integration_event_outbox 
-			SET status = $1, attempts = $2 
-			WHERE id = $3`, schema), status, nextAttempts, ev.ID)
-
-		_ = tx.Commit()
-
-		if errMsg != "" {
-			log.Printf("[OUTBOX] Dispatch failed: %s", errMsg)
-		}
+		settleOutboxEvent(schema, ev.ID, nextAttempts, status, logChannel, logStatus, logNote)
 	}
 }
 
@@ -331,7 +375,9 @@ func GetIntegrationLogs(tenantID string) ([]map[string]interface{}, error) {
 	return logs, nil
 }
 
-// RetryIntegrationEvent resets status and attempts to allow background retrying of failed events
+// RetryIntegrationEvent resets status and attempts to allow background retrying
+// of failed events. One being sent this moment is refused (578.13): sent again
+// now, it could go out twice.
 func RetryIntegrationEvent(tenantID string, eventID string) error {
 	schema, err := db.GetTenantSchema(tenantID)
 	if err != nil {
@@ -341,7 +387,7 @@ func RetryIntegrationEvent(tenantID string, eventID string) error {
 	query := fmt.Sprintf(`
 		UPDATE %s.integration_event_outbox 
 		SET status = 'Pending', attempts = 0 
-		WHERE id = $1`, schema)
+		WHERE id = $1 AND (status <> 'Sending' OR `+outboxStaleWhere+`)`, schema)
 	res, err := db.DB.Exec(query, eventID)
 	if err != nil {
 		return err
@@ -352,7 +398,7 @@ func RetryIntegrationEvent(tenantID string, eventID string) error {
 		return err
 	}
 	if rows == 0 {
-		return fmt.Errorf("integration outbox event %s not found", eventID)
+		return fmt.Errorf("integration outbox event %s is being sent now, or does not exist", eventID)
 	}
 	return nil
 }

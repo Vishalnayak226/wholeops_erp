@@ -393,7 +393,8 @@ func RunAssetDepreciation(ctx context.Context, tenantID string) (*AssetDepreciat
 
 	now := time.Now()
 	result := &AssetDepreciationRunResult{ThroughMonth: lastCompletedMonth(now), Assets: []AssetDepreciationOutcome{}}
-	for _, a := range assets {
+	for taskAt, a := range assets {
+		TaskProgress(taskAt, len(assets))
 		if err := ctx.Err(); err != nil {
 			return result, err
 		}

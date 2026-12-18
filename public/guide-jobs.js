@@ -11,7 +11,7 @@ const [{ readJob, readPeriod, readFields, findField, fieldValue, findStore, isAc
   import('./guide-read.js' + V), import('./guide-know.js' + V), import('./guide-act.js' + V)]);
 
 // What people call a screen or a button that says it another way.
-const CALLED = { 'menu-cycle-count': 'stock count physical count stocktake', 'menu-pos|Close Session': 'day end shift till counter', 'menu-pos': 'counter till billing', 'menu-pim-markdown': 'discount price cut sale',
+const CALLED = { 'menu-branding': 'logo brand colours colors letterhead company name', 'menu-cycle-count': 'stock count physical count stocktake', 'menu-pos|Close Session': 'day end shift till counter', 'menu-pos': 'counter till billing', 'menu-pim-markdown': 'discount price cut sale',
   'menu-finance-periods': 'close month year end lock', 'menu-journal-vouchers': 'journal entry jv', 'menu-finance-trial-balance': 'tb', 'menu-users': 'login password staff', 'menu-backup-history': 'backup', 'menu-transfers': 'stock transfer' };
 
 /** ui = what view-guide.js lends: names, cards and the page. */
@@ -109,7 +109,7 @@ export function widerJobs(ui) {
     return { fields, values, rest: got.rest, missed };
   }
   // The box that names a record type that has no "name": its title, else its first required words.
-  const nameField = fields => fields.find(f => /_name$|^title$|^description$/.test(f.name)) || fields.find(f => f.must && f.type === 'Data');
+  const nameField = fields => fields.find(f => /_name$|^title$|^description$/.test(f.name)) || fields.find(f => f.must && f.type === 'Data' && !/location|store|warehouse/.test(f.name)); // a store box never takes a name (581.2)
 
   // A record made only on its own screen: its New page, filled by the boxes' labels.
   async function newOnItsScreen(d, text) {
@@ -149,6 +149,8 @@ export function widerJobs(ui) {
       const w = target.split(' ');
       for (let n = Math.min(4, w.length - 1); !field && n > 0; n--) if (findField(w.slice(-n).join(' '), meta)) { field = w.slice(-n).join(' '); target = w.slice(0, -n).join(' '); }
       got = await oneRecord(d, target);
+      // "price of Batch C UI check item": no batch is called that, so it is a name.
+      if (!got.row && !got.rows && job.whole) return change(box, { ...job, doctype: '', target: job.whole, whole: '' }, mine);
     } else {
       // As typed first, in every kind; only then the nearest names.
       for (const [x, near] of [false, true].flatMap(n => ['Item', 'Customer', 'Vendor', 'Employee', 'Location'].map(k => [k, n]))) {
@@ -169,6 +171,9 @@ export function widerJobs(ui) {
     if (!got.row) return say(box, isMaster(d) ? why.notFound(label(d), target, { add: can(d) }) : why.noDocument(label(d), target));
     const row = got.row;
     const f = findField(field, meta) || (field === 'name' && (meta.find(m => /^(?:customer|vendor|item|employee)_name$/.test(m.name)) || nameField(meta)));
+    // 581.2: "make item X inactive" - no status here, but a select that says the same (Item: Lifecycle).
+    const like = !f && /^(?:status|active|inactive)$/i.test(field || '') && meta.find(m => /^select$/i.test(m.type) && /lifecycle|status|stage/i.test(`${m.name} ${m.label}`) && (m.options || []).length);
+    if (like) return say(box, `${label(d)} has no Active or Inactive. ${like.label} is ${row[like.name] || 'not set'}; set it to:`, like.options.filter(Boolean).map(o => ({ label: o, run: () => again({ field: like.label, value: o }) })));
     if (!f) return say(box, field ? `${label(d)} has no “${field}”. Change which one?` : 'Change which one?', meta.slice(0, 14).map(m => ({ label: m.label, run: () => again({ field: m.label }) })));
     let value = job.value, link = null;
     if (f.link) link = value ? await findOne(f.link, value) : {};
@@ -399,6 +404,98 @@ export function widerJobs(ui) {
     say(box, all.length ? `On ${name} you can:` : `${name} only shows its list.`, [{ label: `Open ${name}`, run: () => open(box, hit.entry, '') }, ...all.slice(0, 24).map(e => ({ label: e.label, run: () => press(box, e, '') }))]);
   }
 
+  // --- Records by their own name, balances, one detail (581.2) ---------------------------
+
+  const PARTIES = ['Item', 'Customer', 'Vendor', 'Employee', 'Location'];
+  const ASKED = /\b(?:sales?|sold|stock|profit|margin|gst|tax|today|yesterday|week|month|year|top|best|worst|how|what|which|who|why|when|where|much|many|total|value|worth|reorder|returns?|report|register|summary)\b/i;
+  // "find Ravi Kumar", "I00008", "98450 12345": the record, opened; several, offered.
+  // exact: only a record whose own name, code, phone or barcode is the text.
+  async function record(box, q, mine, exact = false) {
+    const t = q.replace(/^(?:find|search(?: for)?|open|show(?: me)?|where is|look up|lookup|check)\s+/i, '').trim();
+    if (t.length < 3 || t.split(/\s+/).length > 6 || ASKED.test(t)) return false;
+    const kinds = PARTIES.filter(d => window.canReadDoctype(d));
+    const sets = await Promise.all(kinds.map(async d => ({ d, got: await findOne(d, t, { near: false }).catch(() => ({})) })));
+    if (stale(mine)) return true;
+    const same = r => [codeOf(r), nameOf(r), r.barcode, r.phone, r.mobile, r.id].some(v => v && low(v).replace(/\s+/g, '') === low(t).replace(/\s+/g, ''));
+    const all = sets.flatMap(x => (x.got.row ? [x.got.row] : x.got.rows || []).map(r => ({ d: x.d, r })));
+    const hits = all.filter(x => same(x.r)), list = exact ? hits : hits.length ? hits : all;
+    const open = x => openDestination({ t: 'doc', doctype: x.d, doc: x.r.id });
+    if (list.length === 1) { await open(list[0]); return true; }
+    if (!list.length) return false;
+    say(box, why.several(list.length, 'record', t).replace(' record records', ' records'), list.slice(0, 8).map(x => ({ label: `${nameOf(x.r)} · ${label(x.d)} ${codeOf(x.r)}`, run: () => open(x) })));
+    return true;
+  }
+
+  // One customer or supplier by what was typed: { d, row } or a reply already said.
+  async function partyOf(box, job, mine) {
+    const sides = job.side === 'vendor' ? ['Vendor'] : job.side === 'customer' ? ['Customer'] : ['Vendor', 'Customer'];
+    const found = [];
+    for (const d of sides.filter(x => window.canReadDoctype(x))) {
+      const got = await findOne(d, job.name);
+      const row = got.row || (got.sure ? got.rows[0] : null);
+      found.push(...(row ? [{ d, row }] : (got.rows || []).map(r => ({ d, row: r, maybe: true }))));
+    }
+    if (stale(mine)) return null;
+    const sure = found.filter(x => !x.maybe);
+    if (sure.length === 1) return sure[0];
+    if (found.length) { say(box, why.several(found.length, sides.length > 1 ? 'party' : label(sides[0]), job.name), found.slice(0, 8).map(x => ({ label: `${nameOf(x.row)} · ${label(x.d)} ${codeOf(x.row)}`, run: () => party(box, { ...job, side: x.d === 'Vendor' ? 'vendor' : 'customer', name: String(codeOf(x.row)) }, mine) }))); return null; }
+    say(box, why.notFound(sides.length > 1 ? 'customer or supplier' : label(sides[0]), job.name));
+    return null;
+  }
+  const rupees = n => `₹${(Number(n) || 0).toLocaleString('en-IN', { maximumFractionDigits: 2 })}`;
+  // "how much do I owe Acme", "balance of Ravi", "pay Acme 5000": what is open between us, from the books.
+  async function party(box, job, mine) {
+    const p = await partyOf(box, job, mine);
+    if (!p) return;
+    const name = nameOf(p.row), codes = [p.row.id, codeOf(p.row)].filter(Boolean).map(String);
+    const list = (d, n) => ({ label: n, run: () => window.navigateToDeepLink({ kind: 'setup', doctype: d, search: name }) });
+    if (p.d === 'Vendor') {
+      let rows = [], off = 0, total = 0;
+      do { // AP Aging: every receipt still owed for, a page at a time
+        const res = await apiFetch(`/api/v1/reports/run/cat-ap-aging?page_size=1000&page_offset=${off}`);
+        if (!res || !res.ok) return say(box, why.failed(res ? res.status : 0, res ? await getErrorMessage(res, '') : '', { what: 'see what you owe suppliers', role: role() }));
+        const d = await res.json();
+        rows = rows.concat(d.rows || []); total = d.paging?.total || rows.length; off += 1000;
+      } while (rows.length < total && off < 20000);
+      if (stale(mine)) return;
+      const mine0 = rows.filter(r => codes.includes(String(r.vendor_code))); // rows are keyed in snake_case
+      if (mine0.some(r => r.outstanding_amount != null && isNaN(Number(r.outstanding_amount)))) return say(box, why.noRight('see amounts owed', role()));
+      const owe = mine0.reduce((s, r) => s + (Number(r.outstanding_amount) || 0), 0);
+      // Net of over-cleared receipts: an over-payment is said, never shown as "nothing".
+      const open = mine0.filter(r => Number(r.outstanding_amount) > 0).length;
+      const said = owe > 0.005 ? `You owe ${name} ${rupees(owe)} on ${open} receipt${open === 1 ? '' : 's'}.` : owe < -0.005 ? `You have paid ${name} ${rupees(-owe)} more than their receipts.` : `You owe ${name} nothing now.`;
+      return say(box, job.pay && owe > 0 ? `${said} To pay, open the bill and press Pay.` : said, [list('VendorInvoice', 'Their bills'), { label: 'AP Aging', run: async () => (await loadViewModule('/view-reports.js?v=1')).execDashboardOpenReport('cat-ap-aging', {}) }]);
+    }
+    const d = await mustGet(`/api/v1/finance/receipts/open-items?customer=${encodeURIComponent(p.row.id || codeOf(p.row))}`);
+    if (stale(mine)) return;
+    const inv = d?.invoices || [], adv = (d?.advances || []).reduce((s, a) => s + (Number(a.balance) || 0), 0), due = inv.reduce((s, i) => s + (Number(i.outstanding) || 0), 0);
+    const said = due > 0 ? `${name} owes you ${rupees(due)} on ${inv.length} invoice${inv.length === 1 ? '' : 's'}.` : `${name} owes you nothing now.`;
+    say(box, `${said}${adv > 0 ? ` ${rupees(adv)} paid in advance is unused.` : ''}${job.pay && due > 0 ? ' To take it, open the invoice and press Receipt.' : ''}`, [list('SalesInvoice', 'Their invoices')]);
+  }
+
+  // "price of SKU-1", "phone number of Ravi": that detail, with a way to change it.
+  async function tell(box, job, mine) {
+    const kinds = PARTIES.filter(d => d !== 'Location' && window.canReadDoctype(d));
+    let hit = null, rows = [];
+    for (const d of kinds) {
+      const got = await findOne(d, job.target, { near: false });
+      if (got.row) { hit = { d, row: got.row }; break; }
+      rows.push(...(got.rows || []).map(r => ({ d, row: r })));
+    }
+    if (stale(mine)) return true;
+    if (!hit && rows.length) { say(box, why.several(rows.length, 'record', job.target).replace(' record records', ' records'), rows.slice(0, 8).map(x => ({ label: `${nameOf(x.row)} · ${label(x.d)} ${codeOf(x.row)}`, run: () => tell(box, { ...job, target: String(codeOf(x.row)) }, mine) }))); return true; }
+    if (!hit) return false;
+    const meta = await metaOf(hit.d), row = hit.row;
+    const priced = /price|mrp|rate/.test(job.field) && hit.d === 'Item' ? meta.filter(f => /^(?:mrp|sale_price|selling_price)$/.test(f.name)) : [];
+    const fields = priced.length ? priced : [findField(job.field, meta) || findField(job.field.replace(/\s*(?:number|no|id|code)$/, ''), meta)].filter(Boolean);
+    if (!fields.length) return say(box, `${label(hit.d)} has no “${job.field}”.`), true;
+    const shown = f => (row[f.name] == null || row[f.name] === '' ? 'not set' : /price|mrp|cost|limit/.test(f.name) ? rupees(Number(row[f.name])) : String(row[f.name]));
+    say(box, `${nameOf(row)}: ${fields.map(f => `${f.label} ${shown(f)}`).join(' · ')}`, [
+      ...(canUpdateDoctype(hit.d) ? [{ label: 'Change it', run: () => change(box, { job: 'change', doctype: hit.d, target: String(codeOf(row)), field: fields[0].label, value: '' }, current()) }] : []),
+      { label: 'Open it', run: () => openDestination({ t: 'doc', doctype: hit.d, doc: row.id }) }]);
+    return true;
+  }
+
   // --- Several jobs in turn ------------------------------------------------------------------
 
   let queue = [], saved = '';
@@ -426,7 +523,7 @@ export function widerJobs(ui) {
     }).catch(() => {});
   });
 
-  return { knows, metaOf, change, import: bulk, action, setting, report, screen, command, also, about, nearest, steps, typedFields, nameField, newOnItsScreen, unfilled,
+  return { knows, metaOf, change, import: bulk, action, setting, report, screen, command, also, about, nearest, steps, typedFields, nameField, newOnItsScreen, unfilled, record, party, tell,
     // What was typed for the name, phone, GSTIN... once the labelled fields are out.
     plain: (d, rest) => readJob(`new ${d === 'Item' ? 'item' : 'customer'} ${rest}`).fields || {} };
 }

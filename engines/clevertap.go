@@ -242,8 +242,9 @@ func processCleverTapOutbox(schema string) {
 
 	for _, ev := range events {
 		nextAttempts := ev.Attempts + 1
-		status := "Dispatched"
-		errMsg := ""
+		if !claimOutboxEvent(schema, ev.ID, ev.Attempts) { // 578.13
+			continue
+		}
 
 		log.Printf("[CLEVERTAP] Processing event %s (%s) - Attempt %d", ev.EventName, ev.ID, nextAttempts)
 
@@ -262,30 +263,6 @@ func processCleverTapOutbox(schema string) {
 			}
 		}
 
-		tx, err := db.DB.Begin()
-		if err != nil {
-			continue
-		}
-
-		_, _ = tx.Exec(fmt.Sprintf("SET LOCAL search_path TO %s, public", schema))
-
-		_, errLog := tx.Exec(fmt.Sprintf(`
-			INSERT INTO %s.integration_event_log (event_id, channel, status, error_message)
-			VALUES ($1, $2, $3, $4)`, schema), ev.ID, "CleverTap", "Success", nil)
-		if errLog != nil {
-			status = "Failed"
-			errMsg = errLog.Error()
-		}
-
-		_, _ = tx.Exec(fmt.Sprintf(`
-			UPDATE %s.integration_event_outbox
-			SET status = $1, attempts = $2
-			WHERE id = $3`, schema), status, nextAttempts, ev.ID)
-
-		_ = tx.Commit()
-
-		if errMsg != "" {
-			log.Printf("[CLEVERTAP] Dispatch failed: %s", errMsg)
-		}
+		settleOutboxEvent(schema, ev.ID, nextAttempts, "Dispatched", "CleverTap", "Success", nil)
 	}
 }

@@ -178,7 +178,8 @@ func GenerateBins(tenantID string, in BinGenInput) (*BinGenResult, error) {
 	}
 	res.Total = len(res.Rows)
 	seen := map[string]bool{}
-	for _, row := range res.Rows {
+	for taskAt, row := range res.Rows {
+		TaskProgress(taskAt, len(res.Rows))
 		if seen[row.Code] {
 			return nil, &ValidationError{Code: "GLOBAL-0002", Message: fmt.Sprintf("the code format gives %q twice - include every ranged part in it", row.Code)}
 		}

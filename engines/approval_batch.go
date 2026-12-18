@@ -137,7 +137,8 @@ func DecideApprovalBatch(tenantID string, items []ApprovalBatchItem, actorUserID
 	}
 	batch := &ApprovalBatch{BatchID: newApprovalBatchID(), Decision: decision, Counts: map[string]int{}}
 	seen := map[string]bool{}
-	for _, it := range items {
+	for taskAt, it := range items {
+		TaskProgress(taskAt, len(items))
 		res := ApprovalBatchResult{Doctype: it.Doctype, DocumentID: it.DocumentID}
 		key := it.Doctype + "\x00" + it.DocumentID
 		switch {

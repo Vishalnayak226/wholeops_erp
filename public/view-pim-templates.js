@@ -311,7 +311,7 @@ function templateEditor(side, all) {
     listed = true;
     const [ready, channels] = await Promise.all([
       getJSON(`${BASE}/templates/ready?side=${side}`, 'The ready templates were not loaded.'),
-      out && canReadDoctype('Channel') ? apiFetch('/api/v1/doc/Channel?limit=200').then(r => (r && r.ok ? r.json() : [])) : [],
+      out && canReadDoctype('Channel') ? apiFetch('/api/v1/doc/Channel?limit=all').then(r => (r && r.ok ? r.json() : [])) : [],
     ]);
     const groups = {};
     (ready?.templates || []).forEach(t => (groups[t.for] = groups[t.for] || []).push(t));

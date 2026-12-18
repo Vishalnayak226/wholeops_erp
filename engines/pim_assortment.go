@@ -393,7 +393,8 @@ func BulkAddAssortment(tenantID, actor string, in BulkAssortmentInput) (BulkAsso
 		return res, err
 	}
 	defer tx.Rollback()
-	for _, target := range names {
+	for taskAt, target := range names {
+		TaskProgress(taskAt, len(names))
 		for _, w := range what {
 			payload := map[string]interface{}{targets[target]: target, "status": "Active", "valid_from": in.ValidFrom, "valid_to": in.ValidTo}
 			if cat != "" {

@@ -213,7 +213,7 @@ func clientHealthFindings() []HealthFinding {
 		owner := client + " admin"
 		var jobs, events int
 		_ = db.DB.QueryRow(fmt.Sprintf(`SELECT COUNT(*) FROM %s.async_jobs WHERE status IN ('DeadLettered', 'Quarantined')`, schema)).Scan(&jobs)
-		_ = db.DB.QueryRow(fmt.Sprintf(`SELECT COUNT(*) FROM %s.integration_event_outbox WHERE status = 'Failed'`, schema)).Scan(&events)
+		_ = db.DB.QueryRow(fmt.Sprintf(`SELECT COUNT(*) FROM %s.integration_event_outbox WHERE status IN ('Failed', 'Unconfirmed')`, schema)).Scan(&events)
 		if jobs > 0 {
 			out = append(out, HealthFinding{Code: "JOBS_DEAD_LETTERED", Severity: HealthWarning, Client: client, Owner: owner,
 				Title: fmt.Sprintf("Background jobs out of retries: %d", jobs),

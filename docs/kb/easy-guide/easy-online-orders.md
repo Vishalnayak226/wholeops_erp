@@ -161,6 +161,7 @@ Good pieces go back on the shelf. Broken ones are kept apart.
 | **Settlement reconciliation** | Check that the marketplace paid the right amount |
 | **Carrier claims** | Ask the courier to pay for a lost or broken parcel |
 | **Freight invoices** | Check the courier's bill, parcel by parcel |
+| **Progress** | How far a long job is, and how long it took |
 
 ## Check yourself
 

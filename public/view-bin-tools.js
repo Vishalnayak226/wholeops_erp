@@ -69,7 +69,7 @@ async function renderBinToolsView(container) {
   document.getElementById('bt-print').addEventListener('click', async () => {
     if (!val('bt-aisles') && !val('bt-racks') && !val('bt-shelves') && !val('bt-bins')) {
       // No ranges: print the bins already set up at the location (and zone).
-      const res = await apiFetch('/api/v1/doc/Bin?limit=2000');
+      const res = await apiFetch('/api/v1/doc/Bin?limit=all');
       if (!res || !res.ok) return;
       const loc = val('bt-location'), zone = val('bt-zone');
       lastBins = (await res.json() || []).filter(b => b.bin_code && (!loc || b.location === loc) && (!zone || b.zone === zone))

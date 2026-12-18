@@ -382,7 +382,8 @@ func ImportGSTR2B(tenantID, month string, raw []byte, userID string) (*GSTR2BImp
 		return nil, err
 	}
 	nKept := 0
-	for _, l := range lines {
+	for taskAt, l := range lines {
+		TaskProgress(taskAt, len(lines))
 		data := map[string]interface{}{
 			"month": month, "source": "2B", "supplier_gstin": l.gstin, "supplier_name": l.name, "doc_type": l.docType,
 			"doc_number": l.number, "doc_key": NormalizeInvoiceNumber(l.number), "doc_date": l.date, "taxable_value": l.taxable,

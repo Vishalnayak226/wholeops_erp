@@ -30,7 +30,8 @@ func GenerateShippingLabelPDF(tenantID, bookingID string) ([]byte, error) {
 func GenerateShippingLabelsPDF(tenantID string, bookingIDs []string) (pdf []byte, own []string, failed map[string]string) {
 	failed = map[string]string{}
 	var pages []string
-	for _, id := range bookingIDs {
+	for taskAt, id := range bookingIDs {
+		TaskProgress(taskAt, len(bookingIDs))
 		if _, ok, err := easyShipLabelPDF(tenantID, id); ok {
 			own = append(own, id)
 			continue

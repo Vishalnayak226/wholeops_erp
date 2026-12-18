@@ -44,6 +44,9 @@ func CreateWorkbookRun(tenantID, kind, createdBy, fileName string, file []byte) 
 	if err != nil {
 		return "", err
 	}
+	if _, listed := uploadTaskKinds[kind]; listed {
+		dropTaskRun() // 577.1: the run is listed itself, not the request that started it
+	}
 	id := NewDocIDCompact("IMPJOB")
 	data := map[string]interface{}{
 		"id": id, "code": id, "doctype_name": kind, "status": "Running",

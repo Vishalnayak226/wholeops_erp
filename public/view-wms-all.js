@@ -46,7 +46,7 @@ export function addRefillAll(host, location, suggestions, reload) {
   if (!ready.length) return;
   const btn = bar(host, `<button type="button" class="btn btn-primary" id="replen-all-btn">Refill all ${ready.length}</button>`).firstElementChild;
   btn.addEventListener('click', async () => {
-    const out = await onePress(btn, 'Refilling…', '/api/v1/wms/bin-replenishment/all', { location_code: location }, 'Refill');
+    const out = await onePress(btn, 'Refilling…', '/api/v1/wms/bin-replenishment/all', { location_code: location }, 'Refill', { commandKey: 'wms.refill.all' });
     if (!out) return;
     await showOutcome(out, 'Refill', `${many(out.done, 'bin')} refilled`);
     reload();
@@ -114,7 +114,7 @@ export function addCountBar(host, session, lines, reasons, reload, showResult) {
   });
   row.querySelector('[data-count-post]')?.addEventListener('click', async e => {
     if (!approved && !reason()) { showToast('Choose a reason.', { variant: 'warning' }); return; }
-    const out = await onePress(e.currentTarget, 'Posting…', '/api/v1/wms/cycle-count/post-approved', { count_session: session, reason_code: reason() }, 'Count');
+    const out = await onePress(e.currentTarget, 'Posting…', '/api/v1/wms/cycle-count/post-approved', { count_session: session, reason_code: reason() }, 'Count', { commandKey: 'wms.count.post_approved' });
     if (!out) return;
     await showOutcome(out, 'Count', approved ? `${many(out.done, 'difference')} posted` : 'Reason set');
     reload();

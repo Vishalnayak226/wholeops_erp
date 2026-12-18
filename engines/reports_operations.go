@@ -396,7 +396,7 @@ func GetFailedSyncs(tenantID string) ([]FailedSync, error) {
 		return nil, err
 	}
 	rows, err := db.DB.Query(fmt.Sprintf(
-		`SELECT id, event_name, attempts, created_at FROM %s.integration_event_outbox WHERE status = 'Failed' ORDER BY created_at DESC`, schema))
+		`SELECT id, event_name, attempts, created_at FROM %s.integration_event_outbox WHERE status IN ('Failed', 'Unconfirmed') ORDER BY created_at DESC`, schema))
 	if err != nil {
 		return nil, err
 	}

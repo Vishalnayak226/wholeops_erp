@@ -3,7 +3,25 @@
 // are published by the loader for legacy cross-view calls.
 // Stage 69: each tab that records something is a list with + New, the form a
 // page of its own (txn-screen.js, the standard ERP shape).
-const { txnPagedSection, txnRestorePane, txnDone, txnPageOf, onePageTitle } = await import('./txn-screen.js' + new URL(import.meta.url).search);
+const { txnPagedSection, txnRestorePane, txnDone, txnPageOf, onePageTitle, txnListState, txnLoadList, txnListCount, txnListBar, txnWireListBar } = await import('./txn-screen.js' + new URL(import.meta.url).search);
+
+// hrList (578.7) reads one page of an HR list, newest first, with its filter
+// and search on the server. These lists read the first 500 by number, so past
+// 500 the latest attendance, leave or payslip never came.
+const hrLists = {};
+async function hrList(doctype, views) {
+  const st = hrLists[doctype] = hrLists[doctype] || txnListState();
+  const page = await txnLoadList(doctype, st, { filters: views.find(v => v[0] === st.view)?.[2] || {} });
+  return {
+    rows: page.docs || [],
+    count: page.error ? undefined : txnListCount(page),
+    empty: first => (page.error ? 'Not loaded.' : st.view === 'all' && !st.q ? first : 'Nothing here.'),
+    draw: (panel, html) => {
+      panel.innerHTML = (page.error ? '' : txnListBar(st, page, views, 'Employee or number')) + html;
+      txnWireListBar(panel, st, hrReload);
+    }
+  };
+}
 
 let currentHRTab = 'attendance';
 const HR_TABS = [
@@ -160,8 +178,8 @@ async function renderHRView(container) {
 //     record is refused server-side with META-0198 whichever control typed
 //     it (engines/doctype.go) - the free-text input is not a new hole.
 async function renderAttendanceTab(container) {
-  const res = await apiFetch('/api/v1/doc/Attendance');
-  const records = res && res.ok ? await res.json() : [];
+  const list = await hrList('Attendance', [['all', 'All'], ['absent', 'Absent', { status: 'Absent' }], ['late', 'Late', { status: 'Late' }], ['leave', 'On leave', { status: 'Leave' }]]);
+  const records = list.rows;
 
   const formPanel = document.createElement('div');
   formPanel.className = 'table-panel';
@@ -203,7 +221,7 @@ ${employeePickerField('att-employee', '200px')}
       <tbody>
   `;
   html += records.length === 0
-    ? `<tr><td colspan="5" class="s-306094">No attendance records yet.</td></tr>`
+    ? `<tr><td colspan="5" class="s-306094">${list.empty('No attendance records yet.')}</td></tr>`
     : records.map(r => `
         <tr>
           <td class="s-355794">${copyableCell(r.code || r.id, r.code || r.id)}</td>
@@ -214,8 +232,8 @@ ${employeePickerField('att-employee', '200px')}
         </tr>
       `).join('');
   html += `</tbody></table>`;
-  listPanel.innerHTML = html;
-  container.appendChild(txnPagedSection({ id: 'hr-att', title: 'Attendance', count: records.length, list: listPanel, heading: 'h2',
+  list.draw(listPanel, html);
+  container.appendChild(txnPagedSection({ id: 'hr-att', title: 'Attendance', count: list.count, list: listPanel, heading: 'h2',
     forms: { new: ['Mark the day', (await hrDay()).attendanceDayForm(hrReload)], one: ['One person', formPanel] } }));
   txnRestorePane('hr-att');
 
@@ -255,8 +273,8 @@ async function saveAttendance() {
 }
 
 async function renderLeaveTab(container) {
-  const res = await apiFetch('/api/v1/doc/Leave');
-  const records = res && res.ok ? await res.json() : [];
+  const list = await hrList('Leave', [['all', 'All'], ['applied', 'To decide', { status: 'Applied' }], ['approved', 'Approved', { status: 'Approved' }], ['rejected', 'Rejected', { status: 'Rejected' }]]);
+  const records = list.rows;
 
   const formPanel = document.createElement('div');
   formPanel.className = 'table-panel';
@@ -301,7 +319,7 @@ ${employeePickerField('leave-employee', '200px')}
       <tbody>
   `;
   html += records.length === 0
-    ? `<tr><td colspan="8" class="s-306094">No leave applications yet.</td></tr>`
+    ? `<tr><td colspan="8" class="s-306094">${list.empty('No leave applications yet.')}</td></tr>`
     : records.map(r => `
         <tr>
           <td class="s-355794">${copyableCell(r.code || r.id, r.code || r.id)}</td>
@@ -318,15 +336,15 @@ ${employeePickerField('leave-employee', '200px')}
         </tr>
       `).join('');
   html += `</tbody></table>`;
-  listPanel.innerHTML = html;
-  container.appendChild(txnPagedSection({ id: 'hr-leave', title: 'Leave', page: 'Apply leave', count: records.length,
+  list.draw(listPanel, html);
+  container.appendChild(txnPagedSection({ id: 'hr-leave', title: 'Leave', page: 'Apply leave', count: list.count,
     newLabel: 'Apply Leave', form: formPanel, list: listPanel, heading: 'h2' }));
   txnRestorePane('hr-leave');
 
   document.getElementById('leave-save-btn').addEventListener('click', saveLeave);
   attachEmployeePicker('leave-employee');
   const refreshLeaveHelp = wireLeaveHelp({ employee: () => document.getElementById('leave-employee').value.trim(),
-    typeId: 'leave-type', fromId: 'leave-from', toId: 'leave-to', daysId: 'leave-days', infoId: 'leave-info', records });
+    typeId: 'leave-type', fromId: 'leave-from', toId: 'leave-to', daysId: 'leave-days', infoId: 'leave-info' });
   document.getElementById('leave-employee').addEventListener('change', refreshLeaveHelp);
   document.getElementById('leave-employee').addEventListener('blur', refreshLeaveHelp);
 }
@@ -355,7 +373,8 @@ function wireLeaveHelp({ employee, typeId, fromId, toId, daysId, infoId, records
       const days = leaveDaysBetween(from, to);
       if (days < 1) notes.push('To Date is before From Date.');
       else if (!$(daysId).value || $(daysId).dataset.auto) { $(daysId).value = days; $(daysId).dataset.auto = '1'; }
-      const clash = (records || []).find(r => r.employee_id === emp && r.status !== 'Rejected' && r.status !== 'Cancelled'
+      const taken = records || (emp ? await hrGetJSON(`/api/v1/doc/Leave?employee_id=${encodeURIComponent(emp)}&limit=all`, []) : []);
+      const clash = taken.find(r => r.employee_id === emp && r.status !== 'Rejected' && r.status !== 'Cancelled'
         && r.from_date <= to && r.to_date >= from);
       if (clash) notes.push(`Overlaps ${clash.code || clash.id} (${clash.leave_type}, ${clash.from_date} to ${clash.to_date}, ${clash.status}) - change the dates.`);
     }
@@ -529,9 +548,8 @@ ${employeePickerField('payroll-run-employee', '200px')}
     <div id="payroll-run-error" class="login-error hidden s-4c0544"></div>
   `;
 
-  const payslipsRes = await apiFetch('/api/v1/doc/Payslip');
-  const payslips = payslipsRes && payslipsRes.ok ? await payslipsRes.json() : [];
-  const drafts = payslips.filter(p => p.status === 'Draft');
+  const list = await hrList('Payslip', [['all', 'All'], ['draft', 'Draft', { status: 'Draft' }], ['posted', 'Posted', { status: 'Posted' }]]);
+  const payslips = list.rows;
 
   const listPanel = document.createElement('div');
   listPanel.className = 'table-panel';
@@ -544,7 +562,7 @@ ${employeePickerField('payroll-run-employee', '200px')}
   const dedParts = p => [['PF', p.pf_deduction], ['ESI', p.esi_deduction], ['PT', p.pt_deduction], ['TDS', p.tds_deduction], ['Loan', p.loan_deduction], ['LWF', p.lwf_deduction], ['Benefits', p.benefit_deductions]]
     .filter(([, v]) => Number(v) > 0);
   html += payslips.length === 0
-    ? `<tr><td colspan="8" class="s-306094">No payslips yet.</td></tr>`
+    ? `<tr><td colspan="8" class="s-306094">${list.empty('No payslips yet.')}</td></tr>`
     : payslips.map(p => `
         <tr>
           <td class="s-355794">${copyableCell(p.code || p.id, p.code || p.id)}</td>
@@ -558,13 +576,13 @@ ${employeePickerField('payroll-run-employee', '200px')}
         </tr>
       `).join('');
   html += `</tbody></table>`;
-  listPanel.innerHTML = html;
-  container.appendChild(txnPagedSection({ id: 'hr-payroll', title: 'Payslips', page: 'Run payroll', count: payslips.length,
+  list.draw(listPanel, html);
+  container.appendChild(txnPagedSection({ id: 'hr-payroll', title: 'Payslips', page: 'Run payroll', count: list.count,
     newLabel: 'Run Payroll', form: formPanel, list: listPanel, heading: 'h2',
-    extra: `${drafts.length > 1 ? `<button class="btn btn-outline" id="payroll-post-all-btn">Post all ${drafts.length}</button> ` : ''}<button class="btn btn-outline" id="payroll-reconcile-btn">Reconcile payroll</button> ` }));
+    extra: `${canUpdateDoctype('Payslip') ? `<button class="btn btn-outline" id="payroll-post-all-btn">Post payslips</button> ` : ''}<button class="btn btn-outline" id="payroll-reconcile-btn">Reconcile payroll</button> ` }));
   txnRestorePane('hr-payroll');
-  document.getElementById('payroll-post-all-btn')?.addEventListener('click', async e => { // 562.3
-    if (await (await hrDay()).postAllPayslips(e.currentTarget, drafts.map(p => p.id), drafts.reduce((s, p) => s + Number(p.net_pay || 0), 0))) hrReload();
+  document.getElementById('payroll-post-all-btn')?.addEventListener('click', async () => { // 562.3, 578.2
+    if (await (await hrDay()).postAllPayslips()) hrReload();
   });
 
   document.getElementById('payroll-run-btn').addEventListener('click', runPayrollForEmployee);
@@ -656,8 +674,8 @@ ${employeePickerField('loan-employee', '200px')}
     <div id="loan-form-error" class="login-error hidden s-4c0544"></div>
   `;
 
-  const loansRes = await apiFetch('/api/v1/doc/EmployeeLoan');
-  const loans = loansRes && loansRes.ok ? await loansRes.json() : [];
+  const list = await hrList('EmployeeLoan', [['all', 'All'], ['draft', 'Not given', { status: 'Draft' }], ['active', 'Being repaid', { status: 'Active' }]]);
+  const loans = list.rows;
 
   const listPanel = document.createElement('div');
   listPanel.className = 'table-panel';
@@ -667,7 +685,7 @@ ${employeePickerField('loan-employee', '200px')}
       <tbody>
   `;
   html += loans.length === 0
-    ? `<tr><td colspan="7" class="s-306094">No loans yet.</td></tr>`
+    ? `<tr><td colspan="7" class="s-306094">${list.empty('No loans yet.')}</td></tr>`
     : loans.map(l => `
         <tr>
           <td class="s-355794">${copyableCell(l.code || l.id, l.code || l.id)}</td>
@@ -680,8 +698,8 @@ ${employeePickerField('loan-employee', '200px')}
         </tr>
       `).join('');
   html += `</tbody></table>`;
-  listPanel.innerHTML = html;
-  container.appendChild(txnPagedSection({ id: 'hr-loans', title: 'Loans/Advances', page: 'New loan/advance', count: loans.length,
+  list.draw(listPanel, html);
+  container.appendChild(txnPagedSection({ id: 'hr-loans', title: 'Loans/Advances', page: 'New loan/advance', count: list.count,
     newLabel: 'New Loan/Advance', form: formPanel, list: listPanel, heading: 'h2' }));
   txnRestorePane('hr-loans');
 
@@ -867,14 +885,9 @@ async function renderMyRequestsTab(container) {
     <div id="myreq-griev-error" class="login-error hidden s-4c0544"></div>
   `;
 
-  const [leavesRes, expensesRes, grievancesRes] = await Promise.all([
-    apiFetch('/api/v1/doc/Leave'),
-    apiFetch('/api/v1/doc/ExpenseClaim'),
-    apiFetch('/api/v1/doc/Grievance')
-  ]);
-  const myLeaves = (leavesRes && leavesRes.ok ? await leavesRes.json() : []).filter(l => l.employee_id === (employee.code || employee.id));
-  const myExpenses = (expensesRes && expensesRes.ok ? await expensesRes.json() : []).filter(e => e.employee_id === (employee.code || employee.id));
-  const myGrievances = (grievancesRes && grievancesRes.ok ? await grievancesRes.json() : []).filter(g => g.employee_id === (employee.code || employee.id));
+  // 578.7: this employee's own, asked for by number - not picked out of everyone's first 500.
+  const mine = doctype => hrGetJSON(`/api/v1/doc/${doctype}?employee_id=${encodeURIComponent(employee.code || employee.id)}&sort=recent&limit=all`, []);
+  const [myLeaves, myExpenses, myGrievances] = await Promise.all([mine('Leave'), mine('ExpenseClaim'), mine('Grievance')]);
 
   const historyPanel = document.createElement('div');
   historyPanel.className = 'table-panel';
@@ -1064,8 +1077,8 @@ function hrSessionUser() {
 async function hrEmployees() {
   // Stage 93.9: an employee's department is a Department record now - shown by its name.
   const [list, depts] = await Promise.all([
-    canReadDoctype('Employee') ? hrGetJSON('/api/v1/doc/Employee?limit=1000', []) : [],
-    canReadDoctype('Department') ? hrGetJSON('/api/v1/doc/Department', []) : [],
+    canReadDoctype('Employee') ? hrGetJSON('/api/v1/doc/Employee?limit=all', []) : [],
+    canReadDoctype('Department') ? hrGetJSON('/api/v1/doc/Department?limit=all', []) : [],
   ]);
   const byCode = new Map(list.map(e => [e.code || e.id, e]));
   const deptNames = new Map((depts || []).map(d => [d.id, d.name || d.id]));
@@ -1181,7 +1194,7 @@ const hrOnbFilter = { type: '', status: '' };
 
 async function renderOnboardingTab(container) {
   const [records, emps] = await Promise.all([
-    hrGetJSON('/api/v1/doc/OnboardingChecklist?sort=recent&limit=1000', []), hrEmployees()]);
+    hrGetJSON('/api/v1/doc/OnboardingChecklist?sort=recent&limit=all', []), hrEmployees()]);
   const canCreate = canCreateDoctype('OnboardingChecklist');
   const canUpdate = canUpdateDoctype('OnboardingChecklist');
   const progressOf = r => { const s = hrParseList(r.items); return s ? { done: s.filter(hrStepDone).length, total: s.length } : null; };
@@ -1398,14 +1411,14 @@ async function renderAppraisalsTab(container) {
   // grant on the cycle master: its cycles are the ones its appraisals name.
   const canReadCycles = canReadDoctype('AppraisalCycle');
   const [cycleRows, mine, emps, reviewer] = await Promise.all([
-    canReadCycles ? hrGetJSON('/api/v1/doc/AppraisalCycle?limit=1000', []) : [],
-    canReadCycles ? null : hrGetJSON('/api/v1/doc/Appraisal?sort=recent&limit=1000', []), hrEmployees(), hrReviewerRole('Appraisal')]);
+    canReadCycles ? hrGetJSON('/api/v1/doc/AppraisalCycle?limit=all', []) : [],
+    canReadCycles ? null : hrGetJSON('/api/v1/doc/Appraisal?sort=recent&limit=all', []), hrEmployees(), hrReviewerRole('Appraisal')]);
   const cycles = mine ? [...new Set(mine.map(a => a.cycle_id))].map(id => ({ id, code: id })) : cycleRows;
   cycles.sort((a, b) => String(b.period_start || '').localeCompare(String(a.period_start || '')));
   if (!cycles.some(c => c.id === hrAprCycleId)) hrAprCycleId = (cycles.find(c => c.status === 'Active') || cycles[0] || {}).id || '';
   const cycle = cycles.find(c => c.id === hrAprCycleId) || null;
   const appraisals = !cycle ? [] : mine ? mine.filter(a => a.cycle_id === cycle.id)
-    : await hrGetJSON(`/api/v1/doc/Appraisal?cycle_id=${encodeURIComponent(cycle.id)}&sort=recent&limit=1000`, []);
+    : await hrGetJSON(`/api/v1/doc/Appraisal?cycle_id=${encodeURIComponent(cycle.id)}&sort=recent&limit=all`, []);
   const cycleLabel = c => [c.code || c.id, c.period_start ? `${c.period_start} to ${c.period_end || '?'}` : '', c.status || ''].filter(Boolean).join(' · ');
   const kras = cycle ? (hrParseList(cycle.kra_template) || []) : [];
   const canCreate = canCreateDoctype('Appraisal');
@@ -1611,14 +1624,14 @@ async function renderTrainingTab(container) {
   // grant on the program master, so its programs are the ones it is in.
   const canReadPrograms = canReadDoctype('TrainingProgram');
   const [programRows, mine, emps] = await Promise.all([
-    canReadPrograms ? hrGetJSON('/api/v1/doc/TrainingProgram?limit=1000', []) : [],
-    canReadPrograms ? null : hrGetJSON('/api/v1/doc/TrainingRecord?sort=recent&limit=1000', []), hrEmployees()]);
+    canReadPrograms ? hrGetJSON('/api/v1/doc/TrainingProgram?limit=all', []) : [],
+    canReadPrograms ? null : hrGetJSON('/api/v1/doc/TrainingRecord?sort=recent&limit=all', []), hrEmployees()]);
   const programs = mine ? [...new Set(mine.map(r => r.program_id))].map(id => ({ id, code: id })) : programRows;
   programs.sort((a, b) => (a.status === 'Inactive') - (b.status === 'Inactive') || String(a.code || a.id).localeCompare(String(b.code || b.id)));
   if (!programs.some(p => p.id === hrTrnProgramId)) hrTrnProgramId = (programs[0] || {}).id || '';
   const program = programs.find(p => p.id === hrTrnProgramId) || null;
   const records = !program ? [] : mine ? mine.filter(r => r.program_id === program.id)
-    : await hrGetJSON(`/api/v1/doc/TrainingRecord?program_id=${encodeURIComponent(program.id)}&sort=recent&limit=1000`, []);
+    : await hrGetJSON(`/api/v1/doc/TrainingRecord?program_id=${encodeURIComponent(program.id)}&sort=recent&limit=all`, []);
   const canCreate = canCreateDoctype('TrainingRecord');
   const canUpdate = canUpdateDoctype('TrainingRecord');
   const latest = new Map();
@@ -1774,7 +1787,7 @@ function hrGrievanceMineText(a) {
 
 async function renderGrievancesTab(container) {
   const [access, records, emps] = await Promise.all([
-    hrGetJSON('/api/v1/hr/grievance-access', null), hrGetJSON('/api/v1/doc/Grievance?sort=recent&limit=1000', []), hrEmployees()]);
+    hrGetJSON('/api/v1/hr/grievance-access', null), hrGetJSON('/api/v1/doc/Grievance?sort=recent&limit=all', []), hrEmployees()]);
   const you = access ? access.you : { all_cases: false, read_content: false, write_notes: false, decide: false };
   const canFile = canCreateDoctype('Grievance') && you.all_cases;
   const shown = records.filter(r => !hrGrvFilter || r.status === hrGrvFilter);

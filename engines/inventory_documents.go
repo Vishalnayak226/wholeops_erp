@@ -355,7 +355,8 @@ func PostInventoryAdjustment(tenantID, id, userID string) error {
 				return nil, err
 			}
 			moves := make([]interface{}, 0, len(lines))
-			for _, l := range lines {
+			for taskAt, l := range lines {
+				TaskProgress(taskAt, len(lines))
 				if strField(l, "condition") != "" || strField(l, "pool") == AdjustmentPoolQCHold {
 					continue // a condition move or a quarantine write-off, below
 				}

@@ -969,7 +969,7 @@ async function submitNewAppointmentInner() {
   const asnId = document.getElementById('cal-asn').value.trim();
   if (asnId) {
     const ar = await apiFetch(`/api/v1/doc/ASN/${encodeURIComponent(asnId)}`);
-    if (!ar || !ar.ok) { errorEl.textContent = `ASN ${asnId} not found.`; errorEl.classList.remove('hidden'); return; }
+    if (!ar || !ar.ok) { errorEl.textContent = asnProblem(ar, asnId); errorEl.classList.remove('hidden'); return; }
     const asn = await ar.json();
     payload.asn_id = asnId;
     if (asn.po_id) payload.po_id = asn.po_id;
@@ -1084,6 +1084,9 @@ async function loadRFExpected() {
   }));
 }
 
+// 578.1: a failed check is not "no such ASN".
+const asnProblem = (res, id) => (res && res.status < 500 ? `ASN ${id} not found.` : `Couldn't check ASN ${id}. Try again.`);
+
 async function loadRFReceivingASN() {
   const errorEl = document.getElementById('rf-setup-error');
   errorEl.classList.add('hidden');
@@ -1093,7 +1096,7 @@ async function loadRFReceivingASN() {
   const res = await apiFetch(`/api/v1/doc/ASN/${encodeURIComponent(asnId)}`);
   if (!res) return;
   if (!res.ok) {
-    errorEl.textContent = `ASN ${asnId} not found.`;
+    errorEl.textContent = asnProblem(res, asnId);
     errorEl.classList.remove('hidden');
     return;
   }
@@ -2848,6 +2851,21 @@ async function renderCycleCountView(container) {
   });
   document.getElementById('cyclecount-reconcile-btn').addEventListener('click', submitCycleCountReconcile);
   document.getElementById('cyclecount-lines-btn').addEventListener('click', loadCycleCountLines);
+  // 578.5: Day End's counts not finished - the store's open sessions, the oldest shown.
+  const openAt = window.takeViewQuery('cycle-count')?.get?.('store');
+  if (openAt) {
+    const res = await apiFetch(`/api/v1/doc/CycleCountLine?status=Draft&status=Recount+Requested&location=${encodeURIComponent(openAt)}&limit=all`);
+    const sessions = [...new Set((res && res.ok ? await res.json() : []).map(l => l.count_session).filter(Boolean))].sort();
+    const pick = document.createElement('div');
+    pick.className = 'form-group';
+    pick.innerHTML = `<label class="form-label" for="cyclecount-open">Not finished · ${escapeHTMLText(openAt)}</label><select id="cyclecount-open" class="form-select">${
+      sessions.map(x => `<option>${escapeHTMLText(x)}</option>`).join('') || '<option value="">None</option>'}</select>`;
+    document.getElementById('cyclecount-session').closest('.form-group').before(pick);
+    const show = () => { document.getElementById('cyclecount-session').value = pick.querySelector('select').value; return pick.querySelector('select').value && loadCycleCountLines(); };
+    pick.querySelector('select').addEventListener('change', show);
+    await show();
+    return;
+  }
   const lastSession = sessionStorage.getItem('erp_cycle_count_last_session');
   if (lastSession) document.getElementById('cyclecount-session').value = lastSession;
   if (lastSession && !stockContext) await loadCycleCountLines(); // 562.6: the open sheet, ready to type
@@ -2937,7 +2955,7 @@ async function loadCycleCountLines() {
   if (!res.ok) { await showApiError(res, 'The session lines could not be loaded.', 'Cycle Count'); return; }
   const lines = await res.json();
   if (cycleCountReasons === null) {
-    const rr = await apiFetch('/api/v1/doc/ReasonCode?limit=500');
+    const rr = await apiFetch('/api/v1/doc/ReasonCode?limit=all');
     const docs = rr && rr.ok ? await rr.json() : [];
     cycleCountReasons = (Array.isArray(docs) ? docs : (docs.data || [])).filter(d => d.category === 'Cycle Count Variance' && (d.status || 'Active') === 'Active');
   }

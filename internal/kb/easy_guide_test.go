@@ -16,7 +16,7 @@ import (
 )
 
 // easyChapters says which chapter explains each menu module. The entries above
-// the first module (Home, Guide) are in "Find your way".
+// the first module (Home) are in "Find your way".
 var easyChapters = map[string]string{
 	"":                     "easy-screens",
 	"module-pos":           "easy-selling",

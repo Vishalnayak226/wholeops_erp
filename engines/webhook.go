@@ -125,13 +125,15 @@ func matchEventPattern(pattern, eventName string) bool {
 // subscription. correlationID comes off the outbox row (BLD-052) and is
 // stamped onto each delivery job, so a webhook that dead-letters is
 // traceable to the request that caused the event.
-func dispatchWebhooksForEvent(schema, eventID, eventName string, payload map[string]interface{}, correlationID string) {
+//
+// An error means some delivery may not be queued (578.13): the event is run
+// again, and the key keeps the ones already queued from being queued twice.
+func dispatchWebhooksForEvent(schema, eventID, eventName string, payload map[string]interface{}, correlationID string) error {
 	rows, err := db.DB.Query(fmt.Sprintf(`
 		SELECT id, COALESCE(data->>'url', ''), COALESCE(data->>'secret', ''), COALESCE(data->>'event_pattern', ''), COALESCE(data->>'api_credential_id', ''), COALESCE(data->'events', '[]'::jsonb)
 		FROM %s.documents WHERE doctype = 'WebhookSubscription' AND status = 'Active' AND deleted_at IS NULL`, schema))
 	if err != nil {
-		log.Printf("[WEBHOOK] failed to list subscriptions for %s: %v", schema, err)
-		return
+		return fmt.Errorf("webhook subscriptions: %w", err)
 	}
 	type sub struct {
 		id, url, secret, pattern, credID string
@@ -147,10 +149,11 @@ func dispatchWebhooksForEvent(schema, eventID, eventName string, payload map[str
 		}
 	}
 	if err := rows.Err(); err != nil {
-		log.Printf("dispatchWebhooksForEvent: rows: %v", err)
+		return fmt.Errorf("webhook subscriptions: %w", err)
 	}
 	rows.Close()
 
+	var failed error
 	for _, s := range subs {
 		if !matchEventPattern(s.pattern, eventName) {
 			continue
@@ -171,9 +174,10 @@ func dispatchWebhooksForEvent(schema, eventID, eventName string, payload map[str
 			"event_id": eventID, // 370.19: the receiver de-duplicates on it
 		}
 		if _, err := enqueueJobInSchema(SystemJobContext("outbox"), schema, webhookDeliveryJobType, jobPayload, eventID+"-"+s.id, correlationID); err != nil {
-			log.Printf("[WEBHOOK] failed to enqueue delivery for subscription %s: %v", s.id, err)
+			failed = fmt.Errorf("webhook delivery to subscription %s: %w", s.id, err)
 		}
 	}
+	return failed
 }
 
 // Redirects are never followed - a URL that validated as public at enqueue

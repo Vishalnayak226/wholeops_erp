@@ -227,7 +227,8 @@ func BulkUploadMediaZip(tenantID string, zipBytes []byte, uploadedBy string) ([]
 		return nil, fmt.Errorf("not a valid zip file: %v", err)
 	}
 	var outcomes []BulkMediaUploadOutcome
-	for _, entry := range reader.File {
+	for taskAt, entry := range reader.File {
+		TaskProgress(taskAt, len(reader.File))
 		if entry.FileInfo().IsDir() {
 			continue
 		}
@@ -286,7 +287,8 @@ func BulkDownloadMediaZip(tenantID string, itemCodes []string) ([]byte, error) {
 	var buf bytes.Buffer
 	writer := zip.NewWriter(&buf)
 	seenNames := map[string]int{}
-	for _, itemCode := range itemCodes {
+	for taskAt, itemCode := range itemCodes {
+		TaskProgress(taskAt, len(itemCodes))
 		assets, err := ListMediaForItem(tenantID, itemCode)
 		if err != nil {
 			return nil, err

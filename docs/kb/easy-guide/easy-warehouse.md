@@ -137,6 +137,7 @@ now. To free it, ask with a **Hold Release Request** and a manager decides.
 | **Mobile Picking** | Pick with a phone |
 | **Sortation / Put-Wall** | Sort picked goods into one slot for each order |
 | **Loading** | Scan boxes into a truck |
+| **Progress** | How far a long job is, and how long it took |
 
 ## Check yourself
 

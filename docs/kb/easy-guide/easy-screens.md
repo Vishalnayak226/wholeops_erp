@@ -52,6 +52,7 @@ passwords in a row the account locks for 15 minutes.
 | Menu along the side | Every part of the ERP: POS, OMS, Inventory and so on. Point at one and its screens open |
 | Search box at the top | Jump to any screen. Press **Ctrl+K** to use it |
 | Store button at the top | Shows which shop you are working in. Click it to change shop |
+| **Progress** (three lines) | How far your long jobs are, and how long they took |
 | **?** button | Help for the screen you are on |
 | **Refresh** | Loads the labels and data again. What you typed stays |
 | **Reset** | Use it only when a screen shows something wrong. It clears what you have not saved |
@@ -66,7 +67,7 @@ passwords in a row the account locks for 15 minutes.
 
 ## Let Guide do the job
 
-**Guide** is in the menu under **Home**. Type the job in your own words.
+**Guide** is a button at the top of every screen. Type the job in your own words.
 
 1. Click **Guide** and type, for example, *order 10 SKU-1 from Acme*.
 2. A small list opens as you type, like on a phone. Press **Tab** to take a word

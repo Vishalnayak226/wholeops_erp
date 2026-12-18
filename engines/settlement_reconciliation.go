@@ -209,7 +209,8 @@ func ReconcileMarketplaceSettlements(tenantID, userID string) (*SettlementReconc
 	}
 
 	result := &SettlementReconcileResult{}
-	for _, id := range lineIDs {
+	for taskAt, id := range lineIDs {
+		TaskProgress(taskAt, len(lineIDs))
 		result.Scanned++
 		outcome, err := reconcileSettlementLine(tenantID, schema, id, tolerance)
 		if err != nil {

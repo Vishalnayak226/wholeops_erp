@@ -306,7 +306,9 @@ function renderPOSView(container) {
   }, { once: true });
   // Stage 53.12: the receipt header's records load once per store, before
   // the session line, which names the store from them.
-  loadPOSStoreProfile().then(refreshPOSSessionStatus, refreshPOSSessionStatus);
+  const work = window.takeViewQuery('pos')?.get?.('open'); // 578.5: Day End's Held bills, Tills to close
+  loadPOSStoreProfile().then(refreshPOSSessionStatus, refreshPOSSessionStatus)
+    .then(() => { if (work && panel.isConnected) return posExtras().then(m => m.openPOSWork(posTill, work)); }).catch(() => {});
   // Stage 68: the Return tab's pane, filled by view-pos-extras.js.
   const returnPane = document.createElement('div');
   returnPane.className = 'txn-pane hidden';

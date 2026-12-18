@@ -109,7 +109,7 @@ func TestPayrollForEveryone(t *testing.T) {
 	ctx := context.Background()
 	run := func() *PayrollRun {
 		t.Helper()
-		out, err := RunPayrollForEveryone(ctx, w.tenant, "2026-06-01", "2026-06-30", nil, false, "owner")
+		out, err := RunPayrollForEveryone(ctx, w.tenant, "2026-06-01", "2026-06-30", "", nil, false, "owner")
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -139,14 +139,19 @@ func TestPayrollForEveryone(t *testing.T) {
 	}
 
 	w.exec(`UPDATE $S.documents SET data = data - 'bank_account_no' WHERE id = 'E2'`)
-	posted, err := PostPayslips(ctx, w.tenant, first.Payslips, "owner")
-	if err != nil || posted.Done != 3 || len(posted.Skipped) != 1 || !strings.Contains(posted.Skipped[0].Why, "bank account") {
+	posted, err := PostPayslips(ctx, w.tenant, draftRun(w, "2026-06-01"), "", "owner")
+	if err != nil || posted.Done != 3 || len(posted.Skipped) != 1 || !strings.Contains(posted.Skipped[0].Why, "bank account") || posted.Skipped[0].Doctype != "Employee" || posted.Skipped[0].ID != "E2" {
 		t.Fatalf("post all: %+v %v", posted, err)
 	}
 	const booked = `SELECT count(DISTINCT document_id) FROM $S.gl_postings WHERE document_type = 'Payslip'`
 	w.wantCount("payslips in the ledger", 3, booked)
 	w.exec(`UPDATE $S.documents SET data = data || '{"bank_account_no":"99"}' WHERE id = 'E2'`)
-	again, err := PostPayslips(ctx, w.tenant, first.Payslips, "owner")
+	// As a screen opened before 578.2 sends it: bare numbers, no period.
+	old := DraftPayRun{}
+	for _, id := range first.Payslips {
+		old.Payslips = append(old.Payslips, DraftPayslip{ID: id})
+	}
+	again, err := PostPayslips(ctx, w.tenant, old, "", "owner")
 	if err != nil || again.Done != 1 || len(again.Skipped) != 3 {
 		t.Errorf("a second post: %+v %v", again, err)
 	}

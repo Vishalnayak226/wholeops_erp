@@ -5,6 +5,7 @@ package engines
 import (
 	"context"
 	"fmt"
+	"strconv"
 	"strings"
 
 	"wholeops_erp/db"
@@ -165,16 +166,19 @@ func receiptBatch(tenantID, grnID, sku string, waiting int) string {
 
 // PutAllAway puts every line in the bins it was planned for. A line that is
 // refused part-way keeps what did go in: the list read again shows the rest.
-func PutAllAway(ctx context.Context, tenantID string, lines []PutawayLine, userID string) (*BulkOutcome, error) {
-	out := newBulkOutcome()
+// startAt is the line a press that ran out of time goes on from, by its place.
+func PutAllAway(ctx context.Context, tenantID string, lines []PutawayLine, startAt, userID string) (*BulkOutcome, error) {
+	out := NewBulkOutcome()
 	owners := map[string]string{}
-	for _, l := range lines {
-		if err := ctx.Err(); err != nil {
-			return nil, err
+	for taskAt := bulkFrom(len(lines), startAt, strconv.Itoa); taskAt < len(lines); taskAt++ {
+		l := lines[taskAt]
+		TaskProgress(taskAt, len(lines))
+		if out.Stop(ctx, len(lines)-taskAt, strconv.Itoa(taskAt)) {
+			break
 		}
-		what := firstNonEmpty(l.Name, l.Sku)
+		what, item := firstNonEmpty(l.Name, l.Sku), BulkRef{"Item", l.Sku}
 		if len(l.Parts) == 0 {
-			out.skip(what, firstNonEmpty(l.Why, "No bin"))
+			out.Skip(what, firstNonEmpty(l.Why, "No bin"), item)
 			continue
 		}
 		owner, read := owners[l.GRN]
@@ -182,7 +186,7 @@ func PutAllAway(ctx context.Context, tenantID string, lines []PutawayLine, userI
 			owner = ReceiptOwner(tenantID, l.GRN)
 			owners[l.GRN] = owner
 		}
-		out.did(what, putLineAway(tenantID, l, owner, userID))
+		out.did(what, item, putLineAway(tenantID, l, owner, userID))
 	}
 	return out, nil
 }
@@ -207,19 +211,24 @@ func putLineAway(tenantID string, l PutawayLine, owner, userID string) error {
 // list suggests for a location. Read inside the lock, so a second press finds
 // the bins already full.
 func RefillAllBins(ctx context.Context, tenantID, location, userID string) (*BulkOutcome, error) {
-	out := newBulkOutcome()
+	out := &BulkOutcome{Skipped: []BulkSkip{}}
 	err := OneAtATime(ctx, tenantID, "refill:"+location, func() error {
+		out.Track()
 		moves, err := GetBinReplenishmentSuggestions(tenantID, location)
 		if err != nil {
 			return err
 		}
-		for _, m := range moves {
-			what := m.Sku + " to " + m.BinCode
+		for taskAt, m := range moves {
+			TaskProgress(taskAt, len(moves))
+			if out.Stop(ctx, len(moves)-taskAt, m.BinCode) {
+				break
+			}
+			what, item := m.Sku+" to "+m.BinCode, BulkRef{"Item", m.Sku}
 			if m.FromBinCode == "" || m.MoveQty <= 0 {
-				out.skip(what, "No reserve stock")
+				out.Skip(what, "No reserve stock", item)
 				continue
 			}
-			out.did(what, ExecuteBinReplenishment(tenantID, m.FromBinCode, m.BinCode, m.Sku, m.MoveQty, userID))
+			out.did(what, item, ExecuteBinReplenishment(tenantID, m.FromBinCode, m.BinCode, m.Sku, m.MoveQty, userID))
 		}
 		return nil
 	})

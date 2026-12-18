@@ -255,7 +255,8 @@ func ReconcileFreightInvoices(tenantID, userID string) (FreightReconcileResult, 
 	if err := rows.Err(); err != nil {
 		return res, err
 	}
-	for _, l := range lines {
+	for taskAt, l := range lines {
+		TaskProgress(taskAt, len(lines))
 		res.Checked++
 		awb := strings.TrimSpace(strField(l.data, "awb"))
 		charged := round2(numFromInterface(l.data["charged_amount"]))

@@ -62,6 +62,8 @@ test('a name the reader would cut goes in as its code', async () => {
 test('stores for a move, documents for an action', async () => {
   assert.deepEqual(await offers('move 5 SKU-1 from '), ['Head Office', 'BLR HSR', 'BLR Jayanagar']);
   assert.ok((await offers('move 5 SKU-1 from Head Office ')).includes('to'));
+  assert.deepEqual(await offers('transfer all '), ['from', 'to']); // 579.1: no item is called "all"
+  assert.deepEqual(await offers('move all silver'), ['Silver Ring']);
   assert.equal(await take('receive po 42'), 'receive po PO/HO/26-27/00042 ');
   assert.equal(slotAt('cancel purchase order ', known).type, 'PurchaseOrder');
   assert.ok((await offers('cancel pur')).includes('purchase order'));
@@ -108,6 +110,7 @@ test('names, codes, real words and words put back are never changed', () => {
   assert.equal(fixed('recie'), 'recie'); // still being typed
   assert.equal(fixed('order 10 order form '), 'order 10 order form '); // a real word while typing
   assert.equal(fixed('order 10 SKU-1 form Acme', { finished: true }), 'order 10 SKU-1 from Acme');
+  assert.equal(fixed('change logo', { finished: true }), 'change logo'); // 581.2: a word, not "log" mistyped
 });
 
 test('what it understood, and what is missing', () => {
@@ -115,6 +118,15 @@ test('what it understood, and what is missing', () => {
   assert.deepEqual(reading('order SKU-1', known).needs, ['a quantity', 'a supplier']);
   assert.deepEqual(reading('order 5', known), { says: 'Order · 5 × ?', needs: ['an item', 'a supplier'], jobs: 1 });
   assert.deepEqual(reading('move 5 SKU-1 from HO', known).needs, ['the store it goes to']);
+  assert.deepEqual(reading('transfer all from HO to HSR', known), { says: 'Move stock · everything in stock · from Head Office · to BLR HSR', needs: [], jobs: 1 }); // 579.1
+  // 581.1: no item named is not something missing - the store's stock is listed to pick from.
+  assert.deepEqual(reading('transfer from HO to HSR', known), { says: 'Move stock · pick from stock · from Head Office · to BLR HSR', needs: [], jobs: 1 });
+  assert.equal(reading('send half stock from HO to HSR', known).says, 'Move stock · half of everything in stock · from Head Office · to BLR HSR');
+  assert.equal(reading('how much do I owe Acme', known).says, 'What you owe · Acme'); // 581.2
+  assert.equal(reading('received 5000 from Ravi', known).says, 'Received from · Ravi · ₹5000');
+  assert.deepEqual(reading('receive transfers', known).needs, []);
+  assert.equal(reading('print 5 stickers of SKU-1', known).says, 'Print stickers · 5 × SKU-1');
+  assert.equal(reading('move all earrings from HO to HSR', known).says, 'Move stock · all earrings · from Head Office · to BLR HSR');
   assert.equal(reading('receive PO 42 then print stickers', known).jobs, 2);
   assert.equal(reading('stock ledger report last month for HSR', known).says, 'Run report · stock ledger · 01/11/2026 to 30/11/2026 · BLR HSR');
   assert.deepEqual(reading('change phone of customer Ravi', known).needs, ['the new value']);

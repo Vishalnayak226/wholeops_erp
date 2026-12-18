@@ -156,7 +156,7 @@ func runPIMExportSchedule(tenantID, schema, scheduleID string, data map[string]i
 		switch {
 		case ferr != nil:
 			runStatus = "Failed: " + ferr.Error()
-		case run.Delivery == EmailFailed || run.Delivery == EmailNotSent:
+		case run.Delivery == EmailFailed || run.Delivery == EmailNotSent || run.Delivery == EmailUnconfirmed:
 			runStatus = run.Delivery + ": " + run.DeliveryMessage
 		default:
 			runStatus = run.Status

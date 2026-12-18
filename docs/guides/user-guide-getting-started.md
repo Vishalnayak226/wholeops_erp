@@ -98,7 +98,7 @@ The sidebar has **fifteen top-level entries**. Most are module groups: hover one
 **Lists stand still too.** On a list screen (Stock on Hand, any master list, the list a screen opens on) the list fills the window and scrolls inside its own panel; its headings, filters and pager, and everything above it, stay where they are. On a phone, or a window too short to hold it, the page scrolls as one instead. Setup forms and reading pages (Home, Configuration, Help) scroll as a page, as they need to.
 
 **Any window size, any zoom.** Make the browser window small, or zoom in or out (**Ctrl +** / **Ctrl −**, **Ctrl 0** to reset), and every screen rearranges itself rather than breaking:
-- **The top bar** moves its buttons onto a second row when they no longer fit. **Refresh** is the round-arrow icon beside the store button. **Reset** (clears this browser's cached copies and unsaved work) is in the user menu at the bottom left, under **My Profile**.
+- **The top bar** moves its buttons onto a second row when they no longer fit. **Guide** is beside the store button, and **Refresh** is the round-arrow icon. **Reset** (clears this browser's cached copies and unsaved work) is in the user menu at the bottom left, under **My Profile**.
 - **Summary tiles** at the top of a screen (Control Panel, Finance, Reports, System Status) keep every word whole. When a tile gets narrow, its figure and the note under it move onto the next line.
 - **A table wider than the window** scrolls sideways, usually inside its own panel and otherwise with the whole page. Nothing is cut off.
 - **A transaction screen in a short window** keeps its bar, header and at least a few item rows. The page scrolls to reach the rest, so the items are never squeezed out of sight.
@@ -115,7 +115,15 @@ The sidebar has **fifteen top-level entries**. Most are module groups: hover one
 
 **A button that changes records for good says what it does (370.8).** Under **Post**, **Cancel order**, **Close period**, **Refund** and **Delete**, a short grey line says what the click will do: *Adds 12 units to stock*, *Frees its reserved stock*, *Postings dated in it are refused*, *Records it; sends no money*, *Hidden from every list*. In a row's **⋯** menu it is the item's second line.
 
-**Long tasks run while you work.** A large export, an import or a photo copy runs on the server, not in your browser. When you start one, a **Tasks** button (three lines, with a count) appears in the top bar. Click it to see each task with its bar, how many of how many are done (*1,200 of 5,000*) and the time left. Go to any other screen, or close the tab and sign in again later: the bar is still there. When a task ends, a message pops up (**Done** or **Failed**); click it to open the list. **Cancel** stops a task that is still running, **Download** gets an export's file and **Error file** gets the rows that did not go in. Finished tasks stay in the list for a day. The button shows only while you have a task.
+**Progress: see how far long work is, and how long it took.** Imports, exports, photo uploads, syncs, payroll, stock takes, label files and every other long action show in one place.
+
+1. **From any screen:** press the **Progress** button (three lines) in the top bar. A number on it says how much is running now. Each line has a bar, how many of how many are done (*1,200 of 5,000*) and the time left (*50% · 8 s left*). *About 2 min left* means the time is taken from earlier runs, because that work cannot count its rows.
+2. **When it ends**, the line says **Done** or **Failed** with the time it took (*took 25 s*) and how many rows went in and how many did not (*2,980 in · 20 not*). A failed one shows the reason.
+3. **For one module:** open the module in the side menu and choose **Progress**, the last entry (for example **PIM → Progress**). The page lists that module's work: what it was, status, rows, when it started and the time. Choose another module, only **Running**, **Done** or **Failed**, or **Today**, **7 days** or **30 days** at the top. **See all** in the button's list opens the page for every module.
+4. You can go to other screens while it runs. A large export, an import of a big file or a photo copy also carries on if you close the tab; photos going up need the tab open.
+5. **Cancel** stops background work that is still running, **Download** gets an export's file and **Error file** gets the rows that did not go in.
+
+The list is your own work only. The button lists the last day; the page goes back 30 days.
 
 **Creating something and looking at what you've already made are two different pages** — the way Odoo, ERPNext and Zoho work. Every screen where you record something (Purchase Order, Goods Receipt, Purchase Return, Stock Transfer, Location Movement, Journal Vouchers, ASN, RFQ and its quotes, Expenses, Fixed Assets, Payment Proposals, Yard Board, Sticker Printing's Print tab, the manual order in OMS → Orders, Marketplace's settlements / bookings / manifests, Manufacturing's orders, and HR's Attendance, Leave, Payroll, Loans/Advances and My Requests):
 
@@ -175,7 +183,7 @@ Home is where you land right after signing in (and the "Home" link at the top of
 - **Your role's dashboard** — the custom dashboard set as your role's Home (see **9.2 Custom dashboards** in the [reports and orders guide](user-guide-reports-and-orders.md)), with **Open in Dashboards** to work with it in full. If none is set, this part is simply absent.
 - **What's waiting on you** — when Approvals is something you use: a card reading *Waiting · due soon · overdue* (click it to open Approvals) and, under the cards, the documents waiting on you, overdue first. Each row has **Approve** and **Reject** (a reason is required to reject); **Approve all** approves every row that may be decided together, in one go (340.2). A document is *Due soon* and *Overdue* after the hours your administrator set for approval reminders and escalation, or after 24 and 48 hours when those are off.
 - **My work** (370.6) — under the approvals, the first five other things waiting for you: stuck order-desk queues, catalog tasks, CRM follow-ups, failed or unanswered transactions, data-quality problems. Each row says **Why** it is yours, how long it has been **Waiting** (*40 min*, *5 h*, *3 d*; point at it for the date and time) and the **Next step**, such as *Fix the cause and retry*. **Open** takes you to the screen where you do it; **All** opens the whole **My work** list. When nothing else is waiting, this part is absent.
-- **Today's numbers**, beside it, for the screens your role uses. Click a tile to open its list.
+- **Today's numbers**, beside it, for the screens your role uses. Click a tile to open exactly the list it counted. A number that could not be read again keeps its last value and says *Not updated since 14:20*; click it to try again (578.1).
   - **Sales today**, with the number of bills, for all your stores. Administrators and Store Managers only.
   - **POs to receive**: approved and part-received purchase orders.
   - **GRNs to price**: goods receipts waiting at the Price step.
@@ -202,7 +210,7 @@ From your second visit onward you land back on whichever screen you were last us
 
 ### Guide: type the job and the ERP does it (551.1, 555, 557)
 
-**Guide**, under Home in the sidebar, does a job you type in plain words. It reads the words by fixed rules: no AI service runs, it uses no tokens, and nothing you type leaves the ERP unless you press **Search the web**.
+The **Guide** button in the top bar, on every screen, does a job you type in plain words. On a phone it is the star icon. It reads the words by fixed rules: no AI service runs, it uses no tokens, and nothing you type leaves the ERP unless you press **Search the web**.
 
 1. Click **Guide**, or press **Ctrl+K** anywhere and type the job there.
 2. Start typing. A list offers what can come next: the job, the record, your own suppliers, items, stores and document numbers. **Tab** takes the first one; the arrows or a click take another. Press **Enter** or **Go** when the job is complete. The buttons under the box give you each job to fill in.
@@ -212,9 +220,13 @@ From your second visit onward you land back on whichever screen you were last us
 | You type | What Guide does |
 |---|---|
 | `order 10 SKU-1 at 250 and 5 SKU-2 from Acme for HSR` | Fills a purchase order |
-| `move 5 SKU-1 from HO to HSR` | Fills a stock transfer |
-| `receive PO 42` | Opens the goods receipt with that order's lines |
-| `print stickers for GRN 7`, `print GRN 7` | Opens the stickers, or the print of the document |
+| `move 5 SKU-1 from HO to HSR`, `HO to HSR 2 SKU-1`, `send 2 each of SKU-1, SKU-2 from HO to HSR` | Fills a stock transfer. Each line shows how many HO has; asking for more is said before saving |
+| `transfer from HO to HSR` | Lists what HO has in stock, with a **Send** box on each line; type how many to send |
+| `transfer all from HO to HSR`, `move all earrings from HO to HSR` | Lists everything HO has available now, or only the items with that word in the name, with the number of items and units; **Do it** makes one transfer of it. To leave some out, press **Check first** and remove those lines |
+| `receive PO 42`, `receive goods from Acme`, `receive transfers` | Opens the goods receipt with that order's lines. With no number, lists the orders or transfers still to receive |
+| `print stickers for GRN 7`, `print 5 stickers of SKU-1`, `print GRN 7`, `reprint the last bill` | Opens the stickers, or the print of the document |
+| `how much do I owe Acme`, `Ravi balance`, `pay Acme 5000` | Says what is open with that supplier or customer, from the books, with their bills |
+| `price of SKU-1`, `phone number of Ravi` | Shows that detail; **Change it** changes it |
 | `new customer Ravi Kumar 98450 12345` | Opens a new customer with the name and phone filled; also suppliers and items (`new item Silver Ring mrp 1500`) |
 | `approvals`, `approve PO 42` | Shows what waits for you; you decide on the document itself |
 | `open PO 42`, `find customer Ravi`, `count stock` | Opens it |
@@ -371,6 +383,8 @@ Your administrator can switch codes off for the company (**Configuration ▸ Nav
 | Sales | `STLR` | Settlement reconciliation |
 | Sales | `FRT` | Carrier claims |
 | Sales | `FINV` | Freight invoices |
+| Sales | `PGPO` | POS progress |
+| Sales | `PGOM` | OMS progress |
 | CRM | `CRM` | CRM home |
 | CRM | `CUS` | Customers |
 | CRM | `SEG` | Segments |
@@ -397,6 +411,7 @@ Your administrator can switch codes off for the company (**Configuration ▸ Nav
 | CRM | `LOF` | Loyalty coupon use |
 | CRM | `CPG` | Generate coupons |
 | CRM | `LCR` | Loyalty campaign results |
+| CRM | `PGCR` | CRM progress |
 | Buying | `PRQ` | Purchase Requisition |
 | Buying | `RFQ` | Request for Quotation |
 | Buying | `PO` | Purchase Order |
@@ -410,6 +425,7 @@ Your administrator can switch codes off for the company (**Configuration ▸ Nav
 | Buying | `PR` | Purchase Return |
 | Buying | `VI` | Vendor Invoice |
 | Buying | `VEN` | Vendors |
+| Buying | `PGBY` | Procurement progress |
 | Stock | `INV` | Inventory home |
 | Stock | `SOH` | Stock on Hand |
 | Stock | `SL` | Inventory Ledger |
@@ -437,6 +453,7 @@ Your administrator can switch codes off for the company (**Configuration ▸ Nav
 | Stock | `CCL` | Count lines |
 | Stock | `STK` | Sticker Printing |
 | Stock | `ITM` | Items |
+| Stock | `PGIN` | Inventory progress |
 | Warehouse | `WMS` | WMS home |
 | Warehouse | `LAB` | Labour plan |
 | Warehouse | `LSTD` | Labour standards |
@@ -471,6 +488,7 @@ Your administrator can switch codes off for the company (**Configuration ▸ Nav
 | Warehouse | `MPK` | Mobile Picking |
 | Warehouse | `SORT` | Sortation / Put-Wall |
 | Warehouse | `LOAD` | Loading |
+| Warehouse | `PGWM` | WMS progress |
 | Money | `GL` | Finance home |
 | Money | `TB` | Trial Balance |
 | Money | `COA` | Chart of Accounts |
@@ -487,6 +505,7 @@ Your administrator can switch codes off for the company (**Configuration ▸ Nav
 | Money | `EXP` | Expense Claim |
 | Money | `FA` | Fixed Assets |
 | Money | `LSE` | Leases |
+| Money | `PGFN` | Finance progress |
 | Making | `PRO` | Production Order |
 | Making | `PSC` | Production Schedule |
 | Making | `JW` | Job Work |
@@ -497,6 +516,7 @@ Your administrator can switch codes off for the company (**Configuration ▸ Nav
 | Making | `NCR` | Non-conformance |
 | Making | `SCAR` | Supplier Actions |
 | Making | `MNT` | Maintenance Orders |
+| Making | `PGMF` | Manufacturing progress |
 | Products | `PIM` | PIM home |
 | Products | `PPRD` | PIM Products |
 | Products | `PWB` | PIM Workbench |
@@ -521,6 +541,7 @@ Your administrator can switch codes off for the company (**Configuration ▸ Nav
 | Products | `CATR` | Category Rules |
 | Products | `CHK` | Checklists |
 | Products | `PRPT` | PIM Reports |
+| Products | `PGPM` | PIM progress |
 | People | `HRH` | HRM home |
 | People | `HR` | HR |
 | People | `ATT` | Attendance |
@@ -544,6 +565,7 @@ Your administrator can switch codes off for the company (**Configuration ▸ Nav
 | People | `AOF` | Accept offer |
 | People | `NJ` | New joiner |
 | People | `OBL` | Login from onboarding |
+| People | `PGHR` | HRM progress |
 | Admin | `CFG` | Configuration |
 | Admin | `STOR` | Stores |
 | Admin | `CRED` | Credentials |
@@ -590,6 +612,8 @@ Your administrator can switch codes off for the company (**Configuration ▸ Nav
 | Admin | `ENT` | Tenant Entitlements |
 | Admin | `USG` | Tenant Usage |
 | Admin | `DCON` | Data Console |
+| Admin | `PGRP` | Reports progress |
+| Admin | `PGST` | Settings progress |
 
 ### 3A.4 Report numbers
 

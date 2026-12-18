@@ -225,6 +225,7 @@ These are the product owner's rules for every screen, dialog and panel:
 - **Very short text.** Summaries are a few words on one line ("CRM · Store app"), never sentences.
 - **List first.** A module opens on its list; **New** opens its own page.
 - **One page, one job.** Each function is its own page with its own sidebar entry; a module's tiles and queues sit on its Home.
+  Guide is the one exception: it helps on every screen, so its entry is a button in the top bar.
 - **No number spinners**, anywhere. Number fields stay `type=number` with the spinner hidden.
 - **Fits any window size and any browser zoom.**
 
@@ -299,3 +300,4 @@ Those are checked in review against this file.
 | 2026-11-27 | Article 7: one page, one job. Each function is its own page with its own sidebar entry, and a module's tiles and queues sit on its Home. Approved by the owner ("All recomened", item 284.4, ask 300). |
 | 2026-12-14 | Article 3: the root keeps only what a tool reads from there. `manage.ps1`, `promote.ps1` and `environments.json` moved to `scripts/`, and the local-only list lost `CLAUDE.md` and `Open-ERP.cmd`, which now sit in `.claude/` and `.local/`. Article 6 states the header-comment rule and Article 10 gained its row. Approved by the owner ("All approved", items 292.2 and 292.3, ask 542). |
 | 2026-12-17 | First principle: go-live means go live. The owner's go-live approves every step of a release, and nobody asks again; the checks still run. Checked in review. Asked for by the owner ("Once I told go-live go-live. no approval", "Make change in the 1st priciple we have", item 576.1, ask 576). |
+| 2026-12-18 | Article 7: Guide is the one page with no sidebar entry. It helps on every screen, so its entry is a button in the top bar. Checked in review. Approved by the owner ("yes, build the top bar Guide button", item 580.1, ask 580). |

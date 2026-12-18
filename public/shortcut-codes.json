@@ -259,6 +259,18 @@
     { "code": "CPD", "name": "Storage", "area": "Admin", "menu": "menu-cp-storage" },
     { "code": "ENT", "name": "Tenant Entitlements", "area": "Admin", "menu": "menu-tenant-entitlements" },
     { "code": "USG", "name": "Tenant Usage", "area": "Admin", "menu": "menu-tenant-usage" },
-    { "code": "DCON", "name": "Data Console", "area": "Admin", "menu": "menu-platform-console" }
+    { "code": "DCON", "name": "Data Console", "area": "Admin", "menu": "menu-platform-console" },
+    { "code": "PGPO", "name": "POS progress", "area": "Sales", "menu": "menu-progress-pos" },
+    { "code": "PGFN", "name": "Finance progress", "area": "Money", "menu": "menu-progress-finance" },
+    { "code": "PGOM", "name": "OMS progress", "area": "Sales", "menu": "menu-progress-fulfillment" },
+    { "code": "PGCR", "name": "CRM progress", "area": "CRM", "menu": "menu-progress-crm" },
+    { "code": "PGRP", "name": "Reports progress", "area": "Admin", "menu": "menu-progress-reports" },
+    { "code": "PGBY", "name": "Procurement progress", "area": "Buying", "menu": "menu-progress-procurement" },
+    { "code": "PGIN", "name": "Inventory progress", "area": "Stock", "menu": "menu-progress-inventory" },
+    { "code": "PGWM", "name": "WMS progress", "area": "Warehouse", "menu": "menu-progress-wms" },
+    { "code": "PGHR", "name": "HRM progress", "area": "People", "menu": "menu-progress-hr" },
+    { "code": "PGMF", "name": "Manufacturing progress", "area": "Making", "menu": "menu-progress-manufacturing" },
+    { "code": "PGPM", "name": "PIM progress", "area": "Products", "menu": "menu-progress-pim" },
+    { "code": "PGST", "name": "Settings progress", "area": "Admin", "menu": "menu-progress-admin" }
   ]
 }

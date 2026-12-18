@@ -300,7 +300,7 @@ func sendDashboardDigestMail(tenantID, to, name, body, csvText string) (sent boo
 	if user := os.Getenv("SMTP_USER"); user != "" {
 		auth = smtp.PlainAuth("", user, os.Getenv("SMTP_PASSWORD"), host)
 	}
-	if err := smtp.SendMail(host+":"+port, auth, from, recipients, msg.Bytes()); err != nil {
+	if err := sendMail(host, port, auth, from, recipients, msg.Bytes()); err != nil {
 		return false, fmt.Errorf("the mail server refused the email: %v", err)
 	}
 	return true, nil

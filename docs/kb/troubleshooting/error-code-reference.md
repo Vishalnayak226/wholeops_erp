@@ -19,7 +19,7 @@ applies_to: source registries; not release acceptance
 
 # Error code reference
 
-Every refusal in this application carries a code. There are **1083** of them,
+Every refusal in this application carries a code. There are **1086** of them,
 across **86** areas. This page is produced from the running catalog, so it
 cannot describe a code the application does not have, or miss one it does.
 
@@ -75,15 +75,15 @@ open the right page.
 - [Finance & Accounting](error-code-reference-2.md#finance-accounting) - 113 codes
 - [Fixed Assets](error-code-reference-2.md#fixed-assets) - 20 codes
 - [GST](error-code-reference-2.md#gst) - 9 codes
-- [Global](error-code-reference-2.md#global) - 23 codes
+- [Global](error-code-reference-2.md#global) - 24 codes
 - [Global / Common](error-code-reference-2.md#global-common) - 25 codes
 - [Goods Receipt](error-code-reference-2.md#goods-receipt) - 22 codes
 - [Goods Receipt / GRN](error-code-reference-2.md#goods-receipt-grn) - 8 codes
-- [HR & Payroll](error-code-reference-2.md#hr-payroll) - 15 codes
+- [HR & Payroll](error-code-reference-2.md#hr-payroll) - 17 codes
 - [HR / Payroll](error-code-reference-2.md#hr-payroll) - 32 codes
 - [Integration / API](error-code-reference-2.md#integration-api) - 20 codes
 - [Integrations](error-code-reference-2.md#integrations) - 2 codes
-- [Inventory](error-code-reference-2.md#inventory) - 25 codes
+- [Inventory](error-code-reference-3.md#inventory) - 25 codes
 - [Inventory / Warehouse](error-code-reference-3.md#inventory-warehouse) - 29 codes
 - [Item Master](error-code-reference-3.md#item-master) - 4 codes
 - [Manufacturing](error-code-reference-3.md#manufacturing) - 7 codes
@@ -97,12 +97,12 @@ open the right page.
 - [PIM](error-code-reference-3.md#pim) - 67 codes
 - [PIM / Product Publishing](error-code-reference-3.md#pim-product-publishing) - 8 codes
 - [POS / Billing](error-code-reference-3.md#pos-billing) - 53 codes
-- [POS / Offline & Cash Drawer](error-code-reference-3.md#pos-offline-cash-drawer) - 8 codes
-- [Patch / Bug Governance](error-code-reference-3.md#patch-bug-governance) - 3 codes
-- [Payments](error-code-reference-3.md#payments) - 7 codes
-- [Planning](error-code-reference-3.md#planning) - 1 codes
-- [Procurement](error-code-reference-3.md#procurement) - 1 codes
-- [Procurement / RFQ](error-code-reference-3.md#procurement-rfq) - 6 codes
+- [POS / Offline & Cash Drawer](error-code-reference-4.md#pos-offline-cash-drawer) - 8 codes
+- [Patch / Bug Governance](error-code-reference-4.md#patch-bug-governance) - 3 codes
+- [Payments](error-code-reference-4.md#payments) - 7 codes
+- [Planning](error-code-reference-4.md#planning) - 1 codes
+- [Procurement](error-code-reference-4.md#procurement) - 1 codes
+- [Procurement / RFQ](error-code-reference-4.md#procurement-rfq) - 6 codes
 - [Purchase Order](error-code-reference-4.md#purchase-order) - 84 codes
 - [Purchase Requisition](error-code-reference-4.md#purchase-requisition) - 6 codes
 - [Purchase Return](error-code-reference-4.md#purchase-return) - 1 codes
@@ -398,7 +398,7 @@ open the right page.
 | `DATAIM-0488` | Upload piece does not start where the server got to, or is too large | That part of the file did not fit. | The screen carries on from where the server got to; if it stops, choose the file again. | Low | 409 |
 | `DATAIM-0489` | Upload not found, left too long, or not complete | That upload is not available. | Choose the file again and upload it. | Low | 422 |
 | `DATAIM-0490` | Upload refused: too large, too many open, or no disk room | This file cannot be uploaded now. | Split the file, finish an open upload, or ask your administrator to free disk space. | Medium | 422 |
-| `DATAIM-0491` | Import batch step asked while another step on it is running | This batch is busy. | Its progress is in your tasks; open the batch again when it finishes. | Low | 409 |
+| `DATAIM-0491` | Import batch step asked while another step on it is running | This batch is busy. | See Progress; open the batch again when it finishes. | Low | 409 |
 | `DATAIM-0492` | Column map does not fit the file or the record type (419.2) | The columns do not match this file. | Check the column the message names, then stage again. | Low | 422 |
 | `DATAIM-0493` | Same file already staged with other columns (419.2) | This file is already staged with other columns. | Reject that batch, then stage the file again. | Low | 409 |
 | `DATAIM-0494` | History migration refused: dates, opening, another run, names to fix, or not at that step (419.8) | The history cannot do that now. | Read the reason, fix what it names, then try again. | Low | 422 |

@@ -175,11 +175,11 @@ function openInboxItem(item) {
   // 370.9: every other row opens its screen; a screen that can find one
   // record (Bill history) reads the reference handed to it here.
   if (item.view) {
-    const screen = item.view.split(':')[0];
+    const screen = item.view.split(/[:?]/)[0];
     if (item.doc_id) {
       try { sessionStorage.setItem('erp_inbox_ref:' + screen, item.doc_id); } catch (_) { /* storage off: the title names the reference */ }
     }
-    renderView(item.view);
+    window.openViewLink(item.view); // 578.5: on the queue the row counted
   }
 }
 

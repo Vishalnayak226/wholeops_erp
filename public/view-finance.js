@@ -4,7 +4,7 @@ const { documentSearchLink } = await import('./view-document-links.js' + new URL
 // Stage 62/63: debit / credit note prints come from trade-docs.js.
 const tradeDocsReady = import('./trade-docs.js' + new URL(import.meta.url).search);
 // Stage 68: the transaction-screen bar's shared pieces, same version.
-const { txnContext, txnTabs, txnMoney, txnRestorePane, txnPagedSection, txnDone } = await import('./txn-screen.js' + new URL(import.meta.url).search);
+const { txnContext, txnTabs, txnMoney, txnRestorePane, txnPagedSection, txnDone, txnListState, txnListLink, txnListGone, txnLoadList, txnListCount, txnListBar, txnWireListBar } = await import('./txn-screen.js' + new URL(import.meta.url).search);
 
 // BLD-041: native ES module, loaded on first authorized view visit.
 // Shared app services resolve from the classic shell; these named exports
@@ -1413,7 +1413,7 @@ async function postFinanceNote(doctype, id) {
 // financeListScreen (Stage 68) is a finance list as a frozen transaction
 // screen (txn-screen.css): title, who and where, the count and total, the New
 // button in one bar, a one-line hint, and the list as the only scroller.
-function financeListScreen(container, { title, hint, count, total, newId, newLabel, table }) {
+function financeListScreen(container, { title, hint, count, total, newId, newLabel, table, bar = '' }) {
   const screen = document.createElement('div');
   screen.className = 'txn-screen';
   screen.innerHTML = `
@@ -1424,20 +1424,26 @@ function financeListScreen(container, { title, hint, count, total, newId, newLab
       <div class="txn-actions"><button class="btn btn-primary" id="${newId}">${newLabel}</button></div>
     </div>
     ${hint ? `<div class="txn-hint"><span>${hint}</span></div>` : ''}
-    <div class="txn-grid">${table}</div>`;
+    ${bar}<div class="txn-grid">${table}</div>`;
   container.appendChild(screen);
 }
 
-async function renderSalesInvoicesView(container) {
-  const res = await apiFetch('/api/v1/doc/SalesInvoice?sort=recent'); // 267.11: newest first, past 500 too
-  if (!res) return;
+// 578.5: paged on the server; Not posted is Day End's line.
+const SI_VIEWS = { all: {}, draft: { status: 'Draft' }, owed: { status: 'Approved' }, paid: { status: 'Paid' } };
+const siList = txnListState();
 
-  const invoices = res.ok ? await res.json() : [];
+async function renderSalesInvoicesView(container) {
+  txnListLink(siList, 'sales-invoices', Object.keys(SI_VIEWS));
+  const page = await txnLoadList('SalesInvoice', siList, { filters: SI_VIEWS[siList.view] });
+  if (page.error) { renderErrorPanel(container, 'Failed to load sales invoices.', () => renderView('sales-invoices')); return; }
+  const gone = await txnListGone('SalesInvoice', siList, page, 'invoice_number');
+  const invoices = page.docs;
   const STATUS_BADGE = { Draft: 'badge-secondary', Approved: 'badge-warning', Paid: 'badge-success', Cancelled: 'badge-danger' };
   financeListScreen(container, {
     title: 'Sales Invoice',
-    count: invoices.length,
-    total: invoices.reduce((s, v) => s + (Number(v.total_amount) || 0), 0),
+    count: txnListCount(page),
+    total: page.total === invoices.length ? invoices.reduce((s, v) => s + (Number(v.total_amount) || 0), 0) : null, // one page of many is not the total
+    bar: txnListBar(siList, page, [['all', 'All invoices'], ['draft', 'Not posted'], ['owed', 'Not paid'], ['paid', 'Paid']], 'Invoice number'),
     newId: 'si-new-btn',
     newLabel: '+ New Sales Invoice',
     table: `
@@ -1445,7 +1451,7 @@ async function renderSalesInvoicesView(container) {
       <thead><tr><th>Invoice #</th><th>Customer</th><th>Amount</th><th class="num">Outstanding</th><th>Status</th><th>Actions</th></tr></thead>
       <tbody>
         ${invoices.length === 0
-          ? `<tr><td colspan="6" class="s-306094">No sales invoices yet.</td></tr>`
+          ? `<tr><td colspan="6" class="s-306094">${gone ? escapeHTMLText(gone) : siList.view === 'all' && !siList.q ? 'No sales invoices yet.' : 'Nothing here.'}</td></tr>`
           : invoices.map(v => {
             // Stage 73 / 55.10: what is still owed, and the receipts behind it.
             const history = settlementHistory(v, 'settlements');
@@ -1472,6 +1478,7 @@ async function renderSalesInvoicesView(container) {
       </tbody>
     </table>`
   });
+  txnWireListBar(container, siList, () => renderView('sales-invoices'));
   container.querySelectorAll('[data-si-settle]').forEach(btn => btn.addEventListener('click', () => settleSalesInvoiceAction(btn.getAttribute('data-si-settle'))));
   // 185.3: a Razorpay link for what the invoice owes; paying it books the receipt.
   container.querySelectorAll('[data-si-paylink]').forEach(btn => btn.addEventListener('click', async () => {

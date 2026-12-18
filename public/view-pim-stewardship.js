@@ -162,7 +162,7 @@ export async function renderStewardship(container) {
 
 // ---- Image order per channel (146.5.9) -------------------------------------
 export async function mountChannelOrder(host) {
-  const cr = await apiFetch('/api/v1/doc/Channel?limit=200');
+  const cr = await apiFetch('/api/v1/doc/Channel?limit=all');
   const channels = cr && cr.ok ? await cr.json() : [];
   const box = panel(`<h3 class="pd-sub">Image order per channel</h3><div class="pd-bar">
     <input class="form-input" id="mo-item" aria-label="Item code" placeholder="Item code">

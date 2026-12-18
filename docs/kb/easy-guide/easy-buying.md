@@ -142,6 +142,7 @@ The stock goes down, and you owe the vendor less.
 | **Purchase Return** | Send goods back to a vendor |
 | **Vendors** | Everyone you buy from |
 | **RFQ / Quotes** | Ask many vendors for a price and compare |
+| **Progress** | How far a long job is, and how long it took |
 
 ## Check yourself
 

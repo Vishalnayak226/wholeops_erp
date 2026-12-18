@@ -758,29 +758,36 @@ function scheduleDigest(cd) {
 // shows only when this role can open its list (the sidebar's own gates) and
 // its read answers; clicking it opens that list. Each reads an endpoint its
 // own screen already uses.
+// A read this role may not make is DENIED (no tile); one that failed is null.
+const DENIED = 'denied';
+const tileRead = async url => {
+  const r = await apiFetch(url, { ownFailure: true });
+  if (r && !r.ok && r.status < 500) throw DENIED;
+  return r && r.ok ? r : null;
+};
 const docCount = (doctype, field) => async v => {
-  const r = await apiFetch(`/api/v1/doc/${doctype}?${field}=${encodeURIComponent(v)}&limit=1&count=true`);
-  return r && r.ok ? Number(r.headers.get('X-Total-Count')) || 0 : null;
+  const r = await tileRead(`/api/v1/doc/${doctype}?${field}=${encodeURIComponent(v)}&limit=1&count=true`);
+  return r && (Number(r.headers.get('X-Total-Count')) || 0);
 };
 const HOME_TODAY = [
   { menu: 'menu-pos-sales-history', label: 'Sales today', manager: true, get: async () => {
-    const r = await apiFetch('/api/v1/store-app/today?store=all');
-    if (!r || !r.ok) return null;
+    const r = await tileRead('/api/v1/store-app/today?store=all');
+    if (!r) return null;
     const t = (await r.json()).today || {};
     return { val: formatMoney(t.sales || 0), note: `${formatNumber(t.bills || 0)} bill${t.bills === 1 ? '' : 's'}` };
   } },
-  { menu: 'menu-purchase-orders', label: 'POs to receive', get: async () => {
+  { menu: 'menu-purchase-orders', label: 'POs to receive', link: 'purchase-orders?show=receive', get: async () => {
     const n = await Promise.all(['Approved', 'Partially Received'].map(docCount('PurchaseOrder', 'status')));
     return n.includes(null) ? null : { val: formatNumber(n[0] + n[1]) };
   } },
-  { menu: 'menu-grn', label: 'GRNs to price', get: async () => {
-    const r = await apiFetch('/api/v1/grn-steps');
-    if (!r || !r.ok) return null;
+  { menu: 'menu-grn', label: 'GRNs to price', link: 'grn?tab=price', get: async () => {
+    const r = await tileRead('/api/v1/grn-steps');
+    if (!r) return null;
     return { val: formatNumber(((await r.json()).rows || []).filter(x => x.tab === 'price').length) };
   } },
   { menu: 'menu-inventory-dashboard', label: 'Stock alerts', get: async () => {
-    const r = await apiFetch('/api/v1/store-app/low-stock');
-    if (!r || !r.ok) return null;
+    const r = await tileRead('/api/v1/store-app/low-stock');
+    if (!r) return null;
     return { val: formatNumber(((await r.json()).items || []).length) };
   } }
 ];
@@ -788,8 +795,10 @@ const HOME_TODAY = [
 // 297.6: a revisit draws the tiles' last values at once and reads them again
 // behind (244.1's pattern for the approvals count). On a slow line every read
 // is a round trip, and Home's seven at once queue on the browser's six
-// connections. Kept only while this tab has written nothing and the sign-in is
-// the same; a read that fails behind keeps the value it had.
+// connections. Kept only while this tab has written nothing and the sign-in and
+// store are the same. A read that fails behind keeps the value it had, marked
+// with when it was read; one with no value yet shows a dash (578.1). Either way
+// a press on Not updated reads the tiles again.
 let todayLast = null;
 
 async function mountHomeToday(row) {
@@ -805,20 +814,29 @@ async function mountHomeToday(row) {
     row.querySelectorAll('.home-today-tile').forEach(c => c.remove());
     tiles.forEach((t, i) => {
       const v = values[i];
-      if (!v) return;
+      if (v === DENIED) return;
       const card = row.appendChild(document.createElement('div'));
       card.className = 'stat-card home-today-tile';
       card.style.cursor = 'pointer';
-      card.innerHTML = `<div class="stat-info"><span class="stat-val">${esc(v.val)}</span><span class="stat-label">${esc(t.label)}${v.note ? ` · ${esc(v.note)}` : ''}</span></div>`;
-      makeClickable(card, () => document.getElementById(t.menu)?.click());
+      const old = !v ? 'Not loaded' : v.failed ? `Not updated since ${formatDateTime(new Date(v.at)).split(' ').slice(1).join(' ')}` : '';
+      card.innerHTML = `<div class="stat-info"><span class="stat-val">${v ? esc(v.val) : '–'}</span><span class="stat-label">${esc(t.label)}${v && v.note ? ` · ${esc(v.note)}` : ''}</span>${
+        old ? `<button type="button" class="home-tile-old" title="Try again">${esc(old)}</button>` : ''}</div>`;
+      makeClickable(card, () => (t.link ? window.openViewLink(t.link) : document.getElementById(t.menu)?.click())); // 578.5: its own queue
+      card.querySelector('.home-tile-old')?.addEventListener('click', e => { e.stopPropagation(); mountHomeToday(row); });
     });
   };
-  const seq = apiWriteSeq, tok = localStorage.getItem('erp_token'), key = tiles.map(t => t.menu).join();
+  const seq = apiWriteSeq, tok = localStorage.getItem('erp_token'), key = `${window.erpWorkingStore?.code || ''}|${tiles.map(t => t.menu).join()}`;
   const last = todayLast && todayLast.seq === seq && todayLast.tok === tok && todayLast.key === key ? todayLast : null;
   if (last) draw(last.values);
-  const values = (await Promise.all(tiles.map(t => t.get().catch(() => null)))).map((v, i) => v || (last && last.values[i]) || null);
+  const at = Date.now();
+  const values = (await Promise.all(tiles.map(t => t.get().catch(e => (e === DENIED ? e : null))))).map((v, i) => {
+    if (v === DENIED) return v;
+    const had = last && last.values[i] !== DENIED && last.values[i];
+    return v ? { ...v, at } : had ? { ...had, failed: true } : null;
+  });
   if (seq === apiWriteSeq) todayLast = { values, seq, tok, key };
-  if (!row.isConnected || (last && JSON.stringify(values) === JSON.stringify(last.values))) return;
+  const shown = list => JSON.stringify(list.map(v => v && [v.val, v.note, v.failed]));
+  if (!row.isConnected || (last && shown(values) === shown(last.values))) return;
   draw(values);
 }
 
@@ -835,8 +853,11 @@ export async function mountHomeExtras(host) {
       const last = JSON.parse(localStorage.getItem(`erp_setup_card:${localStorage.getItem('erp_tenant_id') || ''}:${localStorage.getItem('erp_username') || ''}`) || 'null');
       if (last && last.n > 0 && typeof last.label === 'string') {
         card.innerHTML = `<div class="table-panel s-6da4d3"><div class="s-cdf035"><strong>Finish setting up</strong> <span class="text-muted">- ${last.n} step${last.n === 1 ? '' : 's'} to go. Next: ${esc(last.label)}.</span></div>
-      <button type="button" class="btn btn-primary btn-sm" id="setup-guide-go">Continue setup</button></div>`;
-        card.querySelector('#setup-guide-go').addEventListener('click', () => { window.configOpenSetupGuide = true; setActiveMenu('menu-configuration'); renderView('configuration'); });
+      <span class="page-section-actions"><button type="button" class="btn btn-outline btn-sm" id="setup-guide-all">All steps</button>
+      <button type="button" class="btn btn-primary btn-sm" id="setup-guide-go">Continue setup</button></span></div>`;
+        const go = step => loadViewModule('/view-admin.js').then(m => m.continueSetup(step));
+        card.querySelector('#setup-guide-all').addEventListener('click', () => go());
+        card.querySelector('#setup-guide-go').addEventListener('click', () => go(last.go));
       }
     } catch (_) { /* no usable last state: the card appears when its read returns */ }
     loadViewModule('/view-admin.js').then(m => m.mountSetupGuideCard(card)).catch(() => {});

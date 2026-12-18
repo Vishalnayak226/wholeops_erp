@@ -38,7 +38,7 @@ var egressKinds = map[string]*regexp.Regexp{
 	"http-request":   regexp.MustCompile(`\bhttp\.NewRequest(WithContext)?\(`),
 	"http-shorthand": regexp.MustCompile(`\bhttp\.(Get|Post|PostForm|Head)\(`),
 	"dial":           regexp.MustCompile(`\bnet\.Dial(Timeout)?\(|\bnet\.Dialer\{|\btls\.(Dial(WithDialer)?|Client)\(`),
-	"smtp":           regexp.MustCompile(`\bsmtp\.(SendMail|Dial|NewClient)\(`),
+	"smtp":           regexp.MustCompile(`\bsmtp\.(SendMail|Dial|NewClient)\(|[^c] sendMail\(`), // sendMail: engines/mail_send.go, the one sender
 	"sftp":           regexp.MustCompile(`\bsftp\.(Open|Fingerprint)\(`),
 	"dns":            regexp.MustCompile(`\bnet\.(Lookup[A-Za-z]+\(|DefaultResolver\b)`),
 }
@@ -238,6 +238,13 @@ var reviewedEgress = map[string]egressEntry{
 			client of alerting.go (opsAlertHTTPClient). The reply is capped at 64 KB.`,
 		KillSwitch: `Off by default (both ERP_ASK_MODEL_URL and ERP_ASK_MODEL must be set). Off under the emergency switch.`,
 		Evidence:   []string{"ERP_ASK_MODEL_URL", "opsAlertHTTPClient", "ExternalSideEffectsKilled()"},
+	},
+	"engines/mail_send.go": {
+		Uses:        map[string]int{"smtp": 1, "dial": 1},
+		Destination: `The operator's mail relay (SMTP_HOST): the connection every mail below is sent over (578.13).`,
+		Guard:       `Not client-typed: each caller passes the server's own relay setting.`,
+		KillSwitch:  `None of its own: every caller checks its own before calling, as its entry says.`,
+		Evidence:    []string{"net.DialTimeout", "mailTimeout"},
 	},
 	"engines/password_reset.go": {
 		Uses:        map[string]int{"smtp": 3},

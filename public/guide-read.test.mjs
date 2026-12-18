@@ -4,7 +4,7 @@
 // found by words that mean the same (guide-know.js). Run: node --test public/guide-read.test.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readJob, readLines, findStore, readDoc, readSteps, readPeriod, readDate, readFields, findField, fieldValue, isAction } from './guide-read.js';
+import { readJob, readLines, findStore, readDoc, readSteps, readPeriod, readDate, readFields, findField, fieldValue, isAction, readAll, pickAll } from './guide-read.js';
 import { knowledge } from './guide-know.js';
 
 const known = {
@@ -49,6 +49,32 @@ test('a transfer between stores', () => {
   const unknown = read('transfer 5 SKU-1 to Mysore');
   assert.equal(unknown.to, null);
   assert.equal(unknown.toText, 'Mysore');
+});
+
+test('"all" is what the store has, not an item by that name (579.1)', () => {
+  for (const t of ['transfer all from HO to HSR', 'move everything from HO to HSR', 'send all stock from HO to HSR', 'transfer all the items from HO to HSR', 'shift the whole stock from HO to HSR',
+    'move full stock to HSR from HO', 'transfer all available stock from HO to HSR', 'transfer stock all from HO to HSR', 'move all the stock in HO to HSR']) {
+    const j = read(t);
+    assert.deepEqual([j.job, j.all, j.of, j.from?.code, j.to?.code, j.lines.length], ['transfer', true, '', 'HO', 'BLR-HSR', 0], t);
+  }
+  for (const t of ['move all earrings from HO to HSR', 'move all of the earrings to HSR from HO', 'move earrings all from HO to HSR', 'move all earrings in HO to HSR']) assert.deepEqual([read(t).of, read(t).from?.code], ['earrings', 'HO'], t);
+  assert.equal(read('transfer all SKU-1 from HO to HSR').of, 'SKU-1');
+  // Not "all": a number of something, and names that only begin like it.
+  for (const t of ['move 5 All Season Jacket from HO to HSR', 'move 5 SKU-1 from HO to HSR', 'move full sleeve shirt from HO to HSR', 'move Allen key from HO to HSR', 'move all-weather mat from HO to HSR']) assert.equal(read(t).all, undefined, t);
+  assert.equal(readAll(''), null);
+});
+
+test('"all earrings" picks by whole words (579.1)', () => {
+  const rows = [{ sku: 'I00008', name: 'CZ Earring gold balli/stud' }, { sku: 'I00009', name: 'Silver Ring' }, { sku: 'I00010', name: 'Glass bangle' }, { sku: 'SKU-1' }, { sku: 'SKU-10', name: 'SKU-1 refill' }];
+  const got = of => pickAll(rows, of).map(r => r.sku);
+  assert.equal(got('').length, 5);
+  assert.deepEqual(got('earrings'), ['I00008']);
+  assert.deepEqual(got('rings'), ['I00009']); // never the earrings
+  assert.deepEqual(got('gold earring'), ['I00008']);
+  assert.deepEqual(got('bangles'), ['I00010']);
+  assert.deepEqual(got('sku-1'), ['SKU-1']); // its own code before names holding it
+  assert.deepEqual(got('kurti'), []);
+  assert.deepEqual(got('(('), []);
 });
 
 test('two stores that fit equally are left to the person', () => {
@@ -178,4 +204,45 @@ test('a place or a name after customers is a search, a month is a question', () 
   assert.equal(readJob('vendors named Asha').job, 'screen');
   assert.equal(readJob('customers in March').job, 'ask');
   assert.equal(readJob('customers this month').job, 'ask');
+});
+
+// 581.2: sentences people type, each read as the job it means.
+test('a transfer said in any order, with or without items', () => {
+  const two = { stores: [{ code: 'GTS', name: 'Guide Test Store' }, { code: 'GTS2', name: 'Guide Test Store 2' }, { code: 'HO', name: 'HO' }] };
+  const m = t => readJob(t, two);
+  assert.equal(m('transfer all from HO to Guide Test Store').to.code, 'GTS'); // not "Guide Test Store 2"
+  assert.equal(m('transfer all from HO to Guide Test Store 2').to.code, 'GTS2');
+  const first = m('HO to Guide Test Store transfer all');
+  assert.equal(first.job, 'transfer'); assert.equal(first.from.code, 'HO'); assert.equal(first.all, true);
+  assert.deepEqual(m('send 2 pcs each of SKU-1, SKU-2 from HO to Guide Test Store').lines.map(l => [l.qty, l.item]), [[2, 'SKU-1'], [2, 'SKU-2']]);
+  assert.equal(m('send half stock from HO to Guide Test Store').share, 0.5);
+  const bare = m('transfer to Guide Test Store from HO');
+  assert.deepEqual([bare.from.code, bare.to.code, bare.lines.length], ['HO', 'GTS', 0]);
+});
+
+test('balances, payments and one detail of a record', () => {
+  assert.deepEqual(read('how much do I owe Acme'), { job: 'party', side: 'vendor', name: 'Acme' });
+  assert.deepEqual(read('pay 5000 to Acme'), { job: 'party', side: 'vendor', name: 'Acme', pay: 5000 });
+  assert.deepEqual(read('received 5000 from Ravi'), { job: 'party', side: 'customer', name: 'Ravi', pay: 5000 });
+  assert.equal(read('Acme balance').job, 'party');
+  assert.notEqual(read('opening balance').job, 'party');
+  assert.deepEqual(read('price of SKU-1'), { job: 'tell', field: 'price', target: 'SKU-1' });
+  assert.equal(read('unpaid bills').job, 'whose');
+});
+
+test('receiving, bills, greetings and words that name a screen', () => {
+  assert.deepEqual(read('receive transfers'), { job: 'receive', doctype: 'TransferOrder', ref: '' });
+  assert.equal(read('receive TO/HO/26-27/00007').doctype, ''); // the number says which kind
+  assert.equal(read('receive goods from Acme').vendorText, 'Acme');
+  assert.deepEqual(read('reprint the last bill'), { job: 'print', doctype: 'POSCart', ref: 'last' });
+  assert.equal(read('change phone of customer Ravi to 98450 12345').value, '98450 12345'); // "to" is not part of the name
+  assert.equal(read('set mrp of SKU-1 500').value, '500');
+  assert.equal(read('hello').job, 'hello');
+  assert.equal(read('what is waiting for me').job, 'approve');
+  assert.equal(read('open till').q, 'open session');
+  assert.equal(read('cash in hand').q, 'cash book');
+  assert.deepEqual(read('what is grn'), { job: 'help', q: 'what is grn', or: true });
+  assert.equal(read('po for Acme').vendorText, 'Acme');
+  const tags = read('print 5 stickers of SKU-1');
+  assert.deepEqual([tags.item, tags.copies], ['SKU-1', 5]);
 });

@@ -49,7 +49,8 @@ func handlePutawayPlan(w http.ResponseWriter, r *http.Request) {
 // handlePutAllAway puts the lines of the plan where it says.
 func handlePutAllAway(w http.ResponseWriter, r *http.Request) {
 	var req struct {
-		Lines []engines.PutawayLine `json:"lines"`
+		Lines   []engines.PutawayLine `json:"lines"`
+		StartAt string                `json:"start_at"`
 	}
 	if err := json.NewDecoder(r.Body).Decode(&req); err != nil || len(req.Lines) == 0 {
 		writeAPIErrorGeneric(w, r, http.StatusUnprocessableEntity, "Nothing to put away.")
@@ -69,7 +70,7 @@ func handlePutAllAway(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 	}
-	out, err := engines.PutAllAway(r.Context(), r.Header.Get("Resolved-Tenant-ID"), req.Lines, r.Header.Get("Resolved-User-ID"))
+	out, err := engines.PutAllAway(r.Context(), r.Header.Get("Resolved-Tenant-ID"), req.Lines, req.StartAt, r.Header.Get("Resolved-User-ID"))
 	if err != nil {
 		writeEngineError(w, r, err, http.StatusUnprocessableEntity)
 		return

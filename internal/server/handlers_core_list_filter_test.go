@@ -135,12 +135,17 @@ func TestReturnsQueueStatusGroupFilter(t *testing.T) {
 		t.Fatalf("%d status values: %d %s; want 422", len(many), rec.Code, rec.Body.String())
 	}
 
-	// (6) Only status repeats, and only on this list: any other repeated
-	// parameter stays ambiguous (49.4.4a).
+	// (6) Any other repeated parameter stays ambiguous (49.4.4a), and every
+	// list takes a status group (578.5).
 	if rec := doRequest(t, mux.ServeHTTP, http.MethodGet, query(openGroup, "&return_location=HO&return_location="+url.QueryEscape(otherStore)), admin, nil); rec.Code != http.StatusBadRequest {
 		t.Fatalf("repeated return_location: %d %s; want 400", rec.Code, rec.Body.String())
 	}
-	if rec := doRequest(t, mux.ServeHTTP, http.MethodGet, "/api/v1/doc/Customer?status=Active&status=Inactive", admin, nil); rec.Code != http.StatusBadRequest {
-		t.Fatalf("repeated status on Customer: %d %s; want 400", rec.Code, rec.Body.String())
+	for _, path := range []string{"TransferOrder?status=Approved&status=Packed", "PurchaseOrder?status=Approved&status=Partially+Received", "POSSession?status=Open&status=Draft"} {
+		if rec := doRequest(t, mux.ServeHTTP, http.MethodGet, "/api/v1/doc/"+path+"&limit=1", admin, nil); rec.Code != http.StatusOK {
+			t.Errorf("status group on %s: %d %s; want 200", path, rec.Code, rec.Body.String())
+		}
+	}
+	if rec := doRequest(t, mux.ServeHTTP, http.MethodGet, "/api/v1/doc/Customer?status=Active&phone=1&phone=2", admin, nil); rec.Code != http.StatusBadRequest {
+		t.Errorf("repeated phone on Customer: %d; want 400", rec.Code)
 	}
 }

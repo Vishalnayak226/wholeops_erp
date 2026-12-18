@@ -183,8 +183,7 @@ func SendRecoveryEmailChangedNotice(tenantID, oldEmail, username, newEmail strin
 	if smtpUser := os.Getenv("SMTP_USER"); smtpUser != "" {
 		auth = smtp.PlainAuth("", smtpUser, os.Getenv("SMTP_PASSWORD"), smtpHost)
 	}
-	addr := fmt.Sprintf("%s:%s", smtpHost, smtpPort)
-	if err := smtp.SendMail(addr, auth, from, []string{oldEmail}, msg); err != nil {
+	if err := sendMail(smtpHost, smtpPort, auth, from, []string{oldEmail}, msg); err != nil {
 		LogSystemError(tenantID, "", "Medium", "Notifications", fmt.Sprintf("[NOTIFI-0170] failed to send email-changed notice to %s: %v", oldEmail, err), "")
 		log.Printf("[EMAIL-CHANGED] failed to send notice to %s: %v", oldEmail, err)
 	}
@@ -270,8 +269,7 @@ func sendPasswordResetEmail(tenantID, toEmail, username, resetLink string) {
 	if smtpUser := os.Getenv("SMTP_USER"); smtpUser != "" {
 		auth = smtp.PlainAuth("", smtpUser, os.Getenv("SMTP_PASSWORD"), smtpHost)
 	}
-	addr := fmt.Sprintf("%s:%s", smtpHost, smtpPort)
-	if err := smtp.SendMail(addr, auth, from, []string{toEmail}, msg); err != nil {
+	if err := sendMail(smtpHost, smtpPort, auth, from, []string{toEmail}, msg); err != nil {
 		// NOTIFI-0170 (Stage 25.5): "Notification not sent" - the SMTP send
 		// itself failed (bad host/auth/network), distinct from NOTIFI-0171
 		// above (nothing to send to in the first place).
@@ -327,8 +325,7 @@ func SendPasswordChangedNotice(tenantID, toEmail, username, viaWhat string) {
 	if smtpUser := os.Getenv("SMTP_USER"); smtpUser != "" {
 		auth = smtp.PlainAuth("", smtpUser, os.Getenv("SMTP_PASSWORD"), smtpHost)
 	}
-	addr := fmt.Sprintf("%s:%s", smtpHost, smtpPort)
-	if err := smtp.SendMail(addr, auth, from, []string{toEmail}, msg); err != nil {
+	if err := sendMail(smtpHost, smtpPort, auth, from, []string{toEmail}, msg); err != nil {
 		LogSystemError(tenantID, "", "Medium", "Notifications", fmt.Sprintf("[NOTIFI-0170] failed to send password-changed notice to %s: %v", toEmail, err), "")
 		log.Printf("[PASSWORD-CHANGED] failed to send notice to %s: %v", toEmail, err)
 	}

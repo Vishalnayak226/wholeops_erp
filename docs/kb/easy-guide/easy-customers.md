@@ -136,6 +136,7 @@ A ticket is a promise: nobody forgets this problem until it is closed.
 | **Coupon on purchase** | Give a coupon by itself after a big bill |
 | **Referrals** | A customer brings a friend and gets a gift |
 | **Settings** | Rules for points, messages and who sees phone numbers |
+| **Progress** | How far a long job is, and how long it took |
 
 ## Check yourself
 

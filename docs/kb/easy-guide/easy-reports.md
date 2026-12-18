@@ -109,6 +109,7 @@ Then click **View Details** and look at the rows one by one.
 | **One entry for each area** | Sales, Procurement, Inventory, OMS, Finance, HR and more |
 | **Schedules** | Reports that e-mail themselves |
 | **Knowledge Center** | All the help pages, with a search |
+| **Progress** | How far a long job is, and how long it took |
 
 ## Check yourself
 

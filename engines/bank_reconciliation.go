@@ -149,7 +149,8 @@ func ReconcileBankStatement(tenantID, bankAccountID, userID string) (*BankReconc
 	usedPosting := make(map[int]bool)
 	result := &BankReconcileResult{PaymentRunsSettled: runsSettled}
 
-	for _, line := range lines {
+	for taskAt, line := range lines {
+		TaskProgress(taskAt, len(lines))
 		matchedIdx := -1
 		for i, p := range postings {
 			if usedPosting[i] {

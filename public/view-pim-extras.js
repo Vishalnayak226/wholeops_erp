@@ -27,7 +27,7 @@ async function renderLiveOn(container, itemCode) {
 }
 
 async function renderRelations(container, itemCode) {
-  const r = await apiFetch(`/api/v1/doc/ProductRelation?q=${encodeURIComponent(itemCode)}&q_fields=item&limit=200`);
+  const r = await apiFetch(`/api/v1/doc/ProductRelation?q=${encodeURIComponent(itemCode)}&q_fields=item&limit=all`);
   const all = r && r.ok ? await r.json() : [];
   const rows = all.filter(x => x.item === itemCode && x.status !== 'Inactive')
     .sort((a, b) => (a.relation_type || '').localeCompare(b.relation_type || '') || (Number(a.position) || 0) - (Number(b.position) || 0));
@@ -81,10 +81,10 @@ async function formError(res, err, fallback) {
 }
 
 async function renderPIMItemChanges(container, itemCode) {
-  const r = await apiFetch(`/api/v1/doc/ScheduledItemChange?q=${encodeURIComponent(itemCode)}&q_fields=item&limit=200`);
+  const r = await apiFetch(`/api/v1/doc/ScheduledItemChange?q=${encodeURIComponent(itemCode)}&q_fields=item&limit=all`);
   const all = r && r.ok ? await r.json() : [];
   const rows = all.filter(x => x.item === itemCode).sort((a, b) => String(a.effective_date).localeCompare(String(b.effective_date)));
-  const ar = await apiFetch('/api/v1/doc/ProductAttributeDef?limit=200');
+  const ar = await apiFetch('/api/v1/doc/ProductAttributeDef?limit=all');
   const attrs = ar && ar.ok ? await ar.json() : [];
   const list = document.createElement('div');
   list.className = 'table-panel';

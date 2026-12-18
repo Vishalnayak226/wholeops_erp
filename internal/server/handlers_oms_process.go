@@ -11,7 +11,7 @@ import (
 	"wholeops_erp/engines"
 )
 
-// handleOMSProcessOrders queues the ticked orders; the Tasks bar follows the job.
+// handleOMSProcessOrders queues the ticked orders; the Progress list follows the job.
 func handleOMSProcessOrders(w http.ResponseWriter, r *http.Request) {
 	var req struct {
 		OrderIDs []string `json:"order_ids"`

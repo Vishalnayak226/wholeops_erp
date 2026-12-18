@@ -133,6 +133,8 @@ Your administrator can switch codes off for the company (**Configuration ▸ Nav
 | Sales | `STLR` | Settlement reconciliation |
 | Sales | `FRT` | Carrier claims |
 | Sales | `FINV` | Freight invoices |
+| Sales | `PGPO` | POS progress |
+| Sales | `PGOM` | OMS progress |
 | CRM | `CRM` | CRM home |
 | CRM | `CUS` | Customers |
 | CRM | `SEG` | Segments |
@@ -159,6 +161,7 @@ Your administrator can switch codes off for the company (**Configuration ▸ Nav
 | CRM | `LOF` | Loyalty coupon use |
 | CRM | `CPG` | Generate coupons |
 | CRM | `LCR` | Loyalty campaign results |
+| CRM | `PGCR` | CRM progress |
 | Buying | `PRQ` | Purchase Requisition |
 | Buying | `RFQ` | Request for Quotation |
 | Buying | `PO` | Purchase Order |
@@ -172,6 +175,7 @@ Your administrator can switch codes off for the company (**Configuration ▸ Nav
 | Buying | `PR` | Purchase Return |
 | Buying | `VI` | Vendor Invoice |
 | Buying | `VEN` | Vendors |
+| Buying | `PGBY` | Procurement progress |
 | Stock | `INV` | Inventory home |
 | Stock | `SOH` | Stock on Hand |
 | Stock | `SL` | Inventory Ledger |
@@ -199,6 +203,7 @@ Your administrator can switch codes off for the company (**Configuration ▸ Nav
 | Stock | `CCL` | Count lines |
 | Stock | `STK` | Sticker Printing |
 | Stock | `ITM` | Items |
+| Stock | `PGIN` | Inventory progress |
 | Warehouse | `WMS` | WMS home |
 | Warehouse | `LAB` | Labour plan |
 | Warehouse | `LSTD` | Labour standards |
@@ -233,6 +238,7 @@ Your administrator can switch codes off for the company (**Configuration ▸ Nav
 | Warehouse | `MPK` | Mobile Picking |
 | Warehouse | `SORT` | Sortation / Put-Wall |
 | Warehouse | `LOAD` | Loading |
+| Warehouse | `PGWM` | WMS progress |
 | Money | `GL` | Finance home |
 | Money | `TB` | Trial Balance |
 | Money | `COA` | Chart of Accounts |
@@ -249,6 +255,7 @@ Your administrator can switch codes off for the company (**Configuration ▸ Nav
 | Money | `EXP` | Expense Claim |
 | Money | `FA` | Fixed Assets |
 | Money | `LSE` | Leases |
+| Money | `PGFN` | Finance progress |
 | Making | `PRO` | Production Order |
 | Making | `PSC` | Production Schedule |
 | Making | `JW` | Job Work |
@@ -259,6 +266,7 @@ Your administrator can switch codes off for the company (**Configuration ▸ Nav
 | Making | `NCR` | Non-conformance |
 | Making | `SCAR` | Supplier Actions |
 | Making | `MNT` | Maintenance Orders |
+| Making | `PGMF` | Manufacturing progress |
 | Products | `PIM` | PIM home |
 | Products | `PPRD` | PIM Products |
 | Products | `PWB` | PIM Workbench |
@@ -283,6 +291,7 @@ Your administrator can switch codes off for the company (**Configuration ▸ Nav
 | Products | `CATR` | Category Rules |
 | Products | `CHK` | Checklists |
 | Products | `PRPT` | PIM Reports |
+| Products | `PGPM` | PIM progress |
 | People | `HRH` | HRM home |
 | People | `HR` | HR |
 | People | `ATT` | Attendance |
@@ -306,6 +315,7 @@ Your administrator can switch codes off for the company (**Configuration ▸ Nav
 | People | `AOF` | Accept offer |
 | People | `NJ` | New joiner |
 | People | `OBL` | Login from onboarding |
+| People | `PGHR` | HRM progress |
 | Admin | `CFG` | Configuration |
 | Admin | `STOR` | Stores |
 | Admin | `CRED` | Credentials |
@@ -352,6 +362,8 @@ Your administrator can switch codes off for the company (**Configuration ▸ Nav
 | Admin | `ENT` | Tenant Entitlements |
 | Admin | `USG` | Tenant Usage |
 | Admin | `DCON` | Data Console |
+| Admin | `PGRP` | Reports progress |
+| Admin | `PGST` | Settings progress |
 
 ## Report numbers
 

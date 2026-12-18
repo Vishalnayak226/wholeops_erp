@@ -342,6 +342,12 @@ func runPayrollOn(tenantID string, p dayPerson, periodFrom, periodTo, actorUserI
 // employee to have bank details on file (HRPAYR-0155) - a payslip can be
 // computed without them, but not actually disbursed.
 func PostPayslipToGL(tenantID, payslipID, actorUserID string) error {
+	return postPayslip(tenantID, payslipID, "", actorUserID)
+}
+
+// postPayslip posts one payslip. rev, when given, is the mark of the figures
+// the user agreed to (DraftPayRuns): other figures by now are refused (578.2).
+func postPayslip(tenantID, payslipID, rev, actorUserID string) error {
 	schema, err := db.GetTenantSchema(tenantID)
 	if err != nil {
 		return err
@@ -355,9 +361,18 @@ func PostPayslipToGL(tenantID, payslipID, actorUserID string) error {
 		return err
 	}
 	defer tx.Rollback()
-	var dataStr, status string
-	if err := tx.QueryRow(fmt.Sprintf(`SELECT data, status FROM %s.documents WHERE doctype = 'Payslip' AND id = $1 FOR UPDATE`, schema), payslipID).Scan(&dataStr, &status); err != nil {
+	if err := SetAuditActorTx(tx, actorUserID); err != nil { // the Posted mark names who posted it
+		return err
+	}
+	var dataStr, status, revNow string
+	if err := tx.QueryRow(fmt.Sprintf(`SELECT data, status, md5(data::text) FROM %s.documents WHERE doctype = 'Payslip' AND id = $1 FOR UPDATE`, schema), payslipID).Scan(&dataStr, &status, &revNow); err != nil {
 		return fmt.Errorf("payslip not found: %v", err)
+	}
+	if status == "Posted" {
+		return &ValidationError{Code: "HRPAYR-1777", Message: "already posted"}
+	}
+	if status == "Draft" && rev != "" && rev != revNow {
+		return payRunChanged(payslipID)
 	}
 	if status != "Draft" {
 		return fmt.Errorf("only a Draft payslip can be posted (current status: %s)", status)

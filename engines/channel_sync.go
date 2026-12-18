@@ -379,7 +379,8 @@ func channelStockUpdates(tenantID, channelCode string, cfg ChannelRuntimeConfig)
 			return nil, err
 		}
 	}
-	for _, m := range mappings {
+	for taskAt, m := range mappings {
+		TaskProgress(taskAt, len(mappings))
 		if off[m.SKU] {
 			continue
 		}

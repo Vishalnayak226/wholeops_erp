@@ -58,10 +58,17 @@ func TestStage134SchedulerLeader(t *testing.T) {
 		}
 		time.Sleep(100 * time.Millisecond)
 	}
-	a.mu.Lock()
-	a.checked = time.Time{} // A notices on its next check
-	a.mu.Unlock()
-	if a.leader() {
-		t.Fatal("the old leader does not lead again while the new one holds the lock")
+	// 578.13: A lives on - only its lock connection went. It must not answer
+	// from memory while B leads (it did, for up to 30 s).
+	took := time.Now()
+	for a.leader() {
+		if time.Since(took) > 2*leaderRecheck {
+			t.Fatalf("two servers lead %s after the second took over", time.Since(took))
+		}
+		time.Sleep(50 * time.Millisecond)
+	}
+	t.Logf("one leader again %s after the second took over", time.Since(took).Round(time.Millisecond))
+	if !b.leader() {
+		t.Fatal("the new leader keeps leading")
 	}
 }

@@ -158,7 +158,7 @@ func StartImageDriveCopy(tenantID, userID string) (string, error) {
 
 func runImageDriveCopyJob(ctx context.Context, schema string, job Job) (map[string]interface{}, error) {
 	tenantID, _ := job.Payload["tenant_id"].(string)
-	// 297.3: rows done and the total, so the Tasks bar shows the time left.
+	// 297.3: rows done and the total, so the Progress list shows the time left.
 	res, err := copyPhotosToImageDrive(ctx, tenantID, func(done, total int) { _ = ReportJobProgress(schema, job.ID, int64(done), int64(total)) })
 	if err != nil {
 		return nil, err

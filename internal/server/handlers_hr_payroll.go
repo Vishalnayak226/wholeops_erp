@@ -52,6 +52,9 @@ func handlePostPayslip(w http.ResponseWriter, r *http.Request) {
 		writeAPIErrorGeneric(w, r, http.StatusUnprocessableEntity, "Field 'payslip_id' is required")
 		return
 	}
+	if !requireRecordInScope(w, r, "Payslip", req.PayslipID, "post") {
+		return
+	}
 	if err := engines.PostPayslipToGL(tenantID, req.PayslipID, userID); err != nil {
 		writeEngineError(w, r, err, http.StatusUnprocessableEntity)
 		return

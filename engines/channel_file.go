@@ -633,6 +633,7 @@ func ImportChannelOrderFile(tenantID, channel string, data []byte, apply bool) (
 	}()
 	res.Applied = true
 	for i, b := range builds {
+		TaskProgress(i, len(builds))
 		o := &res.Orders[i]
 		if o.Action == channelFileNothingToCxl || strings.HasPrefix(o.Action, channelFileSkipped) {
 			continue

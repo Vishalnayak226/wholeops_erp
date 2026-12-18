@@ -32,7 +32,7 @@ const omsProcessMax = 500
 
 func init() {
 	RegisterJobHandler(omsProcessJobType, runOMSProcessJob)
-	RegisterUserTask(omsProcessJobType, "Process orders")
+	RegisterUserTask(omsProcessJobType, "Process orders", "fulfillment")
 	SetJobMaxRuntime(omsProcessJobType, time.Hour)
 }
 
@@ -358,7 +358,8 @@ func MakeAllManifests(tenantID string, access StoreAccess) (made []ManifestMade,
 	sort.Slice(groups, func(i, j int) bool {
 		return groups[i].courier+"\x00"+groups[i].location < groups[j].courier+"\x00"+groups[j].location
 	})
-	for _, g := range groups {
+	for taskAt, g := range groups {
+		TaskProgress(taskAt, len(groups))
 		id, n, err := GenerateManifest(tenantID, g.courier, g.location)
 		if err != nil {
 			return made, unlabelled, err

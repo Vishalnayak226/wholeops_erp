@@ -5,7 +5,7 @@
 //
 // 297.2: a large file goes up in pieces that survive a dropped line and a
 // closed tab, and its rows are read, checked and committed by a background
-// job. The batch shows the job's bar while it runs (so does the Tasks bar),
+// job. The batch shows the job's bar while it runs (so does the Progress list),
 // and a step that stopped - a failed job, a server restart - is resumed from
 // where it got to.
 //
@@ -27,7 +27,7 @@ const api = (batchID, step) => `/api/v1/import-batches${batchID ? `/${encodeURIC
 const workPct = w => (w && w.total > 0 ? Math.min(100, Math.floor((w.done || 0) * 100 / w.total)) : -1);
 const tasksLocal = t => loadViewModule('/task-progress.js').then(m => m.tasksLocal(t)).catch(() => {});
 
-// A background job's bar in the Tasks bar too, so the user can leave the screen.
+// A background job's bar on the Progress list too, so the user can leave the screen.
 function trackWork(b) {
   const id = b && b.work && b.work.job_id;
   if (id && !String(id).startsWith('inline:') && b.work_live) trackTask(`job:${id}`, `Import · ${b.code || b.file_name || ''}`);
@@ -198,7 +198,7 @@ async function openBatch(batchID, onChange) {
 // 1 MB sized to the line (a quick piece doubles the next, a slow one halves
 // it), each sent again after a dropped line until it lands. The server keeps
 // what it has, so a reload or a closed tab carries on from there when the same
-// file is chosen again. The bar shows here and in the Tasks bar.
+// file is chosen again. The bar shows here and on the Progress list.
 
 const RESUMABLE_MIN = 1 << 20;
 const DETECT_BYTES = 512 << 10; // engines.ImportDetectMaxBytes
@@ -280,13 +280,14 @@ async function sendFile(f, doctype, stated, columns) {
   const stop = new AbortController();
   const taskID = `upload:${doctype}:${f.name}:${f.size}`;
   const label = `Upload · ${f.name}`;
+  const since = new Date().toISOString();
   const me = { name: f.name, pct: 0, note: 'Starting' };
   sending.set(key, me);
   const show = (note, pct, eta) => {
     me.note = note;
     me.pct = pct;
     paintUploads();
-    tasksLocal({ id: taskID, label, state: 'running', pct, note, eta_sec: eta || 0, onCancel: () => stop.abort() });
+    tasksLocal({ id: taskID, label, module: 'admin', created_at: since, state: 'running', pct, note, eta_sec: eta || 0, onCancel: () => stop.abort() });
   };
   show('Starting', 0);
   try {
@@ -573,7 +574,7 @@ export async function renderImportBatchPanel(container) {
           b = await r.json();
         }
         trackWork(b);
-        if (!panel.isConnected) return; // the user moved on: the Tasks bar has it
+        if (!panel.isConnected) return; // the user moved on: the Progress list has it
         txnDone('import-batches');
         await refresh();
         openBatch(b.id, refresh);

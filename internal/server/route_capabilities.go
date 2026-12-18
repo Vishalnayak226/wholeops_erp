@@ -876,6 +876,7 @@ var routeCapabilities = map[string]RouteClassification{
 	"POST /api/v1/hr/post-payslip":                                  {LevelAuthenticated, "hr.payroll"},
 	"POST /api/v1/hr/post-payslips":                                 {LevelAuthenticated, "hr.payroll"}, // 562.3
 	"POST /api/v1/hr/run-payroll/everyone":                          {LevelAuthenticated, "hr.payroll"}, // 562.3
+	"GET /api/v1/hr/draft-payslips":                                 {LevelAuthenticated, "hr.payroll"}, // 578.2
 	"GET /api/v1/hr/attendance-day":                                 {LevelAuthenticated, "hr.default"}, // 562.2
 	"POST /api/v1/hr/attendance-day":                                {LevelAuthenticated, "hr.default"}, // 562.2
 	"POST /api/v1/hr/give-shifts":                                   {LevelAuthenticated, "hr.default"}, // 562.9

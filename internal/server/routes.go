@@ -735,10 +735,10 @@ func registerRoutes() {
 	// Items 562.4 to 562.6: the whole list in one press (handlers_wms_all.go).
 	http.HandleFunc("GET /api/v1/wms/putaway/plan", apiMiddleware(moduleGate("wms", handlePutawayPlan)))
 	http.HandleFunc("POST /api/v1/wms/putaway/all", apiMiddleware(moduleGate("wms", commandKeyed("wms.putaway.all", handlePutAllAway))))
-	http.HandleFunc("POST /api/v1/wms/bin-replenishment/all", apiMiddleware(moduleGate("wms", handleRefillAllBins)))
+	http.HandleFunc("POST /api/v1/wms/bin-replenishment/all", apiMiddleware(moduleGate("wms", commandKeyed("wms.refill.all", handleRefillAllBins))))
 	http.HandleFunc("POST /api/v1/wms/cycle-count/sheet", apiMiddleware(moduleGate("wms", handleStartCountSheet)))
 	http.HandleFunc("POST /api/v1/wms/cycle-count/sheet/save", apiMiddleware(moduleGate("wms", handleSaveCountSheet)))
-	http.HandleFunc("POST /api/v1/wms/cycle-count/post-approved", apiMiddleware(moduleGate("wms", handlePostApprovedCounts)))
+	http.HandleFunc("POST /api/v1/wms/cycle-count/post-approved", apiMiddleware(moduleGate("wms", commandKeyed("wms.count.post_approved", handlePostApprovedCounts))))
 	http.HandleFunc("POST /api/v1/wms/hold/place", apiMiddleware(moduleGate("wms", handlePlaceHold)))
 	http.HandleFunc("GET /api/v1/wms/pick-list", apiMiddleware(moduleGate("wms", handlePickList)))
 	http.HandleFunc("POST /api/v1/wms/condition-transition", apiMiddleware(moduleGate("wms", handleBinConditionTransition)))
@@ -1262,11 +1262,12 @@ func registerRoutes() {
 	http.HandleFunc("POST /api/v1/hr/run-payroll", apiMiddleware(moduleGate("hr", commandKeyed("hr.payroll.run", handleRunPayroll))))
 	http.HandleFunc("POST /api/v1/hr/post-payslip", apiMiddleware(moduleGate("hr", handlePostPayslip)))
 	// Items 562.2, 562.3, 562.9: many people in one press (handlers_hr_day.go).
-	http.HandleFunc("POST /api/v1/hr/run-payroll/everyone", apiMiddleware(moduleGate("hr", handleRunPayrollForEveryone)))
-	http.HandleFunc("POST /api/v1/hr/post-payslips", apiMiddleware(moduleGate("hr", handlePostPayslips)))
+	http.HandleFunc("POST /api/v1/hr/run-payroll/everyone", apiMiddleware(moduleGate("hr", commandKeyed("hr.payroll.run_everyone", handleRunPayrollForEveryone))))
+	http.HandleFunc("GET /api/v1/hr/draft-payslips", apiMiddleware(moduleGate("hr", handleDraftPayRuns))) // 578.2
+	http.HandleFunc("POST /api/v1/hr/post-payslips", apiMiddleware(moduleGate("hr", commandKeyed("hr.payslips.post", handlePostPayslips))))
 	http.HandleFunc("GET /api/v1/hr/attendance-day", apiMiddleware(moduleGate("hr", handleAttendanceDay)))
-	http.HandleFunc("POST /api/v1/hr/attendance-day", apiMiddleware(moduleGate("hr", handleSaveAttendanceDay)))
-	http.HandleFunc("POST /api/v1/hr/give-shifts", apiMiddleware(moduleGate("hr", handleGiveShifts)))
+	http.HandleFunc("POST /api/v1/hr/attendance-day", apiMiddleware(moduleGate("hr", commandKeyed("hr.attendance.day", handleSaveAttendanceDay))))
+	http.HandleFunc("POST /api/v1/hr/give-shifts", apiMiddleware(moduleGate("hr", commandKeyed("hr.shifts.give", handleGiveShifts))))
 	http.HandleFunc("POST /api/v1/hr/disburse-loan", apiMiddleware(moduleGate("hr", commandKeyed("hr.loan.disburse", handleDisburseEmployeeLoan))))
 	// Ask 170 group F (170.22-170.25): calibration, ECR, Form 24Q, revision arrears
 	http.HandleFunc("GET /api/v1/hr/appraisal-cycles/{id}/rating-spread", apiMiddleware(moduleGate("hr", handleAppraisalRatingSpread)))

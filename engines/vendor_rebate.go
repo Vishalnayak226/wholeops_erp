@@ -232,7 +232,8 @@ func CalculateVendorRebates(tenantID, userID, from, to, vendorRef string) ([]Ven
 		return nil, err
 	}
 	var out []VendorRebateResult
-	for _, vid := range order {
+	for taskAt, vid := range order {
+		TaskProgress(taskAt, len(order))
 		t := terms[vid]
 		qualifying := taxable[vid]
 		if t.Basis == "Net" {

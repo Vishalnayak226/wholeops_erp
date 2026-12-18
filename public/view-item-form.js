@@ -648,7 +648,7 @@ async function wireAttributeMapForm(body, doctype, record) {
   const input = body.querySelector('[name="attribute_map"]');
   if (!input || input.dataset.attrMap) return;
   input.dataset.attrMap = '1';
-  const [setup, attrsRes] = await Promise.all([loadItemSetup(), apiFetch('/api/v1/doc/ItemAttribute?limit=500')]);
+  const [setup, attrsRes] = await Promise.all([loadItemSetup(), apiFetch('/api/v1/doc/ItemAttribute?limit=all')]);
   const attrs = ((attrsRes && attrsRes.ok ? await attrsRes.json() : []) || []).filter(a => a.status !== 'Inactive');
   input.type = 'hidden';
   const g = input.closest('.form-group');

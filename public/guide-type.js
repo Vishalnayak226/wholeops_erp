@@ -6,7 +6,7 @@
 // person's rights. Pure functions, tested by guide-type.test.mjs.
 
 const V = new URL(import.meta.url).search;
-const [{ POLITE, DOC_WORDS, MASTER_WORDS, wordList, readJob, readSteps, findStore, findField, fieldNames, readPeriod }, { nearWord, slips, slack }, { words: oneForm }] = await Promise.all([
+const [{ ALL, POLITE, DOC_WORDS, MASTER_WORDS, wordList, readJob, readSteps, findStore, findField, fieldNames, readPeriod }, { nearWord, slips, slack }, { words: oneForm }] = await Promise.all([
   import('./guide-read.js' + V), import('./guide-spell.js' + V), import('./guide-know.js' + V)]);
 
 const low = s => String(s || '').replace(/\s+/g, ' ').trim().toLowerCase();
@@ -32,7 +32,7 @@ const LINKS = { from: 'supplier', for: 'store', at: 'price', and: 'another item'
 // Real words a connector is a slip of: changed only in a finished sentence that has no connector there.
 const REAL = new Set(['form', 'fro', 'too', 'two', 'tow', 'four', 'far', 'fore', 'farm', 'firm', 'ten', 'them', 'than', 'the', 'land', 'band', 'hand', 'sand', 'an', 'any', 'or', 'on', 'off', 'if', 'fur', 'foe', 'bat', 'hat', 'cat', 'mat', 'ant']);
 const COMMON = new Set(('a an the to for of in on at from with by and or my me i we us our you your it its is are was do does did all any this that these those new old no not last next first now then than '
-  + 'over under between since until till each every some more most less least what which who when where how why please just only also both one two three four five six seven eight nine ten name named '
+  + 'over under between since until till each every everything entire whole some more most less least what which who when where how why please just only also both one two three four five six seven eight nine ten name named '
   + 'called number note price rate qty each date day week month year today yesterday tomorrow excel csv file sheet').split(' '));
 
 const FIELD_BASE = ['phone', 'mobile', 'email', 'address', 'price', 'mrp', 'gstin', 'status', 'name', 'city', 'credit limit', 'payment terms'];
@@ -90,7 +90,10 @@ function linesSlot(body, base, moving, known) {
   // The item being typed: after the last comma or "and", and after its quantity.
   const cut = [...body.matchAll(/(?:[,;+&]|\band\b)\s*(?=\d|$)/gi)].pop(), from = cut ? cut.index + cut[0].length : 0, seg = body.slice(from);
   if (/(?:@|\bat)\s*(?:rs\.?|₹)?\s*[\d.,]+\s*$/i.test(seg)) return { want: [], at: base + body.length, links: /\s$/.test(seg) ? (moving ? ['from', 'to'] : ['from', 'for']).filter(w => !used.has(w)).concat('and') : [] };
-  const q = seg.match(/^\s*(?:\d+(?:\.\d+)?\s*(?:(?:x|×|pcs?|pieces?|nos?|units?|qty|sets?|pairs?|box(?:es)?)\s+)?(?:of\s+)?)?/i)[0];
+  // "all" is a quantity too (579.1): everything, or what comes next.
+  const all = moving && seg.trimStart().match(ALL), allAt = all ? seg.length - seg.trimStart().length + all[0].length : 0;
+  if (all && /\s$/.test(seg.slice(0, allAt)) && !seg.slice(allAt).trim()) return { want: [], type: 'Item', at: base + body.length, links: ['from', 'to'].filter(w => !used.has(w)) };
+  const q = all ? seg.slice(0, allAt) : seg.match(/^\s*(?:\d+(?:\.\d+)?\s*(?:(?:x|×|pcs?|pieces?|nos?|units?|qty|sets?|pairs?|box(?:es)?)\s+)?(?:of\s+)?)?/i)[0];
   if (/^\s*\d+(?:\.\d+)?$/.test(seg)) return { want: [], at: base + body.length, links: [] }; // still the number
   const item = seg.slice(q.length);
   return { want: ['name'], type: 'Item', at: base + from + q.length, links: item.trim() ? (moving ? ['from', 'to'] : ['from', 'at', 'for']).filter(w => !used.has(w)).concat('and') : [] };
@@ -352,6 +355,7 @@ export function correct(text, known = {}, { finished = false, keep = new Set() }
       }
       const named = out.trim() && /^[A-Z][a-z]/.test(word) && !/^[A-Z]/.test(text.trim().split(/\s+/)[1] || ''); // a name in the middle of a job
       if (!to && !open && !real && !named) to = nearWord(w, words);
+      if (to && to.length <= 3 && w.startsWith(to)) to = ''; // 581.2: "logo" is a word, not "log" mistyped
     }
     if (to && to !== w && !keep.has(w)) {
       const shown = shouted ? to.toUpperCase() : /^[A-Z]/.test(word) ? to[0].toUpperCase() + to.slice(1) : to;
@@ -390,12 +394,14 @@ export function readingOf(job, known = {}) {
   const d = label(job.doctype);
   switch (job.job) {
     case 'po': return say(['Order', lines(job.lines), job.vendorText && `from ${job.vendorText}`, job.store && `for ${job.store.name}`], missing(job.lines, []).concat(job.vendorText ? [] : ['a supplier']));
-    case 'transfer': return say(['Move stock', lines(job.lines), (job.from || job.fromText) && `from ${job.from?.name || job.fromText}`, (job.to || job.toText) && `to ${job.to?.name || job.toText}`],
-      missing(job.lines, []).concat(job.to || job.toText ? [] : ['the store it goes to']));
-    case 'receive': return say(['Receive goods', job.ref && `${label('PurchaseOrder')} ${job.ref}`], job.ref ? [] : ['the order number']);
+    case 'transfer': return say(['Move stock', job.all ? `${job.share === 0.5 ? 'half of ' : 'all '}${job.of || 'everything in stock'}`.replace(/^all everything/, 'everything') : (job.lines || []).some(l => l.item) ? lines(job.lines) : 'pick from stock', (job.from || job.fromText) && `from ${job.from?.name || job.fromText}`, (job.to || job.toText) && `to ${job.to?.name || job.toText}`],
+      (job.all || !(job.lines || []).some(l => l.item) ? [] : missing(job.lines, [])).concat(job.to || job.toText ? [] : ['the store it goes to']));
+    case 'receive': return job.doctype === 'TransferOrder' ? say(['Receive transfer', job.ref || 'on the way'])
+      : say(['Receive goods', job.ref ? `${job.doctype ? label(job.doctype) : ''} ${job.ref}`.trim() : 'orders to receive', job.vendorText && `from ${job.vendorText}`]);
     case 'new': return say([`New ${d}`, job.text || Object.values(job.fields || {}).join(' ')]);
     case 'approve': return say([job.ref ? 'Approve' : 'Approvals', job.ref && `${d} ${job.ref}`.trim()]);
-    case 'stickers': return say(['Print stickers', job.ref && `${d || label('GRN')} ${job.ref}`], job.ref ? [] : ['the receipt number']);
+    case 'stickers': return job.item && !job.doctype ? say(['Print stickers', `${job.copies || 1} × ${job.item}`])
+      : say(['Print stickers', job.ref && `${d || label('GRN')} ${job.ref}`], job.ref ? [] : ['the receipt number']);
     case 'print': return say(['Print', d, job.ref], job.ref ? [] : ['its number']);
     case 'open': return say(['Open', d, job.ref || job.name]);
     case 'act': return say([cap(job.verb), d, job.ref || job.name]);
@@ -410,7 +416,13 @@ export function readingOf(job, known = {}) {
       return say([job.job === 'report' ? (job.out ? cap(job.out) : 'Run report') : 'Open', q, p && (p.from === p.to ? shortDate(p.from) : `${shortDate(p.from)} to ${shortDate(p.to)}`), store && store.name]);
     }
     case 'about': return say(['What you can do on', job.q]);
-    case 'help': return say(['How to', job.q.replace(/^(?:how (?:do|to|can|should)(?: i| we)?|explain|teach(?: me)?|show me how(?: to)?|steps (?:to|for)|where (?:do|can|should) i)\s*/i, '')]);
+    case 'party': return say([job.pay ? (job.side === 'customer' ? 'Received from' : 'Pay') : job.side === 'customer' ? 'What they owe you' : job.side === 'vendor' ? 'What you owe' : 'Balance', job.name, job.pay > 0 && `₹${job.pay}`]);
+    case 'tell': return say([`${cap(job.field)} of ${job.target}`]);
+    case 'whose': return say(['Unpaid bills']);
+    case 'hello': return say(['Hello']);
+    case 'thanks': return say(['Thanks']);
+    case 'help': if (job.or) return say(['What is', job.q.replace(/^what\s+(?:is|are)\s+(?:an?\s+|the\s+)?/i, '')]);
+      return say(['How to', job.q.replace(/^(?:how (?:do|to|can|should)(?: i| we)?|explain|teach(?: me)?|show me how(?: to)?|steps (?:to|for)|where (?:do|can|should) i)\s*/i, '')]);
     case 'ask': return say(['Question', job.q]);
     default: return say([]);
   }

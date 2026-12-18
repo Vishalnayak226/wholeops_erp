@@ -159,20 +159,14 @@ var envelopeRoutes = []envelopeRoute{
 	// Sticker designs carry their logos inside one string field.
 	{pattern: "/api/v1/doc/StickerTemplate", maxString: int(envelopeMaxBody)},
 	{pattern: "/api/v1/doc/StickerTemplate/*", maxString: int(envelopeMaxBody)},
-	// 267.1: the Returns work queue asks for a status group
-	// (?status=Requested&status=Approved&...); the list reads a repeated
-	// filter as any of its values. Every other list keeps one value per name.
-	{pattern: "/api/v1/doc/ReturnRequest", repeatableParams: []string{"status", "id", "code"}},
-	// 267.3: the same for the Material Issue, Delivery Challan and Job Work
-	// lists ("Returns due", "Open returns", "Out at job worker").
-	{pattern: "/api/v1/doc/MaterialIssue", repeatableParams: []string{"status", "id", "code"}},
-	{pattern: "/api/v1/doc/DeliveryChallan", repeatableParams: []string{"status", "id", "code"}},
-	{pattern: "/api/v1/doc/SubcontractOrder", repeatableParams: []string{"status", "id", "code"}},
-	// 451.1: any record list may be asked for several records by id or code
-	// (?code=a&code=b, any of them, at most maxListFilterValues), so a screen
-	// names the rows it shows in one read, not one read per row. A single
-	// record (/api/v1/doc/<type>/<id>) still takes each name once.
-	{pattern: "/api/v1/doc/*", repeatableParams: []string{"id", "code"}},
+	// Any record list may be asked for a status group
+	// (?status=Approved&status=Packed, any of them, at most
+	// maxListFilterValues) - a work queue is one: 267.1 Returns, 267.3 Job
+	// Work and challans, 578.5 every list a number on Home or Day End opens.
+	// 451.1: and for several records by id or code, so a screen names the rows
+	// it shows in one read, not one read per row. A single record
+	// (/api/v1/doc/<type>/<id>) still takes each name once.
+	{pattern: "/api/v1/doc/*", repeatableParams: []string{"status", "id", "code"}},
 }
 
 type envelopePolicy struct {

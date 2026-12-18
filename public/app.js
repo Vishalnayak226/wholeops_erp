@@ -56,7 +56,8 @@ function showCustomConfirm(message, title = 'Confirm Action', opts = {}) {
     const closeBtn = document.getElementById('custom-dialog-close-btn');
 
     titleEl.textContent = title;
-    msgEl.textContent = message;
+    msgEl.textContent = '';
+    msgEl.append(message); // a string, or a node as showCustomAlert takes (578.2)
 
     cancelBtn.style.display = '';
     const phrase = String((opts && opts.typed) || '').trim();
@@ -406,7 +407,7 @@ const loadedViewModules = new Map();
 const viewModuleLoadAttempts = new Map();
 // 53.17: VIEW_MODULE_VERSION busts lazy view modules' cache after a deploy (the release bumps it
 // with index.html's app.js?v=); viewModuleCacheBust is set by Reset so it re-fetches them too.
-const VIEW_MODULE_VERSION = '127';
+const VIEW_MODULE_VERSION = '128';
 let viewModuleCacheBust = '';
 function loadViewModule(src) {
   // 573.8: a screen that loads another passes its own query on (import.meta.url);
@@ -498,6 +499,7 @@ const LAZY_VIEW_MODULES = {
   stickers: ['view-printing.js', 'renderStickersView', 'Sticker Printing'],
   // Stage 127.6: every document printed, by the client's modules; print it again.
   reprint: ['view-reprint.js', 'renderReprintView', 'Reprint'],
+  progress: ['view-progress.js', 'renderProgressView', 'Progress', 'txn-screen.css'], // 577.3
   'offline-sales': ['view-offline-sales.js', 'renderOfflineSalesView', 'Offline Sales', 'txn-screen.css'], // 49.5.6a
   'sales-history': ['view-sales-history.js', 'renderSalesHistoryView', 'Sales History', 'txn-screen.css'], // ask 215 (215.12)
   hr: ['view-hr.js', 'renderHRView', 'HR'],
@@ -670,7 +672,7 @@ function showToast(message, opts = {}) {
     toast.classList.remove('toast-visible');
     setTimeout(() => toast.remove(), 300);
   }
-  // 297.3: opts.onClick - a finished task's toast opens the Tasks panel.
+  // 297.3: opts.onClick - a finished task's toast opens the Progress panel.
   toast.addEventListener('click', () => { if (opts.onClick) opts.onClick(); dismiss(); });
   setTimeout(dismiss, opts.ms || (opts.action ? 10000 : 5000));
 }
@@ -985,6 +987,21 @@ let viewQuery = { route: '', query: '', push: false };
 window.setViewQuery = (route, query, push) => { viewQuery = { route, query: query || '', push: !!push }; };
 window.viewQueryParam = (route, name) => (viewQuery.route === route ? new URLSearchParams(viewQuery.query).get(name) || '' : '');
 
+// 578.5: the filters a link gives its list (#/view/transfers?show=send&from_warehouse=S1). The list
+// takes them once and its own controls have them from there; the address keeps them, so a reload or
+// Back opens the same queue. null: the address has none; false: taken already. openViewLink opens
+// such a link where the role may.
+window.takeViewQuery = route => {
+  if (viewQuery.route !== route || !viewQuery.query) return null;
+  if (viewQuery.taken) return false;
+  viewQuery.taken = true;
+  return new URLSearchParams(viewQuery.query);
+};
+window.openViewLink = async link => {
+  const [view, query = ''] = String(link).split('?');
+  if (!await navigateToDeepLink({ kind: 'view', view, query })) showToast('Your role cannot open this.', { variant: 'warning' });
+};
+
 // 493.3: the tab a screen shows inside its page (POS Sale / Return / Advance, E-way bills'
 // Required / Pending...) rides in its history entry, under erpTabs, so a reload - F5, or the
 // app's own for a new build - opens on the same tab. No entry is added and the address stays.
@@ -1163,7 +1180,7 @@ const inflightGets = new Map();
 let viewAbort = new AbortController(), viewReadsOpen = false, viewReads = 0, viewReadView = '';
 const VIEW_READ_BUDGET = { default: 10, 'doctype-table': 12, home: 16, pos: 16, reports: 14 };
 function beginViewReads(view) {
-  viewAbort.abort(); viewAbort = new AbortController(); inflightGets.clear();
+  viewAbort.abort(); viewAbort = new AbortController(); inflightGets.clear(); failedReads.clear();
   viewReadsOpen = true; viewReads = 0; viewReadView = view;
 }
 function endViewReads() { viewReadsOpen = false; }
@@ -1182,6 +1199,16 @@ function noteViewRead(url) {
   if (++viewReads === budget + 1 && (/^(localhost|127.0.0.1)$/.test(location.hostname) || document.getElementById('environment-banner'))) console.warn(`[view-budget] ${viewReadView}: over ${budget} reads on open`, url);
 }
 let lastLoadFailure = null;
+// 578.1: the open screen's reads that failed (the server's error, no answer, or
+// the limit waited out twice). failed-reads.js says so on the screen, so a list
+// drawn from a failed read never passes for an empty one.
+const failedReads = new Set();
+function noteReadAnswer(url, response) {
+  const failed = !response || response.status >= 500;
+  if (failed ? failedReads.has(url) : !failedReads.delete(url)) return;
+  if (failed) failedReads.add(url);
+  if (!viewReadsOpen) window.showFailedReads?.();
+}
 
 // Stage 141.4: a burst of refused calls is one message, not one per call.
 let rateLimitToastAt = 0;
@@ -1311,7 +1338,7 @@ document.addEventListener('visibilitychange', () => {
   hiddenSince = 0;
 });
 document.addEventListener('click', (e) => {
-  if (!e.target.closest?.('#app-sidebar .menu-item:not(.menu-item-group):not(.submenu-parent)')) return;
+  if (!e.target.closest?.('#menu-guide, #app-sidebar .menu-item:not(.menu-item-group):not(.submenu-parent)')) return;
   navUpdateArmedAt = Date.now();
   viewQuery = { route: '', query: '', push: false }; // 431.2: a menu entry opens its screen plain
 }, true);
@@ -1377,7 +1404,25 @@ function saveDocInTurn(key, url, options) {
   return run;
 }
 
+// fetchAllRows (578.7) is apiFetch for a list read with limit=all: every record, page after page, for
+// a screen that picks from the whole list. A fixed limit left the records past it out, unsaid. It ends
+// at 20 pages; X-Total-Count is the whole list's.
+async function fetchAllRows(url, options) {
+  const rows = [];
+  let total = 0;
+  for (let page = 0; page < 20; page++) {
+    const res = await apiFetch(url.replace('limit=all', `limit=1000&offset=${rows.length}${page ? '' : '&count=true'}`), options);
+    if (!res || !res.ok) return res;
+    if (!page) total = Number(res.headers.get('X-Total-Count')) || 0;
+    const got = await res.json();
+    rows.push(...got);
+    if (!got.length || rows.length >= total) break;
+  }
+  return new Response(JSON.stringify(rows), { headers: { 'Content-Type': 'application/json', 'X-Total-Count': String(total) } });
+}
+
 async function apiFetch(url, options = {}) {
+  if (/[?&]limit=all(&|$)/.test(url)) return fetchAllRows(url, options);
   if (options.method && options.method !== 'GET') {
     apiWriteSeq++;
     const saveKey = docSaveKey(url, options.method);
@@ -1389,6 +1434,8 @@ async function apiFetch(url, options = {}) {
   const refused = refusedListRead(url);
   if (refused) return refused;
   const key = url + '|' + JSON.stringify(options.headers || {});
+  // ownFailure: the caller shows its own failure (a picker's list).
+  const view = !options.keepAcrossViews && !options.ownFailure && (viewReadsOpen || isViewBoundRead(url)) ? viewAbort.signal : null;
   let pending = inflightGets.get(key);
   if (!pending) {
     pending = (window.quickTake?.(key) || apiFetchOnce(url, options)).finally(() => { if (inflightGets.get(key) === pending) inflightGets.delete(key); });
@@ -1396,6 +1443,7 @@ async function apiFetch(url, options = {}) {
     window.quickSaw?.(key, url, options, pending); // 550.1
   }
   const response = await pending;
+  if (view && !view.aborted) noteReadAnswer(url, response);
   return response && response.clone();
 }
 
@@ -1503,6 +1551,7 @@ async function apiFetchOnce(url, options = {}, limitTry = 0, netTry = 0) {
   const viewSignal = controller && isRead && !options.keepAcrossViews && (viewReadsOpen || isViewBoundRead(url)) ? viewAbort.signal : null;
   const onViewAbort = () => controller.abort();
   if (viewSignal) { if (!netTry) noteViewRead(url); viewSignal.addEventListener('abort', onViewAbort); }
+  const callEnded = watchLongCall(url, isRead); // 577.1
 
   let response;
   try {
@@ -1537,6 +1586,7 @@ async function apiFetchOnce(url, options = {}, limitTry = 0, netTry = 0) {
     }
     return null;
   } finally {
+    callEnded();
     if (timeoutId) clearTimeout(timeoutId);
     if (viewSignal) viewSignal.removeEventListener('abort', onViewAbort);
   }
@@ -1600,6 +1650,7 @@ async function apiUpload(url, formData, timeoutMs = DEFAULT_UPLOAD_TIMEOUT_MS) {
 
   const controller = timeoutMs > 0 ? new AbortController() : null;
   const timeoutId = controller ? setTimeout(() => controller.abort(), timeoutMs) : null;
+  const callEnded = watchLongCall(url, false); // 577.1
 
   let response;
   try {
@@ -1612,6 +1663,7 @@ async function apiUpload(url, formData, timeoutMs = DEFAULT_UPLOAD_TIMEOUT_MS) {
     }
     return null;
   } finally {
+    callEnded();
     if (timeoutId) clearTimeout(timeoutId);
   }
   if (response.status === 401) {
@@ -1960,9 +2012,13 @@ function attachTypeahead(inputEl, doctype, opts = {}) {
       if (seq !== requestSeq) return;
       if (!rows) { closeMenu(); return; }
     } else {
-      const res = await apiFetch(`/api/v1/doc/${doctype}?q=${encodeURIComponent(q)}&limit=${pageSize}${filterParams}`);
+      const res = await apiFetch(`/api/v1/doc/${doctype}?q=${encodeURIComponent(q)}&limit=${pageSize}${filterParams}`, { ownFailure: true });
       if (seq !== requestSeq) return; // a newer keystroke's request already superseded this one
-      if (!res || !res.ok) { closeMenu(); return; }
+      if (!res || !res.ok) {
+        closeMenu();
+        if (res && res.status >= 500) showToast(`Couldn't search ${getDoctypeLabel(doctype)}. Try again.`, { variant: 'error' }); // 578.1
+        return;
+      }
       rows = await res.json();
       if (seq !== requestSeq) return;
     }
@@ -2260,7 +2316,7 @@ function lookupLinkDoc(doctype, ref) {
     const byId = await apiFetch(`/api/v1/doc/${encodeURIComponent(doctype)}/${encodeURIComponent(ref)}`);
     if (byId && byId.ok) return byId.json();
     const search = await apiFetch(`/api/v1/doc/${encodeURIComponent(doctype)}?q=${encodeURIComponent(ref)}&limit=10`);
-    if (!search || !search.ok) return null;
+    if (!search || !search.ok) { linkDocCache.delete(key); return null; } // not known, so asked again (578.1)
     const lower = ref.toLowerCase();
     return ((await search.json()) || []).find(d =>
       String(d.code || '').toLowerCase() === lower || String(d.id || '').toLowerCase() === lower) || null;
@@ -3430,7 +3486,11 @@ window.openSetupDoctype = function (doctype, editId) {
   currentSearchQuery = '';
   currentTablePage = 1;
   // Stage 65.8: editId opens that record's form (PO's Edit store); saving it returns.
-  Promise.resolve(renderView('doctype-table')).then(() => { if (editId) window.editDocRecord(editId); });
+  // 578.6: with none yet, the New form - the empty list was one more press. Not when the list could not be read.
+  Promise.resolve(renderView('doctype-table')).then(() => {
+    if (editId) { window.editDocRecord(editId); return; }
+    if (currentView === 'doctype-table' && currentDoctype === doctype && !(state.docData || []).length && !failedReads.size && canCreateDoctype(doctype)) window.openDynamicModal();
+  });
 };
 
 // snapshot/restoreFormValues: carry a half-filled form across a detour; a select
@@ -4105,10 +4165,10 @@ function showApp() {
   resumeMyTasks();
 }
 
-// 297.3: the Tasks button (task-progress.js). A screen that queues a long task
+// 297.3: the Progress button (task-progress.js). A screen that queues a long task
 // calls trackTask(id, label) - id is "job:<id>" or "export:<id>" - and the bar
 // runs in the top bar while the user works elsewhere. The module loads only
-// when a task exists: this browser keeps a running task's id until it ends,
+// when it is needed: this browser keeps a running task's id until it ends,
 // so a reload or a second tab picks the bar up again, and a tab with nothing
 // running asks the server nothing.
 function myTasksKey() {
@@ -4116,6 +4176,17 @@ function myTasksKey() {
 }
 function trackTask(id, label) {
   return loadViewModule('/task-progress.js').then(m => m.tasksStart(id, label)).catch(() => {});
+}
+// 577.1: the server lists every long request by itself. A call still open after
+// 1.5 s may be one, so the button asks then and once more when it ends; a
+// quick call costs nothing, and no screen has to say it is long.
+const LONG_READ = /export|\.csv|\.zip|bulk-download/;
+function watchLongCall(url, isRead) {
+  if ((isRead && !LONG_READ.test(url)) || url.includes('/me/tasks')) return () => {};
+  let asked = false;
+  const pulse = () => loadViewModule('/task-progress.js').then(m => m.tasksPulse()).catch(() => {});
+  const timer = setTimeout(() => { asked = true; pulse(); }, 1500);
+  return () => { clearTimeout(timer); if (asked) pulse(); };
 }
 // watchTasks(fn): a screen shows its own task's live bar again when the user
 // comes back to it. Returns a stop function; nothing loads while no task runs.
@@ -4897,6 +4968,7 @@ const MENU_MODULE_MAP = {
     "views": [
       "home",
       "guide",
+      "progress",
       "supplier-portal"
     ]
   },
@@ -5458,6 +5530,11 @@ function applyBorrowedMenuRules() {
     const items = [...row.querySelectorAll('.menu-subflyout > li')].filter(li => li.querySelector('a'));
     row.classList.toggle(cls, items.length > 0 && items.every(li => li.classList.contains(cls)));
   }));
+  // 577.3: a module's Progress page shows while anything else in that module does.
+  document.querySelectorAll('.sidebar-menu [data-go^="progress:"]').forEach(a => {
+    const li = a.closest('li'), rest = [...li.parentElement.children].filter(x => x !== li && x.querySelector('a'));
+    ['perm-hidden', 'module-hidden'].forEach(cls => li.classList.toggle(cls, rest.every(x => x.classList.contains(cls))));
+  });
 }
 
 function applySidebarPermissions() {
@@ -6001,6 +6078,13 @@ function setupEventListeners() {
     renderView(a.dataset.go);
   });
 
+  // 580.1: Guide is a top bar button.
+  document.getElementById('menu-guide').addEventListener('click', () => {
+    setActiveMenu('menu-guide');
+    closeSubmenus();
+    renderView('guide');
+  });
+
   document.getElementById('menu-knowledge-center').addEventListener('click', (e) => {
     e.preventDefault();
     setActiveMenu('menu-knowledge-center');
@@ -6133,12 +6217,14 @@ function setupEventListeners() {
   loadViewModule('./shortcuts.js').catch(e => console.error('[139] shortcuts', e));
   shellSteady = loadViewModule('./shell-steady.js').catch(() => null); // 152
   loadViewModule('./shell-quick.js').catch(() => {}); // 550.1
+  loadViewModule('./failed-reads.js').then(m => m.showFailedReads()).catch(() => {}); // 578.1
 
   // Refresh (Stage 53.17: was labelled "Sync"). Re-fetches the two things that
   // go stale when an administrator changes a label or a doctype field, and
   // touches nothing else - every cache, and every half-finished screen, is
   // deliberately left exactly as it was. That is the whole distinction from
   // Reset below.
+  document.getElementById('tasks-btn').addEventListener('click', () => loadViewModule('/task-progress.js').then(m => m.tasksToggle()).catch(() => {}));
   document.getElementById('sync-btn').addEventListener('click', async () => {
     if (await showCustomConfirm('Re-fetch labels and screen definitions from the server?\n\nEverything you have open stays as it is, and cached data is kept. If you need a genuinely clean slate, use Reset in the user menu (bottom left) instead.', 'Refresh')) {
       await fetchLabels();
@@ -6450,7 +6536,7 @@ function setupAppVersionPopup() {
 
 
 function setActiveMenu(menuId) {
-  document.querySelectorAll('.menu-item').forEach(item => item.classList.remove('active'));
+  document.querySelectorAll('.menu-item, #menu-guide').forEach(item => item.classList.remove('active'));
   document.querySelectorAll('.submenu-item').forEach(item => item.classList.remove('active'));
   const activeMenu = document.getElementById(menuId);
   if (!activeMenu) return;
@@ -7082,7 +7168,10 @@ let shellSteady = null; // 513.1: shell-steady.js, loaded at sign-in; each draw 
 
 // Stage 120: tab title = the highlighted screen (not its module) | Wholeops.
 function syncDocumentTitle() {
-  const active = document.querySelector('#app-sidebar .submenu-item.active, #app-sidebar .menu-item.active:not(.menu-item-group)') ||
+  const guide = document.getElementById('menu-guide'); // 580.1: lit on its own page only
+  guide.classList.toggle('active', currentView === 'guide');
+  const active = (currentView === 'guide' && guide) ||
+    document.querySelector('#app-sidebar .submenu-item.active, #app-sidebar .menu-item.active:not(.menu-item-group)') ||
     document.querySelector('#app-sidebar .menu-item-group.active');
   let label = active ? (active.querySelector('span') || active).textContent.replace(/\s+/g, ' ').trim() : '';
   // 284.3: a module's Home entry names its module in the tab ("CRM home").
@@ -7172,6 +7261,7 @@ async function renderView(view, keep) {
     if (keep) { root.scrollTop = top; window.steadyApply?.(memo, root); }
     if ((quick || !keep) && Date.now() - backNavAt < 3000) window.backMemoApply?.(location.hash, root); // 370.6
     window.quickShown?.();
+    if (failedReads.size) window.showFailedReads?.(); // 578.1
     backNavAt = 0;
     shownHash = location.hash;
     syncDocumentTitle();

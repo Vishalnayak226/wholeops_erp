@@ -12,6 +12,8 @@ const wmsOn = () => typeof isMenuModuleVisible === 'function' && isMenuModuleVis
 
 // stepBar is the page's title row; its Refresh re-renders the same step.
 async function stepBar(container, title, step, extra = '') {
+  const link = window.takeViewQuery(`oms:${step}`); // 578.5: Day End's store
+  if (link) stepLocation = link.get('store') || '';
   await import('./txn-screen.js' + Q); // its stylesheet carries .page-section-bar
   const bar = document.createElement('div');
   bar.className = 'page-section-bar';
@@ -60,7 +62,7 @@ async function byStatus(doctype, statuses, extra = 'limit=500') {
   return parts.some(p => !p) ? null : parts.flat();
 }
 // Bookings that still hold their parcel's task: booked, manifested, with the courier.
-const LIVE_BOOKING_STATES = ['AWB Assigned', 'Handed Over', 'In-Transit'];
+const LIVE_BOOKING_STATES = ['AWB Assigned', 'Manifested', 'Handed Over', 'In-Transit']; // 578.5: one on an open manifest was offered for booking again
 
 // post returns the response body, or { error } with the server's message -
 // the step chains below report a failed step in place rather than in a dialog.
@@ -126,8 +128,8 @@ function orderPincode(o) {
 const emptyRow = (cols, text) => `<tr><td colspan="${cols}" class="oms-step-empty">${text}</td></tr>`;
 
 function locationFilter(tasks, current) {
-  const locs = [...new Set(tasks.map(t => t.location_code).filter(Boolean))].sort();
-  if (locs.length < 2) return '';
+  const locs = [...new Set([...tasks.map(t => t.location_code), current].filter(Boolean))].sort();
+  if (locs.length < 2 && !current) return ''; // one chosen stays in sight, or its rows go missing unsaid
   return `<label class="oms-facet"><span>Location</span><select class="form-input" data-oms-loc><option value="">All</option>${locs.map(l => `<option${l === current ? ' selected' : ''}>${esc(l)}</option>`).join('')}</select></label>`;
 }
 
@@ -225,7 +227,7 @@ async function renderPending(container) {
 
 // ---------------------------------------------------------------------------
 // 556.2 Process - the ticked orders, waiting on Pending or Pick, to a labelled parcel in one
-// press. The server runs it (the Tasks bar shows how far); the result stays on
+// press. The server runs it (the Progress list shows how far); the result stays on
 // this page until it is closed, with Print all for the bills and labels.
 // ---------------------------------------------------------------------------
 let processTask = ''; // "job:<id>" of the last press
@@ -1042,17 +1044,24 @@ async function renderShip(container, part = 'ship') {
   ]);
   if (!tasks || !live) { renderErrorPanel(panel(container), 'Failed to load shipments.', re); return; }
   const bookings = [...live, ...(done || []).sort((a, b) => String(b.updated_at || '').localeCompare(String(a.updated_at || '')))];
-  const manifests = [...(openM || []), ...(recentM || []).filter(m => m.status !== 'Open')];
+  let manifests = [...(openM || []), ...(recentM || []).filter(m => m.status !== 'Open')];
   const taskByID = {};
   tasks.forEach(t => { taskByID[taskID(t)] = t; });
   const bookedTasks = new Set(bookings.filter(liveBooking).map(b => b.fulfillment_task_id));
+  const choose = part === 'tracking' ? '' : locationFilter(part === 'manifests' ? manifests : tasks, stepLocation); // 578.5
+  if (choose) {
+    container.insertAdjacentHTML('beforeend', `<div class="oms-facets">${choose}</div>`);
+    wireLocationFilter(container, part);
+  }
+  const here = at => !stepLocation || at === stepLocation;
+  manifests = manifests.filter(m => here(m.location_code));
 
   if (part === 'ship') {
     // Order detail's "Book shipment" lands here with its order named.
     let context = null;
     try { context = JSON.parse(sessionStorage.getItem('erp_marketplace_booking_context') || 'null'); sessionStorage.removeItem('erp_marketplace_booking_context'); } catch (_) { context = null; }
 
-    const toBook = tasks.filter(t => t.status === 'Packed' && !bookedTasks.has(taskID(t)) && !directPickup(t));
+    const toBook = tasks.filter(t => t.status === 'Packed' && !bookedTasks.has(taskID(t)) && !directPickup(t) && here(t.location_code));
     const book = panel(container, `<h2 class="oms-step-heading">Book the courier <span class="text-muted">(${toBook.length})</span></h2>
       <div class="table-wrapper"><table>
         <thead><tr><th>Order</th><th>Location</th><th>Pincode</th><th>Courier</th><th></th></tr></thead>
@@ -1086,7 +1095,7 @@ async function renderShip(container, part = 'ship') {
 
   if (part === 'manifest') {
     // Booked parcels, grouped as a manifest groups them: one courier at one location.
-    const awaiting = bookings.filter(b => b.status === 'AWB Assigned' && !b.manifest_id && !b.courier_cancelled_at);
+    const awaiting = bookings.filter(b => b.status === 'AWB Assigned' && !b.manifest_id && !b.courier_cancelled_at && here((taskByID[b.fulfillment_task_id] || {}).location_code));
     const groups = {};
     awaiting.forEach(b => {
       const loc = (taskByID[b.fulfillment_task_id] || {}).location_code || '';
@@ -1256,7 +1265,7 @@ async function handOver(manifestID, gatePass) {
 
 async function renderStorePickup(container) {
   await stepBar(container, 'Store pickup', 'pickup');
-  const list = (s) => getJSON(`/api/v1/doc/SalesOrder?pickup_status=${encodeURIComponent(s)}&limit=500`, null);
+  const list = (s) => getJSON(`/api/v1/doc/SalesOrder?pickup_status=${encodeURIComponent(s)}&limit=all`, null);
   const [onWay, ready] = await Promise.all([list('On the way'), list('Ready for pickup')]);
   if (!onWay || !ready) { renderErrorPanel(panel(container), 'Failed to load pickup orders.', () => again('pickup')); return; }
   const here = (o) => !stepLocation || o.pickup_store === stepLocation;

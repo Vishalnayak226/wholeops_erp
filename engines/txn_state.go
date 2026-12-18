@@ -157,6 +157,12 @@ var commandLabels = map[string]string{
 	"production.make.bill":                    "Make and bill",          // 556.7
 	"workflow.try":                            "Workflow trial",         // 556.6
 	"wms.putaway.all":                         "Put all away",           // 562.4
+	"wms.refill.all":                          "Refill all bins",        // 578.4, as the five below
+	"wms.count.post_approved":                 "Count posting",
+	"hr.payroll.run_everyone":                 "Payroll run",
+	"hr.payslips.post":                        "Payslip posting",
+	"hr.attendance.day":                       "Attendance",
+	"hr.shifts.give":                          "Shifts",
 }
 
 func commandLabel(command string) string {

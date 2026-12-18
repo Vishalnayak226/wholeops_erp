@@ -117,7 +117,7 @@ function prefixConfigRow(c, stores, restarts) {
 // failure leaves the list empty rather than blocking the series screen.
 async function loadSeriesStores() {
   try {
-    const res = await apiFetch('/api/v1/doc/Location?limit=500');
+    const res = await apiFetch('/api/v1/doc/Location?limit=all');
     if (!res || !res.ok) return [];
     const rows = await res.json();
     return (Array.isArray(rows) ? rows : [])
@@ -1490,12 +1490,12 @@ async function renderLogHubView(container) {
               ${intLogs.length === 0 ? '<tr><td colspan="6" class="s-306094">No integration payloads found for the current filter. Widen the date range or clear the filter above.</td></tr>' : intLogs.map(l => `
                 <tr>
                   <td class="s-eed0f8">${escapeHTMLText(l.event_name)}</td>
-                  <td><span class="badge ${l.status === 'Dispatched' || l.status === 'Success' ? 'badge-success' : l.status === 'Failed' ? 'badge-danger' : 'badge-secondary'}">${escapeHTMLText(l.status)}</span></td>
+                  <td><span class="badge ${l.status === 'Dispatched' || l.status === 'Success' ? 'badge-success' : l.status === 'Failed' ? 'badge-danger' : l.status === 'Unconfirmed' ? 'badge-warning' : 'badge-secondary'}">${escapeHTMLText(l.status)}</span></td>
                   <td>${escapeHTMLText(l.attempts)}</td>
                   <td class="s-9a3fc7" title="${escapeHTMLText(JSON.stringify(l.payload || {}))}">${escapeHTMLText(JSON.stringify(l.payload || {}))}</td>
                   <td class="s-73e1c9">${escapeHTMLText(formatDateTime(l.created_at))}</td>
                   <td>
-                    ${l.status === 'Failed' ? `<button class="btn btn-sm btn-outline" data-integration-retry-id="${escapeHTMLText(l.id)}">Retry</button>` : '<span class="s-adb23a">-</span>'}
+                    ${l.status === 'Failed' || l.status === 'Unconfirmed' ? `<button class="btn btn-sm btn-outline" data-integration-retry-id="${escapeHTMLText(l.id)}">Retry</button>` : '<span class="s-adb23a">-</span>'}
                   </td>
                 </tr>
               `).join('')}
@@ -1549,7 +1549,7 @@ async function renderLogHubView(container) {
             <tbody>
               ${jobs.length === 0 ? '<tr><td colspan="8" class="s-306094">No async jobs found for the current filter.</td></tr>' : jobs.map(j => `
                 <tr>
-                  <td class="s-eed0f8">${escapeHTMLText(j.job_type)}</td>
+                  <td class="s-eed0f8" title="${escapeHTMLText(j.job_type)}">${escapeHTMLText(j.label || j.job_type)}</td>
                   <td class="s-11a508">${escapeHTMLText(j.actor || '-')}</td>
                   <td><span class="badge ${jobStatusBadgeClass(j.status)}">${escapeHTMLText(j.status)}</span></td>
                   <td>${j.attempts}/${j.max_attempts}</td>
@@ -1557,7 +1557,7 @@ async function renderLogHubView(container) {
                   <td class="s-c6e5af" title="${escapeHTMLText(j.last_error || '')}">${escapeHTMLText(j.last_error || '-')}</td>
                   <td class="s-73e1c9">${escapeHTMLText(formatDateTime(j.updated_at))}</td>
                   <td>
-                    ${manage && (j.status === 'Failed' || j.status === 'DeadLettered' || j.status === 'Cancelled') ? `<button class="btn btn-sm btn-outline" data-job-action="retry" data-job-id="${escapeHTMLText(j.id)}">Retry</button>` : ''}
+                    ${manage && !j.job_type.startsWith('run:') && (j.status === 'Failed' || j.status === 'DeadLettered' || j.status === 'Cancelled') ? `<button class="btn btn-sm btn-outline" data-job-action="retry" data-job-id="${escapeHTMLText(j.id)}">Retry</button>` : ''}
                     ${manage && j.status === 'Quarantined' ? `<button class="btn btn-sm btn-outline" data-job-action="retry" data-job-id="${escapeHTMLText(j.id)}">Replay</button>` : ''}
                     ${manage && (j.status === 'Pending' || j.status === 'Leased') ? `<button class="btn btn-sm btn-outline" data-job-action="cancel" data-job-id="${escapeHTMLText(j.id)}">Cancel</button>` : ''}
                     ${(j.status === 'Succeeded') ? '<span class="s-adb23a">-</span>' : ''}
@@ -1794,21 +1794,29 @@ function setupCheckLines(s) {
   return lines.join('');
 }
 
+// continueSetup (578.6) opens the next step itself when it is one thing to do;
+// the guide, with every step, otherwise.
+async function continueSetup(go) {
+  if (go && go.view) { setActiveMenu(`menu-${go.view}`); await renderView(go.view); return; }
+  if (go && go.doctype) { window.openSetupDoctype(go.doctype); return; }
+  window.configOpenSetupGuide = true;
+  setActiveMenu('menu-configuration');
+  await renderView('configuration');
+}
+
 // mountSetupGuideCard (91.3) puts "finish setting up" on an admin's Home
 // while a step is left - after a reset and for every new client.
 async function mountSetupGuideCard(host) {
   // 162.5: Home already painted the last-known card (view-dashboards.js, before
   // this module loads); this corrects it and remembers the new state.
   const key = `erp_setup_card:${localStorage.getItem('erp_tenant_id') || ''}:${localStorage.getItem('erp_username') || ''}`;
-  const paint = (n, label) => {
+  const paint = (n, label, go) => {
     host.innerHTML = `<div class="table-panel s-6da4d3">
     <div class="s-cdf035"><strong>Finish setting up</strong> <span class="text-muted">- ${n} step${n === 1 ? '' : 's'} to go. Next: ${escapeHTMLText(label)}.</span></div>
-    <button type="button" class="btn btn-primary btn-sm" id="setup-guide-go">Continue setup</button></div>`;
-    host.querySelector('#setup-guide-go').addEventListener('click', () => {
-      window.configOpenSetupGuide = true;
-      setActiveMenu('menu-configuration');
-      renderView('configuration');
-    });
+    <span class="page-section-actions"><button type="button" class="btn btn-outline btn-sm" id="setup-guide-all">All steps</button>
+    <button type="button" class="btn btn-primary btn-sm" id="setup-guide-go">Continue setup</button></span></div>`;
+    host.querySelector('#setup-guide-all').addEventListener('click', () => continueSetup());
+    host.querySelector('#setup-guide-go').addEventListener('click', () => continueSetup(go));
   };
   const remember = (v) => { try { localStorage.setItem(key, JSON.stringify(v)); } catch (_) { /* private window: no memory */ } };
   const res = await apiFetch('/api/v1/setup/path').catch(() => null);
@@ -1817,8 +1825,9 @@ async function mountSetupGuideCard(host) {
   const left = steps.filter(s => !s.done && !s.optional);
   if (!left.length) { host.innerHTML = ''; remember({ n: 0 }); return; }
   const next = left.find(s => s.next) || left[0];
-  remember({ n: left.length, label: next.label });
-  paint(left.length, next.label);
+  const go = { view: next.view || '', doctype: (next.doctypes || []).length === 1 ? next.doctypes[0] : '' };
+  remember({ n: left.length, label: next.label, go });
+  paint(left.length, next.label, go);
 }
 
 // Stage 144 (user, 2026-10-29: "Setting page is not good, Make it easy UI. 1st
@@ -3172,4 +3181,4 @@ function openConsoleEditor(results, row) {
   });
 }
 
-export { mountSetupGuideCard, renderPrefixConfigsView, renderApprovalRulesView, renderDynamicLabelsView, renderExtensionHooksView, renderAPIAccessView, renderExtensionHookLogView, showOneTimeSecretDialog, renderLogHubView, renderConfigurationView, renderConfigBody, openConfigModule, configInputId, renderConfigIntegrations, configIntegrationSectionHtml, wireConfigIntegrationSection, renderConfigFields, configFieldHtml, updateConfigDirtyState, saveConfiguration, renderSystemStatusView, renderTenantEntitlementsView, renderTenantUsageView, renderPlatformConsoleView };
+export { continueSetup, mountSetupGuideCard, renderPrefixConfigsView, renderApprovalRulesView, renderDynamicLabelsView, renderExtensionHooksView, renderAPIAccessView, renderExtensionHookLogView, showOneTimeSecretDialog, renderLogHubView, renderConfigurationView, renderConfigBody, openConfigModule, configInputId, renderConfigIntegrations, configIntegrationSectionHtml, wireConfigIntegrationSection, renderConfigFields, configFieldHtml, updateConfigDirtyState, saveConfiguration, renderSystemStatusView, renderTenantEntitlementsView, renderTenantUsageView, renderPlatformConsoleView };

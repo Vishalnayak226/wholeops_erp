@@ -108,7 +108,7 @@ async function startRun(owners, instructions, unknown) {
   again.forEach(u => unknown.splice(unknown.indexOf(u), 1)); // asked once
   const out = await postJSON(`${API}/runs`, { owners, instructions }, 'The photos could not be started.', { commandKey: 'pim.ai_photos.run' });
   if (!out) return '';
-  if (out.job_id) trackTask(`job:${out.job_id}`, 'AI photos'); // 297.3: the Tasks bar
+  if (out.job_id) trackTask(`job:${out.job_id}`, 'AI photos'); // 297.3: the Progress list
   showToast('Making photos.', { variant: 'success' });
   return out.job_id || '';
 }

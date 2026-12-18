@@ -16,7 +16,7 @@ async function getJSON(url, fallback) {
 export async function renderReceiptEntry(container, onDone) {
   const { sessionStore } = await import('./txn-screen.js' + Q);
   const S = { invoices: [], advances: [], modes: ['Bank Transfer', 'Cheque', 'UPI', 'Card', 'Cash'] };
-  const banks = (await getJSON('/api/v1/doc/BankAccount?limit=200', [])).filter(b => (b.status || 'Active') === 'Active');
+  const banks = (await getJSON('/api/v1/doc/BankAccount?limit=all', [])).filter(b => (b.status || 'Active') === 'Active');
   container.innerHTML = '';
   const panel = document.createElement('div');
   panel.className = 'table-panel';

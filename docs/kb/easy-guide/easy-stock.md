@@ -152,6 +152,7 @@ good ones.
 | **Locations by Store** | Which places each shop uses |
 | **Locations by Transaction** | Where new goods land first |
 | **Sticker Printing** | Print barcode stickers |
+| **Progress** | How far a long job is, and how long it took |
 
 ## Check yourself
 

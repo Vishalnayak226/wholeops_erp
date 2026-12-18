@@ -126,7 +126,8 @@ make the bill again.** A manager checks these bills on **Offline Sales**.
 3. Look at the difference. If it is more than ₹50, the till asks why. Type the
    true reason. A manager checks it.
 4. Going home? Open **POS → Day End**. It lists what your shop still has open,
-   with a button for each. *All clear* means you are done.
+   with a button for each that opens exactly that work. *All clear* means you
+   are done.
 
 > [!TIP]
 > Cash missing? Count again before you type. Two notes stuck together is the
@@ -152,6 +153,7 @@ make the bill again.** A manager checks these bills on **Offline Sales**.
 | **Offline Sales** | Check bills made without internet, then accept them |
 | **Offline Sync Review** | Offline bills whose price or stock was different later |
 | **Offline Queue Gaps** | Offline bills that went missing. Look into each one |
+| **Progress** | How far a long job is, and how long it took |
 
 ## Check yourself
 

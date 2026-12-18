@@ -750,7 +750,8 @@ func RunAutoStockRequests(tenantID, location, userID, role, userLocation string)
 		}
 	}
 	out := []AutoRunResult{}
-	for _, l := range targets {
+	for taskAt, l := range targets {
+		TaskProgress(taskAt, len(targets))
 		r := AutoRunResult{Location: l.ID, Name: l.label()}
 		lines, err := autoRequestLines(tenantID, schema, l)
 		if err != nil {

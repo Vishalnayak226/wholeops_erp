@@ -629,17 +629,17 @@ func advanceRecurringDate(dateStr, frequency string) (string, error) {
 
 func runRecurringJournalsForSchema(schema string) {
 	rows, err := db.DB.Query(fmt.Sprintf(
-		`SELECT id, data FROM %s.documents WHERE doctype = 'JournalVoucher' AND status = 'Recurring Template'`, schema))
+		`SELECT id FROM %s.documents WHERE doctype = 'JournalVoucher' AND status = 'Recurring Template'
+		 AND COALESCE(data->>'next_run_date', '') <> '' AND data->>'next_run_date' <= $1`, schema), BusinessToday())
 	if err != nil {
 		log.Printf("[RECURRING-JV] Failed to list templates in schema %s: %v", schema, err)
 		return
 	}
-	type row struct{ id, data string }
-	var templates []row
+	var templates []string
 	for rows.Next() {
-		var r row
-		if err := rows.Scan(&r.id, &r.data); err == nil {
-			templates = append(templates, r)
+		var id string
+		if err := rows.Scan(&id); err == nil {
+			templates = append(templates, id)
 		}
 	}
 	if err := rows.Err(); err != nil {
@@ -647,42 +647,52 @@ func runRecurringJournalsForSchema(schema string) {
 	}
 	rows.Close()
 
-	today := BusinessToday()
-	for _, t := range templates {
-		var data map[string]interface{}
-		if err := json.Unmarshal([]byte(t.data), &data); err != nil {
-			log.Printf("[RECURRING-JV] Skipping corrupt template %s in schema %s: %v", t.id, schema, err)
-			continue
-		}
-		nextRunDate, _ := data["next_run_date"].(string)
-		frequency, _ := data["recurring_frequency"].(string)
-		if nextRunDate == "" || frequency == "" || nextRunDate > today {
-			continue
-		}
-		lines, err := journalVoucherLinesFromData(data)
-		if err != nil {
-			log.Printf("[RECURRING-JV] Skipping template %s: %v", t.id, err)
-			continue
-		}
-		narration, _ := data["narration"].(string)
-		costCenter, _ := data["cost_center"].(string)
-		department, _ := data["department"].(string)
-		entity, _ := data["entity"].(string)
-		project, _ := data["project"].(string)
-		if _, err := createJournalVoucherInSchema(schema, nextRunDate, narration, lines, "system", JournalVoucherOptions{CostCenter: costCenter, Department: department, Entity: entity, Project: project}); err != nil {
-			log.Printf("[RECURRING-JV] Failed to spawn instance from template %s: %v", t.id, err)
-			continue
-		}
-		newNextRunDate, err := advanceRecurringDate(nextRunDate, frequency)
-		if err != nil {
-			log.Printf("[RECURRING-JV] Failed to advance next_run_date for template %s: %v", t.id, err)
-			continue
-		}
-		data["next_run_date"] = newNextRunDate
-		if err := updateJournalVoucherData(schema, t.id, "Recurring Template", data); err != nil {
-			log.Printf("[RECURRING-JV] Failed to advance template %s to %s: %v", t.id, newNextRunDate, err)
+	for _, id := range templates {
+		if err := spawnRecurringJournal(schema, id); err != nil {
+			log.Printf("[RECURRING-JV] Failed to run template %s in schema %s: %v", id, schema, err)
 		}
 	}
+}
+
+// spawnRecurringJournal makes one due voucher and moves its template to the
+// next date in one transaction, under the template's row lock (578.13). They
+// were two writes: a server that stopped between them, or two servers on one
+// tick, made the same month's voucher twice.
+func spawnRecurringJournal(schema, templateID string) error {
+	tx, err := db.DB.Begin()
+	if err != nil {
+		return err
+	}
+	defer tx.Rollback()
+	data, status, err := lockJournalVoucherTx(tx, schema, templateID)
+	if err != nil {
+		return err
+	}
+	nextRunDate, _ := data["next_run_date"].(string)
+	frequency, _ := data["recurring_frequency"].(string)
+	if status != "Recurring Template" || nextRunDate == "" || frequency == "" || nextRunDate > BusinessToday() {
+		return nil // another server made it, or it was changed meanwhile
+	}
+	lines, err := journalVoucherLinesFromData(data)
+	if err != nil {
+		return err
+	}
+	narration, _ := data["narration"].(string)
+	costCenter, _ := data["cost_center"].(string)
+	department, _ := data["department"].(string)
+	entity, _ := data["entity"].(string)
+	project, _ := data["project"].(string)
+	if _, err := createJournalVoucherWith(tx, schema, nextRunDate, narration, lines, "system",
+		JournalVoucherOptions{CostCenter: costCenter, Department: department, Entity: entity, Project: project}, nil); err != nil {
+		return err
+	}
+	if data["next_run_date"], err = advanceRecurringDate(nextRunDate, frequency); err != nil {
+		return err
+	}
+	if err := updateJournalVoucherDataIn(tx, schema, templateID, "Recurring Template", data); err != nil {
+		return err
+	}
+	return tx.Commit()
 }
 
 // StartRecurringJournalWorker polls every tenant schema (re-queried each

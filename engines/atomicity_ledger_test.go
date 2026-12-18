@@ -271,7 +271,7 @@ func fiPayslipPost(t *testing.T) *fiScenario {
 	e.doc("Payslip", id, "Draft", fmt.Sprintf(`{"code":%q,"employee_id":%q,"period_from":%q,"period_to":%q,"gross_pay":1000,"pf_deduction":120,"pt_deduction":20,"net_pay":860}`, id, emp, BusinessToday(), BusinessToday()))
 	return &fiScenario{
 		env:                 e,
-		tolerateReplayError: true, // "only a Draft payslip can be posted" is the refusal
+		tolerateReplayError: true, // "already posted" is the refusal
 		run:                 func() (string, error) { return "", PostPayslipToGL("default", id, "fi") },
 		effect: func(t *testing.T) {
 			if n := e.count("gl_postings", `document_id = $1`, id); n != 4 {

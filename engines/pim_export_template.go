@@ -368,6 +368,7 @@ func RunPIMExport(tenantID, templateID string, f PIMExportFilter) (*PIMExportRes
 	var records [][]string
 	if channel == "" {
 		for at := 0; at < len(codes); at += ruleBatch {
+			TaskProgress(at, len(codes))
 			batch := codes[at:min(at+ruleBatch, len(codes))]
 			if err := reader.prepare(batch); err != nil {
 				return nil, err
@@ -386,6 +387,7 @@ func RunPIMExport(tenantID, templateID string, f PIMExportFilter) (*PIMExportRes
 		tpl := exportChannelTemplate(tenantID, exportID) // 146.5.2; nil = as before
 		var keptCodes []string
 		for at, code := range codes {
+			TaskProgress(at, len(codes))
 			if at%ruleBatch == 0 {
 				if err := reader.prepare(codes[at:min(at+ruleBatch, len(codes))]); err != nil {
 					return nil, err

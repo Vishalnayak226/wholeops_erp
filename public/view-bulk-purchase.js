@@ -232,7 +232,7 @@ async function bpPreview(screen, btn) {
 // bpStores: the active stores and warehouses Send to offers, less the one
 // the file's POs are for.
 async function bpStores(from) {
-  const res = await apiFetch('/api/v1/doc/Location?limit=500');
+  const res = await apiFetch('/api/v1/doc/Location?limit=all');
   if (!res || !res.ok) return [];
   const skip = new Set(from.map(s => String(s).trim().toLowerCase()));
   return ((await res.json()) || [])

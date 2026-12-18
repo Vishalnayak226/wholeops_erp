@@ -89,7 +89,7 @@ func TestStage13521bPayslipPostsOnce(t *testing.T) {
 	if _, loan := s13521bDoc(t, schema, "LOAN-B1"); numFromInterface(loan["outstanding_balance"]) != 4000 {
 		t.Errorf("loan outstanding %v after one payslip, want 4000 (deducted once)", loan["outstanding_balance"])
 	}
-	s13521bOneWinner(t, "post payslip", errs, "only a Draft payslip can be posted")
+	s13521bOneWinner(t, "post payslip", errs, "already posted")
 
 	if dr := s13521bInt(t, "SELECT COALESCE(SUM(debit), 0) FROM "+schema+".gl_postings WHERE document_type = 'Payslip' AND document_id = 'PS-B1'"); dr != 2000000 {
 		t.Fatalf("payslip journal debits %d paise, want 2000000 (one journal)", dr)

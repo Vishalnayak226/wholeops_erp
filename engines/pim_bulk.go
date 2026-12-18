@@ -101,7 +101,8 @@ func BulkUpdateDocuments(tenantID, doctype string, ids []string, field string, v
 		orderedIDs = append(orderedIDs, id)
 	}
 	changes := make(map[string]map[string]interface{}, len(orderedIDs))
-	for _, id := range orderedIDs {
+	for taskAt, id := range orderedIDs {
+		TaskProgress(taskAt, len(orderedIDs))
 		changes[id] = map[string]interface{}{field: value}
 	}
 	if err := updateDocumentsEach(tenantID, doctype, changes, editorUserID, editorRole, "Reset to Pending Approval after bulk edit", nil); err != nil {

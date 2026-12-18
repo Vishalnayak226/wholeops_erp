@@ -10,7 +10,7 @@ import (
 	"wholeops_erp/db"
 )
 
-// 297.3: the Tasks bar lists the caller's own long tasks and nobody else's,
+// 297.3: the Progress list shows the caller's own long tasks and nobody else's,
 // with rows done and the time left, and lets the caller cancel only their own.
 func TestMyTasksListsOnlyTheCallersOwnTasks(t *testing.T) {
 	db.InitDB(testConnStr())
@@ -21,7 +21,7 @@ func TestMyTasksListsOnlyTheCallersOwnTasks(t *testing.T) {
 	}
 	const taskType, sideType = "test-2973-task", "test-2973-side"
 	ensureTestJobHandler(taskType, sideType)
-	RegisterUserTask(taskType, "Test task")
+	RegisterUserTask(taskType, "Test task", "admin")
 
 	stamp := time.Now().UnixNano()
 	me, other := fmt.Sprintf("t2973-me-%d", stamp), fmt.Sprintf("t2973-other-%d", stamp)
@@ -85,7 +85,8 @@ func TestMyTasksListsOnlyTheCallersOwnTasks(t *testing.T) {
 		t.Fatalf("my queued import: %+v", got)
 	}
 	exp := byID["export:"+exportID]
-	if exp.State != "running" || exp.Pct != -1 || exp.Label != "Export · "+reportLabel {
+	// 577.1: it cannot count its rows: no bar, or one guessed from earlier runs.
+	if exp.State != "running" || (exp.Pct != -1 && !exp.About) || exp.Label != "Export · "+reportLabel {
 		t.Fatalf("my running export: %+v", exp)
 	}
 

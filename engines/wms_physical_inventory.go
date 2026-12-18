@@ -220,7 +220,8 @@ func StartPhysicalInventory(tenantID, locationCode, zoneCode, userID string) (pi
 		fmt.Sprintf("Started physical inventory %s at %s%s - %d bin(s) frozen, %d line(s) created", piID, locationCode, zoneCode, len(frozen), len(skus)))
 	// Stage 146.3.3: one Count task per frozen bin when the work queue is on.
 	var frozenCodes []string
-	for _, fb := range frozen {
+	for taskAt, fb := range frozen {
+		TaskProgress(taskAt, len(frozen))
 		frozenCodes = append(frozenCodes, fb.BinCode)
 	}
 	emitCountTasks(tenantID, locationCode, piID, userID, frozenCodes)

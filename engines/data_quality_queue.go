@@ -133,7 +133,8 @@ func ScanDataQuality(tenantID, actor string) (DataQualityScanResult, error) {
 	res.Found = len(found)
 	seen := map[string]bool{}
 	now := time.Now().UTC().Format(time.RFC3339)
-	for _, f := range found {
+	for taskAt, f := range found {
+		TaskProgress(taskAt, len(found))
 		id := dataQualityID(tenantID, f)
 		seen[id] = true
 		data, _ := json.Marshal(map[string]interface{}{

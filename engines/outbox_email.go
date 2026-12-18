@@ -5,6 +5,7 @@ package engines
 import (
 	"bytes"
 	"encoding/base64"
+	"errors"
 	"fmt"
 	"log"
 	"mime"
@@ -35,6 +36,8 @@ const (
 	EmailSimulated = "Simulated"
 	EmailNotSent   = "Not sent"
 	EmailFailed    = "Failed"
+	// EmailUnconfirmed (578.13): it went out and no answer came back.
+	EmailUnconfirmed = "Unconfirmed"
 )
 
 // maxOutboxAttachBytes keeps one feed email a size a mail server will take.
@@ -78,7 +81,9 @@ func SendOutboxEmail(tenantID string, m OutboxEmail) (status, note string) {
 	if user := os.Getenv("SMTP_USER"); user != "" {
 		auth = smtp.PlainAuth("", user, os.Getenv("SMTP_PASSWORD"), host)
 	}
-	if err := smtp.SendMail(host+":"+port, auth, from, recipients, msg); err != nil {
+	if err := sendMail(host, port, auth, from, recipients, msg); errors.Is(err, errMailUnconfirmed) {
+		return EmailUnconfirmed, err.Error()
+	} else if err != nil {
 		return EmailFailed, "the mail server refused the email: " + err.Error()
 	}
 	return EmailSent, ""

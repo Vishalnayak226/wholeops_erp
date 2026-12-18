@@ -653,7 +653,8 @@ func PostAllGRNStep(tenantID, userID, role, storeCode, grnID string) (*GRNStepVi
 	if err != nil {
 		return nil, err
 	}
-	for _, c := range v.Children {
+	for taskAt, c := range v.Children {
+		TaskProgress(taskAt, len(v.Children))
 		if c.Status == GRNStepPosted {
 			continue
 		}

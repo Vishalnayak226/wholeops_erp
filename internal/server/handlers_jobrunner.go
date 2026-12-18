@@ -5,6 +5,7 @@ package server
 import (
 	"encoding/json"
 	"net/http"
+	"strconv"
 	"strings"
 	"wholeops_erp/engines"
 )
@@ -57,7 +58,21 @@ func handleCancelJob(w http.ResponseWriter, r *http.Request) {
 // 297.3: the signed-in user's own long tasks, for the top bar's tasks list.
 // A tab calls this every few seconds only while a task of its own runs.
 func handleMyTasks(w http.ResponseWriter, r *http.Request) {
-	tasks, err := engines.ListMyTasks(r.Header.Get("Resolved-Tenant-ID"), r.Header.Get("Resolved-User-ID"))
+	// 578.4: ?left=<task id> is what that press left, with each reason.
+	if id := r.URL.Query().Get("left"); id != "" {
+		left, err := engines.MyTaskLeft(r.Header.Get("Resolved-Tenant-ID"), r.Header.Get("Resolved-User-ID"), id)
+		if err != nil {
+			writeEngineError(w, r, err, http.StatusNotFound)
+			return
+		}
+		_ = json.NewEncoder(w).Encode(map[string]interface{}{"skipped": left})
+		return
+	}
+	// 577.3: a Progress page asks for one module and up to 30 days.
+	q := engines.TaskQuery{Username: r.Header.Get("Resolved-Username"), Module: r.URL.Query().Get("module")}
+	q.Days, _ = strconv.Atoi(r.URL.Query().Get("days"))
+	q.Limit, _ = strconv.Atoi(r.URL.Query().Get("limit"))
+	tasks, err := engines.ListMyTasksFor(r.Header.Get("Resolved-Tenant-ID"), r.Header.Get("Resolved-User-ID"), q)
 	if err != nil {
 		writeEngineError(w, r, err, http.StatusInternalServerError)
 		return

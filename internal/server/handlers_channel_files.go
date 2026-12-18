@@ -82,6 +82,9 @@ func handleChannelOrderFile(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	apply := r.URL.Query().Get("apply") == "1"
+	if !apply {
+		engines.TaskIsCheck()
+	}
 	res, err := engines.ImportChannelOrderFile(r.Header.Get("Resolved-Tenant-ID"), r.PathValue("channel"), body, apply)
 	if err != nil {
 		writeEngineError(w, r, err, http.StatusUnprocessableEntity)

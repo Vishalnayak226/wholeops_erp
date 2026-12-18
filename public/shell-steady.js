@@ -89,7 +89,7 @@ addEventListener('pagehide', () => {
       who: localStorage.getItem('erp_username'),
       hash: location.hash,
       li: [...document.querySelectorAll('.sidebar-menu > li')].map(li => li.className),
-      act: document.querySelector('.sidebar-menu > li > a.active')?.id || '',
+      act: document.querySelector('.sidebar-menu > li > a.active, #menu-guide.active')?.id || '',
       view,
       sc: view ? scrollsOf(root) : [],
       store: noStyle(document.querySelector('#store-switch:not(.hidden)')?.innerHTML || ''),

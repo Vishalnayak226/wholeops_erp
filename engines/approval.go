@@ -808,7 +808,8 @@ func BulkDecideApproval(tenantID, doctype string, docIDs []string, actorUserID, 
 	}
 	succeeded = []string{}
 	failed = map[string]string{}
-	for _, docID := range docIDs {
+	for taskAt, docID := range docIDs {
+		TaskProgress(taskAt, len(docIDs))
 		if decErr := DecideApproval(tenantID, doctype, docID, actorUserID, actorRole, actorLocation, decision, comment); decErr != nil {
 			failed[docID] = decErr.Error()
 		} else {

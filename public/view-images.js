@@ -120,6 +120,8 @@ function ownerHeadHtml(owner, kind) {
 async function uploadEach(files, buildForm, url, onProgress) {
   const { lightenPhoto } = await import('./photo-lighten.js' + new URL(import.meta.url).search);
   const results = [];
+  const tp = await loadViewModule('/task-progress.js').catch(() => null);
+  const job = tp?.tabTask('Upload photos', 'pim', files.length); // 577.2: on the Progress list while they go up
   for (let i = 0; i < files.length; i++) {
     onProgress(`Uploading ${i + 1} of ${files.length}: ${files[i].name}`);
     const file = await lightenPhoto(files[i]);
@@ -128,6 +130,7 @@ async function uploadEach(files, buildForm, url, onProgress) {
       for (let j = i; j < files.length; j++) results.push({ file: files[j].name, error: 'Not uploaded - add it again', blob: files[j] });
       break;
     }
+    job?.step();
     if (!res.ok) {
       results.push({ file: files[i].name, error: await getErrorMessage(res, 'Not uploaded'), blob: file });
       continue;
@@ -135,6 +138,8 @@ async function uploadEach(files, buildForm, url, onProgress) {
     const body = await res.json().catch(() => ({}));
     results.push({ ...body, file: files[i].name, blob: file, matched: body.matched !== false });
   }
+  const missed = results.filter(r => r.error || !r.matched).length;
+  job?.end(files.length - missed, missed);
   onProgress('');
   return results;
 }
@@ -645,7 +650,7 @@ async function renderDriveCopy(box) {
       return;
     }
     const started = await r.json().catch(() => ({}));
-    if (started.job_id) trackTask(`job:${started.job_id}`, 'Copy images'); // 297.3: the Tasks bar
+    if (started.job_id) trackTask(`job:${started.job_id}`, 'Copy images'); // 297.3: the Progress list
     else showToast('Copy started.', { variant: 'success' });
     renderDriveCopy(box);
   });

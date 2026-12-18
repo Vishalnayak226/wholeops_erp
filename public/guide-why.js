@@ -25,6 +25,9 @@ export function notFound(label, said, { near = false, add = false } = {}) {
 }
 export const noDocument = (label, ref) => `There is no ${label ? low(label) : 'document'} ${ref} that you can open. Check the number. It may also belong to a store you cannot see.`;
 export const noStore = said => `You have no store called “${said}”. An admin can give you one in Settings › Users.`;
+export const noStock = store => `${store} has no stock available now.`;
+export const tooMany = (what, have, store) => (have ? `${what}: only ${have} at ${store}.` : `${what}: none at ${store}.`);
+export const noStockOf = (store, said) => `${store} has nothing in stock called “${said}”. Check the spelling.`;
 export const several = (n, label, said) => `${n} ${low(label)} records match “${said}”. Which one?`;
 
 // --- Not ready --------------------------------------------------------------------

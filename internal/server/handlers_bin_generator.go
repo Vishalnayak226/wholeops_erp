@@ -29,6 +29,8 @@ func handleBinGenerator(w http.ResponseWriter, r *http.Request) {
 			writeAPIError(w, r, "GLOBAL-0011", "")
 			return
 		}
+	} else {
+		engines.TaskIsCheck()
 	}
 	res, err := engines.GenerateBins(tenantID, in)
 	if err != nil {

@@ -197,8 +197,9 @@ const lastNumber = id => { const m = String(id).match(/(\d+)\D*$/); return m ? N
 // sort=recent puts this year first. One match opens; several are offered.
 async function findByCode(c, text) {
   const want = text.trim();
-  const res = await window.apiFetch(`/api/v1/doc/${encodeURIComponent(c.doctype)}?q=${encodeURIComponent(want)}&limit=50&sort=recent`).catch(() => null);
-  const rows = res && res.ok ? await res.json() : [];
+  const res = await window.apiFetch(`/api/v1/doc/${encodeURIComponent(c.doctype)}?q=${encodeURIComponent(want)}&limit=50&sort=recent`, { ownFailure: true }).catch(() => null);
+  if (!res || res.status >= 500) { window.showToast(`Couldn't check ${c.name} ${want}. Try again.`, { variant: 'error' }); return; } // 578.1
+  const rows = res.ok ? await res.json() : [];
   const n = /^\d+$/.test(want) ? Number(want) : NaN;
   const hits = rows.filter(r => {
     const id = String(r.id || '');
@@ -214,7 +215,7 @@ async function findByCode(c, text) {
 async function openNumber(text) {
   const id = text.trim();
   const res = await window.apiFetch(`/api/v1/doc-find?id=${encodeURIComponent(id)}`).catch(() => null);
-  if (!res) return;
+  if (!res || res.status >= 500) { window.showToast(`Couldn't check ${id}. Try again.`, { variant: 'error' }); return; } // 578.1
   if (!res.ok) { window.showToast(`No document numbered ${id} that you can open.`, { variant: 'warning' }); return; }
   const found = await res.json();
   return openDest({ t: 'doc', doctype: found.doctype, doc: found.id });
@@ -355,6 +356,18 @@ function computeGlobalSearchIndex() {
     if (c.setup && !codeBySetup.has(c.setup)) codeBySetup.set(c.setup, c);
   });
   const hidden = el => el.classList.contains('perm-hidden') || el.classList.contains('module-hidden');
+  const add = (a, moduleLabel) => {
+    const go = a.dataset.go || '';
+    const label = (a.querySelector('span') || a).textContent.trim();
+    if (!label) return;
+    const key = 'nav:' + (a.id || `${moduleLabel}/${label}`);
+    if (seen.has(key)) return;
+    seen.add(key);
+    seen.add('label:' + label.toLowerCase());
+    const code = codeByMenuOnly.get(a.id) || codeByMenu.get(a.id);
+    entries.push({ kind: 'Screen', label, context: moduleLabel, el: a, go, tag: code && codesOn() ? code.code : '', code });
+  };
+  add(document.getElementById('menu-guide'), ''); // 580.1: in the top bar, found like a menu entry
   document.querySelectorAll('.sidebar-menu .menu-item-container').forEach(li => {
     if (hidden(li)) return;
     const group = li.querySelector(':scope > .menu-item-group');
@@ -365,17 +378,7 @@ function computeGlobalSearchIndex() {
           .map(row => row.querySelector('.menu-item, .submenu-item'))
           .filter(Boolean)
       : [li.querySelector(':scope > .menu-item')].filter(Boolean);
-    anchors.forEach(a => {
-      const go = a.dataset.go || '';
-      const label = (a.querySelector('span') || a).textContent.trim();
-      if (!label) return;
-      const key = 'nav:' + (a.id || `${moduleLabel}/${label}`);
-      if (seen.has(key)) return;
-      seen.add(key);
-      seen.add('label:' + label.toLowerCase());
-      const code = codeByMenuOnly.get(a.id) || codeByMenu.get(a.id);
-      entries.push({ kind: 'Screen', label, context: moduleLabel, el: a, go, tag: code && codesOn() ? code.code : '', code });
-    });
+    anchors.forEach(a => add(a, moduleLabel));
   });
   (state.activeDoctypes || []).forEach(d => {
     // Personal records (favourites, saved filters, layouts) are not places.
@@ -480,7 +483,7 @@ function setupBar(inputEl) {
   inputEl.setAttribute('autocomplete', 'off');
   // 353.3: a touch-only screen has no keyboard to press the shortcut on.
   const touchOnly = window.matchMedia?.('(hover: none) and (pointer: coarse)').matches;
-  inputEl.placeholder = touchOnly ? 'Search · code · number' : `Search · code · number  (${MOD}+K)`;
+  inputEl.placeholder = touchOnly ? 'Search or type a job' : `Search or type a job  (${MOD}+K)`;
   inputEl.setAttribute('aria-label', 'Search screens, codes, reports and documents');
   inputEl.setAttribute('aria-keyshortcuts', MOD === '⌘' ? 'Meta+K' : 'Control+K');
 

@@ -200,7 +200,7 @@ async function loadCustomer(panel) {
 async function adjustPoints(panel) {
   const id = panel.querySelector('#loy-customer').value.trim();
   if (!id) return;
-  const codes = (await loyJSON('/api/v1/doc/ReasonCode?limit=500', [])) || [];
+  const codes = (await loyJSON('/api/v1/doc/ReasonCode?limit=all', [])) || [];
   const docs = (Array.isArray(codes) ? codes : (codes.data || codes.documents || [])).map(d => ({ id: d.id, ...(d.data || d) }))
     .filter(d => d.category === 'Loyalty Adjustment' && (d.status || 'Active') === 'Active');
   if (!docs.length) {

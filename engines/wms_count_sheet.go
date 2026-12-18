@@ -186,20 +186,21 @@ func PostApprovedCounts(ctx context.Context, tenantID, session, userID string) (
 	if err != nil {
 		return nil, err
 	}
-	out := newBulkOutcome()
-	for _, l := range lines {
-		if err := ctx.Err(); err != nil {
-			return nil, err
-		}
+	out := NewBulkOutcome()
+	for taskAt, l := range lines {
+		TaskProgress(taskAt, len(lines))
 		if l.Status != "Approved" {
 			continue
 		}
-		what := firstNonEmpty(l.ItemName, l.Sku)
+		if out.Stop(ctx, len(lines)-taskAt, l.ID) {
+			break
+		}
+		what, line := firstNonEmpty(l.ItemName, l.Sku), BulkRef{"CycleCountLine", l.ID}
 		if l.ReasonCode == "" {
-			out.skip(what, "Choose a reason")
+			out.Skip(what, "Choose a reason", line)
 			continue
 		}
-		out.did(what, PostCycleCountAdjustment(tenantID, l.ID, userID))
+		out.did(what, line, PostCycleCountAdjustment(tenantID, l.ID, userID))
 	}
 	return out, nil
 }

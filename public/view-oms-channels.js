@@ -224,12 +224,8 @@ async function sheetDialog(data, after) {
   if (!check) return;
   const sum = `${count(check.rows)} rows · ${count(check.turn_on)} on · ${count(check.turn_off)} off · ${count(check.same)} same`;
   if (check.errors && check.errors.length) {
-    const list = check.errors.slice(0, 20).map(e => `Line ${e.line}: ${e.message}`).join('\n');
-    const more = check.errors.length > 20 ? `\n…and ${check.errors.length - 20} more` : '';
-    const msg = document.createElement('div');
-    msg.className = 'oms-sheet-msg';
-    msg.textContent = `${sum}\nNothing applied. Fix these lines:\n${list}${more}`;
-    await showCustomAlert(msg, 'Sheet has errors');
+    const { showOutcome } = await import('./one-press.js' + Q); // 578.3: every line, with Find
+    await showOutcome({ skipped: check.errors.map(e => ({ what: `Line ${e.line}`, why: e.message })) }, 'Sheet has errors', `${sum} · Nothing applied`);
     return;
   }
   if (!num(check.turn_on) && !num(check.turn_off)) { await showCustomAlert(`${sum}. Nothing to change.`, 'Stock sheet'); return; }

@@ -23,7 +23,7 @@ let calCycleId = '';
 
 // The appraisal-cycle picker both calibration pages share; load(body) runs on a change.
 async function cyclePanel(container, load) {
-  const cycles = await getJSON('/api/v1/doc/AppraisalCycle?limit=1000', []);
+  const cycles = await getJSON('/api/v1/doc/AppraisalCycle?limit=all', []);
   if (!cycles.some(c => c.id === calCycleId)) calCycleId = (cycles.find(c => c.status === 'Active') || cycles[0] || {}).id || '';
   const panel = document.createElement('div');
   panel.className = 'table-panel';
@@ -38,7 +38,7 @@ async function cyclePanel(container, load) {
 export async function renderCalibrationTab(container) {
   title(container, 'Calibration');
   const load = async (body) => {
-    const appraisals = await getJSON(`/api/v1/doc/Appraisal?cycle_id=${encodeURIComponent(calCycleId)}&limit=1000`, []);
+    const appraisals = await getJSON(`/api/v1/doc/Appraisal?cycle_id=${encodeURIComponent(calCycleId)}&limit=all`, []);
     const apRows = appraisals.filter(a => a.status === 'Approved').map(a => `<tr data-id="${esc(a.id)}">
       <td>${esc(a.employee_id)}</td><td>${esc(a.overall_rating ?? '')}</td><td>${esc(a.calibrated_rating ?? '')}</td><td>${esc(a.calibration_reason ?? '')}</td>
       <td><input class="cal-rating hr-num70" type="number" min="1" max="5" step="0.5"></td>

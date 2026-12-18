@@ -126,6 +126,7 @@ is done.
 | **Non-conformance** | Something is wrong. Find out why and fix it |
 | **Supplier Actions** | Ask a vendor to fix a problem for good |
 | **Maintenance Orders** | Repair and service machines |
+| **Progress** | How far a long job is, and how long it took |
 
 ## Check yourself
 

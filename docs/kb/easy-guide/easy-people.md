@@ -89,7 +89,8 @@ Do this once a month.
 3. Look at each payslip. An absent day without leave makes the pay less.
    Someone who joined or left this month is paid only for the days they
    worked here. Their joining and exit dates must be on their record.
-4. All right? Click **Post all**. Now it is in the books.
+4. All right? Click **Post payslips** and check the month and the total.
+   Now it is in the books.
 
 > [!WARNING]
 > Pay is private. Never leave this screen open, and never talk about another
@@ -131,6 +132,7 @@ move it or sell it.
 | **Fixed Assets** | Things the business owns |
 | **Leases** | Things the business rents for a long time |
 | **Expenses** | Money staff spent and want back |
+| **Progress** | How far a long job is, and how long it took |
 
 ## Check yourself
 

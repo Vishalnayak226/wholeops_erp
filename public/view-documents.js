@@ -875,7 +875,8 @@ const BULK_RUN_LIMIT = 40;
 async function runDocBulk(kind, button) {
   const ids = [...bulkSelectedDocIDs];
   if (!ids.length) return;
-  const label = getDoctypeLabel(currentDoctype);
+  const doctype = currentDoctype; // the user may open another list while this one is worked through
+  const label = getDoctypeLabel(doctype);
   if (kind === 'export') {
     // 403.6: a coupon export is logged with who made it, and the export freeze stops it.
     if (currentDoctype === 'Voucher') {
@@ -906,22 +907,26 @@ async function runDocBulk(kind, button) {
   button.disabled = true;
   let done = 0;
   const failed = [];
+  const tp = await loadViewModule('/task-progress.js').catch(() => null);
+  const job = tp?.tabTask(`${kind === 'delete' ? 'Delete' : 'Submit'} · ${label}`, '', todo.length); // 577.2
   try {
     for (const id of todo) {
       const res = kind === 'delete'
-        ? await apiFetch(`/api/v1/doc/${encodeURIComponent(currentDoctype)}/${encodeURIComponent(id)}`, { method: 'DELETE' })
-        : await apiFetch('/api/v1/approval/submit', { method: 'POST', body: JSON.stringify({ doctype: currentDoctype, document_id: id }) });
+        ? await apiFetch(`/api/v1/doc/${encodeURIComponent(doctype)}/${encodeURIComponent(id)}`, { method: 'DELETE' })
+        : await apiFetch('/api/v1/approval/submit', { method: 'POST', body: JSON.stringify({ doctype, document_id: id }) });
       if (res && res.ok) done++;
       else failed.push(id);
+      job?.step();
     }
   } finally {
+    job?.end(done, failed.length);
     button.disabled = false;
   }
   const did = kind === 'delete' ? 'deleted' : 'submitted for approval';
   showToast(failed.length
     ? `${done} ${did}. Not done: ${failed.slice(0, 5).join(', ')}${failed.length > 5 ? '…' : ''} - open one to see why.`
     : `${done} ${did}.`, { variant: failed.length ? 'warning' : 'success', ms: 8000 });
-  renderView('doctype-table');
+  if (currentView === 'doctype-table' && currentDoctype === doctype) renderView('doctype-table');
 }
 
 // submitRequisitionForApproval (Stage 26.3.2) posts through the same

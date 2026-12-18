@@ -1767,7 +1767,7 @@ func apiMiddleware(next http.HandlerFunc) http.HandlerFunc {
 			}
 		}
 
-		next.ServeHTTP(w, r)
+		serveTracked(w, r, next, tenantID, userID, purpose, command) // 577.1: the Progress list
 	}
 }
 

@@ -147,8 +147,8 @@ export async function renderOMSFreightView(container, part = 'claims') {
   const canLines = part === 'invoices' && canReadDoctype('FreightInvoiceLine');
   const againLines = () => renderView('oms:freight-invoices');
   const [claims, lines] = await Promise.all([
-    canClaims ? getJSON('/api/v1/doc/CarrierClaim?limit=500', []) : [],
-    canLines ? getJSON('/api/v1/doc/FreightInvoiceLine?limit=500', []) : [],
+    canClaims ? getJSON('/api/v1/doc/CarrierClaim?limit=all', []) : [],
+    canLines ? getJSON('/api/v1/doc/FreightInvoiceLine?limit=all', []) : [],
   ]);
 
   const bar = document.createElement('div');

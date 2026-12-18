@@ -3,9 +3,11 @@
 package engines
 
 import (
+	"database/sql"
 	"fmt"
 	"math"
 	"strings"
+	"time"
 	"wholeops_erp/db"
 )
 
@@ -65,6 +67,109 @@ func catWindow(p map[string]string, storeField string, args *[]interface{}) stri
 	return strings.Join(conds, " AND ")
 }
 
+// catSalesSQL is which documents these reports count as sales.
+const catSalesSQL = `(d.doctype = 'POSCart' AND d.status = 'Paid') OR (d.doctype = 'SalesInvoice' AND d.status NOT IN ('Draft', 'Cancelled'))`
+
+// catSalesLedger is what the sales a report lists put in accounts, whatever
+// day they were posted: args are the cut-off, then catWindow's.
+func catSalesLedger(tx *sql.Tx, schema, window string, accounts []string, args []interface{}) (int64, error) {
+	var paise int64
+	err := tx.QueryRow(fmt.Sprintf(`SELECT COALESCE(SUM(p.credit), 0) - COALESCE(SUM(p.debit), 0) FROM %[1]s.gl_postings p
+		JOIN %[1]s.documents d ON d.id = p.document_id AND d.doctype = p.document_type
+		WHERE p.document_type IN ('POSCart', 'SalesInvoice') AND p.account_code = ANY($%[2]d) AND p.created_at <= $1 AND d.deleted_at IS NULL AND (%[3]s) AND %[4]s`,
+		schema, len(args)+1, catSalesSQL, window), append(args[:len(args):len(args)], "{"+strings.Join(accounts, ",")+"}")...).Scan(&paise)
+	return paise, err
+}
+
+// catPostedWindow is the postings g of accounts $2 up to the cut-off $1, on the
+// report's dates.
+func catPostedWindow(p map[string]string, args *[]interface{}) string {
+	where := "g.account_code = ANY($2) AND g.created_at <= $1"
+	if v := strings.TrimSpace(p["from"]); v != "" {
+		*args = append(*args, v)
+		where += fmt.Sprintf(" AND g.created_at >= public.erp_day_start($%d::date)", len(*args))
+	}
+	if v := strings.TrimSpace(p["to"]); v != "" {
+		*args = append(*args, v)
+		where += fmt.Sprintf(" AND g.created_at < public.erp_day_start($%d::date + 1)", len(*args))
+	}
+	return where
+}
+
+// catUnsplitCredits (578.8) is the credit notes that took no GST off: one that
+// names no invoice, or whose invoice booked none. Their amount is named, not
+// guessed at - whether tax was in it is for a person to say.
+func catUnsplitCredits(tx *sql.Tx, schema string, cut time.Time, p map[string]string) ([]ControlLine, error) {
+	args := []interface{}{cut, "{4150}"}
+	where := catPostedWindow(p, &args)
+	if v := strings.TrimSpace(p["location"]); v != "" {
+		args = append(args, pqStringArray(strings.Split(v, ",")))
+		where += fmt.Sprintf(" AND COALESCE(NULLIF(g.location, ''), NULLIF(d.data->>'location', ''), NULLIF(si.data->>'location', '')) = ANY($%d)", len(args))
+	}
+	var notes int
+	var paise int64
+	if err := tx.QueryRow(fmt.Sprintf(`SELECT COUNT(DISTINCT d.id), COALESCE(SUM(g.debit - g.credit), 0) FROM %[1]s.gl_postings g
+		JOIN %[1]s.documents d ON d.doctype = 'CreditNote' AND d.id = g.document_id
+		LEFT JOIN %[1]s.documents si ON si.doctype = 'SalesInvoice' AND si.id = d.data->>'sales_invoice_id'
+		WHERE g.document_type = 'CreditNote' AND %[2]s AND NOT EXISTS (SELECT 1 FROM %[1]s.gl_postings t
+			WHERE t.document_type = 'CreditNote' AND t.document_id = d.id AND t.account_code IN ('2200', '2201', '2202'))`, schema, where), args...).Scan(&notes, &paise); err != nil || notes == 0 {
+		return nil, err
+	}
+	return []ControlLine{{Label: fmt.Sprintf("Credit notes with no tax split (%d), not counted", notes), Amount: PaiseToRupees(paise), View: "credit-notes"}}, nil
+}
+
+// catSalesBridge (578.8) goes from the report's own total to the net the
+// ledger holds for the same dates and stores: returns, credit notes, what was
+// posted for sales the report leaves out, and anything else, each named. A
+// posting's store is its own, its document's, or - a credit note - its
+// invoice's; with stores chosen, one that carries none is a line of its own.
+func catSalesBridge(tx *sql.Tx, schema string, cut time.Time, p map[string]string, accounts []string, reportPaise, listedPaise int64) ([]ControlLine, error) {
+	args := []interface{}{cut, "{" + strings.Join(accounts, ",") + "}"}
+	where := catPostedWindow(p, &args)
+	here, noStore := "TRUE", "FALSE"
+	if v := strings.TrimSpace(p["location"]); v != "" {
+		args = append(args, pqStringArray(strings.Split(v, ",")))
+		here, noStore = fmt.Sprintf("store = ANY($%d)", len(args)), "store IS NULL"
+	}
+	var sales, returns, credits, other, unplaced int64
+	if err := tx.QueryRow(fmt.Sprintf(`
+		WITH moved AS (
+			SELECT g.document_type AS t, g.credit - g.debit AS v,
+			       COALESCE(NULLIF(g.location, ''), NULLIF(d.data->>'location', ''), NULLIF(d.data->>'return_location', ''), NULLIF(si.data->>'location', '')) AS store
+			  FROM %[1]s.gl_postings g
+			  LEFT JOIN %[1]s.documents d ON d.id = g.document_id AND d.doctype = g.document_type
+			  LEFT JOIN %[1]s.documents si ON si.doctype = 'SalesInvoice' AND si.id = d.data->>'sales_invoice_id'
+			 WHERE %[2]s)
+		SELECT COALESCE(SUM(v) FILTER (WHERE %[3]s AND t IN ('POSCart', 'SalesInvoice')), 0),
+		       COALESCE(SUM(v) FILTER (WHERE %[3]s AND t = 'ReturnRequest'), 0),
+		       COALESCE(SUM(v) FILTER (WHERE %[3]s AND t = 'CreditNote'), 0),
+		       COALESCE(SUM(v) FILTER (WHERE %[3]s AND t NOT IN ('POSCart', 'SalesInvoice', 'ReturnRequest', 'CreditNote')), 0),
+		       COALESCE(SUM(v) FILTER (WHERE %[4]s), 0)
+		  FROM moved`, schema, where, here, noStore), args...).Scan(&sales, &returns, &credits, &other, &unplaced); err != nil {
+		return nil, err
+	}
+	lines := []ControlLine{{Label: "Sales in this report", Amount: PaiseToRupees(reportPaise)}}
+	for _, l := range []struct {
+		label, view string
+		paise       int64
+	}{
+		{"Not posted, or posted at another amount", "", listedPaise - reportPaise},
+		{"Returns", "returns?show=all", returns},
+		{"Credit notes", "credit-notes", credits},
+		{"Sales posted on other dates, or cancelled", "", sales - listedPaise},
+		{"Other postings", "", other},
+	} {
+		if l.paise != 0 {
+			lines = append(lines, ControlLine{Label: l.label, Amount: PaiseToRupees(l.paise), View: l.view})
+		}
+	}
+	lines = append(lines, ControlLine{Label: "Net in the ledger", Amount: PaiseToRupees(sales + returns + credits + other)})
+	if unplaced != 0 {
+		lines = append(lines, ControlLine{Label: "With no store, not counted", Amount: PaiseToRupees(unplaced)})
+	}
+	return lines, nil
+}
+
 func catSalesRegisterControls(tenantID string, p map[string]string, rows []map[string]interface{}) (*ReportControlTotals, error) {
 	schema, err := db.GetTenantSchema(tenantID)
 	if err != nil {
@@ -77,28 +182,27 @@ func catSalesRegisterControls(tenantID string, p map[string]string, rows []map[s
 	defer tx.Rollback()
 	args := []interface{}{cut}
 	window := catWindow(p, "location", &args)
-	sales := fmt.Sprintf(`(d.doctype = 'POSCart' AND d.status = 'Paid') OR (d.doctype = 'SalesInvoice' AND d.status NOT IN ('Draft', 'Cancelled'))`)
 	var summary float64
 	if err := tx.QueryRow(fmt.Sprintf(`SELECT COALESCE(SUM(CASE WHEN d.doctype = 'POSCart' THEN COALESCE(NULLIF(d.data->>'amount_paid', '')::numeric, 0)
 		ELSE COALESCE(NULLIF(d.data->>'total_amount', '')::numeric, 0) END), 0)::float8
-		FROM %s.documents d WHERE d.deleted_at IS NULL AND d.created_at <= $1 AND (%s) AND %s`, schema, sales, window), args...).Scan(&summary); err != nil {
+		FROM %s.documents d WHERE d.deleted_at IS NULL AND d.created_at <= $1 AND (%s) AND %s`, schema, catSalesSQL, window), args...).Scan(&summary); err != nil {
 		return nil, err
 	}
 	// 575.2: the amount paid and an invoice's total are to the whole rupee, so
 	// the round-off in the same voucher belongs to the sum; so does the part of an
 	// invoice still held as deferred revenue (2600).
 	accounts := salesControlAccounts(tx, schema, accountRoundOff, "2600")
-	var ledgerPaise int64
-	if err := tx.QueryRow(fmt.Sprintf(`SELECT COALESCE(SUM(p.credit), 0) - COALESCE(SUM(p.debit), 0) FROM %[1]s.gl_postings p
-		JOIN %[1]s.documents d ON d.id = p.document_id AND d.doctype = p.document_type
-		WHERE p.document_type IN ('POSCart', 'SalesInvoice') AND p.account_code = ANY($%[2]d) AND p.created_at <= $1 AND d.deleted_at IS NULL AND (%[3]s) AND %[4]s`,
-		schema, len(args)+1, sales, window), append(args, "{"+strings.Join(accounts, ",")+"}")...).Scan(&ledgerPaise); err != nil {
+	ledgerPaise, err := catSalesLedger(tx, schema, window, accounts, args)
+	if err != nil {
 		return nil, err
 	}
 	ledger := PaiseToRupees(ledgerPaise)
 	c := &ReportControlTotals{CutOff: cutOffLabel(cut), Basis: "Paid till bills (amount paid) and issued sales invoices (invoice total), for the dates and stores asked",
 		DetailTotal: sumRowField(rows, "bill_net_amount"), SummaryTotal: summary,
 		LedgerTotal: &ledger, LedgerAccounts: salesControlLabels(accounts, "5280 Round off", "2600 Deferred revenue")}
+	if c.Bridge, err = catSalesBridge(tx, schema, cut, p, accounts, RupeesToPaise(c.SummaryTotal), ledgerPaise); err != nil {
+		return nil, err
+	}
 	c.Notes = append(c.Notes, "Ledger is the revenue, output GST and round-off posted for these same bills and invoices. A difference is a sale whose posting failed or an invoice not yet posted - check POS Sale Reconciliation.")
 	return c.finish(), nil
 }
@@ -179,7 +283,9 @@ func catStockValuationControls(tenantID string, p map[string]string, rows []map[
 }
 
 // catGSTControls: the report's tax columns, the bills' and invoices' own
-// stored tax, and the output GST accounts' movement in the window.
+// stored tax, and the output GST those same sales posted - for a store as for
+// the company, and whatever day an invoice was posted on (578.8). The bridge
+// goes on to the accounts' net.
 func catGSTControls(keys ...string) ReportControlTotalsFunc {
 	return func(tenantID string, p map[string]string, rows []map[string]interface{}) (*ReportControlTotals, error) {
 		schema, err := db.GetTenantSchema(tenantID)
@@ -201,35 +307,28 @@ func catGSTControls(keys ...string) ReportControlTotalsFunc {
 		if err := tx.QueryRow(fmt.Sprintf(`SELECT COALESCE(SUM(CASE WHEN d.doctype = 'POSCart' THEN COALESCE(NULLIF(d.data->'gst_breakdown'->>'total_tax', '')::numeric, 0)
 			ELSE COALESCE(NULLIF(d.data->>'total_tax', '')::numeric, 0) END), 0)::float8
 			FROM %s.documents d WHERE d.deleted_at IS NULL AND d.created_at <= $1
-			AND ((d.doctype = 'POSCart' AND d.status = 'Paid') OR (d.doctype = 'SalesInvoice' AND d.status NOT IN ('Draft', 'Cancelled'))) AND %s`,
-			schema, window), args...).Scan(&summary); err != nil {
+			AND (%s) AND %s`,
+			schema, catSalesSQL, window), args...).Scan(&summary); err != nil {
 			return nil, err
 		}
 		c := &ReportControlTotals{CutOff: cutOffLabel(cut), Basis: "Output GST of paid till bills and issued sales invoices, for the dates and stores asked",
 			DetailTotal: detail, SummaryTotal: summary}
-		if strings.TrimSpace(p["location"]) == "" {
-			gargs := []interface{}{cut}
-			gwin := "TRUE"
-			if v := strings.TrimSpace(p["from"]); v != "" {
-				gargs = append(gargs, v)
-				gwin = fmt.Sprintf("created_at >= public.erp_day_start($%d::date)", len(gargs))
-			}
-			if v := strings.TrimSpace(p["to"]); v != "" {
-				gargs = append(gargs, v)
-				gwin += fmt.Sprintf(" AND created_at < public.erp_day_start($%d::date + 1)", len(gargs))
-			}
-			var ledgerPaise int64
-			if err := tx.QueryRow(fmt.Sprintf(`SELECT COALESCE(SUM(credit), 0) - COALESCE(SUM(debit), 0) FROM %s.gl_postings
-				WHERE account_code IN ('2200', '2201', '2202') AND document_type IN ('POSCart', 'SalesInvoice') AND created_at <= $1 AND %s`, schema, gwin),
-				gargs...).Scan(&ledgerPaise); err != nil {
-				return nil, err
-			}
-			ledger := PaiseToRupees(ledgerPaise)
-			c.LedgerTotal, c.LedgerAccounts = &ledger, []string{"2200-2202 Output GST (sales postings)"}
-		} else {
-			c.Notes = append(c.Notes, "Run for selected stores: the ledger is compared only when no store is chosen.")
+		outputGST := []string{"2200", "2201", "2202"}
+		ledgerPaise, err := catSalesLedger(tx, schema, window, outputGST, args)
+		if err != nil {
+			return nil, err
 		}
-		c.Notes = append(c.Notes, "Returns and credit notes are not in these reports (the ERP's credit notes carry no tax split); the ledger figure is sales postings only, so they do not distort it.")
+		ledger := PaiseToRupees(ledgerPaise)
+		c.LedgerTotal, c.LedgerAccounts = &ledger, []string{"2200-2202 Output GST of these sales"}
+		if c.Bridge, err = catSalesBridge(tx, schema, cut, p, outputGST, RupeesToPaise(c.SummaryTotal), ledgerPaise); err != nil {
+			return nil, err
+		}
+		unsplit, err := catUnsplitCredits(tx, schema, cut, p)
+		if err != nil {
+			return nil, err
+		}
+		c.Bridge = append(c.Bridge, unsplit...)
+		c.Notes = append(c.Notes, "Returns and credit notes are not rows of this report; what they took off is shown below.")
 		return c.finish(), nil
 	}
 }

@@ -6,7 +6,7 @@
       "method": "ANY",
       "path": "/",
       "auth": "static",
-      "source": "internal/server/routes.go:2229",
+      "source": "internal/server/routes.go:2230",
       "note": "static file server; see static_roots"
     },
     {
@@ -81,73 +81,73 @@
       "method": "GET",
       "path": "/api/v1/addon-notes/{doctype}/{id}",
       "auth": "session",
-      "source": "internal/server/routes.go:2031"
+      "source": "internal/server/routes.go:2032"
     },
     {
       "method": "GET",
-      "path": "/api/v1/addons",
-      "auth": "session",
-      "source": "internal/server/routes.go:2020"
-    },
-    {
-      "method": "POST",
       "path": "/api/v1/addons",
       "auth": "session",
       "source": "internal/server/routes.go:2021"
     },
     {
       "method": "POST",
-      "path": "/api/v1/addons/check",
+      "path": "/api/v1/addons",
       "auth": "session",
       "source": "internal/server/routes.go:2022"
     },
     {
-      "method": "GET",
-      "path": "/api/v1/addons/{id}",
+      "method": "POST",
+      "path": "/api/v1/addons/check",
       "auth": "session",
       "source": "internal/server/routes.go:2023"
     },
     {
       "method": "GET",
+      "path": "/api/v1/addons/{id}",
+      "auth": "session",
+      "source": "internal/server/routes.go:2024"
+    },
+    {
+      "method": "GET",
       "path": "/api/v1/addons/{id}/export",
       "auth": "session",
-      "source": "internal/server/routes.go:2030"
+      "source": "internal/server/routes.go:2031"
     },
     {
       "method": "POST",
       "path": "/api/v1/addons/{id}/handover",
       "auth": "session",
-      "source": "internal/server/routes.go:2028"
+      "source": "internal/server/routes.go:2029"
     },
     {
       "method": "POST",
       "path": "/api/v1/addons/{id}/pause",
       "auth": "session",
-      "source": "internal/server/routes.go:2024"
+      "source": "internal/server/routes.go:2025"
     },
     {
       "method": "POST",
       "path": "/api/v1/addons/{id}/resume",
       "auth": "session",
-      "source": "internal/server/routes.go:2025"
+      "source": "internal/server/routes.go:2026"
     },
     {
       "method": "POST",
       "path": "/api/v1/addons/{id}/revoke",
       "auth": "session",
-      "source": "internal/server/routes.go:2026"
+      "source": "internal/server/routes.go:2027"
     },
     {
       "method": "POST",
       "path": "/api/v1/addons/{id}/rollback",
       "auth": "session",
-      "source": "internal/server/routes.go:2027"
+      "source": "internal/server/routes.go:2028"
     },
     {
       "method": "POST",
       "path": "/api/v1/addons/{id}/secret",
       "auth": "session",
-      "source": "internal/server/routes.go:2029"
+      "source": "internal/server/routes.go:2030"
     },
     {
       "method": "GET",
@@ -171,127 +171,127 @@
       "method": "GET",
       "path": "/api/v1/admin/ai-photos",
       "auth": "session",
-      "source": "internal/server/routes.go:1721"
+      "source": "internal/server/routes.go:1722"
     },
     {
       "method": "POST",
       "path": "/api/v1/admin/ai-photos",
       "auth": "session",
-      "source": "internal/server/routes.go:1722"
+      "source": "internal/server/routes.go:1723"
     },
     {
       "method": "GET",
       "path": "/api/v1/admin/ai-photos/models",
       "auth": "session",
-      "source": "internal/server/routes.go:1724"
+      "source": "internal/server/routes.go:1725"
     },
     {
       "method": "POST",
       "path": "/api/v1/admin/ai-photos/test",
       "auth": "session",
-      "source": "internal/server/routes.go:1723"
+      "source": "internal/server/routes.go:1724"
     },
     {
       "method": "GET",
+      "path": "/api/v1/admin/api-credentials",
+      "auth": "session",
+      "source": "internal/server/routes.go:1985"
+    },
+    {
+      "method": "POST",
       "path": "/api/v1/admin/api-credentials",
       "auth": "session",
       "source": "internal/server/routes.go:1984"
     },
     {
-      "method": "POST",
-      "path": "/api/v1/admin/api-credentials",
-      "auth": "session",
-      "source": "internal/server/routes.go:1983"
-    },
-    {
       "method": "DELETE",
       "path": "/api/v1/admin/api-credentials/{id}",
       "auth": "session",
-      "source": "internal/server/routes.go:1986"
+      "source": "internal/server/routes.go:1987"
     },
     {
       "method": "PUT",
       "path": "/api/v1/admin/api-credentials/{id}/limits",
       "auth": "session",
-      "source": "internal/server/routes.go:1990"
+      "source": "internal/server/routes.go:1991"
     },
     {
       "method": "POST",
       "path": "/api/v1/admin/api-credentials/{id}/rotate",
       "auth": "session",
-      "source": "internal/server/routes.go:1985"
+      "source": "internal/server/routes.go:1986"
     },
     {
       "method": "GET",
       "path": "/api/v1/admin/api-credentials/{id}/traffic",
       "auth": "session",
-      "source": "internal/server/routes.go:1991"
+      "source": "internal/server/routes.go:1992"
     },
     {
       "method": "GET",
       "path": "/api/v1/admin/api-traffic",
       "auth": "session",
-      "source": "internal/server/routes.go:1992"
+      "source": "internal/server/routes.go:1993"
     },
     {
       "method": "POST",
       "path": "/api/v1/admin/audit-logs/archive",
       "auth": "session",
-      "source": "internal/server/routes.go:2098"
+      "source": "internal/server/routes.go:2099"
     },
     {
       "method": "GET",
       "path": "/api/v1/admin/audit-logs/archives",
       "auth": "session",
-      "source": "internal/server/routes.go:2099"
+      "source": "internal/server/routes.go:2100"
     },
     {
       "method": "GET",
       "path": "/api/v1/admin/audit-logs/archives/{id}",
       "auth": "session",
-      "source": "internal/server/routes.go:2100"
+      "source": "internal/server/routes.go:2101"
     },
     {
       "method": "GET",
       "path": "/api/v1/admin/audit-logs/archives/{id}/export",
       "auth": "session",
-      "source": "internal/server/routes.go:2101"
+      "source": "internal/server/routes.go:2102"
     },
     {
       "method": "POST",
       "path": "/api/v1/admin/audit-logs/archives/{id}/restore",
       "auth": "session",
-      "source": "internal/server/routes.go:2102"
+      "source": "internal/server/routes.go:2103"
     },
     {
       "method": "POST",
       "path": "/api/v1/admin/audit-logs/checkpoint",
       "auth": "session",
-      "source": "internal/server/routes.go:2092"
+      "source": "internal/server/routes.go:2093"
     },
     {
       "method": "GET",
       "path": "/api/v1/admin/audit-logs/evidence",
       "auth": "session",
-      "source": "internal/server/routes.go:2091"
+      "source": "internal/server/routes.go:2092"
     },
     {
       "method": "GET",
       "path": "/api/v1/admin/audit-logs/forensic-export",
       "auth": "session",
-      "source": "internal/server/routes.go:2104"
+      "source": "internal/server/routes.go:2105"
     },
     {
       "method": "POST",
       "path": "/api/v1/admin/audit-logs/seal-legacy",
       "auth": "session",
-      "source": "internal/server/routes.go:2093"
+      "source": "internal/server/routes.go:2094"
     },
     {
       "method": "GET",
       "path": "/api/v1/admin/audit-logs/verify",
       "auth": "session",
-      "source": "internal/server/routes.go:2087"
+      "source": "internal/server/routes.go:2088"
     },
     {
       "method": "DELETE",
@@ -309,115 +309,115 @@
       "method": "POST",
       "path": "/api/v1/admin/data-governance/masked-copy",
       "auth": "session",
-      "source": "internal/server/routes.go:2140"
+      "source": "internal/server/routes.go:2141"
     },
     {
       "method": "GET",
-      "path": "/api/v1/admin/data-governance/retention",
-      "auth": "session",
-      "source": "internal/server/routes.go:2138"
-    },
-    {
-      "method": "PUT",
       "path": "/api/v1/admin/data-governance/retention",
       "auth": "session",
       "source": "internal/server/routes.go:2139"
     },
     {
+      "method": "PUT",
+      "path": "/api/v1/admin/data-governance/retention",
+      "auth": "session",
+      "source": "internal/server/routes.go:2140"
+    },
+    {
       "method": "GET",
+      "path": "/api/v1/admin/extension/hooks",
+      "auth": "session",
+      "source": "internal/server/routes.go:1976"
+    },
+    {
+      "method": "POST",
       "path": "/api/v1/admin/extension/hooks",
       "auth": "session",
       "source": "internal/server/routes.go:1975"
     },
     {
-      "method": "POST",
-      "path": "/api/v1/admin/extension/hooks",
-      "auth": "session",
-      "source": "internal/server/routes.go:1974"
-    },
-    {
       "method": "DELETE",
       "path": "/api/v1/admin/extension/hooks/{id}",
       "auth": "session",
-      "source": "internal/server/routes.go:1976"
+      "source": "internal/server/routes.go:1977"
     },
     {
       "method": "GET",
       "path": "/api/v1/admin/extension/hooks/{id}/log",
       "auth": "session",
-      "source": "internal/server/routes.go:1977"
+      "source": "internal/server/routes.go:1978"
     },
     {
       "method": "POST",
       "path": "/api/v1/admin/extension/token",
       "auth": "session",
-      "source": "internal/server/routes.go:1978"
+      "source": "internal/server/routes.go:1979"
     },
     {
       "method": "GET",
-      "path": "/api/v1/admin/image-drive",
-      "auth": "session",
-      "source": "internal/server/routes.go:1716"
-    },
-    {
-      "method": "POST",
       "path": "/api/v1/admin/image-drive",
       "auth": "session",
       "source": "internal/server/routes.go:1717"
     },
     {
-      "method": "GET",
-      "path": "/api/v1/admin/image-drive/copy",
+      "method": "POST",
+      "path": "/api/v1/admin/image-drive",
       "auth": "session",
-      "source": "internal/server/routes.go:1736"
+      "source": "internal/server/routes.go:1718"
     },
     {
-      "method": "POST",
+      "method": "GET",
       "path": "/api/v1/admin/image-drive/copy",
       "auth": "session",
       "source": "internal/server/routes.go:1737"
     },
     {
       "method": "POST",
+      "path": "/api/v1/admin/image-drive/copy",
+      "auth": "session",
+      "source": "internal/server/routes.go:1738"
+    },
+    {
+      "method": "POST",
       "path": "/api/v1/admin/image-drive/test",
       "auth": "session",
-      "source": "internal/server/routes.go:1718"
+      "source": "internal/server/routes.go:1719"
     },
     {
       "method": "GET",
       "path": "/api/v1/admin/industries",
       "auth": "session",
-      "source": "internal/server/routes.go:2151"
+      "source": "internal/server/routes.go:2152"
     },
     {
       "method": "POST",
       "path": "/api/v1/admin/industry",
       "auth": "session",
-      "source": "internal/server/routes.go:2152"
+      "source": "internal/server/routes.go:2153"
     },
     {
       "method": "GET",
       "path": "/api/v1/admin/industry/lock",
       "auth": "session",
-      "source": "internal/server/routes.go:2153"
+      "source": "internal/server/routes.go:2154"
     },
     {
       "method": "GET",
-      "path": "/api/v1/admin/master-merges",
-      "auth": "session",
-      "source": "internal/server/routes.go:2070"
-    },
-    {
-      "method": "POST",
       "path": "/api/v1/admin/master-merges",
       "auth": "session",
       "source": "internal/server/routes.go:2071"
     },
     {
       "method": "POST",
-      "path": "/api/v1/admin/master-merges/{id}/undo",
+      "path": "/api/v1/admin/master-merges",
       "auth": "session",
       "source": "internal/server/routes.go:2072"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/admin/master-merges/{id}/undo",
+      "auth": "session",
+      "source": "internal/server/routes.go:2073"
     },
     {
       "method": "GET",
@@ -519,67 +519,67 @@
       "method": "GET",
       "path": "/api/v1/admin/modules",
       "auth": "session",
-      "source": "internal/server/routes.go:1951"
+      "source": "internal/server/routes.go:1952"
     },
     {
       "method": "GET",
       "path": "/api/v1/admin/packages",
       "auth": "session",
-      "source": "internal/server/routes.go:1956"
+      "source": "internal/server/routes.go:1957"
     },
     {
       "method": "POST",
       "path": "/api/v1/admin/patch/approve",
       "auth": "session",
-      "source": "internal/server/routes.go:1969"
+      "source": "internal/server/routes.go:1970"
     },
     {
       "method": "GET",
       "path": "/api/v1/admin/patch/proposals",
       "auth": "session",
-      "source": "internal/server/routes.go:1968"
+      "source": "internal/server/routes.go:1969"
     },
     {
       "method": "POST",
       "path": "/api/v1/admin/patch/reject",
       "auth": "session",
-      "source": "internal/server/routes.go:1970"
+      "source": "internal/server/routes.go:1971"
     },
     {
       "method": "POST",
       "path": "/api/v1/admin/privacy/legal-hold",
       "auth": "session",
-      "source": "internal/server/routes.go:2135"
+      "source": "internal/server/routes.go:2136"
     },
     {
       "method": "GET",
+      "path": "/api/v1/admin/privacy/requests",
+      "auth": "session",
+      "source": "internal/server/routes.go:2133"
+    },
+    {
+      "method": "POST",
       "path": "/api/v1/admin/privacy/requests",
       "auth": "session",
       "source": "internal/server/routes.go:2132"
     },
     {
       "method": "POST",
-      "path": "/api/v1/admin/privacy/requests",
-      "auth": "session",
-      "source": "internal/server/routes.go:2131"
-    },
-    {
-      "method": "POST",
       "path": "/api/v1/admin/privacy/requests/{id}/decide",
       "auth": "session",
-      "source": "internal/server/routes.go:2133"
+      "source": "internal/server/routes.go:2134"
     },
     {
       "method": "POST",
       "path": "/api/v1/admin/privacy/requests/{id}/execute",
       "auth": "session",
-      "source": "internal/server/routes.go:2134"
+      "source": "internal/server/routes.go:2135"
     },
     {
       "method": "GET",
       "path": "/api/v1/admin/public-api/openapi.json",
       "auth": "session",
-      "source": "internal/server/routes.go:2034"
+      "source": "internal/server/routes.go:2035"
     },
     {
       "method": "GET",
@@ -705,169 +705,169 @@
       "method": "GET",
       "path": "/api/v1/admin/sandbox-tenants",
       "auth": "session",
-      "source": "internal/server/routes.go:1919"
+      "source": "internal/server/routes.go:1920"
     },
     {
       "method": "POST",
       "path": "/api/v1/admin/sandbox-tenants",
       "auth": "session",
-      "source": "internal/server/routes.go:1918"
+      "source": "internal/server/routes.go:1919"
     },
     {
       "method": "DELETE",
       "path": "/api/v1/admin/sandbox-tenants/{id}",
       "auth": "session",
-      "source": "internal/server/routes.go:1921"
+      "source": "internal/server/routes.go:1922"
     },
     {
       "method": "POST",
       "path": "/api/v1/admin/sandbox-tenants/{id}/reset",
       "auth": "session",
-      "source": "internal/server/routes.go:1920"
+      "source": "internal/server/routes.go:1921"
     },
     {
       "method": "POST",
       "path": "/api/v1/admin/scale-test",
       "auth": "session",
-      "source": "internal/server/routes.go:1805"
+      "source": "internal/server/routes.go:1806"
     },
     {
       "method": "GET",
-      "path": "/api/v1/admin/security/access-reviews",
-      "auth": "session",
-      "source": "internal/server/routes.go:2106"
-    },
-    {
-      "method": "POST",
       "path": "/api/v1/admin/security/access-reviews",
       "auth": "session",
       "source": "internal/server/routes.go:2107"
     },
     {
       "method": "POST",
-      "path": "/api/v1/admin/security/detections/run",
+      "path": "/api/v1/admin/security/access-reviews",
       "auth": "session",
-      "source": "internal/server/routes.go:2109"
-    },
-    {
-      "method": "GET",
-      "path": "/api/v1/admin/security/export",
-      "auth": "session",
-      "source": "internal/server/routes.go:2118"
+      "source": "internal/server/routes.go:2108"
     },
     {
       "method": "POST",
+      "path": "/api/v1/admin/security/detections/run",
+      "auth": "session",
+      "source": "internal/server/routes.go:2110"
+    },
+    {
+      "method": "GET",
       "path": "/api/v1/admin/security/export",
       "auth": "session",
       "source": "internal/server/routes.go:2119"
     },
     {
       "method": "POST",
-      "path": "/api/v1/admin/security/export/backfill",
-      "auth": "session",
-      "source": "internal/server/routes.go:2121"
-    },
-    {
-      "method": "POST",
-      "path": "/api/v1/admin/security/export/test",
+      "path": "/api/v1/admin/security/export",
       "auth": "session",
       "source": "internal/server/routes.go:2120"
     },
     {
       "method": "POST",
-      "path": "/api/v1/admin/security/freeze-exports",
-      "auth": "session",
-      "source": "internal/server/routes.go:2112"
-    },
-    {
-      "method": "POST",
-      "path": "/api/v1/admin/security/freeze-integrations",
-      "auth": "session",
-      "source": "internal/server/routes.go:2113"
-    },
-    {
-      "method": "GET",
-      "path": "/api/v1/admin/security/notify/approvers",
-      "auth": "session",
-      "source": "internal/server/routes.go:2128"
-    },
-    {
-      "method": "POST",
-      "path": "/api/v1/admin/security/notify/decide",
-      "auth": "session",
-      "source": "internal/server/routes.go:2126"
-    },
-    {
-      "method": "GET",
-      "path": "/api/v1/admin/security/notify/decisions",
-      "auth": "session",
-      "source": "internal/server/routes.go:2124"
-    },
-    {
-      "method": "POST",
-      "path": "/api/v1/admin/security/notify/incidents",
-      "auth": "session",
-      "source": "internal/server/routes.go:2125"
-    },
-    {
-      "method": "GET",
-      "path": "/api/v1/admin/security/notify/matrix",
+      "path": "/api/v1/admin/security/export/backfill",
       "auth": "session",
       "source": "internal/server/routes.go:2122"
     },
     {
       "method": "POST",
+      "path": "/api/v1/admin/security/export/test",
+      "auth": "session",
+      "source": "internal/server/routes.go:2121"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/admin/security/freeze-exports",
+      "auth": "session",
+      "source": "internal/server/routes.go:2113"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/admin/security/freeze-integrations",
+      "auth": "session",
+      "source": "internal/server/routes.go:2114"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/admin/security/notify/approvers",
+      "auth": "session",
+      "source": "internal/server/routes.go:2129"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/admin/security/notify/decide",
+      "auth": "session",
+      "source": "internal/server/routes.go:2127"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/admin/security/notify/decisions",
+      "auth": "session",
+      "source": "internal/server/routes.go:2125"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/admin/security/notify/incidents",
+      "auth": "session",
+      "source": "internal/server/routes.go:2126"
+    },
+    {
+      "method": "GET",
       "path": "/api/v1/admin/security/notify/matrix",
       "auth": "session",
       "source": "internal/server/routes.go:2123"
     },
     {
       "method": "POST",
+      "path": "/api/v1/admin/security/notify/matrix",
+      "auth": "session",
+      "source": "internal/server/routes.go:2124"
+    },
+    {
+      "method": "POST",
       "path": "/api/v1/admin/security/notify/review",
       "auth": "session",
-      "source": "internal/server/routes.go:2127"
+      "source": "internal/server/routes.go:2128"
     },
     {
       "method": "GET",
       "path": "/api/v1/admin/security/posture",
       "auth": "session",
-      "source": "internal/server/routes.go:2105"
+      "source": "internal/server/routes.go:2106"
     },
     {
       "method": "POST",
       "path": "/api/v1/admin/security/read-only",
       "auth": "session",
-      "source": "internal/server/routes.go:2114"
+      "source": "internal/server/routes.go:2115"
     },
     {
       "method": "GET",
       "path": "/api/v1/admin/security/sessions",
       "auth": "session",
-      "source": "internal/server/routes.go:2115"
+      "source": "internal/server/routes.go:2116"
     },
     {
       "method": "POST",
       "path": "/api/v1/admin/security/sessions/end",
       "auth": "session",
-      "source": "internal/server/routes.go:2116"
+      "source": "internal/server/routes.go:2117"
     },
     {
       "method": "POST",
       "path": "/api/v1/admin/security/sign-out-all",
       "auth": "session",
-      "source": "internal/server/routes.go:2111"
+      "source": "internal/server/routes.go:2112"
     },
     {
       "method": "POST",
       "path": "/api/v1/admin/security/sign-out-user",
       "auth": "session",
-      "source": "internal/server/routes.go:2110"
+      "source": "internal/server/routes.go:2111"
     },
     {
       "method": "GET",
       "path": "/api/v1/admin/security/trail",
       "auth": "session",
-      "source": "internal/server/routes.go:2108"
+      "source": "internal/server/routes.go:2109"
     },
     {
       "method": "GET",
@@ -933,37 +933,37 @@
       "method": "GET",
       "path": "/api/v1/admin/tenant-usage",
       "auth": "session",
-      "source": "internal/server/routes.go:1948"
+      "source": "internal/server/routes.go:1949"
     },
     {
       "method": "POST",
       "path": "/api/v1/admin/tenant/feature-flag",
       "auth": "session",
-      "source": "internal/server/routes.go:1925"
+      "source": "internal/server/routes.go:1926"
     },
     {
       "method": "POST",
       "path": "/api/v1/admin/tenant/host-slug",
       "auth": "session",
-      "source": "internal/server/routes.go:1961"
+      "source": "internal/server/routes.go:1962"
     },
     {
       "method": "POST",
       "path": "/api/v1/admin/tenant/module-entitlement",
       "auth": "session",
-      "source": "internal/server/routes.go:1953"
+      "source": "internal/server/routes.go:1954"
     },
     {
       "method": "GET",
       "path": "/api/v1/admin/tenant/module-entitlements",
       "auth": "session",
-      "source": "internal/server/routes.go:1952"
+      "source": "internal/server/routes.go:1953"
     },
     {
       "method": "POST",
       "path": "/api/v1/admin/tenant/package",
       "auth": "session",
-      "source": "internal/server/routes.go:1957"
+      "source": "internal/server/routes.go:1958"
     },
     {
       "method": "POST",
@@ -975,19 +975,19 @@
       "method": "POST",
       "path": "/api/v1/admin/tenant/provision",
       "auth": "session",
-      "source": "internal/server/routes.go:1924"
+      "source": "internal/server/routes.go:1925"
     },
     {
       "method": "GET",
       "path": "/api/v1/admin/tenant/version",
       "auth": "session",
-      "source": "internal/server/routes.go:1964"
+      "source": "internal/server/routes.go:1965"
     },
     {
       "method": "GET",
       "path": "/api/v1/admin/tenants",
       "auth": "session",
-      "source": "internal/server/routes.go:1927"
+      "source": "internal/server/routes.go:1928"
     },
     {
       "method": "GET",
@@ -1047,151 +1047,151 @@
       "method": "GET",
       "path": "/api/v1/api-access/attention",
       "auth": "session",
-      "source": "internal/server/routes.go:2017"
+      "source": "internal/server/routes.go:2018"
     },
     {
       "method": "GET",
-      "path": "/api/v1/api-access/keys",
-      "auth": "session",
-      "source": "internal/server/routes.go:1995"
-    },
-    {
-      "method": "POST",
       "path": "/api/v1/api-access/keys",
       "auth": "session",
       "source": "internal/server/routes.go:1996"
     },
     {
+      "method": "POST",
+      "path": "/api/v1/api-access/keys",
+      "auth": "session",
+      "source": "internal/server/routes.go:1997"
+    },
+    {
       "method": "DELETE",
       "path": "/api/v1/api-access/keys/{id}",
       "auth": "session",
-      "source": "internal/server/routes.go:2001"
+      "source": "internal/server/routes.go:2002"
     },
     {
       "method": "GET",
       "path": "/api/v1/api-access/keys/{id}",
       "auth": "session",
-      "source": "internal/server/routes.go:1997"
+      "source": "internal/server/routes.go:1998"
     },
     {
       "method": "GET",
       "path": "/api/v1/api-access/keys/{id}/activity",
       "auth": "session",
-      "source": "internal/server/routes.go:2003"
+      "source": "internal/server/routes.go:2004"
     },
     {
       "method": "POST",
       "path": "/api/v1/api-access/keys/{id}/fix",
       "auth": "session",
-      "source": "internal/server/routes.go:2018"
+      "source": "internal/server/routes.go:2019"
     },
     {
       "method": "PUT",
       "path": "/api/v1/api-access/keys/{id}/limits",
       "auth": "session",
-      "source": "internal/server/routes.go:1998"
+      "source": "internal/server/routes.go:1999"
     },
     {
       "method": "PUT",
       "path": "/api/v1/api-access/keys/{id}/modules",
       "auth": "session",
-      "source": "internal/server/routes.go:1999"
+      "source": "internal/server/routes.go:2000"
     },
     {
       "method": "GET",
       "path": "/api/v1/api-access/keys/{id}/openapi.json",
       "auth": "session",
-      "source": "internal/server/routes.go:2005"
+      "source": "internal/server/routes.go:2006"
     },
     {
       "method": "GET",
       "path": "/api/v1/api-access/keys/{id}/openapi.pdf",
       "auth": "session",
-      "source": "internal/server/routes.go:2007"
+      "source": "internal/server/routes.go:2008"
     },
     {
       "method": "GET",
       "path": "/api/v1/api-access/keys/{id}/postman.json",
       "auth": "session",
-      "source": "internal/server/routes.go:2008"
+      "source": "internal/server/routes.go:2009"
     },
     {
       "method": "POST",
       "path": "/api/v1/api-access/keys/{id}/rotate",
       "auth": "session",
-      "source": "internal/server/routes.go:2000"
+      "source": "internal/server/routes.go:2001"
     },
     {
       "method": "DELETE",
       "path": "/api/v1/api-access/keys/{id}/share-docs",
       "auth": "session",
-      "source": "internal/server/routes.go:2011"
+      "source": "internal/server/routes.go:2012"
     },
     {
       "method": "GET",
-      "path": "/api/v1/api-access/keys/{id}/share-docs",
-      "auth": "session",
-      "source": "internal/server/routes.go:2009"
-    },
-    {
-      "method": "POST",
       "path": "/api/v1/api-access/keys/{id}/share-docs",
       "auth": "session",
       "source": "internal/server/routes.go:2010"
     },
     {
       "method": "POST",
-      "path": "/api/v1/api-access/keys/{id}/take-over",
+      "path": "/api/v1/api-access/keys/{id}/share-docs",
       "auth": "session",
-      "source": "internal/server/routes.go:2002"
-    },
-    {
-      "method": "GET",
-      "path": "/api/v1/api-access/keys/{id}/webhooks",
-      "auth": "session",
-      "source": "internal/server/routes.go:2012"
+      "source": "internal/server/routes.go:2011"
     },
     {
       "method": "POST",
+      "path": "/api/v1/api-access/keys/{id}/take-over",
+      "auth": "session",
+      "source": "internal/server/routes.go:2003"
+    },
+    {
+      "method": "GET",
       "path": "/api/v1/api-access/keys/{id}/webhooks",
       "auth": "session",
       "source": "internal/server/routes.go:2013"
     },
     {
-      "method": "GET",
-      "path": "/api/v1/api-access/keys/{id}/webhooks/deliveries",
-      "auth": "session",
-      "source": "internal/server/routes.go:2015"
-    },
-    {
       "method": "POST",
-      "path": "/api/v1/api-access/keys/{id}/webhooks/deliveries/{d}/resend",
-      "auth": "session",
-      "source": "internal/server/routes.go:2016"
-    },
-    {
-      "method": "DELETE",
-      "path": "/api/v1/api-access/keys/{id}/webhooks/{sub}",
+      "path": "/api/v1/api-access/keys/{id}/webhooks",
       "auth": "session",
       "source": "internal/server/routes.go:2014"
     },
     {
       "method": "GET",
+      "path": "/api/v1/api-access/keys/{id}/webhooks/deliveries",
+      "auth": "session",
+      "source": "internal/server/routes.go:2016"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/api-access/keys/{id}/webhooks/deliveries/{d}/resend",
+      "auth": "session",
+      "source": "internal/server/routes.go:2017"
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/v1/api-access/keys/{id}/webhooks/{sub}",
+      "auth": "session",
+      "source": "internal/server/routes.go:2015"
+    },
+    {
+      "method": "GET",
       "path": "/api/v1/api-access/modules",
       "auth": "session",
-      "source": "internal/server/routes.go:1994"
+      "source": "internal/server/routes.go:1995"
     },
     {
       "method": "GET",
       "path": "/api/v1/api-access/openapi.json",
       "auth": "session",
-      "source": "internal/server/routes.go:2004"
+      "source": "internal/server/routes.go:2005"
     },
     {
       "method": "GET",
       "path": "/api/v1/api-access/openapi.pdf",
       "auth": "session",
-      "source": "internal/server/routes.go:2006"
+      "source": "internal/server/routes.go:2007"
     },
     {
       "method": "POST",
@@ -1239,115 +1239,115 @@
       "method": "POST",
       "path": "/api/v1/assets/adjust",
       "auth": "session",
-      "source": "internal/server/routes.go:1302"
+      "source": "internal/server/routes.go:1303"
     },
     {
       "method": "POST",
       "path": "/api/v1/assets/capitalize",
       "auth": "session",
-      "source": "internal/server/routes.go:1291"
+      "source": "internal/server/routes.go:1292"
     },
     {
       "method": "POST",
       "path": "/api/v1/assets/cwip/capitalize",
       "auth": "session",
-      "source": "internal/server/routes.go:1300"
+      "source": "internal/server/routes.go:1301"
     },
     {
       "method": "POST",
       "path": "/api/v1/assets/cwip/start",
       "auth": "session",
-      "source": "internal/server/routes.go:1299"
+      "source": "internal/server/routes.go:1300"
     },
     {
       "method": "POST",
       "path": "/api/v1/assets/depreciation/run",
       "auth": "session",
-      "source": "internal/server/routes.go:1295"
+      "source": "internal/server/routes.go:1296"
     },
     {
       "method": "POST",
       "path": "/api/v1/assets/dispose",
       "auth": "session",
-      "source": "internal/server/routes.go:1293"
+      "source": "internal/server/routes.go:1294"
     },
     {
       "method": "POST",
       "path": "/api/v1/assets/leases/run",
       "auth": "session",
-      "source": "internal/server/routes.go:1298"
+      "source": "internal/server/routes.go:1299"
     },
     {
       "method": "POST",
       "path": "/api/v1/assets/leases/{id}/activate",
       "auth": "session",
-      "source": "internal/server/routes.go:1297"
+      "source": "internal/server/routes.go:1298"
     },
     {
       "method": "GET",
       "path": "/api/v1/assets/register",
       "auth": "session",
-      "source": "internal/server/routes.go:1289"
+      "source": "internal/server/routes.go:1290"
     },
     {
       "method": "POST",
       "path": "/api/v1/assets/transfer",
       "auth": "session",
-      "source": "internal/server/routes.go:1292"
+      "source": "internal/server/routes.go:1293"
     },
     {
       "method": "GET",
       "path": "/api/v1/assets/{id}/cwip",
       "auth": "session",
-      "source": "internal/server/routes.go:1301"
+      "source": "internal/server/routes.go:1302"
     },
     {
       "method": "GET",
       "path": "/api/v1/assets/{id}/disposal-preview",
       "auth": "session",
-      "source": "internal/server/routes.go:1294"
+      "source": "internal/server/routes.go:1295"
     },
     {
       "method": "GET",
       "path": "/api/v1/assets/{id}/lifecycle",
       "auth": "session",
-      "source": "internal/server/routes.go:1290"
+      "source": "internal/server/routes.go:1291"
     },
     {
       "method": "DELETE",
       "path": "/api/v1/attachments/file/{attachmentID}",
       "auth": "session",
-      "source": "internal/server/routes.go:1316"
+      "source": "internal/server/routes.go:1317"
     },
     {
       "method": "GET",
       "path": "/api/v1/attachments/file/{attachmentID}",
       "auth": "session",
-      "source": "internal/server/routes.go:1315"
+      "source": "internal/server/routes.go:1316"
     },
     {
       "method": "POST",
       "path": "/api/v1/attachments/file/{attachmentID}/remove",
       "auth": "session",
-      "source": "internal/server/routes.go:1317"
+      "source": "internal/server/routes.go:1318"
     },
     {
       "method": "GET",
       "path": "/api/v1/attachments/{doctype}",
       "auth": "session",
-      "source": "internal/server/routes.go:1314"
+      "source": "internal/server/routes.go:1315"
     },
     {
       "method": "GET",
       "path": "/api/v1/attachments/{doctype}/{id}",
       "auth": "session",
-      "source": "internal/server/routes.go:1313"
+      "source": "internal/server/routes.go:1314"
     },
     {
       "method": "POST",
       "path": "/api/v1/attachments/{doctype}/{id}",
       "auth": "session",
-      "source": "internal/server/routes.go:1312"
+      "source": "internal/server/routes.go:1313"
     },
     {
       "method": "POST",
@@ -1431,133 +1431,133 @@
       "method": "GET",
       "path": "/api/v1/cities",
       "auth": "session",
-      "source": "internal/server/routes.go:2156"
+      "source": "internal/server/routes.go:2157"
     },
     {
       "method": "GET",
+      "path": "/api/v1/clevertap/credentials",
+      "auth": "session",
+      "source": "internal/server/routes.go:1899"
+    },
+    {
+      "method": "POST",
       "path": "/api/v1/clevertap/credentials",
       "auth": "session",
       "source": "internal/server/routes.go:1898"
     },
     {
-      "method": "POST",
-      "path": "/api/v1/clevertap/credentials",
-      "auth": "session",
-      "source": "internal/server/routes.go:1897"
-    },
-    {
       "method": "GET",
       "path": "/api/v1/clevertap/logs",
       "auth": "session",
-      "source": "internal/server/routes.go:1899"
+      "source": "internal/server/routes.go:1900"
     },
     {
       "method": "ANY",
       "path": "/api/v1/crm/appointments",
       "auth": "session",
-      "source": "internal/server/routes.go:1378"
+      "source": "internal/server/routes.go:1379"
     },
     {
       "method": "ANY",
       "path": "/api/v1/crm/appointments/{id}/{action}",
       "auth": "session",
-      "source": "internal/server/routes.go:1379"
+      "source": "internal/server/routes.go:1380"
     },
     {
       "method": "ANY",
       "path": "/api/v1/crm/campaign-runs/{id}/{action}",
       "auth": "session",
-      "source": "internal/server/routes.go:1355"
+      "source": "internal/server/routes.go:1356"
     },
     {
       "method": "ANY",
       "path": "/api/v1/crm/campaigns",
       "auth": "session",
-      "source": "internal/server/routes.go:1352"
+      "source": "internal/server/routes.go:1353"
     },
     {
       "method": "ANY",
       "path": "/api/v1/crm/campaigns/{id}",
       "auth": "session",
-      "source": "internal/server/routes.go:1353"
+      "source": "internal/server/routes.go:1354"
     },
     {
       "method": "ANY",
       "path": "/api/v1/crm/campaigns/{id}/{part}",
       "auth": "session",
-      "source": "internal/server/routes.go:1354"
+      "source": "internal/server/routes.go:1355"
     },
     {
       "method": "ANY",
       "path": "/api/v1/crm/conversations",
       "auth": "session",
-      "source": "internal/server/routes.go:1367"
+      "source": "internal/server/routes.go:1368"
     },
     {
       "method": "ANY",
       "path": "/api/v1/crm/conversations/{id}",
       "auth": "session",
-      "source": "internal/server/routes.go:1368"
+      "source": "internal/server/routes.go:1369"
     },
     {
       "method": "ANY",
       "path": "/api/v1/crm/conversations/{id}/{part}",
       "auth": "session",
-      "source": "internal/server/routes.go:1369"
+      "source": "internal/server/routes.go:1370"
     },
     {
       "method": "POST",
       "path": "/api/v1/crm/customer/merge",
       "auth": "session",
-      "source": "internal/server/routes.go:1333"
+      "source": "internal/server/routes.go:1334"
     },
     {
       "method": "GET",
       "path": "/api/v1/crm/customers",
       "auth": "session",
-      "source": "internal/server/routes.go:1338"
+      "source": "internal/server/routes.go:1339"
     },
     {
       "method": "ANY",
       "path": "/api/v1/crm/customers/{id}",
       "auth": "session",
-      "source": "internal/server/routes.go:1339"
+      "source": "internal/server/routes.go:1340"
     },
     {
       "method": "ANY",
       "path": "/api/v1/crm/customers/{id}/{part}",
       "auth": "session",
-      "source": "internal/server/routes.go:1340"
+      "source": "internal/server/routes.go:1341"
     },
     {
       "method": "GET",
       "path": "/api/v1/crm/dashboard",
       "auth": "session",
-      "source": "internal/server/routes.go:1337"
+      "source": "internal/server/routes.go:1338"
     },
     {
       "method": "GET",
       "path": "/api/v1/crm/duplicates",
       "auth": "session",
-      "source": "internal/server/routes.go:1341"
+      "source": "internal/server/routes.go:1342"
     },
     {
       "method": "ANY",
       "path": "/api/v1/crm/holds",
       "auth": "session",
-      "source": "internal/server/routes.go:1380"
+      "source": "internal/server/routes.go:1381"
     },
     {
       "method": "ANY",
       "path": "/api/v1/crm/holds/{id}/{action}",
       "auth": "session",
-      "source": "internal/server/routes.go:1381"
+      "source": "internal/server/routes.go:1382"
     },
     {
       "method": "ANY",
       "path": "/api/v1/crm/hooks/email",
       "auth": "public",
-      "source": "internal/server/routes.go:1397"
+      "source": "internal/server/routes.go:1398"
     },
     {
       "method": "ANY",
@@ -1569,109 +1569,109 @@
       "method": "ANY",
       "path": "/api/v1/crm/hooks/sms",
       "auth": "public",
-      "source": "internal/server/routes.go:1396"
+      "source": "internal/server/routes.go:1397"
     },
     {
       "method": "ANY",
       "path": "/api/v1/crm/hooks/webhook",
       "auth": "public",
-      "source": "internal/server/routes.go:1398"
+      "source": "internal/server/routes.go:1399"
     },
     {
       "method": "ANY",
       "path": "/api/v1/crm/hooks/whatsapp",
       "auth": "public",
-      "source": "internal/server/routes.go:1395"
+      "source": "internal/server/routes.go:1396"
     },
     {
       "method": "ANY",
       "path": "/api/v1/crm/journeys",
       "auth": "session",
-      "source": "internal/server/routes.go:1358"
+      "source": "internal/server/routes.go:1359"
     },
     {
       "method": "ANY",
       "path": "/api/v1/crm/journeys/{id}",
       "auth": "session",
-      "source": "internal/server/routes.go:1359"
+      "source": "internal/server/routes.go:1360"
     },
     {
       "method": "ANY",
       "path": "/api/v1/crm/journeys/{id}/{part}",
       "auth": "session",
-      "source": "internal/server/routes.go:1360"
+      "source": "internal/server/routes.go:1361"
     },
     {
       "method": "ANY",
       "path": "/api/v1/crm/leads",
       "auth": "session",
-      "source": "internal/server/routes.go:1383"
+      "source": "internal/server/routes.go:1384"
     },
     {
       "method": "ANY",
       "path": "/api/v1/crm/leads/{id}",
       "auth": "session",
-      "source": "internal/server/routes.go:1384"
+      "source": "internal/server/routes.go:1385"
     },
     {
       "method": "ANY",
       "path": "/api/v1/crm/leads/{id}/{part}",
       "auth": "session",
-      "source": "internal/server/routes.go:1385"
+      "source": "internal/server/routes.go:1386"
     },
     {
       "method": "ANY",
       "path": "/api/v1/crm/lifecycle",
       "auth": "session",
-      "source": "internal/server/routes.go:1346"
+      "source": "internal/server/routes.go:1347"
     },
     {
       "method": "ANY",
       "path": "/api/v1/crm/lists",
       "auth": "session",
-      "source": "internal/server/routes.go:1345"
+      "source": "internal/server/routes.go:1346"
     },
     {
       "method": "POST",
       "path": "/api/v1/crm/loyalty-redemption/initiate",
       "auth": "session",
-      "source": "internal/server/routes.go:1330"
+      "source": "internal/server/routes.go:1331"
     },
     {
       "method": "POST",
       "path": "/api/v1/crm/loyalty-redemption/verify",
       "auth": "session",
-      "source": "internal/server/routes.go:1331"
+      "source": "internal/server/routes.go:1332"
     },
     {
       "method": "ANY",
       "path": "/api/v1/crm/loyalty-tier-rules",
       "auth": "session",
-      "source": "internal/server/routes.go:1327"
+      "source": "internal/server/routes.go:1328"
     },
     {
       "method": "POST",
       "path": "/api/v1/crm/merges",
       "auth": "session",
-      "source": "internal/server/routes.go:1342"
+      "source": "internal/server/routes.go:1343"
     },
     {
       "method": "ANY",
       "path": "/api/v1/crm/messages",
       "auth": "session",
-      "source": "internal/server/routes.go:1356"
+      "source": "internal/server/routes.go:1357"
     },
     {
       "method": "ANY",
       "path": "/api/v1/crm/messages/{id}/{part}",
       "auth": "session",
-      "source": "internal/server/routes.go:1357"
+      "source": "internal/server/routes.go:1358"
     },
     {
       "method": "GET",
       "path": "/api/v1/crm/meta",
       "auth": "session",
-      "source": "internal/server/routes.go:1336"
+      "source": "internal/server/routes.go:1337"
     },
     {
       "method": "ANY",
@@ -1701,43 +1701,43 @@
       "method": "ANY",
       "path": "/api/v1/crm/opportunities",
       "auth": "session",
-      "source": "internal/server/routes.go:1386"
+      "source": "internal/server/routes.go:1387"
     },
     {
       "method": "ANY",
       "path": "/api/v1/crm/opportunities/{id}",
       "auth": "session",
-      "source": "internal/server/routes.go:1387"
+      "source": "internal/server/routes.go:1388"
     },
     {
       "method": "ANY",
       "path": "/api/v1/crm/opportunities/{id}/{part}",
       "auth": "session",
-      "source": "internal/server/routes.go:1388"
+      "source": "internal/server/routes.go:1389"
     },
     {
       "method": "ANY",
       "path": "/api/v1/crm/pipeline/{part}",
       "auth": "session",
-      "source": "internal/server/routes.go:1382"
+      "source": "internal/server/routes.go:1383"
     },
     {
       "method": "ANY",
       "path": "/api/v1/crm/public/feedback",
       "auth": "public",
-      "source": "internal/server/routes.go:1394"
+      "source": "internal/server/routes.go:1395"
     },
     {
       "method": "ANY",
       "path": "/api/v1/crm/public/preferences",
       "auth": "public",
-      "source": "internal/server/routes.go:1392"
+      "source": "internal/server/routes.go:1393"
     },
     {
       "method": "POST",
       "path": "/api/v1/crm/public/unsubscribe",
       "auth": "public",
-      "source": "internal/server/routes.go:1393"
+      "source": "internal/server/routes.go:1394"
     },
     {
       "method": "GET",
@@ -1749,25 +1749,25 @@
       "method": "ANY",
       "path": "/api/v1/crm/referrals",
       "auth": "session",
-      "source": "internal/server/routes.go:1371"
+      "source": "internal/server/routes.go:1372"
     },
     {
       "method": "ANY",
       "path": "/api/v1/crm/referrals/{id}/{part}",
       "auth": "session",
-      "source": "internal/server/routes.go:1372"
+      "source": "internal/server/routes.go:1373"
     },
     {
       "method": "ANY",
       "path": "/api/v1/crm/segments",
       "auth": "session",
-      "source": "internal/server/routes.go:1343"
+      "source": "internal/server/routes.go:1344"
     },
     {
       "method": "ANY",
       "path": "/api/v1/crm/segments/{id}",
       "auth": "session",
-      "source": "internal/server/routes.go:1344"
+      "source": "internal/server/routes.go:1345"
     },
     {
       "method": "GET",
@@ -1779,13 +1779,13 @@
       "method": "ANY",
       "path": "/api/v1/crm/senders",
       "auth": "session",
-      "source": "internal/server/routes.go:1350"
+      "source": "internal/server/routes.go:1351"
     },
     {
       "method": "ANY",
       "path": "/api/v1/crm/senders/{id}",
       "auth": "session",
-      "source": "internal/server/routes.go:1351"
+      "source": "internal/server/routes.go:1352"
     },
     {
       "method": "POST",
@@ -1797,103 +1797,103 @@
       "method": "ANY",
       "path": "/api/v1/crm/stores/{store}/slots",
       "auth": "session",
-      "source": "internal/server/routes.go:1376"
+      "source": "internal/server/routes.go:1377"
     },
     {
       "method": "GET",
       "path": "/api/v1/crm/stores/{store}/slots/{day}",
       "auth": "session",
-      "source": "internal/server/routes.go:1377"
+      "source": "internal/server/routes.go:1378"
     },
     {
       "method": "ANY",
       "path": "/api/v1/crm/surveys",
       "auth": "session",
-      "source": "internal/server/routes.go:1361"
+      "source": "internal/server/routes.go:1362"
     },
     {
       "method": "ANY",
       "path": "/api/v1/crm/surveys/{id}",
       "auth": "session",
-      "source": "internal/server/routes.go:1362"
+      "source": "internal/server/routes.go:1363"
     },
     {
       "method": "ANY",
       "path": "/api/v1/crm/surveys/{id}/{part}",
       "auth": "session",
-      "source": "internal/server/routes.go:1363"
+      "source": "internal/server/routes.go:1364"
     },
     {
       "method": "ANY",
       "path": "/api/v1/crm/tasks",
       "auth": "session",
-      "source": "internal/server/routes.go:1373"
+      "source": "internal/server/routes.go:1374"
     },
     {
       "method": "ANY",
       "path": "/api/v1/crm/tasks/{id}",
       "auth": "session",
-      "source": "internal/server/routes.go:1374"
+      "source": "internal/server/routes.go:1375"
     },
     {
       "method": "ANY",
       "path": "/api/v1/crm/tasks/{id}/{action}",
       "auth": "session",
-      "source": "internal/server/routes.go:1375"
+      "source": "internal/server/routes.go:1376"
     },
     {
       "method": "ANY",
       "path": "/api/v1/crm/templates",
       "auth": "session",
-      "source": "internal/server/routes.go:1347"
+      "source": "internal/server/routes.go:1348"
     },
     {
       "method": "ANY",
       "path": "/api/v1/crm/templates/{id}",
       "auth": "session",
-      "source": "internal/server/routes.go:1348"
+      "source": "internal/server/routes.go:1349"
     },
     {
       "method": "ANY",
       "path": "/api/v1/crm/templates/{id}/{part}",
       "auth": "session",
-      "source": "internal/server/routes.go:1349"
+      "source": "internal/server/routes.go:1350"
     },
     {
       "method": "ANY",
       "path": "/api/v1/crm/tickets",
       "auth": "session",
-      "source": "internal/server/routes.go:1364"
+      "source": "internal/server/routes.go:1365"
     },
     {
       "method": "ANY",
       "path": "/api/v1/crm/tickets/{id}",
       "auth": "session",
-      "source": "internal/server/routes.go:1365"
+      "source": "internal/server/routes.go:1366"
     },
     {
       "method": "ANY",
       "path": "/api/v1/crm/tickets/{id}/{part}",
       "auth": "session",
-      "source": "internal/server/routes.go:1366"
+      "source": "internal/server/routes.go:1367"
     },
     {
       "method": "POST",
       "path": "/api/v1/crm/voucher-holds/{action}",
       "auth": "session",
-      "source": "internal/server/routes.go:1370"
+      "source": "internal/server/routes.go:1371"
     },
     {
       "method": "POST",
       "path": "/api/v1/crm/voucher/redeem",
       "auth": "session",
-      "source": "internal/server/routes.go:1326"
+      "source": "internal/server/routes.go:1327"
     },
     {
       "method": "POST",
       "path": "/api/v1/crm/voucher/validate",
       "auth": "session",
-      "source": "internal/server/routes.go:1325"
+      "source": "internal/server/routes.go:1326"
     },
     {
       "method": "GET",
@@ -1977,19 +1977,19 @@
       "method": "GET",
       "path": "/api/v1/data-quality",
       "auth": "session",
-      "source": "internal/server/routes.go:2141"
+      "source": "internal/server/routes.go:2142"
     },
     {
       "method": "POST",
       "path": "/api/v1/data-quality/scan",
       "auth": "session",
-      "source": "internal/server/routes.go:2142"
+      "source": "internal/server/routes.go:2143"
     },
     {
       "method": "POST",
       "path": "/api/v1/data-quality/{id}/status",
       "auth": "session",
-      "source": "internal/server/routes.go:2143"
+      "source": "internal/server/routes.go:2144"
     },
     {
       "method": "GET",
@@ -2001,7 +2001,7 @@
       "method": "ANY",
       "path": "/api/v1/debug/panic",
       "auth": "session",
-      "source": "internal/server/routes.go:2193",
+      "source": "internal/server/routes.go:2194",
       "note": "registered only when ENV is not production (49.1.2)"
     },
     {
@@ -2020,7 +2020,7 @@
       "method": "GET",
       "path": "/api/v1/doc/{doctype}/meta",
       "auth": "session",
-      "source": "internal/server/routes.go:2060"
+      "source": "internal/server/routes.go:2061"
     },
     {
       "method": "ANY",
@@ -2092,19 +2092,19 @@
       "method": "POST",
       "path": "/api/v1/expenses/advance/pay",
       "auth": "session",
-      "source": "internal/server/routes.go:1307"
+      "source": "internal/server/routes.go:1308"
     },
     {
       "method": "POST",
       "path": "/api/v1/expenses/pay",
       "auth": "session",
-      "source": "internal/server/routes.go:1306"
+      "source": "internal/server/routes.go:1307"
     },
     {
       "method": "POST",
       "path": "/api/v1/expenses/verify",
       "auth": "session",
-      "source": "internal/server/routes.go:1305"
+      "source": "internal/server/routes.go:1306"
     },
     {
       "method": "POST",
@@ -2446,13 +2446,13 @@
       "method": "POST",
       "path": "/api/v1/finance/summary-invoices",
       "auth": "session",
-      "source": "internal/server/routes.go:1787"
+      "source": "internal/server/routes.go:1788"
     },
     {
       "method": "GET",
       "path": "/api/v1/finance/summary-invoices/preview",
       "auth": "session",
-      "source": "internal/server/routes.go:1786"
+      "source": "internal/server/routes.go:1787"
     },
     {
       "method": "GET",
@@ -2524,19 +2524,19 @@
       "method": "POST",
       "path": "/api/v1/finance/vendor-credit-note/{id}/post",
       "auth": "session",
-      "source": "internal/server/routes.go:1738"
+      "source": "internal/server/routes.go:1739"
     },
     {
       "method": "POST",
       "path": "/api/v1/fulfillment/return",
       "auth": "session",
-      "source": "internal/server/routes.go:1594"
+      "source": "internal/server/routes.go:1595"
     },
     {
       "method": "POST",
       "path": "/api/v1/fulfillment/task/transition",
       "auth": "session",
-      "source": "internal/server/routes.go:1593"
+      "source": "internal/server/routes.go:1594"
     },
     {
       "method": "GET",
@@ -2596,79 +2596,79 @@
       "method": "GET",
       "path": "/api/v1/grn-steps",
       "auth": "session",
-      "source": "internal/server/routes.go:1665"
+      "source": "internal/server/routes.go:1666"
     },
     {
       "method": "GET",
       "path": "/api/v1/grn-steps/open-pos",
       "auth": "session",
-      "source": "internal/server/routes.go:1666"
+      "source": "internal/server/routes.go:1667"
     },
     {
       "method": "GET",
       "path": "/api/v1/grn-steps/{id}",
       "auth": "session",
-      "source": "internal/server/routes.go:1667"
+      "source": "internal/server/routes.go:1668"
     },
     {
       "method": "GET",
       "path": "/api/v1/grn-steps/{id}/charges",
       "auth": "session",
-      "source": "internal/server/routes.go:1668"
+      "source": "internal/server/routes.go:1669"
     },
     {
       "method": "POST",
       "path": "/api/v1/grn-steps/{id}/correct",
       "auth": "session",
-      "source": "internal/server/routes.go:1678"
+      "source": "internal/server/routes.go:1679"
     },
     {
       "method": "POST",
       "path": "/api/v1/grn-steps/{id}/pay",
       "auth": "session",
-      "source": "internal/server/routes.go:1677"
+      "source": "internal/server/routes.go:1678"
     },
     {
       "method": "GET",
-      "path": "/api/v1/grn-steps/{id}/piece-codes",
-      "auth": "session",
-      "source": "internal/server/routes.go:1671"
-    },
-    {
-      "method": "POST",
       "path": "/api/v1/grn-steps/{id}/piece-codes",
       "auth": "session",
       "source": "internal/server/routes.go:1672"
     },
     {
       "method": "POST",
+      "path": "/api/v1/grn-steps/{id}/piece-codes",
+      "auth": "session",
+      "source": "internal/server/routes.go:1673"
+    },
+    {
+      "method": "POST",
       "path": "/api/v1/grn-steps/{id}/post-all",
       "auth": "session",
-      "source": "internal/server/routes.go:1676"
+      "source": "internal/server/routes.go:1677"
     },
     {
       "method": "POST",
       "path": "/api/v1/grn-steps/{id}/post/{child}",
       "auth": "session",
-      "source": "internal/server/routes.go:1675"
+      "source": "internal/server/routes.go:1676"
     },
     {
       "method": "POST",
       "path": "/api/v1/grn-steps/{id}/price",
       "auth": "session",
-      "source": "internal/server/routes.go:1674"
+      "source": "internal/server/routes.go:1675"
     },
     {
       "method": "POST",
       "path": "/api/v1/grn-steps/{id}/receive",
       "auth": "session",
-      "source": "internal/server/routes.go:1669"
+      "source": "internal/server/routes.go:1670"
     },
     {
       "method": "POST",
       "path": "/api/v1/grn-steps/{id}/verify",
       "auth": "session",
-      "source": "internal/server/routes.go:1673"
+      "source": "internal/server/routes.go:1674"
     },
     {
       "method": "POST",
@@ -2680,13 +2680,13 @@
       "method": "GET",
       "path": "/api/v1/gst/ewaybills",
       "auth": "session",
-      "source": "internal/server/routes.go:1749"
+      "source": "internal/server/routes.go:1750"
     },
     {
       "method": "POST",
       "path": "/api/v1/gst/ewaybills/{doctype}/{id}/{action}",
       "auth": "session",
-      "source": "internal/server/routes.go:1750"
+      "source": "internal/server/routes.go:1751"
     },
     {
       "method": "POST",
@@ -2710,31 +2710,31 @@
       "method": "GET",
       "path": "/api/v1/heals",
       "auth": "session",
-      "source": "internal/server/routes.go:2144"
+      "source": "internal/server/routes.go:2145"
     },
     {
       "method": "POST",
       "path": "/api/v1/heals/past-names/apply",
       "auth": "session",
-      "source": "internal/server/routes.go:2148"
+      "source": "internal/server/routes.go:2149"
     },
     {
       "method": "POST",
       "path": "/api/v1/heals/past-names/preview",
       "auth": "session",
-      "source": "internal/server/routes.go:2147"
+      "source": "internal/server/routes.go:2148"
     },
     {
       "method": "GET",
       "path": "/api/v1/heals/{id}/records",
       "auth": "session",
-      "source": "internal/server/routes.go:2145"
+      "source": "internal/server/routes.go:2146"
     },
     {
       "method": "POST",
       "path": "/api/v1/heals/{id}/run",
       "auth": "session",
-      "source": "internal/server/routes.go:2146"
+      "source": "internal/server/routes.go:2147"
     },
     {
       "method": "GET",
@@ -2746,133 +2746,139 @@
       "method": "GET",
       "path": "/api/v1/help/article/{slug}",
       "auth": "session",
-      "source": "internal/server/routes.go:2042"
+      "source": "internal/server/routes.go:2043"
     },
     {
       "method": "GET",
       "path": "/api/v1/help/img/{name}",
       "auth": "session",
-      "source": "internal/server/routes.go:2043"
+      "source": "internal/server/routes.go:2044"
     },
     {
       "method": "GET",
       "path": "/api/v1/help/index",
       "auth": "session",
-      "source": "internal/server/routes.go:2040"
+      "source": "internal/server/routes.go:2041"
     },
     {
       "method": "GET",
       "path": "/api/v1/help/public/article",
       "auth": "public",
-      "source": "internal/server/routes.go:2047"
+      "source": "internal/server/routes.go:2048"
     },
     {
       "method": "GET",
       "path": "/api/v1/help/public/index",
       "auth": "public",
-      "source": "internal/server/routes.go:2045"
+      "source": "internal/server/routes.go:2046"
     },
     {
       "method": "GET",
       "path": "/api/v1/help/public/search-index",
       "auth": "public",
-      "source": "internal/server/routes.go:2046"
+      "source": "internal/server/routes.go:2047"
     },
     {
       "method": "GET",
       "path": "/api/v1/help/search-index",
       "auth": "session",
-      "source": "internal/server/routes.go:2041"
+      "source": "internal/server/routes.go:2042"
     },
     {
       "method": "GET",
       "path": "/api/v1/hr/appraisal-cycles/{id}/rating-spread",
       "auth": "session",
-      "source": "internal/server/routes.go:1272"
+      "source": "internal/server/routes.go:1273"
     },
     {
       "method": "POST",
       "path": "/api/v1/hr/appraisals/{id}/calibrate",
       "auth": "session",
-      "source": "internal/server/routes.go:1273"
+      "source": "internal/server/routes.go:1274"
     },
     {
       "method": "GET",
-      "path": "/api/v1/hr/attendance-day",
-      "auth": "session",
-      "source": "internal/server/routes.go:1267"
-    },
-    {
-      "method": "POST",
       "path": "/api/v1/hr/attendance-day",
       "auth": "session",
       "source": "internal/server/routes.go:1268"
     },
     {
-      "method": "GET",
-      "path": "/api/v1/hr/certificates-expiring",
-      "auth": "session",
-      "source": "internal/server/routes.go:1284"
-    },
-    {
       "method": "POST",
-      "path": "/api/v1/hr/disburse-loan",
-      "auth": "session",
-      "source": "internal/server/routes.go:1270"
-    },
-    {
-      "method": "POST",
-      "path": "/api/v1/hr/employees/{id}/create-login",
-      "auth": "session",
-      "source": "internal/server/routes.go:1281"
-    },
-    {
-      "method": "GET",
-      "path": "/api/v1/hr/form-24q",
-      "auth": "session",
-      "source": "internal/server/routes.go:1275"
-    },
-    {
-      "method": "POST",
-      "path": "/api/v1/hr/give-shifts",
+      "path": "/api/v1/hr/attendance-day",
       "auth": "session",
       "source": "internal/server/routes.go:1269"
     },
     {
       "method": "GET",
+      "path": "/api/v1/hr/certificates-expiring",
+      "auth": "session",
+      "source": "internal/server/routes.go:1285"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/hr/disburse-loan",
+      "auth": "session",
+      "source": "internal/server/routes.go:1271"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/hr/draft-payslips",
+      "auth": "session",
+      "source": "internal/server/routes.go:1266"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/hr/employees/{id}/create-login",
+      "auth": "session",
+      "source": "internal/server/routes.go:1282"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/hr/form-24q",
+      "auth": "session",
+      "source": "internal/server/routes.go:1276"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/hr/give-shifts",
+      "auth": "session",
+      "source": "internal/server/routes.go:1270"
+    },
+    {
+      "method": "GET",
       "path": "/api/v1/hr/grievance-access",
       "auth": "session",
-      "source": "internal/server/routes.go:1286"
+      "source": "internal/server/routes.go:1287"
     },
     {
       "method": "POST",
       "path": "/api/v1/hr/job-offers/{id}/accept",
       "auth": "session",
-      "source": "internal/server/routes.go:1283"
+      "source": "internal/server/routes.go:1284"
     },
     {
       "method": "GET",
       "path": "/api/v1/hr/leave-balance",
       "auth": "session",
-      "source": "internal/server/routes.go:1278"
+      "source": "internal/server/routes.go:1279"
     },
     {
       "method": "GET",
       "path": "/api/v1/hr/my-employee",
       "auth": "session",
-      "source": "internal/server/routes.go:1277"
+      "source": "internal/server/routes.go:1278"
     },
     {
       "method": "POST",
       "path": "/api/v1/hr/onboarding/{id}/create-login",
       "auth": "session",
-      "source": "internal/server/routes.go:1282"
+      "source": "internal/server/routes.go:1283"
     },
     {
       "method": "POST",
       "path": "/api/v1/hr/onboarding/{id}/steps",
       "auth": "session",
-      "source": "internal/server/routes.go:1280"
+      "source": "internal/server/routes.go:1281"
     },
     {
       "method": "GET",
@@ -2884,13 +2890,13 @@
       "method": "GET",
       "path": "/api/v1/hr/people-analytics",
       "auth": "session",
-      "source": "internal/server/routes.go:1285"
+      "source": "internal/server/routes.go:1286"
     },
     {
       "method": "GET",
       "path": "/api/v1/hr/pf-ecr",
       "auth": "session",
-      "source": "internal/server/routes.go:1274"
+      "source": "internal/server/routes.go:1275"
     },
     {
       "method": "POST",
@@ -2902,7 +2908,7 @@
       "method": "POST",
       "path": "/api/v1/hr/post-payslips",
       "auth": "session",
-      "source": "internal/server/routes.go:1266"
+      "source": "internal/server/routes.go:1267"
     },
     {
       "method": "POST",
@@ -2926,169 +2932,169 @@
       "method": "GET",
       "path": "/api/v1/hr/salary-revisions/{id}/arrears",
       "auth": "session",
-      "source": "internal/server/routes.go:1276"
+      "source": "internal/server/routes.go:1277"
     },
     {
       "method": "GET",
       "path": "/api/v1/hsn/suggest",
       "auth": "session",
-      "source": "internal/server/routes.go:2155"
+      "source": "internal/server/routes.go:2156"
     },
     {
       "method": "GET",
-      "path": "/api/v1/images",
-      "auth": "session",
-      "source": "internal/server/routes.go:1708"
-    },
-    {
-      "method": "POST",
       "path": "/api/v1/images",
       "auth": "session",
       "source": "internal/server/routes.go:1709"
     },
     {
-      "method": "GET",
-      "path": "/api/v1/images/drop",
+      "method": "POST",
+      "path": "/api/v1/images",
       "auth": "session",
-      "source": "internal/server/routes.go:1712"
+      "source": "internal/server/routes.go:1710"
     },
     {
-      "method": "POST",
+      "method": "GET",
       "path": "/api/v1/images/drop",
       "auth": "session",
       "source": "internal/server/routes.go:1713"
     },
     {
       "method": "POST",
+      "path": "/api/v1/images/drop",
+      "auth": "session",
+      "source": "internal/server/routes.go:1714"
+    },
+    {
+      "method": "POST",
       "path": "/api/v1/images/main",
       "auth": "session",
-      "source": "internal/server/routes.go:1710"
+      "source": "internal/server/routes.go:1711"
     },
     {
       "method": "POST",
       "path": "/api/v1/images/remove",
       "auth": "session",
-      "source": "internal/server/routes.go:1711"
+      "source": "internal/server/routes.go:1712"
     },
     {
       "method": "GET",
       "path": "/api/v1/images/{id}/file",
       "auth": "session",
-      "source": "internal/server/routes.go:1715"
+      "source": "internal/server/routes.go:1716"
     },
     {
       "method": "GET",
       "path": "/api/v1/images/{id}/thumbnail",
       "auth": "session",
-      "source": "internal/server/routes.go:1714"
+      "source": "internal/server/routes.go:1715"
     },
     {
       "method": "GET",
       "path": "/api/v1/import-batches",
-      "auth": "session",
-      "source": "internal/server/routes.go:2170"
-    },
-    {
-      "method": "POST",
-      "path": "/api/v1/import-batches",
-      "auth": "session",
-      "source": "internal/server/routes.go:2169"
-    },
-    {
-      "method": "GET",
-      "path": "/api/v1/import-batches/{id}",
       "auth": "session",
       "source": "internal/server/routes.go:2171"
     },
     {
       "method": "POST",
-      "path": "/api/v1/import-batches/{id}/approve",
+      "path": "/api/v1/import-batches",
       "auth": "session",
-      "source": "internal/server/routes.go:2175"
-    },
-    {
-      "method": "POST",
-      "path": "/api/v1/import-batches/{id}/commit",
-      "auth": "session",
-      "source": "internal/server/routes.go:2176"
-    },
-    {
-      "method": "POST",
-      "path": "/api/v1/import-batches/{id}/discard",
-      "auth": "session",
-      "source": "internal/server/routes.go:2178"
-    },
-    {
-      "method": "POST",
-      "path": "/api/v1/import-batches/{id}/preview",
-      "auth": "session",
-      "source": "internal/server/routes.go:2174"
-    },
-    {
-      "method": "POST",
-      "path": "/api/v1/import-batches/{id}/reconcile",
-      "auth": "session",
-      "source": "internal/server/routes.go:2177"
-    },
-    {
-      "method": "POST",
-      "path": "/api/v1/import-batches/{id}/resume",
-      "auth": "session",
-      "source": "internal/server/routes.go:2179"
+      "source": "internal/server/routes.go:2170"
     },
     {
       "method": "GET",
-      "path": "/api/v1/import-batches/{id}/rows",
+      "path": "/api/v1/import-batches/{id}",
       "auth": "session",
       "source": "internal/server/routes.go:2172"
     },
     {
       "method": "POST",
-      "path": "/api/v1/import-batches/{id}/validate",
+      "path": "/api/v1/import-batches/{id}/approve",
+      "auth": "session",
+      "source": "internal/server/routes.go:2176"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/import-batches/{id}/commit",
+      "auth": "session",
+      "source": "internal/server/routes.go:2177"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/import-batches/{id}/discard",
+      "auth": "session",
+      "source": "internal/server/routes.go:2179"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/import-batches/{id}/preview",
+      "auth": "session",
+      "source": "internal/server/routes.go:2175"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/import-batches/{id}/reconcile",
+      "auth": "session",
+      "source": "internal/server/routes.go:2178"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/import-batches/{id}/resume",
+      "auth": "session",
+      "source": "internal/server/routes.go:2180"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/import-batches/{id}/rows",
       "auth": "session",
       "source": "internal/server/routes.go:2173"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/import-batches/{id}/validate",
+      "auth": "session",
+      "source": "internal/server/routes.go:2174"
     },
     {
       "method": "GET",
       "path": "/api/v1/import-jobs/{id}",
       "auth": "session",
-      "source": "internal/server/routes.go:2165"
+      "source": "internal/server/routes.go:2166"
     },
     {
       "method": "GET",
       "path": "/api/v1/import-jobs/{id}/failed-rows.csv",
       "auth": "session",
-      "source": "internal/server/routes.go:2166"
+      "source": "internal/server/routes.go:2167"
     },
     {
       "method": "POST",
       "path": "/api/v1/import-jobs/{id}/resume",
       "auth": "session",
-      "source": "internal/server/routes.go:2167"
+      "source": "internal/server/routes.go:2168"
     },
     {
       "method": "POST",
       "path": "/api/v1/import/{doctype}",
       "auth": "session",
-      "source": "internal/server/routes.go:2159"
+      "source": "internal/server/routes.go:2160"
     },
     {
       "method": "POST",
       "path": "/api/v1/import/{doctype}/detect-columns",
       "auth": "session",
-      "source": "internal/server/routes.go:2163"
+      "source": "internal/server/routes.go:2164"
     },
     {
       "method": "GET",
       "path": "/api/v1/import/{doctype}/load-order",
       "auth": "session",
-      "source": "internal/server/routes.go:2161"
+      "source": "internal/server/routes.go:2162"
     },
     {
       "method": "GET",
       "path": "/api/v1/import/{doctype}/template",
       "auth": "session",
-      "source": "internal/server/routes.go:2160"
+      "source": "internal/server/routes.go:2161"
     },
     {
       "method": "GET",
@@ -3100,19 +3106,19 @@
       "method": "POST",
       "path": "/api/v1/integration/bigcommerce/webhook/{channelCode}",
       "auth": "session",
-      "source": "internal/server/routes.go:1570"
+      "source": "internal/server/routes.go:1571"
     },
     {
       "method": "POST",
       "path": "/api/v1/integration/courier/{provider}/tracking",
       "auth": "session",
-      "source": "internal/server/routes.go:1832"
+      "source": "internal/server/routes.go:1833"
     },
     {
       "method": "GET",
       "path": "/api/v1/integration/logs",
       "auth": "session",
-      "source": "internal/server/routes.go:1902"
+      "source": "internal/server/routes.go:1903"
     },
     {
       "method": "POST",
@@ -3130,55 +3136,55 @@
       "method": "POST",
       "path": "/api/v1/integration/retry",
       "auth": "session",
-      "source": "internal/server/routes.go:1903"
+      "source": "internal/server/routes.go:1904"
     },
     {
       "method": "POST",
       "path": "/api/v1/integration/shopify/order",
       "auth": "public",
-      "source": "internal/server/routes.go:1579"
+      "source": "internal/server/routes.go:1580"
     },
     {
       "method": "POST",
       "path": "/api/v1/integration/shopify/product/map",
       "auth": "public",
-      "source": "internal/server/routes.go:1578"
+      "source": "internal/server/routes.go:1579"
     },
     {
       "method": "POST",
       "path": "/api/v1/integration/shopify/webhook",
       "auth": "public",
-      "source": "internal/server/routes.go:1581"
+      "source": "internal/server/routes.go:1582"
     },
     {
       "method": "POST",
       "path": "/api/v1/integrations/clevertap/segment-sync",
       "auth": "session",
-      "source": "internal/server/routes.go:1399"
+      "source": "internal/server/routes.go:1400"
     },
     {
       "method": "GET",
       "path": "/api/v1/integrations/credentials",
       "auth": "session",
-      "source": "internal/server/routes.go:1892"
+      "source": "internal/server/routes.go:1893"
     },
     {
       "method": "POST",
       "path": "/api/v1/integrations/credentials/active",
       "auth": "session",
-      "source": "internal/server/routes.go:1894"
+      "source": "internal/server/routes.go:1895"
     },
     {
       "method": "POST",
       "path": "/api/v1/integrations/credentials/disconnect",
       "auth": "session",
-      "source": "internal/server/routes.go:1891"
+      "source": "internal/server/routes.go:1892"
     },
     {
       "method": "POST",
       "path": "/api/v1/integrations/credentials/rotate",
       "auth": "session",
-      "source": "internal/server/routes.go:1893"
+      "source": "internal/server/routes.go:1894"
     },
     {
       "method": "POST",
@@ -3382,25 +3388,25 @@
       "method": "GET",
       "path": "/api/v1/jobs",
       "auth": "session",
-      "source": "internal/server/routes.go:1910"
+      "source": "internal/server/routes.go:1911"
     },
     {
       "method": "POST",
       "path": "/api/v1/jobs/{id}/cancel",
       "auth": "session",
-      "source": "internal/server/routes.go:1912"
+      "source": "internal/server/routes.go:1913"
     },
     {
       "method": "POST",
       "path": "/api/v1/jobs/{id}/retry",
       "auth": "session",
-      "source": "internal/server/routes.go:1911"
+      "source": "internal/server/routes.go:1912"
     },
     {
       "method": "ANY",
       "path": "/api/v1/labels",
       "auth": "session",
-      "source": "internal/server/routes.go:2083"
+      "source": "internal/server/routes.go:2084"
     },
     {
       "method": "POST",
@@ -3424,25 +3430,25 @@
       "method": "ANY",
       "path": "/api/v1/logs/audit",
       "auth": "session",
-      "source": "internal/server/routes.go:2086"
+      "source": "internal/server/routes.go:2087"
     },
     {
       "method": "POST",
       "path": "/api/v1/logs/browser-error",
       "auth": "session",
-      "source": "internal/server/routes.go:2188"
+      "source": "internal/server/routes.go:2189"
     },
     {
       "method": "ANY",
       "path": "/api/v1/logs/system",
       "auth": "session",
-      "source": "internal/server/routes.go:2184"
+      "source": "internal/server/routes.go:2185"
     },
     {
       "method": "POST",
       "path": "/api/v1/logs/system/resolve",
       "auth": "session",
-      "source": "internal/server/routes.go:2186"
+      "source": "internal/server/routes.go:2187"
     },
     {
       "method": "ANY",
@@ -3478,13 +3484,13 @@
       "method": "GET",
       "path": "/api/v1/loyalty/ledger",
       "auth": "session",
-      "source": "internal/server/routes.go:1321"
+      "source": "internal/server/routes.go:1322"
     },
     {
       "method": "POST",
       "path": "/api/v1/loyalty/redeem",
       "auth": "session",
-      "source": "internal/server/routes.go:1320"
+      "source": "internal/server/routes.go:1321"
     },
     {
       "method": "ANY",
@@ -3508,379 +3514,379 @@
       "method": "POST",
       "path": "/api/v1/manufacturing/acknowledge-bom-variance",
       "auth": "session",
-      "source": "internal/server/routes.go:1414"
+      "source": "internal/server/routes.go:1415"
     },
     {
       "method": "GET",
       "path": "/api/v1/manufacturing/active-bom",
       "auth": "session",
-      "source": "internal/server/routes.go:1417"
+      "source": "internal/server/routes.go:1418"
     },
     {
       "method": "POST",
       "path": "/api/v1/manufacturing/complete",
       "auth": "session",
-      "source": "internal/server/routes.go:1403"
+      "source": "internal/server/routes.go:1404"
     },
     {
       "method": "POST",
       "path": "/api/v1/manufacturing/confirm-operation",
       "auth": "session",
-      "source": "internal/server/routes.go:1412"
+      "source": "internal/server/routes.go:1413"
     },
     {
       "method": "GET",
       "path": "/api/v1/manufacturing/confirmations",
       "auth": "session",
-      "source": "internal/server/routes.go:1413"
+      "source": "internal/server/routes.go:1414"
     },
     {
       "method": "POST",
       "path": "/api/v1/manufacturing/issue-material",
       "auth": "session",
-      "source": "internal/server/routes.go:1402"
+      "source": "internal/server/routes.go:1403"
     },
     {
       "method": "GET",
       "path": "/api/v1/manufacturing/material-plan",
       "auth": "session",
-      "source": "internal/server/routes.go:1418"
+      "source": "internal/server/routes.go:1419"
     },
     {
       "method": "GET",
       "path": "/api/v1/manufacturing/mrp-suggestions",
       "auth": "session",
-      "source": "internal/server/routes.go:1416"
+      "source": "internal/server/routes.go:1417"
     },
     {
       "method": "GET",
-      "path": "/api/v1/manufacturing/orders/{id}/make-and-bill",
-      "auth": "session",
-      "source": "internal/server/routes.go:1404"
-    },
-    {
-      "method": "POST",
       "path": "/api/v1/manufacturing/orders/{id}/make-and-bill",
       "auth": "session",
       "source": "internal/server/routes.go:1405"
     },
     {
       "method": "POST",
+      "path": "/api/v1/manufacturing/orders/{id}/make-and-bill",
+      "auth": "session",
+      "source": "internal/server/routes.go:1406"
+    },
+    {
+      "method": "POST",
       "path": "/api/v1/manufacturing/partial-complete",
       "auth": "session",
-      "source": "internal/server/routes.go:1408"
+      "source": "internal/server/routes.go:1409"
     },
     {
       "method": "GET",
       "path": "/api/v1/manufacturing/production-schedule",
       "auth": "session",
-      "source": "internal/server/routes.go:1420"
+      "source": "internal/server/routes.go:1421"
     },
     {
       "method": "POST",
       "path": "/api/v1/manufacturing/record-actual-cost",
       "auth": "session",
-      "source": "internal/server/routes.go:1415"
+      "source": "internal/server/routes.go:1416"
     },
     {
       "method": "POST",
       "path": "/api/v1/manufacturing/rework",
       "auth": "session",
-      "source": "internal/server/routes.go:1410"
+      "source": "internal/server/routes.go:1411"
     },
     {
       "method": "POST",
       "path": "/api/v1/manufacturing/scrap",
       "auth": "session",
-      "source": "internal/server/routes.go:1409"
+      "source": "internal/server/routes.go:1410"
     },
     {
       "method": "POST",
       "path": "/api/v1/manufacturing/subcontract-order/charge",
       "auth": "session",
-      "source": "internal/server/routes.go:1425"
+      "source": "internal/server/routes.go:1426"
     },
     {
       "method": "POST",
       "path": "/api/v1/manufacturing/subcontract-order/receive",
       "auth": "session",
-      "source": "internal/server/routes.go:1422"
+      "source": "internal/server/routes.go:1423"
     },
     {
       "method": "POST",
       "path": "/api/v1/manufacturing/subcontract-order/receive-lines",
       "auth": "session",
-      "source": "internal/server/routes.go:1424"
+      "source": "internal/server/routes.go:1425"
     },
     {
       "method": "POST",
       "path": "/api/v1/manufacturing/subcontract-order/send",
       "auth": "session",
-      "source": "internal/server/routes.go:1421"
+      "source": "internal/server/routes.go:1422"
     },
     {
       "method": "GET",
-      "path": "/api/v1/marketplace/channels/{channel}/credentials",
-      "auth": "session",
-      "source": "internal/server/routes.go:1837"
-    },
-    {
-      "method": "POST",
       "path": "/api/v1/marketplace/channels/{channel}/credentials",
       "auth": "session",
       "source": "internal/server/routes.go:1838"
     },
     {
+      "method": "POST",
+      "path": "/api/v1/marketplace/channels/{channel}/credentials",
+      "auth": "session",
+      "source": "internal/server/routes.go:1839"
+    },
+    {
       "method": "GET",
       "path": "/api/v1/marketplace/channels/{channel}/dispatch-sheet",
       "auth": "session",
-      "source": "internal/server/routes.go:1865"
+      "source": "internal/server/routes.go:1866"
     },
     {
       "method": "GET",
-      "path": "/api/v1/marketplace/channels/{channel}/file-profile",
-      "auth": "session",
-      "source": "internal/server/routes.go:1860"
-    },
-    {
-      "method": "POST",
       "path": "/api/v1/marketplace/channels/{channel}/file-profile",
       "auth": "session",
       "source": "internal/server/routes.go:1861"
     },
     {
       "method": "POST",
-      "path": "/api/v1/marketplace/channels/{channel}/file-profile/sample",
+      "path": "/api/v1/marketplace/channels/{channel}/file-profile",
       "auth": "session",
       "source": "internal/server/routes.go:1862"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/marketplace/channels/{channel}/file-profile/sample",
+      "auth": "session",
+      "source": "internal/server/routes.go:1863"
     },
     {
       "method": "GET",
       "path": "/api/v1/marketplace/channels/{channel}/listings",
       "auth": "session",
-      "source": "internal/server/routes.go:1848"
+      "source": "internal/server/routes.go:1849"
     },
     {
       "method": "POST",
       "path": "/api/v1/marketplace/channels/{channel}/listings/link",
       "auth": "session",
-      "source": "internal/server/routes.go:1851"
+      "source": "internal/server/routes.go:1852"
     },
     {
       "method": "GET",
       "path": "/api/v1/marketplace/channels/{channel}/listings/link-preview",
       "auth": "session",
-      "source": "internal/server/routes.go:1850"
+      "source": "internal/server/routes.go:1851"
     },
     {
       "method": "POST",
       "path": "/api/v1/marketplace/channels/{channel}/listings/pull",
       "auth": "session",
-      "source": "internal/server/routes.go:1849"
+      "source": "internal/server/routes.go:1850"
     },
     {
       "method": "POST",
       "path": "/api/v1/marketplace/channels/{channel}/listings/stock-sync",
       "auth": "session",
-      "source": "internal/server/routes.go:1852"
+      "source": "internal/server/routes.go:1853"
     },
     {
       "method": "POST",
       "path": "/api/v1/marketplace/channels/{channel}/order-file",
       "auth": "session",
-      "source": "internal/server/routes.go:1863"
+      "source": "internal/server/routes.go:1864"
     },
     {
       "method": "POST",
       "path": "/api/v1/marketplace/channels/{channel}/pull-orders",
       "auth": "session",
-      "source": "internal/server/routes.go:1839"
+      "source": "internal/server/routes.go:1840"
     },
     {
       "method": "POST",
       "path": "/api/v1/marketplace/channels/{channel}/push-status",
       "auth": "session",
-      "source": "internal/server/routes.go:1841"
+      "source": "internal/server/routes.go:1842"
     },
     {
       "method": "GET",
       "path": "/api/v1/marketplace/channels/{channel}/setup-check",
       "auth": "session",
-      "source": "internal/server/routes.go:1846"
+      "source": "internal/server/routes.go:1847"
     },
     {
       "method": "GET",
       "path": "/api/v1/marketplace/channels/{channel}/stock-sheet",
       "auth": "session",
-      "source": "internal/server/routes.go:1864"
+      "source": "internal/server/routes.go:1865"
     },
     {
       "method": "POST",
       "path": "/api/v1/marketplace/channels/{channel}/sync-inventory",
       "auth": "session",
-      "source": "internal/server/routes.go:1840"
+      "source": "internal/server/routes.go:1841"
     },
     {
       "method": "GET",
       "path": "/api/v1/marketplace/connectors",
       "auth": "session",
-      "source": "internal/server/routes.go:1836"
+      "source": "internal/server/routes.go:1837"
     },
     {
       "method": "GET",
       "path": "/api/v1/marketplace/connectors/health",
       "auth": "session",
-      "source": "internal/server/routes.go:1845"
+      "source": "internal/server/routes.go:1846"
     },
     {
       "method": "GET",
       "path": "/api/v1/marketplace/couriers/rates",
       "auth": "session",
-      "source": "internal/server/routes.go:1831"
+      "source": "internal/server/routes.go:1832"
     },
     {
       "method": "POST",
       "path": "/api/v1/marketplace/couriers/{provider}/awb",
       "auth": "session",
-      "source": "internal/server/routes.go:1827"
+      "source": "internal/server/routes.go:1828"
     },
     {
       "method": "POST",
       "path": "/api/v1/marketplace/couriers/{provider}/cancel",
       "auth": "session",
-      "source": "internal/server/routes.go:1829"
+      "source": "internal/server/routes.go:1830"
     },
     {
       "method": "GET",
+      "path": "/api/v1/marketplace/couriers/{provider}/credentials",
+      "auth": "session",
+      "source": "internal/server/routes.go:1827"
+    },
+    {
+      "method": "POST",
       "path": "/api/v1/marketplace/couriers/{provider}/credentials",
       "auth": "session",
       "source": "internal/server/routes.go:1826"
     },
     {
       "method": "POST",
-      "path": "/api/v1/marketplace/couriers/{provider}/credentials",
-      "auth": "session",
-      "source": "internal/server/routes.go:1825"
-    },
-    {
-      "method": "POST",
       "path": "/api/v1/marketplace/couriers/{provider}/pickup",
       "auth": "session",
-      "source": "internal/server/routes.go:1828"
+      "source": "internal/server/routes.go:1829"
     },
     {
       "method": "POST",
       "path": "/api/v1/marketplace/couriers/{provider}/resolve",
       "auth": "session",
-      "source": "internal/server/routes.go:1830"
+      "source": "internal/server/routes.go:1831"
     },
     {
       "method": "POST",
       "path": "/api/v1/marketplace/logistics/book",
       "auth": "session",
-      "source": "internal/server/routes.go:1810"
+      "source": "internal/server/routes.go:1811"
     },
     {
       "method": "GET",
       "path": "/api/v1/marketplace/logistics/label",
       "auth": "session",
-      "source": "internal/server/routes.go:1820"
+      "source": "internal/server/routes.go:1821"
     },
     {
       "method": "GET",
       "path": "/api/v1/marketplace/logistics/label.pdf",
       "auth": "session",
-      "source": "internal/server/routes.go:1834"
+      "source": "internal/server/routes.go:1835"
     },
     {
       "method": "POST",
       "path": "/api/v1/marketplace/logistics/manifest",
       "auth": "session",
-      "source": "internal/server/routes.go:1816"
+      "source": "internal/server/routes.go:1817"
     },
     {
       "method": "POST",
       "path": "/api/v1/marketplace/logistics/manifest/handover",
       "auth": "session",
-      "source": "internal/server/routes.go:1817"
+      "source": "internal/server/routes.go:1818"
     },
     {
       "method": "POST",
       "path": "/api/v1/marketplace/logistics/rto",
       "auth": "session",
-      "source": "internal/server/routes.go:1819"
+      "source": "internal/server/routes.go:1820"
     },
     {
       "method": "GET",
       "path": "/api/v1/marketplace/logistics/serviceability",
       "auth": "session",
-      "source": "internal/server/routes.go:1815"
+      "source": "internal/server/routes.go:1816"
     },
     {
       "method": "POST",
       "path": "/api/v1/marketplace/logistics/tracking",
       "auth": "session",
-      "source": "internal/server/routes.go:1818"
+      "source": "internal/server/routes.go:1819"
     },
     {
       "method": "POST",
       "path": "/api/v1/marketplace/ndr/{id}/resolve",
       "auth": "session",
-      "source": "internal/server/routes.go:1833"
+      "source": "internal/server/routes.go:1834"
     },
     {
       "method": "POST",
       "path": "/api/v1/marketplace/settlement/reconcile",
       "auth": "session",
-      "source": "internal/server/routes.go:1809"
+      "source": "internal/server/routes.go:1810"
     },
     {
       "method": "GET",
       "path": "/api/v1/marketplace/sku-exceptions",
       "auth": "session",
-      "source": "internal/server/routes.go:1844"
+      "source": "internal/server/routes.go:1845"
     },
     {
       "method": "GET",
-      "path": "/api/v1/marketplace/sku-mappings",
-      "auth": "session",
-      "source": "internal/server/routes.go:1842"
-    },
-    {
-      "method": "POST",
       "path": "/api/v1/marketplace/sku-mappings",
       "auth": "session",
       "source": "internal/server/routes.go:1843"
     },
     {
-      "method": "GET",
-      "path": "/api/v1/master-codes/Location/code",
+      "method": "POST",
+      "path": "/api/v1/marketplace/sku-mappings",
       "auth": "session",
-      "source": "internal/server/routes.go:2074"
+      "source": "internal/server/routes.go:1844"
     },
     {
-      "method": "POST",
+      "method": "GET",
       "path": "/api/v1/master-codes/Location/code",
       "auth": "session",
       "source": "internal/server/routes.go:2075"
     },
     {
+      "method": "POST",
+      "path": "/api/v1/master-codes/Location/code",
+      "auth": "session",
+      "source": "internal/server/routes.go:2076"
+    },
+    {
       "method": "GET",
       "path": "/api/v1/master-codes/{doctype}",
       "auth": "session",
-      "source": "internal/server/routes.go:2065"
+      "source": "internal/server/routes.go:2066"
     },
     {
       "method": "GET",
       "path": "/api/v1/master-codes/{doctype}/clean",
       "auth": "session",
-      "source": "internal/server/routes.go:2067"
+      "source": "internal/server/routes.go:2068"
     },
     {
       "method": "POST",
       "path": "/api/v1/master-codes/{doctype}/clean",
       "auth": "session",
-      "source": "internal/server/routes.go:2068"
+      "source": "internal/server/routes.go:2069"
     },
     {
       "method": "GET",
@@ -3982,13 +3988,13 @@
       "method": "GET",
       "path": "/api/v1/me/tasks",
       "auth": "session",
-      "source": "internal/server/routes.go:1914"
+      "source": "internal/server/routes.go:1915"
     },
     {
       "method": "POST",
       "path": "/api/v1/me/tasks/{id}/cancel",
       "auth": "session",
-      "source": "internal/server/routes.go:1915"
+      "source": "internal/server/routes.go:1916"
     },
     {
       "method": "POST",
@@ -4000,37 +4006,37 @@
       "method": "GET",
       "path": "/api/v1/meta/doctypes",
       "auth": "session",
-      "source": "internal/server/routes.go:2076"
+      "source": "internal/server/routes.go:2077"
     },
     {
       "method": "POST",
       "path": "/api/v1/meta/doctypes",
       "auth": "session",
-      "source": "internal/server/routes.go:2077"
+      "source": "internal/server/routes.go:2078"
     },
     {
       "method": "GET",
       "path": "/api/v1/meta/field-formats",
       "auth": "session",
-      "source": "internal/server/routes.go:2064"
+      "source": "internal/server/routes.go:2065"
     },
     {
       "method": "POST",
       "path": "/api/v1/meta/{doctype}/fields",
       "auth": "session",
-      "source": "internal/server/routes.go:2078"
+      "source": "internal/server/routes.go:2079"
     },
     {
       "method": "DELETE",
       "path": "/api/v1/meta/{doctype}/fields/{id}",
       "auth": "session",
-      "source": "internal/server/routes.go:2080"
+      "source": "internal/server/routes.go:2081"
     },
     {
       "method": "PUT",
       "path": "/api/v1/meta/{doctype}/fields/{id}",
       "auth": "session",
-      "source": "internal/server/routes.go:2079"
+      "source": "internal/server/routes.go:2080"
     },
     {
       "method": "POST",
@@ -4042,7 +4048,7 @@
       "method": "GET",
       "path": "/api/v1/oms/bundles/{sku}/availability",
       "auth": "session",
-      "source": "internal/server/routes.go:1867"
+      "source": "internal/server/routes.go:1868"
     },
     {
       "method": "POST",
@@ -4060,13 +4066,13 @@
       "method": "GET",
       "path": "/api/v1/oms/channels-dashboard",
       "auth": "session",
-      "source": "internal/server/routes.go:1857"
+      "source": "internal/server/routes.go:1858"
     },
     {
       "method": "GET",
       "path": "/api/v1/oms/channels-dashboard/{channel}/drift",
       "auth": "session",
-      "source": "internal/server/routes.go:1858"
+      "source": "internal/server/routes.go:1859"
     },
     {
       "method": "POST",
@@ -4126,19 +4132,19 @@
       "method": "GET",
       "path": "/api/v1/oms/online-selling",
       "auth": "session",
-      "source": "internal/server/routes.go:1854"
+      "source": "internal/server/routes.go:1855"
     },
     {
       "method": "POST",
       "path": "/api/v1/oms/online-selling/csv",
       "auth": "session",
-      "source": "internal/server/routes.go:1856"
+      "source": "internal/server/routes.go:1857"
     },
     {
       "method": "POST",
       "path": "/api/v1/oms/online-selling/stock-sync",
       "auth": "session",
-      "source": "internal/server/routes.go:1855"
+      "source": "internal/server/routes.go:1856"
     },
     {
       "method": "GET",
@@ -4174,7 +4180,7 @@
       "method": "POST",
       "path": "/api/v1/oms/orders/{id}/channel-change-done",
       "auth": "session",
-      "source": "internal/server/routes.go:1588"
+      "source": "internal/server/routes.go:1589"
     },
     {
       "method": "GET",
@@ -4306,19 +4312,19 @@
       "method": "POST",
       "path": "/api/v1/optimization/forecast",
       "auth": "session",
-      "source": "internal/server/routes.go:1873"
+      "source": "internal/server/routes.go:1874"
     },
     {
       "method": "GET",
       "path": "/api/v1/optimization/replenishment-suggestions",
       "auth": "session",
-      "source": "internal/server/routes.go:1871"
+      "source": "internal/server/routes.go:1872"
     },
     {
       "method": "GET",
       "path": "/api/v1/optimization/sla-breaches",
       "auth": "session",
-      "source": "internal/server/routes.go:1872"
+      "source": "internal/server/routes.go:1873"
     },
     {
       "method": "POST",
@@ -4450,109 +4456,109 @@
       "method": "GET",
       "path": "/api/v1/pim/ai-photos/drafts",
       "auth": "session",
-      "source": "internal/server/routes.go:1731"
+      "source": "internal/server/routes.go:1732"
     },
     {
       "method": "POST",
       "path": "/api/v1/pim/ai-photos/drafts/{id}/approve",
       "auth": "session",
-      "source": "internal/server/routes.go:1734"
+      "source": "internal/server/routes.go:1735"
     },
     {
       "method": "GET",
       "path": "/api/v1/pim/ai-photos/drafts/{id}/file",
       "auth": "session",
-      "source": "internal/server/routes.go:1733"
+      "source": "internal/server/routes.go:1734"
     },
     {
       "method": "POST",
       "path": "/api/v1/pim/ai-photos/drafts/{id}/reject",
       "auth": "session",
-      "source": "internal/server/routes.go:1735"
+      "source": "internal/server/routes.go:1736"
     },
     {
       "method": "GET",
       "path": "/api/v1/pim/ai-photos/drafts/{id}/thumbnail",
       "auth": "session",
-      "source": "internal/server/routes.go:1732"
+      "source": "internal/server/routes.go:1733"
     },
     {
       "method": "POST",
       "path": "/api/v1/pim/ai-photos/runs",
       "auth": "session",
-      "source": "internal/server/routes.go:1729"
+      "source": "internal/server/routes.go:1730"
     },
     {
       "method": "GET",
       "path": "/api/v1/pim/ai-photos/runs/{id}",
       "auth": "session",
-      "source": "internal/server/routes.go:1730"
+      "source": "internal/server/routes.go:1731"
     },
     {
       "method": "GET",
       "path": "/api/v1/pim/ai-photos/status",
       "auth": "session",
-      "source": "internal/server/routes.go:1727"
+      "source": "internal/server/routes.go:1728"
     },
     {
       "method": "GET",
       "path": "/api/v1/pim/ai-photos/usage",
       "auth": "session",
-      "source": "internal/server/routes.go:1728"
+      "source": "internal/server/routes.go:1729"
     },
     {
       "method": "GET",
       "path": "/api/v1/pim/assignable-users",
       "auth": "session",
-      "source": "internal/server/routes.go:1449"
+      "source": "internal/server/routes.go:1450"
     },
     {
       "method": "POST",
       "path": "/api/v1/pim/assortment/bulk",
       "auth": "session",
-      "source": "internal/server/routes.go:1479"
+      "source": "internal/server/routes.go:1480"
     },
     {
       "method": "POST",
       "path": "/api/v1/pim/barcode/generate",
       "auth": "session",
-      "source": "internal/server/routes.go:1553"
+      "source": "internal/server/routes.go:1554"
     },
     {
       "method": "POST",
       "path": "/api/v1/pim/bulk-edit",
       "auth": "session",
-      "source": "internal/server/routes.go:1433"
+      "source": "internal/server/routes.go:1434"
     },
     {
       "method": "GET",
       "path": "/api/v1/pim/catalog-share",
       "auth": "public",
-      "source": "internal/server/routes.go:1548"
+      "source": "internal/server/routes.go:1549"
     },
     {
       "method": "POST",
       "path": "/api/v1/pim/catalogs/{id}/rotate-share-token",
       "auth": "session",
-      "source": "internal/server/routes.go:1544"
+      "source": "internal/server/routes.go:1545"
     },
     {
       "method": "GET",
       "path": "/api/v1/pim/category-rules",
       "auth": "session",
-      "source": "internal/server/routes.go:1522"
+      "source": "internal/server/routes.go:1523"
     },
     {
       "method": "POST",
       "path": "/api/v1/pim/channel-templates/load",
       "auth": "session",
-      "source": "internal/server/routes.go:1512"
+      "source": "internal/server/routes.go:1513"
     },
     {
       "method": "GET",
       "path": "/api/v1/pim/channel-templates/{id}/coverage",
       "auth": "session",
-      "source": "internal/server/routes.go:1513"
+      "source": "internal/server/routes.go:1514"
     },
     {
       "method": "POST",
@@ -4564,763 +4570,763 @@
       "method": "POST",
       "path": "/api/v1/pim/channels/{code}/credentials",
       "auth": "session",
-      "source": "internal/server/routes.go:1560"
+      "source": "internal/server/routes.go:1561"
     },
     {
       "method": "POST",
       "path": "/api/v1/pim/channels/{code}/pull-state",
       "auth": "session",
-      "source": "internal/server/routes.go:1557"
+      "source": "internal/server/routes.go:1558"
     },
     {
       "method": "GET",
-      "path": "/api/v1/pim/checklists",
-      "auth": "session",
-      "source": "internal/server/routes.go:1541"
-    },
-    {
-      "method": "POST",
       "path": "/api/v1/pim/checklists",
       "auth": "session",
       "source": "internal/server/routes.go:1542"
     },
     {
-      "method": "GET",
-      "path": "/api/v1/pim/checklists/{id}",
+      "method": "POST",
+      "path": "/api/v1/pim/checklists",
       "auth": "session",
       "source": "internal/server/routes.go:1543"
     },
     {
       "method": "GET",
+      "path": "/api/v1/pim/checklists/{id}",
+      "auth": "session",
+      "source": "internal/server/routes.go:1544"
+    },
+    {
+      "method": "GET",
       "path": "/api/v1/pim/completeness/{itemCode}",
       "auth": "session",
-      "source": "internal/server/routes.go:1457"
+      "source": "internal/server/routes.go:1458"
     },
     {
       "method": "GET",
       "path": "/api/v1/pim/content-assist-shapes",
       "auth": "session",
-      "source": "internal/server/routes.go:1550"
+      "source": "internal/server/routes.go:1551"
     },
     {
       "method": "GET",
       "path": "/api/v1/pim/content-assist/{itemCode}",
       "auth": "session",
-      "source": "internal/server/routes.go:1463"
+      "source": "internal/server/routes.go:1464"
     },
     {
       "method": "POST",
       "path": "/api/v1/pim/content/{id}/rollback",
       "auth": "session",
-      "source": "internal/server/routes.go:1567"
+      "source": "internal/server/routes.go:1568"
     },
     {
       "method": "GET",
       "path": "/api/v1/pim/content/{id}/versions",
       "auth": "session",
-      "source": "internal/server/routes.go:1566"
+      "source": "internal/server/routes.go:1567"
     },
     {
       "method": "GET",
       "path": "/api/v1/pim/dashboard",
       "auth": "session",
-      "source": "internal/server/routes.go:1430"
+      "source": "internal/server/routes.go:1431"
     },
     {
       "method": "POST",
       "path": "/api/v1/pim/design-tags",
       "auth": "session",
-      "source": "internal/server/routes.go:1525"
+      "source": "internal/server/routes.go:1526"
     },
     {
       "method": "GET",
-      "path": "/api/v1/pim/design-values",
-      "auth": "session",
-      "source": "internal/server/routes.go:1515"
-    },
-    {
-      "method": "POST",
       "path": "/api/v1/pim/design-values",
       "auth": "session",
       "source": "internal/server/routes.go:1516"
     },
     {
       "method": "POST",
-      "path": "/api/v1/pim/export-templates/{id}/run",
-      "auth": "session",
-      "source": "internal/server/routes.go:1509"
-    },
-    {
-      "method": "POST",
-      "path": "/api/v1/pim/feeds/{id}/run",
-      "auth": "session",
-      "source": "internal/server/routes.go:1514"
-    },
-    {
-      "method": "GET",
-      "path": "/api/v1/pim/import-jobs/{id}/errors.csv",
-      "auth": "session",
-      "source": "internal/server/routes.go:1490"
-    },
-    {
-      "method": "GET",
-      "path": "/api/v1/pim/import-schedules",
-      "auth": "session",
-      "source": "internal/server/routes.go:1500"
-    },
-    {
-      "method": "POST",
-      "path": "/api/v1/pim/import-schedules/{id}/rotate-hook-token",
-      "auth": "session",
-      "source": "internal/server/routes.go:1501"
-    },
-    {
-      "method": "GET",
-      "path": "/api/v1/pim/import-templates",
-      "auth": "session",
-      "source": "internal/server/routes.go:1493"
-    },
-    {
-      "method": "POST",
-      "path": "/api/v1/pim/import-templates/{id}/import",
-      "auth": "session",
-      "source": "internal/server/routes.go:1496"
-    },
-    {
-      "method": "POST",
-      "path": "/api/v1/pim/import-templates/{id}/preview",
-      "auth": "session",
-      "source": "internal/server/routes.go:1495"
-    },
-    {
-      "method": "GET",
-      "path": "/api/v1/pim/import-templates/{id}/preview-mapping",
-      "auth": "session",
-      "source": "internal/server/routes.go:1494"
-    },
-    {
-      "method": "POST",
-      "path": "/api/v1/pim/import/hook",
-      "auth": "public",
-      "source": "internal/server/routes.go:1505"
-    },
-    {
-      "method": "POST",
-      "path": "/api/v1/pim/import/{doctype}/preview",
-      "auth": "session",
-      "source": "internal/server/routes.go:1489"
-    },
-    {
-      "method": "POST",
-      "path": "/api/v1/pim/items/merge",
-      "auth": "session",
-      "source": "internal/server/routes.go:1434"
-    },
-    {
-      "method": "GET",
-      "path": "/api/v1/pim/listing-drift",
-      "auth": "session",
-      "source": "internal/server/routes.go:1482"
-    },
-    {
-      "method": "GET",
-      "path": "/api/v1/pim/live-on/{itemCode}",
-      "auth": "session",
-      "source": "internal/server/routes.go:1552"
-    },
-    {
-      "method": "GET",
-      "path": "/api/v1/pim/markdown-calendar",
-      "auth": "session",
-      "source": "internal/server/routes.go:1480"
-    },
-    {
-      "method": "POST",
-      "path": "/api/v1/pim/markdowns/aged-stock-drafts",
-      "auth": "session",
-      "source": "internal/server/routes.go:1481"
-    },
-    {
-      "method": "GET",
-      "path": "/api/v1/pim/market-harvest",
+      "path": "/api/v1/pim/design-values",
       "auth": "session",
       "source": "internal/server/routes.go:1517"
     },
     {
       "method": "POST",
-      "path": "/api/v1/pim/market-harvest/reparse",
+      "path": "/api/v1/pim/export-templates/{id}/run",
       "auth": "session",
-      "source": "internal/server/routes.go:1519"
+      "source": "internal/server/routes.go:1510"
     },
     {
       "method": "POST",
-      "path": "/api/v1/pim/market-harvest/runs",
+      "path": "/api/v1/pim/feeds/{id}/run",
       "auth": "session",
-      "source": "internal/server/routes.go:1518"
+      "source": "internal/server/routes.go:1515"
     },
     {
       "method": "GET",
-      "path": "/api/v1/pim/media",
+      "path": "/api/v1/pim/import-jobs/{id}/errors.csv",
       "auth": "session",
-      "source": "internal/server/routes.go:1469"
+      "source": "internal/server/routes.go:1491"
     },
     {
       "method": "GET",
-      "path": "/api/v1/pim/media-order",
+      "path": "/api/v1/pim/import-schedules",
       "auth": "session",
-      "source": "internal/server/routes.go:1523"
+      "source": "internal/server/routes.go:1501"
     },
     {
       "method": "POST",
-      "path": "/api/v1/pim/media-order",
+      "path": "/api/v1/pim/import-schedules/{id}/rotate-hook-token",
       "auth": "session",
-      "source": "internal/server/routes.go:1524"
+      "source": "internal/server/routes.go:1502"
     },
     {
       "method": "GET",
-      "path": "/api/v1/pim/media/bulk-download",
+      "path": "/api/v1/pim/import-templates",
       "auth": "session",
-      "source": "internal/server/routes.go:1477"
+      "source": "internal/server/routes.go:1494"
     },
     {
       "method": "POST",
-      "path": "/api/v1/pim/media/bulk-upload",
+      "path": "/api/v1/pim/import-templates/{id}/import",
       "auth": "session",
-      "source": "internal/server/routes.go:1476"
-    },
-    {
-      "method": "GET",
-      "path": "/api/v1/pim/media/search",
-      "auth": "session",
-      "source": "internal/server/routes.go:1478"
-    },
-    {
-      "method": "GET",
-      "path": "/api/v1/pim/media/transform-presets",
-      "auth": "session",
-      "source": "internal/server/routes.go:1474"
+      "source": "internal/server/routes.go:1497"
     },
     {
       "method": "POST",
-      "path": "/api/v1/pim/media/upload",
+      "path": "/api/v1/pim/import-templates/{id}/preview",
       "auth": "session",
-      "source": "internal/server/routes.go:1465"
+      "source": "internal/server/routes.go:1496"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/pim/import-templates/{id}/preview-mapping",
+      "auth": "session",
+      "source": "internal/server/routes.go:1495"
     },
     {
       "method": "POST",
-      "path": "/api/v1/pim/media/{id}/deactivate",
-      "auth": "session",
-      "source": "internal/server/routes.go:1470"
-    },
-    {
-      "method": "GET",
-      "path": "/api/v1/pim/media/{id}/file",
-      "auth": "session",
-      "source": "internal/server/routes.go:1466"
+      "path": "/api/v1/pim/import/hook",
+      "auth": "public",
+      "source": "internal/server/routes.go:1506"
     },
     {
       "method": "POST",
-      "path": "/api/v1/pim/media/{id}/metadata",
+      "path": "/api/v1/pim/import/{doctype}/preview",
       "auth": "session",
-      "source": "internal/server/routes.go:1468"
-    },
-    {
-      "method": "GET",
-      "path": "/api/v1/pim/media/{id}/thumbnail",
-      "auth": "session",
-      "source": "internal/server/routes.go:1467"
-    },
-    {
-      "method": "GET",
-      "path": "/api/v1/pim/media/{id}/transform/{preset}",
-      "auth": "session",
-      "source": "internal/server/routes.go:1475"
-    },
-    {
-      "method": "GET",
-      "path": "/api/v1/pim/product-groups/{id}/export.csv",
-      "auth": "session",
-      "source": "internal/server/routes.go:1439"
-    },
-    {
-      "method": "GET",
-      "path": "/api/v1/pim/product-groups/{id}/members",
-      "auth": "session",
-      "source": "internal/server/routes.go:1438"
+      "source": "internal/server/routes.go:1490"
     },
     {
       "method": "POST",
-      "path": "/api/v1/pim/product-sheet/import",
-      "auth": "session",
-      "source": "internal/server/routes.go:1499"
-    },
-    {
-      "method": "POST",
-      "path": "/api/v1/pim/product-sheet/preview",
-      "auth": "session",
-      "source": "internal/server/routes.go:1498"
-    },
-    {
-      "method": "GET",
-      "path": "/api/v1/pim/products",
-      "auth": "session",
-      "source": "internal/server/routes.go:1725"
-    },
-    {
-      "method": "GET",
-      "path": "/api/v1/pim/products/{design}",
-      "auth": "session",
-      "source": "internal/server/routes.go:1726"
-    },
-    {
-      "method": "GET",
-      "path": "/api/v1/pim/property-map",
-      "auth": "session",
-      "source": "internal/server/routes.go:1532"
-    },
-    {
-      "method": "POST",
-      "path": "/api/v1/pim/publish",
-      "auth": "session",
-      "source": "internal/server/routes.go:1484"
-    },
-    {
-      "method": "GET",
-      "path": "/api/v1/pim/publish-log",
-      "auth": "session",
-      "source": "internal/server/routes.go:1487"
-    },
-    {
-      "method": "GET",
-      "path": "/api/v1/pim/publish-preview",
-      "auth": "session",
-      "source": "internal/server/routes.go:1485"
-    },
-    {
-      "method": "GET",
-      "path": "/api/v1/pim/publish/{jobID}",
-      "auth": "session",
-      "source": "internal/server/routes.go:1486"
-    },
-    {
-      "method": "GET",
-      "path": "/api/v1/pim/related-products/{itemCode}",
-      "auth": "session",
-      "source": "internal/server/routes.go:1551"
-    },
-    {
-      "method": "GET",
-      "path": "/api/v1/pim/reports/{name}",
+      "path": "/api/v1/pim/items/merge",
       "auth": "session",
       "source": "internal/server/routes.go:1435"
     },
     {
       "method": "GET",
+      "path": "/api/v1/pim/listing-drift",
+      "auth": "session",
+      "source": "internal/server/routes.go:1483"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/pim/live-on/{itemCode}",
+      "auth": "session",
+      "source": "internal/server/routes.go:1553"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/pim/markdown-calendar",
+      "auth": "session",
+      "source": "internal/server/routes.go:1481"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/pim/markdowns/aged-stock-drafts",
+      "auth": "session",
+      "source": "internal/server/routes.go:1482"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/pim/market-harvest",
+      "auth": "session",
+      "source": "internal/server/routes.go:1518"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/pim/market-harvest/reparse",
+      "auth": "session",
+      "source": "internal/server/routes.go:1520"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/pim/market-harvest/runs",
+      "auth": "session",
+      "source": "internal/server/routes.go:1519"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/pim/media",
+      "auth": "session",
+      "source": "internal/server/routes.go:1470"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/pim/media-order",
+      "auth": "session",
+      "source": "internal/server/routes.go:1524"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/pim/media-order",
+      "auth": "session",
+      "source": "internal/server/routes.go:1525"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/pim/media/bulk-download",
+      "auth": "session",
+      "source": "internal/server/routes.go:1478"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/pim/media/bulk-upload",
+      "auth": "session",
+      "source": "internal/server/routes.go:1477"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/pim/media/search",
+      "auth": "session",
+      "source": "internal/server/routes.go:1479"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/pim/media/transform-presets",
+      "auth": "session",
+      "source": "internal/server/routes.go:1475"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/pim/media/upload",
+      "auth": "session",
+      "source": "internal/server/routes.go:1466"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/pim/media/{id}/deactivate",
+      "auth": "session",
+      "source": "internal/server/routes.go:1471"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/pim/media/{id}/file",
+      "auth": "session",
+      "source": "internal/server/routes.go:1467"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/pim/media/{id}/metadata",
+      "auth": "session",
+      "source": "internal/server/routes.go:1469"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/pim/media/{id}/thumbnail",
+      "auth": "session",
+      "source": "internal/server/routes.go:1468"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/pim/media/{id}/transform/{preset}",
+      "auth": "session",
+      "source": "internal/server/routes.go:1476"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/pim/product-groups/{id}/export.csv",
+      "auth": "session",
+      "source": "internal/server/routes.go:1440"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/pim/product-groups/{id}/members",
+      "auth": "session",
+      "source": "internal/server/routes.go:1439"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/pim/product-sheet/import",
+      "auth": "session",
+      "source": "internal/server/routes.go:1500"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/pim/product-sheet/preview",
+      "auth": "session",
+      "source": "internal/server/routes.go:1499"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/pim/products",
+      "auth": "session",
+      "source": "internal/server/routes.go:1726"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/pim/products/{design}",
+      "auth": "session",
+      "source": "internal/server/routes.go:1727"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/pim/property-map",
+      "auth": "session",
+      "source": "internal/server/routes.go:1533"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/pim/publish",
+      "auth": "session",
+      "source": "internal/server/routes.go:1485"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/pim/publish-log",
+      "auth": "session",
+      "source": "internal/server/routes.go:1488"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/pim/publish-preview",
+      "auth": "session",
+      "source": "internal/server/routes.go:1486"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/pim/publish/{jobID}",
+      "auth": "session",
+      "source": "internal/server/routes.go:1487"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/pim/related-products/{itemCode}",
+      "auth": "session",
+      "source": "internal/server/routes.go:1552"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/pim/reports/{name}",
+      "auth": "session",
+      "source": "internal/server/routes.go:1436"
+    },
+    {
+      "method": "GET",
       "path": "/api/v1/pim/search-feed.csv",
       "auth": "session",
-      "source": "internal/server/routes.go:1564"
+      "source": "internal/server/routes.go:1565"
     },
     {
       "method": "GET",
       "path": "/api/v1/pim/stewardship",
       "auth": "session",
-      "source": "internal/server/routes.go:1520"
+      "source": "internal/server/routes.go:1521"
     },
     {
       "method": "GET",
       "path": "/api/v1/pim/stewardship/{attribute}",
       "auth": "session",
-      "source": "internal/server/routes.go:1521"
+      "source": "internal/server/routes.go:1522"
     },
     {
       "method": "GET",
       "path": "/api/v1/pim/task-templates",
       "auth": "session",
-      "source": "internal/server/routes.go:1450"
+      "source": "internal/server/routes.go:1451"
     },
     {
       "method": "POST",
       "path": "/api/v1/pim/task-templates/{code}/instantiate",
       "auth": "session",
-      "source": "internal/server/routes.go:1451"
+      "source": "internal/server/routes.go:1452"
     },
     {
       "method": "GET",
-      "path": "/api/v1/pim/tasks",
-      "auth": "session",
-      "source": "internal/server/routes.go:1445"
-    },
-    {
-      "method": "POST",
       "path": "/api/v1/pim/tasks",
       "auth": "session",
       "source": "internal/server/routes.go:1446"
     },
     {
       "method": "POST",
-      "path": "/api/v1/pim/tasks/bulk",
+      "path": "/api/v1/pim/tasks",
       "auth": "session",
       "source": "internal/server/routes.go:1447"
     },
     {
       "method": "POST",
-      "path": "/api/v1/pim/tasks/{id}/{action}",
+      "path": "/api/v1/pim/tasks/bulk",
       "auth": "session",
       "source": "internal/server/routes.go:1448"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/pim/tasks/{id}/{action}",
+      "auth": "session",
+      "source": "internal/server/routes.go:1449"
     },
     {
       "method": "GET",
       "path": "/api/v1/pim/taxonomy-history/{doctype}/{id}",
       "auth": "session",
-      "source": "internal/server/routes.go:1562"
+      "source": "internal/server/routes.go:1563"
     },
     {
       "method": "POST",
       "path": "/api/v1/pim/templates/check",
       "auth": "session",
-      "source": "internal/server/routes.go:1528"
+      "source": "internal/server/routes.go:1529"
     },
     {
       "method": "GET",
       "path": "/api/v1/pim/templates/help",
       "auth": "session",
-      "source": "internal/server/routes.go:1527"
+      "source": "internal/server/routes.go:1528"
     },
     {
       "method": "POST",
       "path": "/api/v1/pim/templates/inspect-file",
       "auth": "session",
-      "source": "internal/server/routes.go:1529"
+      "source": "internal/server/routes.go:1530"
     },
     {
       "method": "GET",
       "path": "/api/v1/pim/templates/ready",
       "auth": "session",
-      "source": "internal/server/routes.go:1530"
+      "source": "internal/server/routes.go:1531"
     },
     {
       "method": "GET",
       "path": "/api/v1/pim/templates/ready/{code}",
       "auth": "session",
-      "source": "internal/server/routes.go:1531"
+      "source": "internal/server/routes.go:1532"
     },
     {
       "method": "GET",
       "path": "/api/v1/pim/transform-rules",
       "auth": "session",
-      "source": "internal/server/routes.go:1460"
+      "source": "internal/server/routes.go:1461"
     },
     {
       "method": "POST",
       "path": "/api/v1/pim/translations/seed",
       "auth": "session",
-      "source": "internal/server/routes.go:1554"
+      "source": "internal/server/routes.go:1555"
     },
     {
       "method": "GET",
-      "path": "/api/v1/pim/value-rules",
-      "auth": "session",
-      "source": "internal/server/routes.go:1533"
-    },
-    {
-      "method": "POST",
       "path": "/api/v1/pim/value-rules",
       "auth": "session",
       "source": "internal/server/routes.go:1534"
     },
     {
       "method": "POST",
-      "path": "/api/v1/pim/value-rules/check",
-      "auth": "session",
-      "source": "internal/server/routes.go:1536"
-    },
-    {
-      "method": "GET",
-      "path": "/api/v1/pim/value-rules/help",
+      "path": "/api/v1/pim/value-rules",
       "auth": "session",
       "source": "internal/server/routes.go:1535"
     },
     {
       "method": "POST",
-      "path": "/api/v1/pim/value-rules/run",
+      "path": "/api/v1/pim/value-rules/check",
       "auth": "session",
       "source": "internal/server/routes.go:1537"
     },
     {
-      "method": "POST",
-      "path": "/api/v1/pim/value-rules/{code}/approve",
+      "method": "GET",
+      "path": "/api/v1/pim/value-rules/help",
       "auth": "session",
-      "source": "internal/server/routes.go:1540"
+      "source": "internal/server/routes.go:1536"
     },
     {
       "method": "POST",
-      "path": "/api/v1/pim/value-rules/{code}/run",
+      "path": "/api/v1/pim/value-rules/run",
       "auth": "session",
       "source": "internal/server/routes.go:1538"
     },
     {
       "method": "POST",
-      "path": "/api/v1/pim/value-rules/{code}/undo",
+      "path": "/api/v1/pim/value-rules/{code}/approve",
+      "auth": "session",
+      "source": "internal/server/routes.go:1541"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/pim/value-rules/{code}/run",
       "auth": "session",
       "source": "internal/server/routes.go:1539"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/pim/value-rules/{code}/undo",
+      "auth": "session",
+      "source": "internal/server/routes.go:1540"
     },
     {
       "method": "GET",
       "path": "/api/v1/pim/workbench",
       "auth": "session",
-      "source": "internal/server/routes.go:1436"
+      "source": "internal/server/routes.go:1437"
     },
     {
       "method": "GET",
       "path": "/api/v1/pim/workflow-runs",
       "auth": "session",
-      "source": "internal/server/routes.go:1454"
+      "source": "internal/server/routes.go:1455"
     },
     {
       "method": "POST",
       "path": "/api/v1/pim/workflow-runs/bulk",
       "auth": "session",
-      "source": "internal/server/routes.go:1455"
+      "source": "internal/server/routes.go:1456"
     },
     {
       "method": "POST",
       "path": "/api/v1/pim/workflow-runs/{id}/action",
       "auth": "session",
-      "source": "internal/server/routes.go:1456"
+      "source": "internal/server/routes.go:1457"
     },
     {
       "method": "GET",
       "path": "/api/v1/pim/workflows",
       "auth": "session",
-      "source": "internal/server/routes.go:1452"
+      "source": "internal/server/routes.go:1453"
     },
     {
       "method": "POST",
       "path": "/api/v1/pim/workflows/{code}/start",
       "auth": "session",
-      "source": "internal/server/routes.go:1453"
+      "source": "internal/server/routes.go:1454"
     },
     {
       "method": "GET",
+      "path": "/api/v1/pinelabs/credentials",
+      "auth": "session",
+      "source": "internal/server/routes.go:1886"
+    },
+    {
+      "method": "POST",
       "path": "/api/v1/pinelabs/credentials",
       "auth": "session",
       "source": "internal/server/routes.go:1885"
     },
     {
       "method": "POST",
-      "path": "/api/v1/pinelabs/credentials",
-      "auth": "session",
-      "source": "internal/server/routes.go:1884"
-    },
-    {
-      "method": "POST",
       "path": "/api/v1/pinelabs/reconcile",
-      "auth": "session",
-      "source": "internal/server/routes.go:1887"
-    },
-    {
-      "method": "POST",
-      "path": "/api/v1/pinelabs/transaction",
-      "auth": "session",
-      "source": "internal/server/routes.go:1886"
-    },
-    {
-      "method": "GET",
-      "path": "/api/v1/pinelabs/transactions",
       "auth": "session",
       "source": "internal/server/routes.go:1888"
     },
     {
       "method": "POST",
+      "path": "/api/v1/pinelabs/transaction",
+      "auth": "session",
+      "source": "internal/server/routes.go:1887"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/pinelabs/transactions",
+      "auth": "session",
+      "source": "internal/server/routes.go:1889"
+    },
+    {
+      "method": "POST",
       "path": "/api/v1/planning/daily-position/rebuild",
       "auth": "session",
-      "source": "internal/server/routes.go:1631"
+      "source": "internal/server/routes.go:1632"
     },
     {
       "method": "GET",
       "path": "/api/v1/planning/lines",
       "auth": "session",
-      "source": "internal/server/routes.go:1632"
+      "source": "internal/server/routes.go:1633"
     },
     {
       "method": "POST",
       "path": "/api/v1/planning/lines/approve",
       "auth": "session",
-      "source": "internal/server/routes.go:1634"
+      "source": "internal/server/routes.go:1635"
     },
     {
       "method": "POST",
       "path": "/api/v1/planning/lines/{id}/review",
       "auth": "session",
-      "source": "internal/server/routes.go:1633"
+      "source": "internal/server/routes.go:1634"
     },
     {
       "method": "GET",
       "path": "/api/v1/planning/proposals",
       "auth": "session",
-      "source": "internal/server/routes.go:1620"
+      "source": "internal/server/routes.go:1621"
     },
     {
       "method": "POST",
       "path": "/api/v1/planning/proposals/approve",
       "auth": "session",
-      "source": "internal/server/routes.go:1622"
+      "source": "internal/server/routes.go:1623"
     },
     {
       "method": "POST",
       "path": "/api/v1/planning/proposals/generate",
       "auth": "session",
-      "source": "internal/server/routes.go:1621"
+      "source": "internal/server/routes.go:1622"
     },
     {
       "method": "POST",
       "path": "/api/v1/planning/proposals/reject",
       "auth": "session",
-      "source": "internal/server/routes.go:1623"
+      "source": "internal/server/routes.go:1624"
     },
     {
       "method": "GET",
       "path": "/api/v1/planning/readiness",
       "auth": "session",
-      "source": "internal/server/routes.go:1628"
+      "source": "internal/server/routes.go:1629"
     },
     {
       "method": "POST",
       "path": "/api/v1/planning/readiness/clear",
       "auth": "session",
-      "source": "internal/server/routes.go:1630"
+      "source": "internal/server/routes.go:1631"
     },
     {
       "method": "POST",
       "path": "/api/v1/planning/readiness/exclude",
       "auth": "session",
-      "source": "internal/server/routes.go:1629"
+      "source": "internal/server/routes.go:1630"
     },
     {
       "method": "GET",
       "path": "/api/v1/planning/runs",
       "auth": "session",
-      "source": "internal/server/routes.go:1625"
+      "source": "internal/server/routes.go:1626"
     },
     {
       "method": "POST",
       "path": "/api/v1/planning/runs",
       "auth": "session",
-      "source": "internal/server/routes.go:1627"
+      "source": "internal/server/routes.go:1628"
     },
     {
       "method": "GET",
       "path": "/api/v1/planning/runs/{id}",
       "auth": "session",
-      "source": "internal/server/routes.go:1626"
+      "source": "internal/server/routes.go:1627"
     },
     {
       "method": "GET",
       "path": "/api/v1/platform/control-panel",
       "auth": "session",
-      "source": "internal/server/routes.go:1931"
+      "source": "internal/server/routes.go:1932"
     },
     {
       "method": "GET",
       "path": "/api/v1/platform/me",
       "auth": "session",
-      "source": "internal/server/routes.go:1929"
+      "source": "internal/server/routes.go:1930"
     },
     {
       "method": "POST",
       "path": "/api/v1/platform/query-baseline",
       "auth": "session",
-      "source": "internal/server/routes.go:1935"
+      "source": "internal/server/routes.go:1936"
     },
     {
       "method": "GET",
       "path": "/api/v1/platform/tenants",
       "auth": "session",
-      "source": "internal/server/routes.go:1930"
+      "source": "internal/server/routes.go:1931"
     },
     {
       "method": "GET",
-      "path": "/api/v1/platform/tenants/{tenant}/attribute-library",
-      "auth": "session",
-      "source": "internal/server/routes.go:1938"
-    },
-    {
-      "method": "POST",
       "path": "/api/v1/platform/tenants/{tenant}/attribute-library",
       "auth": "session",
       "source": "internal/server/routes.go:1939"
     },
     {
       "method": "POST",
-      "path": "/api/v1/platform/tenants/{tenant}/attribute-library/rules",
+      "path": "/api/v1/platform/tenants/{tenant}/attribute-library",
       "auth": "session",
       "source": "internal/server/routes.go:1940"
     },
     {
       "method": "POST",
+      "path": "/api/v1/platform/tenants/{tenant}/attribute-library/rules",
+      "auth": "session",
+      "source": "internal/server/routes.go:1941"
+    },
+    {
+      "method": "POST",
       "path": "/api/v1/platform/tenants/{tenant}/open",
       "auth": "session",
-      "source": "internal/server/routes.go:1934"
+      "source": "internal/server/routes.go:1935"
     },
     {
       "method": "POST",
       "path": "/api/v1/platform/tenants/{tenant}/query-plan",
       "auth": "session",
-      "source": "internal/server/routes.go:1936"
+      "source": "internal/server/routes.go:1937"
     },
     {
       "method": "GET",
       "path": "/api/v1/platform/tenants/{tenant}/query-schema",
       "auth": "session",
-      "source": "internal/server/routes.go:1937"
+      "source": "internal/server/routes.go:1938"
     },
     {
       "method": "GET",
       "path": "/api/v1/platform/tenants/{tenant}/records",
       "auth": "session",
-      "source": "internal/server/routes.go:1944"
+      "source": "internal/server/routes.go:1945"
     },
     {
       "method": "GET",
       "path": "/api/v1/platform/tenants/{tenant}/records/{doctype}",
       "auth": "session",
-      "source": "internal/server/routes.go:1945"
+      "source": "internal/server/routes.go:1946"
     },
     {
       "method": "POST",
       "path": "/api/v1/platform/tenants/{tenant}/records/{doctype}/{id}",
       "auth": "session",
-      "source": "internal/server/routes.go:1946"
+      "source": "internal/server/routes.go:1947"
     },
     {
       "method": "POST",
       "path": "/api/v1/platform/tenants/{tenant}/status",
       "auth": "session",
-      "source": "internal/server/routes.go:1932"
+      "source": "internal/server/routes.go:1933"
     },
     {
       "method": "GET",
       "path": "/api/v1/platform/tenants/{tenant}/tables",
       "auth": "session",
-      "source": "internal/server/routes.go:1941"
+      "source": "internal/server/routes.go:1942"
     },
     {
       "method": "GET",
       "path": "/api/v1/platform/tenants/{tenant}/tables/{table}",
       "auth": "session",
-      "source": "internal/server/routes.go:1942"
+      "source": "internal/server/routes.go:1943"
     },
     {
       "method": "POST",
       "path": "/api/v1/platform/tenants/{tenant}/tables/{table}/row",
       "auth": "session",
-      "source": "internal/server/routes.go:1943"
+      "source": "internal/server/routes.go:1944"
     },
     {
       "method": "POST",
       "path": "/api/v1/platform/tenants/{tenant}/trial",
       "auth": "session",
-      "source": "internal/server/routes.go:1933"
+      "source": "internal/server/routes.go:1934"
     },
     {
       "method": "GET",
@@ -5602,7 +5608,7 @@
       "method": "ANY",
       "path": "/api/v1/prefix",
       "auth": "session",
-      "source": "internal/server/routes.go:2085"
+      "source": "internal/server/routes.go:2086"
     },
     {
       "method": "POST",
@@ -5680,37 +5686,37 @@
       "method": "GET",
       "path": "/api/v1/print/catalog",
       "auth": "session",
-      "source": "internal/server/routes.go:1751"
+      "source": "internal/server/routes.go:1752"
     },
     {
       "method": "GET",
       "path": "/api/v1/print/document/{txn}/{id}",
       "auth": "session",
-      "source": "internal/server/routes.go:1740"
+      "source": "internal/server/routes.go:1741"
     },
     {
       "method": "POST",
       "path": "/api/v1/print/document/{txn}/{id}/log",
       "auth": "session",
-      "source": "internal/server/routes.go:1743"
+      "source": "internal/server/routes.go:1744"
     },
     {
       "method": "POST",
       "path": "/api/v1/print/document/{txn}/{id}/reprint-request",
       "auth": "session",
-      "source": "internal/server/routes.go:1744"
+      "source": "internal/server/routes.go:1745"
     },
     {
       "method": "POST",
       "path": "/api/v1/print/document/{txn}/{id}/send",
       "auth": "session",
-      "source": "internal/server/routes.go:1741"
+      "source": "internal/server/routes.go:1742"
     },
     {
       "method": "GET",
       "path": "/api/v1/print/history",
       "auth": "session",
-      "source": "internal/server/routes.go:1747"
+      "source": "internal/server/routes.go:1748"
     },
     {
       "method": "GET",
@@ -5764,331 +5770,331 @@
       "method": "GET",
       "path": "/api/v1/print/templates/{id}/versions",
       "auth": "session",
-      "source": "internal/server/routes.go:1745"
+      "source": "internal/server/routes.go:1746"
     },
     {
       "method": "POST",
       "path": "/api/v1/print/templates/{id}/versions/{version}",
       "auth": "session",
-      "source": "internal/server/routes.go:1746"
+      "source": "internal/server/routes.go:1747"
     },
     {
       "method": "POST",
       "path": "/api/v1/procurement/bulk-upload/apply",
       "auth": "session",
-      "source": "internal/server/routes.go:1684"
+      "source": "internal/server/routes.go:1685"
     },
     {
       "method": "POST",
       "path": "/api/v1/procurement/bulk-upload/preview",
       "auth": "session",
-      "source": "internal/server/routes.go:1683"
+      "source": "internal/server/routes.go:1684"
     },
     {
       "method": "GET",
       "path": "/api/v1/procurement/bulk-upload/runs",
       "auth": "session",
-      "source": "internal/server/routes.go:1685"
+      "source": "internal/server/routes.go:1686"
     },
     {
       "method": "GET",
       "path": "/api/v1/procurement/bulk-upload/runs/{id}",
       "auth": "session",
-      "source": "internal/server/routes.go:1686"
+      "source": "internal/server/routes.go:1687"
     },
     {
       "method": "GET",
       "path": "/api/v1/procurement/bulk-upload/runs/{id}/errors",
       "auth": "session",
-      "source": "internal/server/routes.go:1689"
+      "source": "internal/server/routes.go:1690"
     },
     {
       "method": "GET",
       "path": "/api/v1/procurement/bulk-upload/runs/{id}/file",
       "auth": "session",
-      "source": "internal/server/routes.go:1687"
+      "source": "internal/server/routes.go:1688"
     },
     {
       "method": "GET",
       "path": "/api/v1/procurement/bulk-upload/template",
       "auth": "session",
-      "source": "internal/server/routes.go:1682"
+      "source": "internal/server/routes.go:1683"
     },
     {
       "method": "POST",
       "path": "/api/v1/procurement/combine-requisitions",
       "auth": "session",
-      "source": "internal/server/routes.go:1638"
+      "source": "internal/server/routes.go:1639"
     },
     {
       "method": "POST",
       "path": "/api/v1/procurement/contract/{id}/activate",
       "auth": "session",
-      "source": "internal/server/routes.go:1775"
+      "source": "internal/server/routes.go:1776"
     },
     {
       "method": "POST",
       "path": "/api/v1/procurement/contract/{id}/close",
       "auth": "session",
-      "source": "internal/server/routes.go:1776"
+      "source": "internal/server/routes.go:1777"
     },
     {
       "method": "GET",
       "path": "/api/v1/procurement/contract/{id}/summary",
       "auth": "session",
-      "source": "internal/server/routes.go:1777"
+      "source": "internal/server/routes.go:1778"
     },
     {
       "method": "POST",
       "path": "/api/v1/procurement/convert-requisition",
       "auth": "session",
-      "source": "internal/server/routes.go:1637"
+      "source": "internal/server/routes.go:1638"
     },
     {
       "method": "POST",
       "path": "/api/v1/procurement/design-attribute",
       "auth": "session",
-      "source": "internal/server/routes.go:1680"
+      "source": "internal/server/routes.go:1681"
     },
     {
       "method": "GET",
       "path": "/api/v1/procurement/design-matrix",
       "auth": "session",
-      "source": "internal/server/routes.go:1657"
+      "source": "internal/server/routes.go:1658"
     },
     {
       "method": "POST",
       "path": "/api/v1/procurement/design/match",
       "auth": "session",
-      "source": "internal/server/routes.go:1661"
+      "source": "internal/server/routes.go:1662"
     },
     {
       "method": "GET",
       "path": "/api/v1/procurement/design/{code}",
       "auth": "session",
-      "source": "internal/server/routes.go:1658"
+      "source": "internal/server/routes.go:1659"
     },
     {
       "method": "POST",
       "path": "/api/v1/procurement/dropship-confirm",
       "auth": "session",
-      "source": "internal/server/routes.go:1789"
+      "source": "internal/server/routes.go:1790"
     },
     {
       "method": "GET",
       "path": "/api/v1/procurement/dropship-lines",
       "auth": "session",
-      "source": "internal/server/routes.go:1788"
+      "source": "internal/server/routes.go:1789"
     },
     {
       "method": "GET",
       "path": "/api/v1/procurement/expense-bills",
       "auth": "session",
-      "source": "internal/server/routes.go:1784"
+      "source": "internal/server/routes.go:1785"
     },
     {
       "method": "POST",
       "path": "/api/v1/procurement/expense-bills",
       "auth": "session",
-      "source": "internal/server/routes.go:1782"
+      "source": "internal/server/routes.go:1783"
     },
     {
       "method": "POST",
       "path": "/api/v1/procurement/expense-bills/{id}/link-po",
       "auth": "session",
-      "source": "internal/server/routes.go:1783"
+      "source": "internal/server/routes.go:1784"
     },
     {
       "method": "GET",
-      "path": "/api/v1/procurement/purchase-jobs",
-      "auth": "session",
-      "source": "internal/server/routes.go:1640"
-    },
-    {
-      "method": "POST",
       "path": "/api/v1/procurement/purchase-jobs",
       "auth": "session",
       "source": "internal/server/routes.go:1641"
     },
     {
-      "method": "GET",
-      "path": "/api/v1/procurement/purchase-jobs/{id}",
+      "method": "POST",
+      "path": "/api/v1/procurement/purchase-jobs",
       "auth": "session",
       "source": "internal/server/routes.go:1642"
     },
     {
-      "method": "POST",
-      "path": "/api/v1/procurement/purchase-jobs/{id}/transfer",
+      "method": "GET",
+      "path": "/api/v1/procurement/purchase-jobs/{id}",
       "auth": "session",
       "source": "internal/server/routes.go:1643"
     },
     {
       "method": "POST",
+      "path": "/api/v1/procurement/purchase-jobs/{id}/transfer",
+      "auth": "session",
+      "source": "internal/server/routes.go:1644"
+    },
+    {
+      "method": "POST",
       "path": "/api/v1/procurement/purchase-order/preview",
       "auth": "session",
-      "source": "internal/server/routes.go:1651"
+      "source": "internal/server/routes.go:1652"
     },
     {
       "method": "POST",
       "path": "/api/v1/procurement/purchase-order/{id}/cancel",
       "auth": "session",
-      "source": "internal/server/routes.go:1756"
+      "source": "internal/server/routes.go:1757"
     },
     {
       "method": "GET",
       "path": "/api/v1/procurement/purchase-order/{id}/excel",
       "auth": "session",
-      "source": "internal/server/routes.go:1752"
+      "source": "internal/server/routes.go:1753"
     },
     {
       "method": "GET",
-      "path": "/api/v1/procurement/purchase-order/{id}/images",
-      "auth": "session",
-      "source": "internal/server/routes.go:1704"
-    },
-    {
-      "method": "POST",
       "path": "/api/v1/procurement/purchase-order/{id}/images",
       "auth": "session",
       "source": "internal/server/routes.go:1705"
     },
     {
       "method": "POST",
-      "path": "/api/v1/procurement/purchase-order/{id}/images/main",
+      "path": "/api/v1/procurement/purchase-order/{id}/images",
       "auth": "session",
       "source": "internal/server/routes.go:1706"
     },
     {
       "method": "POST",
-      "path": "/api/v1/procurement/purchase-order/{id}/images/remove",
+      "path": "/api/v1/procurement/purchase-order/{id}/images/main",
       "auth": "session",
       "source": "internal/server/routes.go:1707"
     },
     {
       "method": "POST",
+      "path": "/api/v1/procurement/purchase-order/{id}/images/remove",
+      "auth": "session",
+      "source": "internal/server/routes.go:1708"
+    },
+    {
+      "method": "POST",
       "path": "/api/v1/procurement/purchase-order/{id}/line/{n}/close-rest",
       "auth": "session",
-      "source": "internal/server/routes.go:1760"
+      "source": "internal/server/routes.go:1761"
     },
     {
       "method": "POST",
       "path": "/api/v1/procurement/purchase-order/{id}/line/{n}/control",
       "auth": "session",
-      "source": "internal/server/routes.go:1758"
+      "source": "internal/server/routes.go:1759"
     },
     {
       "method": "POST",
       "path": "/api/v1/procurement/purchase-order/{id}/line/{n}/stop",
       "auth": "session",
-      "source": "internal/server/routes.go:1759"
+      "source": "internal/server/routes.go:1760"
     },
     {
       "method": "GET",
       "path": "/api/v1/procurement/purchase-order/{id}/print",
       "auth": "session",
-      "source": "internal/server/routes.go:1652"
+      "source": "internal/server/routes.go:1653"
     },
     {
       "method": "GET",
       "path": "/api/v1/procurement/purchase-order/{id}/reconciliation",
       "auth": "session",
-      "source": "internal/server/routes.go:1754"
+      "source": "internal/server/routes.go:1755"
     },
     {
       "method": "POST",
       "path": "/api/v1/procurement/purchase-order/{id}/send",
       "auth": "session",
-      "source": "internal/server/routes.go:1653"
+      "source": "internal/server/routes.go:1654"
     },
     {
       "method": "POST",
       "path": "/api/v1/procurement/purchase-order/{id}/short-close",
       "auth": "session",
-      "source": "internal/server/routes.go:1755"
+      "source": "internal/server/routes.go:1756"
     },
     {
       "method": "GET",
-      "path": "/api/v1/procurement/purchase-order/{id}/vendor-link",
-      "auth": "session",
-      "source": "internal/server/routes.go:1764"
-    },
-    {
-      "method": "POST",
       "path": "/api/v1/procurement/purchase-order/{id}/vendor-link",
       "auth": "session",
       "source": "internal/server/routes.go:1765"
     },
     {
       "method": "POST",
-      "path": "/api/v1/procurement/purchase-order/{id}/vendor-link/revoke",
+      "path": "/api/v1/procurement/purchase-order/{id}/vendor-link",
       "auth": "session",
       "source": "internal/server/routes.go:1766"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/procurement/purchase-order/{id}/vendor-link/revoke",
+      "auth": "session",
+      "source": "internal/server/routes.go:1767"
     },
     {
       "method": "GET",
       "path": "/api/v1/procurement/purchase-rate-history",
       "auth": "session",
-      "source": "internal/server/routes.go:1659"
+      "source": "internal/server/routes.go:1660"
     },
     {
       "method": "GET",
       "path": "/api/v1/procurement/purchase-returns/context",
       "auth": "session",
-      "source": "internal/server/routes.go:1645"
+      "source": "internal/server/routes.go:1646"
     },
     {
       "method": "POST",
       "path": "/api/v1/procurement/purchase-returns/{id}/post",
       "auth": "session",
-      "source": "internal/server/routes.go:1646"
+      "source": "internal/server/routes.go:1647"
     },
     {
       "method": "GET",
       "path": "/api/v1/procurement/service-entry/po/{id}",
       "auth": "session",
-      "source": "internal/server/routes.go:1779"
+      "source": "internal/server/routes.go:1780"
     },
     {
       "method": "POST",
       "path": "/api/v1/procurement/service-entry/{id}/accept",
       "auth": "session",
-      "source": "internal/server/routes.go:1778"
+      "source": "internal/server/routes.go:1779"
     },
     {
       "method": "POST",
       "path": "/api/v1/procurement/vendor-advances",
       "auth": "session",
-      "source": "internal/server/routes.go:1796"
+      "source": "internal/server/routes.go:1797"
     },
     {
       "method": "POST",
       "path": "/api/v1/procurement/vendor-advances/{id}/apply",
       "auth": "session",
-      "source": "internal/server/routes.go:1797"
+      "source": "internal/server/routes.go:1798"
     },
     {
       "method": "POST",
       "path": "/api/v1/procurement/vendor-advances/{id}/cancel",
       "auth": "session",
-      "source": "internal/server/routes.go:1799"
+      "source": "internal/server/routes.go:1800"
     },
     {
       "method": "POST",
       "path": "/api/v1/procurement/vendor-advances/{id}/refund",
       "auth": "session",
-      "source": "internal/server/routes.go:1798"
+      "source": "internal/server/routes.go:1799"
     },
     {
       "method": "POST",
       "path": "/api/v1/procurement/vendor-invoice/match",
       "auth": "session",
-      "source": "internal/server/routes.go:1774"
+      "source": "internal/server/routes.go:1775"
     },
     {
       "method": "POST",
       "path": "/api/v1/procurement/vendor-invoice/pay",
       "auth": "session",
-      "source": "internal/server/routes.go:1780"
+      "source": "internal/server/routes.go:1781"
     },
     {
       "method": "POST",
@@ -6100,85 +6106,85 @@
       "method": "GET",
       "path": "/api/v1/procurement/vendor-link/file/{id}",
       "auth": "session",
-      "source": "internal/server/routes.go:1769"
+      "source": "internal/server/routes.go:1770"
     },
     {
       "method": "POST",
       "path": "/api/v1/procurement/vendor-link/file/{id}/review",
       "auth": "session",
-      "source": "internal/server/routes.go:1770"
+      "source": "internal/server/routes.go:1771"
     },
     {
       "method": "POST",
       "path": "/api/v1/procurement/vendor-link/proposal/{id}/apply",
       "auth": "session",
-      "source": "internal/server/routes.go:1767"
+      "source": "internal/server/routes.go:1768"
     },
     {
       "method": "POST",
       "path": "/api/v1/procurement/vendor-link/proposal/{id}/reject",
       "auth": "session",
-      "source": "internal/server/routes.go:1768"
+      "source": "internal/server/routes.go:1769"
     },
     {
       "method": "ANY",
       "path": "/api/v1/procurement/vendor-link/public",
       "auth": "public",
-      "source": "internal/server/routes.go:1761"
+      "source": "internal/server/routes.go:1762"
     },
     {
       "method": "ANY",
       "path": "/api/v1/procurement/vendor-link/public/invoice",
       "auth": "public",
-      "source": "internal/server/routes.go:1763"
+      "source": "internal/server/routes.go:1764"
     },
     {
       "method": "ANY",
       "path": "/api/v1/procurement/vendor-link/public/proposal",
       "auth": "public",
-      "source": "internal/server/routes.go:1762"
+      "source": "internal/server/routes.go:1763"
     },
     {
       "method": "POST",
       "path": "/api/v1/procurement/vendor-onboarding/request",
       "auth": "session",
-      "source": "internal/server/routes.go:1790"
+      "source": "internal/server/routes.go:1791"
     },
     {
       "method": "POST",
       "path": "/api/v1/procurement/vendor-rebates/calculate",
       "auth": "session",
-      "source": "internal/server/routes.go:1800"
+      "source": "internal/server/routes.go:1801"
     },
     {
       "method": "POST",
       "path": "/api/v1/procurement/vendor-rebates/{id}/settle",
       "auth": "session",
-      "source": "internal/server/routes.go:1802"
+      "source": "internal/server/routes.go:1803"
     },
     {
       "method": "POST",
       "path": "/api/v1/procurement/vendor-rebates/{id}/submit",
       "auth": "session",
-      "source": "internal/server/routes.go:1801"
+      "source": "internal/server/routes.go:1802"
     },
     {
       "method": "GET",
       "path": "/api/v1/procurement/vendor-scorecard",
       "auth": "session",
-      "source": "internal/server/routes.go:1660"
+      "source": "internal/server/routes.go:1661"
     },
     {
       "method": "POST",
       "path": "/api/v1/projects/milestone/complete",
       "auth": "session",
-      "source": "internal/server/routes.go:1308"
+      "source": "internal/server/routes.go:1309"
     },
     {
       "method": "POST",
       "path": "/api/v1/projects/revenue/run",
       "auth": "session",
-      "source": "internal/server/routes.go:1309"
+      "source": "internal/server/routes.go:1310"
     },
     {
       "method": "GET",
@@ -6310,7 +6316,7 @@
       "method": "GET",
       "path": "/api/v1/reason-codes",
       "auth": "session",
-      "source": "internal/server/routes.go:1663"
+      "source": "internal/server/routes.go:1664"
     },
     {
       "method": "POST",
@@ -6562,55 +6568,55 @@
       "method": "POST",
       "path": "/api/v1/sales/bulk-upload/apply",
       "auth": "session",
-      "source": "internal/server/routes.go:1693"
+      "source": "internal/server/routes.go:1694"
     },
     {
       "method": "POST",
       "path": "/api/v1/sales/bulk-upload/preview",
       "auth": "session",
-      "source": "internal/server/routes.go:1692"
+      "source": "internal/server/routes.go:1693"
     },
     {
       "method": "GET",
       "path": "/api/v1/sales/bulk-upload/runs",
       "auth": "session",
-      "source": "internal/server/routes.go:1694"
+      "source": "internal/server/routes.go:1695"
     },
     {
       "method": "GET",
       "path": "/api/v1/sales/bulk-upload/runs/{id}",
       "auth": "session",
-      "source": "internal/server/routes.go:1695"
+      "source": "internal/server/routes.go:1696"
     },
     {
       "method": "GET",
       "path": "/api/v1/sales/bulk-upload/runs/{id}/file",
       "auth": "session",
-      "source": "internal/server/routes.go:1696"
+      "source": "internal/server/routes.go:1697"
     },
     {
       "method": "GET",
       "path": "/api/v1/sales/bulk-upload/template",
       "auth": "session",
-      "source": "internal/server/routes.go:1691"
+      "source": "internal/server/routes.go:1692"
     },
     {
       "method": "POST",
       "path": "/api/v1/sales/custom-orders",
       "auth": "session",
-      "source": "internal/server/routes.go:1700"
+      "source": "internal/server/routes.go:1701"
     },
     {
       "method": "GET",
       "path": "/api/v1/sales/custom-orders/choices",
       "auth": "session",
-      "source": "internal/server/routes.go:1698"
+      "source": "internal/server/routes.go:1699"
     },
     {
       "method": "POST",
       "path": "/api/v1/sales/custom-orders/quote",
       "auth": "session",
-      "source": "internal/server/routes.go:1699"
+      "source": "internal/server/routes.go:1700"
     },
     {
       "method": "POST",
@@ -6622,7 +6628,7 @@
       "method": "ANY",
       "path": "/api/v1/sequence",
       "auth": "session",
-      "source": "internal/server/routes.go:2084"
+      "source": "internal/server/routes.go:2085"
     },
     {
       "method": "GET",
@@ -6700,37 +6706,37 @@
       "method": "GET",
       "path": "/api/v1/shopify/{channel}",
       "auth": "session",
-      "source": "internal/server/routes.go:1582"
+      "source": "internal/server/routes.go:1583"
     },
     {
       "method": "POST",
       "path": "/api/v1/shopify/{channel}/credentials",
       "auth": "session",
-      "source": "internal/server/routes.go:1585"
+      "source": "internal/server/routes.go:1586"
     },
     {
       "method": "POST",
       "path": "/api/v1/shopify/{channel}/do/{action}",
       "auth": "session",
-      "source": "internal/server/routes.go:1587"
+      "source": "internal/server/routes.go:1588"
     },
     {
       "method": "GET",
       "path": "/api/v1/shopify/{channel}/links",
       "auth": "session",
-      "source": "internal/server/routes.go:1583"
+      "source": "internal/server/routes.go:1584"
     },
     {
       "method": "GET",
       "path": "/api/v1/shopify/{channel}/mismatch",
       "auth": "session",
-      "source": "internal/server/routes.go:1584"
+      "source": "internal/server/routes.go:1585"
     },
     {
       "method": "POST",
       "path": "/api/v1/shopify/{channel}/settings",
       "auth": "session",
-      "source": "internal/server/routes.go:1586"
+      "source": "internal/server/routes.go:1587"
     },
     {
       "method": "GET",
@@ -6820,43 +6826,43 @@
       "method": "GET",
       "path": "/api/v1/stock-requests",
       "auth": "session",
-      "source": "internal/server/routes.go:1606"
+      "source": "internal/server/routes.go:1607"
     },
     {
       "method": "POST",
       "path": "/api/v1/stock-requests",
       "auth": "session",
-      "source": "internal/server/routes.go:1608"
+      "source": "internal/server/routes.go:1609"
     },
     {
       "method": "POST",
       "path": "/api/v1/stock-requests/accept",
       "auth": "session",
-      "source": "internal/server/routes.go:1610"
+      "source": "internal/server/routes.go:1611"
     },
     {
       "method": "POST",
       "path": "/api/v1/stock-requests/auto-run",
       "auth": "session",
-      "source": "internal/server/routes.go:1612"
+      "source": "internal/server/routes.go:1613"
     },
     {
       "method": "GET",
       "path": "/api/v1/stock-requests/reasons",
       "auth": "session",
-      "source": "internal/server/routes.go:1607"
+      "source": "internal/server/routes.go:1608"
     },
     {
       "method": "POST",
       "path": "/api/v1/stock-requests/reject",
       "auth": "session",
-      "source": "internal/server/routes.go:1611"
+      "source": "internal/server/routes.go:1612"
     },
     {
       "method": "POST",
       "path": "/api/v1/stock-requests/sources",
       "auth": "session",
-      "source": "internal/server/routes.go:1609"
+      "source": "internal/server/routes.go:1610"
     },
     {
       "method": "GET",
@@ -7036,139 +7042,139 @@
       "method": "POST",
       "path": "/api/v1/supplier-portal/asn",
       "auth": "session",
-      "source": "internal/server/routes.go:1795"
+      "source": "internal/server/routes.go:1796"
     },
     {
       "method": "GET",
       "path": "/api/v1/supplier-portal/asns",
       "auth": "session",
-      "source": "internal/server/routes.go:1792"
+      "source": "internal/server/routes.go:1793"
     },
     {
       "method": "GET",
       "path": "/api/v1/supplier-portal/bills",
       "auth": "session",
-      "source": "internal/server/routes.go:1793"
+      "source": "internal/server/routes.go:1794"
     },
     {
       "method": "GET",
       "path": "/api/v1/supplier-portal/orders",
       "auth": "session",
-      "source": "internal/server/routes.go:1791"
+      "source": "internal/server/routes.go:1792"
     },
     {
       "method": "GET",
       "path": "/api/v1/supplier-portal/payments",
       "auth": "session",
-      "source": "internal/server/routes.go:1794"
+      "source": "internal/server/routes.go:1795"
     },
     {
       "method": "GET",
       "path": "/api/v1/system/environment",
       "auth": "session",
-      "source": "internal/server/routes.go:1908"
+      "source": "internal/server/routes.go:1909"
     },
     {
       "method": "GET",
+      "path": "/api/v1/transfer/allocation",
+      "auth": "session",
+      "source": "internal/server/routes.go:1616"
+    },
+    {
+      "method": "POST",
       "path": "/api/v1/transfer/allocation",
       "auth": "session",
       "source": "internal/server/routes.go:1615"
     },
     {
       "method": "POST",
-      "path": "/api/v1/transfer/allocation",
-      "auth": "session",
-      "source": "internal/server/routes.go:1614"
-    },
-    {
-      "method": "POST",
       "path": "/api/v1/transfer/allocation/decide",
       "auth": "session",
-      "source": "internal/server/routes.go:1616"
+      "source": "internal/server/routes.go:1617"
     },
     {
       "method": "GET",
       "path": "/api/v1/transfer/allocation/grn-sheet",
       "auth": "session",
-      "source": "internal/server/routes.go:1618"
+      "source": "internal/server/routes.go:1619"
     },
     {
       "method": "POST",
       "path": "/api/v1/transfer/approve-direct",
       "auth": "session",
-      "source": "internal/server/routes.go:1602"
+      "source": "internal/server/routes.go:1603"
     },
     {
       "method": "POST",
       "path": "/api/v1/transfer/cancel",
       "auth": "session",
-      "source": "internal/server/routes.go:1603"
+      "source": "internal/server/routes.go:1604"
     },
     {
       "method": "POST",
       "path": "/api/v1/transfer/cancel-lines",
       "auth": "session",
-      "source": "internal/server/routes.go:1771"
+      "source": "internal/server/routes.go:1772"
     },
     {
       "method": "GET",
       "path": "/api/v1/transfer/detail",
       "auth": "session",
-      "source": "internal/server/routes.go:1600"
+      "source": "internal/server/routes.go:1601"
     },
     {
       "method": "POST",
       "path": "/api/v1/transfer/dispatch",
       "auth": "session",
-      "source": "internal/server/routes.go:1597"
+      "source": "internal/server/routes.go:1598"
     },
     {
       "method": "POST",
       "path": "/api/v1/transfer/receive",
       "auth": "session",
-      "source": "internal/server/routes.go:1598"
+      "source": "internal/server/routes.go:1599"
     },
     {
       "method": "POST",
       "path": "/api/v1/transfer/return",
       "auth": "session",
-      "source": "internal/server/routes.go:1604"
+      "source": "internal/server/routes.go:1605"
     },
     {
       "method": "POST",
       "path": "/api/v1/transfer/submit",
       "auth": "session",
-      "source": "internal/server/routes.go:1601"
+      "source": "internal/server/routes.go:1602"
     },
     {
       "method": "GET",
+      "path": "/api/v1/unicommerce/credentials",
+      "auth": "session",
+      "source": "internal/server/routes.go:1879"
+    },
+    {
+      "method": "POST",
       "path": "/api/v1/unicommerce/credentials",
       "auth": "session",
       "source": "internal/server/routes.go:1878"
     },
     {
-      "method": "POST",
-      "path": "/api/v1/unicommerce/credentials",
-      "auth": "session",
-      "source": "internal/server/routes.go:1877"
-    },
-    {
       "method": "GET",
       "path": "/api/v1/unicommerce/inventory-syncs",
       "auth": "session",
-      "source": "internal/server/routes.go:1881"
+      "source": "internal/server/routes.go:1882"
     },
     {
       "method": "POST",
       "path": "/api/v1/unicommerce/order",
       "auth": "session",
-      "source": "internal/server/routes.go:1879"
+      "source": "internal/server/routes.go:1880"
     },
     {
       "method": "GET",
       "path": "/api/v1/unicommerce/orders",
       "auth": "session",
-      "source": "internal/server/routes.go:1880"
+      "source": "internal/server/routes.go:1881"
     },
     {
       "method": "POST",
@@ -7180,19 +7186,19 @@
       "method": "POST",
       "path": "/api/v1/uploads",
       "auth": "session",
-      "source": "internal/server/routes.go:2181"
+      "source": "internal/server/routes.go:2182"
     },
     {
       "method": "GET",
       "path": "/api/v1/uploads/{id}",
       "auth": "session",
-      "source": "internal/server/routes.go:2182"
+      "source": "internal/server/routes.go:2183"
     },
     {
       "method": "PUT",
       "path": "/api/v1/uploads/{id}",
       "auth": "session",
-      "source": "internal/server/routes.go:2183"
+      "source": "internal/server/routes.go:2184"
     },
     {
       "method": "GET",
@@ -7336,7 +7342,7 @@
       "method": "POST",
       "path": "/api/v1/wms/bundles/{operation}",
       "auth": "session",
-      "source": "internal/server/routes.go:1868"
+      "source": "internal/server/routes.go:1869"
     },
     {
       "method": "POST",
@@ -7888,21 +7894,21 @@
       "method": "GET",
       "path": "/favicon.ico",
       "auth": "none",
-      "source": "internal/server/routes.go:2232",
+      "source": "internal/server/routes.go:2233",
       "note": "registered with no middleware - handler is solely responsible for its own access control"
     },
     {
       "method": "GET",
       "path": "/help",
       "auth": "static",
-      "source": "internal/server/routes.go:2219",
+      "source": "internal/server/routes.go:2220",
       "note": "serves the SPA shell only"
     },
     {
       "method": "GET",
       "path": "/help/{rest...}",
       "auth": "static",
-      "source": "internal/server/routes.go:2220",
+      "source": "internal/server/routes.go:2221",
       "note": "serves the SPA shell only"
     },
     {
@@ -7923,14 +7929,14 @@
       "method": "GET",
       "path": "{prefix}",
       "auth": "static",
-      "source": "internal/server/routes.go:2212",
+      "source": "internal/server/routes.go:2213",
       "note": "expanded per engines.ProductPackages at registration; serves the SPA shell only"
     },
     {
       "method": "GET",
       "path": "{prefix}+\"/{rest...}\"",
       "auth": "static",
-      "source": "internal/server/routes.go:2213",
+      "source": "internal/server/routes.go:2214",
       "note": "expanded per engines.ProductPackages at registration; serves the SPA shell only"
     }
   ],
@@ -7952,7 +7958,7 @@
         "downloads",
         "profiles"
       ],
-      "file_count": 285,
+      "file_count": 287,
       "source": "internal/server/routes.go (http.FileServer wrapped by noDirectoryListing)"
     }
   ],
@@ -8395,7 +8401,7 @@
   ],
   "migrations": {
     "base_schema_file": "db/migrations/migration.sql",
-    "incremental_files": 547,
+    "incremental_files": 549,
     "newest": [
       "migrations_stage98_3_store_email.sql",
       "migrations_stage98_4_printer_choice.sql",
@@ -8935,12 +8941,12 @@
     {
       "file": "engines/dashboard_digest_html.go",
       "kind": "smtp",
-      "uses": 2
+      "uses": 1
     },
     {
       "file": "engines/document_mail.go",
       "kind": "smtp",
-      "uses": 2
+      "uses": 1
     },
     {
       "file": "engines/extensions.go",
@@ -8953,6 +8959,11 @@
       "uses": 1
     },
     {
+      "file": "engines/mail_send.go",
+      "kind": "raw-socket",
+      "uses": 1
+    },
+    {
       "file": "engines/notifications.go",
       "kind": "http-request",
       "uses": 1
@@ -8960,12 +8971,12 @@
     {
       "file": "engines/outbox_email.go",
       "kind": "smtp",
-      "uses": 2
+      "uses": 1
     },
     {
       "file": "engines/password_reset.go",
       "kind": "smtp",
-      "uses": 6
+      "uses": 3
     },
     {
       "file": "engines/pim_ai_photos.go",
@@ -9037,13 +9048,13 @@
     "direct_dependencies": 2,
     "environment_flags": 57,
     "environment_flags_security_critical": 15,
-    "incremental_migrations": 547,
-    "outbound_call_sites": 30,
-    "routes": 1318,
+    "incremental_migrations": 549,
+    "outbound_call_sites": 31,
+    "routes": 1319,
     "routes_integration_credential": 5,
     "routes_none": 7,
     "routes_public": 33,
-    "routes_session": 1268,
+    "routes_session": 1269,
     "routes_static": 5
   }
 }

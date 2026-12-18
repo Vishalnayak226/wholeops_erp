@@ -43,6 +43,7 @@ const { txnContext, txnStockFromTo, mountStockFromTo, readStockFromTo, txnCompac
 const RETURN_STATUS_GROUPS = {
   open: Object.keys(RETURN_ACTIONS_BY_STATUS).filter(s => RETURN_ACTIONS_BY_STATUS[s].length),
   all: [],
+  check: ['Approved', 'Received'], // 578.5: Day End's Returns to check
   'Requested': ['Requested'],
   'Approved': ['Approved', 'Pickup Scheduled'],
   'Received': ['Received'],
@@ -53,6 +54,7 @@ const RETURNS_PAGE = 50;
 let returnsViewRows = [];
 let returnsViewFilter = 'open';
 let returnsViewSearch = '';
+let returnsViewStore = ''; // a link's store (578.5)
 let returnsViewOffset = 0;
 let returnsViewTotal = 0;
 let returnsViewEstimated = false;
@@ -73,11 +75,13 @@ async function renderReturnsView(root) {
         <select id="returns-filter" class="form-input" aria-label="Show">
           <option value="open">Open returns</option>
           <option value="all">All returns</option>
+          <option value="check">To check</option>
           <option value="Requested">Awaiting approval</option>
           <option value="Approved">Awaiting goods</option>
           <option value="Received">Awaiting inspection</option>
           <option value="QC Complete">Awaiting refund</option>
         </select>
+        <button class="btn btn-outline btn-sm hidden" id="returns-store" type="button"></button>
         <input id="returns-search" class="form-input" type="search" placeholder="Search" aria-label="Search returns" autocomplete="off">
         <button class="btn btn-outline btn-sm" id="returns-refresh-btn" type="button">Refresh</button>
         <button class="btn btn-primary btn-sm" id="returns-new-btn" type="button">+ New Return</button>
@@ -108,6 +112,14 @@ async function renderReturnsView(root) {
   // 267.1: the filter and search stay as they were left; the page starts
   // again at the first.
   returnsViewOffset = 0;
+  const link = window.takeViewQuery('returns');
+  if (link) { returnsViewFilter = link.get('show') || 'open'; returnsViewSearch = link.get('q') || ''; }
+  if (link !== false) returnsViewStore = link?.get('return_location') || '';
+  const storeEl = document.getElementById('returns-store');
+  storeEl.classList.toggle('hidden', !returnsViewStore);
+  storeEl.textContent = `${returnsViewStore} ×`;
+  storeEl.setAttribute('aria-label', `Remove ${returnsViewStore}`);
+  storeEl.addEventListener('click', () => { returnsViewStore = ''; returnsViewOffset = 0; storeEl.classList.add('hidden'); loadReturnsView(); });
   const filterEl = document.getElementById('returns-filter');
   const searchEl = document.getElementById('returns-search');
   filterEl.value = returnsViewFilter;
@@ -156,6 +168,7 @@ async function loadReturnsView() {
   const params = new URLSearchParams({ limit: String(RETURNS_PAGE), offset: String(returnsViewOffset), count: 'true' });
   (RETURN_STATUS_GROUPS[returnsViewFilter] || []).forEach(s => params.append('status', s));
   if (returnsViewSearch) params.set('q', returnsViewSearch);
+  if (returnsViewStore) params.set('return_location', returnsViewStore);
   const res = await apiFetch('/api/v1/doc/ReturnRequest?' + params.toString());
   if (mine !== returnsViewLoad || !res) return;
   const errorEl = document.getElementById('returns-error');

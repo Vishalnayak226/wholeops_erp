@@ -876,7 +876,8 @@ type ChannelPullOutcome struct {
 // half of 36.4.5's "bulk channel download."
 func BulkPullChannelState(tenantID, channelCode string, itemCodes []string) []ChannelPullOutcome {
 	out := make([]ChannelPullOutcome, 0, len(itemCodes))
-	for _, code := range itemCodes {
+	for taskAt, code := range itemCodes {
+		TaskProgress(taskAt, len(itemCodes))
 		diff, err := PullChannelState(tenantID, code, channelCode)
 		if err != nil {
 			out = append(out, ChannelPullOutcome{ItemCode: code, Error: err.Error()})

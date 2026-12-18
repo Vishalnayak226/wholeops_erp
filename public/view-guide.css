@@ -13,6 +13,11 @@
 .guide-num { min-width: 84px; text-align: right; }
 .guide-lines .action-btn { margin-top: 26px; }
 #g-add { align-self: flex-start; }
+.guide-sum { margin: 0 0 8px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.guide-sum span { margin-right: auto; }
+.guide-find { width: 100%; max-width: 320px; margin: 0 0 8px; }
+.guide-all input[type=number] { width: 6em; }
+.guide-all { max-height: 320px; overflow: auto; }
 .guide-jobs .ask-chip { padding: 8px 14px; }
 @media (max-width: 620px) {
   .guide-lines tr { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 8px 0; }

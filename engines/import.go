@@ -365,6 +365,7 @@ func runDocDataImportOn(ctx context.Context, shared *sql.Tx, tenantID, doctype, 
 		if batchEnd > len(docRows) {
 			batchEnd = len(docRows)
 		}
+		TaskProgress(batchStart, len(docRows))
 		if err := importBatch(shared, tenantID, schema, doctype, userID, role, dryRun,
 			docRows[batchStart:batchEnd], preErrors[batchStart:batchEnd], batchStart+2, result, seenIDs, lk); err != nil {
 			return nil, err
@@ -412,6 +413,7 @@ func runDocDataImportOn(ctx context.Context, shared *sql.Tx, tenantID, doctype, 
 	}
 
 	finishImportControls(result)
+	taskRowsResult(result.SuccessRows, result.FailedRows)
 	return result, nil
 }
 

@@ -22,7 +22,7 @@
 let transferLineItems = [];
 
 // Stage 68: the transaction-screen bar's shared pieces, same version.
-const { txnContext, txnRestorePane, txnPageTitle, txnNewButton, txnDone, txnStockFromTo, mountStockFromTo, readStockFromTo, txnPopGroups } = await import('./txn-screen.js' + new URL(import.meta.url).search);
+const { txnContext, txnRestorePane, txnPageTitle, txnNewButton, txnDone, txnStockFromTo, mountStockFromTo, readStockFromTo, txnPopGroups, txnListState, txnListLink, txnListGone, txnLoadList, txnListCount, txnListBar, txnWireListBar } = await import('./txn-screen.js' + new URL(import.meta.url).search);
 
 const TRANSFER_STATUS_BADGE = {
   Draft: 'badge-secondary', 'Pending Approval': 'badge-warning', Approved: 'badge-success', Packed: 'badge-success',
@@ -30,12 +30,18 @@ const TRANSFER_STATUS_BADGE = {
   Returned: 'badge-secondary', Cancelled: 'badge-danger'
 };
 
+// 578.5: what is waiting to go out, and what is on its way in, are queues of
+// their own, paged on the server with the rest (267.3).
+const TRANSFER_VIEWS = { all: {}, send: { status: ['Approved', 'Packed'] }, receive: { status: ['Dispatched', 'Partially Received'] } };
+const transferList = txnListState();
+
 async function renderTransfersView(container) {
   if (currentViewTab === 'allocation') return (await import('./view-transfer-allocation.js' + new URL(import.meta.url).search)).renderTransferAllocationView(container); // 146.3.12
-  const res = await apiFetch('/api/v1/doc/TransferOrder?sort=recent'); // 267.11: newest first, past 500 too
-  if (!res) return;
-  if (!res.ok) { renderErrorPanel(container, 'Failed to load transfer orders.', () => renderView('transfers')); return; }
-  const transfers = await res.json();
+  txnListLink(transferList, 'transfers', Object.keys(TRANSFER_VIEWS));
+  const listed = await txnLoadList('TransferOrder', transferList, { filters: TRANSFER_VIEWS[transferList.view] });
+  if (listed.error) { renderErrorPanel(container, 'Failed to load transfer orders.', () => renderView('transfers')); return; }
+  const gone = await txnListGone('TransferOrder', transferList, listed, 'transfer_number');
+  const transfers = listed.docs;
   state.docData = transfers;
   transferLineItems = [];
 
@@ -48,7 +54,7 @@ async function renderTransfersView(container) {
   screen.dataset.landing = 'history';
   screen.innerHTML = `
     <div class="txn-bar">
-      ${txnPageTitle({ screen: 'transfer-screen', title: 'Stock Movement', page: 'New transfer', count: transfers.length })}
+      ${txnPageTitle({ screen: 'transfer-screen', title: 'Stock Movement', page: 'New transfer', count: txnListCount(listed) })}
       ${txnContext()}${txnStockFromTo('Transfer Out', 'txn-main-only')}
       <!-- 432.3: a TI by its TO number - scan or type it and its receipt opens. -->
       <div class="txn-pair txn-landing-only"><input type="text" id="transfer-receive-doc" class="form-input" size="14" placeholder="TO number" aria-label="Receive by TO number" autocomplete="off"><button class="btn btn-outline" id="transfer-receive-btn" type="button">Receive</button></div>
@@ -102,6 +108,7 @@ async function renderTransfersView(container) {
     </div>
 
     <div class="txn-pane hidden" data-pane="history">
+      ${txnListBar(transferList, listed, [['all', 'All transfers'], ['send', 'To send'], ['receive', 'To receive']], 'Transfer number')}
       <div class="txn-grid">
         <table>
           <thead>
@@ -111,7 +118,7 @@ async function renderTransfersView(container) {
           </thead>
           <tbody>
             ${transfers.length === 0
-              ? `<tr><td colspan="6" class="s-306094">No transfers yet.</td></tr>`
+              ? `<tr><td colspan="6" class="s-306094">${gone ? escapeHTMLText(gone) : transferList.view === 'all' && !transferList.q ? 'No transfers yet.' : 'Nothing here.'}</td></tr>`
               : transfers.map(t => `
                 <tr>
                   <td class="s-355794">${copyableCell(t.transfer_number || t.id, t.transfer_number || t.id)}</td>
@@ -128,6 +135,7 @@ async function renderTransfersView(container) {
     </div>
   `;
   container.appendChild(screen);
+  txnWireListBar(screen, transferList, () => renderView('transfers'));
   txnRestorePane('transfer-screen');
 
   renderTransferLinesList();
@@ -204,8 +212,9 @@ async function renderTransfersView(container) {
     let t = transfers.find(match);
     if (!t) {
       // Older than the list: ask for it by number.
-      const r = await apiFetch(`/api/v1/doc/TransferOrder?transfer_number=${encodeURIComponent(input.value.trim())}&limit=5`);
-      t = (r && r.ok ? await r.json().catch(() => []) : []).find(match);
+      const r = await apiFetch(`/api/v1/doc/TransferOrder?transfer_number=${encodeURIComponent(input.value.trim())}&limit=5`, { ownFailure: true });
+      if (!r || !r.ok) { showToast(`Couldn't check ${input.value.trim()}. Try again.`, { variant: 'danger' }); return; } // 578.1: not checked is not "no such TO"
+      t = (await r.json().catch(() => [])).find(match);
       if (t) transfers.push(t);
     }
     if (!t) { showToast(`No TO is numbered ${input.value.trim()}.`, { variant: 'danger' }); return; }
@@ -339,6 +348,7 @@ async function createTransferOrderInner() {
     return;
   }
   txnDone('transfer-screen');
+  Object.assign(transferList, txnListState()); // the new one is on the list shown next
   // 507.1: Simple transfers - approved and sent in the same click.
   if (simpleTransfers() && (data.id || data.name)) {
     await sendSimpleTransfer(data.id || data.name, true);
@@ -529,7 +539,7 @@ async function loadTransferDetail(id) {
 // Active reason codes of one category, for a <select>; with none, the select
 // is replaced by a way to add one (Masters > Reason Codes), not a dead end.
 async function reasonCodeField(category, id, label) {
-  const res = await apiFetch('/api/v1/doc/ReasonCode?limit=500');
+  const res = await apiFetch('/api/v1/doc/ReasonCode?limit=all');
   let codes = [];
   if (res && res.ok) {
     const payload = await res.json();

@@ -589,7 +589,7 @@ function pickLoyaltyReason(q) {
 
 // posReasonCodes lists the active reason codes of one category.
 async function posReasonCodes(category) {
-  const res = await apiFetch('/api/v1/doc/ReasonCode?limit=500');
+  const res = await apiFetch('/api/v1/doc/ReasonCode?limit=all');
   if (!res || !res.ok) return [];
   const payload = await res.json();
   const docs = Array.isArray(payload) ? payload : (payload.data || payload.documents || []);
@@ -1107,7 +1107,21 @@ async function holdPOSBill() {
   showToast(`${note || 'Walk-in'} · ${bill.line_count} line${bill.line_count === 1 ? '' : 's'}. More… → Resume brings it back.`, { variant: 'success', title: 'Bill held' });
 }
 
-async function resumePOSBill() {
+// openPOSWork (578.5) opens what a Day End line counted. Opening it does nothing
+// to it: the bill is resumed, or the till closed, in the box that comes up.
+export async function openPOSWork(t, work) {
+  till = t;
+  if (work === 'held') { await resumePOSBill(true); return; }
+  if (work !== 'close') return;
+  if (till.session) { await closePOSSessionFlow(t); return; }
+  const res = await apiFetch(`/api/v1/doc/POSSession?status=Open&status=Draft&status=Pending+Approval&location=${encodeURIComponent(till.location)}&limit=50`);
+  if (!res) return;
+  if (!res.ok) { await showApiError(res, 'The tills could not be read.'); return; }
+  const open = await res.json();
+  await showCustomAlert(open.length ? open.map(s => `${s.cashier || s.id} · ${s.status}`).join('\n') : 'All tills are closed.', 'Tills to close');
+}
+
+async function resumePOSBill(ask) {
   if (posCart.length) {
     await showCustomAlert('Finish or hold the bill on the till first - a held bill comes back onto an empty till.', 'Resume a held bill');
     return;
@@ -1129,7 +1143,7 @@ async function resumePOSBill() {
     + `<div class="form-group s-56f435"><label class="form-label">Do</label><select class="form-select" data-held="act"><option value="resume">Resume it on this till</option><option value="discard">Discard it (the customer is not coming back)</option></select></div>
        <input class="form-input" data-held="reason" placeholder="Reason (needed to discard)">`;
   // 568.1: the only held bill comes straight back.
-  const picked = bills.length === 1 ? { id: bills[0].id, act: 'resume', reason: '' } : await posFormDialog('Resume a held bill', '', html, extra => {
+  const picked = bills.length === 1 && ask !== true ? { id: bills[0].id, act: 'resume', reason: '' } : await posFormDialog('Resume a held bill', '', html, extra => {
     const find = extra.querySelector('[data-held="find"]').value.trim().toUpperCase();
     const match = find ? bills.find(b => String(b.cart_number).toUpperCase() === find || basketCode(b).toUpperCase() === find) : null;
     return {

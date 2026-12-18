@@ -19,6 +19,11 @@ import (
 // leader process dies its connection closes, PostgreSQL frees the lock, and
 // the next follower to tick takes over - no lease to expire, no clock.
 //
+// A leader can lose that one connection and live on, so a tick asks the
+// connection again before it runs (578.13): one query, at most one a second.
+// A sweep already running when the lock goes is why each sweep also claims or
+// locks the record it changes.
+//
 // The job runner's own claim loop is not gated: it claims rows with
 // FOR UPDATE SKIP LOCKED and is meant to run on every server.
 //
@@ -27,6 +32,10 @@ import (
 // database with another tool that would otherwise hold the lock.
 
 const schedulerLeaderLockKey int64 = 0x45_52_50_53_43_48_44 // "ERPSCHD"
+
+// leaderRecheck is how long one answer holds: the sweeps that tick together
+// share it. It was 30 s, and for that long two servers could both lead.
+const leaderRecheck = time.Second
 
 var schedulerElection = os.Getenv("SCHEDULER_LEADER") != "off"
 
@@ -59,7 +68,7 @@ func (e *schedulerElector) leader() bool {
 	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
 	defer cancel()
 	if e.conn != nil {
-		if time.Since(e.checked) < 30*time.Second {
+		if time.Since(e.checked) < leaderRecheck {
 			return true
 		}
 		if err := e.conn.PingContext(ctx); err == nil {

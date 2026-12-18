@@ -2,7 +2,7 @@
 title: Error code reference (part 2)
 section: Troubleshooting
 order: 21
-summary: Error codes for Finance & Accounting to Inventory, continued from the error code reference.
+summary: Error codes for Finance & Accounting to Integrations, continued from the error code reference.
 audience: everyone
 last_verified: 2026-09-10
 owner: documentation-maintainer
@@ -20,23 +20,22 @@ applies_to: source registries; not release acceptance
 # Error code reference (part 2)
 
 This page continues the [error code reference](error-code-reference.md), which
-lists every area and explains how to read a code. It holds **314** codes, from
-Finance & Accounting to Inventory.
+lists every area and explains how to read a code. It holds **292** codes, from
+Finance & Accounting to Integrations.
 
 ## Contents
 
 - [Finance & Accounting](#finance-accounting) - 113 codes
 - [Fixed Assets](#fixed-assets) - 20 codes
 - [GST](#gst) - 9 codes
-- [Global](#global) - 23 codes
+- [Global](#global) - 24 codes
 - [Global / Common](#global-common) - 25 codes
 - [Goods Receipt](#goods-receipt) - 22 codes
 - [Goods Receipt / GRN](#goods-receipt-grn) - 8 codes
-- [HR & Payroll](#hr-payroll) - 15 codes
+- [HR & Payroll](#hr-payroll) - 17 codes
 - [HR / Payroll](#hr-payroll) - 32 codes
 - [Integration / API](#integration-api) - 20 codes
 - [Integrations](#integrations) - 2 codes
-- [Inventory](#inventory) - 25 codes
 
 ## Finance & Accounting
 
@@ -211,6 +210,7 @@ Finance & Accounting to Inventory.
 | `GLOBAL-0312` | Current password typed wrong while signed in | Your current password is not right. | Type the password you sign in with. Forgot it? Sign out and use Forgot password. | Low | 403 |
 | `GLOBAL-1315` | Reprint refused (no Document Reprint permission, no reason, approval needed or already used, no approver set) | This document can't be printed again yet. | Give the reason; ask a manager for the Document Reprint permission or send a Reprint Request and print once it is approved. | Medium | 422 |
 | `GLOBAL-1319` | Print refused: a tax document from a store with no GSTIN, or a template version that cannot be decided (not waiting, own change, not found) | This can't be printed or changed yet. | Add the GSTIN to the store's legal entity (Setup > Legal Entities); a template change is approved by someone other than the person who saved it. | Medium | 422 |
+| `GLOBAL-1775` | The same do-all press is already running for this client | This is already running. | Open Progress to see how far it is, then press again if something is left. | Low | 409 |
 | `GLOBAL-4971` | Same command key still being processed | This is still being processed. | Wait a moment and check whether it went through before trying again - do not enter it again. | Medium | 409 |
 | `GLOBAL-4972` | Command key reused for a different request | This request key was already used for a different request. | Send a new key for a new request; resend the same request to get the first answer. | Medium | 409 |
 | `GLOBAL-9110` | Go-live scope answers not usable | The scope answers are not usable. | Check the answers marked. | Medium | 422 |
@@ -312,6 +312,8 @@ Finance & Accounting to Inventory.
 | `HRPAYR-1746` | Salary revision with no amount, a negative amount or a bad date | Enter the effective date and at least one new amount. | Fill the date and the amounts, none negative. | Medium | 422 |
 | `HRPAYR-1747` | Salary revision for an employee with no active salary structure | This employee has no active salary structure to revise. | Set up the salary structure first. | Medium | 422 |
 | `HRPAYR-1748` | Arrears asked for a salary revision that is missing or not approved | Arrears are listed only for an approved salary revision. | Approve the revision first. | Medium | 422 |
+| `HRPAYR-1776` | A payslip changed, or left its period, between opening the pay run and posting it | The pay run changed since you looked. Nothing more was posted. | Open Post payslips again, check the new total, then post. | Medium | 409 |
+| `HRPAYR-1777` | Post asked for a payslip that is already posted | This payslip is already posted. | Nothing to do: it is in the ledger once. | Low | 409 |
 
 ## HR / Payroll
 
@@ -381,34 +383,4 @@ Finance & Accounting to Inventory.
 |---|---|---|---|---|---|
 | `CONN-0994` | Shopify channel set-up incomplete or not valid | The Shopify connection is not ready for this. | Open the channel's Shopify page: save the shop address (yourstore.myshopify.com) and the app's client ID and client secret, test the connection, and map each Shopify location to a store. | Medium | 422 |
 | `CONN-0995` | Shopify gives the app no customer data | Shopify refused the orders: the app has no Protected customer data access. | In Shopify's Dev Dashboard, open the app's Settings, Access requests, and request Protected customer data with the name, email, phone and address fields. Then pull the orders again. | High | 422 |
-
-## Inventory
-
-| Code | When it happens | What you see | What to do | Severity | HTTP |
-|---|---|---|---|---|---|
-| `INVENT-1312` | Stock adjustment's snapshot is stale - on-hand changed since it was made | The stock changed since this adjustment was made. | Check the count again. A store manager can post it with the current stock (Post with current stock), or make a new adjustment. | Medium | 409 |
-| `INVENT-1313` | Stock adjustment cannot be reversed (not posted, already reversed, itself a reversal, or no reason) | This adjustment can't be reversed. | Only a posted adjustment that is not a reversal and not already reversed can be reversed, with a reason. | Low | 422 |
-| `INVENT-1314` | Material issue / return refused (no store, department or purpose; non-stock or backflush item; not approved; short stock; more back than issued) | This material request can't go ahead. | Name the store, department and purpose; issue stock items only (not backflushed ones); issue once approved; return no more than was issued. | Medium | 422 |
-| `INVENT-1318` | Delivery challan refused (no store, purpose or party; non-stock item; no return date; short stock; not approved; more back than out; serial not out; write-off with no approver) | This delivery challan can't go ahead. | Name the store, purpose, party and return date; send stock items only; dispatch once approved; take back no more than is out, by the serials that went. | Medium | 422 |
-| `INVENT-1325` | Piece hold placed while the setting is off | Holding a piece for a customer is switched off. | Ask an administrator to switch it on in Settings. | Low | 422 |
-| `INVENT-1326` | Held piece sold, picked or allocated for someone else | This piece is held for another customer. | Pick another piece, or release the hold first. | Medium | 422 |
-| `INVENT-1327` | Piece or customer cannot be held | This piece cannot be held. | Pick a customer and a piece that is in stock and not taken by an order or transfer. | Low | 422 |
-| `INVENT-1328` | Piece already held | This piece is already held. | Release the hold first. | Low | 409 |
-| `INVENT-1329` | Hold ends in the past | The hold must end today or later. | Pick a later day, or leave it empty. | Low | 422 |
-| `INVENT-1330` | Release of a piece that is not held | This piece is not held. | Refresh the list. | Low | 422 |
-| `INVENT-1400` | Purchase unit without its factor, or a factor without a unit (148.35) | Enter the purchase unit and how many stock units are in one. | Fill both boxes, or clear both. | Medium | 422 |
-| `INVENT-1401` | Stock unit changed after the item has moved (148.35) | This item has stock movements, so its stock unit cannot change. | Keep the stock unit; make a new item if the unit really changed. | Medium | 422 |
-| `INVENT-1402` | Purchase unit is the stock unit (148.35) | The purchase unit is the stock unit. | Leave the purchase unit blank, or use a different unit. | Medium | 422 |
-| `PURCHA-5040` | Correct attributes on something that is not a batch or serial, or one that does not exist | That batch or serial was not found. | Pick a batch or serial from the list. | Medium | 422 |
-| `PURCHA-5041` | Correct a batch or serial attribute without a reason | Say why the attributes are being corrected. | Type the reason, for example hallmark re-test. | Medium | 422 |
-| `PURCHA-5042` | Correct an attribute that is not an item field, or a weight that is not a number | That value cannot be saved. | Use the fields shown and numbers that are not negative. | Medium | 422 |
-| `PURCHA-5043` | Correct attributes with every value the same as today | Nothing was changed. | Change at least one value. | Medium | 422 |
-| `STKLOC-0860` | Stock location name or code missing, duplicate or badly formed | The stock location's name or code is not right. | Give it a name no other location uses, and a code of 2-30 capital letters, digits, '-' or '_'. | Medium | 422 |
-| `STKLOC-0861` | Stock location switched off or taken from a store while it still holds stock | This location still holds stock. | Move the stock out with Stock -> Move Stock first, then switch the location off. | High | 422 |
-| `STKLOC-0862` | Transaction default location not allowed for that transaction | That location cannot be this transaction's default. | Pick Main, Inward, QC Hold, Damage, Purchase Return or one of your own locations, and two different ones for from and to. | Medium | 422 |
-| `STKLOC-0863` | Stock move incomplete or through a location that only transfers / holds change | The stock move is not complete. | Choose the item, a quantity above zero and two different locations the store uses (In-Transit and On Hold change only through transfers and hold codes). | Medium | 422 |
-| `STKLOC-0864` | Stock move larger than the free stock in the from location | There is not enough free stock in that location. | Move no more than the location holds (stock promised to an order is not free). | High | 422 |
-| `STKLOC-0865` | Stock move record written through the generic record API | Stock moves are made from Stock -> Move Stock. | Use Move Stock, which moves the stock and records it in one step. | Medium | 422 |
-| `STKLOC-0866` | By transaction: the GRN or TO number is unknown, belongs to another store, or has nothing to load yet | That transaction's items cannot be loaded here. | Check the number. A GRN must be posted, a TI received at this store, and a TO not yet dispatched from it. | Low | 422 |
-| `STORE-0855` | A transfer is created, dispatched or received at a store the user has not been given | This transfer is not at one of your stores. | Ask someone who works at the store, or an administrator to add the store in Users -> Stores. | High | 422 |
 

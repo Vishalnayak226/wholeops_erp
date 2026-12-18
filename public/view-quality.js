@@ -24,7 +24,7 @@ const muted = t => `<div class="s-428d6b">${t}</div>`;
 const rowsOf = v => { try { const a = typeof v === 'string' ? JSON.parse(v || '[]') : v; return Array.isArray(a) ? a : []; } catch (e) { return []; } };
 
 async function listOf(doctype) {
-  const r = await apiFetch(`/api/v1/doc/${doctype}?limit=500`);
+  const r = await apiFetch(`/api/v1/doc/${doctype}?limit=all`);
   if (!r || !r.ok) return [];
   const d = await r.json();
   return Array.isArray(d) ? d : (d.data || []);

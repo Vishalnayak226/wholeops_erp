@@ -19,9 +19,29 @@ applies_to: source registries; not release acceptance
 
 # Release notes
 
-Generated from `docs/project_ledger.md`'s own Stage sections - the newest **223** of **530** entries as of this build. Each excerpt is that section's own opening paragraph, not a rewritten summary, so it reads like an engineering build log because that is what it is. Older entries, and the full detail behind any entry, including what was verified and how, are in the ledger itself.
+Generated from `docs/project_ledger.md`'s own Stage sections - the newest **220** of **535** entries as of this build. Each excerpt is that section's own opening paragraph, not a rewritten summary, so it reads like an engineering build log because that is what it is. Older entries, and the full detail behind any entry, including what was verified and how, are in the ledger itself.
+
+## 2026-12-18
+
+**"tranfer has item blank & need avl invt. All response should be solid. this one example i tried & failed to show correctly" - Guide shows stock on transfers, and every kind of answer was checked** *(ask 581, Unclear session intent; uncommitted)*
+
+The owner's reply to ask 579. A transfer typed with no item showed a blank line, and nothing on the card said how much the From store had.
+
+**"wholeops-improvement-roadmap.md - Can you check & fix" - the 2026-12-17 review's thirteen findings checked against the code** *(ask 578, Wholeops improvement roadmap; uncommitted)*
+
+Each open finding R1 to R13 was checked in the code first, fixed where every caller passes if it was real, and answered on the roadmap, which keeps the status of each.
+
+**"I don't like the postion. Can itbe much std and betterpostion." - Guide is a button in the top bar** *(ask 580, Position and style adjustment; uncommitted)*
+
+Guide sat in the sidebar between Home and Favourites, as if it were a module, and scrolled away with the menu. The owner asked for a proposal first, then picked the first of three: a top bar button, a side panel, or a sidebar row beside Knowledge Center.
+
+**"What is this? doing it wrong" - Guide: "transfer all" moves everything the store has** *(ask 579, Unclear session intent; uncommitted)*
+
+The owner typed `transfer all from HO to Guide Test Store` in Guide on app. Guide had no meaning for "all", so it searched the items for that word. It offered six earrings, because "all" sits inside "balli", and then stopped on "Line 1 needs an item and a quantity".
 
 ## 2026-12-17
+
+**"ex- if something is exporting there is menu where i can see progress in each module ... i want to see the progress completion time and how much it took ... need where it may happen" - Progress, in the top bar and in every module's menu** *(ask 577, PIMS import/export progress menu; uncommitted)*
 
 **"Once all the current dev done, Push and releaase all" / "Once I told go-live go-live. no approval" - 0.50.0 live on app and minn, and go-live needs no second yes** *(asks 574 and 576, Wait, push, and release)*
 
@@ -506,22 +526,4 @@ The roadmap records the POS cancellation retry and legacy-bin Heal attribution f
 **"Built all of above approved all" - the exchange-price guard, production evidence and the cross-origin switch, and every Guide journey run by its own roles** *(returns engine + production + Guide, ask 278; not committed)*
 
 **"Guide walkthrough all screen and see if the all columns are visible properly in all the url" - column visibility and UI/UX walk of every screen on minn, findings filed for review** *(Guide on minn + QA record + tracker, ask 276; not committed)*
-
-**"Data headel fix. Fix loading issue identified." - Data Healer's Item column no longer looked up as items; Guide pacing ruled out for the minn "Loading..."** *(public/view-data-healer.js + tracker, ask 277; not committed)*
-
-**"Guide test agin and lets handover to minn owner" / "After feedback apply is not working" - minn's LD0801 at the new shift, and Fix from photo answers each press in its dialog** *(Guide on minn + print-check.js + guides, asks 270 and 275; not committed)*
-
-**"All approved recommedation" - sales velocity counts Sales Invoices, less their returns** *(engines + guides, ask 274; not committed)*
-
-**"Make the ERP great. Think out of box and see what can be imporved. Make best. Plan and implement." - move stock before buying, the last price on every PO line, a guard on selling below cost, and a faster velocity read** *(engines + planning/PO/till screens + guides, ask 273; not committed)*
-
-**"Upload the PO in mine then minn" - the client's 2nd purchase file received and moved to the store, ready to bill, on app and minn** *(data only through Guide, ask 271; no code change)*
-
-**"Allow billing in combination also. Search with design or combination and show barcode and select and do billl" - the till bills a combination found by its design no.** *(list search + availability + view-pos.js + guides, ask 272; not committed)*
-
-## 2026-11-25
-
-**"Billing and Shipping add will be same as TOP store selection" - a new PO's addresses start as the top-bar store** *(view-procurement.js + guides, ask 268)*
-
-**"Push and deploy all if nothing is pending to build" - release 0.29.0 (9db21d3) deployed to app and minn** *(release scripts + securityscan + styles.css + one test, ask 265)*
 

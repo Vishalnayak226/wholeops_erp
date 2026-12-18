@@ -104,7 +104,7 @@ func SendDocumentEmail(tenantID, userID string, d PrintDocument, m DocumentMail)
 	if user := os.Getenv("SMTP_USER"); user != "" {
 		auth = smtp.PlainAuth("", user, os.Getenv("SMTP_PASSWORD"), host)
 	}
-	if err := smtp.SendMail(host+":"+port, auth, from, recipients, msg); err != nil {
+	if err := sendMail(host, port, auth, from, recipients, msg); err != nil {
 		LogAuditEvent(tenantID, userID, "DOCUMENT_SENT", "FAILED", audit+" error="+err.Error())
 		return nil, false, fmt.Errorf("the mail server refused the email: %v", err)
 	}

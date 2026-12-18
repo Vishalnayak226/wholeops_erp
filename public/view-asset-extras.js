@@ -83,7 +83,7 @@ const scheduleRows = v => { try { const a = typeof v === 'string' ? JSON.parse(v
 // renderLeaseSection draws the Leases page (288.2: its own page, assets:leases;
 // list first, New on its own page).
 export async function renderLeaseSection(container) {
-  const r = await apiFetch('/api/v1/doc/Lease?limit=500');
+  const r = await apiFetch('/api/v1/doc/Lease?limit=all');
   const body = r && r.ok ? await r.json() : [];
   const leases = Array.isArray(body) ? body : (body.data || []);
 

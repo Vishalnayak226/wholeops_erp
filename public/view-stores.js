@@ -54,7 +54,7 @@ export async function renderStoresView(container) {
   const [page, meta, entities] = await Promise.all([
     txn.txnLoadList('Location', listState, { filters, whole }),
     getJSON('/api/v1/doc/Location/meta', null),
-    getJSON('/api/v1/doc/LegalEntity?limit=500', [])
+    getJSON('/api/v1/doc/LegalEntity?limit=all', [])
   ]);
   const again = () => renderView('stores');
   if (page.error) { renderErrorPanel(container, page.error, again); return; }

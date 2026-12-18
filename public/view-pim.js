@@ -361,7 +361,7 @@ const PIM_PACK_PLATFORMS = ['shopify', 'amazon', 'myntra'];
 
 async function renderPIMFeedsPanel(container) {
   const get = async (url) => { const r = await apiFetch(url); return r && r.ok ? r.json() : []; };
-  const [channels, templates] = await Promise.all([get('/api/v1/doc/Channel?limit=200'), get('/api/v1/doc/PIMExportTemplate?limit=200')]);
+  const [channels, templates] = await Promise.all([get('/api/v1/doc/Channel?limit=all'), get('/api/v1/doc/PIMExportTemplate?limit=all')]);
   const withFeed = new Set(templates.map(t => t.channel).filter(Boolean));
   const packable = channels.filter(c => PIM_PACK_PLATFORMS.includes(String(c.platform || '').toLowerCase()) && !withFeed.has(c.id));
   const active = templates.filter(t => (t.status || 'Active') === 'Active');
@@ -703,7 +703,7 @@ function renderPIMTaskTable(result) {
 
   host.innerHTML = `<table>
     <thead><tr>
-      <th class="s-82b9d8"><input type="checkbox" id="pim-task-select-all"></th>
+      <th class="s-82b9d8"><input type="checkbox" id="pim-task-select-all" aria-label="Select the tasks on this page"></th>
       <th>Task</th><th>Product</th><th>Assignee</th><th>Due</th><th>Priority</th><th>Status</th><th>Actions</th>
     </tr></thead>
     <tbody>${rows}</tbody>
@@ -788,13 +788,10 @@ async function runPIMTaskBulk(action) {
   if (!res.ok) { await showApiError(res, 'The bulk action was refused.'); return; }
   const result = await res.json();
   const refused = (result.outcomes || []).filter(o => !o.ok);
-  let message = `${result.succeeded} of ${result.requested} task(s) updated.`;
-  if (refused.length > 0) {
-    message += `\n\nRefused:\n` + refused.slice(0, 10).map(o => `• ${o.task_id}: ${o.error}`).join('\n');
-    if (refused.length > 10) message += `\n…and ${refused.length - 10} more.`;
-  }
-  showCustomAlert(message, 'Bulk task action');
-  pimMyWorkState.selected.clear();
+  // 578.3: every refusal can be read, and the refused tasks stay ticked.
+  const { showOutcome } = await import('./one-press.js' + new URL(import.meta.url).search);
+  showOutcome({ skipped: refused.map(o => ({ what: o.task_id, why: o.error })) }, 'Bulk task action', `${result.succeeded} of ${result.requested} task(s) updated`);
+  pimMyWorkState.selected = new Set(refused.map(o => o.task_id));
   await loadPIMTasks();
   await loadPIMWorkflowRuns();
 }

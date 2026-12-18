@@ -302,6 +302,15 @@ func RoleMaySeeCost(role string) bool {
 	return roleListAllows(costRule("").ReadRoles, role)
 }
 
+// RoleMaySeePay is the same question for pay: the rule Payslip amounts follow.
+func RoleMaySeePay(role string) bool {
+	if HasFullAccess(role) {
+		return true
+	}
+	read, _ := ruleAllows(payrollRule(""), role)
+	return read
+}
+
 // roleListAllows reports whether role appears in a rule's allow list. Super
 // Admin is handled by the caller (IsSuperAdmin), never listed here.
 func roleListAllows(allowed []string, role string) bool {

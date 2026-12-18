@@ -124,7 +124,8 @@ func PullChannelListings(ctx context.Context, tenantID, channel, actor string) (
 	if _, err = tx.Exec(fmt.Sprintf(`UPDATE %s.channel_listings SET state = 'Pending' WHERE channel = $1`, schema), channel); err != nil {
 		return res, err
 	}
-	for _, p := range listed {
+	for taskAt, p := range listed {
+		TaskProgress(taskAt, len(listed))
 		if strings.TrimSpace(p.Ref) == "" {
 			continue
 		}

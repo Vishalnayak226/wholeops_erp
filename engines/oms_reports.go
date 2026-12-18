@@ -211,7 +211,7 @@ func getOMSExceptionQueueReport(tenantID string, params map[string]string) ([]ma
 		SELECT o.id, o.event_name, o.status, o.attempts, o.created_at,
 		       COALESCE((SELECT l.error_message FROM %s.integration_event_log l WHERE l.event_id = o.id ORDER BY l.created_at DESC LIMIT 1), '')
 		FROM %s.integration_event_outbox o
-		WHERE o.status = 'Failed' OR (o.status = 'Pending' AND o.created_at < NOW() - INTERVAL '30 minutes')
+		WHERE o.status IN ('Failed', 'Unconfirmed') OR (o.status IN ('Pending', 'Sending') AND o.created_at < NOW() - INTERVAL '30 minutes')
 		ORDER BY o.created_at DESC`, schema, schema))
 	if err != nil {
 		return nil, err

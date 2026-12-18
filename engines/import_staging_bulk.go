@@ -202,7 +202,7 @@ func importBusyErr(b *ImportBatchData) error {
 		step = map[string]string{importStepStage: "reading the file", importStepValidate: "checking",
 			importStepCommit: "committing", importStepReconcile: "reconciling"}[b.Work.Step]
 	}
-	return importBatchErr("DATAIM-0491", "batch %s is busy - %s is still running; its progress is in your tasks", b.ID, step)
+	return importBatchErr("DATAIM-0491", "batch %s is busy - %s is still running; see Progress", b.ID, step)
 }
 
 // claimImportWork makes w the batch's work, unless a live step holds it. A
@@ -538,8 +538,9 @@ func enqueueImportJob(ctx context.Context, q importQuerier, schema, tenantID str
 	if err != nil {
 		return "", err
 	}
-	label := truncateRunes("Import · "+b.DoctypeName+" · "+b.FileName, 200)
-	if _, err := q.Exec(fmt.Sprintf(`UPDATE %s.async_jobs SET label = $1 WHERE id = $2`, schema), label, jobID); err != nil {
+	label := truncateRunes("Import · "+TaskDoctypeName(b.DoctypeName)+" · "+b.FileName, 200)
+	if _, err := q.Exec(fmt.Sprintf(`UPDATE %s.async_jobs SET label = $1, module = $3 WHERE id = $2`, schema), label, jobID,
+		TaskModuleForDoctype(tenantID, b.DoctypeName)); err != nil {
 		return "", err
 	}
 	return jobID, nil
@@ -616,7 +617,7 @@ func StageImportBatchFromUploadWithColumns(ctx context.Context, tenantID, doctyp
 		}
 		v := importBatchView(b)
 		v.AlreadyStaged = true
-		v.WorkLive = importWorkLive(schema, b.Work) // still reading: the Tasks bar picks it up
+		v.WorkLive = importWorkLive(schema, b.Work) // still reading: the Progress list picks it up
 		return v, nil
 	}
 	if err != sql.ErrNoRows {
@@ -660,7 +661,7 @@ func StageImportBatchFromUploadWithColumns(ctx context.Context, tenantID, doctyp
 		return nil, err
 	}
 	// The read runs in the background from now on: the answer says so, so the
-	// screen can show it in the Tasks bar.
+	// screen can show it on the Progress list.
 	v := importBatchView(b)
 	v.WorkLive = importWorkLive(schema, b.Work)
 	return v, nil
@@ -1789,7 +1790,7 @@ func (r *importStepRun) reconcile() error {
 
 func init() {
 	RegisterJobHandler(importBatchJobType, runImportBatchJob)
-	RegisterUserTask(importBatchJobType, "Import")
+	RegisterUserTask(importBatchJobType, "Import", "admin")
 	// A slice is importSliceBudget. The bound is also how long a crashed
 	// server's claim holds an import before the next worker carries it on by
 	// itself, so it stays short.

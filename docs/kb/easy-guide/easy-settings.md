@@ -107,6 +107,7 @@ example: when an order is put on hold, make a task for the manager.
 | **Data Healer** | One-time fixes after an update |
 | **Migration** | Bring lists from your old program |
 | **Migration history** | Bring old bills from your old program |
+| **Progress** | How far a long job is, and how long it took |
 
 **Users & Access**
 

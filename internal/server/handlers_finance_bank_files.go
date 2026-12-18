@@ -27,6 +27,7 @@ func handleBankStatementImport(w http.ResponseWriter, r *http.Request) {
 	var res *engines.BankImportResult
 	var err error
 	if req.Preview {
+		engines.TaskIsCheck()
 		res, err = engines.PreviewBankStatement(tenantID, req.BankAccount, req.Format, req.Content)
 	} else {
 		res, err = engines.ImportBankStatement(tenantID, req.BankAccount, req.Format, req.Content, username)

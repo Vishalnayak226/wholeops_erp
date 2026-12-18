@@ -50,6 +50,16 @@ type ReportControlTotals struct {
 	// AmountsHidden is set for a role that may not see the report's
 	// sensitive columns: the tie result stays visible, the money does not.
 	AmountsHidden bool `json:"amounts_hidden"`
+	// Bridge (578.8) walks from this report's figure to the ledger's net: what
+	// else moved those accounts over the same dates and stores.
+	Bridge []ControlLine `json:"bridge,omitempty"`
+}
+
+// ControlLine is one step of a Bridge; View opens the records behind it.
+type ControlLine struct {
+	Label  string  `json:"label"`
+	Amount float64 `json:"amount"`
+	View   string  `json:"view,omitempty"`
 }
 
 // ReportControlTotalsFunc computes a report's control totals from the rows
@@ -154,7 +164,7 @@ func RunReportWithControlTotals(ctx context.Context, tenantID, reportID, role, u
 
 func (c *ReportControlTotals) hideAmounts() {
 	c.AmountsHidden = true
-	c.DetailTotal, c.SummaryTotal, c.DetailVsSummary = 0, 0, 0
+	c.DetailTotal, c.SummaryTotal, c.DetailVsSummary, c.Bridge = 0, 0, 0, nil
 	if c.LedgerTotal != nil {
 		zero := 0.0
 		c.LedgerTotal = &zero

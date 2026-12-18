@@ -256,7 +256,7 @@ async function wireContent(row, f, p) {
 async function publishSection(p) {
   const s = section('Publish', p.stage === 'Ready' || p.stage === 'Published');
   const host = s.querySelector('.pp-section-body');
-  const channels = (await getJSON('/api/v1/doc/Channel?limit=200')) || [];
+  const channels = (await getJSON('/api/v1/doc/Channel?limit=all')) || [];
   if (!channels.length) { host.innerHTML = '<p class="pp-empty">No channel set up.</p>'; return s; }
   host.innerHTML = `<div class="pp-inline"><select class="form-select" data-pp-channel aria-label="Channel">${channels.map(c => `<option value="${esc(c.code || c.id)}">${esc(c.name || c.code || c.id)}</option>`).join('')}</select>
     <button type="button" class="btn btn-primary btn-sm" data-pp-publish disabled>Publish</button></div><div class="pp-ready" role="status"></div>`;

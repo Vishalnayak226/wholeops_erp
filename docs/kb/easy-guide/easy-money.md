@@ -146,6 +146,7 @@ the same. Not balanced? Tell the accountant at once.
 | **E-Invoice (IRN)** | Bills the government's system must stamp |
 | **E-Invoice Settings** | Switch that on and set it up |
 | **Bank Reconciliation** | Compare the bank with the ERP |
+| **Progress** | How far a long job is, and how long it took |
 
 ## Check yourself
 

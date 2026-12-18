@@ -993,7 +993,8 @@ func BulkPIMTaskAction(tenantID, actor, action string, taskIDs []string, value s
 		return nil, fmt.Errorf("bulk task actions are capped at 500 tasks per request (%d selected)", len(taskIDs))
 	}
 	result := &PIMBulkTaskResult{Action: action, Requested: len(taskIDs), Outcomes: []PIMBulkTaskOutcome{}}
-	for _, taskID := range taskIDs {
+	for taskAt, taskID := range taskIDs {
+		TaskProgress(taskAt, len(taskIDs))
 		var err error
 		switch action {
 		case "assign":

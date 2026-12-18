@@ -81,7 +81,7 @@ func TestPutAllAway(t *testing.T) {
 	for _, l := range plan() {
 		lines = append(lines, l)
 	}
-	out, err := PutAllAway(context.Background(), w.tenant, lines, "owner")
+	out, err := PutAllAway(context.Background(), w.tenant, lines, "", "owner")
 	if err != nil || out.Done != 3 || len(out.Skipped) != 2 {
 		t.Fatalf("put all away: %+v %v", out, err)
 	}
@@ -90,7 +90,7 @@ func TestPutAllAway(t *testing.T) {
 	}
 	w.wantCount("its lot", 12, `SELECT COALESCE(SUM(qty), 0) FROM $S.bin_stock_batch WHERE bin_code = 'A2' AND sku = 'MILK' AND batch_no = 'LOT-7'`)
 	// The same list pressed again finds nothing waiting and puts nothing in twice.
-	again, err := PutAllAway(context.Background(), w.tenant, lines, "owner")
+	again, err := PutAllAway(context.Background(), w.tenant, lines, "", "owner")
 	if err != nil || again.Done != 0 || w.binned("A2", "CUP") != 30 || w.binned("A2", "MILK") != 12 {
 		t.Errorf("pressed twice: %+v %v, cups %d, milk %d", again, err, w.binned("A2", "CUP"), w.binned("A2", "MILK"))
 	}

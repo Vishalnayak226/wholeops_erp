@@ -1194,21 +1194,26 @@ function renderReportControlTotals(ct) {
   if (!el) return;
   if (!ct) { el.innerHTML = ''; return; }
   const money = v => (v === null || v === undefined) ? '-' : formatMoney(v);
+  const ledgerRead = ct.ledger_total !== null && ct.ledger_total !== undefined; // 578.8: not compared is not matched
+  // From the sales listed to the ledger's net, each step with its records.
+  const bridge = (ct.bridge || []).map(l => `<tr><td>${l.view ? `<a href="#" data-ct-open="${escapeHTMLText(l.view)}">${escapeHTMLText(l.label)}</a>` : escapeHTMLText(l.label)}</td><td class="num">${money(l.amount)}</td></tr>`).join('');
   const amounts = ct.amounts_hidden ? '<span>Amounts restricted for your role.</span>' : `
       <span>Detail (rows) <b>${money(ct.detail_total)}</b></span>
       <span>Summary <b>${money(ct.summary_total)}</b></span>
-      <span>Ledger${ct.ledger_accounts && ct.ledger_accounts.length ? ` (${escapeHTMLText(ct.ledger_accounts.join(', '))})` : ''} <b>${ct.ledger_total === null || ct.ledger_total === undefined ? 'no ledger account' : money(ct.ledger_total)}</b></span>
+      <span>Ledger${ct.ledger_accounts && ct.ledger_accounts.length ? ` (${escapeHTMLText(ct.ledger_accounts.join(', '))})` : ''} <b>${ledgerRead ? money(ct.ledger_total) : 'not compared'}</b></span>
       ${ct.detail_vs_summary ? `<span>Detail - summary <b>${money(ct.detail_vs_summary)}</b></span>` : ''}
       ${ct.summary_vs_ledger ? `<span>Summary - ledger <b>${money(ct.summary_vs_ledger)}</b></span>` : ''}`;
   el.innerHTML = `
     <div class="table-panel" data-css="padding:12px 16px;margin-top:12px;border-left:4px solid ${ct.tied ? 'var(--success-color, #10b981)' : 'var(--warning-color, #f59e0b)'}">
       <div class="s-ccd221">
-        <span class="badge ${ct.tied ? 'badge-success' : 'badge-warning'}">${ct.tied ? 'Control totals tie' : 'Control totals do not tie'}</span>
+        <span class="badge ${!ct.tied ? 'badge-warning' : ledgerRead ? 'badge-success' : 'badge-secondary'}">${!ct.tied ? 'Control totals do not tie' : ledgerRead ? 'Control totals tie' : 'Rows tie · ledger not compared'}</span>
         ${amounts}
       </div>
       <div class="s-bda799">${escapeHTMLText(ct.basis || '')}${ct.basis ? ' · ' : ''}${escapeHTMLText(ct.cut_off || '')}</div>
       ${(ct.notes || []).map(n => `<div class="s-dde55e">${escapeHTMLText(n)}</div>`).join('')}
+      ${bridge ? `<table><tbody>${bridge}</tbody></table>` : ''}
     </div>`;
+  el.querySelectorAll('[data-ct-open]').forEach(a => a.addEventListener('click', e => { e.preventDefault(); window.openViewLink(a.dataset.ctOpen); }));
 }
 
 // Stage 55.20: the requester's own background exports - status, error and
@@ -1918,13 +1923,13 @@ async function exportReportCatalogReport() {
     return;
   }
   const job = await res.json();
-  // 297.3: the export runs under the Tasks button; the user can leave this
+  // 297.3: the export runs under the Progress button; the user can leave this
   // screen and the bar carries on there, and here again on coming back.
   trackTask(`export:${job.id}`, `Export · ${def.label}`);
   watchReportExport(statusEl, job.id);
 }
 
-// 297.3: this screen's export bar, fed by the Tasks button's own poll - no
+// 297.3: this screen's export bar, fed by the Progress button's own poll - no
 // second poll of its own. With no job id it shows any export still running,
 // which is how the bar comes back when the user returns to Reports.
 let reportExportUnwatch = () => {};

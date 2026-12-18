@@ -380,9 +380,11 @@ Go back to the list by clicking **Sales History** in the title. **Previous** and
 
 ### 4.14 Day End — what the store still has open
 
-**POS → Day End** (shortcut **DE**) lists what the store in the top bar still has open, so nobody has to remember the closing steps: orders to accept and to pack, parcels and manifests not handed over, returns to check, transfers to send and to receive, receipts not posted, counts not finished, stock below zero, invoices not posted, held bills and tills to close.
+**POS → Day End** (shortcut **DE**) lists what the store in the top bar still has open, so nobody has to remember the closing steps: orders to accept, to pick, to pack and to collect, parcels with no courier or no manifest, manifests not handed over, returns to check, transfers to send and to receive, receipts not posted, counts not finished, stock below zero, invoices not posted, held bills and tills to close.
 
-- **Open** on a line goes to the screen that finishes it. Come back and press **Refresh**: the line is gone.
+- **Open** on a line opens exactly that work at this store: the transfers to send, the held bills, the tills still open (578.5). Nothing is received, posted or closed by opening it.
+- If someone else finished it meanwhile, the list says so: *TO-12 · Dispatched · 17-12-2026 18:40*.
+- **Back** returns to Day End, counted again, on the line you opened.
 - **Since** on a line means it was already open before today.
 - **All clear** means nothing is open. You see only the lines your role may read.
 

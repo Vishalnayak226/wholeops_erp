@@ -549,7 +549,8 @@ func ApplyPriceListEndings(tenantID, versionID, ending string) (int, error) {
 		return 0, &ValidationError{Code: "SALESP-0625", SubFor: "PriceListVersion", Message: "only a draft price list can be changed - make a new version"}
 	}
 	n := 0
-	for _, c := range changes {
+	for taskAt, c := range changes {
+		TaskProgress(taskAt, len(changes))
 		if c.To != c.From {
 			rows[c.Row]["price"] = c.To
 			n++

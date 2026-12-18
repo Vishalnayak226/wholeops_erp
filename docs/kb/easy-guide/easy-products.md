@@ -119,6 +119,7 @@ their own part on **PIM → My Work**.
 | **Stewardship** | Who looks after each detail |
 | **Category Rules** | Which details each kind of item must have |
 | **Checklists** | A to-do list: which details to fill, for which items, by when |
+| **Progress** | How far a long job is, and how long it took |
 
 ## Check yourself
 

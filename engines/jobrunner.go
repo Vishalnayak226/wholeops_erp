@@ -53,6 +53,9 @@ type Job struct {
 	// Actor (Stage 49.8.6) is who queued the job: the signed-in user's id,
 	// or system:<worker> for a background enqueue. Never empty.
 	Actor string
+	// lease is this claim's own mark in leased_by (578.13). A worker whose
+	// lease ran out finds another mark there and can no longer write.
+	lease string
 }
 
 // JobHandlerFunc executes one job for one tenant schema. Returning an error
@@ -67,6 +70,7 @@ type runningJobKey struct{ schema, id string }
 
 type runningJob struct {
 	cancel context.CancelFunc
+	lease  string
 }
 
 var runningJobs = struct {
@@ -174,7 +178,18 @@ func SystemJobContext(worker string) context.Context {
 	return WithJobActor(context.Background(), "system:"+strings.ToLower(strings.TrimSpace(worker)))
 }
 
-var jobWorkerIdentity = fmt.Sprintf("pid-%d", os.Getpid())
+// jobWorkerIdentity names this server; jobLeaseSeq makes each claim's mark
+// its own, so an old claim is told from a new one even on the same server.
+var jobWorkerIdentity = func() string {
+	host, _ := os.Hostname()
+	return fmt.Sprintf("%.60s:pid-%d:%x", host, os.Getpid(), time.Now().UnixNano())
+}()
+
+var jobLeaseSeq atomic.Int64
+
+// ErrJobLeaseLost (578.13) tells a long handler its job was given to another
+// worker, or cancelled: it stops, and what it would write is not its to write.
+var ErrJobLeaseLost = errors.New("this job now belongs to another worker")
 
 // EnqueueJob queues a job for a tenant, returning its id. If idempotencyKey
 // is non-empty and a job with the same (job_type, idempotency_key) already
@@ -265,6 +280,9 @@ func enqueueJobWith(q jobEnqueuer, schema, jobType string, payload map[string]in
 	payloadBytes, err := json.Marshal(payload)
 	if err != nil {
 		return "", err
+	}
+	if isUserTask(jobType) {
+		dropTaskRun() // 577.1: the job is listed itself, not the request that queued it
 	}
 	if len(payloadBytes) > jobMaxPayloadBytes {
 		return "", fmt.Errorf("job payload of %d bytes exceeds the %d byte limit", len(payloadBytes), jobMaxPayloadBytes)
@@ -369,14 +387,19 @@ func runClaimedJobsContext(ctx context.Context, schema string) {
 			finishJob(schema, job, nil, err)
 			continue
 		}
+		// 578.13: a batch runs one job at a time, so a later one may have
+		// waited past its lease and gone to another worker.
+		if !renewJobLease(schema, job) {
+			continue
+		}
 		// 49.8.7a: the job's client; 49.8.6: bounded to its type's runtime.
 		jobCtx, cancel := context.WithTimeout(withOutsideCallsSchema(ctx, schema), JobMaxRuntime(job.JobType))
 		key := runningJobKey{schema: schema, id: job.ID}
 		runningJobs.Lock()
-		runningJobs.byKey[key] = runningJob{cancel: cancel}
+		runningJobs.byKey[key] = runningJob{cancel: cancel, lease: job.lease}
 		runningJobs.Unlock()
 		watchDone := make(chan struct{})
-		go watchJobCancellation(jobCtx, schema, job.ID, cancel, watchDone)
+		go watchJobCancellation(jobCtx, schema, job, cancel, watchDone)
 		// Stage 73.1.9: GL rows a job posts name the job, not a user.
 		var result map[string]interface{}
 		result, err = runJobHandlerBounded(ctx, jobCtx, handler, schema, job)
@@ -416,8 +439,9 @@ func bindJobTenant(schema, tenantID string, job *Job) error {
 // watchJobCancellation observes the durable Cancelled state so an operator
 // request routed to a different app process still interrupts the lease owner.
 // The local runningJobs map makes same-process cancellation immediate; this
-// bounded one-second poll is the cross-process fallback without a broker.
-func watchJobCancellation(ctx context.Context, schema, jobID string, cancel context.CancelFunc, done chan<- struct{}) {
+// bounded one-second poll is the cross-process fallback without a broker. A
+// lease that went to another worker stops this one the same way (578.13).
+func watchJobCancellation(ctx context.Context, schema string, job Job, cancel context.CancelFunc, done chan<- struct{}) {
 	defer close(done)
 	ticker := time.NewTicker(jobCancellationPollInterval)
 	defer ticker.Stop()
@@ -426,8 +450,8 @@ func watchJobCancellation(ctx context.Context, schema, jobID string, cancel cont
 		case <-ctx.Done():
 			return
 		case <-ticker.C:
-			var status string
-			if err := db.DB.QueryRowContext(ctx, fmt.Sprintf(`SELECT status FROM %s.async_jobs WHERE id = $1`, schema), jobID).Scan(&status); err == nil && status == "Cancelled" {
+			var status, lease string
+			if err := db.DB.QueryRowContext(ctx, fmt.Sprintf(`SELECT status, leased_by FROM %s.async_jobs WHERE id = $1`, schema), job.ID).Scan(&status, &lease); err == nil && (status == "Cancelled" || lease != job.lease) {
 				cancel()
 				return
 			}
@@ -486,17 +510,13 @@ func claimJobs(schema string, limit int) ([]Job, error) {
 	rows.Close()
 
 	if len(ids) > 0 {
-		for _, j := range claimed {
-			// Stage 49.8.6: the lease outlives the type's runtime bound, so a
-			// job still inside its bound is never claimed twice.
-			lease := jobLeaseDuration
-			if bound := JobMaxRuntime(j.JobType) + jobRuntimeLeaseGrace; bound > lease {
-				lease = bound
-			}
+		for i := range claimed {
+			j := &claimed[i]
+			j.lease = fmt.Sprintf("%s#%d", jobWorkerIdentity, jobLeaseSeq.Add(1))
 			if _, err := tx.Exec(fmt.Sprintf(`
 				UPDATE %s.async_jobs SET status = 'Leased', leased_by = $1, leased_until = $2, updated_at = CURRENT_TIMESTAMP,
 				started_at = COALESCE(started_at, CURRENT_TIMESTAMP)
-				WHERE id = $3`, schema), jobWorkerIdentity, time.Now().Add(lease), j.ID); err != nil {
+				WHERE id = $3`, schema), j.lease, time.Now().Add(jobLeaseFor(j.JobType)), j.ID); err != nil {
 				return nil, err
 			}
 		}
@@ -506,6 +526,29 @@ func claimJobs(schema string, limit int) ([]Job, error) {
 	}
 	committed = true
 	return claimed, nil
+}
+
+// jobLeaseFor is how long one claim of jobType lasts. Stage 49.8.6: it
+// outlives the type's runtime bound, so a job still inside its bound is never
+// claimed twice.
+func jobLeaseFor(jobType string) time.Duration {
+	if bound := JobMaxRuntime(jobType) + jobRuntimeLeaseGrace; bound > jobLeaseDuration {
+		return bound
+	}
+	return jobLeaseDuration
+}
+
+// renewJobLease starts a claimed job's lease again as it begins to run; false
+// when the job is no longer this claim's.
+func renewJobLease(schema string, job Job) bool {
+	res, err := db.DB.Exec(fmt.Sprintf(`UPDATE %s.async_jobs SET leased_until = $1 WHERE id = $2 AND status = 'Leased' AND leased_by = $3`, schema),
+		time.Now().Add(jobLeaseFor(job.JobType)), job.ID, job.lease)
+	if err != nil {
+		LogBackgroundJobError("JOBRUNNER", "lease", schema, err)
+		return false // unsure: its lease runs out and a later tick takes it
+	}
+	n, _ := res.RowsAffected()
+	return n == 1
 }
 
 // jobMaxBackoff caps a retry's wait (Stage 49.10.5). The doubling overflowed
@@ -552,11 +595,14 @@ var jobsYielded atomic.Bool
 // yielding, so a tick still ends; the next tick goes on.
 const jobYieldPassesMax = 1000
 
+// finishJob writes how this claim of the job ended. Every write is fenced by
+// the claim's own lease (578.13): a worker that lost the job - its lease ran
+// out and another has it, or it was cancelled - changes nothing.
 func finishJob(schema string, job Job, result map[string]interface{}, jobErr error) {
 	if errors.Is(jobErr, ErrJobYield) {
 		if _, err := db.DB.Exec(fmt.Sprintf(`
 			UPDATE %s.async_jobs SET status = 'Pending', next_attempt_at = CURRENT_TIMESTAMP, updated_at = CURRENT_TIMESTAMP
-			WHERE id = $1 AND status = 'Leased'`, schema), job.ID); err != nil {
+			WHERE id = $1 AND status = 'Leased' AND leased_by = $2`, schema), job.ID, job.lease); err != nil {
 			log.Printf("[JOBRUNNER] failed to requeue yielded job %s: %v", job.ID, err)
 		}
 		jobsYielded.Store(true)
@@ -570,7 +616,7 @@ func finishJob(schema string, job Job, result map[string]interface{}, jobErr err
 		}
 		if _, err := db.DB.Exec(fmt.Sprintf(`
 			UPDATE %s.async_jobs SET status = 'Failed', attempts = attempts + 1, last_error = $1, updated_at = CURRENT_TIMESTAMP, completed_at = CURRENT_TIMESTAMP
-			WHERE id = $2 AND status = 'Leased'`, schema), msg, job.ID); err != nil {
+			WHERE id = $2 AND status = 'Leased' AND leased_by = $3`, schema), msg, job.ID, job.lease); err != nil {
 			log.Printf("[JOBRUNNER] failed to stop job %s: %v", job.ID, err)
 		}
 		return
@@ -587,7 +633,7 @@ func finishJob(schema string, job Job, result map[string]interface{}, jobErr err
 		}
 		_, err := db.DB.Exec(fmt.Sprintf(`
 			UPDATE %s.async_jobs SET status = 'Succeeded', result = $1, last_error = '', updated_at = CURRENT_TIMESTAMP, completed_at = CURRENT_TIMESTAMP
-			WHERE id = $2 AND status = 'Leased'`, schema), resultBytes, job.ID)
+			WHERE id = $2 AND status = 'Leased' AND leased_by = $3`, schema), resultBytes, job.ID, job.lease)
 		if err != nil {
 			log.Printf("[JOBRUNNER] failed to mark job %s succeeded: %v", job.ID, err)
 		}
@@ -600,11 +646,13 @@ func finishJob(schema string, job Job, result map[string]interface{}, jobErr err
 		errMsg = errMsg[:2000]
 	}
 	if nextAttempts >= job.MaxAttempts {
-		_, err := db.DB.Exec(fmt.Sprintf(`
+		res, err := db.DB.Exec(fmt.Sprintf(`
 			UPDATE %s.async_jobs SET status = 'DeadLettered', attempts = $1, last_error = $2, updated_at = CURRENT_TIMESTAMP, completed_at = CURRENT_TIMESTAMP
-			WHERE id = $3 AND status = 'Leased'`, schema), nextAttempts, errMsg, job.ID)
+			WHERE id = $3 AND status = 'Leased' AND leased_by = $4`, schema), nextAttempts, errMsg, job.ID, job.lease)
 		if err != nil {
 			log.Printf("[JOBRUNNER] failed to dead-letter job %s: %v", job.ID, err)
+		} else if n, _ := res.RowsAffected(); n == 0 {
+			return
 		}
 		log.Printf("[JOBRUNNER] job %s (%s) dead-lettered after %d attempts: %s", job.ID, job.JobType, nextAttempts, errMsg)
 		// Stage 49.11.1: a job that gave up is a security / operations event,
@@ -621,7 +669,7 @@ func finishJob(schema string, job Job, result map[string]interface{}, jobErr err
 	backoff := jobRetryBackoff(nextAttempts)
 	_, err := db.DB.Exec(fmt.Sprintf(`
 		UPDATE %s.async_jobs SET status = 'Pending', attempts = $1, last_error = $2, next_attempt_at = CURRENT_TIMESTAMP + $3, updated_at = CURRENT_TIMESTAMP
-		WHERE id = $4 AND status = 'Leased'`, schema), nextAttempts, errMsg, fmt.Sprintf("%d seconds", int(backoff.Seconds())), job.ID)
+		WHERE id = $4 AND status = 'Leased' AND leased_by = $5`, schema), nextAttempts, errMsg, fmt.Sprintf("%d seconds", int(backoff.Seconds())), job.ID, job.lease)
 	if err != nil {
 		log.Printf("[JOBRUNNER] failed to reschedule job %s: %v", job.ID, err)
 	}
@@ -631,7 +679,8 @@ func finishJob(schema string, job Job, result map[string]interface{}, jobErr err
 // is: rows done out of rows in all, which the tasks list turns into a bar and
 // a time left. It also renews the lease - a handler still reporting is alive,
 // so its job is never claimed twice however long it runs. GREATEST keeps a
-// longer lease (a type with a long runtime bound) from being shortened.
+// longer lease (a type with a long runtime bound) from being shortened. When
+// the job is no longer this worker's, it returns ErrJobLeaseLost (578.13).
 func ReportJobProgress(schema, jobID string, done, total int64) error {
 	if done < 0 {
 		done = 0
@@ -643,11 +692,20 @@ func ReportJobProgress(schema, jobID string, done, total int64) error {
 	if total > 0 {
 		pct = int(done * 100 / total)
 	}
-	_, err := db.DB.Exec(fmt.Sprintf(`
+	runningJobs.Lock()
+	lease := runningJobs.byKey[runningJobKey{schema: schema, id: jobID}].lease // "" outside the runner
+	runningJobs.Unlock()
+	res, err := db.DB.Exec(fmt.Sprintf(`
 		UPDATE %s.async_jobs SET progress_done = $1, progress_total = $2, progress_pct = $3, updated_at = CURRENT_TIMESTAMP,
 		leased_until = CASE WHEN status = 'Leased' THEN GREATEST(leased_until, $4) ELSE leased_until END
-		WHERE id = $5`, schema), done, total, pct, time.Now().Add(jobLeaseDuration), jobID)
-	return err
+		WHERE id = $5 AND ($6 = '' OR leased_by = $6)`, schema), done, total, pct, time.Now().Add(jobLeaseDuration), jobID, lease)
+	if err != nil {
+		return err
+	}
+	if n, _ := res.RowsAffected(); n == 0 && lease != "" {
+		return ErrJobLeaseLost
+	}
+	return nil
 }
 
 // UpdateJobProgress lets a long-running handler report percent-complete
@@ -698,7 +756,8 @@ func CancelJob(tenantID, jobID string) error {
 // Quarantined job (Stage 47.0.5/47.11.6 Gate 0 - see
 // quarantineStaleExternalDispatchJobsInSchema below) reaching here means an
 // administrator deliberately chose to resume it, exactly the "deliberate
-// replay" the gate requires.
+// replay" the gate requires. A kept run of a request (577.1) is a record, not
+// work the runner can do again.
 func ReplayJob(tenantID, jobID string) error {
 	schema, err := db.GetTenantSchema(tenantID)
 	if err != nil {
@@ -706,7 +765,7 @@ func ReplayJob(tenantID, jobID string) error {
 	}
 	res, err := db.DB.Exec(fmt.Sprintf(`
 		UPDATE %s.async_jobs SET status = 'Pending', attempts = 0, next_attempt_at = CURRENT_TIMESTAMP, last_error = '', updated_at = CURRENT_TIMESTAMP, completed_at = NULL
-		WHERE id = $1 AND status IN ('Failed', 'DeadLettered', 'Cancelled', 'Quarantined')`, schema), jobID)
+		WHERE id = $1 AND status IN ('Failed', 'DeadLettered', 'Cancelled', 'Quarantined') AND job_type NOT LIKE $2`, schema), jobID, TaskRunPrefix+"%")
 	if err != nil {
 		return err
 	}
@@ -727,7 +786,7 @@ func ListJobs(tenantID, statusFilter, jobTypeFilter string, limit int) ([]map[st
 		limit = 100
 	}
 	query := fmt.Sprintf(`
-		SELECT id, job_type, status, attempts, max_attempts, progress_pct, last_error, created_at, updated_at, actor
+		SELECT id, job_type, status, attempts, max_attempts, progress_pct, last_error, created_at, updated_at, actor, label
 		FROM %s.async_jobs WHERE ($1 = '' OR status = $1) AND ($2 = '' OR job_type = $2)
 		ORDER BY created_at DESC LIMIT $3`, schema)
 	rows, err := db.DB.Query(query, statusFilter, jobTypeFilter, limit)
@@ -737,16 +796,16 @@ func ListJobs(tenantID, statusFilter, jobTypeFilter string, limit int) ([]map[st
 	defer rows.Close()
 	out := []map[string]interface{}{}
 	for rows.Next() {
-		var id, jobType, status, lastError, actor string
+		var id, jobType, status, lastError, actor, label string
 		var attempts, maxAttempts, progressPct int
 		var createdAt, updatedAt time.Time
-		if err := rows.Scan(&id, &jobType, &status, &attempts, &maxAttempts, &progressPct, &lastError, &createdAt, &updatedAt, &actor); err != nil {
+		if err := rows.Scan(&id, &jobType, &status, &attempts, &maxAttempts, &progressPct, &lastError, &createdAt, &updatedAt, &actor, &label); err != nil {
 			return nil, err
 		}
 		out = append(out, map[string]interface{}{
 			"id": id, "job_type": jobType, "status": status, "attempts": attempts, "max_attempts": maxAttempts,
 			"progress_pct": progressPct, "last_error": lastError, "created_at": createdAt, "updated_at": updatedAt,
-			"actor": actor,
+			"actor": actor, "label": label,
 		})
 	}
 	return out, rows.Err()
@@ -772,7 +831,7 @@ func quarantineStaleExternalDispatchJobsInSchema(schema string) (int64, error) {
 	return n, nil
 }
 
-// SweepJobRunnerRetention deletes terminal jobs (Succeeded, DeadLettered,
+// SweepJobRunnerRetention deletes terminal jobs (Succeeded, Failed, DeadLettered,
 // Cancelled) older than the retention window - the SweepPublicAPIRuntime
 // precedent (engines/public_api_runtime.go). async_jobs is append-heavy and
 // not a system of record, so unbounded growth is the only real risk it
@@ -788,7 +847,7 @@ func SweepJobRunnerRetention(tenantID string) (int64, error) {
 	}
 	// 49.18.2: batched, and nothing while the tenant is under legal hold.
 	return retentionDelete(tenantID, schema, "async_jobs",
-		`status IN ('Succeeded', 'DeadLettered', 'Cancelled')
+		`status IN ('Succeeded', 'Failed', 'DeadLettered', 'Cancelled')
 		  AND completed_at < CURRENT_TIMESTAMP - ($1 || ' days')::interval`, retentionDays)
 }
 

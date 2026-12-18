@@ -18,6 +18,8 @@ adoptCss('day-end-css', `
 .day-end-done { padding: 28px 16px; margin: 0; text-align: center; font-size: 18px; font-weight: 600; }
 `);
 
+let opened = ''; // the line last opened: Back puts the cursor on it again
+
 export async function renderDayEndView(container) {
   const res = await apiFetch('/api/v1/day-end').catch(() => null);
   const day = res && res.ok ? await res.json().catch(() => null) : null;
@@ -38,9 +40,14 @@ export async function renderDayEndView(container) {
     : `<p class="day-end-done" role="status">${failed.length ? 'Nothing else open' : clear.length ? 'All clear' : 'Nothing here for your role'}</p>`}</div>
     ${open.length && clear.length ? `<p class="day-end-clear">Clear: ${clear.map(esc).join(' · ')}</p>` : ''}`;
   container.querySelector('#day-end-refresh').addEventListener('click', () => renderView('day-end'));
+  // 578.5: each line opens its own queue at this store, not the screen's whole list.
   container.querySelectorAll('[data-day-end]').forEach(b => b.addEventListener('click', () => {
-    const view = open[Number(b.dataset.dayEnd)].view;
-    renderView(view);
-    restoreActiveMenuState(view);
+    opened = open[Number(b.dataset.dayEnd)].key;
+    window.openViewLink(open[Number(b.dataset.dayEnd)].view);
   }));
+  if (opened) {
+    const at = open.findIndex(l => l.key === opened);
+    (container.querySelector(`[data-day-end="${at}"]`) || container.querySelector('#day-end-refresh')).focus(); // gone: it is done
+    opened = '';
+  }
 }

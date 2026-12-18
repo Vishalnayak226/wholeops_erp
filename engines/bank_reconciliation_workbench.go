@@ -402,7 +402,8 @@ func RuleMatchBankStatement(tenantID, bankAccountID string, rule BankMatchRule, 
 	tolerance := RupeesToPaise(rule.AmountTolerance)
 	used := map[int]bool{}
 	res := &BankRuleMatchResult{Ambiguous: []string{}, NoCandidate: []string{}, Skipped: []string{}}
-	for _, l := range lines {
+	for taskAt, l := range lines {
+		TaskProgress(taskAt, len(lines))
 		if l.drCr != "Credit" && l.drCr != "Debit" {
 			res.Skipped = append(res.Skipped, l.id)
 			continue

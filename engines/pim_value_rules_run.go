@@ -32,7 +32,7 @@ const (
 func init() {
 	RegisterJobHandler(valueRuleJob, runValueRuleJob)
 	SetJobMaxRuntime(valueRuleJob, 2*time.Hour)
-	RegisterUserTask(valueRuleJob, "Fill values")
+	RegisterUserTask(valueRuleJob, "Fill values", "pim")
 	changeReaders = append(changeReaders, changeReader{name: "pim_value_rules", wants: ruleReaderWants, take: runRulesOnChanges})
 }
 

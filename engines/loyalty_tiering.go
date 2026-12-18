@@ -491,25 +491,17 @@ const loyaltyExpiryReferenceDoctype = "LoyaltyExpiry"
 // already effectively consumed. The same kind of deliberate simplification
 // this file's other constants already carry.
 func sweepLoyaltyExpiryForSchema(schema string) {
-	rows, err := db.DB.Query(fmt.Sprintf(`
-		SELECT customer_id,
-		       COALESCE(SUM(CASE WHEN transaction_type = 'Earn' AND expires_at IS NOT NULL AND expires_at <= CURRENT_TIMESTAMP THEN points ELSE 0 END), 0) AS expired_earned,
-		       COALESCE(SUM(CASE WHEN transaction_type = 'Burn' AND reference_doctype = '%s' THEN points ELSE 0 END), 0) AS already_expired,
-		       COALESCE(SUM(CASE WHEN transaction_type = 'Earn' THEN points ELSE -points END), 0) AS current_balance
-		FROM %s.loyalty_point_ledger GROUP BY customer_id`, loyaltyExpiryReferenceDoctype, schema))
+	rows, err := db.DB.Query(`SELECT customer_id, ` + lapsedPointsSQL(schema) + ` GROUP BY customer_id`)
 	if err != nil {
 		log.Printf("[LOYALTY-EXPIRY] Failed to scan schema %s: %v", schema, err)
 		return
 	}
-	type dueRow struct {
-		customerID                                    string
-		expiredEarned, alreadyExpired, currentBalance int
-	}
-	var due []dueRow
+	var due []string
 	for rows.Next() {
-		var r dueRow
-		if err := rows.Scan(&r.customerID, &r.expiredEarned, &r.alreadyExpired, &r.currentBalance); err == nil {
-			due = append(due, r)
+		var customerID string
+		var points int
+		if err := rows.Scan(&customerID, &points); err == nil && points > 0 {
+			due = append(due, customerID)
 		}
 	}
 	if err := rows.Err(); err != nil {
@@ -517,19 +509,13 @@ func sweepLoyaltyExpiryForSchema(schema string) {
 	}
 	rows.Close()
 
-	for _, r := range due {
-		toExpire := r.expiredEarned - r.alreadyExpired
-		if toExpire <= 0 {
+	for _, customerID := range due {
+		toExpire, err := expireLapsedPoints(schema, customerID)
+		if err != nil {
+			log.Printf("[LOYALTY-EXPIRY] Failed to expire points for customer %s in schema %s: %v", customerID, schema, err)
 			continue
 		}
-		if toExpire > r.currentBalance {
-			toExpire = r.currentBalance
-		}
 		if toExpire <= 0 {
-			continue
-		}
-		if err := insertLoyaltyLedgerEntryInSchema(schema, r.customerID, "Burn", toExpire, loyaltyExpiryReferenceDoctype, "", nil); err != nil {
-			log.Printf("[LOYALTY-EXPIRY] Failed to expire %d points for customer %s in schema %s: %v", toExpire, r.customerID, schema, err)
 			continue
 		}
 		// Stage 73.2.12: when accruing, expired points release their liability
@@ -538,13 +524,46 @@ func sweepLoyaltyExpiryForSchema(schema string) {
 			var tenantID string
 			if err := db.DB.QueryRow(`SELECT tenant_id FROM public.tenants WHERE schema_name = $1`, schema).Scan(&tenantID); err == nil {
 				day := BusinessToday()
-				if err := postLoyaltyValue(tenantID, loyaltyExpiryReferenceDoctype, r.customerID+":"+day, "LoyaltyExpiry:"+r.customerID+":"+day,
+				if err := postLoyaltyValue(tenantID, loyaltyExpiryReferenceDoctype, customerID+":"+day, "LoyaltyExpiry:"+customerID+":"+day,
 					int64(toExpire)*loyaltyPointValuePaise(tenantID), false, ""); err != nil {
-					log.Printf("[LOYALTY-EXPIRY] %d points expired for %s but the liability was not released: %v", toExpire, r.customerID, err)
+					log.Printf("[LOYALTY-EXPIRY] %d points expired for %s but the liability was not released: %v", toExpire, customerID, err)
 				}
 			}
 		}
 	}
+}
+
+// lapsedPointsSQL is the points to expire now: what lapsed less what this
+// sweep already took, never more than the balance.
+func lapsedPointsSQL(schema string) string {
+	return fmt.Sprintf(`LEAST(
+		COALESCE(SUM(points) FILTER (WHERE transaction_type = 'Earn' AND expires_at <= CURRENT_TIMESTAMP), 0)
+		- COALESCE(SUM(points) FILTER (WHERE transaction_type = 'Burn' AND reference_doctype = '%s'), 0),
+		COALESCE(SUM(CASE WHEN transaction_type = 'Earn' THEN points ELSE -points END), 0))
+		FROM %s.loyalty_point_ledger`, loyaltyExpiryReferenceDoctype, schema)
+}
+
+// expireLapsedPoints takes one customer's lapsed points, read again under the
+// lock every redemption takes (578.13): two servers on one tick expired the
+// same points twice, and a till could redeem them in between.
+func expireLapsedPoints(schema, customerID string) (int, error) {
+	tx, err := db.DB.Begin()
+	if err != nil {
+		return 0, err
+	}
+	defer tx.Rollback()
+	if _, err := lockedLoyaltyBalanceTx(tx, schema, customerID); err != nil {
+		return 0, err
+	}
+	var points int
+	if err := tx.QueryRow(`SELECT `+lapsedPointsSQL(schema)+` WHERE customer_id = $1`, customerID).Scan(&points); err != nil || points <= 0 {
+		return 0, err
+	}
+	if _, err := tx.Exec(fmt.Sprintf(`INSERT INTO %s.loyalty_point_ledger (customer_id, transaction_type, points, reference_doctype, reference_id)
+		VALUES ($1, 'Burn', $2, $3, '')`, schema), customerID, points, loyaltyExpiryReferenceDoctype); err != nil {
+		return 0, err
+	}
+	return points, tx.Commit()
 }
 
 // StartLoyaltyExpiryWorker polls every tenant schema (re-queried each tick,

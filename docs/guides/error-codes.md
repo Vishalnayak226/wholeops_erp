@@ -9,7 +9,7 @@
 
 Every error dialog in the app shows a code like `GLOBAL-0001`. Look it up here.
 
-There are **1083** codes. Each row says what the user is shown, what to do about
+There are **1086** codes. Each row says what the user is shown, what to do about
 it, and how serious it is.
 
 **How to read an error dialog** - it has up to three lines: the *headline* (the
@@ -57,11 +57,11 @@ fix. See the [user guide, §12](user-guide-store-app-and-help.md#12-if-you-get-l
 - [Finance & Accounting](#finance--accounting) - 113 codes
 - [Fixed Assets](#fixed-assets) - 20 codes
 - [GST](#gst) - 9 codes
-- [Global](#global) - 23 codes
+- [Global](#global) - 24 codes
 - [Global / Common](#global--common) - 25 codes
 - [Goods Receipt](#goods-receipt) - 22 codes
 - [Goods Receipt / GRN](#goods-receipt--grn) - 8 codes
-- [HR & Payroll](#hr--payroll) - 15 codes
+- [HR & Payroll](#hr--payroll) - 17 codes
 - [HR / Payroll](#hr--payroll) - 32 codes
 - [Integration / API](#integration--api) - 20 codes
 - [Integrations](#integrations) - 2 codes
@@ -382,7 +382,7 @@ fix. See the [user guide, §12](user-guide-store-app-and-help.md#12-if-you-get-l
 | `DATAIM-0488` | Upload piece does not start where the server got to, or is too large | That part of the file did not fit. | The screen carries on from where the server got to; if it stops, choose the file again. | Low | 409 |
 | `DATAIM-0489` | Upload not found, left too long, or not complete | That upload is not available. | Choose the file again and upload it. | Low | 422 |
 | `DATAIM-0490` | Upload refused: too large, too many open, or no disk room | This file cannot be uploaded now. | Split the file, finish an open upload, or ask your administrator to free disk space. | Medium | 422 |
-| `DATAIM-0491` | Import batch step asked while another step on it is running | This batch is busy. | Its progress is in your tasks; open the batch again when it finishes. | Low | 409 |
+| `DATAIM-0491` | Import batch step asked while another step on it is running | This batch is busy. | See Progress; open the batch again when it finishes. | Low | 409 |
 | `DATAIM-0492` | Column map does not fit the file or the record type (419.2) | The columns do not match this file. | Check the column the message names, then stage again. | Low | 422 |
 | `DATAIM-0493` | Same file already staged with other columns (419.2) | This file is already staged with other columns. | Reject that batch, then stage the file again. | Low | 409 |
 | `DATAIM-0494` | History migration refused: dates, opening, another run, names to fix, or not at that step (419.8) | The history cannot do that now. | Read the reason, fix what it names, then try again. | Low | 422 |
@@ -642,6 +642,7 @@ fix. See the [user guide, §12](user-guide-store-app-and-help.md#12-if-you-get-l
 | `GLOBAL-0312` | Current password typed wrong while signed in | Your current password is not right. | Type the password you sign in with. Forgot it? Sign out and use Forgot password. | Low | 403 |
 | `GLOBAL-1315` | Reprint refused (no Document Reprint permission, no reason, approval needed or already used, no approver set) | This document can't be printed again yet. | Give the reason; ask a manager for the Document Reprint permission or send a Reprint Request and print once it is approved. | Medium | 422 |
 | `GLOBAL-1319` | Print refused: a tax document from a store with no GSTIN, or a template version that cannot be decided (not waiting, own change, not found) | This can't be printed or changed yet. | Add the GSTIN to the store's legal entity (Setup > Legal Entities); a template change is approved by someone other than the person who saved it. | Medium | 422 |
+| `GLOBAL-1775` | The same do-all press is already running for this client | This is already running. | Open Progress to see how far it is, then press again if something is left. | Low | 409 |
 | `GLOBAL-4971` | Same command key still being processed | This is still being processed. | Wait a moment and check whether it went through before trying again - do not enter it again. | Medium | 409 |
 | `GLOBAL-4972` | Command key reused for a different request | This request key was already used for a different request. | Send a new key for a new request; resend the same request to get the first answer. | Medium | 409 |
 | `GLOBAL-9110` | Go-live scope answers not usable | The scope answers are not usable. | Check the answers marked. | Medium | 422 |
@@ -743,6 +744,8 @@ fix. See the [user guide, §12](user-guide-store-app-and-help.md#12-if-you-get-l
 | `HRPAYR-1746` | Salary revision with no amount, a negative amount or a bad date | Enter the effective date and at least one new amount. | Fill the date and the amounts, none negative. | Medium | 422 |
 | `HRPAYR-1747` | Salary revision for an employee with no active salary structure | This employee has no active salary structure to revise. | Set up the salary structure first. | Medium | 422 |
 | `HRPAYR-1748` | Arrears asked for a salary revision that is missing or not approved | Arrears are listed only for an approved salary revision. | Approve the revision first. | Medium | 422 |
+| `HRPAYR-1776` | A payslip changed, or left its period, between opening the pay run and posting it | The pay run changed since you looked. Nothing more was posted. | Open Post payslips again, check the new total, then post. | Medium | 409 |
+| `HRPAYR-1777` | Post asked for a payslip that is already posted | This payslip is already posted. | Nothing to do: it is in the ledger once. | Low | 409 |
 
 ## HR / Payroll
 
