@@ -44,6 +44,12 @@ Started as a static, client-side HTML dashboard. Brand/Style data lived in a moc
 > This file carries the project genesis/architecture sections plus SS 63 onward.
 > Append new Stage sections here as usual.
 
+## 701. "push & release. it willbe .1 or something" / "means 51.1" - 0.51.1 live on app and minn (2026-12-18, ask 585, ERP guide bot with autocomplete [5f6317]; release/scripts/Invoke-Release.ps1)
+
+- **Shipped:** the compass on the Guide button (§700) and the records of asks 583-585. 0bba438 = 0.51.1; GitHub run 50225371020 green; deployed 10:25. app and minn answer 0.51.1 and their page carries the compass. No migration, no data change.
+- **The number:** G4b's rule makes any code change MINOR (0.52.0). The owner asked for 0.51.1, so the Release click gained `-Patch` (585.2): a small fix the owner calls a patch moves PATCH. Documented in the gate table.
+- Item ids: micro_checklist 585.1, 585.2 and the ask 585 run header.
+
 ## 700. "i need a context for a bot logo" / "See the logo. Think which will be best. Use the icon for guide instead of current" - Guide's mark is a compass (2026-12-18, asks 583 and 584, ERP guide bot with autocomplete [5f6317]; public/index.html)
 
 - **583:** a short brief for the mark, given in chat: what Guide is, where it sits (16 px in the top bar, beside the globe-in-hands logo), both themes' colours, and what to avoid (the four-point star reads as AI; Guide has none).
