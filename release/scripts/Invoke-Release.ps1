@@ -37,6 +37,7 @@ param(
     [switch]$Wait,
     [string[]]$HoldExtra = @(),  # more hold files in hold.txt's format, for this run only (351.3)
     [switch]$WholeTree,          # with -DryRun only: ignore hold.txt and check the whole tree, as the final "0 pending" release ships it (351)
+    [switch]$Patch,              # a small fix the owner calls a patch: PATCH even when code ships (585.2, "means 51.1")
     [switch]$SameSnapshot,       # ship the stopped run's snapshot again, not the tree: sessions keep building after G1 (428.2)
     [string[]]$Refresh = @()     # with -SameSnapshot: paths taken from the tree instead (the fix that unblocks the rerun)
 )
@@ -669,7 +670,8 @@ if ($pbNeedsUpd -or (Test-Path $pbUpd)) {
 # Deploy.cmd ships exactly it. Until 2026-10-19 the number was worked out only
 # at deploy time, so production said 0.4.0 while VERSION and the manuals still
 # said 0.1.0. Same rule as cmd/releasever: a feat change moves MINOR, a
-# docs-only change PATCH; MAJOR only by hand (deploy.ps1 -Version).
+# docs-only change PATCH; MAJOR only by hand (deploy.ps1 -Version). -Patch (585.2):
+# the owner calls a small code fix a patch, so it moves PATCH too.
 Write-Gate 'G4b Release number'
 $live = $null
 foreach ($h in $cfg.hosts) { try { $live = Invoke-RestMethod -Uri "https://$h/api/v1/version" -TimeoutSec 20; break } catch { } }
@@ -685,9 +687,9 @@ $sinceLive = Invoke-Native -Exe $go -Arguments @('run', './cmd/releasever', '-pr
 $existing = ($sinceLive | Where-Object { $_ -match '^\d+\.\d+\.\d+$' } | Select-Object -Last 1)
 $lv = [int[]]($live.version -split '\.'); $ev = [int[]]($existing -split '\.')
 $releaseVersion = if ($ev[0] -gt $lv[0] -or $ev[1] -gt $lv[1]) { $existing }            # a feat commit since live already moved MINOR
-                  elseif ($codeShips) { "$($lv[0]).$($lv[1] + 1).0" }                  # this release ships code: MINOR
+                  elseif ($codeShips -and -not $Patch) { "$($lv[0]).$($lv[1] + 1).0" } # this release ships code: MINOR
                   elseif ($existing -ne $live.version) { $existing }                   # docs-only, PATCH already moved
-                  else { "$($lv[0]).$($lv[1]).$($lv[2] + 1)" }                          # docs-only: PATCH
+                  else { "$($lv[0]).$($lv[1]).$($lv[2] + 1)" }                          # docs-only or -Patch: PATCH
 Write-Text (Join-Path $wt 'internal/server/VERSION') "$releaseVersion`n"
 $state.version = $releaseVersion
 $releaseKind = if ($codeShips) { 'feat' } else { 'docs' }

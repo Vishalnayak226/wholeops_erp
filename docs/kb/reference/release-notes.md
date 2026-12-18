@@ -19,9 +19,11 @@ applies_to: source registries; not release acceptance
 
 # Release notes
 
-Generated from `docs/project_ledger.md`'s own Stage sections - the newest **221** of **536** entries as of this build. Each excerpt is that section's own opening paragraph, not a rewritten summary, so it reads like an engineering build log because that is what it is. Older entries, and the full detail behind any entry, including what was verified and how, are in the ledger itself.
+Generated from `docs/project_ledger.md`'s own Stage sections - the newest **221** of **537** entries as of this build. Each excerpt is that section's own opening paragraph, not a rewritten summary, so it reads like an engineering build log because that is what it is. Older entries, and the full detail behind any entry, including what was verified and how, are in the ledger itself.
 
 ## 2026-12-18
+
+**"i need a context for a bot logo" / "See the logo. Think which will be best. Use the icon for guide instead of current" - Guide's mark is a compass** *(asks 583 and 584, ERP guide bot with autocomplete [5f6317]; public/index.html)*
 
 **"push & release" - 0.51.0 live on app and minn** *(ask 582, Wait, push, and release)*
 
@@ -526,6 +528,4 @@ The roadmap records the POS cancellation retry and legacy-bin Heal attribution f
 **"Anything open which is buildable" / "Which are not build being build by other session" - open list checked; nothing buildable left without the owner, two items closed from GitHub evidence** *(tracker only, ask 281; not committed)*
 
 **"Built all of above approved all" - the exchange-price guard, production evidence and the cross-origin switch, and every Guide journey run by its own roles** *(returns engine + production + Guide, ask 278; not committed)*
-
-**"Guide walkthrough all screen and see if the all columns are visible properly in all the url" - column visibility and UI/UX walk of every screen on minn, findings filed for review** *(Guide on minn + QA record + tracker, ask 276; not committed)*
 

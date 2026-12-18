@@ -44,6 +44,14 @@ Started as a static, client-side HTML dashboard. Brand/Style data lived in a moc
 > This file carries the project genesis/architecture sections plus SS 63 onward.
 > Append new Stage sections here as usual.
 
+## 700. "i need a context for a bot logo" / "See the logo. Think which will be best. Use the icon for guide instead of current" - Guide's mark is a compass (2026-12-18, asks 583 and 584, ERP guide bot with autocomplete [5f6317]; public/index.html)
+
+- **583:** a short brief for the mark, given in chat: what Guide is, where it sits (16 px in the top bar, beside the globe-in-hands logo), both themes' colours, and what to avoid (the four-point star reads as AI; Guide has none).
+- **584, the choice:** of the owner's two drawings, the compass. The globe-in-hand repeats the wholeops logo next to it and blurs at 16 px; the compass is one shape that says "shows the way".
+- **Built:** redrawn as an SVG on the 24 grid in `currentColor` (the PNG had a tile and a shadow and could not follow the theme), with the needle through the ring as in the drawing. The help pages' "star icon" is now "compass icon".
+- **Verified:** rendered in the real top bar with the app's stylesheet, light and dark; ready check green (16 tests that read `index.html`).
+- Item ids: micro_checklist 583.1, 584.1 and the ask 583 and 584 run headers.
+
 ## 699. "push & release" - 0.51.0 live on app and minn (2026-12-18, ask 582, Wait, push, and release)
 
 - **What went live:** asks 577 to 581 (§694-§698): a Progress list for long work in every module, the improvement roadmap's fixes (job leases, outbox claims, one mail sender), Guide as a top bar button, and Guide's transfers with stock shown.

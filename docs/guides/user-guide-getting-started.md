@@ -210,7 +210,7 @@ From your second visit onward you land back on whichever screen you were last us
 
 ### Guide: type the job and the ERP does it (551.1, 555, 557)
 
-The **Guide** button in the top bar, on every screen, does a job you type in plain words. On a phone it is the star icon. It reads the words by fixed rules: no AI service runs, it uses no tokens, and nothing you type leaves the ERP unless you press **Search the web**.
+The **Guide** button in the top bar, on every screen, does a job you type in plain words. On a phone it is the compass icon. It reads the words by fixed rules: no AI service runs, it uses no tokens, and nothing you type leaves the ERP unless you press **Search the web**.
 
 1. Click **Guide**, or press **Ctrl+K** anywhere and type the job there.
 2. Start typing. A list offers what can come next: the job, the record, your own suppliers, items, stores and document numbers. **Tab** takes the first one; the arrows or a click take another. Press **Enter** or **Go** when the job is complete. The buttons under the box give you each job to fill in.

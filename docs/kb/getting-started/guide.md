@@ -27,7 +27,7 @@ prerequisites: Signed-in account; Guide does only the jobs your role can do on t
 # Guide: type the job
 
 The **Guide** button in the top bar, on every screen, does a job you type in plain
-words. On a phone it is the star icon. It reads the words by fixed rules: no AI service runs, it uses no tokens, and
+words. On a phone it is the compass icon. It reads the words by fixed rules: no AI service runs, it uses no tokens, and
 nothing you type leaves the ERP unless you press **Search the web**.
 
 1. Click **Guide**, or press **Ctrl+K** on any screen and type the job there.
