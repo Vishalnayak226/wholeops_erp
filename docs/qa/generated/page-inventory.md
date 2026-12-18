@@ -76,7 +76,7 @@ Owners: Shared contract across M01–M30. Live inspection: not recorded.
 | PUT | `/api/v1/me` | `handleUpdateProfile` |  | signed-in: me.default | every signed-in role | `SendRecoveryEmailChangedNotice` | `internal/server/admin_password_reset_test.go` +5 |
 | GET | `/api/v1/meta/doctypes` | `handleGetDocTypes` |  | signed-in: meta.default | every signed-in role | `GetDocTypes`, `ListModuleEntitlements` | `internal/server/admin_password_reset_test.go` +13 |
 | POST | `/api/v1/meta/doctypes` | `handleSaveDocType` |  | signed-in: meta.default | every signed-in role | `SaveDocType` | `internal/server/admin_password_reset_test.go` +7 |
-| GET | `/api/v1/meta/field-formats` | `handleFieldFormats` |  | signed-in: meta.default | every signed-in role | `TenantPhoneCountry`, `FieldFormatSpecsFor` | `internal/server/screen_burst_test.go` +4 |
+| GET | `/api/v1/meta/field-formats` | `handleFieldFormats` |  | signed-in: meta.default | every signed-in role | `FieldFormatSpecsFor`, `TenantPhoneCountry` +1 | `internal/server/screen_burst_test.go` +4 |
 | POST | `/api/v1/orders` | `handleCreateSalesOrder` | oms | signed-in: oms.default | every signed-in role | `FindSalesOrderByChannelRef`, `CreateSalesOrder` +1 | `internal/server/ai_access_stage148_37_test.go` +20 |
 | POST | `/api/v1/pos/offline-heartbeat` | `handlePOSOfflineHeartbeat` |  | signed-in: pos.default | every signed-in role | `GetOpenSessionForCashier`, `RecordOfflineHeartbeat` | `engines/till_cash_test.go` |
 | POST | `/api/v1/pos/till-series` | `handlePOSTillSeries` |  | signed-in: pos.default | every signed-in role | `UserStoreAccess`, `ValidateUserMayWorkAt` +1 | `engines/pos_till_series_test.go` +1 |
@@ -176,7 +176,7 @@ Owners: not in the plan's table. Live inspection: not recorded.
 | Method | Route | Handler | Gate | Capability | Roles | Command | Tests |
 |---|---|---|---|---|---|---|---|
 | GET | `/api/v1/admin/settings` | `handleGetSettings` |  | admin: admin.settings | Super Admin, Admin, Setup Operator | `RoleHasCapability`, `ListSettingsWithValues` +1 | `internal/server/security_read_only_test.go` +5 |
-| PUT | `/api/v1/admin/settings` | `handleUpdateSettings` |  | admin: admin.settings | Super Admin, Admin, Setup Operator | `RoleHasCapability`, `SettingIsAdminOnly` +2 | `internal/server/security_read_only_test.go` +158 |
+| PUT | `/api/v1/admin/settings` | `handleUpdateSettings` |  | admin: admin.settings | Super Admin, Admin, Setup Operator | `RoleHasCapability`, `SettingIsAdminOnly` +2 | `internal/server/security_read_only_test.go` +159 |
 | GET | `/api/v1/doc-find` | `handleDocFind` |  | signed-in: doc.default | every signed-in role | - | `internal/server/doc_find_test.go` +2 |
 | GET | `/api/v1/doc/{doctype}/meta` | `handleGetDocTypeMeta` |  | signed-in: doc.default | every signed-in role | `GetDocTypeMeta`, `FilterFieldMetaForRole` +3 | `internal/server/action_only_status_test.go` +51 |
 | GET | `/api/v1/finance/receipts/open-items` | `handleCustomerOpenItems` |  | signed-in: finance.statements | Super Admin, Admin, Administrator, Store Supervisor, Accounts Payable, Accounts Receivable, Accountant, Auditor | `CustomerOpenItems` | `engines/guide_enhancement_till_close_test.go` |
@@ -546,7 +546,7 @@ Owners: M01, M30. Live inspection: not recorded.
 | GET | `/api/v1/admin/roles` | `handleListRoles` |  | admin: admin.roles | Super Admin, Admin | - | `internal/server/setup_operator_test.go` +1 |
 | POST | `/api/v1/admin/roles` | `handleCreateRole` |  | admin: admin.roles | Super Admin, Admin | `RoleTemplateFor`, `ApplyRoleTemplateMigration` | `internal/server/setup_operator_test.go` +6 |
 | GET | `/api/v1/admin/settings` | `handleGetSettings` |  | admin: admin.settings | Super Admin, Admin, Setup Operator | `RoleHasCapability`, `ListSettingsWithValues` +1 | `internal/server/security_read_only_test.go` +5 |
-| PUT | `/api/v1/admin/settings` | `handleUpdateSettings` |  | admin: admin.settings | Super Admin, Admin, Setup Operator | `RoleHasCapability`, `SettingIsAdminOnly` +2 | `internal/server/security_read_only_test.go` +158 |
+| PUT | `/api/v1/admin/settings` | `handleUpdateSettings` |  | admin: admin.settings | Super Admin, Admin, Setup Operator | `RoleHasCapability`, `SettingIsAdminOnly` +2 | `internal/server/security_read_only_test.go` +159 |
 | GET | `/api/v1/admin/tenant-usage` | `handleTenantUsage` |  | admin: admin.tenant-usage | Super Admin | `GetSettingInt`, `NotSupportUserSQL` | `internal/server/platform_lockdown_test.go` +7 |
 | POST | `/api/v1/admin/tenant/module-entitlement` | `handleSetModuleEntitlement` |  | admin: admin.tenant | Super Admin | `SetModuleEntitlement` | `internal/server/platform_lockdown_test.go` +12 |
 | GET | `/api/v1/admin/tenant/module-entitlements` | `handleGetModuleEntitlements` |  | admin: admin.tenant | Super Admin | `IsSuperAdmin`, `ListModuleEntitlements` | `internal/server/platform_lockdown_test.go` +4 |
@@ -921,7 +921,7 @@ Owners: M25, M26. Live inspection: not recorded.
 | GET | `/api/v1/admin/roles` | `handleListRoles` |  | admin: admin.roles | Super Admin, Admin | - | `internal/server/setup_operator_test.go` +1 |
 | POST | `/api/v1/admin/roles` | `handleCreateRole` |  | admin: admin.roles | Super Admin, Admin | `RoleTemplateFor`, `ApplyRoleTemplateMigration` | `internal/server/setup_operator_test.go` +6 |
 | GET | `/api/v1/admin/settings` | `handleGetSettings` |  | admin: admin.settings | Super Admin, Admin, Setup Operator | `RoleHasCapability`, `ListSettingsWithValues` +1 | `internal/server/security_read_only_test.go` +5 |
-| PUT | `/api/v1/admin/settings` | `handleUpdateSettings` |  | admin: admin.settings | Super Admin, Admin, Setup Operator | `RoleHasCapability`, `SettingIsAdminOnly` +2 | `internal/server/security_read_only_test.go` +158 |
+| PUT | `/api/v1/admin/settings` | `handleUpdateSettings` |  | admin: admin.settings | Super Admin, Admin, Setup Operator | `RoleHasCapability`, `SettingIsAdminOnly` +2 | `internal/server/security_read_only_test.go` +159 |
 | POST | `/api/v1/dashboards/custom/{id}/copy` | `handleCopyCustomDashboard` | reports | signed-in: reports.default | every signed-in role | `CopyCustomDashboard` | `engines/dashboard_custom_test.go` |
 | POST | `/api/v1/dashboards/custom/{id}/digest` | `handleScheduleDashboardDigest` | reports | signed-in: reports.default | every signed-in role | `ScheduleCustomDashboardDigest` | **none** |
 | DELETE | `/api/v1/dashboards/custom/{id}` | `handleCustomDashboard` | reports | signed-in: reports.default | every signed-in role | `DeleteCustomDashboard`, `GetCustomDashboardFor` | `engines/dashboard_custom_test.go` +1 |
@@ -3040,7 +3040,7 @@ Settings → Configuration renders the settings registry by module, through the 
 | Method | Route | Handler | Gate | Capability | Roles | Command | Tests |
 |---|---|---|---|---|---|---|---|
 | GET | `/api/v1/admin/settings` | `handleGetSettings` |  | admin: admin.settings | Super Admin, Admin, Setup Operator | `RoleHasCapability`, `ListSettingsWithValues` +1 | `internal/server/security_read_only_test.go` +5 |
-| PUT | `/api/v1/admin/settings` | `handleUpdateSettings` |  | admin: admin.settings | Super Admin, Admin, Setup Operator | `RoleHasCapability`, `SettingIsAdminOnly` +2 | `internal/server/security_read_only_test.go` +158 |
+| PUT | `/api/v1/admin/settings` | `handleUpdateSettings` |  | admin: admin.settings | Super Admin, Admin, Setup Operator | `RoleHasCapability`, `SettingIsAdminOnly` +2 | `internal/server/security_read_only_test.go` +159 |
 | POST | `/api/v1/shopify/{channel}/settings` | `handleShopifySettings` |  | signed-in: oms.default | every signed-in role | `SaveShopifySettings` | `engines/channel_listings_test.go` +6 |
 
 | Module | Settings |
@@ -3068,7 +3068,7 @@ Settings → Configuration renders the settings registry by module, through the 
 | Platform billing | 1 |
 | Point of Sale | 19 |
 | Printing | 6 |
-| Procurement | 23 |
+| Procurement | 24 |
 | Procurement & GRN | 16 |
 | Quality | 4 |
 | Reports | 12 |

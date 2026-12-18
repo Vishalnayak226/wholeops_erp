@@ -71,7 +71,8 @@ GRN to match against, and nothing to send a vendor. Everything from
 > [!HOW]
 > 1. Open **Procurement → Vendors** and add a vendor.
 > 2. Fill in **Vendor Code**, **Vendor Name**, **GSTIN** (**URP** for a
->    supplier not registered for GST), **State** and **Address**.
+>    supplier not registered for GST; optional where **Vendor GSTIN required**
+>    is off in **Settings › Configuration**), **State** and **Address**.
 > 3. Add the bank details if you will pay by bank, then save.
 
 A vendor is a **Master** doctype (**Procurement → Vendors**, the same

@@ -407,7 +407,7 @@ const loadedViewModules = new Map();
 const viewModuleLoadAttempts = new Map();
 // 53.17: VIEW_MODULE_VERSION busts lazy view modules' cache after a deploy (the release bumps it
 // with index.html's app.js?v=); viewModuleCacheBust is set by Reset so it re-fetches them too.
-const VIEW_MODULE_VERSION = '129';
+const VIEW_MODULE_VERSION = '130';
 let viewModuleCacheBust = '';
 function loadViewModule(src) {
   // 573.8: a screen that loads another passes its own query on (import.meta.url);
@@ -3381,16 +3381,19 @@ function validateFieldFormatInput(el, spec) {
 // 410.5: a vendor's GSTIN box (record form, quick create) takes URP for a
 // supplier not registered for GST, and a vendor saved that way shows URP.
 function markVendorURPInput(input, record) {
-  if (!input || !vendorGSTINRequired()) return;
+  // 587.1: URP is taken wherever the box is a GSTIN, required or not.
+  if (!input || ((window.FIELD_META && window.FIELD_META.country) || 'IN') !== 'IN') return;
   input.dataset.urp = '1';
   input.setAttribute('placeholder', 'GSTIN, or URP if not registered');
   if (record && record.gst_unregistered && !String(record.gstin || '').trim() && !input.value) input.value = 'URP';
 }
 
-// vendorGSTINRequired mirrors the server's ruleMandatory: a GSTIN only where
-// the field is a GSTIN, an India tenant (elsewhere it holds a TRN or VAT no.).
+// vendorGSTINRequired mirrors the server's VendorGSTINRequired: a GSTIN only
+// where the field is a GSTIN, an India tenant (elsewhere it holds a TRN or VAT
+// no.), and not where the client turned the rule off (587.1).
 function vendorGSTINRequired() {
-  return ((window.FIELD_META && window.FIELD_META.country) || 'IN') === 'IN';
+  const meta = window.FIELD_META || {};
+  return (meta.country || 'IN') === 'IN' && meta.vendor_gstin_required !== false;
 }
 
 // Client-side shape checks, kept deliberately loose - the server's regexes are

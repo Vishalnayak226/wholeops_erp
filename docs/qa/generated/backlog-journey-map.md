@@ -38,7 +38,7 @@ BLD-002: the 164 open checklist items reconciled into the business journeys they
 | Engineering housekeeping | - | - | 1 | 0 | 1 |
 | Unmapped - place these stages | - | - | 72 | 6 | 29 |
 
-**Unmapped:** Stage 143 (2), Stage 146 (2), Stage 154 (1), Stage 176 (1), Stage 184 (1), Stage 185 (1), Stage 194 (1), Stage 203 (2), Stage 213 (2), Stage 214 (1), Stage 251 (1), Stage 254 (1), Stage 255 (1), Stage 258 (1), Stage 267 (4), Stage 269 (1), Stage 275 (2), Stage 286 (1), Stage 289 (1), Stage 290 (1), Stage 310 (1), Stage 313 (1), Stage 320 (1), Stage 323 (1), Stage 328 (1), Stage 332 (1), Stage 340 (1), Stage 348 (1), Stage 352 (1), Stage 370 (2), Stage 384 (1), Stage 390 (1), Stage 398 (1), Stage 402 (2), Stage 405 (1), Stage 409 (2), Stage 411 (2), Stage 412 (1), Stage 415 (1), Stage 441 (2), Stage 442 (2), Stage 444 (1), Stage 450 (1), Stage 453 (1), Stage 484 (1), Stage 489 (1), Stage 505 (1), Stage 509 (3), Stage 530 (1), Stage 537 (1), Stage 556 (1), Stage 573 (1), Stage 575 (1), Stage 576 (1), Stage 586 (2) - add each to `stageJourney` in `cmd/gendocs/journeys.go`.
+**Unmapped:** Stage 143 (2), Stage 146 (2), Stage 154 (1), Stage 176 (1), Stage 184 (1), Stage 185 (1), Stage 194 (1), Stage 203 (2), Stage 213 (2), Stage 214 (1), Stage 251 (1), Stage 254 (1), Stage 255 (1), Stage 258 (1), Stage 267 (4), Stage 269 (1), Stage 275 (2), Stage 286 (1), Stage 289 (1), Stage 290 (1), Stage 310 (1), Stage 313 (1), Stage 320 (1), Stage 323 (1), Stage 328 (1), Stage 332 (1), Stage 340 (1), Stage 348 (1), Stage 352 (1), Stage 370 (2), Stage 384 (1), Stage 390 (1), Stage 398 (1), Stage 402 (2), Stage 405 (1), Stage 409 (2), Stage 411 (2), Stage 412 (1), Stage 415 (1), Stage 441 (2), Stage 442 (2), Stage 444 (1), Stage 450 (1), Stage 453 (1), Stage 484 (1), Stage 489 (1), Stage 505 (1), Stage 509 (3), Stage 530 (1), Stage 537 (1), Stage 556 (1), Stage 573 (1), Stage 575 (1), Stage 576 (1), Stage 586 (1), Stage 587 (1) - add each to `stageJourney` in `cmd/gendocs/journeys.go`.
 
 ## JRN-01 POS/store
 
@@ -166,6 +166,7 @@ BLD-002: the 164 open checklist items reconciled into the business journeys they
 
 - **409.3** minn's items carry no colour, polish, size or weight, so the tag prints none *(blocked)*
 - **415.2** Set up on app, test, then disassociate
+- **587.1** Vendor GSTIN can be optional, client by client
 - **320.2** After the upload, "Print stickers?" prints every received bill's stickers at once
 - **573.9** Post all for an item bought for the first time *(decision)*
 - **323.30** Optimal allocator, only if measured *(blocked)*
@@ -221,7 +222,6 @@ BLD-002: the 164 open checklist items reconciled into the business journeys they
 - **576.2** The release title clients see is the owner's raw words *(decision)*
 - **450.3** The release commit names a held ask as held
 - **489.7** After the deploy, minn works
-- **586.2** 586.1 live on app and minn
 - **267.6** One evidence pack for what runs where *(blocked)*
 - **290.2** Point-in-time recovery: archive the write-ahead log *(blocked)*
 - **370.15** System health page an admin can act on

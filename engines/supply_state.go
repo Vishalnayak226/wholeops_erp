@@ -40,15 +40,28 @@ var ruleMandatoryFields = map[string]map[string]bool{
 }
 
 // ruleMandatory reports whether a business rule requires the field. 410.5: a
-// Vendor's GSTIN is required where the field is a GSTIN - an India tenant.
+// Vendor's GSTIN is required where the field is a GSTIN - an India tenant -
+// unless the client turned it off (587.1).
 func ruleMandatory(tenantID, doctype, field string) bool {
 	if !ruleMandatoryFields[doctype][field] {
 		return false
 	}
 	if doctype == "Vendor" && field == "gstin" {
-		return TenantPhoneCountry(tenantID) == "IN"
+		return VendorGSTINRequired(tenantID)
 	}
 	return true
+}
+
+// SettingVendorGSTINRequired (587.1, the owner on 2026-12-18: "Make gst for
+// vendor optional in minn") turns 410.5's rule off for one client. On by
+// default, so every other client keeps it.
+const SettingVendorGSTINRequired = "procurement.vendor_gstin_required"
+
+// VendorGSTINRequired reports whether a vendor needs its GSTIN (or URP) to be
+// saved: an India client that has not turned the rule off. The vendor form,
+// quick create, the PO's missing-GSTIN ask and the bulk PO upload all follow it.
+func VendorGSTINRequired(tenantID string) bool {
+	return TenantPhoneCountry(tenantID) == "IN" && GetSettingBool(tenantID, SettingVendorGSTINRequired)
 }
 
 // 410.5 (the user, 2026-12-01: "GSTIN is mandatory for vendor. & State";

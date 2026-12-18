@@ -19,9 +19,11 @@ applies_to: source registries; not release acceptance
 
 # Release notes
 
-Generated from `docs/project_ledger.md`'s own Stage sections - the newest **221** of **539** entries as of this build. Each excerpt is that section's own opening paragraph, not a rewritten summary, so it reads like an engineering build log because that is what it is. Older entries, and the full detail behind any entry, including what was verified and how, are in the ledger itself.
+Generated from `docs/project_ledger.md`'s own Stage sections - the newest **220** of **540** entries as of this build. Each excerpt is that section's own opening paragraph, not a rewritten summary, so it reads like an engineering build log because that is what it is. Older entries, and the full detail behind any entry, including what was verified and how, are in the ledger itself.
 
 ## 2026-12-18
+
+**"Make gst for vendor optional in minn. if config, guide please do it" - Vendor GSTIN required is a client's setting** *(ask 587, One-click flows review [346311]; engines/supply_state.go, engines/settings_definitions.go, internal/server/handlers_field_formats.go, internal/server/bulk_purchase.go, public/app.js, three docs)*
 
 **"bill is coming two page" / "dont give so much space" / "make the template best. adjustable to product items" - the till bill flows to its paper** *(ask 586, One-click flows review [346311]; public/trade-docs.js, public/trade-docs.test.mjs, two guides)*
 
@@ -524,8 +526,4 @@ The roadmap records the POS cancellation retry and legacy-bin Heal attribution f
 **"See telegram. Print quality is not premium. Make it more premium ... It should left aligned barcode text can be center. MRP and Item alias swap. & The Right side text alos one alignement" - a darker, crisper Seznik tag on one grid, and a way for saved templates to take it** *(sticker engine + studio + guides, ask 286; not committed)*
 
 **"OMS home required. Order will show only order. Its for all module. One page will have only one pages required field nothing else" - OMS Home, Orders as a plain list, PIM task counts on the PIM Dashboard** *(screens + guides, ask 284; not committed)*
-
-**"Healer done. Print stikcer from app" - one real sticker from app on the LD0801 after the Data Healer** *(Guide on app, ask 282; no code change)*
-
-**"278.1 ... Recommended (a) ... 278.2 ... Recommended (a) ... Build approved" - a new client's Accountant from its template; HR Manager reads and writes pay fields** *(roles + sensitive fields, ask 279; not committed)*
 

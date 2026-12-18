@@ -348,6 +348,12 @@ func registerStage282Settings() {
 		Label: "Vendor link on purchase orders", Type: SettingTypeBool, Default: "false",
 		Description: "Lets you send a vendor a link to one purchase order (14 days, no login): they propose a quantity or date per line and send an invoice file for you to review. Overdue lines are mailed to the vendor with the link, once a week.",
 	})
+	// 587.1: 410.5's rule, now a client's choice.
+	RegisterSetting(SettingDefinition{
+		Key: SettingVendorGSTINRequired, Module: "Procurement",
+		Label: "Vendor GSTIN required", Type: SettingTypeBool, Default: "true",
+		Description: "On: a vendor is saved only with its GSTIN, or URP if not registered for GST. Off: GSTIN is optional; one typed is still checked.",
+	})
 	// Stage 40.1; default Inclusive since Stage 110.2 (user, 2026-10-19): the
 	// price typed on a PO line already has GST in it. Individual POs override
 	// it on the PO screen when a particular vendor quotes before GST. POs

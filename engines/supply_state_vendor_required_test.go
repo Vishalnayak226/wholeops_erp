@@ -137,6 +137,72 @@ func TestVendorGSTINRequiredOrURP(t *testing.T) {
 	}
 }
 
+// 587.1 (the owner, 2026-12-18: "Make gst for vendor optional in minn"): a
+// client that turns Vendor GSTIN required off saves a vendor with no GSTIN -
+// the form is not told it is required, a file without the column loads - while
+// a typed GSTIN is still checked and URP still marks the vendor unregistered.
+// Another client keeps the rule.
+func TestVendorGSTINOptionalWhenTurnedOff(t *testing.T) {
+	db.InitDB(testConnStr())
+	const tenantID = "default"
+	if TenantPhoneCountry(tenantID) != "IN" {
+		t.Skip("the rule is for an India tenant, where the field is a GSTIN")
+	}
+	if !VendorGSTINRequired(tenantID) {
+		t.Fatal("Vendor GSTIN required is not on by default")
+	}
+	if err := SetSetting(tenantID, SettingVendorGSTINRequired, "false", "test"); err != nil {
+		t.Fatal(err)
+	}
+	defer SetSetting(tenantID, SettingVendorGSTINRequired, "true", "test")
+	if VendorGSTINRequired(tenantID) {
+		t.Fatal("turned off, still required")
+	}
+	vendor := func(extra map[string]interface{}) map[string]interface{} {
+		v := map[string]interface{}{"code": "T5871-V", "name": "T5871 Vendor", "status": "Active", "state": "Maharashtra"}
+		for k, x := range extra {
+			v[k] = x
+		}
+		return v
+	}
+	if err := ValidateDocument(tenantID, "Vendor", vendor(nil)); err != nil {
+		t.Errorf("a vendor with no GSTIN, rule off: %v", err)
+	}
+	var ve *ValidationError
+	if err := ValidateDocument(tenantID, "Vendor", vendor(map[string]interface{}{"gstin": "271232312312312"})); !errors.As(err, &ve) {
+		t.Errorf("a wrong GSTIN, rule off: %v, want it refused", err)
+	}
+	urp := vendor(map[string]interface{}{"gstin": "URP"})
+	if err := ValidateDocument(tenantID, "Vendor", urp); err != nil || urp["gst_unregistered"] != true {
+		t.Errorf("URP, rule off: err %v, gst_unregistered %v", err, urp["gst_unregistered"])
+	}
+	fields, err := GetDocTypeMeta(tenantID, "Vendor")
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, f := range fields {
+		if f.Fieldname == "gstin" && f.Mandatory {
+			// The field's own Mandatory may be set in the field editor; only the rule is off.
+			var own bool
+			schema, _ := db.GetTenantSchema(tenantID)
+			_ = db.DB.QueryRow(`SELECT mandatory FROM ` + schema + `.doctype_fields WHERE doctype_name = 'Vendor' AND fieldname = 'gstin'`).Scan(&own)
+			if !own {
+				t.Error("rule off, the Vendor form is still told GSTIN is required")
+			}
+		}
+	}
+	res, err := BulkImportCSV(tenantID, "Vendor", strings.NewReader("code,name,status,state\nT5871-VI,T5871 Import,Active,Maharashtra\n"), "admin", "", true)
+	if err != nil {
+		t.Fatalf("import with no GSTIN column, rule off: %v", err)
+	}
+	if res.SuccessRows != 1 {
+		t.Errorf("import with no GSTIN column, rule off: %d ok %+v", res.SuccessRows, res.Errors)
+	}
+	if other := "t5871_other"; VendorGSTINRequired(other) != (TenantPhoneCountry(other) == "IN") {
+		t.Error("another client lost the rule")
+	}
+}
+
 func TestStage4956bPOVendorStateAndDerivedSupply(t *testing.T) {
 	db.InitDB(testConnStr())
 	const tenantID = "default"

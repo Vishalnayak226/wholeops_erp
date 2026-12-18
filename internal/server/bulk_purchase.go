@@ -872,7 +872,7 @@ func (b *bpRun) doVendors(rows []*bpVendorIn, lines []*bpLine, bills []*bpBillIn
 			b.vendors[k], b.vendorNm[id] = id, b.sw.display("Vendor", id)
 			continue
 		}
-		if v.GSTIN == "" { // 410.5: a new vendor needs its GSTIN, or URP
+		if v.GSTIN == "" && engines.VendorGSTINRequired(b.sw.c.tenantID) { // 410.5: a new vendor needs its GSTIN, or URP (unless turned off, 587.1)
 			fail("missing: GSTIN - or URP if not registered for GST")
 			b.vendorErr[k] = fmt.Sprintf("vendor %s: GSTIN missing on the Vendors sheet - type it, or URP", v.Name)
 			continue

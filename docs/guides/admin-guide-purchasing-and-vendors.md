@@ -72,3 +72,7 @@ Continues [Part 4: Finance, integrations and go-live](admin-guide-finance-integr
 #### B.3.13a-3 Like last time (496.9)
 
 A new PO, a B2B invoice and a bill with no PO have a **Like last time** button. It needs no setting: it reads the party's latest issued document through the person's own read right on that kind of document, and only fills the form; nothing is saved until the person saves.
+
+#### B.3.13a-4 Vendor GSTIN required (587.1)
+
+**Settings › Configuration › Procurement › Vendor GSTIN required** (`procurement.vendor_gstin_required`, on by default). On, an India vendor is saved only with its GSTIN or **URP** (not registered for GST, 410.5). Off, the GSTIN is optional on the vendor form, quick create, the PO's *No GSTIN* ask, the vendor import and the bulk purchase upload; a GSTIN typed is still checked, and URP still marks the vendor unregistered. Vendors already saved keep what they hold.

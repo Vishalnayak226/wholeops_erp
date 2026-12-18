@@ -26,8 +26,10 @@ import (
 // changed Home country shows on the next sign-in, not an hour later.
 func handleFieldFormats(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Cache-Control", "private, max-age=300")
-	country := engines.TenantPhoneCountry(r.Header.Get("Resolved-Tenant-ID"))
-	_ = json.NewEncoder(w).Encode(engines.FieldFormatSpecsFor(country))
+	tenantID := r.Header.Get("Resolved-Tenant-ID")
+	out := engines.FieldFormatSpecsFor(engines.TenantPhoneCountry(tenantID))
+	out["vendor_gstin_required"] = engines.VendorGSTINRequired(tenantID) // 587.1
+	_ = json.NewEncoder(w).Encode(out)
 }
 
 // handleMasterCodeSeries (Stage 76.5) tells a master's New form how its code

@@ -44,11 +44,19 @@ Started as a static, client-side HTML dashboard. Brand/Style data lived in a moc
 > This file carries the project genesis/architecture sections plus SS 63 onward.
 > Append new Stage sections here as usual.
 
+## 703. "Make gst for vendor optional in minn. if config, guide please do it" - Vendor GSTIN required is a client's setting (2026-12-18, ask 587, One-click flows review [346311]; engines/supply_state.go, engines/settings_definitions.go, internal/server/handlers_field_formats.go, internal/server/bulk_purchase.go, public/app.js, three docs)
+
+- **Judged:** it was no setting. 410.5 (2026-12-01, the owner: "GSTIN is mandatory for vendor") made a vendor's GSTIN a business rule on every India client, over the field editor; the way round was typing URP. The photo showed a made-up 15-digit number refused.
+- **Built (587.1):** `procurement.vendor_gstin_required` (Procurement, default on, so every other client keeps 410.5). `VendorGSTINRequired` feeds `ruleMandatory` (vendor form, quick create, the import's header check, `ValidateDocument`), the bulk purchase upload, and `/api/v1/meta/field-formats` for the browser (`vendorGSTINRequired`: the PO's No GSTIN ask becomes optional). URP is taken wherever the box is a GSTIN, required or not; a typed GSTIN is still checked. Guides: user master data, admin purchasing B.3.13a-4 (the foundation guide was at its 120 KiB budget), the procurement KB handbook.
+- **Verified:** `TestVendorGSTINOptionalWhenTurnedOff` (blank saves, a wrong GSTIN is refused, URP marks, the form is not told required, a file with no GSTIN column loads, the rule on by default) with the 410.5 tests; ready check green.
+- Item ids: micro_checklist 587.1 and the ask 587 run header.
+
 ## 702. "bill is coming two page" / "dont give so much space" / "make the template best. adjustable to product items" - the till bill flows to its paper (2026-12-18, ask 586, One-click flows review [346311]; public/trade-docs.js, public/trade-docs.test.mjs, two guides)
 
 - **Seen:** minn's 1-item bill BHSR2627000003 on the Y468BT (TSPL, 4x6 labels): the GSTIN, amount in words and thank-you printed alone on a second label, with wide gaps on the first. The built-in roll bill placed every block at a fixed mm slot sized for its longest case (blank Buyer GSTIN, change and return policy kept their room; the totals box was sized for 7 rows), and the 4x6 copy is that scaled 15% taller: 183 mm against a 152.4 mm label.
 - **Built (586.1):** `renderPages` flows a roll (`flowRoll`, `rollPlan`): each block is measured and prints as tall as its content, a blank one gives up its room and the gap above it, the designed gap between blocks stays, side-by-side blocks move together. On a label roll nothing straddles a label edge: a block moves to the next label, the items table breaks between rows with its headings repeated, and the page is whole labels. A bill a little too long for one label steps its type down (95/90/85%, `page.fit: false` turns it off). The `#` column fits two digits. Every roll template, the client's own too, flows the same way; the studio canvas still shows the design as drawn.
 - **Verified:** rendered minn's frozen bill in Edge through the real module: 1 item 183 mm/2 labels before, now 1 label; 1-4 items one label, 5-8 two, 14 three, each break between rows; the TSPL bytes at minn's printer settings print 1 label for the 1-item bill. 9 node tests on the placing rule (`public/trade-docs.test.mjs`); the four print-module test files still pass.
+- **Live:** 0.51.2 = 6a3633d (`-Patch`), GitHub run 50252071836 green, deployed 2026-12-18 13:47; app and minn answer 0.51.2 and minn serves the flow code. No migration, no data change.
 - Item ids: micro_checklist 586.1, 586.2 and the ask 586 run header.
 
 ## 701. "push & release. it willbe .1 or something" / "means 51.1" - 0.51.1 live on app and minn (2026-12-18, ask 585, ERP guide bot with autocomplete [5f6317]; release/scripts/Invoke-Release.ps1)
