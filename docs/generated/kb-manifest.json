@@ -2,7 +2,7 @@
   "schema_version": 1,
   "generator": "cmd/genkb",
   "generator_version": "stage48-v1",
-  "release": "0.51.1",
+  "release": "0.51.2",
   "scope": "repository registries; not deployed-release or tenant assurance",
   "schema": "source registries",
   "tenant": "none",
@@ -658,7 +658,7 @@
     },
     {
       "path": "internal/kb/content/articles/release-notes.html",
-      "sha256": "57bd53e843feafe8264eec817c719709ecfae9fb05ee3463e17b4fff4f0f22d1",
+      "sha256": "574d518feda37690a8f2a2982d2c76224be9e0e5c08cdeebd968c9435c6ad094",
       "sources": [
         "docs/kb/**/*.md",
         "internal/kb/*.go",

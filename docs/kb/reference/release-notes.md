@@ -19,9 +19,13 @@ applies_to: source registries; not release acceptance
 
 # Release notes
 
-Generated from `docs/project_ledger.md`'s own Stage sections - the newest **221** of **537** entries as of this build. Each excerpt is that section's own opening paragraph, not a rewritten summary, so it reads like an engineering build log because that is what it is. Older entries, and the full detail behind any entry, including what was verified and how, are in the ledger itself.
+Generated from `docs/project_ledger.md`'s own Stage sections - the newest **221** of **539** entries as of this build. Each excerpt is that section's own opening paragraph, not a rewritten summary, so it reads like an engineering build log because that is what it is. Older entries, and the full detail behind any entry, including what was verified and how, are in the ledger itself.
 
 ## 2026-12-18
+
+**"bill is coming two page" / "dont give so much space" / "make the template best. adjustable to product items" - the till bill flows to its paper** *(ask 586, One-click flows review [346311]; public/trade-docs.js, public/trade-docs.test.mjs, two guides)*
+
+**"push & release. it willbe .1 or something" / "means 51.1" - 0.51.1 live on app and minn** *(ask 585, ERP guide bot with autocomplete [5f6317]; release/scripts/Invoke-Release.ps1)*
 
 **"i need a context for a bot logo" / "See the logo. Think which will be best. Use the icon for guide instead of current" - Guide's mark is a compass** *(asks 583 and 584, ERP guide bot with autocomplete [5f6317]; public/index.html)*
 
@@ -524,8 +528,4 @@ The roadmap records the POS cancellation retry and legacy-bin Heal attribution f
 **"Healer done. Print stikcer from app" - one real sticker from app on the LD0801 after the Data Healer** *(Guide on app, ask 282; no code change)*
 
 **"278.1 ... Recommended (a) ... 278.2 ... Recommended (a) ... Build approved" - a new client's Accountant from its template; HR Manager reads and writes pay fields** *(roles + sensitive fields, ask 279; not committed)*
-
-**"Anything open which is buildable" / "Which are not build being build by other session" - open list checked; nothing buildable left without the owner, two items closed from GitHub evidence** *(tracker only, ask 281; not committed)*
-
-**"Built all of above approved all" - the exchange-price guard, production evidence and the cross-origin switch, and every Guide journey run by its own roles** *(returns engine + production + Guide, ask 278; not committed)*
 

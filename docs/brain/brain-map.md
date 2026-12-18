@@ -12,7 +12,7 @@ Every part of this system, grouped into brain regions, wired by the call graph g
 | Graph built from commit | `90c3cecb` |
 | Brain redrawn | source graph 90c3cecb |
 | Regions / lobes | 38 / 8 |
-| Files in the working tree | 3943 (3059 of them parsed into the graph) |
+| Files in the working tree | 3944 (3059 of them parsed into the graph) |
 | Files claimed by a region | **100.0%** |
 | Symbols in the graph | 36601 |
 | Cross-region relationships | 15545 extracted (95% inferred) + 8 declared by hand |
@@ -37,7 +37,7 @@ flowchart LR
   n_cortex["Cortex — Interface<br/><small>235 files · 3894 symbols</small>"]
   n_brainstem["Brainstem — Kernel<br/><small>844 files · 3084 symbols</small>"]
   n_business["Functional Lobes — Business Operations<br/><small>828 files · 10500 symbols</small>"]
-  n_peripheral["Peripheral Nerves — Integrations<br/><small>130 files · 2353 symbols</small>"]
+  n_peripheral["Peripheral Nerves — Integrations<br/><small>131 files · 2353 symbols</small>"]
   n_autonomic["Autonomic — Background & Reflexes<br/><small>41 files · 632 symbols</small>"]
   n_memory["Hippocampus — Written Memory<br/><small>599 files · 7030 symbols</small>"]
   n_motor["Motor Cortex — Build & Delivery<br/><small>92 files · 495 symbols</small>"]
@@ -104,7 +104,7 @@ flowchart LR
 | **Cortex — Interface** | What the user sees and touches. Every business intent enters here. | 4 | 235 | 3894 | 10 |
 | **Brainstem — Kernel** | Involuntary and non-negotiable. Every single request passes through here, whatever it is asking for. | 9 | 844 | 3084 | 1148 |
 | **Functional Lobes — Business Operations** | The specialised areas. Each one owns a domain and can be licensed on its own. | 16 | 828 | 10500 | 4127 |
-| **Peripheral Nerves — Integrations** | Contact with the outside world: storefronts, payment terminals, marketing clouds, third-party extensions. | 3 | 130 | 2353 | 20 |
+| **Peripheral Nerves — Integrations** | Contact with the outside world: storefronts, payment terminals, marketing clouds, third-party extensions. | 3 | 131 | 2353 | 20 |
 | **Autonomic — Background & Reflexes** | Runs without anyone asking it to: outbox drain, pollers, alerting, scheduled sweeps. | 2 | 41 | 632 | 56 |
 | **Hippocampus — Written Memory** | What this project knows about itself: the backlog, the ledger, the guides, the handover note. | 2 | 599 | 7030 | 347 |
 | **Motor Cortex — Build & Delivery** | How the system actually moves: build, migrate, promote, back up, restore. | 1 | 92 | 495 | 0 |
@@ -157,7 +157,7 @@ flowchart LR
   subgraph n_g_peripheral ["Peripheral Nerves — Integrations"]
     direction TB
     n_connectors["Channel Connectors<br/><small>45 files · 740 symbols</small>"]
-    n_printing["Device Printing (PrintBridge)<br/><small>38 files · 811 symbols</small>"]
+    n_printing["Device Printing (PrintBridge)<br/><small>39 files · 811 symbols</small>"]
     n_extensions["Extension Platform<br/><small>47 files · 802 symbols</small>"]
   end
   subgraph n_g_autonomic ["Autonomic — Background & Reflexes"]
@@ -554,7 +554,7 @@ flowchart LR
   subgraph n_g_peripheral ["Peripheral Nerves — Integrations"]
     direction TB
     n_connectors["Channel Connectors<br/><small>45 files · 740 symbols</small>"]
-    n_printing["Device Printing (PrintBridge)<br/><small>38 files · 811 symbols</small>"]
+    n_printing["Device Printing (PrintBridge)<br/><small>39 files · 811 symbols</small>"]
     n_extensions["Extension Platform<br/><small>47 files · 802 symbols</small>"]
   end
   subgraph n_g_autonomic ["Autonomic — Background & Reflexes"]
@@ -1173,7 +1173,7 @@ flowchart LR
 | [Shipping & Logistics](#shipping--logistics) | Functional Lobes — Business Operations | 9 | 170 | → Channel Connectors (35) |
 | [Bulk Data I/O](#bulk-data-io) | Functional Lobes — Business Operations | 42 | 714 | → Document Kernel (102) |
 | [Channel Connectors](#channel-connectors) | Peripheral Nerves — Integrations | 45 | 740 | → Error & Message Catalog (89) |
-| [Device Printing (PrintBridge)](#device-printing-printbridge) | Peripheral Nerves — Integrations | 38 | 811 | → Procurement & Vendors (77) |
+| [Device Printing (PrintBridge)](#device-printing-printbridge) | Peripheral Nerves — Integrations | 39 | 811 | → Procurement & Vendors (77) |
 | [Extension Platform](#extension-platform) | Peripheral Nerves — Integrations | 47 | 802 | → Error & Message Catalog (95) |
 | [Event Outbox & Async Job Runner](#event-outbox--async-job-runner) | Autonomic — Background & Reflexes | 23 | 407 | ← Product Information (PIM) (115) |
 | [Logging, Alerting & Notifications](#logging-alerting--notifications) | Autonomic — Background & Reflexes | 18 | 225 | ← Finance & General Ledger (99) |
@@ -4232,7 +4232,7 @@ Silent one-click printing to named OS printers via PrintBridge, the print agent 
 - ← **Product Information (PIM)** — 14 relationships, 14 inferred
 - ← **Reporting Engine** — 11 relationships, 11 inferred
 
-<details><summary>38 files</summary>
+<details><summary>39 files</summary>
 
 - [cmd/printcert/main.go](../../cmd/printcert/main.go)
 - [engines/document_mail.go](../../engines/document_mail.go)
@@ -4272,6 +4272,7 @@ Silent one-click printing to named OS printers via PrintBridge, the print agent 
 - [public/templates-page.js](../../public/templates-page.js)
 - [public/trade-docs.css](../../public/trade-docs.css)
 - [public/trade-docs.js](../../public/trade-docs.js)
+- [public/trade-docs.test.mjs](../../public/trade-docs.test.mjs)
 
 </details>
 
@@ -6476,10 +6477,10 @@ Every *_test.go in the tree plus the shared test-DB fixture. Deliberately exclud
 
 ## 6. What the brain does not know yet
 
-Nothing — every one of the 3943 files in the working tree is claimed by a region (100.0% coverage). When that stops being true, the unclaimed files get listed here and `update-brain.ps1 -Check` fails, which is the signal to add a `match` pattern (or a whole new region) to `brain.map.json`.
+Nothing — every one of the 3944 files in the working tree is claimed by a region (100.0% coverage). When that stops being true, the unclaimed files get listed here and `update-brain.ps1 -Check` fails, which is the signal to add a `match` pattern (or a whole new region) to `brain.map.json`.
 
 Two other things the brain is honest about not seeing:
 
-- **3059 of 3943 files are parsed into the call graph.** The rest — `.sql` migrations, JSON industry profiles, PowerShell, CI config, Markdown — are filed into regions by path, but contribute no symbols or edges, because graphify has no extractor for them. A region can therefore be substantial and still show few symbols.
+- **3059 of 3944 files are parsed into the call graph.** The rest — `.sql` migrations, JSON industry profiles, PowerShell, CI config, Markdown — are filed into regions by path, but contribute no symbols or edges, because graphify has no extractor for them. A region can therefore be substantial and still show few symbols.
 - **2838 graph nodes are external type references** (`sql.Tx`, `context.Context` and friends) with no source file of their own. They belong to no region by design.
 

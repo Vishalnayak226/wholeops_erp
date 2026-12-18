@@ -44,6 +44,13 @@ Started as a static, client-side HTML dashboard. Brand/Style data lived in a moc
 > This file carries the project genesis/architecture sections plus SS 63 onward.
 > Append new Stage sections here as usual.
 
+## 702. "bill is coming two page" / "dont give so much space" / "make the template best. adjustable to product items" - the till bill flows to its paper (2026-12-18, ask 586, One-click flows review [346311]; public/trade-docs.js, public/trade-docs.test.mjs, two guides)
+
+- **Seen:** minn's 1-item bill BHSR2627000003 on the Y468BT (TSPL, 4x6 labels): the GSTIN, amount in words and thank-you printed alone on a second label, with wide gaps on the first. The built-in roll bill placed every block at a fixed mm slot sized for its longest case (blank Buyer GSTIN, change and return policy kept their room; the totals box was sized for 7 rows), and the 4x6 copy is that scaled 15% taller: 183 mm against a 152.4 mm label.
+- **Built (586.1):** `renderPages` flows a roll (`flowRoll`, `rollPlan`): each block is measured and prints as tall as its content, a blank one gives up its room and the gap above it, the designed gap between blocks stays, side-by-side blocks move together. On a label roll nothing straddles a label edge: a block moves to the next label, the items table breaks between rows with its headings repeated, and the page is whole labels. A bill a little too long for one label steps its type down (95/90/85%, `page.fit: false` turns it off). The `#` column fits two digits. Every roll template, the client's own too, flows the same way; the studio canvas still shows the design as drawn.
+- **Verified:** rendered minn's frozen bill in Edge through the real module: 1 item 183 mm/2 labels before, now 1 label; 1-4 items one label, 5-8 two, 14 three, each break between rows; the TSPL bytes at minn's printer settings print 1 label for the 1-item bill. 9 node tests on the placing rule (`public/trade-docs.test.mjs`); the four print-module test files still pass.
+- Item ids: micro_checklist 586.1, 586.2 and the ask 586 run header.
+
 ## 701. "push & release. it willbe .1 or something" / "means 51.1" - 0.51.1 live on app and minn (2026-12-18, ask 585, ERP guide bot with autocomplete [5f6317]; release/scripts/Invoke-Release.ps1)
 
 - **Shipped:** the compass on the Guide button (§700) and the records of asks 583-585. 0bba438 = 0.51.1; GitHub run 50225371020 green; deployed 10:25. app and minn answer 0.51.1 and their page carries the compass. No migration, no data change.

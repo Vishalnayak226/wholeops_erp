@@ -17,6 +17,7 @@
 const VERSION_QUERY = new URL(import.meta.url).search;
 
 export const tradeStylesReady = (() => {
+  if (typeof document === 'undefined') return Promise.resolve(); // node tests (trade-docs.test.mjs)
   const id = 'trade-docs-css';
   if (document.getElementById(id)) return Promise.resolve();
   return new Promise(resolve => {
@@ -401,8 +402,9 @@ export function rollBillLayout(txn, paper = '') {
       E({ type: 'text', text: 'Buyer GSTIN: {fields.buyer_gstin}', x: X, y: 38.5, w: W, h: 4 }),
       E({ type: 'line', x: X, y: 43, w: W, h: 0.3, thickness: 0.3 }),
       E({ type: 'table', x: X, y: 43.5, w: W, h: 30, fontSize: 7, headerBg: '', pages: 'all', columns: [
-        c('sr', '#', 4, { align: 'center' }),
-        c('item_name', 'Item', 29, { format: 'text', under: ['barcode', 'HSN {hsn_code}  {design}'] }),
+        // 586.1: wide enough for a two-digit line number on one line.
+        c('sr', '#', 5.5, { align: 'center' }),
+        c('item_name', 'Item', 27.5, { format: 'text', under: ['barcode', 'HSN {hsn_code}  {design}'] }),
         c('qty', 'Qty', 8),
         c('rate', 'Rate', 12, { under: ['discount'] }),
         c('amount', 'Amount', 13)
@@ -742,6 +744,131 @@ function printedAt() {
 
 // renderPages returns page elements (not yet attached) for the layout;
 // opts.design paints the studio's one design page.
+// ---------------------------------------------------------------------------
+// 586.1: a roll flows to what it prints. Stage 106.3 let the items table take
+// the height its lines need and moved what was under it; every other block
+// kept the box it was designed with, sized for its longest case, so a short
+// bill printed long gaps and a 1-item bill on a 4x6 label ran onto a second
+// label. Now every block is as tall as what it holds (a blank one takes no
+// room), the gap designed between two blocks stays, and on a label roll
+// nothing is cut at a label's edge: a block that would straddle it starts on
+// the next label, and the items table breaks between rows there with its
+// headings repeated. Blocks side by side in the design move together.
+// ---------------------------------------------------------------------------
+
+// rollLabelMM is the label length a roll is cut into (a 4x6 label roll's
+// 152.4 mm), 0 for a continuous roll.
+export const rollLabelMM = (page) => (isRollPage(page) && /label/i.test(page?.size || '') ? pageDims(page)[1] : 0);
+
+// flowRoll places roll blocks. items: { key, y, h (designed box), natural
+// (the height it prints at), blank, rows ({ headMM, rowsMM } for the items
+// table) }. Returns a Map key -> { y, h, pieces? } - pieces, for a table, are
+// { y, h, from, to } runs of its rows. margin is where a new label's content
+// starts; guard keeps a block that far clear of a label's edge.
+export function flowRoll(items, { labelMM = 0, margin = 3, guard = 1 } = {}) {
+  const bands = [];
+  [...items].sort((a, b) => a.y - b.y || a.h - b.h).forEach(it => {
+    const b = bands[bands.length - 1];
+    if (b && it.y < b.bottom - 0.01) { b.items.push(it); b.bottom = Math.max(b.bottom, it.y + it.h); }
+    else bands.push({ top: it.y, bottom: it.y + it.h, items: [it] });
+  });
+  const edgeAfter = (y) => (Math.floor(y / labelMM + 1e-9) + 1) * labelMM;
+  const atLabelTop = (y) => Math.abs(y - (edgeAfter(y) - labelMM) - margin) < 0.01;
+  const out = new Map();
+  let cursor = null, prevBottom = null;
+  bands.forEach(b => {
+    const live = b.items.filter(it => !it.blank);
+    // A blank band gives up its room and the gap above it.
+    if (!live.length) { if (prevBottom !== null) prevBottom = b.bottom; return; }
+    let top = cursor === null ? b.top : cursor + Math.max(0, b.top - prevBottom);
+    const height = Math.max(...live.map(it => it.y - b.top + it.natural));
+    const table = live.length === 1 && live[0].rows ? live[0] : null;
+    if (table) {
+      const { headMM, rowsMM } = table.rows;
+      const pad = table.natural - headMM - rowsMM.reduce((s, h) => s + h, 0);
+      const pieces = [];
+      let y0 = top, i = 0;
+      while (i < rowsMM.length || !pieces.length) {
+        const room = labelMM ? edgeAfter(y0) - guard - y0 - headMM - pad : Infinity;
+        let j = i, used = 0;
+        while (j < rowsMM.length && used + rowsMM[j] <= room + 0.01) used += rowsMM[j++];
+        if (j === i && i < rowsMM.length) {
+          // Not one more row fits on this label: the next one, unless this
+          // label is fresh - a row taller than a whole label prints as it is.
+          if (!atLabelTop(y0)) { y0 = edgeAfter(y0) + margin; continue; }
+          used = rowsMM[j++];
+        }
+        pieces.push({ y: y0, h: headMM + used + pad, from: i, to: j });
+        i = j;
+        if (i < rowsMM.length) y0 = edgeAfter(y0) + margin;
+      }
+      const last = pieces[pieces.length - 1];
+      out.set(table.key, { y: pieces[0].y, h: last.y + last.h - pieces[0].y, pieces });
+      cursor = last.y + last.h;
+    } else {
+      if (labelMM && top + height > edgeAfter(top) - guard && height <= labelMM - margin - guard) top = edgeAfter(top) + margin;
+      live.forEach(it => out.set(it.key, { y: top + it.y - b.top, h: it.natural }));
+      cursor = top + height;
+    }
+    prevBottom = b.bottom;
+  });
+  return out;
+}
+
+// rollPlan measures a roll layout's blocks over this bill and flows them.
+function rollPlan(layout, ctx, lines, pw) {
+  const font = layout.page?.font || 'Arial';
+  const items = [], inner = new Map(), measure = [];
+  (layout.elements || []).forEach(el => {
+    if (el.hidden) return;
+    if (el.type === 'table') {
+      const rows = measureTable(el, lines, font);
+      // + the element's own top / bottom padding and a hair to spare.
+      items.push({ key: el, y: el.y, h: el.h, rows, natural: rows.headMM + rows.rowsMM.reduce((s, h) => s + h, 0) + 2 });
+      return;
+    }
+    const html = elementHTML(el, ctx, { page: 1, pages: 1 });
+    inner.set(el, html);
+    if (html === '' && !['box', 'line'].includes(el.type)) items.push({ key: el, y: el.y, h: el.h, blank: true });
+    else if (['line', 'box', 'image', 'qr'].includes(el.type)) items.push({ key: el, y: el.y, h: el.h, natural: el.h });
+    else measure.push(el);
+  });
+  if (measure.length) {
+    const probe = document.createElement('div');
+    probe.className = 'tdp-page tdp-measure';
+    probe.style.cssText = `position:absolute;left:-10000px;top:0;width:${pw}mm;font-family:${font};`;
+    probe.innerHTML = measure.map(el => `<div class="${esc(elementClass(el))}" data-css="${esc(boxStyle(el))};top:0;height:auto">${inner.get(el)}</div>`).join('');
+    document.body.appendChild(probe);
+    applyDataCss(probe);
+    [...probe.children].forEach((node, i) => {
+      const el = measure[i];
+      items.push({ key: el, y: el.y, h: el.h, natural: Math.ceil(node.getBoundingClientRect().height / PX_PER_MM * 10) / 10 });
+    });
+    probe.remove();
+  }
+  const at = flowRoll(items, { labelMM: rollLabelMM(layout.page), margin: layout.page?.margin ?? 3 });
+  return { at, inner, end: Math.max(0, ...[...at.values()].map(p => p.y + p.h)) };
+}
+
+// 586.1: a bill a little too long for one label prints its type a step
+// smaller rather than run onto a second label - down to 85%, about the
+// 80 mm roll's own size; longer than that, it keeps its size and breaks
+// cleanly between labels. A template can turn this off with page.fit false.
+const LABEL_FIT_STEPS = [0.95, 0.9, 0.85];
+const scaledType = (layout, s) => ({ ...layout, elements: (layout.elements || []).map(el =>
+  (el.type === 'line' || el.type === 'box' || el.type === 'image' ? el : { ...el, fontSize: (el.fontSize || (el.type === 'table' ? 8 : 9)) * s })) });
+function rollFit(layout, ctx, lines, pw) {
+  const plan = rollPlan(layout, ctx, lines, pw);
+  const label = rollLabelMM(layout.page);
+  if (!label || plan.end <= label - 1 || layout.page?.fit === false) return { layout, plan };
+  for (const s of LABEL_FIT_STEPS) {
+    const smaller = scaledType(layout, s);
+    const p = rollPlan(smaller, ctx, lines, pw);
+    if (p.end <= label - 1) return { layout: smaller, plan: p };
+  }
+  return { layout, plan };
+}
+
 export function renderPages(layout, doc, opts = {}) {
   const [pw, ph] = pageDims(layout.page);
   const ctx = printContext(doc);
@@ -750,17 +877,12 @@ export function renderPages(layout, doc, opts = {}) {
   const total = chunks.length;
   const hasBrand = (layout.elements || []).some(el =>
     (el.type === 'field' && el.key === 'brand.name') || (el.type === 'text' && /\{brand\.name\}/.test(el.text || '')));
-  // Stage 106.3: on a roll the items table takes the height its lines need,
-  // everything under it moves by the difference, and the page ends under the
-  // last thing printed.
+  // A roll is one page that ends under the last thing printed (586.1: its
+  // blocks flow, rollPlan).
   const roll = isRollPage(layout.page) && !opts.design;
-  let shift = 0;
-  if (roll && table) {
-    const { headMM, rowsMM } = measureTable(table, doc.lines || [], layout.page?.font || 'Arial');
-    // + the element's own top / bottom padding and a hair to spare.
-    shift = headMM + rowsMM.reduce((s, h) => s + h, 0) + 2 - table.h;
-  }
-  const placed = (el) => (roll && table && el !== table && zoneOf(el, table) === 'below' ? { ...el, y: el.y + shift } : el);
+  let plan = null;
+  if (roll) ({ layout, plan } = rollFit(layout, ctx, doc.lines || [], pw));
+  const tableHTML = (el, top, h, rows) => `<div class="${esc(elementClass(el))}" data-css="${esc(boxStyle({ ...el, y: top, h, border: false, bg: '' }))}"><table class="tdp-table${el.rowLines === false ? ' tdp-norules' : ''}" data-css="font-size:${esc(el.fontSize || 8)}pt">${tableHead(el)}<tbody>${tableRowsHTML(el, rows)}</tbody></table></div>`;
   return (opts.design ? chunks.slice(0, 1) : chunks).map((rows, i) => {
     const pageNo = i + 1;
     const first = opts.design || pageNo === 1, last = opts.design || pageNo === total;
@@ -776,13 +898,20 @@ export function renderPages(layout, doc, opts = {}) {
     }
     (layout.elements || []).forEach(src => {
       if (src.hidden) return;
+      if (plan) {
+        const at = plan.at.get(src);
+        if (!at) return; // blank: takes no room
+        if (src.type === 'table') at.pieces.forEach(pc => { html += tableHTML(src, pc.y, pc.h, rows.slice(pc.from, pc.to)); });
+        else html += `<div class="${esc(elementClass(src))}" data-css="${esc(boxStyle({ ...src, y: at.y, h: at.h }))}">${plan.inner.get(src)}</div>`;
+        bottom = Math.max(bottom, at.y + at.h);
+        return;
+      }
       if (!printsOnPage(src, table, first, last)) return;
-      const el = placed(src);
+      const el = src;
       if (el.type === 'table') {
-        const { top, bottom: end } = roll && el === table ? { top: el.y, bottom: el.y + el.h + shift }
-          : el === table && !opts.design ? tableBox(layout, el, first, last) : { top: el.y, bottom: el.y + el.h };
+        const { top, bottom: end } = el === table && !opts.design ? tableBox(layout, el, first, last) : { top: el.y, bottom: el.y + el.h };
         bottom = Math.max(bottom, end);
-        html += `<div class="${esc(elementClass(el))}" data-css="${esc(boxStyle({ ...el, y: top, h: end - top, border: false, bg: '' }))}"><table class="tdp-table${el.rowLines === false ? ' tdp-norules' : ''}" data-css="font-size:${esc(el.fontSize || 8)}pt">${tableHead(el)}<tbody>${tableRowsHTML(el, rows)}</tbody></table></div>`;
+        html += tableHTML(el, top, end - top, rows);
         return;
       }
       const inner = elementHTML(el, ctx, { page: pageNo, pages: total, design: !!opts.design });
@@ -790,7 +919,11 @@ export function renderPages(layout, doc, opts = {}) {
       bottom = Math.max(bottom, el.y + el.h);
       html += `<div class="${esc(elementClass(el))}" data-css="${esc(boxStyle(el))}">${inner}</div>`;
     });
-    if (roll) page.style.height = `${Math.ceil(bottom + (layout.page?.margin ?? 3))}mm`;
+    // 586.1: a label roll's page is whole labels, so the printer's cut falls
+    // where the flow planned it.
+    const label = roll ? rollLabelMM(layout.page) : 0;
+    if (label) page.style.height = `${Math.max(1, Math.ceil((bottom - 0.01) / label)) * label}mm`;
+    else if (roll) page.style.height = `${Math.ceil(bottom + (layout.page?.margin ?? 3))}mm`;
     page.innerHTML = html;
     applyDataCss(page); // 49.4.3: now - the page may be rasterised before it is ever attached
     return page;

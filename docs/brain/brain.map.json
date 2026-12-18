@@ -1185,6 +1185,7 @@
         "public/print-pdf.test.mjs",
         "public/print-routing.test.mjs",
         "public/print-agent.test.mjs",
+        "public/trade-docs.test.mjs",
         "public/print-check.js",
         "engines/print_documents.go",
         "engines/print_generic.go",
