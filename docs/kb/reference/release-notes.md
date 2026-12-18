@@ -19,9 +19,11 @@ applies_to: source registries; not release acceptance
 
 # Release notes
 
-Generated from `docs/project_ledger.md`'s own Stage sections - the newest **220** of **535** entries as of this build. Each excerpt is that section's own opening paragraph, not a rewritten summary, so it reads like an engineering build log because that is what it is. Older entries, and the full detail behind any entry, including what was verified and how, are in the ledger itself.
+Generated from `docs/project_ledger.md`'s own Stage sections - the newest **221** of **536** entries as of this build. Each excerpt is that section's own opening paragraph, not a rewritten summary, so it reads like an engineering build log because that is what it is. Older entries, and the full detail behind any entry, including what was verified and how, are in the ledger itself.
 
 ## 2026-12-18
+
+**"push & release" - 0.51.0 live on app and minn** *(ask 582, Wait, push, and release)*
 
 **"tranfer has item blank & need avl invt. All response should be solid. this one example i tried & failed to show correctly" - Guide shows stock on transfers, and every kind of answer was checked** *(ask 581, Unclear session intent; uncommitted)*
 

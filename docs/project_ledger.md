@@ -44,6 +44,14 @@ Started as a static, client-side HTML dashboard. Brand/Style data lived in a moc
 > This file carries the project genesis/architecture sections plus SS 63 onward.
 > Append new Stage sections here as usual.
 
+## 699. "push & release" - 0.51.0 live on app and minn (2026-12-18, ask 582, Wait, push, and release)
+
+- **What went live:** asks 577 to 581 (§694-§698): a Progress list for long work in every module, the improvement roadmap's fixes (job leases, outbox claims, one mail sender), Guide as a top bar button, and Guide's transfers with stock shown.
+- **First candidate failed one test:** since 578.13 a stalled import worker is stopped by its lost lease before it writes, and an older test still expected the write. The test now accepts either safe outcome (582.2); the rerun shipped only that fix.
+- **Security:** G6 named the new mail sender; same mail to the same relay, reason written by the session under go-live (576.1), no question to the owner.
+- **Deploy:** two migrations, each one blank column; no client record changed. edgecheck 29 of 29 on both hosts. minn's two Sales Register checks tied on the first night after 0.50.0.
+- Item ids: micro_checklist 582.1, 582.2.
+
 ## 698. "tranfer has item blank & need avl invt. All response should be solid. this one example i tried & failed to show correctly" - Guide shows stock on transfers, and every kind of answer was checked (2026-12-18, ask 581, Unclear session intent; uncommitted)
 
 The owner's reply to ask 579. A transfer typed with no item showed a blank line, and nothing on the card said how much the From store had.

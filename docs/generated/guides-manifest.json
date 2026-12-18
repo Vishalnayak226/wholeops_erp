@@ -88,7 +88,7 @@
     },
     {
       "path": "docs/kb/reference/release-notes.md",
-      "sha256": "f8cc6d816e78083b423837663175150fe96dacc26057d71d4fc56e8e7c71afa0",
+      "sha256": "00c509bdca511dc64e95c96d0a836b85e4783434a556fe8e7e7fc9bd7dc4a521",
       "sources": [
         "cmd/gendocs/*.go",
         "engines/*.go",
@@ -231,7 +231,7 @@
     },
     {
       "path": "docs/qa/generated/backlog-journey-map.md",
-      "sha256": "49dd081eec38781e9726e71779890d7dcc246ef02b524c6ea272eb5b10307f19",
+      "sha256": "ffd8c174c0100e713afb9e63a1e6b69734c725e4f1db7abaed5b7468854717e5",
       "sources": [
         "cmd/gendocs/*.go",
         "engines/*.go",
