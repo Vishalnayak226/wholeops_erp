@@ -252,8 +252,10 @@ func TestImportCrashMatrix(t *testing.T) {
 // TestImportStalledWorkerWakesToNothing (313.3): a worker that stalls rather
 // than dies - a long pause, a frozen machine - with a commit chunk read but not
 // written. Its claim runs out, the next worker finishes the import, and then
-// the first wakes and writes its chunk. Its rows are no longer Valid, so the
-// write is undone, and its place is no longer its to save: nothing changes.
+// the first wakes. Since 578.13 its lease is fenced: the job now carries the
+// next worker's mark, so it is stopped before it writes. If it does get as far
+// as writing, its rows are no longer Valid, so the write is undone, and its
+// place is no longer its to save. Either way nothing changes.
 func TestImportStalledWorkerWakesToNothing(t *testing.T) {
 	tenantID, schema := stagingTenant(t)
 	uploadTestDir(t)
@@ -312,8 +314,10 @@ func TestImportStalledWorkerWakesToNothing(t *testing.T) {
 	case <-time.After(2 * time.Minute):
 		t.Fatal("the stalled worker never finished")
 	}
-	if !wroteAfterWaking.Load() {
-		t.Fatal("the stalled worker did not get as far as writing its chunk, so the fence was not tried")
+	if wroteAfterWaking.Load() {
+		t.Log("the stalled worker wrote its chunk; the Valid-rows fence undid it")
+	} else {
+		t.Log("the stalled worker was stopped by its lost lease before it wrote (578.13)")
 	}
 	sameCrashResult(t, "after the stalled worker woke", c.outcome(c.load(id)), done)
 	var status string

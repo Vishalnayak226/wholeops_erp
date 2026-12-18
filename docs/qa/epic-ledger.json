@@ -6084,8 +6084,8 @@
     {
       "id": "release-0.51.0",
       "label": "release 0.51.0",
-      "recorded_at": "2026-12-18T02:51:31Z",
-      "commit": "e2cfaa0ed0d7ca87663ee806b9ec638ab9a8e334",
+      "recorded_at": "2026-12-18T03:15:41Z",
+      "commit": "29fddab51efa69a61ea2de45a571e7c7bdbc2384",
       "root": ".",
       "metrics": {
         "backup.seconds_to_verified_restore": {
