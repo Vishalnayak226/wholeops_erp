@@ -282,9 +282,9 @@ composer. The four header fields:
 | Field | Meaning |
 |---|---|
 | **Vendor** | Typeahead against `Vendor`. |
-| **Location (billing entity)** | Which of your locations is buying — decides who the vendor invoices and half of the GST derivation. |
-| **Target Warehouse (ship to)** | Where the goods should physically land. Often the same as Location; doesn't have to be. |
-| **GST treatment of purchase price** | Per-PO override of the tenant default — see below. |
+| **Bill to** (billing entity) | Which of your locations is buying — decides who the vendor invoices and half of the GST derivation. |
+| **Ship to** (target warehouse) | Where the goods should physically land. Often the same as Location; doesn't have to be. |
+| **GST in price** (GST treatment of purchase price) | Per-PO override of the tenant default — see below. |
 
 **Items** is a real line grid (`sku` / `qty` / `rate` / optional `mrp`) — the
 `items` field is a `JSONTable`, the same column-spec pattern Stage 30.5.3

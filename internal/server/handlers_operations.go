@@ -862,10 +862,16 @@ func handleLogisticsBook(w http.ResponseWriter, r *http.Request) {
 		TrackingNumber     string `json:"tracking_number"`
 		DestinationPincode string `json:"destination_pincode"`
 		ShippingCharge     int    `json:"shipping_charge"`
+		AWB                string `json:"awb"` // 598.1: typed by hand; blank, one is made here
 	}
 
 	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
 		writeAPIErrorGeneric(w, r, http.StatusUnprocessableEntity, "Invalid logistics payload")
+		return
+	}
+	req.AWB = strings.TrimSpace(req.AWB)
+	if req.AWB != "" && strings.TrimSpace(req.Carrier) == "" {
+		writeAPIErrorGeneric(w, r, http.StatusUnprocessableEntity, "Type the courier this AWB is from")
 		return
 	}
 
@@ -903,7 +909,13 @@ func handleLogisticsBook(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 
-	bookingID, err := engines.CreateLogisticsBooking(tenantID, req.OrderID, req.FulfillmentTaskID, req.Carrier, req.TrackingNumber, req.DestinationPincode, req.ShippingCharge)
+	var bookingID string
+	var err error
+	if req.AWB != "" {
+		bookingID, err = engines.CreateLogisticsBookingWithAWB(tenantID, req.OrderID, req.FulfillmentTaskID, req.Carrier, req.AWB, req.DestinationPincode, req.ShippingCharge)
+	} else {
+		bookingID, err = engines.CreateLogisticsBooking(tenantID, req.OrderID, req.FulfillmentTaskID, req.Carrier, req.TrackingNumber, req.DestinationPincode, req.ShippingCharge)
+	}
 	if err != nil {
 		writeCourierError(w, r, err) // 47.11.8b: a task already booked is INTEGR-4719 (409)
 		return

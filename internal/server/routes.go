@@ -926,6 +926,9 @@ func registerRoutes() {
 	// Ask 476.2: correct a saved bill's payment and salesman (handlers_pos_held.go).
 	http.HandleFunc("GET /api/v1/pos/bills/{id}/correction", apiMiddleware(handlePOSBillCorrection))
 	http.HandleFunc("POST /api/v1/pos/bills/{id}/correct", apiMiddleware(commandKeyed("pos.bill.correct", handleCorrectPOSBill)))
+	// 595.4: Edit bill on a till return - how the money went back, and its remarks.
+	http.HandleFunc("GET /api/v1/pos/returns/{id}/correction", apiMiddleware(handlePOSReturnCorrection))
+	http.HandleFunc("POST /api/v1/pos/returns/{id}/correct", apiMiddleware(commandKeyed("pos.return.correct", handleCorrectPOSReturn)))
 	// Stage 73.2.11: manual point adjustments (handlers_loyalty_admin.go).
 	http.HandleFunc("/api/v1/loyalty/adjustments", apiMiddleware(moduleGate("crm_loyalty", handleLoyaltyAdjustments)))
 	// Stage 146.2.6: points transfer between customers (handlers_loyalty_admin.go).

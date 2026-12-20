@@ -318,7 +318,7 @@ This is the newer, general-purpose reporting framework — every report register
 
 Reached via the **Procurement** flyout → **Purchase Order**.
 
-1. The screen opens on the list of purchase orders. Click **+ New Purchase Order**, then fill in **Vendor**, **Billing address** and **Shipping address** (all required; Shipping starts as the billing store), then add each item with its **Qty** and **Purchase price** on the **Add item** row. **PO Number** is greyed out and reads "Auto (PO series)" — it is issued when you save (see §1).
+1. The screen opens on the list of purchase orders. Click **+ New Purchase Order**, then fill in **Vendor**, **Bill to** and **Ship to** (all required; Shipping starts as the billing store), then add each item with its **Qty** and **Purchase price** on the **Add item** row. **PO Number** is greyed out and reads "Auto (PO series)" — it is issued when you save (see §1).
 2. The CGST/SGST or IGST split and the grand total are worked out as you add items and shown in the bar at the top — nothing to calculate by hand.
 3. Click **Save and submit**. The order is saved and sent for approval in one press. To keep it for later instead, click **Create Draft**: it is listed as **Draft**, with **Submit for Approval** on its row.
 4. Depending on the amount, it routes to a Store Manager (under a configured threshold) or Super Admin (at or above it) — you'll see it move to **Pending Approval**, then **Approved** or **Rejected** once decided (§6).

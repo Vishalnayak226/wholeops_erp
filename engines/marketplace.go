@@ -104,6 +104,26 @@ func anyCourierServiceAreaConfigured(schema string) (bool, error) {
 // happened to know about packages, which is precisely the set of callers that
 // does not need guarding.
 func CreateLogisticsBooking(tenantID, orderID, fulfillmentTaskID, carrier, trackingNumber, destinationPincode string, shippingCharge int, shippingPackageID ...string) (string, error) {
+	return createLogisticsBooking(tenantID, orderID, fulfillmentTaskID, carrier, trackingNumber, "", destinationPincode, shippingCharge, shippingPackageID...)
+}
+
+// CreateLogisticsBookingWithAWB (598.1) books a parcel under an AWB typed by
+// hand: the courier gave it on its own portal, or it is a test. The label and
+// the tracking number carry it, nothing is sent to a connected courier, and
+// pickup and cancel are recorded by hand (376.1). It needs the courier's name,
+// and an AWB already on another live booking is refused. A blank AWB books as
+// CreateLogisticsBooking does.
+func CreateLogisticsBookingWithAWB(tenantID, orderID, fulfillmentTaskID, carrier, awb, destinationPincode string, shippingCharge int) (string, error) {
+	if awb = strings.TrimSpace(awb); awb == "" {
+		return CreateLogisticsBooking(tenantID, orderID, fulfillmentTaskID, carrier, "", destinationPincode, shippingCharge)
+	}
+	if strings.TrimSpace(carrier) == "" {
+		return "", errors.New("type the courier this AWB is from")
+	}
+	return createLogisticsBooking(tenantID, orderID, fulfillmentTaskID, carrier, awb, awb, destinationPincode, shippingCharge)
+}
+
+func createLogisticsBooking(tenantID, orderID, fulfillmentTaskID, carrier, trackingNumber, typedAWB, destinationPincode string, shippingCharge int, shippingPackageID ...string) (string, error) {
 	schema, err := db.GetTenantSchema(tenantID)
 	if err != nil {
 		return "", err
@@ -178,6 +198,9 @@ func CreateLogisticsBooking(tenantID, orderID, fulfillmentTaskID, carrier, track
 
 	bookingID := NewDocID("LOG")
 	awb := NewDocIDCompact("AWB")
+	if typedAWB != "" {
+		awb = typedAWB
+	}
 	if trackingNumber == "" {
 		trackingNumber = awb
 	}
@@ -193,6 +216,9 @@ func CreateLogisticsBooking(tenantID, orderID, fulfillmentTaskID, carrier, track
 		"shipping_package_id": packageID,
 		"shipping_charge":     shippingCharge,
 		"status":              "AWB Assigned",
+	}
+	if typedAWB != "" {
+		docData["awb_by_hand"] = true
 	}
 
 	marshaled, err := json.Marshal(docData)
@@ -217,6 +243,21 @@ func CreateLogisticsBooking(tenantID, orderID, fulfillmentTaskID, carrier, track
 		}
 		if other != "" {
 			return "", &ValidationError{Code: CourierTaskBookedCode, Message: fmt.Sprintf("task %s is already booked as %s - cancel that booking first", fulfillmentTaskID, other)}
+		}
+	}
+	if typedAWB != "" {
+		// 598.1: one live booking per AWB typed by hand; two presses take turns.
+		if _, err := tx.Exec(`SELECT pg_advisory_xact_lock(hashtext($1))`, schema+":courier-awb:"+typedAWB); err != nil {
+			return "", err
+		}
+		var other string
+		err := tx.QueryRow(fmt.Sprintf(`SELECT id FROM %s.documents WHERE doctype = 'LogisticsBooking' AND deleted_at IS NULL
+			AND status NOT IN ('Cancelled', 'RTO') AND COALESCE(data->>'courier_cancelled_at', '') = ''
+			AND (data->>'awb_number' = $1 OR data->>'provider_awb' = $1) LIMIT 1`, schema), typedAWB).Scan(&other)
+		if err == nil {
+			return "", fmt.Errorf("AWB %s is already used on booking %s", typedAWB, other)
+		} else if err != sql.ErrNoRows {
+			return "", err
 		}
 	}
 	query := fmt.Sprintf(`
@@ -490,11 +531,9 @@ func HandoverManifest(tenantID, manifestID, userID string) error {
 	affectedOrders := map[string]bool{}
 	for i := range bookings {
 		b := &bookings[i]
-		if _, err := db.DB.Exec(fmt.Sprintf(
-			`UPDATE %s.documents SET data = jsonb_set(data, '{status}', '"Handed Over"'), status = 'Handed Over', updated_at = CURRENT_TIMESTAMP WHERE id = $1 AND doctype = 'LogisticsBooking'`, schema),
-			b.id); err != nil {
-			return err
-		}
+		// 599.1: the parcel is dispatched first. A dispatch the stock refuses
+		// leaves its booking as it was, not Handed Over beside a task still
+		// Packed; the manifest stays Open and a second press finishes it.
 		if b.taskID != "" {
 			var taskStatus string
 			_ = db.DB.QueryRow(fmt.Sprintf(
@@ -504,6 +543,11 @@ func HandoverManifest(tenantID, manifestID, userID string) error {
 					return fmt.Errorf("booking %s: failed to dispatch fulfillment task %s: %v", b.id, b.taskID, err)
 				}
 			}
+		}
+		if _, err := db.DB.Exec(fmt.Sprintf(
+			`UPDATE %s.documents SET data = jsonb_set(data, '{status}', '"Handed Over"'), status = 'Handed Over', updated_at = CURRENT_TIMESTAMP WHERE id = $1 AND doctype = 'LogisticsBooking'`, schema),
+			b.id); err != nil {
+			return err
 		}
 		// Close the package lifecycle at the same moment the parcel physically
 		// leaves. Doing it here rather than in a separate call is what stops

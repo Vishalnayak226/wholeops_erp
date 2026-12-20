@@ -116,11 +116,13 @@ func sessionCashMovements(schema, sessionID string) (map[string]float64, error) 
 
 // sessionCashRefunds is the cash paid back out of this session's drawer:
 // the cash part of every processed refund stamped with the session, and
-// (73.2.6) what an exchange paid back when the new items cost less.
+// (73.2.6) what an exchange paid back when the new items cost less. Net of
+// debits: a return's Edit bill (595.4) that moves cash paid back to Card or
+// UPI debits the cash account back.
 func sessionCashRefunds(schema, sessionID string) (float64, error) {
 	var paise int64
 	err := db.DB.QueryRow(fmt.Sprintf(`
-		SELECT COALESCE(SUM(credit), 0) FROM %s.gl_postings
+		SELECT COALESCE(SUM(credit - debit), 0) FROM %s.gl_postings
 		WHERE document_type IN ('RefundRequest', 'ExchangeCredit') AND account_code = '1100' AND document_id IN (
 		  SELECT id FROM %s.documents WHERE doctype IN ('RefundRequest', 'ExchangeCredit') AND data->>'pos_session' = $1)`, schema, schema), sessionID).Scan(&paise)
 	return PaiseToRupees(paise), err

@@ -54,7 +54,8 @@ func SendBookingToCourier(ctx context.Context, tenantID, bookingID string) error
 	if err != nil {
 		return err
 	}
-	if courierDataString(data, "provider_awb") != "" || courierDataString(data, "courier_cancelled_at") != "" {
+	// 598.1: an AWB typed by hand was booked at the courier already.
+	if courierDataString(data, "provider_awb") != "" || courierDataString(data, "courier_cancelled_at") != "" || data["awb_by_hand"] == true {
 		return nil
 	}
 	carrier := courierDataString(data, "carrier")

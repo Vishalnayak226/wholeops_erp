@@ -111,8 +111,8 @@ Your company's own report catalog — the two report spreadsheets the ERP was se
 - You see only the channels your role may read: a role that may not open invoices sees no B2B lines.
 
 **Reading a dashboard.**
-1. The figures are for the stores you may see, and money only if your role may see it — a store manager opening the same dashboard as the owner sees their own store. A hidden amount reads *hidden*.
-2. Pick the **Dates** (Today, This week, Month to date, Last 30 days, Last month, All dates, or Choose dates), **Stores** (all of yours, one, or several in the store picker, by region or state too), and where the widgets have them a **Brand**, **Category** or **Channel**; every widget follows, except one set to keep its own.
+1. The figures are for the stores you may see, and money only if your role may see it — a store manager opening the same dashboard as the owner sees their own store. A hidden amount reads *hidden*. If your administrator hides vendor names, cost price or customer details from your role, those columns and fields are not there at all: a widget built on one says it is not shown to your role (593.4).
+2. Pick the **Dates** (Today, This week, Month to date, Last 30 days, Last month, All dates, or Choose dates), **Stores** and, where the widgets have them, a **Brand**, **Category** or **Channel**; every widget follows, except one set to keep its own. **Stores** drops down under the box: **All my stores** at the top, **Add a region** / **Add a state**, a search when you have many, and a tick per store. Tick one or several; untick them all (or tick **All my stores**) for every store. The dashboard redraws once, when you click away or press Esc (593.1). **Brand**, **Category** and **Channel** are lists: **Any**, then the values sold in the last year at your stores (593.5).
 3. A **number** shows the change on the period before (▲ / ▼). Point at a bar, a slice or a dot to see its value.
 4. **Click a bar, slice, dot or table row** to see the records behind it — the bills, orders or receipts, each a link to the record. Where a figure has no single record behind it (stock on hand), the click opens that list.
 5. The page reloads its figures every few minutes while it is open (an administrator sets how often); **Refresh** reloads now.
@@ -192,12 +192,12 @@ Use this for a phone order, a walk-in wholesale order, a replacement, or anythin
    - **Unit price** comes from the item's sale price, or its MRP if it has no sale price. Change it if you agreed a different price.
 
    Then set the quantity.
-4. Under the items, fill only what this order has. All of it includes GST, and the **Total** beside the button follows as you type:
-   - **Discount** — money off the whole order. It is shared over the items by value before tax, so the GST falls with it, and the bill shows it as a bill discount.
+4. Under the items sits the bill: **Items** (their value), then a box for each charge, each row's amount on the right, and the **Total** under them, following as you type. Fill only what this order has. All of it includes GST:
+   - **Bill discount** — money off the whole order. Pick **%** (the default) or **Rs** beside the box: *10* with **%** takes 10% off the items, *10* with **Rs** takes 10.00 off. It is shared over the items by value before tax, so the GST falls with it, and the bill shows it as a bill discount. A % is worked out on the items as the order prices them, and the order's **Value** says *after 10% discount 99.90*.
    - **Shipping** and **Packing** — billed with the goods, at the goods' own GST rate (the highest one, when the items differ).
    - **COD charge** — appears when **Payment** is Cash on delivery.
 
-   Each charge prints on its own line of the bill. The label and the courier both say what to collect: the bill less anything the customer already paid. A discount as large as the goods, or a charge below 0, is refused.
+   Each charge prints on its own line of the bill. The label and the courier both say what to collect: the bill less anything the customer already paid. A discount as large as the goods (100% or more), or a charge below 0, is refused.
 5. Click **Create Order**. The confirmation names the order by its number — `SO/<store>/2627/00001`, from the store that fulfils it — and you're back on the Orders console, with the order in its **Orders** table. That number is what the Orders table shows, and searching for it finds the order.
 
 **A manual order skips Pending Orders.** You keyed it in, so you have already accepted it: once its stock is reserved it goes straight to **Pick**. (A channel order waits on **Pending Orders** for someone to accept it — §9A.8.)
@@ -422,7 +422,7 @@ Then **Print bill** prints the OMS bill and **Print label** the courier label; e
 
 Shipping is four pages under **OMS**, in this order:
 
-- **Ship** (*Book the courier*) — packed parcels with no courier. Check the **Pincode**, leave **Courier** blank for the first one that serves it (or type one), **Book**. A parcel that already has a live booking is refused (`INTEGR-4719`): use that booking, or cancel it first. Bookings are made only here and on Pack; the Logistics Booking list has no **New**.
+- **Ship** (*Book the courier*) — packed parcels with no courier. Check the **Pincode**, leave **Courier** blank for the first one that serves it (or type one), **Book**. **AWB** is for a parcel you booked on the courier's own site (or a test): type the courier in **Courier** and its AWB in **AWB**, and the label and tracking carry that AWB; nothing is sent to the courier, and its **Pickup** and **Cancel** are recorded by hand. Left blank, the AWB is made here (or given by a connected courier). An AWB already on another live booking is refused. A parcel that already has a live booking is refused (`INTEGR-4719`): use that booking, or cancel it first. Bookings are made only here and on Pack; the Logistics Booking list has no **New**.
 - **Make manifest** — booked parcels, grouped by courier and store. **Print label** for each (it shows the label first); a parcel whose label was not printed is held out of the manifest. **Make manifest** groups the rest. A manifest and a package are numbered from their store's series (`MAN/JAY/26/00001`, `PK/JAY/26/000001`; admin guide, Number series).
   - **Print all labels** prints every label not printed yet; **Manifest all** then makes one manifest for each courier and store in one press. A parcel without a label is left out and counted.
   - **Send again** shows when the courier refused a booking (hover to see why). Correct the address or the pincode, then press it.

@@ -229,12 +229,31 @@ async function openSalesHistoryRow(row, push = true) {
         rows: (el2.lines || []).map(l => ({ sku: l.sku, sold: l.sold_qty, returned: l.already_returned, left: l.remaining_qty, price: l.unit_price })) };
     }
   }
+  // 595.3-595.5: a store bill's Edit bill state - whether this user may edit
+  // it now, its remarks, and for a sale whether it is cancelled or replaced.
+  if (lines && row.source !== 'Online') {
+    const kind = row.kind === 'Return' ? 'returns' : 'bills';
+    const res = await window.apiFetch(`/api/v1/pos/${kind}/${encodeURIComponent(row.id)}/correction`);
+    lines.edit = res && res.ok ? (await res.json()) || null : null;
+  }
   if (slhOpen === row && document.getElementById('slh-bill')) document.getElementById('slh-bill').innerHTML = billHTML(row, lines);
+}
+
+// 595.5: who may cancel a bill to fix it - a Store Manager or an admin (130.9).
+function slhManager() {
+  const role = localStorage.getItem('erp_role') || '';
+  return role === 'Store Manager' || (typeof isAdminRoleName === 'function' && isAdminRoleName(role));
 }
 
 function billHTML(r, lines) {
   const fact = (label, value) => value ? `<div><div class="text-muted s-11fcdc">${label}</div><div>${value}</div></div>` : '';
   const isReturn = r.kind === 'Return';
+  const edit = (lines && lines.edit) || null;
+  const nothingReturned = !!lines && !lines.ret && lines.rows.every(l => !Number(l.returned));
+  const today = String(r.date || '').slice(0, 10) === isoDay(new Date());
+  const pending = edit && edit.cancel && edit.cancel.pending;
+  const canFix = !isReturn && edit && !edit.cancelled && today && nothingReturned && !pending && slhManager();
+  const canAgain = !isReturn && edit && edit.cancelled && !edit.replaced_by;
   let table = '<p class="text-muted">Loading the lines…</p>';
   let canReturn = !isReturn;
   let why = '';
@@ -269,7 +288,10 @@ function billHTML(r, lines) {
       ${fact('Channel order', esc(r.channel_order_id))}
       ${fact('Order', esc(r.order_no))}
       ${fact('AWB', esc(r.awb))}
-      ${fact('Status', statusBadge(r.status) + (r.returned ? ' <span class="badge badge-warning">Returned</span>' : ''))}
+      ${fact('Status', statusBadge(r.status) + (edit && edit.cancelled ? ' <span class="badge badge-warning">Cancelled</span>' : r.returned ? ' <span class="badge badge-warning">Returned</span>' : ''))}
+      ${fact('Replaces', esc(edit && (edit.replaces_no || edit.replaces)))}
+      ${fact('Billed again as', esc(edit && (edit.replaced_by_no || edit.replaced_by)))}
+      ${fact('Remarks', esc(edit && edit.remarks))}
       ${discTypes(r.discount_types).map(([label, v]) => fact(esc(label), disc(v))).join('')}
       ${fact(isReturn ? 'Return value' : 'Total', esc(money(r.total)))}
     </div>
@@ -278,10 +300,25 @@ function billHTML(r, lines) {
     <div class="s-b9b7b5">
       ${isReturn ? '' : `<button type="button" class="btn btn-primary${canReturn ? '' : ' u-off'}" data-slh-do="return"${canReturn ? '' : ` disabled title="${esc(why)}"`}>Return</button>`}
       <button type="button" class="btn btn-outline" data-slh-do="print">Reprint</button>
-      ${!isReturn && r.source !== 'Online' && String(r.date || '').slice(0, 10) === isoDay(new Date()) ? '<button type="button" class="btn btn-outline" data-slh-do="editpay">Edit payment</button>' : ''}
+      ${edit && edit.can ? '<button type="button" class="btn btn-outline" data-slh-do="editbill">Edit bill</button>' : ''}
+      ${canFix ? '<button type="button" class="btn btn-outline" data-slh-do="fix">Fix items or discount</button>' : ''}
+      ${canAgain ? '<button type="button" class="btn btn-outline" data-slh-do="again">Bill again</button>' : ''}
+      ${pending ? `<span class="text-muted">Cancel waiting for approval (${esc(edit.cancel.request_id)})</span>` : ''}
       ${isReturn ? '<button type="button" class="btn btn-outline" data-slh-do="returns">Open in Returns</button>' : ''}
       ${isReturn && r.against_id ? '<button type="button" class="btn btn-outline" data-slh-do="original">Original bill</button>' : ''}
     </div>`;
+}
+
+// 595.5: the till, with the cancelled bill on it (view-pos-extras.js openPOSBillAgain).
+async function openBillAgain(r) {
+  window.setViewQuery('pos', `open=${encodeURIComponent('again:' + r.id)}`, true);
+  await window.renderView('pos');
+}
+
+async function fixNeedsApproval(r) {
+  const res = await window.apiFetch(`/api/v1/pos/bills/${encodeURIComponent(r.id)}/correction`);
+  const st = res && res.ok ? (await res.json()) || {} : {};
+  return !!(st.cancel && st.cancel.needs_approval);
 }
 
 function showBillError(text) {
@@ -311,11 +348,40 @@ async function onBillClick(e) {
     (await import('./trade-docs.js' + V)).printTransactionDocument(doctype, r.id, { txn });
     return;
   }
-  // Ask 476.2: today's store bill - a till closes each day, and then it is final.
-  if (act === 'editpay') {
-    (await import('./view-pos-extras.js' + V)).openPOSBillCorrection(r.id, () => { if (slhOpen === r) openSalesHistoryRow(r, false); });
+  // Ask 476.2 / 595.3-595.4: a store bill or return while its till is open;
+  // shown only when the server says this user may.
+  if (act === 'editbill') {
+    const extras = await import('./view-pos-extras.js' + V);
+    const reopen = () => { if (slhOpen === r) openSalesHistoryRow(r, false); };
+    if (r.kind === 'Return') extras.openPOSReturnCorrection(r.id, reopen);
+    else extras.openPOSBillCorrection(r.id, reopen);
     return;
   }
+  // 595.5: a wrong discount or item is not edited on a printed bill - the
+  // bill is cancelled (130.9, with 346.9's approval for a Store Manager) and
+  // billed again on the till.
+  if (act === 'fix') {
+    const no = r.number || r.id;
+    const needs = await fixNeedsApproval(r);
+    const ask = needs
+      ? `Fix bill ${no}? An approver agrees first. Then the bill is cancelled - every item back in stock, the money paid back the way it was paid - and Bill again opens it on the till. Why?`
+      : `Fix bill ${no}? It is cancelled now - every item back in stock, the money paid back the way it was paid - and opens on the till to bill again. Why?`;
+    const reason = String((await window.showCustomPrompt(ask, '', 'Fix items or discount')) || '').trim();
+    if (!reason) return;
+    const res = await window.apiFetch(`/api/v1/pos/bills/${encodeURIComponent(r.id)}/cancel`, { method: 'POST', body: JSON.stringify({ location: r.store, reason: 'Fix: ' + reason }) });
+    if (!res) return;
+    if (!res.ok) { await window.showApiError(res, 'The bill was not cancelled - nothing changed.', 'Fix items or discount'); return; }
+    const out = (await res.json()) || {};
+    if (out.status === 'Pending Approval') {
+      await window.showCustomAlert(`Cancel of bill ${out.bill_no || no} is waiting for approval (${out.request_id}). Once it is approved, open the bill here and click Bill again.`, 'Sent for Approval');
+      openSalesHistoryRow(r, false);
+      return;
+    }
+    await window.showCustomAlert(`Bill ${out.bill_no || no} is cancelled. Pay back ${Number(out.refund || 0).toFixed(2)} the way it was paid; the bill opens on the till to bill again.`, 'Bill Cancelled');
+    openBillAgain(r);
+    return;
+  }
+  if (act === 'again') { openBillAgain(r); return; }
   if (act === 'returns') { await window.renderView('returns'); return; }
   if (act === 'original') {
     const res = await window.apiFetch(historyURL({ q: r.against_id, kind: 'Sale', source: '', from: '', to: '', scope: 'mine', offset: '0' }));

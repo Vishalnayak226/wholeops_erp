@@ -49,6 +49,72 @@ Started as a static, client-side HTML dashboard. Brand/Style data lived in a moc
 > semicolon or colon and at 32 characters, so that part is read whole: "the till bill flows to its paper",
 > not "a refused page never prints tags twice". The Release click stops on a heading that breaks this (576.2).
 
+## 716. "change ui. plan & tell me. bill levl wil come up & walin & edit will be icon next to customer edit required if did mistake. role wise both sale & return. wrong % or tender etc. remarks" - one-row till and Edit bill (2026-12-20, ask 595, Cash tender vs cash received difference; public/view-pos.js, public/view-pos-extras.js, public/view-sales-history.js, public/txn-screen.css, engines/pos_bill_correct.go, engines/pos_bill_replace.go, engines/pos_return_correct.go)
+
+- **Planned, then built on "yes build all recommended"**, with the owner's own layout for the top row and *"reset can go up"* (595.6).
+- **Till (595.1, 595.2, 595.6):** one row holds Mobile, Name (Walk-in and New / Edit customer as icons at its end), Customer details, GSTIN, Remarks, Coupon code, Redeem Points, Bill discount and Gift Card. The scan row and More... sit below it. The session line moved into the title bar as a few words with Open / Close Session and Reset Terminal; the full sentence is on hover. *Not a selling store* stays on HO so the till never dead-ends there.
+- **Edit bill (595.3, 595.4):** the old Edit payment also fixes the remarks and now works on a till return's refund (Cash / Card / UPI) while its till is open. The clearing accounts move by the difference, and the till's expected cash follows (`sessionCashRefunds` is net of debits). Two settings (*Till bills: who may edit a sale / return bill*) name the roles; blank keeps the till's cashier or a Store Manager. New routes `GET/POST /api/v1/pos/returns/{id}/correction|correct`.
+- **Fix items or discount (595.5):** a printed bill's total is never changed in place. Sales History cancels it through the existing cancel (a Store Manager still needs approval, 346.9), then **Bill again** opens the till with the same lines, customer, coupon, discount, remarks and salesman. After payment the two bills link as *Replaces* / *Billed again as*, once.
+- **Verified:** `TestPOSBillEditRolesRemarksAndReplace` and `TestPOSReturnCorrection` (role matrix, remarks, replay, tender moves both ways, drawer cash, closed till refused), plus the existing edit and cancel tests. Checked in Edge at six window sizes: one row at 1366 px, no page scroll or clipped box down to a phone. Ready check green. Route inventory, idempotency audit, command catalogue and error pages regenerated.
+- Ask 600 (same session, "Wheere is convert bill from oms...") was answered in chat: OMS bills are made at Pack and posted at handover; nothing to convert.
+- Item ids: micro_checklist 595.1-595.6, the ask 595 and ask 600 run headers.
+
+## 715. "How to hanle this" / "After this what?" - no half-done hand over; a clear hint (2026-12-20, ask 599, Percentage discount on bill; engines/marketplace.go, internal/server/refusal_hint.go)
+
+- **Answered in chat** from app's tables (prod-read, read-only): SO/HO/2627/00001 is a 31 Oct test order packed at HO, where I00028 has no stock (its one unit is at GUIDE-TS, none free). Add it at HO, then Hand over again; the manifest is still Open. Nothing was written to app.
+- **Found and fixed:** `HandoverManifest` set each booking Handed Over before dispatching its task, so the refusal left app's booking `LOG-1797743526220797241-xofusdib` Handed Over beside a Packed task. The booking now changes after the dispatch. The refusal ended with GLOBAL-0002's "Correct the field format."; `refusalHint` now says to bring the stock in and hand over again.
+- **Verified:** `TestHandoverRefusedLeavesTheBooking` (refused, booking unchanged, manifest Open; stock back, the second press finishes) and the hint test; the ship, courier and package tests still pass. App's booking keeps its wrong status until that hand over is pressed again; no Heal for one test record.
+- Item ids: micro_checklist 599.1, 599.2, the ask 599 run header.
+
+## 714. "I need manual aws generation for test" - type the courier's AWB on Ship (2026-12-20, ask 598, Percentage discount on bill; engines/marketplace.go, public/view-oms-steps.js)
+
+- **Judged:** the owner had typed `AWS122` in **Courier**, which booked a courier of that name with an AWB the ERP made. What was missing was a place for the AWB itself.
+- **Built:** an **AWB** box on each Book row. Typed, it is the booking's AWB and tracking number (`awb_by_hand`), the label prints it, nothing goes to a connected courier (`SendBookingToCourier` and the courier claim refuse it), and pickup and cancel are by hand (376.1). It needs the courier's name; an AWB on another live booking is refused under a lock. Blank, the AWB is made here as before.
+- **Verified:** `TestBookingWithTypedAWB`; the Ship screen in Edge shows the box on every Book row.
+- Item ids: micro_checklist 598.1, the ask 598 run header.
+
+## 713. "What is this. Need % discount and better bill level apply" - % or Rs bill discount on orders (2026-12-20, ask 597, Percentage discount on bill; engines/order_charges.go, public/view-oms.js, public/oms.css)
+
+- **Judged:** the order's Discount was already a bill discount (spread over the lines before GST, 556.14), but took rupees with nothing saying so: the owner's 10 was 10.00 off.
+- **Built:** **Bill discount** with a `%`/`Rs` pick (the till's pattern), `%` first. The server works the % out on the goods it prices and keeps `order_discount_pct`; a % of 100 or more, or a % and an amount together, is refused. The money sits in a bill block under the items (Items, Bill discount, Shipping, Packing, COD charge, Total, each amount on the right). Order detail says "after 10% discount".
+- **Verified:** `TestBooksAgreeOnEveryPath` now takes 5% off one order (104.00 off 2,080; bill, GST, label, ledger and GSTR-1 agree); refusal cases in `TestOrderChargesThatCannotBeRight`; Edge at 1366 and 390 px: 10% of 1,050 is 105.00 and Total 985.00, Rs 10 makes 1,080.00, no sideways scroll. Guide's `ask556` suite now picks Rs before its 50.
+- Item ids: micro_checklist 597.1, 597.2, the ask 597 run header.
+
+## 712. "every screen make alll header smaller. ex- here" - smaller titles on every screen (2026-12-20, ask 596, Cash tender vs cash received difference; public/styles.css)
+
+- **Judged:** every screen's title (`.page-title`, 24px, as on Trial Balance) was bigger than the 18px `.txn-title` that POS / Billing and New purchase order already use. "Header" read as the title line; tiles, dialogs and the RF handheld's large title stay.
+- **Built:** `.page-title` is 18px with no negative letter spacing, one title size for the whole app. The back arrow and star (`shortcuts.css`) were already sized for an 18px title. One hunk in a file ask 592 also changed.
+- **Verified:** ready check green (readers in `internal/server` and `internal/webasset`; the one guard warning is another ask's on the shared database). Not looked at in a browser.
+- Item ids: micro_checklist 596.1, the ask 596 run header. Ask 595 (till layout and editing a saved bill) was planned in the same session and waits on the owner: 595.1-595.5.
+
+## 711. "I want all in just small 1 row" - PO header boxes in one row (2026-12-20, ask 594, Single-row layout; public/view-procurement.js, public/txn-screen.css, five guides)
+
+- **Judged:** New purchase order's nine header boxes took two tall rows. Like last time sat under Vendor and the store line sat under Bill to and Ship to, so the row grew to three lines. The add-item row stays a row of its own.
+- **Built:** an opt-in `txn-head-line` class in `txn-screen.css`. The boxes share one flex row (wide, narrow and date/discount widths) and wrap only when the window cannot hold them. Like last time and the store line with Edit store move up to the label line (`txn-label-row`). Shorter labels: Bill to, Ship to, GST in price, Order discount (the old words are on hover). Other transaction screens are unchanged and can take the class later.
+- **Verified:** a new Guide suite, `ask594` (working tree, read-only). It gives one row 53 px tall at 1890, 1536 and 1366 px, two rows at 1152 px and below, and four rows on a phone. No label is cut, the page never scrolls sideways, and leaving Ship to still moves nothing (454.2).
+- Item ids: micro_checklist 594.1, the ask 594 run header.
+
+## 710. "if a menu opened & fly by i am openig bifurcation of main fly by opened is not identifiable. Make it better" - an open menu lights its own row (2026-12-19, ask 592, Menu fly-by bifurcation; public/styles.css, public/app.js, user guide §3)
+
+- **Judged:** the row of an open side menu had no highlight (only its arrow turned down), while the current page's row stayed lit, so Manufacturing's menu looked like Procurement's. The menu often slides up to fit, which hides the link further.
+- **Built:** the open row is filled, barred and bold, in a firmer tint than the pale current-page grey; the current page's row keeps only its bar while another module's menu is open; the arrow keeps pointing at the menu; a notch on the menu's edge aims at the row, hidden on a phone where the menu covers it (592.1).
+- **Verified:** headless Chromium on a scratch server, light and dark, Manufacturing opened on Purchase Requisition; ready check green (one burst test failed once under load, passed alone and on the rerun).
+- Item ids: micro_checklist 592.1, the ask 592 run header.
+
+## 709. "This pop up nor required a dropdown shpould shown. in all dashboard." / "Want to protet sensitive data as well like vendor name cost price & customer detail" - Dashboard filters drop down; each role can hide vendor names, cost price and customer details (2026-12-19, ask 593, Popup dropdown visibility across dashboards; engines/report_hidden_data.go and its test, report_registry.go, control_totals.go, dashboard_datasets.go, dashboard_custom.go, report_store_scope.go, store_access.go, three handlers, public/view-store.js, store.css, view-dashboards.js, view-roles.js, three guides)
+
+- **Judged:** the owner sent four asks in one turn. Stores on a dashboard opened the multi-store chooser as a dialog; Brand, Category and Channel were free-text boxes. "Who has which store access can access that store's report and dashboard" was already true (75.3.3, 100 D4) except for company-wide roles. "User-wise control" was already there for custom dashboards (Share and home), but ready-made ones took roles only (298.3). Report masking (20.39) was fixed in code, with no switch an admin could change. The owner answered four questions: per role only, columns removed, everything shown at release, a user's own Stores cuts company-wide roles.
+- **Built:** 593.1 `attachStorePicker({dropdown})` lists the stores in a dropdown under the button, fixed to the window so the widget editor's dialog never clips it, and redraws once on close. 593.5 Brand / Category / Channel are selects filled by a grouped query on the dashboard's own dataset over the last year. 593.2 Who sees it adds Users, saved in `reports.ready_dashboard_users.<key>`: shown when the role or the name is ticked. 593.3 `StoreAccess.UserSet` lets `reportStoreScope` cut a company-wide role when the user's own setting is Selected or Home; a caller that cannot be looked up keeps the old view. 593.4 `reports.hide_data.vendor|cost|customer` (role lists) with Settings → Roles → **Hidden data**. A column goes to a kind by its key and label, and a contact column goes with the report's party. The cut runs at the report run, the control-totals run (which ran as Super Admin), the drill-down, both catalogs and the dataset list and query (checked before its cache). Hidden filters are dropped, and a report that needs one is refused. Guides: user §9.2, admin finance-integrations (Who sees it users), admin security §C.10 (hidden data, stores in reports). The foundation and finance-integrations guides sit at doclint's 120 KiB cap, so the details went to the security guide.
+- **Verified:** four new tests (column sorting and row / filter / total cut; settings, catalog and dataset refusal; ready-made by name; company-wide role and user Stores), the sales, store-access and dataset tests. A live Playwright run on a scratch server checked all of it. Owner's day's Stores drops down, a tick does not redraw, and closing redraws once. Store sales has three filled dropdowns. Who sees it lists users. Roles shows the Hidden data column and dialog. With Vendor + Cost hidden from Store Manager, manager1's catalog and runs of three vendor reports carried no vendor column or value while admin's did, and the Vendor dataset field was gone. The setting was put back.
+- Item ids: micro_checklist 593.1-593.5, the ask 593 run header.
+
+## 708. "trim the help text budget" - help text at 89% of its budget, nothing a reader sees changed (2026-12-19, ask 591, Wait, push, and release; internal/kb/build.go, content.go, markdown.go, content_headings_test.go, public/view-help.js, the regenerated help and manuals, documentation standard)
+
+- **Judged:** 0.52.0 warned the embedded help text was at 99% of 2 MiB. Cutting help would lose what readers use, so the trim takes only what was stored twice: the index kept a copy of every article's headings (about 101 KB), and each of 1,363 headings stored its own "Copy link" mark (112 KB).
+- **Built:** the index is stored without headings and the server reads them back from each article at start (591.1); the help page and the help drawer draw each heading's mark as they show it (591.2). The printed manuals hid the mark already. 1,862,586 of 2,097,152 bytes (88.8%); the search index (96% of its own budget) is unchanged.
+- **Verified:** kb tests with the drift check, a new test that the served headings equal each article's and that nothing is stored twice, Guide's `kbhelp` suite on the working tree (33 screens: dialog, Knowledge Center, sidebar sections, one mark per heading), ready check green.
+- Item ids: micro_checklist 591.1, 591.2, the ask 591 run header.
+
 ## 707. "push and release all" - 0.52.0 live on app and minn (2026-12-18, ask 590, Wait, push, and release)
 
 - **What went live:** asks 576.2 and 589.1 (§705, §706): release titles clients can read, and the PrintBridge version on every print log row, shown in Sticker Printing's history and Reprint.

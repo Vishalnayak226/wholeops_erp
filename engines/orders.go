@@ -311,6 +311,7 @@ func CreateSalesOrder(tenantID string, in SalesOrderInput) (string, error) {
 	if err := in.Charges.check(paymentStatus, goods); err != nil { // 556.14
 		return "", err
 	}
+	in.Charges.Discount = in.Charges.discountOn(goods) // 597.1: a % becomes its amount
 	if in.Charges.Discount > 0 {
 		// The lowest rate is checked again on what each line comes to.
 		spreadChannelOrderDiscount(lines, in.Charges.Discount, DiscountManualBill)

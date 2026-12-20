@@ -98,8 +98,8 @@ You now have an item with **zero stock**. That is expected.
 
 ## 4. Order some stock
 
-**Procurement » Purchase Order.** Pick your vendor. **Billing address** and
-**Shipping address** already show your store. Add the item with its quantity,
+**Procurement » Purchase Order.** Pick your vendor. **Bill to** and
+**Ship to** already show your store. Add the item with its quantity,
 rate and MRP, then click **Save and submit**.
 
 You do not type a PO number. It is issued on save, from the numbering rules your

@@ -45,6 +45,20 @@ func load() {
 			loadErr = err
 			return
 		}
+		// 591.1: index.json stores no headings - each is in its article's
+		// HTML - so they are read back from there once, here, and the sidebar
+		// and the table of contents get the same list as before. A missing file
+		// leaves no headings; ArticleHTML answers that article as not found.
+		for s := range loadedIndex.Sections {
+			for a := range loadedIndex.Sections[s].Articles {
+				article := &loadedIndex.Sections[s].Articles[a]
+				if body, err := contentFS.ReadFile("content/articles/" + article.Slug + ".html"); err == nil {
+					if headings := extractHeadings(string(body)); len(headings) > 0 {
+						article.Headings = headings
+					}
+				}
+			}
+		}
 		bySlug = map[string]Article{}
 		for _, section := range loadedIndex.Sections {
 			for _, article := range section.Articles {

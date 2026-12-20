@@ -284,6 +284,7 @@ const CHEVRON_ICON = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none
 //   opts.stores    the stores to choose from (default: the user's own)
 //   opts.allLabel  what blank means (default 'All stores')
 //   opts.title     the chooser's title (default: the box's label)
+//   opts.dropdown  open as a list under the button, not a dialog (593.1)
 export async function attachStorePicker(inputEl, opts = {}) {
   if (!inputEl || inputEl.dataset.storePicker) return;
   inputEl.dataset.storePicker = '1';
@@ -318,6 +319,13 @@ export async function attachStorePicker(inputEl, opts = {}) {
   inputEl.insertAdjacentElement('afterend', btn);
   if (labelEl) labelEl.addEventListener('click', e => { e.preventDefault(); btn.click(); });
   paint();
+
+  if (opts.dropdown) {
+    btn.setAttribute('aria-haspopup', 'true');
+    btn.setAttribute('aria-expanded', 'false');
+    btn.addEventListener('click', () => openStoreDrop(btn, inputEl, { list, allLabel, title, codesOf }));
+    return;
+  }
 
   btn.addEventListener('click', () => {
     document.getElementById('store-picker-dialog')?.remove();
@@ -394,6 +402,98 @@ export async function attachStorePicker(inputEl, opts = {}) {
     sync();
     (overlay.querySelector('input[name="sp-mode"]:checked') || overlay.querySelector('input'))?.focus();
   });
+}
+
+// 593.1 (owner, 2026-12-19: "This pop up nor required a dropdown shpould
+// shown. in all dashboard."): the same choice as a list right under the
+// button - All stores, Add a region / Add a state, a search, a tick per store.
+// Nothing ticked is All stores, so there is no Done: the button follows each
+// tick, and the box (and whatever listens to it) changes once, when the list
+// closes. The list hangs off <body> at fixed coordinates, so a dialog's
+// scrolling body never clips it and its ticks never reach a form under it.
+function openStoreDrop(btn, inputEl, { list, allLabel, title, codesOf }) {
+  const open = document.getElementById('store-drop');
+  if (open) { open._close(); if (open._btn === btn) return; }
+  const start = codesOf().join(',');
+  const chosen = new Set(codesOf());
+  const rows = list.concat([...chosen].filter(c => !list.some(o => o.code === c)).map(c => ({ code: c, name: c })));
+  const pop = document.createElement('div');
+  pop.id = 'store-drop';
+  pop.className = 'store-switch-pop sp-drop';
+  pop.setAttribute('role', 'dialog');
+  pop.setAttribute('aria-label', title);
+  pop.innerHTML = `
+    <label class="sa-store sp-all"><input type="checkbox" data-sp-all ${chosen.size ? '' : 'checked'}> <span>${esc(allLabel)}</span></label>
+    ${storeGroupSelects(rows)}
+    ${rows.length > 8 ? '<input type="search" class="form-input store-switch-search" placeholder="Find a store" aria-label="Find a store" autocomplete="off">' : ''}
+    <div class="sp-drop-list">${rows.map(o => `<label class="sa-store"><input type="checkbox" value="${esc(o.code)}" ${chosen.has(o.code) ? 'checked' : ''}> <span>${esc(o.name)}</span><span class="store-switch-meta">${esc([storeField(o, 'state'), storeField(o, 'region')].filter(Boolean).join(' · '))}</span></label>`).join('')}</div>`;
+  document.body.appendChild(pop);
+  pop._btn = btn;
+  btn.setAttribute('aria-expanded', 'true');
+
+  const boxes = () => [...pop.querySelectorAll('.sp-drop-list input')];
+  const allBox = pop.querySelector('[data-sp-all]');
+  const take = () => {
+    const codes = boxes().filter(b => b.checked).map(b => b.value);
+    allBox.checked = !codes.length;
+    inputEl.value = codes.join(', ');
+  };
+  allBox.addEventListener('change', () => { boxes().forEach(b => { b.checked = false; }); take(); });
+  pop.querySelector('.sp-drop-list').addEventListener('change', take);
+  wireStoreGroupSelects(pop, rows, codes => {
+    const set = new Set(codes);
+    boxes().forEach(b => { if (set.has(b.value)) b.checked = true; });
+    take();
+  });
+  const search = pop.querySelector('.store-switch-search');
+  if (search) search.addEventListener('input', () => {
+    const q = search.value.trim().toLowerCase();
+    pop.querySelectorAll('.sp-drop-list .sa-store').forEach(l => { l.hidden = q !== '' && !l.textContent.toLowerCase().includes(q); });
+  });
+
+  const place = () => {
+    if (!btn.isConnected) { close(); return; }
+    const r = btn.getBoundingClientRect();
+    const w = Math.min(Math.max(r.width, 260), window.innerWidth - 16);
+    const below = window.innerHeight - r.bottom - 12;
+    const above = r.top - 12;
+    pop.style.width = `${w}px`;
+    pop.style.left = `${Math.max(8, Math.min(r.left, window.innerWidth - w - 8))}px`;
+    if (below < 240 && above > below) {
+      pop.style.top = '';
+      pop.style.bottom = `${window.innerHeight - r.top + 4}px`;
+      pop.style.maxHeight = `${above}px`;
+    } else {
+      pop.style.bottom = '';
+      pop.style.top = `${r.bottom + 4}px`;
+      pop.style.maxHeight = `${below}px`;
+    }
+  };
+  const outside = e => { if (!pop.contains(e.target) && !btn.contains(e.target)) close(); };
+  // Escape closes the list only, not a dialog under it.
+  const key = e => { if (e.key === 'Escape') { e.stopPropagation(); close(); btn.focus(); } };
+  const away = e => { if (e.relatedTarget && !pop.contains(e.relatedTarget) && e.relatedTarget !== btn) close(); };
+  function close() {
+    if (!pop.isConnected) return;
+    pop.remove();
+    btn.setAttribute('aria-expanded', 'false');
+    document.removeEventListener('mousedown', outside, true);
+    document.removeEventListener('keydown', key, true);
+    window.removeEventListener('scroll', place, true);
+    window.removeEventListener('resize', place);
+    if (codesOf().join(',') !== start) {
+      inputEl.dispatchEvent(new Event('input', { bubbles: true }));
+      inputEl.dispatchEvent(new Event('change', { bubbles: true }));
+    }
+  }
+  pop._close = close;
+  pop.addEventListener('focusout', away);
+  document.addEventListener('mousedown', outside, true);
+  document.addEventListener('keydown', key, true);
+  window.addEventListener('scroll', place, true);
+  window.addEventListener('resize', place);
+  place();
+  (search || allBox).focus();
 }
 
 export async function openStoreAccessEditor({ kind, id, title, onSaved }) {

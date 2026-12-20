@@ -1122,6 +1122,8 @@ var routeCapabilities = map[string]RouteClassification{
 	"POST /api/v1/pos/bills/{id}/cancel":                            {LevelAuthenticated, "pos.default"},       // Stage 130.9 (role checked in the engine)
 	"GET /api/v1/pos/bills/{id}/correction":                         {LevelAuthenticated, "pos.default"},       // ask 476.2
 	"POST /api/v1/pos/bills/{id}/correct":                           {LevelAuthenticated, "pos.default"},       // ask 476.2 (role and till checked in the engine)
+	"GET /api/v1/pos/returns/{id}/correction":                       {LevelAuthenticated, "pos.default"},       // ask 595.4
+	"POST /api/v1/pos/returns/{id}/correct":                         {LevelAuthenticated, "pos.default"},       // ask 595.4 (role and till checked in the engine)
 	"POST /api/v1/pos/gift-card/issue":                              {LevelAuthenticated, "pos.default"},       // Stage 72.8
 	"POST /api/v1/pos/gift-card/balance":                            {LevelAuthenticated, "pos.default"},       // Stage 72.8
 	"POST /api/v1/stored-value/cards":                               {LevelAuthenticated, "pos.default"},       // Stage 72.8, manager-only in handler

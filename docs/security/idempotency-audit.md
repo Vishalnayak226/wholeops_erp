@@ -50,7 +50,7 @@ loyalty and voucher redemption - through `commandKeyed` in routes.go
 `idempotency_key` body field. The findings left are commands that move an
 existing record on, guarded by that record's status.
 
-Routes audited: **810**; keyed: **54**; findings (money / stock without a key): **166**.
+Routes audited: **811**; keyed: **55**; findings (money / stock without a key): **166**.
 
 ## Findings
 
@@ -792,6 +792,7 @@ A retry of any of these can repeat its effect. Each is either given a key throug
 | `POST /api/v1/pos/payment/void` | `handlePOSPaymentVoid` | no | - | money |
 | `POST /api/v1/pos/price-override` | `handlePOSPriceOverride` | no | - | money |
 | `POST /api/v1/pos/quote` | `handlePOSQuote` | n.a. (a question, not a command) | - | document |
+| `POST /api/v1/pos/returns/{id}/correct` | `handleCorrectPOSReturn` | yes (command key `pos.return.correct`) | 7 days (command claim) | stock |
 | `POST /api/v1/pos/session/cash-movement` | `handlePOSCashMovement` | yes (command key `pos.cash.movement`) | 7 days (command claim) | money |
 | `POST /api/v1/pos/session/close` | `handlePOSSessionClose` | no | - | money |
 | `POST /api/v1/pos/session/open` | `handlePOSSessionOpen` | no | - | document |

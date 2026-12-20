@@ -397,7 +397,7 @@ The country list covers 54 countries. If one you need is missing, that is a one-
 - **A store's page** opens from its code. The fields are in sections: Identity, Address & GST, Contact, Selling, Online orders, Transfers, and More details for anything else. Online orders and Transfers start closed unless they hold a value. **State Code** is filled on save from the State. An admin changes the Store Code on this page (see *Changing a Store Code* below).
 - **New Store** opens its own page. Type starts as Store and Status as Active. The code is given on save unless your numbering lets you type one. The legal entity is filled in only when you have exactly one; with more, choose it.
 - **Who sees it:** anyone who may read Locations. Saving needs a role that may create or edit them; everyone else sees the page read-only.
-- **From a purchase order:** **Edit store** under the address, and **Open store** in the amber no-state banner, open the store's page here. **Save store** (or **Back to PO**) returns to the order with the draft as it was.
+- **From a purchase order:** **Edit store** beside the address, and **Open store** in the amber no-state banner, open the store's page here. **Save store** (or **Back to PO**) returns to the order with the draft as it was.
 
 #### B.3.0.3a A store's four identities: Store Name, Store Code, Short Code, Facility Code (Stage 60.2)
 

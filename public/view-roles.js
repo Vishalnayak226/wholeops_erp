@@ -99,12 +99,13 @@ function summarise(role) {
 }
 
 export async function renderRolesView(container) {
-  const [permsRes, rolesRes, usersRes, storesRes, landRes] = await Promise.all([
+  const [permsRes, rolesRes, usersRes, storesRes, landRes, setRes] = await Promise.all([
     apiFetch('/api/v1/admin/role-permissions'),
     apiFetch('/api/v1/admin/roles'),
     apiFetch('/api/v1/admin/users'),
     apiFetch('/api/v1/admin/roles/stores'),
-    apiFetch('/api/v1/admin/roles/landing')
+    apiFetch('/api/v1/admin/roles/landing'),
+    apiFetch('/api/v1/admin/settings')
   ]);
   if (!permsRes || !rolesRes) return;
   if (!permsRes.ok || !rolesRes.ok) { renderErrorPanel(container, 'Failed to load roles.', () => renderView('roles')); return; }
@@ -114,6 +115,7 @@ export async function renderRolesView(container) {
   // Stage 85.A1: each role's store access, for the list's Stores column.
   storesByRole = storesRes && storesRes.ok ? ((await storesRes.json().catch(() => ({}))).roles || {}) : {};
   landing = landRes && landRes.ok ? await landRes.json().catch(() => ({})) : {};
+  readHiddenData(setRes && setRes.ok ? await setRes.json().catch(() => []) : []);
   storeModule = await loadViewModule('/view-store.js?v=1').catch(() => null);
 
   grantsByRole = new Map();
@@ -192,7 +194,7 @@ function drawList(ordered) {
   }
   host.innerHTML = `
     <table class="roles-list-table">
-      <thead><tr><th>Role</th><th>Access</th><th>Stores</th><th>Users</th><th></th></tr></thead>
+      <thead><tr><th>Role</th><th>Access</th><th>Stores</th><th>Hidden data</th><th>Users</th><th></th></tr></thead>
       <tbody>${ordered.map(role => {
         const admin = isAdminRoleName(role);
         const { mods, types } = summarise(role);
@@ -205,6 +207,7 @@ function drawList(ordered) {
           <td class="s-21a1be">${escapeHTMLText(role)}</td>
           <td>${access}</td>
           <td>${admin ? 'All stores' : escapeHTMLText(roleStoresText(role))}</td>
+          <td data-role-hidden-cell>${admin ? 'None' : escapeHTMLText(hiddenText(role))}</td>
           <td>${who}</td>
           <td class="s-30489c">${admin ? '' : `<button type="button" class="btn btn-outline btn-sm" data-role-stores>Stores</button> <button type="button" class="btn btn-outline btn-sm">Set access</button>`}</td>
         </tr>`;
@@ -230,6 +233,68 @@ function roleStoresText(role) {
 async function editRoleStores(role) {
   if (!storeModule) return;
   await storeModule.openStoreAccessEditor({ kind: 'role', id: role, title: `Stores - ${role}`, onSaved: () => renderView('roles') });
+}
+
+// 593.4 (owner, 2026-12-19: "Want to protet sensitive data as well like vendor
+// name cost price & customer detail"): per role, what its reports and
+// dashboards leave out. Each kind is a setting naming the roles it is hidden
+// from (reports.hide_data.<kind>); the server removes those columns, filters
+// and dashboard fields (engines/report_hidden_data.go). Admins always see all.
+const HIDDEN_KINDS = [['vendor', 'Vendor names', 'Vendor'], ['cost', 'Cost price', 'Cost'], ['customer', 'Customer details', 'Customer']];
+let hiddenData = { vendor: [], cost: [], customer: [] };
+const sameRole = (a, b) => a.toLowerCase() === b.toLowerCase();
+const hidesFrom = (kind, role) => (hiddenData[kind] || []).some(r => sameRole(r, role));
+function readHiddenData(settings) {
+  const list = Array.isArray(settings) ? settings : [];
+  for (const [kind] of HIDDEN_KINDS) {
+    hiddenData[kind] = String(list.find(s => s.key === `reports.hide_data.${kind}`)?.value || '').split(',').map(s => s.trim()).filter(Boolean);
+  }
+}
+function hiddenText(role) {
+  const kinds = HIDDEN_KINDS.filter(([k]) => hidesFrom(k, role)).map(([, , short]) => short);
+  return kinds.length ? kinds.join(', ') : 'None';
+}
+async function editHiddenData(role) {
+  await loadViewStyles('store.css').catch(() => {}); // the Stores editor's .sa-mode rows
+  document.getElementById('roles-hidden-dialog')?.remove();
+  const overlay = document.createElement('div');
+  overlay.className = 'modal-overlay open';
+  overlay.id = 'roles-hidden-dialog';
+  overlay.innerHTML = `
+    <div class="modal-container s-6a9c85" role="dialog" aria-modal="true" aria-labelledby="rh-title">
+      <div class="modal-header"><h3 class="modal-title" id="rh-title">Hidden data - ${escapeHTMLText(role)}</h3>
+        <button type="button" class="modal-close" aria-label="Close dialog" data-rh-close>&times;</button></div>
+      <div class="modal-body"><fieldset class="sa-modes"><legend class="form-label">Hide in reports and dashboards</legend>
+        ${HIDDEN_KINDS.map(([k, label]) => `<label class="sa-mode"><input type="checkbox" value="${k}"${hidesFrom(k, role) ? ' checked' : ''}> <span>${label}</span></label>`).join('')}
+      </fieldset></div>
+      <div class="modal-footer"><button type="button" class="btn btn-outline" data-rh-close>Cancel</button>
+        <button type="button" class="btn btn-primary" id="rh-save">Save</button></div>
+    </div>`;
+  document.body.appendChild(overlay);
+  const close = () => overlay.remove();
+  overlay.querySelectorAll('[data-rh-close]').forEach(b => b.addEventListener('click', close));
+  overlay.addEventListener('keydown', e => { if (e.key === 'Escape') close(); });
+  overlay.querySelector('#rh-save').addEventListener('click', async () => {
+    const next = {};
+    const body = {};
+    overlay.querySelectorAll('input[type="checkbox"]').forEach(b => {
+      const list = (hiddenData[b.value] || []).filter(r => !sameRole(r, role));
+      if (b.checked) list.push(role);
+      next[b.value] = list;
+      body[`reports.hide_data.${b.value}`] = list.join(',');
+    });
+    const res = await apiFetch('/api/v1/admin/settings', { method: 'PUT', body: JSON.stringify(body) });
+    if (!res || !res.ok) { await showApiError(res, 'Hidden data was not saved.'); return; }
+    hiddenData = { ...hiddenData, ...next };
+    close();
+    const text = hiddenText(role);
+    const btn = document.getElementById('roles-hidden');
+    if (btn) btn.textContent = `Hidden data: ${text}`;
+    const cell = document.querySelector(`#roles-list tr[data-role="${CSS.escape(role)}"] [data-role-hidden-cell]`);
+    if (cell) cell.textContent = text;
+    showToast(text === 'None' ? `${role} sees everything.` : `${role} no longer sees: ${text}.`, { variant: 'success' });
+  });
+  overlay.querySelector('input')?.focus();
 }
 
 function cloneGrants(map) {
@@ -265,6 +330,7 @@ function drawAccess() {
       <button type="button" class="btn btn-outline btn-sm" id="roles-history-btn">History</button>
       <label class="roles-landing">Opens on <select class="form-input" id="roles-landing" aria-label="Opens on"><option value="">Default</option>${(landing.options || []).map(o => `<option value="${escapeHTMLText(o.key)}"${o.key === (landing.roles?.[selectedRole]?.view || '') ? ' selected' : ''}>${escapeHTMLText(o.label)}</option>`).join('')}</select></label>
       <button type="button" class="btn btn-outline btn-sm" id="roles-stores" title="Which stores holders of this role work at">Stores: ${escapeHTMLText(roleStoresText(selectedRole))}</button>
+      <button type="button" class="btn btn-outline btn-sm" id="roles-hidden" title="Vendor names, cost price or customer details left out of this role's reports and dashboards">Hidden data: ${escapeHTMLText(hiddenText(selectedRole))}</button>
       <span class="roles-held">${holders.length ? `Held by ${holders.length} user${holders.length === 1 ? '' : 's'}: ${escapeHTMLText(holders.slice(0, 5).join(', '))}${holders.length > 5 ? ', …' : ''}` : 'No user holds this role yet.'}</span>
     </div>
     <div class="roles-risk-line hidden" id="roles-risk-line"></div>
@@ -288,6 +354,7 @@ function drawAccess() {
   host.querySelector('#roles-discard').addEventListener('click', () => { draft = cloneGrants(saved); syncTicks(); });
   host.querySelector('#roles-save').addEventListener('click', saveAccess);
   host.querySelector('#roles-stores').addEventListener('click', () => editRoleStores(selectedRole));
+  host.querySelector('#roles-hidden').addEventListener('click', () => editHiddenData(selectedRole));
   host.querySelector('#roles-landing').addEventListener('change', saveLanding);
   host.querySelector('#roles-history-btn').addEventListener('click', toggleHistory);
 

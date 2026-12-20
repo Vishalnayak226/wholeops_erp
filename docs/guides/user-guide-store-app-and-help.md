@@ -290,7 +290,7 @@ At this point you have an item with **zero stock**. That's expected.
 
 ### Step 4 — Order some stock
 
-**Procurement → Purchase Order.** Pick your vendor. **Billing address** and **Shipping address** already show your store. Add the item with its quantity, rate and MRP, then click **Save and submit**: it is saved and sent for approval in one press. Note that you don't type a PO number — it's issued on save (§6.1).
+**Procurement → Purchase Order.** Pick your vendor. **Bill to** and **Ship to** already show your store. Add the item with its quantity, rate and MRP, then click **Save and submit**: it is saved and sent for approval in one press. Note that you don't type a PO number — it's issued on save (§6.1).
 
 ### Step 5 — Approve it (as the *other* user)
 

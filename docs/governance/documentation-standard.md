@@ -143,7 +143,9 @@ scope, field and workflow controls mean grant rows alone are not effective autho
 Ordinary articles: 120 KiB raw; KB search index: 250 KiB; embedded KB text: 2 MiB; KB pictures: 512 KiB, outside the text budget; handover:
 150 lines. Report current excesses honestly in warning mode. Generated catalog exceptions
 require an explicit owner decision, never an automatic increase. The full docs tree is
-excluded from production; only intentionally embedded help is shipped.
+excluded from production; only intentionally embedded help is shipped. The embedded text
+keeps one copy of each heading: the index stores none (the server reads them from each
+article) and no article stores its "Copy link" mark (the help page draws it; item 591).
 
 Before moving or merging a file: make sure no other session is mid-edit on it, list what
 reads its path (docs, code, CI, generators), move it, rewrite every link, and add a row to

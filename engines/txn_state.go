@@ -144,7 +144,7 @@ var commandLabels = map[string]string{
 	"approval.decide.batch": "Approval batch", "einvoice.document.action": "E-invoice",
 	"hr.payroll.run": "Payroll run", "hr.loan.disburse": "Loan payout", "loyalty.points.redeem": "Points redeem",
 	"crm.voucher.redeem": "Voucher redeem", "manufacturing.subcontract.send": "Job work send",
-	"custom_orders.create": "Custom order", "pos.bill.correct": "Edit payment",
+	"custom_orders.create": "Custom order", "pos.bill.correct": "Edit bill", "pos.return.correct": "Edit return bill",
 	"procurement.purchase_job.transfer": "Purchase to Store transfer", // 474.8
 	// 370.9 (ask 449): the keyed commands that showed their raw name.
 	"gst.ewaybill.action": "E-way bill", "print.reprint.request": "Reprint request", "pim.ai_photos.run": "AI photos run",

@@ -152,3 +152,19 @@
 .sp-groups .form-select { flex: 1 1 160px; min-width: 0; }
 .sp-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 6px; }
 .sp-warn { color: var(--danger-color); }
+
+/* 593.1: the store picker as a dropdown (dashboards). Fixed to the window and
+   above any dialog, so the widget editor's scrolling body never clips it. */
+.sp-drop {
+  position: fixed;
+  top: auto;
+  right: auto;
+  z-index: 1200;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
+}
+.sp-drop .sp-groups { margin: 4px 0 6px; }
+.sp-drop-list { flex: 1 1 auto; min-height: 0; max-height: 300px; overflow-y: auto; }
+.sp-all { border-bottom: 1px solid var(--border-color); border-radius: 6px 6px 0 0; margin-bottom: 4px; font-weight: 600; }

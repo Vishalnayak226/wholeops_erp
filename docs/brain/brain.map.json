@@ -874,6 +874,8 @@
         "engines/store_credit.go",
         "engines/pos_bill_cancel.go",
         "engines/pos_bill_correct.go",
+        "engines/pos_bill_replace.go",
+        "engines/pos_return_correct.go",
         "engines/pos_suggestions.go",
         "engines/pos_upi_qr.go",
         "engines/pos_lost_sales.go",

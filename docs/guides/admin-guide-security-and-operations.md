@@ -523,3 +523,13 @@ Two operator tasks have their own page, [docs/operations/install-and-sandbox.md]
 4. Click **Run** on an approved request. Erasure and Anonymise ask first and cannot be undone. Export and Access save the person's copy as a JSON file at once; it is not kept, so hand it over (a new request makes a new copy).
 
 **Employee and vendor privacy requests.** Like Customer: export, then erase (anonymise). Payroll, tax and ledger fields (PAN, GSTIN, bank, UAN, ESIC, code, dates) are kept. A request is refused with a reason when the record is under legal hold (SEC-1705), an employee is still active (SEC-1706) or inside the statutory keep window (SEC-1707), or a vendor still has open orders, invoices or receipts (SEC-1708).
+
+**Hidden data in reports and dashboards (593.4).** Settings → Roles → open a role → **Hidden data** (the role list's **Hidden data** column shows each role's). Tick what that role's reports and dashboards leave out:
+
+- **Vendor names** - vendor and supplier columns and filters, and on a vendor report its phone, email, address and GSTIN.
+- **Cost price** - cost, unit cost, valuation, PO price, COGS, margin and profit columns; not cost centres or advertising cost per click.
+- **Customer details** - customer name, code and contact columns and filters.
+
+The columns are removed, not blanked: the report screen, CSV / Excel / PDF exports, scheduled and emailed reports, drill-downs, dashboard tiles and dashboard fields all lose them, so a cashier's report shows fewer columns than an admin's. A report that cannot work without one (a vendor ledger) is refused to that role. Nothing is hidden until you tick it; Admin and Super Admin always see everything. The same lists are the settings Configuration → Reports → **Roles that do not see vendor names / cost price / customer details**. Record screens keep their own field rules (field permissions).
+
+**Stores in reports and dashboards (593.3).** Reports, exports and dashboards show a user only their stores (Settings → Roles → **Stores**, and **Stores** on the user in Users). Company-wide roles (Accountant, Accounts Payable, Accounts Receivable, Auditor, HR Manager, Merchandiser, Integrator) see every store while the user is on **Same as role**; set that user to **Only these stores** or **Home store only** and their reports and dashboards are cut to those stores too.

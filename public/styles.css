@@ -369,8 +369,47 @@ body {
   transition: transform var(--transition-med) var(--ease-out);
 }
 
+/* 592.1: an open menu shows which row it belongs to. That row takes the lit
+   look, and while another module's menu is open the current page's row keeps
+   only its left bar, so one row is lit at a time. The arrow stays pointing at
+   the menu: turning down read as "opens below". */
+.has-flyout.flyout-open > .menu-item-group {
+  /* Firmer than the current page's --primary-light, which in the light theme
+     is close to the hover grey. */
+  background-color: color-mix(in srgb, var(--primary-color) 16%, var(--panel-bg));
+  color: var(--accent-text);
+  border-left-color: var(--primary-color);
+  font-weight: 600;
+}
+.sidebar-menu:has(> .flyout-open) > li:not(.flyout-open) > .menu-item.active:not(:hover) {
+  background-color: transparent;
+  color: var(--text-muted);
+  font-weight: 500;
+}
 .has-flyout.flyout-open .flyout-arrow {
-  transform: rotate(90deg);
+  transform: translateX(2px);
+}
+
+/* 592.1: a notch on the menu's edge, pointing at its row. Placed by
+   openFlyout() in app.js; above the menu so it covers the menu's border where
+   they meet, and never takes a click or hover. */
+.menu-flyout-notch {
+  position: fixed;
+  display: none;
+  width: 8px;
+  height: 8px;
+  margin: -4px 0 0 -4px;
+  transform: rotate(45deg);
+  background-color: var(--panel-bg);
+  border-left: 1px solid var(--border-color);
+  border-bottom: 1px solid var(--border-color);
+  z-index: 101;
+  pointer-events: none;
+  animation: flyout-notch-in var(--transition-med) var(--ease-out);
+}
+@keyframes flyout-notch-in {
+  from { opacity: 0; transform: translateX(-6px) rotate(45deg); }
+  to   { opacity: 1; transform: rotate(45deg); }
 }
 
 .menu-flyout,
@@ -800,10 +839,13 @@ body {
   gap: 4px;
 }
 
+/* 596.1: every screen's title is 18px, the size transaction screens'
+   .txn-title (POS / Billing, New purchase order) already use - one title size
+   for the whole app. The back arrow and star (shortcuts.css) fit it. */
 .page-title {
-  font-size: 24px;
+  font-size: 18px;
   font-weight: 700;
-  letter-spacing: -0.5px;
+  letter-spacing: 0;
 }
 
 .page-subtitle {

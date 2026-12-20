@@ -83,7 +83,9 @@ func RenderMarkdown(source string) string {
 			slug := r.uniqueSlug(text)
 			out.WriteString("<h" + strconv.Itoa(level) + ` id="` + html.EscapeString(slug) + `">`)
 			out.WriteString(renderInline(text))
-			out.WriteString(` <a class="kb-anchor" href="#` + html.EscapeString(slug) + `" aria-label="Copy link">#</a>`)
+			// 591.2: no "Copy link" mark here - the help page draws one on each
+			// heading as it shows the article (view-help.js addHeadingMarks), so
+			// 1,363 copies of it no longer fill the embedded help's budget.
 			out.WriteString("</h" + strconv.Itoa(level) + ">\n")
 			i++
 			continue

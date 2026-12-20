@@ -163,7 +163,7 @@ func TestRenderMarkdownKeepsWrappedLinesInListItems(t *testing.T) {
 			"<ul><li>Item</li></ul>\n<pre><code>code</code></pre>\n"},
 		{"a heading still ends the list",
 			"- Item\n## Next",
-			"<ul><li>Item</li></ul>\n<h2 id=\"next\">Next <a class=\"kb-anchor\" href=\"#next\" aria-label=\"Copy link\">#</a></h2>\n"},
+			"<ul><li>Item</li></ul>\n<h2 id=\"next\">Next</h2>\n"},
 		{"the other kind at the same depth is a new list",
 			"- a\n1. b",
 			"<ul><li>a</li></ul>\n<ol><li>b</li></ol>\n"},

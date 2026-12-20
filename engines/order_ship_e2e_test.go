@@ -1,7 +1,10 @@
 package engines
 
 import (
+	"context"
 	"encoding/json"
+	"fmt"
+	"strings"
 	"testing"
 	"wholeops_erp/db"
 )
@@ -212,6 +215,148 @@ func TestOrderShipShortPick(t *testing.T) {
 	db.DB.QueryRow("SELECT (data->>'total_amount')::numeric FROM "+schema+".documents WHERE doctype = 'SalesInvoice' AND data->>'sales_order_id' = $1", orderID).Scan(&invTotal)
 	if invTotal != 100 {
 		t.Fatalf("draft invoice total = %v, want 100 (the short unit is not billed)", invTotal)
+	}
+}
+
+// 599.1: a parcel packed where the stock has since gone is refused at hand
+// over, and its booking is left as it was - not Handed Over beside a task still
+// Packed. With the stock back, pressing Hand over again finishes it.
+func TestHandoverRefusedLeavesTheBooking(t *testing.T) {
+	db.InitDB(testConnStr())
+	tenantID := "default"
+	schema, err := db.GetTenantSchema(tenantID)
+	if err != nil {
+		t.Fatalf("schema: %v", err)
+	}
+	const (
+		orderID = "TEST-599-SO"
+		lineID  = "TEST-599-SO-L1"
+		sku     = "TEST-599-SKU"
+		loc     = "TEST-599-LOC"
+		courier = "TEST-599-COURIER"
+	)
+	cleanup := func() {
+		db.DB.Exec("DELETE FROM "+schema+".gl_postings WHERE document_id IN (SELECT id FROM "+schema+".documents WHERE doctype = 'FulfillmentTask' AND data->>'order_id' = $1)", orderID)
+		db.DB.Exec("DELETE FROM "+schema+".documents WHERE doctype = 'StockLedgerEntry' AND data->>'item_id' = $1", sku)
+		db.DB.Exec("DELETE FROM "+schema+".documents WHERE data->>'order_id' = $1 OR data->>'sales_order_id' = $1", orderID)
+		db.DB.Exec("DELETE FROM "+schema+".documents WHERE doctype = 'Manifest' AND data->>'courier' = $1", courier)
+		db.DB.Exec("DELETE FROM " + schema + ".documents WHERE id LIKE 'TEST-599-%'")
+		db.DB.Exec("DELETE FROM "+schema+".inventory_reservation WHERE sku = $1", sku)
+		db.DB.Exec("DELETE FROM "+schema+".inventory_availability WHERE sku = $1", sku)
+	}
+	cleanup()
+	defer cleanup()
+	seed := func(id, doctype, status string, data map[string]interface{}) {
+		b, _ := json.Marshal(data)
+		if _, err := db.DB.Exec("INSERT INTO "+schema+".documents (id, doctype, data, status, created_by) VALUES ($1, $2, $3, $4, 'system')", id, doctype, b, status); err != nil {
+			t.Fatalf("seed %s: %v", id, err)
+		}
+	}
+	seed(sku, "Item", "Active", map[string]interface{}{"code": sku, "name": "Handover Test Item", "barcode": sku, "status": "Active", "standard_cost": 40})
+	db.DB.Exec("INSERT INTO "+schema+".inventory_availability (sku, location_code, on_hand, available, reserved) VALUES ($1, $2, 10, 10, 0)", sku, loc)
+	seed(orderID, "SalesOrder", "Reserved", map[string]interface{}{"code": orderID, "order_status": "Reserved", "total_amount": 100, "customer_name": "Handover Test"})
+	seed(lineID, "SalesOrderLine", "Reserved", map[string]interface{}{"code": lineID, "order_id": orderID, "sku": sku, "qty": 1, "unit_price": 100, "location_code": loc, "line_status": "Reserved"})
+	if _, err := CreateReservation(tenantID, sku, loc, 1, "Online", 0, ReservationAttribution{OrderID: orderID, LineID: lineID}); err != nil {
+		t.Fatalf("reserve: %v", err)
+	}
+	taskIDs, _, err := ReleaseOrderToFulfillment(tenantID, orderID, "admin")
+	if err != nil {
+		t.Fatalf("release: %v", err)
+	}
+	taskID := taskIDs[0]
+	if _, _, err := ScanPickItem(tenantID, taskID, sku); err != nil {
+		t.Fatalf("pick: %v", err)
+	}
+	if _, _, err := ScanPackItem(tenantID, taskID, sku); err != nil {
+		t.Fatalf("pack: %v", err)
+	}
+	if err := CompletePackTask(tenantID, taskID); err != nil {
+		t.Fatalf("complete pack: %v", err)
+	}
+	bookingID, err := CreateLogisticsBooking(tenantID, orderID, taskID, courier, "TEST-599-AWB", "560001", 0)
+	if err != nil {
+		t.Fatalf("booking: %v", err)
+	}
+	manifestID, _, err := GenerateManifest(tenantID, courier, loc)
+	if err != nil {
+		t.Fatalf("manifest: %v", err)
+	}
+	statusOf := func(id string) string {
+		var s string
+		db.DB.QueryRow("SELECT status FROM "+schema+".documents WHERE id = $1", id).Scan(&s)
+		return s
+	}
+	booked := statusOf(bookingID)
+
+	// The stock leaves the location after the parcel was packed.
+	db.DB.Exec("UPDATE "+schema+".inventory_availability SET on_hand = 0, available = 0 WHERE sku = $1 AND location_code = $2", sku, loc)
+	if err := HandoverManifest(tenantID, manifestID, "admin"); err == nil || !strings.Contains(err.Error(), "cannot dispatch") {
+		t.Fatalf("handover with no stock: %v, want a dispatch refusal", err)
+	}
+	if got := statusOf(bookingID); got != booked {
+		t.Errorf("after the refusal the booking is %q, want %q as before", got, booked)
+	}
+	if got, m := statusOf(taskID), statusOf(manifestID); got != "Packed" || m != "Open" {
+		t.Errorf("after the refusal the task is %q and the manifest %q, want Packed and Open", got, m)
+	}
+
+	// The stock is back: Hand over again finishes it.
+	db.DB.Exec("UPDATE "+schema+".inventory_availability SET on_hand = 10, available = 10 WHERE sku = $1 AND location_code = $2", sku, loc)
+	if err := HandoverManifest(tenantID, manifestID, "admin"); err != nil {
+		t.Fatalf("handover again: %v", err)
+	}
+	if b, task, m := statusOf(bookingID), statusOf(taskID), statusOf(manifestID); b != "Handed Over" || task != "Dispatched" || m != "Handed Over" {
+		t.Errorf("after the second press: booking %q, task %q, manifest %q", b, task, m)
+	}
+}
+
+// 598.1: Book takes an AWB typed by hand. It is the booking's AWB and tracking
+// number, is never sent to a courier, needs the courier's name, and cannot be
+// on two live bookings. A blank AWB is made here as before.
+func TestBookingWithTypedAWB(t *testing.T) {
+	db.InitDB(testConnStr())
+	schema, err := db.GetTenantSchema("default")
+	if err != nil {
+		t.Fatalf("schema: %v", err)
+	}
+	const order, awb = "TEST-598-SO", "TEST-598-AWB-1"
+	cleanup := func() {
+		db.DB.Exec("DELETE FROM " + schema + ".documents WHERE doctype = 'LogisticsBooking' AND data->>'order_id' LIKE 'TEST-598-%'")
+	}
+	cleanup()
+	defer cleanup()
+	read := func(id string) map[string]interface{} {
+		var raw []byte
+		if err := db.DB.QueryRow("SELECT data FROM "+schema+".documents WHERE id = $1", id).Scan(&raw); err != nil {
+			t.Fatalf("read %s: %v", id, err)
+		}
+		var d map[string]interface{}
+		_ = json.Unmarshal(raw, &d)
+		return d
+	}
+
+	id, err := CreateLogisticsBookingWithAWB("default", order, "", "TestCourier", " "+awb+" ", "560001", 0)
+	if err != nil {
+		t.Fatalf("book with a typed AWB: %v", err)
+	}
+	if d := read(id); d["awb_number"] != awb || d["tracking_number"] != awb || d["awb_by_hand"] != true || d["provider_awb"] != nil {
+		t.Errorf("the booking keeps %v / %v / by hand %v / provider %v, want %s twice, by hand, no provider AWB", d["awb_number"], d["tracking_number"], d["awb_by_hand"], d["provider_awb"], awb)
+	}
+	if err := SendBookingToCourier(context.Background(), "default", id); err != nil {
+		t.Errorf("a typed AWB was sent on: %v", err)
+	}
+	if _, err := CreateLogisticsBookingWithAWB("default", "TEST-598-SO2", "", "TestCourier", awb, "560001", 0); err == nil || !strings.Contains(err.Error(), "already used") {
+		t.Errorf("the same AWB on a second booking: %v, want it refused", err)
+	}
+	if _, err := CreateLogisticsBookingWithAWB("default", "TEST-598-SO3", "", " ", "TEST-598-AWB-2", "560001", 0); err == nil {
+		t.Error("an AWB with no courier was taken")
+	}
+	blank, err := CreateLogisticsBookingWithAWB("default", "TEST-598-SO4", "", "TestCourier", "", "560001", 0)
+	if err != nil {
+		t.Fatalf("book with no AWB: %v", err)
+	}
+	if d := read(blank); !strings.HasPrefix(fmt.Sprint(d["awb_number"]), "AWB") || d["awb_by_hand"] != nil {
+		t.Errorf("a blank AWB gave %v (by hand %v), want one made here", d["awb_number"], d["awb_by_hand"])
 	}
 }
 

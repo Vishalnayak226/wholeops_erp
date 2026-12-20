@@ -30,7 +30,7 @@ It is deliberately **not** the same question as **Type**. A warehouse with a tra
 
 | Where | Behaviour when `Sellable = No` |
 |---|---|
-| The **POS till** | The till sells from the working store at the top of the screen; a store with `Sellable = No` shows *"… is not a selling store"* on the session line and offers no Open Session. |
+| The **POS till** | The till sells from the working store at the top of the screen; a store with `Sellable = No` shows *Not a selling store* in the till's title bar (the whole sentence on hover) and offers no Open Session. |
 | **Open Session** | Refused, with error `POSOFF-0245`: *"… is not a selling location — a POS till cannot sell from it."* |
 | **Complete Sale** | Refused with the same error, independently of the session check. |
 

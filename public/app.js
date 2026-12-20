@@ -407,7 +407,7 @@ const loadedViewModules = new Map();
 const viewModuleLoadAttempts = new Map();
 // 53.17: VIEW_MODULE_VERSION busts lazy view modules' cache after a deploy (the release bumps it
 // with index.html's app.js?v=); viewModuleCacheBust is set by Reset so it re-fetches them too.
-const VIEW_MODULE_VERSION = '132';
+const VIEW_MODULE_VERSION = '133';
 let viewModuleCacheBust = '';
 function loadViewModule(src) {
   // 573.8: a screen that loads another passes its own query on (import.meta.url);
@@ -6749,6 +6749,22 @@ function openFlyout(container) {
   bridge.style.width = `${FLYOUT_GAP_PX + 2}px`;
   bridge.style.height = `${bridgeBottom - bridgeTop}px`;
   bridge.style.display = 'block';
+
+  // 592.1: a notch on the menu's edge points at the row it came from; the
+  // menu often slides up, so without it the row is hard to tell. Hidden when
+  // the menu covers its row (a phone).
+  let notch = container.querySelector('.menu-flyout-notch');
+  if (!notch) {
+    notch = document.createElement('div');
+    notch.className = 'menu-flyout-notch';
+    notch.setAttribute('aria-hidden', 'true');
+    container.appendChild(notch);
+  }
+  const flyoutLeft = parseFloat(flyout.style.left);
+  const rowMiddle = Math.round(rect.top + rect.height / 2);
+  notch.style.left = `${flyoutLeft}px`;
+  notch.style.top = `${Math.min(Math.max(rowMiddle, top + 12), top + height - 12)}px`;
+  notch.style.display = flyoutLeft >= rect.right + FLYOUT_GAP_PX - 1 ? 'block' : 'none';
 }
 
 // Closes every open module flyout. Pass a container to leave that one open
@@ -6763,6 +6779,8 @@ function closeSubmenus(except) {
     closeSubFlyouts(c);
     const b = c.querySelector('.menu-flyout-bridge');
     if (b) b.style.display = 'none';
+    const n = c.querySelector('.menu-flyout-notch');
+    if (n) n.style.display = 'none';
   });
   // Defensive: catch any flyout left marked open without its container class.
   document.querySelectorAll('.menu-flyout.open').forEach(f => {

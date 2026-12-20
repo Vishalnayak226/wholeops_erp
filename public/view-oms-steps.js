@@ -1064,25 +1064,29 @@ async function renderShip(container, part = 'ship') {
     const toBook = tasks.filter(t => t.status === 'Packed' && !bookedTasks.has(taskID(t)) && !directPickup(t) && here(t.location_code));
     const book = panel(container, `<h2 class="oms-step-heading">Book the courier <span class="text-muted">(${toBook.length})</span></h2>
       <div class="table-wrapper"><table>
-        <thead><tr><th>Order</th><th>Location</th><th>Pincode</th><th>Courier</th><th></th></tr></thead>
-        <tbody>${toBook.length === 0 ? emptyRow(5, 'Every packed parcel has a courier.') : toBook.map(t => {
+        <thead><tr><th>Order</th><th>Location</th><th>Pincode</th><th>Courier</th><th>AWB</th><th></th></tr></thead>
+        <tbody>${toBook.length === 0 ? emptyRow(6, 'Every packed parcel has a courier.') : toBook.map(t => {
           const id = taskID(t), o = orders[t.order_id];
           const pin = context && context.fulfillment_task_id === id && context.destination_pincode ? context.destination_pincode : orderPincode(o);
           return `<tr data-book-row="${esc(id)}"><td>${orderCell(t.order_id, o, id)}</td><td>${esc(t.location_code || '—')}</td>
             <td><input class="form-input oms-input-sm" data-book-pin value="${esc(pin)}" aria-label="Destination pincode for ${esc(id)}"></td>
             <td><input class="form-input oms-input-sm" data-book-carrier placeholder="Automatic" aria-label="Courier for ${esc(id)}"></td>
+            <td><input class="form-input oms-input-sm" data-book-awb placeholder="Automatic" autocomplete="off" aria-label="AWB for ${esc(id)}" title="The courier's AWB, if you booked it on their site. Blank makes one here."></td>
             <td><button type="button" class="btn btn-primary btn-sm" data-book="${esc(id)}" data-order="${esc(t.order_id)}">Book</button></td></tr>`;
         }).join('')}</tbody></table></div>`);
     book.querySelectorAll('[data-book]').forEach(btn => btn.addEventListener('click', async () => {
       const row = btn.closest('tr');
       const pin = row.querySelector('[data-book-pin]').value.trim();
+      const carrier = row.querySelector('[data-book-carrier]').value.trim(), awb = row.querySelector('[data-book-awb]').value.trim();
       if (!pin) { await showCustomAlert('Enter the delivery pincode - the courier is chosen by it.', 'Book the courier'); return; }
+      // 598.1: an AWB typed by hand belongs to the courier it came from.
+      if (awb && !carrier) { await showCustomAlert('Type the courier this AWB is from.', 'Book the courier'); return; }
       btn.disabled = true;
       const r = await post('/api/v1/marketplace/logistics/book', { order_id: btn.dataset.order, fulfillment_task_id: btn.dataset.book,
-        destination_pincode: pin, carrier: row.querySelector('[data-book-carrier]').value.trim() });
+        destination_pincode: pin, carrier, ...(awb ? { awb } : {}) });
       btn.disabled = false;
       if (r.error) { await showCustomAlert(r.error, 'Book the courier'); return; }
-      showToast(`Booked as ${r.booking_id}. Print its label on Make manifest.`, { variant: 'success' });
+      showToast(`Booked as ${r.booking_id}${awb ? `, AWB ${awb}` : ''}. Print its label on Make manifest.`, { variant: 'success' });
       re();
     }));
     // 57.26(h): the order's own task row, pincode filled, cursor in its Courier box.

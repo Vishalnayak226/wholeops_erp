@@ -316,6 +316,26 @@ details.txn-pop > .txn-pop-body {
 /* A button that sits in the header grid, level with the inputs beside it. */
 .txn-head .txn-head-btn { align-self: end; }
 
+/* 594.1: a head kept to one small row ("I want all in just small 1 row", the
+   New purchase order). The boxes share one line and wrap only when the window
+   cannot hold them; a wide box grows twice as fast, a narrow one starts small.
+   A label never wraps. A box's extra (Like last time, the store line with Edit
+   store) sits on its label line, so no box is taller than label + input. */
+.txn-head.txn-head-line { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 6px 8px; }
+.txn-head-line > .form-group { flex: 1 1 90px; min-width: 0; }
+.txn-head-line > .form-group.txn-head-wide { flex: 2 1 120px; }
+.txn-head-line > .form-group.txn-head-narrow { flex: 1 1 78px; }
+/* A date or a % · amount pair: this much before it cuts its text. The nine
+   PO boxes start at 984 px together, so a 1366 px laptop still holds one row. */
+.txn-head-line > .form-group.txn-head-mid { flex-basis: 112px; }
+.txn-head-line > details.txn-pop,
+.txn-head-line > .txn-head-btn { flex: 0 0 auto; }
+.txn-head-line .form-label { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.txn-label-row { display: flex; align-items: baseline; gap: 6px; min-width: 0; }
+.txn-label-row > .form-label { flex: 0 0 auto; }
+.txn-label-row > .txn-hint { flex: 1 1 0; min-width: 0; min-height: 0; }
+.txn-label-row > .link-btn { margin-left: auto; font-size: 12px; white-space: nowrap; }
+
 /* An empty one-liner takes no room at all. */
 .txn-hint:empty { display: none; }
 /* 454.2: except a PO's Billing / Shipping address line, which comes and goes as
@@ -485,19 +505,23 @@ details.txn-pop > .txn-pop-body {
    completed bill still on screen. */
 #pos-screen:has(#pos-completed-sale:not(.hidden)) .txn-main-only { display: none; }
 
+/* 595.6: the session line sits in the bar - a few words, then Open / Close
+   Session and Reset Terminal. */
 .pos-session {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  border: 1px solid var(--border-color);
-  border-radius: 6px;
+  gap: 6px;
+  font-size: 12px;
   color: var(--text-muted);
 }
-/* 162.5 (ask 233): on a phone the status gets its own row with room for two
-   lines, so the session check's answer replacing "Checking session..." no
-   longer reflows the buttons and pushes the till down (CLS 0.10 on its own). */
+#pos-session-status { white-space: nowrap; }
+#pos-session-status.pos-session-warn { color: var(--warning-color, #9a6700); font-weight: 600; }
+/* 162.5 (ask 233): on a phone the status gets its own row, so the session
+   check's answer replacing "Checking..." never reflows the buttons and pushes
+   the till down (CLS 0.10 on its own). */
 @media (max-width: 560px) {
-  #pos-session-status { flex: 1 0 100%; min-height: 2lh; }
+  #pos-session-status { flex: 1 0 100%; min-height: 1lh; }
 }
 
 /* Stage 94.6: the one-tap MRP choice on a till line. */
@@ -530,14 +554,31 @@ details.txn-pop > .txn-pop-body {
   background: var(--bg-color);
 }
 
-.pos-customer-actions {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 8px;
-  font-size: 12px;
-  color: var(--text-muted);
-}
+/* 595.1/595.2: the till's customer and bill boxes on one row (the owner's
+   layout, 2026-12-20). The boxes share the line and wrap only when the window
+   cannot hold them; a box's note sits on its label line, so no box is taller
+   than label + input. Walk-in and New / Edit customer are icons at the end of
+   the Name box, as tall as the box. The starting widths add up to about 990 px,
+   so a 1366 px laptop beside the sidebar still holds the whole row. */
+.txn-head.pos-head { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 6px; }
+.pos-head > .form-group { flex: 1 1 84px; min-width: 0; }
+.pos-head > .pos-head-mobile { flex-basis: 108px; }
+.pos-head > .pos-head-name { flex: 2 1 176px; }
+.pos-head > .pos-head-discount { flex-basis: 120px; max-width: 180px; } /* on a wrapped row it stays a small box */
+.pos-head > .pos-head-btn { flex: 0 0 auto; }
+.pos-head .form-label { white-space: nowrap; }
+/* One height for every box, so the labels line up: GSTIN's number font and
+   the discount's select drew 29 and 34 px beside 32. */
+.pos-head :is(.form-input, .form-select) { box-sizing: border-box; height: 32px; }
+.pos-label-row { display: flex; align-items: baseline; gap: 6px; min-width: 0; }
+.pos-label-row > .form-label { flex: 0 0 auto; }
+.pos-label-row > .txn-hint { min-width: 0; margin: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: 12px; }
+.pos-name-box { display: flex; align-items: stretch; gap: 4px; }
+.pos-name-box > .form-input { flex: 1 1 auto; min-width: 0; }
+.pos-name-box > .pos-icon-btn { flex: 0 0 auto; padding: 0 6px; }
+.pos-icon-btn svg { width: 16px; height: 16px; }
+.pos-head-info { flex: 1 1 140px; min-width: 0; align-self: center; font-size: 12px; color: var(--text-muted); }
+.pos-head-info:empty { display: none; }
 
 .txn-screen .pos-scan-input {
   padding: 8px 12px;
@@ -638,8 +679,9 @@ details.txn-pop > .txn-pop-body {
 .pos-points-used.form-input { display: inline-block; width: 90px; margin-left: 6px; padding: 4px 8px; }
 .pos-savings-total { font-weight: 600; border-top: 1px solid var(--border-color); margin-top: 4px; padding-top: 4px; }
 .pos-savings-warn { color: var(--warning-color, #b26a00); font-size: 12px; }
-.pos-savings-foot { display: flex; flex-wrap: wrap; gap: 4px 12px; margin-top: 8px; }
-.pos-savings-foot .form-group { flex: 1 1 160px; margin: 0; }
+/* 595.1: the coupon and bill discount moved up, so with nothing saved the
+   panel has nothing to show. */
+.pos-savings:has(> #pos-offers-row:empty) { display: none; }
 .pos-chip { display: inline-block; padding: 0 6px; border: 1px solid var(--border-color); border-radius: 9px; background: var(--surface-subtle); font-size: 12px; line-height: 18px; white-space: nowrap; }
 .pos-line-chips { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; margin-top: 3px; }
 .pos-line-chips .action-btn { padding: 0 7px; }

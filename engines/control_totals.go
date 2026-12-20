@@ -127,7 +127,22 @@ func RunReportWithControlTotals(ctx context.Context, tenantID, reportID, role, u
 	}
 	// 515.2/515.3: the totals tie the whole report; column filters and sort
 	// shape only the rows shown, after masking for the caller below.
-	view, whole := takeReportView(params, withItemColumns(reportRegistry[reportID], reportItemAttributes(tenantID)).Columns)
+	// 593.4: the run below is the whole report as Super Admin, so the caller's
+	// hidden columns and filters (vendor names, cost price, customer details)
+	// come out here - a filter on one is dropped, a report that needs one is
+	// refused by the caller's own run.
+	base := withItemColumns(reportRegistry[reportID], reportItemAttributes(tenantID))
+	hide := reportHideFor(tenantID, role, base)
+	if hide != nil {
+		for _, p := range base.Params {
+			if p.Required && len(hide.params([]ReportParam{p})) == 0 {
+				def, rows, masked, err := RunReportContext(ctx, tenantID, reportID, role, userID, params)
+				return def, rows, masked, nil, err
+			}
+		}
+		params = hide.dropParams(params)
+	}
+	view, whole := takeReportView(params, hide.columns(base.Columns))
 	def, rawRows, _, err := RunReportContext(runCtx, tenantID, reportID, RoleSuperAdmin, userID, whole)
 	if err != nil {
 		// Too big to total. A report that pages in its own query still opens,
@@ -148,11 +163,17 @@ func RunReportWithControlTotals(ctx context.Context, tenantID, reportID, role, u
 		LogInvariantEvent(tenantID, userID, "control_totals:"+reportID, "FLAGGED",
 			fmt.Sprintf("detail %.2f vs summary %.2f (diff %.2f)%s", totals.DetailTotal, totals.SummaryTotal, totals.DetailVsSummary, ledgerDiffText(totals)))
 	}
+	if hide != nil {
+		def.Columns, def.Params = hide.columns(def.Columns), hide.params(def.Params)
+	}
 	masked := reportMasked(def.Columns, role)
 	if onePage && !view.active() {
 		rawRows = slicePage(rawRows, def.Columns, masked, page)
 	}
-	rows := maskContactColumns(tenantID, def.Columns, maskSensitiveColumns(def.Columns, rawRows, role), role)
+	rows := hide.rows(maskContactColumns(tenantID, def.Columns, maskSensitiveColumns(def.Columns, rawRows, role), role))
+	if page != nil {
+		hide.totals(page.Totals)
+	}
 	if view.active() {
 		rows = cutReportView(rows, def.Columns, masked, page, view)
 	}

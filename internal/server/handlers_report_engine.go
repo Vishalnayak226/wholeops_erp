@@ -41,7 +41,8 @@ func handleReportCatalog(w http.ResponseWriter, r *http.Request) {
 		if enabled["reports"] && enabled[def.ModuleKey] && engines.ReportAllowedForRole(def, role) {
 			// 350.3: a filter box that names a store, item or vendor suggests the list.
 			def.Params = engines.SuggestReportParams(tenantID, def.Params, func(m string) bool { return enabled[m] })
-			catalog = append(catalog, def)
+			// 593.4: without the columns and filters hidden from this role.
+			catalog = append(catalog, engines.HideReportDataInCatalog(tenantID, role, def))
 		}
 	}
 	// 297.8: an unchanged catalog is a 304, not 462 KB again.

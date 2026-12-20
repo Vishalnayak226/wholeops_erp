@@ -242,6 +242,23 @@ h3.oms-step-heading { font-size: 14px; margin-top: 18px; }
    (promise dates on). */
 .po-lines:not(.mo-promise-on) .mo-promise-col { display: none; }
 
+/* 597.2: New Order's money as a bill under the items - label, box, amount -
+   so the amount column adds up to the Total. */
+.mo-bill { display: flex; flex-direction: column; gap: 6px; max-width: 460px; margin: 16px 0 0 auto; font-size: 13.5px; }
+.mo-bill-row { display: grid; grid-template-columns: minmax(0, 1fr) 170px 110px; gap: 12px; align-items: center; }
+.mo-bill-row.hidden { display: none; }
+.mo-bill-row > b { text-align: right; font-weight: 500; font-variant-numeric: tabular-nums; }
+.mo-bill-in { display: flex; gap: 4px; }
+.mo-bill-in .form-input { min-width: 0; }
+.mo-bill-in select.form-input { flex: 0 0 64px; width: 64px; }
+.mo-bill-total { margin-top: 2px; padding-top: 8px; border-top: 1px solid var(--border-color); font-weight: 600; }
+.mo-bill-total > b { font-size: 18px; font-weight: 700; }
+.mo-footer .po-actions { margin-left: auto; }
+@media (max-width: 600px) {
+  .mo-bill { max-width: none; }
+  .mo-bill-row { grid-template-columns: minmax(0, 1fr) 130px 90px; gap: 8px; }
+}
+
 /* 405.4 Online selling: a switch and its result side by side in each cell;
    the bulk buttons sit at the end of the filter row. */
 .oms-online-cell { display: flex; align-items: center; gap: 8px; white-space: nowrap; }

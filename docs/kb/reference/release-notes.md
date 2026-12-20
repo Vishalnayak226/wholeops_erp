@@ -19,9 +19,33 @@ applies_to: source registries; not release acceptance
 
 # Release notes
 
-Generated from `docs/project_ledger.md`'s own Stage sections - the newest **220** of **543** entries as of this build. Each excerpt is that section's own opening paragraph, not a rewritten summary, so it reads like an engineering build log because that is what it is. Older entries, and the full detail behind any entry, including what was verified and how, are in the ledger itself.
+Generated from `docs/project_ledger.md`'s own Stage sections - the newest **219** of **553** entries as of this build. Each excerpt is that section's own opening paragraph, not a rewritten summary, so it reads like an engineering build log because that is what it is. Older entries, and the full detail behind any entry, including what was verified and how, are in the ledger itself.
+
+## 2026-12-20
+
+**"change ui. plan & tell me. bill levl wil come up & walin & edit will be icon next to customer edit required if did mistake. role wise both sale & return. wrong % or tender etc. remarks" - one-row till and Edit bill** *(ask 595, Cash tender vs cash received difference; public/view-pos.js, public/view-pos-extras.js, public/view-sales-history.js, public/txn-screen.css, engines/pos_bill_correct.go, engines/pos_bill_replace.go, engines/pos_return_correct.go)*
+
+**"How to hanle this" / "After this what?" - no half-done hand over; a clear hint** *(ask 599, Percentage discount on bill; engines/marketplace.go, internal/server/refusal_hint.go)*
+
+**"I need manual aws generation for test" - type the courier's AWB on Ship** *(ask 598, Percentage discount on bill; engines/marketplace.go, public/view-oms-steps.js)*
+
+**"What is this. Need % discount and better bill level apply" - % or Rs bill discount on orders** *(ask 597, Percentage discount on bill; engines/order_charges.go, public/view-oms.js, public/oms.css)*
+
+**"every screen make alll header smaller. ex- here" - smaller titles on every screen** *(ask 596, Cash tender vs cash received difference; public/styles.css)*
+
+**"I want all in just small 1 row" - PO header boxes in one row** *(ask 594, Single-row layout; public/view-procurement.js, public/txn-screen.css, five guides)*
+
+## 2026-12-19
+
+**"if a menu opened & fly by i am openig bifurcation of main fly by opened is not identifiable. Make it better" - an open menu lights its own row** *(ask 592, Menu fly-by bifurcation; public/styles.css, public/app.js, user guide §3)*
+
+**"This pop up nor required a dropdown shpould shown. in all dashboard." / "Want to protet sensitive data as well like vendor name cost price & customer detail" - Dashboard filters drop down; each role can hide vendor names, cost price and customer details** *(ask 593, Popup dropdown visibility across dashboards; engines/report_hidden_data.go and its test, report_registry.go, control_totals.go, dashboard_datasets.go, dashboard_custom.go, report_store_scope.go, store_access.go, three handlers, public/view-store.js, store.css, view-dashboards.js, view-roles.js, three guides)*
+
+**"trim the help text budget" - help text at 89% of its budget, nothing a reader sees changed** *(ask 591, Wait, push, and release; internal/kb/build.go, content.go, markdown.go, content_headings_test.go, public/view-help.js, the regenerated help and manuals, documentation standard)*
 
 ## 2026-12-18
+
+**"push and release all" - 0.52.0 live on app and minn** *(ask 590, Wait, push, and release)*
 
 **"yes to 576.2" - release titles say what changed, not the owner's words** *(ask 576, Wait, push, and release; deploy/deploy.ps1, release/scripts/Invoke-Release.ps1, release/README.md, admin guide Control Panel)*
 
@@ -502,28 +526,4 @@ The roadmap records the POS cancellation retry and legacy-bin Heal attribution f
 **"Fix open items" - what ask 298 left open: a stale dashboard load, the emailed dashboard's read check and % format, the code map** *(engines/ + internal/server/ + public/ + guides, ask 307; not committed)*
 
 **"Not alllowing me to create new product type" / "I can't any product detail. I want to see everything expaned design number, comb id , color and all attrubute price" - a picker offers "+ Create" beside close matches, and the item grid keeps room for its lines** *(public/ + guides, asks 303 and 304; not committed)*
-
-**"I need proper dashbaord for each sales and all" / "Dasbord with number and visulation. It need control to whom it will be show at role level." - four ready-made sales dashboards on one all-channel dataset, and a role choice for every ready-made dashboard** *(engines/ + internal/server/ + public/ + guides, ask 298; not committed)*
-
-**"This is not looking good this hyper linke in PIMs make better" - PIM Home's setup path as numbered step tiles** *(public/, ask 302; not committed)*
-
-**"All recomened" - Home first in every module with tiles or queues, one job per page in Expenses and PIM My Work, and "one page, one job" in the constitution** *(public/ + guides + KB + CONTRIBUTING.md, ask 300 on ask 284; not committed)*
-
-**"Guide walk me through PO to bill. I will record it also." / "I need store master build that." - Guide's live purchase-to-sale walk on app, and a plan for a Stores screen** *(Guide in ~/dev-tools/guide + tracker, asks 295 and 301; not committed)*
-
-**"No dropdown should show like this. Go rhrough each page guide and tell them and If you can do with out guide also fine." - every suggestion box uses the app's own menu, not the browser's black popup** *(public/ + store app + user guide, ask 294; not committed)*
-
-**"How to create offer group?I should be naviagted from here. & Each naviagtion should open new tab right?" - the offer form links to the Product Group list in a new tab** *(public/ + admin guide + Guide, ask 296; not committed)*
-
-## 2026-11-26
-
-**"Build all of above" - columns each user chooses, one-line rows with a ⋯ menu, short empty lists, one type scale and Home tiles** *(lists + shell + styles + guides, ask 280; not committed)*
-
-**"Each and every page should behave like a river ... 10% to 1000%. No issue" - summary tiles keep words whole at any zoom; the fit suite now catches a broken word** *(public/ CSS + JS + Guide, ask 287; not committed)*
-
-**"Switch MFA to Report on app, write it to minn" - two-factor for sensitive actions now reports on both clients** *(production setting, ask 293; no code)*
-
-**"See what is usefule. Keep knowledge. We can use or build bring it" (three learning sites) - system design lessons kept, two gaps found** *(docs + tracker, ask 290; not committed)*
-
-**"the alert URL ... the offsite storage credentials and the second copies of the key files; the devices for 267.5; running the script that drops the 4 scratch databases; Build above" / "MFA ... Why required? Why disabled?" - scratch databases dropped; the rest needs the owner's accounts, devices or word** *(local Postgres + tracker, ask 291; not committed)*
 

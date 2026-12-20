@@ -550,7 +550,19 @@ func Build(root string) (*BuildResult, error) {
 	// 217 (210.10): compact like search.json below - the indentation was a
 	// third of the file, which Help downloads on every open, and it pushed the
 	// embedded Knowledge Center over its 2 MiB budget.
-	indexJSON, err := json.Marshal(result.Index)
+	// 591.1: the stored index leaves out every article's headings. Its HTML
+	// already holds them, and the server reads them back from there at start
+	// (content.go load), so 100 KB of the 2 MiB budget is not kept twice.
+	stored := result.Index
+	stored.Sections = make([]Section, len(result.Index.Sections))
+	for i, section := range result.Index.Sections {
+		section.Articles = append([]Article(nil), section.Articles...)
+		for j := range section.Articles {
+			section.Articles[j].Headings = nil
+		}
+		stored.Sections[i] = section
+	}
+	indexJSON, err := json.Marshal(stored)
 	if err != nil {
 		return nil, err
 	}

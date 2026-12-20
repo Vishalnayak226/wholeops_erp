@@ -55,15 +55,26 @@ func reportStoreKey(d ReportDefinition) string {
 // stores, and which. An empty userID is an internal run (a tile's count, a
 // control total) and is not cut; a lookup failure cuts everything (fail
 // closed).
+//
+// 593.3 (owner, 2026-12-19: "who has which store access can acces that stores
+// report & dashboard"): a company-wide role (Accountant, Auditor, Merchandiser
+// and the like) still sees every store, unless the user's own Stores setting
+// narrows them (Selected stores or Home store only); then it cuts them too.
+// Left on Same as role, or when the user cannot be looked up (an API key's
+// caller), nothing changes for them.
 func reportStoreScope(tenantID, role, userID string) (StoreAccess, bool) {
-	if strings.TrimSpace(userID) == "" || HasFullAccess(role) || roleTemplateGrantsGlobalScope(role, ScopeLocation) {
+	if strings.TrimSpace(userID) == "" || HasFullAccess(role) {
 		return StoreAccess{}, false
 	}
+	companyWide := roleTemplateGrantsGlobalScope(role, ScopeLocation)
 	access, err := UserStoreAccess(tenantID, userID)
 	if err != nil {
+		if companyWide {
+			return StoreAccess{}, false
+		}
 		return StoreAccess{Stores: map[string]bool{}}, true
 	}
-	if access.All {
+	if access.All || (!access.UserSet && companyWide) {
 		return access, false
 	}
 	return access, true

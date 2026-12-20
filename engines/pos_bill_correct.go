@@ -35,6 +35,44 @@ import (
 // BillCorrectCode refuses a correction.
 const BillCorrectCode = "POSOFF-1380"
 
+// Ask 595 (595.3, 595.4, "role wise both sale & return"): Edit bill also puts
+// a bill's remarks right, and who may edit a sale or a return bill is a
+// setting. Blank keeps the rule 476.2 shipped with: the cashier of the bill's
+// till, a Store Manager or an administrator. Listed, those roles may; a
+// Cashier listed edits only the bills of their own till. Either way only
+// while the bill's till is open.
+const (
+	SettingPOSBillEditSaleRoles   = "pos.bill_edit.sale_roles"
+	SettingPOSBillEditReturnRoles = "pos.bill_edit.return_roles"
+)
+
+func init() {
+	for _, s := range []struct{ key, kind string }{{SettingPOSBillEditSaleRoles, "sale"}, {SettingPOSBillEditReturnRoles, "return"}} {
+		RegisterSetting(SettingDefinition{Key: s.key, Module: "Point of Sale", Label: "Till bills: who may edit a " + s.kind + " bill",
+			Type: SettingTypeString, Default: "",
+			Description: "Role names, separated by commas. Blank: the cashier of the bill's till, a Store Manager and an admin. A Cashier listed edits only the bills of their own till. Only while the bill's till is open."})
+	}
+}
+
+// posBillEditAllowed answers whether this user may edit a bill made on a till
+// whose cashier is cashier, by the setting key names.
+func posBillEditAllowed(tenantID, key, role, user, cashier string) bool {
+	if HasFullAccess(role) {
+		return true
+	}
+	own := strings.TrimSpace(cashier) != "" && strings.EqualFold(strings.TrimSpace(user), strings.TrimSpace(cashier))
+	list := strings.TrimSpace(GetSettingString(tenantID, key))
+	if list == "" {
+		return role == RoleStoreManager || own
+	}
+	for _, r := range strings.Split(list, ",") {
+		if strings.EqualFold(strings.TrimSpace(r), strings.TrimSpace(role)) {
+			return !strings.EqualFold(strings.TrimSpace(role), RoleCashier) || own
+		}
+	}
+	return false
+}
+
 // POSBillCorrection is the bill as it should have been paid: the fixed money
 // parts, the kind (with the store's tender name and its reference) that takes
 // the rest, and the salesman. Reason says why.
@@ -44,7 +82,10 @@ type POSBillCorrection struct {
 	PaymentTender    string      `json:"payment_tender"`
 	PaymentReference string      `json:"payment_reference"`
 	SalesmanID       string      `json:"salesman_id"`
-	Reason           string      `json:"reason"`
+	// Remarks (595.3) as they should read; nil leaves them as they are. The
+	// handler cleans them as checkout does (260.3).
+	Remarks *string `json:"remarks,omitempty"`
+	Reason  string  `json:"reason"`
 }
 
 // BillCorrectionPart is one money tender of a bill.
@@ -63,9 +104,12 @@ type BillCorrectionState struct {
 	MoneyDue    float64              `json:"money_due"`
 	Parts       []BillCorrectionPart `json:"parts"`
 	SalesmanID  string               `json:"salesman_id"`
+	Remarks     string               `json:"remarks"`
 	Corrections int                  `json:"corrections"`
 	Can         bool                 `json:"can"`
 	Why         string               `json:"why,omitempty"`
+	// 595.5 (pos_bill_replace.go): what Fix items or discount and Bill again need.
+	BillAgain
 }
 
 // BillCorrectionResult says what a correction changed.
@@ -75,6 +119,7 @@ type BillCorrectionResult struct {
 	Changed    []string             `json:"changed"`
 	Parts      []BillCorrectionPart `json:"parts"`
 	SalesmanID string               `json:"salesman_id"`
+	Remarks    string               `json:"remarks"`
 	Replayed   bool                 `json:"replayed,omitempty"`
 }
 
@@ -108,7 +153,7 @@ func loadBillForCorrection(q billRowQuerier, schema, id string, lock bool) (stri
 
 // billCorrectionRefusal is why the bill cannot be corrected by this user
 // ("" when it can), and the code to refuse it with.
-func billCorrectionRefusal(q billRowQuerier, schema, role, user, id, status string, data map[string]interface{}) (string, string, error) {
+func billCorrectionRefusal(q billRowQuerier, tenantID, schema, role, user, id, status string, data map[string]interface{}) (string, string, error) {
 	bill := firstNonEmpty(strField(data, "bill_number"), id)
 	switch {
 	case status != "Paid":
@@ -137,8 +182,8 @@ func billCorrectionRefusal(q billRowQuerier, schema, role, user, id, status stri
 	if sessionStatus != "Open" {
 		return BillCorrectCode, fmt.Sprintf("the till bill %s was made on is closed, so its payment is final - take a return and bill it again if it must change", bill), nil
 	}
-	if role != RoleStoreManager && !HasFullAccess(role) && !strings.EqualFold(strings.TrimSpace(user), strings.TrimSpace(cashier)) {
-		return "GLOBAL-0011", fmt.Sprintf("only the cashier of that till or a Store Manager can correct bill %s", bill), nil
+	if !posBillEditAllowed(tenantID, SettingPOSBillEditSaleRoles, role, user, cashier) {
+		return "GLOBAL-0011", fmt.Sprintf("you may not edit bill %s - Settings > Point of Sale > Till bills: who may edit a sale bill", bill), nil
 	}
 	var returned bool
 	if err := q.QueryRow(fmt.Sprintf(`SELECT EXISTS(SELECT 1 FROM %s.documents WHERE doctype = 'ReturnRequest' AND deleted_at IS NULL AND data->>'original_order_id' = $1)`, schema), id).Scan(&returned); err != nil {
@@ -253,12 +298,14 @@ func POSBillCorrectionStateFor(tenantID, role, user, id string) (*BillCorrection
 		due += p
 	}
 	st := &BillCorrectionState{ID: id, BillNo: firstNonEmpty(strField(data, "bill_number"), id), Store: strField(data, "location"),
-		MoneyDue: PaiseToRupees(due), Parts: billParts(data, byKind), SalesmanID: strField(data, "salesman_id"), Corrections: len(billCorrections(data))}
-	_, why, err := billCorrectionRefusal(db.DB, schema, role, user, id, status, data)
+		MoneyDue: PaiseToRupees(due), Parts: billParts(data, byKind), SalesmanID: strField(data, "salesman_id"), Remarks: strField(data, "remarks"),
+		Corrections: len(billCorrections(data))}
+	_, why, err := billCorrectionRefusal(db.DB, tenantID, schema, role, user, id, status, data)
 	if err != nil {
 		return nil, err
 	}
 	st.Can, st.Why = why == "", why
+	st.BillAgain = billAgainFor(tenantID, role, id, data)
 	return st, nil
 }
 
@@ -312,7 +359,7 @@ func CorrectPOSBill(tenantID, role, user, id string, req POSBillCorrection) (*Bi
 	if err != nil {
 		return nil, err
 	}
-	if code, why, err := billCorrectionRefusal(tx, schema, role, user, id, status, data); err != nil {
+	if code, why, err := billCorrectionRefusal(tx, tenantID, schema, role, user, id, status, data); err != nil {
 		return nil, err
 	} else if why != "" {
 		return nil, &ValidationError{Code: code, SubFor: id, Message: why}
@@ -385,8 +432,14 @@ func CorrectPOSBill(tenantID, role, user, id string, req POSBillCorrection) (*Bi
 			return nil, err
 		}
 	}
-	if !paymentChanged && !salesmanChanged {
-		return &BillCorrectionResult{ID: id, BillNo: bill, Changed: []string{}, Parts: oldParts, SalesmanID: oldSalesman, Replayed: true}, nil
+	oldRemarks := strField(data, "remarks")
+	newRemarks := oldRemarks
+	if req.Remarks != nil {
+		newRemarks = strings.TrimSpace(*req.Remarks)
+	}
+	remarksChanged := newRemarks != oldRemarks
+	if !paymentChanged && !salesmanChanged && !remarksChanged {
+		return &BillCorrectionResult{ID: id, BillNo: bill, Changed: []string{}, Parts: oldParts, SalesmanID: oldSalesman, Remarks: oldRemarks, Replayed: true}, nil
 	}
 	if reason == "" {
 		return nil, &ValidationError{Code: BillCorrectCode, SubFor: "reason", Message: fmt.Sprintf("say why bill %s is being corrected", bill)}
@@ -433,6 +486,9 @@ func CorrectPOSBill(tenantID, role, user, id string, req POSBillCorrection) (*Bi
 	if salesmanChanged {
 		changed = append(changed, "salesman")
 	}
+	if remarksChanged {
+		changed = append(changed, "remarks")
+	}
 	entry := map[string]interface{}{"at": time.Now().Format(time.RFC3339), "by": user, "reason": reason, "changed": changed}
 	patch := map[string]interface{}{}
 	if paymentChanged {
@@ -445,6 +501,10 @@ func CorrectPOSBill(tenantID, role, user, id string, req POSBillCorrection) (*Bi
 	if salesmanChanged {
 		entry["salesman_from"], entry["salesman_to"] = oldSalesman, newSalesman
 		patch["salesman_id"] = newSalesman
+	}
+	if remarksChanged {
+		entry["remarks_from"], entry["remarks_to"] = oldRemarks, newRemarks
+		patch["remarks"] = newRemarks
 	}
 	patch["corrections"] = append(billCorrections(data), entry)
 	stamp, err := json.Marshal(patch)
@@ -470,8 +530,11 @@ func CorrectPOSBill(tenantID, role, user, id string, req POSBillCorrection) (*Bi
 	if salesmanChanged {
 		what = append(what, fmt.Sprintf("salesman %q -> %q", oldSalesman, newSalesman))
 	}
+	if remarksChanged {
+		what = append(what, fmt.Sprintf("remarks %q -> %q", oldRemarks, newRemarks))
+	}
 	LogAuditEvent(tenantID, user, "POS_BILL_CORRECTED", "SUCCESS", fmt.Sprintf("Bill %s (%s) corrected: %s. Reason: %s", bill, id, strings.Join(what, "; "), reason))
-	return &BillCorrectionResult{ID: id, BillNo: bill, Changed: changed, Parts: newPartsShown, SalesmanID: newSalesman}, nil
+	return &BillCorrectionResult{ID: id, BillNo: bill, Changed: changed, Parts: newPartsShown, SalesmanID: newSalesman, Remarks: newRemarks}, nil
 }
 
 func sameBillParts(a, b []BillCorrectionPart) bool {

@@ -1112,6 +1112,7 @@ async function holdPOSBill() {
 export async function openPOSWork(t, work) {
   till = t;
   if (work === 'held') { await resumePOSBill(true); return; }
+  if (String(work).startsWith('again:')) { await openPOSBillAgain(String(work).slice(6)); return; } // 595.5
   if (work !== 'close') return;
   if (till.session) { await closePOSSessionFlow(t); return; }
   const res = await apiFetch(`/api/v1/doc/POSSession?status=Open&status=Draft&status=Pending+Approval&location=${encodeURIComponent(till.location)}&limit=50`);
@@ -1119,6 +1120,50 @@ export async function openPOSWork(t, work) {
   if (!res.ok) { await showApiError(res, 'The tills could not be read.'); return; }
   const open = await res.json();
   await showCustomAlert(open.length ? open.map(s => `${s.cashier || s.id} · ${s.status}`).join('\n') : 'All tills are closed.', 'Tills to close');
+}
+
+// 595.5: Bill again - a cancelled bill's items, customer, coupons, bill
+// discount, remarks and salesman come back onto an empty till as a new sale
+// that names the bill it replaces (Sales History's Fix items or discount).
+// Prices are checked again; the cashier fixes what was wrong and completes.
+async function openPOSBillAgain(id) {
+  if (posCart.length) {
+    await showCustomAlert('Finish or hold the bill on the till first - a bill is billed again on an empty till.', 'Bill again');
+    return;
+  }
+  const res = await apiFetch(`/api/v1/pos/bills/${encodeURIComponent(id)}/correction`);
+  if (!res) return;
+  if (!res.ok) { await showApiError(res, 'The bill could not be opened.', 'Bill again'); return; }
+  const st = await res.json();
+  if (!st.cancelled) { await showCustomAlert(`Bill ${st.bill_no} is not cancelled. Fix items or discount on its Sales History page cancels it first.`, 'Bill again'); return; }
+  if (st.replaced_by) { await showCustomAlert(`Bill ${st.bill_no} was billed again already as ${st.replaced_by_no || st.replaced_by}.`, 'Bill again'); return; }
+  if (st.store && st.store !== till.location) { await showCustomAlert(`Bill ${st.bill_no} was made at ${st.store}. Switch to that store at the top of the screen, then Bill again.`, 'Bill again'); return; }
+  const lines = [];
+  for (const l of st.lines || []) {
+    const a = await apiFetch(`/api/v1/availability?sku=${encodeURIComponent(l.sku)}&location=${encodeURIComponent(till.location)}`);
+    const av = a && a.ok ? await a.json() : {};
+    lines.push({ sku: l.sku, name: l.name || l.sku, qty: l.qty, available: av.ats ?? av.available ?? 0,
+      withheld: (av.qc_hold || 0) + (av.damaged || 0) + (av.blocked || 0) + (av.hold_qty || 0),
+      salePrice: l.price || 0, referencePrice: 0, priceSource: '', overrideId: '', unpriced: !!l.price });
+  }
+  posCart = lines;
+  till.replaces = id;
+  const set = (elId, v) => { const el = document.getElementById(elId); if (el && v !== undefined && v !== null) el.value = v; };
+  set('pos-coupon-code', (st.coupon_codes || []).join(' '));
+  set('pos-remarks', st.remarks || '');
+  if (st.discount_amount > 0) { set('pos-discount-pct', st.discount_amount); set('pos-discount-mode', 'amt'); }
+  else { set('pos-discount-pct', st.discount_pct || 0); set('pos-discount-mode', 'pct'); }
+  const sm = document.getElementById('pos-salesman');
+  if (sm && st.salesman_id && [...sm.options].some(o => o.value === st.salesman_id)) sm.value = st.salesman_id;
+  const cust = document.getElementById('pos-customer');
+  const custDisplay = document.getElementById('pos-customer-display');
+  if (cust && st.customer_id) {
+    cust.value = st.customer_id;
+    if (custDisplay) custDisplay.value = st.customer_id;
+    cust.dispatchEvent(new Event('change'));
+  }
+  till.renderCart();
+  document.getElementById('pos-loyalty-info').textContent = `Billing again ${st.bill_no} - prices are checked again. Fix what was wrong, then Complete Sale.`;
 }
 
 async function resumePOSBill(ask) {
@@ -1370,7 +1415,7 @@ const POS_DEFAULT_TENDERS = ['Cash', 'Card', 'UPI'].map(k => ({ name: k, kind: k
 
 // posPayForm draws the form. amounts and refs are by tender name; cashReceived
 // null leaves out the cash received row, reason adds the reason box.
-function posPayForm({ tenders, salesmen, salesmanMode, salesman, amounts, refs, cashReceived = null, reason = false }) {
+function posPayForm({ tenders, salesmen, salesmanMode, salesman, amounts, refs, cashReceived = null, reason = false, remarks = null }) {
   let html = '';
   if (salesmanMode !== 'Off' || salesman) {
     const list = !salesman || salesmen.some(s => s.id === salesman) ? salesmen : [{ id: salesman, name: salesman }, ...salesmen];
@@ -1387,6 +1432,8 @@ function posPayForm({ tenders, salesmen, salesmanMode, salesman, amounts, refs, 
       <input type="number" min="0" step="0.01" inputmode="decimal" id="pos-pay-received" class="form-input" placeholder="0.00" autocomplete="off" value="${cashReceived > 0 ? cashReceived.toFixed(2) : ''}">
       <span id="pos-pay-change" class="pos-pay-change"></span></div>`;
   }
+  // 595.3: Edit bill puts the bill's remarks right too.
+  if (remarks !== null) html += `<div class="form-group"><label class="form-label" for="pos-pay-remarks">Remarks</label><input id="pos-pay-remarks" class="form-input" maxlength="200" autocomplete="off" value="${cfgEsc(remarks)}"></div>`;
   if (reason) html += '<div class="form-group"><label class="form-label" for="pos-pay-reason">Reason<span class="required">*</span></label><input id="pos-pay-reason" class="form-input" maxlength="200" autocomplete="off"></div>';
   return html;
 }
@@ -1438,7 +1485,8 @@ function collectPOSPay(extra, tenders) {
     reference: ((extra.querySelector(`[data-pay-ref="${i}"]`) || {}).value || '').trim() })).filter(p => p.amount > 0);
   const rest = parts.find(p => p.mode === 'Cash') || parts[0] || null;
   return { parts, rest, fixed: parts.filter(p => p !== rest), salesman: (extra.querySelector('#pos-pay-salesman') || {}).value || '',
-    received: payRound((extra.querySelector('#pos-pay-received') || {}).value), reason: ((extra.querySelector('#pos-pay-reason') || {}).value || '').trim() };
+    received: payRound((extra.querySelector('#pos-pay-received') || {}).value), reason: ((extra.querySelector('#pos-pay-reason') || {}).value || '').trim(),
+    remarks: extra.querySelector('#pos-pay-remarks') ? extra.querySelector('#pos-pay-remarks').value.trim() : undefined };
 }
 
 // openPOSPaymentStep is Complete Sale's Payment step. Resolves { reference }
@@ -1486,16 +1534,16 @@ export async function openPOSPaymentStep(t) {
 
 const posPartsText = parts => (parts || []).map(p => `${p.name || p.mode} ${Number(p.amount).toFixed(2)}`).join(' + ');
 
-// openPOSBillCorrection is Edit payment on a saved bill (476.2): the till
+// openPOSBillCorrection is Edit bill on a saved bill (476.2, 595.3): the till
 // after a sale, and Sales History. Resolves the server's answer, or null.
 export async function openPOSBillCorrection(id, onDone) {
   const enc = encodeURIComponent;
   const res = await apiFetch(`/api/v1/pos/bills/${enc(id)}/correction`);
   if (!res) return null;
-  if (!res.ok) { await showApiError(res, 'The bill could not be opened.', 'Edit payment'); return null; }
+  if (!res.ok) { await showApiError(res, 'The bill could not be opened.', 'Edit bill'); return null; }
   const st = await res.json();
   if (!st.can) {
-    await showCustomAlert(`${String(st.why || '').charAt(0).toUpperCase()}${String(st.why || '').slice(1)}.`, 'Edit payment');
+    await showCustomAlert(`${String(st.why || '').charAt(0).toUpperCase()}${String(st.why || '').slice(1)}.`, 'Edit bill');
     return null;
   }
   const [tRes, sRes] = await Promise.all([apiFetch(`/api/v1/pos/tenders?store=${enc(st.store)}`).catch(() => null),
@@ -1513,21 +1561,52 @@ export async function openPOSBillCorrection(id, onDone) {
   const sm = sRes && sRes.ok ? (await sRes.json().catch(() => ({}))) || {} : {};
   const salesmanMode = sm.mode || 'Off';
   const due = payRound(st.money_due);
-  const html = posPayForm({ tenders, salesmen: sm.salesmen || [], salesmanMode, salesman: st.salesman_id || '', amounts, refs, reason: true });
-  const picked = await posFormDialog('Edit payment', `Bill ${st.bill_no} · ${due.toFixed(2)}`, html, extra => collectPOSPay(extra, tenders),
+  const html = posPayForm({ tenders, salesmen: sm.salesmen || [], salesmanMode, salesman: st.salesman_id || '', amounts, refs, reason: true, remarks: st.remarks || '' });
+  const picked = await posFormDialog('Edit bill', `Bill ${st.bill_no} · ${due.toFixed(2)}`, html, extra => collectPOSPay(extra, tenders),
     extra => wirePOSPayForm(extra, { due, tenders, salesmanMode, reason: true }), 'Save');
   if (!picked) return null;
   const rest = picked.rest || { mode: 'Cash', name: '', reference: '' };
   const r = await apiFetch(`/api/v1/pos/bills/${enc(id)}/correct`, { method: 'POST', commandKey: 'pos.bill.correct', body: JSON.stringify({
     tenders: picked.fixed.map(p => ({ mode: p.mode, name: p.name, amount: p.amount, reference: p.reference })),
-    payment_mode: rest.mode, payment_tender: rest.name, payment_reference: rest.reference, salesman_id: picked.salesman, reason: picked.reason }) });
+    payment_mode: rest.mode, payment_tender: rest.name, payment_reference: rest.reference, salesman_id: picked.salesman, remarks: picked.remarks, reason: picked.reason }) });
   if (!r) return null;
-  if (!r.ok) { await showApiError(r, 'The bill was not changed.', 'Edit payment'); return null; }
+  if (!r.ok) { await showApiError(r, 'The bill was not changed.', 'Edit bill'); return null; }
   const out = await r.json();
   showToast(out.changed && out.changed.length ? `Bill ${out.bill_no} saved.` : `Bill ${out.bill_no}: nothing changed.`, { variant: 'success' });
   // The till's finished bill shows the payment it has now.
   const shown = document.getElementById('pos-done-pay');
   if (shown && shown.dataset.bill === id) shown.textContent = posPartsText(out.parts);
+  if (onDone) onDone(out);
+  return out;
+}
+
+// openPOSReturnCorrection (595.4) is Edit bill on a till return: how the
+// money went back (Cash, Card, UPI, same total) and the return's remarks,
+// while its till is open. Resolves the server's answer, or null.
+export async function openPOSReturnCorrection(id, onDone) {
+  const enc = encodeURIComponent;
+  const res = await apiFetch(`/api/v1/pos/returns/${enc(id)}/correction`);
+  if (!res) return null;
+  if (!res.ok) { await showApiError(res, 'The return could not be opened.', 'Edit bill'); return null; }
+  const st = await res.json();
+  if (!st.can) {
+    await showCustomAlert(`${String(st.why || '').charAt(0).toUpperCase()}${String(st.why || '').slice(1)}.`, 'Edit bill');
+    return null;
+  }
+  const tenders = POS_DEFAULT_TENDERS.map(t => ({ ...t, needs_reference: false }));
+  const amounts = {};
+  (st.parts || []).forEach(p => { amounts[p.mode] = payRound((amounts[p.mode] || 0) + p.amount); });
+  const due = payRound(st.money_back);
+  const html = posPayForm({ tenders, salesmen: [], salesmanMode: 'Off', salesman: '', amounts, refs: {}, reason: true, remarks: st.remarks || '' });
+  const picked = await posFormDialog('Edit bill', `Return ${st.return_no} · paid back ${due.toFixed(2)}`, html, extra => collectPOSPay(extra, tenders),
+    extra => wirePOSPayForm(extra, { due, tenders, salesmanMode: 'Off', reason: true }), 'Save');
+  if (!picked) return null;
+  const r = await apiFetch(`/api/v1/pos/returns/${enc(id)}/correct`, { method: 'POST', commandKey: 'pos.return.correct', body: JSON.stringify({
+    parts: picked.parts.map(p => ({ mode: p.mode, amount: p.amount })), remarks: picked.remarks, reason: picked.reason }) });
+  if (!r) return null;
+  if (!r.ok) { await showApiError(r, 'The return was not changed.', 'Edit bill'); return null; }
+  const out = await r.json();
+  showToast(out.changed && out.changed.length ? `Return ${out.return_no} saved.` : `Return ${out.return_no}: nothing changed.`, { variant: 'success' });
   if (onDone) onDone(out);
   return out;
 }

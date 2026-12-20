@@ -152,9 +152,9 @@ func TestBooksAgreeOnEveryPath(t *testing.T) {
 	// charges take the highest rate in the parcel.
 	orders := []booksOrder{
 		{name: "plain, paid", state: "Karnataka", pin: "560001", payment: "Confirmed", tees: 2, teeRate: 525, total: 1050, tax: 50},
-		// goods 1,050 @5% and 1,030 @3%, 100 off: 999.52 and 980.48; charges 100 @5%
+		// goods 1,050 @5% and 1,030 @3%, 5% off (597.1) is 104: 997.50 and 978.50; charges 100 @5%
 		{name: "COD, every charge, money off", state: "Karnataka", pin: "560034", payment: "COD", tees: 2, rings: 1, teeRate: 525, ringRate: 1030,
-			charges: OrderCharges{Discount: 100, Shipping: 50, Packing: 20, COD: 30}, total: 2080, tax: 47.60 + 28.56 + 4.76, collect: 2080},
+			charges: OrderCharges{DiscountPct: 5, Shipping: 50, Packing: 20, COD: 30}, total: 2076, tax: 47.50 + 28.50 + 4.76, collect: 2076},
 		{name: "another state, part paid", state: "Maharashtra", pin: "400001", payment: "COD", rings: 2, ringRate: 1030,
 			charges: OrderCharges{Shipping: 103}, paid: 500, total: 2163, tax: 63, collect: 1663},
 		{name: "another state, odd prices", state: "Maharashtra", pin: "400050", payment: "Confirmed", tees: 3, teeRate: 333.33,
@@ -173,6 +173,12 @@ func TestBooksAgreeOnEveryPath(t *testing.T) {
 		id, err := CreateSalesOrder(w.tenant, in)
 		if err != nil {
 			t.Fatalf("%s: %v", o.name, err)
+		}
+		if o.charges.DiscountPct > 0 { // 597.1: the order keeps the % and the amount it came to
+			var amount, pct float64
+			if err := db.DB.QueryRow(`SELECT (data->>'order_discount')::numeric, (data->>'order_discount_pct')::numeric FROM `+w.schema+`.documents WHERE id = $1`, id).Scan(&amount, &pct); err != nil || amount != 104 || pct != 5 {
+				t.Errorf("%s: the order keeps %.2f off at %.2f%% (%v), want 104.00 at 5%%", o.name, amount, pct, err)
+			}
 		}
 		if o.paid > 0 {
 			if _, err := db.DB.Exec(`UPDATE `+w.schema+`.documents SET data = data || jsonb_build_object('captured_amount', $2::numeric) WHERE id = $1`, id, o.paid); err != nil {
@@ -320,6 +326,10 @@ func TestOrderChargesThatCannotBeRight(t *testing.T) {
 		"a discount of the whole order":   {OrderCharges{Discount: 500}, "Confirmed"},
 		"a charge below 0":                {OrderCharges{Shipping: -1}, "Confirmed"},
 		"a COD charge on a prepaid order": {OrderCharges{COD: 40}, "Confirmed"},
+		// 597.1: a discount typed as a %.
+		"100% off":               {OrderCharges{DiscountPct: 100}, "Confirmed"},
+		"a % below 0":            {OrderCharges{DiscountPct: -5}, "Confirmed"},
+		"a % and an amount both": {OrderCharges{DiscountPct: 10, Discount: 50}, "Confirmed"},
 	} {
 		if err := c.charges.check(c.payment, 500); err == nil {
 			t.Errorf("%s was taken", name)
@@ -327,5 +337,17 @@ func TestOrderChargesThatCannotBeRight(t *testing.T) {
 	}
 	if err := (OrderCharges{Discount: 499.99, Shipping: 40, Packing: 10, COD: 30}).check("COD", 500); err != nil {
 		t.Errorf("good charges were refused: %v", err)
+	}
+	if err := (OrderCharges{DiscountPct: 99.99}).check("Confirmed", 500); err != nil {
+		t.Errorf("99.99%% off was refused: %v", err)
+	}
+	// The % is of the goods, to the paisa; an amount is taken as typed.
+	for _, c := range []struct {
+		charges     OrderCharges
+		goods, want float64
+	}{{OrderCharges{DiscountPct: 10}, 999, 99.90}, {OrderCharges{DiscountPct: 12.5}, 333.33, 41.67}, {OrderCharges{Discount: 10}, 999, 10}, {OrderCharges{}, 999, 0}} {
+		if got := c.charges.discountOn(c.goods); got != c.want {
+			t.Errorf("%+v on %.2f takes %.2f off, want %.2f", c.charges, c.goods, got, c.want)
+		}
 	}
 }

@@ -23,17 +23,30 @@ import (
 // Money off the whole order is spread over its lines before tax, by value, so
 // the taxable value falls with it, and is kept on the lines as a manual bill
 // discount - the type a till's bill discount has in the reports.
+//
+// The discount can be typed as a % instead (597.1). The amount is then worked
+// out here, on the goods as this order prices them, so a rate the price list
+// fills in is discounted too.
 
 // OrderCharges is what a person typed under the items of a new order, in
-// rupees, GST included.
+// rupees, GST included. DiscountPct is the discount as a % of the goods.
 type OrderCharges struct {
-	Discount float64 `json:"discount"`
-	Shipping float64 `json:"shipping"`
-	Packing  float64 `json:"packing"`
-	COD      float64 `json:"cod"`
+	Discount    float64 `json:"discount"`
+	DiscountPct float64 `json:"discount_pct"`
+	Shipping    float64 `json:"shipping"`
+	Packing     float64 `json:"packing"`
+	COD         float64 `json:"cod"`
 }
 
 func (c OrderCharges) sum() float64 { return round2(c.Shipping + c.Packing + c.COD) }
+
+// discountOn is the money off the goods: the amount typed, or its % of them.
+func (c OrderCharges) discountOn(goods float64) float64 {
+	if c.DiscountPct > 0 {
+		return round2(goods * c.DiscountPct / 100)
+	}
+	return round2(c.Discount)
+}
 
 var orderChargeNames = []struct{ key, label string }{
 	{"shipping", "Shipping charge"}, {"packing", "Packing charge"}, {"cod", "COD charge"},
@@ -44,12 +57,18 @@ func (c OrderCharges) check(paymentStatus string, goods float64) error {
 	refuse := func(format string, args ...interface{}) error {
 		return &ValidationError{Code: "GLOBAL-0019", SubFor: "SalesOrder", Message: fmt.Sprintf(format, args...)}
 	}
-	for label, v := range map[string]float64{"Discount": c.Discount, "Shipping": c.Shipping, "Packing": c.Packing, "COD charge": c.COD} {
+	for label, v := range map[string]float64{"Discount": c.Discount, "Discount %": c.DiscountPct, "Shipping": c.Shipping, "Packing": c.Packing, "COD charge": c.COD} {
 		if v < 0 {
 			return refuse("%s cannot be less than 0", label)
 		}
 	}
-	if c.Discount > 0 && round2(c.Discount) >= round2(goods) {
+	if c.DiscountPct > 0 && c.Discount > 0 {
+		return refuse("give the discount as a %% or an amount, not both")
+	}
+	if c.DiscountPct >= 100 {
+		return refuse("the discount must be less than 100%%")
+	}
+	if d := c.discountOn(goods); d > 0 && d >= round2(goods) {
 		return refuse("the discount must be less than the goods, %.2f", goods)
 	}
 	if c.COD > 0 && !strings.EqualFold(paymentStatus, "COD") {
@@ -68,6 +87,9 @@ func (c OrderCharges) stamp(order map[string]interface{}) {
 	}
 	if c.Discount > 0 {
 		order["order_discount"] = round2(c.Discount)
+		if c.DiscountPct > 0 {
+			order["order_discount_pct"] = c.DiscountPct
+		}
 	}
 }
 

@@ -108,8 +108,11 @@ var commandNotes = map[string]commandNote{
 		Inputs: "the reversal's own number, reason stamp, GL and stock reversal", Preconditions: "a posted bill of this store, within the cancel window, reason given",
 		Invariants: "the reversal mirrors the original exactly - stock back, GL reversed, tender refunded - and a bill cancels once"},
 	"POST /api/v1/pos/bills/{id}/correct": {
-		Inputs: "the clearing-account journal, the bill's tenders and line allocation, the salesman and incentive, the correction log", Preconditions: "a paid till bill whose till is still open, nothing returned, not paid on the terminal; the till's cashier or a Store Manager; reason given",
+		Inputs: "the clearing-account journal, the bill's tenders and line allocation, the salesman and incentive, the remarks, the correction log", Preconditions: "a paid till bill whose till is still open, nothing returned, not paid on the terminal; a role in pos.bill_edit.sale_roles (blank: the till's cashier or a Store Manager); reason given",
 		Invariants: "the bill's money total never changes; the clearing accounts move by the difference only; every line still adds up to its net; a repeat changes nothing, and a retry under the same idempotency key answers the first result"},
+	"POST /api/v1/pos/returns/{id}/correct": { // 595.4
+		Inputs: "the clearing-account journal on the refund, the refund's tenders, the return's remarks, the correction log", Preconditions: "a processed till refund paid back in Cash / Card / UPI (not store credit, exchange credit or applied to an invoice) whose till is still open; a role in pos.bill_edit.return_roles (blank: the till's cashier or a Store Manager); reason given",
+		Invariants: "the amount paid back never changes; the clearing accounts move by the difference only, and the till's expected cash follows; a repeat changes nothing, and a retry under the same idempotency key answers the first result"},
 	"POST /api/v1/pos/offline-sales/{id}/validate": {
 		Inputs: "server prices and tax are recomputed from the till's record; the bill number is the server's", Preconditions: "an offline sale uploaded by this till for its own session day",
 		Invariants: "an offline sale is validated once per idempotency key; a different payload under the same key is refused"},

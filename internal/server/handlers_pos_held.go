@@ -4,6 +4,7 @@ package server
 
 import (
 	"encoding/json"
+	"fmt"
 	"net/http"
 	"strings"
 	"wholeops_erp/engines"
@@ -117,15 +118,63 @@ func handlePOSBillCorrection(w http.ResponseWriter, r *http.Request) {
 	_ = json.NewEncoder(w).Encode(out)
 }
 
-// handleCorrectPOSBill (ask 476.2) corrects a saved bill's payment split and
-// salesman while its till is open; the role and the till are checked in the engine.
+// handleCorrectPOSBill (ask 476.2) corrects a saved bill's payment split,
+// salesman and (595.3) remarks while its till is open; the role and the till
+// are checked in the engine.
 func handleCorrectPOSBill(w http.ResponseWriter, r *http.Request) {
 	var req engines.POSBillCorrection
 	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
 		writeAPIErrorGeneric(w, r, http.StatusUnprocessableEntity, "Invalid request")
 		return
 	}
+	// 595.3: remarks are cleaned as checkout cleans them (260.3).
+	if req.Remarks != nil {
+		clean, ok := cleanBillRemarks(*req.Remarks)
+		if !ok {
+			writeAPIErrorGeneric(w, r, http.StatusUnprocessableEntity, fmt.Sprintf("Remarks can be at most %d characters.", billRemarksMax))
+			return
+		}
+		req.Remarks = &clean
+	}
 	out, err := engines.CorrectPOSBill(r.Header.Get("Resolved-Tenant-ID"), r.Header.Get("Resolved-Role"),
+		r.Header.Get("Resolved-Username"), r.PathValue("id"), req)
+	if err != nil {
+		writeEngineError(w, r, err, http.StatusUnprocessableEntity)
+		return
+	}
+	_ = json.NewEncoder(w).Encode(out)
+}
+
+// handlePOSReturnCorrection (595.4) is what Edit bill opens on for a till
+// return: how the money went back, its remarks, and whether this user may.
+func handlePOSReturnCorrection(w http.ResponseWriter, r *http.Request) {
+	out, err := engines.POSReturnCorrectionStateFor(r.Header.Get("Resolved-Tenant-ID"), r.Header.Get("Resolved-Role"),
+		r.Header.Get("Resolved-Username"), r.PathValue("id"))
+	if err != nil {
+		writeEngineError(w, r, err, http.StatusUnprocessableEntity)
+		return
+	}
+	_ = json.NewEncoder(w).Encode(out)
+}
+
+// handleCorrectPOSReturn (595.4) corrects how a till return's money went back
+// and its remarks while its till is open; the role and the till are checked in
+// the engine.
+func handleCorrectPOSReturn(w http.ResponseWriter, r *http.Request) {
+	var req engines.POSReturnCorrection
+	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+		writeAPIErrorGeneric(w, r, http.StatusUnprocessableEntity, "Invalid request")
+		return
+	}
+	if req.Remarks != nil {
+		clean, ok := cleanBillRemarks(*req.Remarks)
+		if !ok {
+			writeAPIErrorGeneric(w, r, http.StatusUnprocessableEntity, fmt.Sprintf("Remarks can be at most %d characters.", billRemarksMax))
+			return
+		}
+		req.Remarks = &clean
+	}
+	out, err := engines.CorrectPOSReturn(r.Header.Get("Resolved-Tenant-ID"), r.Header.Get("Resolved-Role"),
 		r.Header.Get("Resolved-Username"), r.PathValue("id"), req)
 	if err != nil {
 		writeEngineError(w, r, err, http.StatusUnprocessableEntity)

@@ -34,7 +34,7 @@ func handleDashboardDatasets(w http.ResponseWriter, r *http.Request) {
 	role := r.Header.Get("Resolved-Role")
 	build, _ := checkPermission(r.Header.Get("Resolved-Tenant-ID"), r.Header.Get("Resolved-Role"), "DashboardLayout", "create")
 	_ = json.NewEncoder(w).Encode(map[string]interface{}{
-		"datasets":    engines.ListDashboardDatasets(r.Header.Get("Resolved-Role"), datasetReadable(r)),
+		"datasets":    engines.ListDashboardDatasets(r.Header.Get("Resolved-Tenant-ID"), r.Header.Get("Resolved-Role"), datasetReadable(r)),
 		"can_build":   build,
 		"sees_money":  engines.RoleSeesMoney(r.Header.Get("Resolved-Role")),
 		"refresh_min": engines.GetSettingInt(r.Header.Get("Resolved-Tenant-ID"), "reports.dashboard_refresh_minutes"),

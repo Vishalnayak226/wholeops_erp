@@ -82,6 +82,7 @@ func handlePublicReports(w http.ResponseWriter, r *http.Request) {
 		if !ok || !engines.ReportAllowedForRole(def, role) {
 			continue
 		}
+		def = engines.HideReportDataInCatalog(tenantID, role, def) // 593.4
 		cols := make([]engines.ReportColumn, 0, len(def.Columns))
 		for _, c := range def.Columns {
 			if !c.Sensitive {

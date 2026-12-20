@@ -1,10 +1,10 @@
-<h1 id="make-goods">Make goods <a class="kb-anchor" href="#make-goods" aria-label="Copy link">#</a></h1>
+<h1 id="make-goods">Make goods</h1>
 <p>Some businesses do not only buy things. They make them: cloth becomes a shirt, gold becomes a ring. The <strong>Manufacturing</strong> menu helps with that.</p>
 <p>It works like cooking. You need a <strong>recipe</strong>, the <strong>ingredients</strong>, and somebody to <strong>cook</strong>. At the end you taste it before you serve it.</p>
 <table><thead><tr><th>In the kitchen</th><th>In the ERP</th></tr></thead><tbody><tr><td>Recipe</td><td><strong>BOM</strong>, the bill of materials</td></tr><tr><td>Ingredients</td><td>Components, or raw material</td></tr><tr><td>Cook this dish now</td><td><strong>Production order</strong></td></tr><tr><td>Taste before serving</td><td><strong>Quality inspection</strong></td></tr></tbody></table>
-<h2 id="write-the-recipe">Write the recipe <a class="kb-anchor" href="#write-the-recipe" aria-label="Copy link">#</a></h2>
+<h2 id="write-the-recipe">Write the recipe</h2>
 <ol><li>Open <strong>Manufacturing → Production Orders</strong> and click <strong>+ New BOM</strong>.</li><li>Pick the <strong>Parent Item</strong>: the thing you make, such as a shirt.</li><li>Click <strong>+ Add component</strong> for each part: cloth 2 metres, buttons 8, thread 1.</li><li>Some cloth is lost in cutting? Type it in <strong>Expected scrap %</strong>.</li><li>Save it. You write a recipe once and use it again and again.</li></ol>
-<h2 id="make-something">Make something <a class="kb-anchor" href="#make-something" aria-label="Copy link">#</a></h2>
+<h2 id="make-something">Make something</h2>
 <p><span class="kb-snap"><img data-kb-img="production-order-new.webp" alt="A new production order: the recipe, how many, and where"><span class="kb-snap-caption">A new production order: the recipe, how many, and where</span></span></p>
 <pre><code class="language-steps">diagram: PLAN=Plan, TAKE=Take material, MAKE=Make, CHECK=Check, SHELF=Into stock
 links: PLAN&gt;TAKE, TAKE&gt;MAKE, MAKE&gt;CHECK, CHECK&gt;SHELF
@@ -34,16 +34,16 @@ Press Complete (Receive FG). FG means finished goods.
 The new shirts are in stock, and the ERP knows what each one cost.
 show: CHECK&gt;SHELF, SHELF</code></pre>
 <p><strong>Everything ready?</strong> Click <strong>Make</strong> on the order&#39;s row. One press takes the material and puts the finished goods in stock. Is the order for a customer? The button says <strong>Make and bill</strong>, and the ERP makes the invoice too.</p>
-<h2 id="send-work-to-somebody-outside">Send work to somebody outside <a class="kb-anchor" href="#send-work-to-somebody-outside" aria-label="Copy link">#</a></h2>
+<h2 id="send-work-to-somebody-outside">Send work to somebody outside</h2>
 <p>You send gold to a goldsmith and get rings back. This is <strong>job work</strong>.</p>
 <ol><li>Open <strong>Manufacturing → Job Work</strong> and click <strong>+ New Job Work Order</strong>.</li><li>Pick the worker, the shop, the goods and the day they are due back.</li><li>Click <strong>Send</strong> when they leave. They are still yours.</li><li>Click <strong>Receive</strong> when they come back. Type how many are good.</li><li>Click <strong>Book bill</strong> to add what the worker charges.</li></ol>
 <p>The ERP tells you when something is late.</p>
-<h2 id="check-the-quality">Check the quality <a class="kb-anchor" href="#check-the-quality" aria-label="Copy link">#</a></h2>
+<h2 id="check-the-quality">Check the quality</h2>
 <ol><li>Open <strong>Manufacturing → Quality Inspections</strong> and click <strong>+ New Inspection</strong>.</li><li>Pick what you are checking.</li><li>Mark each test <strong>Pass</strong> or <strong>Fail</strong> and click <strong>Record inspection</strong>.</li></ol>
 <p>One fail means the whole check fails. Then someone decides: hold the goods, do them again, or use them as they are.</p>
-<h2 id="look-after-the-machines">Look after the machines <a class="kb-anchor" href="#look-after-the-machines" aria-label="Copy link">#</a></h2>
+<h2 id="look-after-the-machines">Look after the machines</h2>
 <p>Open <strong>Manufacturing → Maintenance Orders</strong> and click <strong>+ New Order</strong>. Pick the machine, write the work and the day. Click <strong>Start</strong>, then <strong>Complete</strong> when it is done.</p>
-<h2 id="every-screen-in-manufacturing">Every screen in Manufacturing <a class="kb-anchor" href="#every-screen-in-manufacturing" aria-label="Copy link">#</a></h2>
+<h2 id="every-screen-in-manufacturing">Every screen in Manufacturing</h2>
 <table><thead><tr><th>Screen</th><th>What it is for</th></tr></thead><tbody><tr><td><strong>Production Orders</strong></td><td>Recipes, and making things</td></tr><tr><td><strong>Production Schedule</strong></td><td>Which job is done when</td></tr><tr><td><strong>Job Work</strong></td><td>Work done by somebody outside</td></tr><tr><td><strong>MRP Suggestions</strong></td><td>What to make next, so you do not run out</td></tr><tr><td><strong>Supply Proposals</strong></td><td>Buy it, move it or make it? Choose and approve</td></tr><tr><td><strong>Quality Inspections</strong></td><td>Check goods: pass or fail</td></tr><tr><td><strong>Certificates</strong></td><td>Test results for a batch of goods</td></tr><tr><td><strong>Non-conformance</strong></td><td>Something is wrong. Find out why and fix it</td></tr><tr><td><strong>Supplier Actions</strong></td><td>Ask a vendor to fix a problem for good</td></tr><tr><td><strong>Maintenance Orders</strong></td><td>Repair and service machines</td></tr><tr><td><strong>Progress</strong></td><td>How far a long job is, and how long it took</td></tr></tbody></table>
-<h2 id="check-yourself">Check yourself <a class="kb-anchor" href="#check-yourself" aria-label="Copy link">#</a></h2>
+<h2 id="check-yourself">Check yourself</h2>
 <ol><li>What is a BOM? <em>The recipe.</em></li><li>Which button takes cloth out of stock? <em>Issue Material.</em></li><li>Gold is with the goldsmith. Whose gold is it? <em>Still yours.</em></li></ol>

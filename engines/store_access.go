@@ -41,6 +41,10 @@ type StoreAccess struct {
 	All    bool
 	Home   string
 	Stores map[string]bool // always holds Home; not consulted when All
+	// UserSet (593.3) is true when the user's own setting narrows them
+	// (Selected stores or Home store only), not left on Same as role. Reports
+	// and dashboards cut even a company-wide role then (reportStoreScope).
+	UserSet bool
 }
 
 // Allows reports whether the user may work at store.
@@ -83,7 +87,9 @@ func combineStoreAccess(role, home, userMode string, userStores []string, roleMo
 	case StoreAccessAll:
 		a.All = true
 	case StoreAccessHome:
+		a.UserSet = true
 	case StoreAccessSelected:
+		a.UserSet = true
 		add(userStores)
 	default: // Inherit: the role decides, the user's own stores add to it.
 		switch roleMode {

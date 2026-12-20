@@ -456,6 +456,18 @@ func RunReportContext(ctx context.Context, tenantID, reportID, role, userID stri
 	if reportItemColumn(d) >= 0 {
 		d = withItemColumns(d, reportItemAttributes(tenantID))
 	}
+	// 593.4: the columns and filters this role may not see (vendor names,
+	// cost price, customer details) are gone before anything reads them.
+	hide := reportHideFor(tenantID, role, d)
+	if hide != nil {
+		for _, p := range d.Params {
+			if p.Required && len(hide.params([]ReportParam{p})) == 0 {
+				return nil, nil, false, &ValidationError{Code: "GLOBAL-0011", Message: fmt.Sprintf("%s needs %s, which your role does not see", d.Label, p.Label)}
+			}
+		}
+		params = hide.dropParams(params)
+		d.Columns, d.Params = hide.columns(d.Columns), hide.params(d.Params)
+	}
 	// 515.2/515.3: column filters and sort are worked below, on every row.
 	view, params := takeReportView(params, d.Columns)
 	for _, p := range d.Params {
@@ -585,6 +597,10 @@ func RunReportContext(ctx context.Context, tenantID, reportID, role, userID stri
 	logSensitiveReportRead(ctx, tenantID, userID, readRole, reportID, d.Columns, len(rows), params)
 	rows = maskSensitiveColumns(d.Columns, rows, role)
 	rows = maskContactColumns(tenantID, d.Columns, rows, role)
+	rows = hide.rows(rows) // 593.4
+	if page != nil {
+		hide.totals(page.Totals)
+	}
 	early := view.active() && view.usesItemColumns() // a filter on Color needs it on every row
 	if early {
 		if rows, err = fillItemColumns(tenantID, d, rows); err != nil {
@@ -774,7 +790,8 @@ func RunReportDrillDownContext(ctx context.Context, tenantID, reportID, role, ro
 	if maxRows := GetSettingInt(tenantID, "platform.max_sync_report_rows"); maxRows > 0 && len(rows) > maxRows {
 		return nil, &ValidationError{Code: "REPORT-0161", Message: fmt.Sprintf("This detail has %d rows, and the limit is %d.", len(rows), maxRows)}
 	}
-	return fillItemDrillRows(tenantID, maskContactColumns(tenantID, def.Columns, maskSensitiveColumns(def.Columns, rows, role), role))
+	filled, ferr := fillItemDrillRows(tenantID, maskContactColumns(tenantID, def.Columns, maskSensitiveColumns(def.Columns, rows, role), role))
+	return reportHideFor(tenantID, role, def).rows(filled), ferr // 593.4
 }
 
 // RunReportDrillDown runs a registered report's drill-down function (Stage
@@ -797,7 +814,7 @@ func RunReportDrillDown(tenantID, reportID, role, rowKey string, params map[stri
 	if err != nil {
 		return nil, err
 	}
-	return maskContactColumns(tenantID, def.Columns, maskSensitiveColumns(def.Columns, rows, role), role), nil
+	return reportHideFor(tenantID, role, def).rows(maskContactColumns(tenantID, def.Columns, maskSensitiveColumns(def.Columns, rows, role), role)), nil
 }
 
 // structsToRows converts a slice of any JSON-taggable struct (or a single

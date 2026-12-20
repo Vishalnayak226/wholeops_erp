@@ -191,9 +191,36 @@ function filterBar(cd, f, stores) {
     <div class="form-group dash-custom${f.range === 'custom' ? '' : ' hidden'}"><label class="form-label" for="dash-from">From</label><input type="date" id="dash-from" class="form-input" value="${esc(f.from || '')}"></div>
     <div class="form-group dash-custom${f.range === 'custom' ? '' : ' hidden'}"><label class="form-label" for="dash-to">To</label><input type="date" id="dash-to" class="form-input" value="${esc(f.to || '')}"></div>` : ''}
     ${stores.length > 1 ? `<div class="form-group"><label class="form-label" for="dash-store">Stores</label><input id="dash-store" class="form-input" value="${esc(f.store || '')}"></div>` : ''}
-    ${has('brand') ? `<div class="form-group"><label class="form-label" for="dash-brand">Brand</label><input id="dash-brand" class="form-input" value="${esc(f.brand || '')}" placeholder="Any"></div>` : ''}
-    ${has('category') ? `<div class="form-group"><label class="form-label" for="dash-category">Category</label><input id="dash-category" class="form-input" value="${esc(f.category || '')}" placeholder="Any"></div>` : ''}
-    ${has('channel') ? `<div class="form-group"><label class="form-label" for="dash-channel">Channel</label><input id="dash-channel" class="form-input" value="${esc(f.channel || '')}" placeholder="Any"></div>` : ''}`;
+    ${FILTER_PICKS.filter(([k]) => has(k)).map(([k, label]) => pickBox(k, label, f[k])).join('')}`;
+}
+
+// 593.5 (owner, 2026-12-19: "Drop down required in all dasboard"): Brand,
+// Category and Channel pick from a list. A box starts as Any plus the saved
+// value; fillFilterChoices fills it from a grouped query on a widget's own
+// dataset over the last year - the values exactly as the filter matches them,
+// cut to the viewer's stores on the server like every other figure. A saved
+// value no longer in the list stays chosen.
+const FILTER_PICKS = [['brand', 'Brand'], ['category', 'Category'], ['channel', 'Channel']];
+const pickBox = (key, label, v) => `<div class="form-group"><label class="form-label" for="dash-${key}">${label}</label><select id="dash-${key}" class="form-select"><option value="">Any</option>${v ? `<option value="${esc(v)}" selected>${esc(v)}</option>` : ''}</select></div>`;
+
+async function fillFilterChoices(root, cd) {
+  const yearAgo = new Date(Date.now() - 365 * 864e5).toISOString().slice(0, 10);
+  await Promise.all(FILTER_PICKS.map(async ([key]) => {
+    const sel = root.querySelector(`#dash-${key}`);
+    const ds = cd.widgets.map(w => w.query && datasetOf(w.query.dataset)).find(d => d && d.fields.some(x => x.key === key));
+    if (!sel || !ds) return;
+    const q = { dataset: ds.key, group_by: [key], measures: [{ agg: 'count', field: '' }], sort: 'group', limit: 1000 };
+    if (ds.date_field) q.date_from = yearAgo;
+    const res = await apiFetch('/api/v1/dashboards/query', { method: 'POST', body: JSON.stringify({ query: q }) }).catch(() => null);
+    if (!res || !res.ok || !sel.isConnected) return;
+    const result = await res.json().catch(() => null);
+    const col = result && Array.isArray(result.columns) ? result.columns[0] : null;
+    if (!col) return;
+    const cur = sel.value;
+    const vals = [...new Set(result.rows.map(r => String(r[col.key] ?? '').trim()).filter(Boolean))];
+    if (cur && !vals.includes(cur)) vals.unshift(cur);
+    sel.innerHTML = `<option value="">Any</option>${vals.map(v => `<option value="${esc(v)}"${v === cur ? ' selected' : ''}>${esc(v)}</option>`).join('')}`;
+  }));
 }
 
 function readFilters(root, f) {
@@ -310,9 +337,11 @@ async function openDashboard(panel, id, { edit = false, draft = null } = {}) {
     grid.querySelectorAll('[data-dash-csv]').forEach(b => b.addEventListener('click', () => downloadCSV(cd.widgets[Number(b.dataset.dashCsv)], grid.querySelector(`[data-dash-body="${b.dataset.dashCsv}"]`)?._result)));
     grid.querySelectorAll('[data-dash-xlsx]').forEach(b => b.addEventListener('click', () => downloadXLSX(cd.widgets[Number(b.dataset.dashXlsx)], f)));
   };
-  // 389.5: the dashboard reads one store, several, or all of the viewer's.
+  // 389.5: the dashboard reads one store, several, or all of the viewer's;
+  // 593.1: picked from a dropdown, as are Brand, Category and Channel (593.5).
   const storeEl = root.querySelector('#dash-store');
-  if (storeEl) loadViewModule('/view-store.js?v=1').then(m => m.attachStorePicker(storeEl, { stores, allLabel: 'All my stores' })).catch(() => {});
+  if (storeEl) loadViewModule('/view-store.js?v=1').then(m => m.attachStorePicker(storeEl, { stores, allLabel: 'All my stores', dropdown: true })).catch(() => {});
+  fillFilterChoices(root, cd).catch(() => {});
   root.querySelector('#dash-filters').addEventListener('change', () => {
     f = readFilters(root, f);
     root.querySelectorAll('.dash-custom').forEach(el => el.classList.toggle('hidden', f.range !== 'custom'));
@@ -580,7 +609,7 @@ function openWidgetEditor(widget, f) {
       });
       body.querySelectorAll('[data-dwe-stores]').forEach(el => loadViewModule('/view-store.js?v=1').then(m => m.attachStorePicker(el)).catch(() => {}));
       const storeEl = body.querySelector('#dwe-store');
-      if (storeEl) loadViewModule('/view-store.js?v=1').then(m => m.attachStorePicker(storeEl, { stores, allLabel: 'All my stores', title: 'Stores' })).catch(() => {});
+      if (storeEl) loadViewModule('/view-store.js?v=1').then(m => m.attachStorePicker(storeEl, { stores, allLabel: 'All my stores', title: 'Stores', dropdown: true })).catch(() => {});
       body.addEventListener('change', () => { read(box); if (!redrawing) redraw(box); });
       body.addEventListener('input', (e) => { if (e.target.id === 'dwe-title') return; clearTimeout(timer); timer = setTimeout(() => { read(box); preview(box); }, 600); });
       body.querySelector('#dwe-madd')?.addEventListener('click', () => { read(box); w.query.measures.push({ agg: 'sum', field: '' }); read(box); redraw(box); });
@@ -638,18 +667,38 @@ async function loadRoleNames() {
 }
 
 async function openReadyRolesDialog(cd) {
+  // 593.2: users by name as well as roles (reports.ready_dashboard_users.<key>).
   const key = `reports.ready_dashboard_roles.${cd.ready_made}`;
-  const [roles, sres] = await Promise.all([loadRoleNames(), apiFetch('/api/v1/admin/settings').catch(() => null)]);
+  const ukey = `reports.ready_dashboard_users.${cd.ready_made}`;
+  const [roles, sres, ures] = await Promise.all([loadRoleNames(), apiFetch('/api/v1/admin/settings').catch(() => null), apiFetch('/api/v1/admin/users').catch(() => null)]);
   if (!sres || !sres.ok) { await showApiError(sres, 'The setting could not be read.'); return; }
-  const current = ((await sres.json()).find(s => s.key === key)?.value || '').split(',').map(s => s.trim()).filter(Boolean);
+  const settings = await sres.json();
+  const listOf = k => (settings.find(s => s.key === k)?.value || '').split(',').map(s => s.trim()).filter(Boolean);
+  const current = listOf(key);
+  const currentUsers = listOf(ukey);
   const all = [...new Set(roles.concat(current))];
+  const users = ures && ures.ok ? (await ures.json().catch(() => [])) : [];
+  const names = [...new Set((Array.isArray(users) ? users : []).filter(u => u.status === 'Active').map(u => u.username).filter(Boolean).concat(currentUsers))]
+    .sort((a, b) => a.localeCompare(b));
+  const has = (list, v) => list.some(c => c.toLowerCase() === v.toLowerCase());
   dialog(`Who sees ${cd.name}`, `<div class="dash-share">
-      <div class="form-group"><span class="form-label">Roles (none ticked: everyone)</span><div class="dash-chips">${all.map(r => `<label><input type="checkbox" data-drr-role="${esc(r)}"${current.some(c => c.toLowerCase() === r.toLowerCase()) ? ' checked' : ''}> ${esc(r)}</label>`).join('') || '<span class="dash-note">No roles found.</span>'}</div></div>
-    </div>`, null, { wide: false, ok: 'Save', onOk: async (b) => {
+      <p class="dash-note">None ticked: everyone</p>
+      <div class="form-group"><span class="form-label">Roles</span><div class="dash-chips">${all.map(r => `<label><input type="checkbox" data-drr-role="${esc(r)}"${has(current, r) ? ' checked' : ''}> ${esc(r)}</label>`).join('') || '<span class="dash-note">No roles found.</span>'}</div></div>
+      <div class="form-group"><span class="form-label">Users</span>${names.length > 12 ? '<input type="search" class="form-input" id="drr-find" placeholder="Find a user" aria-label="Find a user" autocomplete="off">' : ''}
+        <div class="dash-chips">${names.map(u => `<label><input type="checkbox" data-drr-user="${esc(u)}"${has(currentUsers, u) ? ' checked' : ''}> ${esc(u)}</label>`).join('') || '<span class="dash-note">No users found.</span>'}</div></div>
+    </div>`, (box) => {
+    const find = box.querySelector('#drr-find');
+    if (find) find.addEventListener('input', () => {
+      const q = find.value.trim().toLowerCase();
+      box.querySelectorAll('[data-drr-user]').forEach(i => { i.parentElement.hidden = q !== '' && !i.getAttribute('data-drr-user').toLowerCase().includes(q); });
+    });
+  }, { wide: false, ok: 'Save', onOk: async (b) => {
     const picked = [...b.querySelectorAll('[data-drr-role]:checked')].map(i => i.getAttribute('data-drr-role'));
-    const res = await apiFetch('/api/v1/admin/settings', { method: 'PUT', body: JSON.stringify({ [key]: picked.join(',') }) });
+    const pickedUsers = [...b.querySelectorAll('[data-drr-user]:checked')].map(i => i.getAttribute('data-drr-user'));
+    const res = await apiFetch('/api/v1/admin/settings', { method: 'PUT', body: JSON.stringify({ [key]: picked.join(','), [ukey]: pickedUsers.join(',') }) });
     if (!res || !res.ok) { await showApiError(res, 'The setting was not saved.'); return 'Not saved.'; }
-    showToast(picked.length ? `Shown to ${picked.join(', ')} and admins.` : 'Shown to everyone.', { variant: 'success' });
+    const who = picked.concat(pickedUsers);
+    showToast(who.length ? `Shown to ${who.join(', ')} and admins.` : 'Shown to everyone.', { variant: 'success' });
     return '';
   } });
 }

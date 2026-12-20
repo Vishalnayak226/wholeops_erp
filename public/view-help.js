@@ -282,6 +282,7 @@ async function renderHelpArticle(slug) {
         ${next ? `<a href="#" data-slug="${escapeHTMLText(next.slug)}">${escapeHTMLText(next.title)} &rarr;</a>` : '<span></span>'}
       </div>
     </footer>`;
+  addHeadingMarks(holder.querySelector('.kb-body'));
   holder.querySelectorAll('.kb-pager a[data-slug]').forEach(link => {
     link.addEventListener('click', event => { event.preventDefault(); openHelpArticle(link.getAttribute('data-slug')); });
   });
@@ -481,7 +482,24 @@ async function openHelpDrawer(screenID) {
     <h4 class="s-249d01">${escapeHTMLText(article.title)}</h4>
     <div class="kb-body">${helpSectionHTML(article.html, anchors)}</div>
     ${others.length > 0 ? `<p class="text-muted s-1b0f49">Also for this screen: ${others.map(s => `<a href="/help/${encodeURIComponent(s)}">${escapeHTMLText(titleOf(s))}</a>`).join(', ')}</p>` : ''}`;
+  addHeadingMarks(body.querySelector('.kb-body'));
   playHelpSteps(body);
+}
+
+// 591.2: each heading's "Copy link" mark is drawn here as an article is shown,
+// not stored with every heading in the embedded help (internal/kb/markdown.go):
+// 1,363 stored copies were 112 KB of its 2 MiB budget. Same mark as before.
+function addHeadingMarks(root) {
+  if (!root) return;
+  root.querySelectorAll('h1[id], h2[id], h3[id], h4[id], h5[id], h6[id]').forEach(head => {
+    if (head.querySelector('.kb-anchor')) return;
+    const mark = document.createElement('a');
+    mark.className = 'kb-anchor';
+    mark.setAttribute('href', '#' + head.id);
+    mark.setAttribute('aria-label', 'Copy link');
+    mark.textContent = '#';
+    head.append(' ', mark);
+  });
 }
 
 // helpSectionHTML keeps only the named sections of an article: each heading

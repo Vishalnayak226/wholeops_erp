@@ -298,7 +298,7 @@ func ListCustomDashboards(tenantID, userID, username, role string) ([]CustomDash
 		return nil, err
 	}
 	for _, rm := range ReadyMadeDashboards() {
-		if readyMadeVisibleTo(tenantID, rm.ReadyMade, role) {
+		if readyMadeVisibleTo(tenantID, rm.ReadyMade, userID, username, role) {
 			out = append(out, rm)
 		}
 	}
@@ -310,7 +310,7 @@ func ListCustomDashboards(tenantID, userID, username, role string) ([]CustomDash
 func GetCustomDashboardFor(tenantID, userID, username, role, id string) (CustomDashboard, error) {
 	if strings.HasPrefix(id, readyMadePrefix) {
 		for _, rm := range ReadyMadeDashboards() {
-			if rm.ID == id && readyMadeVisibleTo(tenantID, rm.ReadyMade, role) {
+			if rm.ID == id && readyMadeVisibleTo(tenantID, rm.ReadyMade, userID, username, role) {
 				return rm, nil
 			}
 		}
@@ -526,11 +526,27 @@ const SettingDashboardRefresh = "reports.dashboard_refresh_minutes"
 // role list (comma-separated).
 const SettingReadyDashboardRolesPrefix = "reports.ready_dashboard_roles."
 
+// 593.2 (owner, 2026-12-19: "User wise control required in dashboard"): a
+// second setting names users (their sign-in names) beside the roles. A user
+// sees the dashboard when their role or their name is listed; both blank
+// still means everyone.
+const SettingReadyDashboardUsersPrefix = "reports.ready_dashboard_users."
+
 // ReadyMadeRoles is the roles a ready-made dashboard is limited to (none:
-// everyone sees it).
+// everyone sees it, unless users are named).
 func ReadyMadeRoles(tenantID, key string) []string {
+	return settingList(tenantID, SettingReadyDashboardRolesPrefix+key)
+}
+
+// ReadyMadeUsers is the users a ready-made dashboard is shown to by name.
+func ReadyMadeUsers(tenantID, key string) []string {
+	return settingList(tenantID, SettingReadyDashboardUsersPrefix+key)
+}
+
+// settingList is a comma-separated setting as trimmed, non-blank entries.
+func settingList(tenantID, key string) []string {
 	var out []string
-	for _, r := range strings.Split(GetSettingString(tenantID, SettingReadyDashboardRolesPrefix+key), ",") {
+	for _, r := range strings.Split(GetSettingString(tenantID, key), ",") {
 		if r = strings.TrimSpace(r); r != "" {
 			out = append(out, r)
 		}
@@ -538,10 +554,16 @@ func ReadyMadeRoles(tenantID, key string) []string {
 	return out
 }
 
-// readyMadeVisibleTo: may role see the ready-made dashboard key?
-func readyMadeVisibleTo(tenantID, key, role string) bool {
-	roles := ReadyMadeRoles(tenantID, key)
-	return len(roles) == 0 || HasFullAccess(role) || containsFold(roles, role) || containsFold(roles, CanonicalRole(role))
+// readyMadeVisibleTo: may this user see the ready-made dashboard key?
+func readyMadeVisibleTo(tenantID, key, userID, username, role string) bool {
+	roles, users := ReadyMadeRoles(tenantID, key), ReadyMadeUsers(tenantID, key)
+	if (len(roles) == 0 && len(users) == 0) || HasFullAccess(role) {
+		return true
+	}
+	if containsFold(roles, role) || containsFold(roles, CanonicalRole(role)) {
+		return true
+	}
+	return (username != "" && containsFold(users, username)) || (userID != "" && containsFold(users, userID))
 }
 
 func init() {
@@ -555,7 +577,12 @@ func init() {
 		RegisterSetting(SettingDefinition{
 			Key: SettingReadyDashboardRolesPrefix + rm.ReadyMade, Module: "Reports",
 			Label: "Who sees the " + rm.Name + " dashboard", Type: SettingTypeString, Default: "",
-			Description: "Roles that see the ready-made " + rm.Name + " dashboard, comma-separated. Blank: every role that may read its records. Admins always see it.",
+			Description: "Roles that see the ready-made " + rm.Name + " dashboard, comma-separated. Blank, with no users named either: every role that may read its records. Admins always see it.",
+		})
+		RegisterSetting(SettingDefinition{
+			Key: SettingReadyDashboardUsersPrefix + rm.ReadyMade, Module: "Reports",
+			Label: "Users who see the " + rm.Name + " dashboard", Type: SettingTypeString, Default: "",
+			Description: "Users (sign-in names, comma-separated) who see the ready-made " + rm.Name + " dashboard whatever their role. Blank, with no roles named either: everyone. Admins always see it.",
 		})
 	}
 }

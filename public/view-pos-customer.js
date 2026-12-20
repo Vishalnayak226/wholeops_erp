@@ -77,7 +77,7 @@ export async function posLoadPoints() {
 // posCustomerSummary is the one line under the box (85.C5): who, their
 // number, and B2B when the bill will be a GST invoice.
 export function posCustomerSummary(code, shown) {
-  if (!code) return 'No customer attached.';
+  if (!code) return 'No customer'; // 595.1: on the Name label's line
   const c = attached && attached.id === code ? attached : null;
   if (c && c.walk_in) return 'Walk-in - no number taken. No points, not on the bill.';
   // 567.1: the Name, Mobile and GSTIN boxes already show these; the line adds

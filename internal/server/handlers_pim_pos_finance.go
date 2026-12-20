@@ -10,6 +10,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"log"
 	"net/http"
 	"strconv"
 	"strings"
@@ -578,6 +579,10 @@ func handleCheckout(w http.ResponseWriter, r *http.Request) {
 		// Stage 49.5.6a: such a sale is no longer posted here - it is held
 		// for validation (holdOfflineSale) and posts from POS > Offline Sales.
 		OfflineSynced bool `json:"offline_synced"`
+		// ReplacesBill (595.5): Bill again - the cancelled bill this sale
+		// replaces. Stored on the cart with the request; linked once the sale
+		// is paid (LinkReplacementBill).
+		ReplacesBill string `json:"replaces_bill,omitempty"`
 		// SoldAt (49.5.6a): when the till queued the sale, as it says.
 		SoldAt string `json:"sold_at"`
 		// OfflineBillNumber (76.10): the number the till gave the sale from
@@ -1537,6 +1542,13 @@ func handleCheckout(w http.ResponseWriter, r *http.Request) {
 	if engines.RoleMaySeeCost(role) {
 		response["cost_total"] = outcome.CostTotal
 	}
+	// 595.5: a Bill again sale is linked to the cancelled bill it replaces.
+	// The sale stands whatever the link says; a link refused is only logged.
+	if req.ReplacesBill != "" {
+		if err := engines.LinkReplacementBill(tenantID, r.Header.Get("Resolved-Username"), req.CartNumber); err != nil {
+			log.Printf("[pos] bill %s: replaces %s not linked: %v", req.CartNumber, req.ReplacesBill, err)
+		}
+	}
 	_ = json.NewEncoder(w).Encode(response)
 }
 
@@ -1687,6 +1699,11 @@ func handlePOSPaymentConfirm(w http.ResponseWriter, r *http.Request) {
 	}
 	if engines.RoleMaySeeCost(role) {
 		response["cost_total"] = outcome.CostTotal
+	}
+	// 595.5: a Bill again sale paid on the card terminal is linked here, from
+	// the replaces_bill its cart carries.
+	if err := engines.LinkReplacementBill(tenantID, r.Header.Get("Resolved-Username"), req.CartNumber); err != nil {
+		log.Printf("[pos] bill %s: replaced bill not linked: %v", req.CartNumber, err)
 	}
 	_ = json.NewEncoder(w).Encode(response)
 }

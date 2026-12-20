@@ -73,7 +73,8 @@ what happened.
 |---|---|
 | A draft is wrong | Open it, change it, save |
 | It is waiting for approval and it is wrong | Ask the manager to reject it. Then fix it |
-| The bill is wrong, today, and only the way of paying | **Edit payment** on the bill, before the till closes |
+| The bill is wrong, today, and only the way of paying, the salesman or the remarks | **Edit bill** on the bill, before the till closes |
+| The discount or an item on today's bill is wrong | **Fix items or discount** in Sales History, then **Bill again** |
 | I sold the wrong item | Take a return, then make a new bill |
 | The receipt has a wrong number | Open it and click **Correct** |
 | The stock number is wrong | Make a **Stock Adjustment** with the reason |

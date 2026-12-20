@@ -910,31 +910,39 @@ function renderPOComposer(panel) {
       </div>
     </div>
 
-    <div class="txn-head">
-      ${editing ? `<div class="form-group">
+    <!-- 594.1: one small row. Like last time and the store line sit on the
+         label line (txn-label-row), so every box is a label over an input. -->
+    <div class="txn-head txn-head-line">
+      ${editing ? `<div class="form-group txn-head-narrow">
         <label class="form-label" for="po-number">PO Number</label>
         <input type="text" id="po-number" class="form-input" readonly tabindex="-1" value="${escapeHTMLText(d.po_number || d.id)}" title="Editing keeps the same PO number">
-      </div>` : autoNumberField('PO Number', 'PO', '100%')}
-      <div class="form-group">
-        <label class="form-label" for="po-vendor">Vendor</label>
-        <input type="text" id="po-vendor" class="form-input" autocomplete="off" placeholder="Click to choose, or type to search">
-        ${editing ? '' : '<button type="button" class="btn btn-sm btn-outline" id="po-like-last">Like last time</button>'}
+      </div>` : autoNumberField('PO Number', 'PO', '100%').replace('class="form-group', 'class="form-group txn-head-narrow')}
+      <div class="form-group txn-head-wide">
+        <div class="txn-label-row">
+          <label class="form-label" for="po-vendor">Vendor</label>
+          ${editing ? '' : '<button type="button" class="link-btn" id="po-like-last">Like last time</button>'}
+        </div>
+        <input type="text" id="po-vendor" class="form-input" autocomplete="off" placeholder="Choose or type">
       </div>
-      <div class="form-group">
-        <label class="form-label" for="po-location">Billing address</label>
-        <input type="text" id="po-location" class="form-input" placeholder="Pick a store or warehouse" value="${escapeHTMLText(d.location)}">
-        <div class="txn-hint" id="po-bill-addr"></div>
+      <div class="form-group txn-head-wide">
+        <div class="txn-label-row">
+          <label class="form-label" for="po-location">Bill to</label>
+          <div class="txn-hint" id="po-bill-addr"></div>
+        </div>
+        <input type="text" id="po-location" class="form-input" placeholder="Store or warehouse" value="${escapeHTMLText(d.location)}">
       </div>
-      <div class="form-group">
-        <label class="form-label" for="po-warehouse">Shipping address</label>
-        <input type="text" id="po-warehouse" class="form-input" placeholder="Where the goods are delivered" value="${escapeHTMLText(d.target_warehouse)}">
-        <div class="txn-hint" id="po-ship-addr"></div>
+      <div class="form-group txn-head-wide">
+        <div class="txn-label-row">
+          <label class="form-label" for="po-warehouse">Ship to</label>
+          <div class="txn-hint" id="po-ship-addr"></div>
+        </div>
+        <input type="text" id="po-warehouse" class="form-input" placeholder="Store or warehouse" value="${escapeHTMLText(d.target_warehouse)}">
       </div>
       <div class="form-group hidden" id="po-retro-box">
-        <label class="form-label" for="po-retro-grn">Received before PO: receipt</label>
+        <label class="form-label" for="po-retro-grn" title="Received before PO: receipt">Received before PO</label>
         <input type="text" id="po-retro-grn" class="form-input" autocomplete="off" value="${escapeHTMLText(d.retro_grn_id || '')}">
       </div>
-      <div class="form-group">
+      <div class="form-group txn-head-narrow">
         <label class="form-label" for="po-kind">Type</label>
         <select id="po-kind" class="form-input">
           <option value="">Goods</option>
@@ -945,21 +953,21 @@ function renderPOComposer(panel) {
         <label class="form-label" for="po-contract">Contract</label>
         <input type="text" id="po-contract" class="form-input" autocomplete="off" value="${escapeHTMLText(d.contract || '')}">
       </div>
-      <div class="form-group">
+      <div class="form-group txn-head-mid">
         <label class="form-label" for="po-expected">Expected delivery</label>
         <input type="date" id="po-expected" class="form-input" value="${escapeHTMLText(d.expected_delivery_date || '')}">
       </div>
       <div class="form-group">
-        <label class="form-label" for="po-gst-mode">GST treatment of purchase price</label>
+        <label class="form-label" for="po-gst-mode" title="GST treatment of purchase price">GST in price</label>
         <select id="po-gst-mode" class="form-input">
           <option value="">Tenant default</option>
-          <option value="Exclusive"${d.gst_mode === 'Exclusive' ? ' selected' : ''}>Exclusive &mdash; GST added on top</option>
-          <option value="Inclusive"${d.gst_mode === 'Inclusive' ? ' selected' : ''}>Inclusive &mdash; price already has GST</option>
+          <option value="Exclusive"${d.gst_mode === 'Exclusive' ? ' selected' : ''}>Exclusive &mdash; GST on top</option>
+          <option value="Inclusive"${d.gst_mode === 'Inclusive' ? ' selected' : ''}>Inclusive &mdash; has GST</option>
         </select>
       </div>
       <!-- 410.2: the order discount, % and amount, in one cell. -->
-      <div class="form-group">
-        <label class="form-label" for="po-disc-pct">Order discount % · amount</label>
+      <div class="form-group txn-head-mid">
+        <label class="form-label" for="po-disc-pct">Order discount</label>
         <div class="txn-pair">
           <input type="number" id="po-disc-pct" class="form-input num" min="0" max="100" step="0.01" placeholder="%" aria-label="Order discount %" value="${escapeHTMLText(d.order_discount_pct)}">
           <input type="number" id="po-disc-amt" class="form-input num" min="0" step="0.01" placeholder="Amount" aria-label="Order discount amount" value="${escapeHTMLText(d.order_discount_amt)}">

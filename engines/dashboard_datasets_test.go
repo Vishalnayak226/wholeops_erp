@@ -127,7 +127,7 @@ func TestStage1001DashboardDatasets(t *testing.T) {
 	if err != nil || len(lines.Rows) != 1 || lines.Rows[0]["sum_qty"] != 4.0 || lines.Rows[0]["sum_value"] != 2003.0 {
 		t.Errorf("sales lines total the bills' lines (4 units, 2003): %+v %v", lines.Rows, err)
 	}
-	if ds := ListDashboardDatasets("Cashier", nil); len(ds) == 0 {
+	if ds := ListDashboardDatasets(tenantID, "Cashier", nil); len(ds) == 0 {
 		t.Errorf("the list is offered")
 	} else {
 		for _, d := range ds {

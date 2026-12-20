@@ -1330,8 +1330,9 @@ function openOMSOrderEdit(orderID, order, onSaved) {
 // down the same road as a Myntra one.
 // ---------------------------------------------------------------------------
 let manualOrderLines = [{ sku: '', qty: '', unit_price: '' }];
-// 556.14: money beside the items, GST included. Discount comes off the items.
-const MO_CHARGES = [['discount', 'Discount'], ['shipping', 'Shipping'], ['packing', 'Packing'], ['cod', 'COD charge']];
+// 556.14: money beside the items, GST included. The bill discount comes off the
+// items; 597.1: as a % (the server works it out) or an amount, the till's pick.
+const MO_CHARGES = [['shipping', 'Shipping'], ['packing', 'Packing'], ['cod', 'COD charge']];
 let manualOrderNeedReason = false; // 148.26: a refused below-floor rate opens a reason box per line
 
 function renderManualOrderPanel(panel) {
@@ -1394,12 +1395,18 @@ function renderManualOrderPanel(panel) {
         <tbody id="mo-lines-body"></tbody>
       </table>
     </div>
-    <div class="po-header-grid s-4c0544" id="mo-charges">
-      ${MO_CHARGES.map(([key, label]) => `<div class="form-group${key === 'cod' ? ' hidden' : ''}"><label class="form-label" for="mo-c-${key}">${label}</label>
-        <input type="number" id="mo-c-${key}" class="form-input num" min="0" step="0.01" inputmode="decimal" data-mo-charge="${key}"></div>`).join('')}
+    <!-- 597.2: the money under the items, as a bill: each row's amount on the right adds up to the Total. -->
+    <div class="mo-bill" id="mo-bill">
+      <div class="mo-bill-row"><span>Items</span><span></span><b id="mo-b-goods">0.00</b></div>
+      <div class="mo-bill-row"><label for="mo-c-discount">Bill discount</label>
+        <span class="mo-bill-in"><input type="number" id="mo-c-discount" class="form-input num" min="0" step="0.01" inputmode="decimal"><select id="mo-disc-mode" class="form-input" aria-label="Discount as"><option value="pct">%</option><option value="amt">Rs</option></select></span>
+        <b id="mo-b-discount"></b></div>
+      ${MO_CHARGES.map(([key, label]) => `<div class="mo-bill-row${key === 'cod' ? ' hidden' : ''}"><label for="mo-c-${key}">${label}</label>
+        <span class="mo-bill-in"><input type="number" id="mo-c-${key}" class="form-input num" min="0" step="0.01" inputmode="decimal" data-mo-charge="${key}"></span>
+        <b id="mo-b-${key}"></b></div>`).join('')}
+      <div class="mo-bill-row mo-bill-total" id="mo-hint"><span>Total</span><span></span><b id="mo-b-total">0.00</b></div>
     </div>
-    <div class="po-footer">
-      <div class="po-total-hint" id="mo-hint"></div>
+    <div class="po-footer mo-footer">
       <div class="po-actions">
         <div id="mo-error" class="login-error hidden"></div>
         <button class="btn btn-primary" id="mo-create">Create Order</button>
@@ -1410,11 +1417,11 @@ function renderManualOrderPanel(panel) {
   const payment = document.getElementById('mo-payment');
   payment.addEventListener('change', () => {
     const box = document.getElementById('mo-c-cod');
-    box.closest('.form-group').classList.toggle('hidden', payment.value !== 'COD');
+    box.closest('.mo-bill-row').classList.toggle('hidden', payment.value !== 'COD');
     if (payment.value !== 'COD') box.value = '';
     showManualOrderTotal();
   });
-  panel.querySelector('#mo-charges').addEventListener('input', showManualOrderTotal);
+  ['input', 'change'].forEach(ev => panel.querySelector('#mo-bill').addEventListener(ev, showManualOrderTotal));
   panel.querySelector('#mo-lines-body').addEventListener('change', showManualOrderTotal);
   document.getElementById('mo-add-line').addEventListener('click', () => {
     manualOrderLines.push({ sku: '', qty: '', unit_price: '' });
@@ -1438,12 +1445,22 @@ function renderManualOrderPanel(panel) {
   }
 }
 
-const manualOrderCharges = () => Object.fromEntries(MO_CHARGES.map(([key]) => [key, Number(document.getElementById(`mo-c-${key}`)?.value) || 0]));
+// The charges as the order takes them: the bill discount goes as a % or an amount (597.1).
+function manualOrderCharges() {
+  const c = Object.fromEntries(MO_CHARGES.map(([key]) => [key, Number(document.getElementById(`mo-c-${key}`)?.value) || 0]));
+  const off = Number(document.getElementById('mo-c-discount')?.value) || 0, pct = document.getElementById('mo-disc-mode')?.value !== 'amt';
+  return { ...c, discount: pct ? 0 : off, discount_pct: pct ? off : 0 };
+}
 function showManualOrderTotal() {
-  const hint = document.getElementById('mo-hint');
-  if (!hint) return;
+  if (!document.getElementById('mo-bill')) return;
   const goods = manualOrderLines.reduce((n, l) => n + (Number(l.qty) || 0) * (Number(l.unit_price) || 0), 0), c = manualOrderCharges();
-  hint.innerHTML = goods > 0 ? `Total <strong>${formatMoney(goods - c.discount + c.shipping + c.packing + c.cod)}</strong>` : '';
+  // The server works out a % the same way, to the paisa, on the goods (order_charges.go).
+  const off = c.discount_pct > 0 ? Math.round(goods * c.discount_pct) / 100 : c.discount;
+  const put = (id, v, sign) => { const el = document.getElementById(id); if (el) el.textContent = v > 0 ? `${sign}${formatMoney(v)}` : ''; };
+  document.getElementById('mo-b-goods').textContent = formatMoney(goods);
+  put('mo-b-discount', off, '- ');
+  MO_CHARGES.forEach(([key]) => put(`mo-b-${key}`, c[key], '+ '));
+  document.getElementById('mo-b-total').textContent = formatMoney(Math.max(goods - off + c.shipping + c.packing + c.cod, 0));
 }
 
 function renderManualOrderLines() {
@@ -2059,7 +2076,7 @@ export { renderOMSWorkbenchView, loadOMSBundleOperations, runOMSBundleOperation,
 function omsOrderCharges(o) {
   const s = o.charge_split || {}, part = (label, v) => (Number(v) > 0 ? [`${label} ${formatMoney(v)}`] : []);
   const parts = [...(s.packing || s.cod ? [...part('shipping', s.shipping), ...part('packing', s.packing), ...part('COD charge', s.cod)] : part('shipping', o.shipping_charge)).map(t => `+ ${t}`),
-    ...part('after discount', o.order_discount)];
+    ...part(Number(o.order_discount_pct) > 0 ? `after ${Number(o.order_discount_pct)}% discount` : 'after discount', o.order_discount)]; // 597.1
   return parts.length ? `<div class="oms-channel-ref">${parts.map(escapeHTMLText).join('<br>')}</div>` : '';
 }
 

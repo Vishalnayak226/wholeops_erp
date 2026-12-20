@@ -118,6 +118,9 @@ func claimCourierBooking(tenantID, provider, bookingID, remoteShipmentID string,
 	if existing := courierDataString(data, "provider_awb"); existing != "" {
 		return courierBookingClaim{}, CourierAWB{AWB: existing, TrackingNumber: courierDataString(data, "tracking_number"), RemoteShipmentID: courierDataString(data, "remote_shipment_id")}, nil
 	}
+	if data["awb_by_hand"] == true { // 598.1: booked at the courier already, under the AWB typed
+		return courierBookingClaim{}, CourierAWB{}, fmt.Errorf("booking %s has AWB %s typed by hand - cancel it and book again to send it to %s", bookingID, courierDataString(data, "awb_number"), provider)
+	}
 	c := courierBookingClaim{schema: schema, data: data, ref: courierDataString(data, "courier_reference")}
 	if c.ref == "" {
 		c.ref = bookingID

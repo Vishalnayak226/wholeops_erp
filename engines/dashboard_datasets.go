@@ -393,8 +393,11 @@ func DashboardDatasetByKey(key string) (DashboardDataset, bool) {
 // ListDashboardDatasets is the list as a viewer may see it: datasets whose
 // record type they may read (canRead, the caller's permission check), money
 // fields marked hidden when their role may not see money.
-func ListDashboardDatasets(role string, canRead func(doctype string) bool) []DashboardDataset {
+// 593.4: and without the fields of a kind hidden from the role (vendor names,
+// cost price, customer details).
+func ListDashboardDatasets(tenantID, role string, canRead func(doctype string) bool) []DashboardDataset {
 	seesMoney := RoleSeesMoney(role)
+	hidden := RoleHiddenData(tenantID, role)
 	out := []DashboardDataset{}
 	for _, d := range dashboardDatasets {
 		if !d.ReadableBy(canRead) {
@@ -403,7 +406,7 @@ func ListDashboardDatasets(role string, canRead func(doctype string) bool) []Das
 		c := d
 		c.Fields = nil
 		for _, fl := range d.Fields {
-			if fl.Money && !seesMoney {
+			if (fl.Money && !seesMoney) || datasetFieldHidden(fl, hidden) {
 				continue
 			}
 			c.Fields = append(c.Fields, fl)
@@ -570,6 +573,23 @@ func RunDatasetQuery(tenantID string, v DatasetViewer, q DatasetQuery) (DatasetR
 	}
 	if !ds.ReadableBy(canRead) {
 		return DatasetResult{}, datasetError("your role may not read " + ds.Label)
+	}
+	// 593.4: a field of a kind hidden from the role is refused whatever asks
+	// (a shared or ready-made dashboard's widget, the export, the digest), and
+	// before the cache below, so an admin's cached answer never reaches them.
+	if h := RoleHiddenData(tenantID, v.Role); h.any() {
+		names := append([]string{}, q.GroupBy...)
+		for _, m := range q.Measures {
+			names = append(names, m.Field, m.Of)
+		}
+		for _, fi := range q.Filters {
+			names = append(names, fi.Field)
+		}
+		for _, name := range names {
+			if fl, ok := ds.field(name); ok && name != "" && datasetFieldHidden(fl, h) {
+				return DatasetResult{}, datasetError(fl.Label + " is not shown to your role")
+			}
+		}
 	}
 	partsKey := ""
 	if len(ds.parts) > 0 {
