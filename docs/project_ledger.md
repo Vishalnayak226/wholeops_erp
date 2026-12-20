@@ -49,6 +49,14 @@ Started as a static, client-side HTML dashboard. Brand/Style data lived in a moc
 > semicolon or colon and at 32 characters, so that part is read whole: "the till bill flows to its paper",
 > not "a refused page never prints tags twice". The Release click stops on a heading that breaks this (576.2).
 
+## 717. "once all work done, Commit and push and release" - 0.53.0 live on app and minn (2026-12-20, ask 601, Wait, push, and release)
+
+- **Waited:** ask 595 was still building at the ask; the release started once its records were in (12:44). Ask 604's open part is a Guide run on minn waiting for the owner, with nothing in the tree.
+- **What went live:** asks 591-599 (§708-§716): help text at 89% of its budget, the side menu showing its own row, dashboard dropdowns, the one-row PO header and till, Edit bill on sale and return bills by role, smaller headers, % discount on the bill, a typed courier AWB, and no half-done hand over.
+- **Release:** 0.53.0 = 35b0961, GitHub run 50596263238 green, main moved. G6b: two new signed-in routes for correcting a return bill, no high-risk change. The Releases row reads "One-row till and Edit bill · No half-done hand over · Type the courier's AWB on Ship +6 more".
+- **Deploy:** no migration, no client record changed; app and minn answer 0.53.0; rollback copy `/opt/erp/rollback_20261220_140145`. Still near limits: help search index 96% (ask 605 trims it), server binary 94%.
+- Item ids: micro_checklist 601.1.
+
 ## 716. "change ui. plan & tell me. bill levl wil come up & walin & edit will be icon next to customer edit required if did mistake. role wise both sale & return. wrong % or tender etc. remarks" - one-row till and Edit bill (2026-12-20, ask 595, Cash tender vs cash received difference; public/view-pos.js, public/view-pos-extras.js, public/view-sales-history.js, public/txn-screen.css, engines/pos_bill_correct.go, engines/pos_bill_replace.go, engines/pos_return_correct.go)
 
 - **Planned, then built on "yes build all recommended"**, with the owner's own layout for the top row and *"reset can go up"* (595.6).
