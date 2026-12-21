@@ -54,6 +54,7 @@ Started as a static, client-side HTML dashboard. Brand/Style data lived in a moc
 - minn's DP27 driver refused 31 of 79 sticker runs on 2026-12-18 and 19 under PrintBridge 0.3.5. A page refused once stays refused for that whole print job; a fresh job usually goes through.
 - **PrintBridge 0.3.6:** a refused run on a label printer goes page by page, each page as its own held job with up to 12 fresh tries, and nothing is let go until every page is in. A run that loses a page for good, or is not in after 24 seconds, is deleted whole and says nothing printed, so Retry is safe.
 - **Checked:** on the DP27 driver, one 3-page job and three 1-page jobs send the same bytes; with 30% of pages refused on purpose no run failed. The cause on minn's PC is not known, so 623.1 stays open until minn's next sticker runs.
+- **Live 2026-12-21:** 0.54.1 (10c038e) on app and minn, with only the three PrintBridge files; no migration and no client data change. A PC updates itself the next time an ERP page opens on it.
 
 ## 731. "once all done, push and release" / "before release check all the work than release. It should be 0 athan it should release and publish" / "once all done push & release" - 0.54.0 live on app and minn (2026-12-21, ask 611, Bulk push and release; engines/procurement_company_use_test.go)
 
