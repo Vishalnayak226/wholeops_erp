@@ -311,6 +311,9 @@ func reportCellText(v interface{}) string {
 // as 9.88E+09, so such a column stays text in the Excel download.
 var reportCodeColumnWords = []string{"code", "barcode", "ean", "sku", "phone", "mobile", "pin", "gstin", "pan", "hsn", "no", "no.", "number", "id", "account", "ifsc", "ref", "reference", "upc", "imei", "serial"}
 
+// IsCodeColumn is the same question for an Excel template's columns.
+func IsCodeColumn(label string) bool { return reportCodeColumn(label) }
+
 func reportCodeColumn(label string) bool {
 	for _, w := range strings.Fields(strings.ToLower(strings.NewReplacer("_", " ", "/", " ", "#", " no ").Replace(label))) {
 		for _, c := range reportCodeColumnWords {

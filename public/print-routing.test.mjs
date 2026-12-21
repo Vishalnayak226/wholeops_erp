@@ -25,9 +25,9 @@ globalThis.window = {
   },
 };
 
-const { chosenPrinter, installedHere, queuesFor, printOn, choosePrinter } = await import('./print-routing.js');
+const { chosenPrinter, installedHere, queuesFor, printOn, choosePrinter, warmPrinting, forgetPrinters } = await import('./print-routing.js');
 
-const reset = () => Object.assign(tray, { connected: true, printers: ['Microsoft Print to PDF', 'DP27 Label Printer (Copy 1)'], fails: false });
+const reset = () => { forgetPrinters(); Object.assign(tray, { connected: true, printers: ['Microsoft Print to PDF', 'DP27 Label Printer (Copy 1)'], fails: false }); };
 
 test('a store default this computer does not have is not chosen', async () => {
   reset();
@@ -37,7 +37,7 @@ test('a store default this computer does not have is not chosen', async () => {
 
 test('a printer this computer has is chosen, whatever the case of its name', async () => {
   reset();
-  tray.printers = ['microsoft print to pdf', 'ld0801 label printer'];
+  tray.printers = ['microsoft print to pdf', 'ld0801 label printer']; forgetPrinters();
   assert.equal(await installedHere(storeDefault), true);
   assert.deepEqual(await chosenPrinter('Sticker'), storeDefault);
 });
@@ -61,15 +61,15 @@ test('a record with no Windows printer name is left to the Printer Not Mapped me
 // minn's DP27 lost "(Copy 1)" on 2026-12-04 and every print was pinned on the
 // other queue; any queue of the printer is that printer.
 const dp27 = { code: 'PRI00001', os_printer_name: 'DP27 Label Printer (Copy 1)', printer_language: 'PDF' };
-const both = () => Object.assign(tray, { connected: true, fails: false, refuse: {}, sent: [], printers: ['DP27 Label Printer', 'Microsoft Print to PDF', 'DP27 Label Printer (Copy 1)'] });
+const both = () => { forgetPrinters(); Object.assign(tray, { connected: true, fails: false, refuse: {}, sent: [], printers: ['DP27 Label Printer', 'Microsoft Print to PDF', 'DP27 Label Printer (Copy 1)'] }); };
 const forget = () => Object.keys(stored).filter(k => k.startsWith('erp_print_queue:')).forEach(k => delete stored[k]);
 
 test('another queue of the same printer counts as installed', async () => {
   reset(); tray.printers = ['Microsoft Print to PDF', 'DP27 Label Printer'];
   assert.equal(await installedHere(dp27), true);
-  tray.printers = ['Microsoft Print to PDF', 'DP27 Label Printer (Copy 2)'];
+  tray.printers = ['Microsoft Print to PDF', 'DP27 Label Printer (Copy 2)']; forgetPrinters();
   assert.equal(await installedHere({ os_printer_name: 'DP27 Label Printer' }), true);
-  tray.printers = ['Microsoft Print to PDF', 'DP270 Label Printer'];
+  tray.printers = ['Microsoft Print to PDF', 'DP270 Label Printer']; forgetPrinters();
   assert.equal(await installedHere(dp27), false);
 });
 
@@ -78,7 +78,7 @@ test("a printer's queues: the record's own first, then the one that last printed
   assert.deepEqual(await queuesFor(dp27), ['DP27 Label Printer (Copy 1)', 'DP27 Label Printer']);
   stored['erp_print_queue:dp27 label printer'] = 'DP27 Label Printer';
   assert.deepEqual(await queuesFor(dp27), ['DP27 Label Printer', 'DP27 Label Printer (Copy 1)']);
-  forget(); tray.printers = ['Microsoft Print to PDF'];
+  forget(); tray.printers = ['Microsoft Print to PDF']; forgetPrinters();
   assert.deepEqual(await queuesFor(dp27), ['DP27 Label Printer (Copy 1)'], 'none listed: the record name, and the print says what is wrong');
 });
 
@@ -133,4 +133,35 @@ test('two queues of one label printer are one choice: picked without asking', as
   const post = JSON.parse(api.calls.find(c => c.init && c.init.method === 'POST').init.body);
   assert.equal(post.os_printer_name, 'DP27 Label Printer');
   api.printer = storeDefault;
+});
+
+// 621.2: each read of the printer list needs the server's signature, 0.4 s a
+// trip for minn, and one bill read it three times.
+test('one bill reads this computer\'s printers once, and a warmed one asks nothing more', async () => {
+  reset(); tray.printers = ['LD0801 Label Printer']; api.printer = storeDefault; api.calls = [];
+  let reads = 0;
+  const list = window.PrintAgent.listOSPrinters;
+  window.PrintAgent.listOSPrinters = async () => { reads++; return list(); };
+  window.agentTryConnect = async () => true;
+  try {
+    await warmPrinting('Receipt', 'S00001');
+    assert.deepEqual([reads, api.calls.length], [1, 1]);
+    const p = await chosenPrinter('Receipt', 'S00001');
+    assert.equal(await installedHere(p), true);
+    await printOn(p, [{}], 1);
+    assert.deepEqual([reads, api.calls.length], [1, 1]);
+    await chosenPrinter('Sticker', 'S00001'); // another kind is asked for
+    assert.equal(api.calls.length, 2);
+  } finally { window.PrintAgent.listOSPrinters = list; }
+});
+
+test('a printer plugged in or moved since the list was read is still found', async () => {
+  reset(); tray.sent = []; tray.refuse = {};
+  assert.equal(await installedHere(storeDefault), false);
+  tray.printers = ['LD0801 Label Printer'];
+  assert.equal(await installedHere(storeDefault), true); // "not here" reads again
+  tray.printers = ['LD0801 Label Printer (Copy 1)'];
+  tray.refuse['LD0801 Label Printer'] = ['Cannot find printer with name "LD0801 Label Printer"'];
+  assert.equal(await printOn(storeDefault, [{}], 1), 'LD0801 Label Printer (Copy 1)');
+  assert.deepEqual(tray.sent, ['LD0801 Label Printer', 'LD0801 Label Printer (Copy 1)']);
 });

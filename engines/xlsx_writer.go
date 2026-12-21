@@ -63,6 +63,9 @@ type XLSXSheet struct {
 	FreezeRows  int
 	Validations []XLSXListValidation
 	DateOrder   string // how Date cells read; day first when empty
+	// TextCols (ask 625) are the columns, zero-based, Excel keeps as typed: a
+	// barcode's leading zero stays and a long number is not rounded.
+	TextCols map[int]bool
 }
 
 // xlsxDateStyles are the cell styles 7-12, one per date format above.
@@ -181,9 +184,10 @@ func WriteXLSXBook(sheets []XLSXSheet) ([]byte, error) {
 		{"xl/_rels/workbook.xml.rels", wbRels.String()},
 		// cellXfs: 0 text, 1 bold, 2 number, 3 bold number, 4 hint (small
 		// grey italic), 5 header (bold on grey), 6 plain number (General),
-		// 7-12 dates: day, month, year first, each without and with the time.
+		// 7-12 dates: day, month, year first, each without and with the time,
+		// 13 a text column (@).
 		{"xl/styles.xml", `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
-<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><numFmts count="7"><numFmt numFmtId="164" formatCode="#,##0.00"/><numFmt numFmtId="165" formatCode="dd\/mm\/yyyy"/><numFmt numFmtId="166" formatCode="dd\/mm\/yyyy hh:mm"/><numFmt numFmtId="167" formatCode="mm\/dd\/yyyy"/><numFmt numFmtId="168" formatCode="mm\/dd\/yyyy hh:mm"/><numFmt numFmtId="169" formatCode="yyyy\/mm\/dd"/><numFmt numFmtId="170" formatCode="yyyy\/mm\/dd hh:mm"/></numFmts><fonts count="3"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font><font><i/><sz val="9"/><color rgb="FF6B7280"/><name val="Calibri"/></font></fonts><fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FFE5E7EB"/><bgColor indexed="64"/></patternFill></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="13"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyAlignment="1"><alignment vertical="center" wrapText="1"/></xf><xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1" applyAlignment="1"><alignment vertical="center" wrapText="1"/></xf><xf numFmtId="164" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1" applyAlignment="1"><alignment vertical="center"/></xf><xf numFmtId="164" fontId="1" fillId="0" borderId="0" xfId="0" applyNumberFormat="1" applyFont="1" applyAlignment="1"><alignment vertical="center"/></xf><xf numFmtId="0" fontId="2" fillId="0" borderId="0" xfId="0" applyFont="1" applyAlignment="1"><alignment vertical="top" wrapText="1"/></xf><xf numFmtId="0" fontId="1" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1" applyAlignment="1"><alignment vertical="center" wrapText="1"/></xf><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyAlignment="1"><alignment vertical="center"/></xf>` + xlsxDateStyles + `</cellXfs></styleSheet>`},
+<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><numFmts count="7"><numFmt numFmtId="164" formatCode="#,##0.00"/><numFmt numFmtId="165" formatCode="dd\/mm\/yyyy"/><numFmt numFmtId="166" formatCode="dd\/mm\/yyyy hh:mm"/><numFmt numFmtId="167" formatCode="mm\/dd\/yyyy"/><numFmt numFmtId="168" formatCode="mm\/dd\/yyyy hh:mm"/><numFmt numFmtId="169" formatCode="yyyy\/mm\/dd"/><numFmt numFmtId="170" formatCode="yyyy\/mm\/dd hh:mm"/></numFmts><fonts count="3"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font><font><i/><sz val="9"/><color rgb="FF6B7280"/><name val="Calibri"/></font></fonts><fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FFE5E7EB"/><bgColor indexed="64"/></patternFill></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="14"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyAlignment="1"><alignment vertical="center" wrapText="1"/></xf><xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1" applyAlignment="1"><alignment vertical="center" wrapText="1"/></xf><xf numFmtId="164" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1" applyAlignment="1"><alignment vertical="center"/></xf><xf numFmtId="164" fontId="1" fillId="0" borderId="0" xfId="0" applyNumberFormat="1" applyFont="1" applyAlignment="1"><alignment vertical="center"/></xf><xf numFmtId="0" fontId="2" fillId="0" borderId="0" xfId="0" applyFont="1" applyAlignment="1"><alignment vertical="top" wrapText="1"/></xf><xf numFmtId="0" fontId="1" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1" applyAlignment="1"><alignment vertical="center" wrapText="1"/></xf><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyAlignment="1"><alignment vertical="center"/></xf>` + xlsxDateStyles + `<xf numFmtId="49" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1" applyAlignment="1"><alignment vertical="center" wrapText="1"/></xf></cellXfs></styleSheet>`},
 	}
 	for _, st := range steps {
 		if err := put(st.name, st.body); err != nil {
@@ -204,7 +208,11 @@ func WriteXLSXBook(sheets []XLSXSheet) ([]byte, error) {
 		if len(s.ColWidths) > 0 {
 			sh.WriteString("<cols>")
 			for c, w := range s.ColWidths {
-				fmt.Fprintf(&sh, `<col min="%d" max="%d" width="%.2f" customWidth="1"/>`, c+1, c+1, w)
+				text := ""
+				if s.TextCols[c] {
+					text = ` style="13"`
+				}
+				fmt.Fprintf(&sh, `<col min="%d" max="%d" width="%.2f"%s customWidth="1"/>`, c+1, c+1, w, text)
 			}
 			sh.WriteString("</cols>")
 		}
@@ -225,6 +233,8 @@ func WriteXLSXBook(sheets []XLSXSheet) ([]byte, error) {
 					style = 4
 				case cell.Bold:
 					style = 1
+				case s.TextCols[c]:
+					style = 13
 				}
 				if cell.Date {
 					dateStyle := map[string]int{DateOrderMDY: 9, DateOrderYMD: 11}[s.DateOrder]
@@ -275,6 +285,16 @@ func WriteXLSXBook(sheets []XLSXSheet) ([]byte, error) {
 		}
 		if count > 0 {
 			fmt.Fprintf(&sh, `<dataValidations count="%d">%s</dataValidations>`, count, dv.String())
+		}
+		// No "number stored as text" warning on every cell of a text column.
+		text := []string{}
+		for c := range s.ColWidths {
+			if s.TextCols[c] {
+				text = append(text, fmt.Sprintf("%[1]s1:%[1]s1048576", xlsxColName(c)))
+			}
+		}
+		if len(text) > 0 {
+			fmt.Fprintf(&sh, `<ignoredErrors><ignoredError sqref="%s" numberStoredAsText="1"/></ignoredErrors>`, strings.Join(text, " "))
 		}
 		if hasImages {
 			sh.WriteString(`<drawing r:id="rId1"/>`)

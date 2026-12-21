@@ -4,6 +4,7 @@ import (
 	"context"
 	"database/sql"
 	"fmt"
+	"slices"
 	"strings"
 	"testing"
 	"time"
@@ -157,6 +158,71 @@ func TestMyTasksListsOnlyTheCallersOwnTasks(t *testing.T) {
 			}
 		}
 	})
+}
+
+// 622.1: the button's list and the page's Today start at the business's
+// midnight, by the day a task ended. Every source of the list is held to it.
+func TestMyTasksTodayStartsAtMidnight(t *testing.T) {
+	db.InitDB(testConnStr())
+	tenantID := "default"
+	schema, err := db.GetTenantSchema(tenantID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	const taskType = "test-6221-task"
+	RegisterUserTask(taskType, "Test task", "admin")
+	me := fmt.Sprintf("t6221-%d", time.Now().UnixNano())
+	exec := func(q string, args ...interface{}) {
+		t.Helper()
+		if _, err := db.DB.Exec(fmt.Sprintf(q, schema), args...); err != nil {
+			t.Fatal(err)
+		}
+	}
+	exec(`INSERT INTO %s.users (id, username, password_hash, role, status, location_code) VALUES ($1, $1, 'x', $2, 'Active', 'HO')`, me, RoleSuperAdmin)
+	t.Cleanup(func() {
+		db.DB.Exec(fmt.Sprintf(`DELETE FROM %s.async_jobs WHERE actor = $1`, schema), me)
+		db.DB.Exec(fmt.Sprintf(`DELETE FROM %s.documents WHERE created_by = $1`, schema), me)
+		db.DB.Exec(fmt.Sprintf(`DELETE FROM %s.users WHERE id = $1`, schema), me)
+	})
+
+	midnight := BusinessDayStart(time.Now())
+	before, dayBefore := midnight.Add(-time.Minute), midnight.Add(-2*time.Hour)
+	job := func(id, status string, created time.Time, ended interface{}) {
+		t.Helper()
+		exec(`INSERT INTO %s.async_jobs (id, job_type, status, actor, created_at, started_at, completed_at) VALUES ($1, $2, $3, $4, $5, $5, $6)`,
+			me+id, taskType, status, me, created, ended)
+	}
+	doc := func(id, doctype, data, status string, created, updated time.Time) {
+		t.Helper()
+		exec(`INSERT INTO %s.documents (id, doctype, data, status, created_by, created_at, updated_at)
+			VALUES ($1, $2, $3, $4, $5, $6::timestamptz::timestamp, $7::timestamptz::timestamp)`, me+id, doctype, data, status, me, created, updated)
+	}
+	upload := fmt.Sprintf(`{"doctype_name": %q, "file_name": "po.xlsx"}`, BulkPurchaseDoctype)
+	job("-yesterday", "Succeeded", dayBefore, before)
+	job("-overnight", "Succeeded", before, midnight)
+	job("-running", "Leased", dayBefore, nil)
+	doc("-exp-yesterday", "ReportExportJob", `{"report_id": "x"}`, "Completed", dayBefore, before)
+	doc("-exp-overnight", "ReportExportJob", `{"report_id": "x"}`, "Completed", before, midnight)
+	doc("-up-yesterday", "ImportJob", upload, "Completed", dayBefore, before)
+	doc("-up-overnight", "ImportJob", upload, "Completed", before, midnight)
+	doc("-up-cut-off", "ImportJob", upload, "Running", midnight.AddDate(0, 0, -3), midnight.AddDate(0, 0, -3))
+
+	today := "export:-exp-overnight job:-overnight job:-running upload:-up-overnight"
+	week := "export:-exp-overnight export:-exp-yesterday job:-overnight job:-running job:-yesterday upload:-up-cut-off upload:-up-overnight upload:-up-yesterday"
+	for days, want := range map[int]string{0: today, 1: today, 7: week} {
+		list, err := ListMyTasksFor(tenantID, me, TaskQuery{Days: days})
+		if err != nil {
+			t.Fatal(err)
+		}
+		got := []string{}
+		for _, task := range list {
+			got = append(got, strings.Replace(task.ID, me, "", 1))
+		}
+		slices.Sort(got)
+		if s := strings.Join(got, " "); s != want {
+			t.Errorf("Days %d lists\n  %s\nwant\n  %s", days, s, want)
+		}
+	}
 }
 
 func TestMyTaskStateAndTimeLeft(t *testing.T) {

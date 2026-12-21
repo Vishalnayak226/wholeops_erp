@@ -74,7 +74,7 @@ var portableTerminalStatuses = []string{"Succeeded", "DeadLettered", "Cancelled"
 
 var portableConfigTables = map[string]bool{
 	"prefix_configs": true, "sequence_counters": true, "dynamic_labels": true, "doctype_meta": true, "doctype_fields": true,
-	"role_permissions": true, "gl_accounts": true, "feature_flags": true, "system_settings": true, "module_entitlements": true,
+	"role_permissions": true, "role_access": true, "gl_accounts": true, "feature_flags": true, "system_settings": true, "module_entitlements": true,
 	"extension_hooks": true, "field_permissions": true, "approval_rules": true, "loyalty_tier_rules": true,
 	"accounting_periods": true, "tenant_limits": true, "stock_locations": true, "stock_location_defaults": true, "industry_lock": true,
 }

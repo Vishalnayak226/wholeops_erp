@@ -43,6 +43,8 @@ var readOnlyOpen = map[string]bool{
 	"POST /api/v1/procurement/purchase-order/preview":     true,
 	"POST /api/v1/procurement/bulk-upload/preview":        true,
 	"POST /api/v1/sales/bulk-upload/preview":              true,
+	"POST /api/v1/pos/bulk-bills/check":                   true, // ask 625: changes nothing
+	"POST /api/v1/pos/bulk-bills/{id}/check":              true,
 	"POST /api/v1/pim/product-sheet/preview":              true,
 	"POST /api/v1/pim/import/{doctype}/preview":           true,
 	"POST /api/v1/pim/import-templates/{id}/preview":      true,

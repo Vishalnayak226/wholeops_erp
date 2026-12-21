@@ -20,7 +20,7 @@ applies_to: source registries; not release acceptance
 # Error code reference (part 4)
 
 This page continues the [error code reference](error-code-reference.md), which
-lists every area and explains how to read a code. It holds **310** codes, from
+lists every area and explains how to read a code. It holds **311** codes, from
 POS / Offline & Cash Drawer to WMS / Logistics.
 
 ## Contents
@@ -40,7 +40,7 @@ POS / Offline & Cash Drawer to WMS / Logistics.
 - [RFQ](#rfq) - 6 codes
 - [Reports](#reports) - 3 codes
 - [Reports & Exports](#reports-exports) - 8 codes
-- [SaaS / Multi-Tenant](#saas-multi-tenant) - 8 codes
+- [SaaS / Multi-Tenant](#saas-multi-tenant) - 9 codes
 - [Sales / POS](#sales-pos) - 40 codes
 - [Sales Return](#sales-return) - 9 codes
 - [Security](#security) - 10 codes
@@ -300,6 +300,7 @@ POS / Offline & Cash Drawer to WMS / Logistics.
 | `SAAS-0193` | Subscription limit exceeded | Your plan limit has been reached. Please upgrade or disable unused records. | Upgrade plan or reduce usage. | High | 422 |
 | `SAAS-0194` | Industry switch blocked after transactions | Industry profile cannot be changed after transactions are posted. | Create a new tenant or archive data before switching. | High | 409 |
 | `SAAS-0195` | Tenant version mismatch | Tenant schema version does not match the running application version. Please run migration or rollback. | Contact tech admin to migrate or rollback. | High | 200 |
+| `SAAS-1770` | The platform operator's bill, receipt or billing details refused: a missing name, charge or amount, a GSTIN, SAC or date that is not valid, a payment above the balance, or a cancelled bill | This could not be saved. | Correct what the reason names and save again. | Medium | 422 |
 
 ## Sales / POS
 

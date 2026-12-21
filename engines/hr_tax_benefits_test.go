@@ -261,7 +261,7 @@ func TestSalaryRevisionAppliesFromEffectiveDateWhenApproved(t *testing.T) {
 
 func TestSalaryRevisionHiddenFromStoreManagerAndCashier(t *testing.T) {
 	for _, role := range []string{"Store Manager", "Cashier"} {
-		if p := sensitiveFieldPolicy(role, "SalaryRevision")["basic"]; p.AllowRead || p.AllowWrite {
+		if p := sensitiveFieldPolicy("", role, "SalaryRevision")["basic"]; p.AllowRead || p.AllowWrite {
 			t.Errorf("%s may read a salary revision's basic", role)
 		}
 	}

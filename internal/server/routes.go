@@ -514,6 +514,7 @@ func registerRoutes() {
 	http.HandleFunc("POST /api/v1/pos/lost-sales", apiMiddleware(handlePOSLostSale))
 	http.HandleFunc("GET /api/v1/admin/roles", apiMiddleware(handleListRoles))
 	http.HandleFunc("GET /api/v1/admin/roles/landing", apiMiddleware(handleRoleLanding))
+	http.HandleFunc("GET /api/v1/admin/roles/access", apiMiddleware(handleRoleAccess)) // 617.3
 	http.HandleFunc("POST /api/v1/admin/roles/landing", apiMiddleware(handleRoleLanding))
 	// Stage 57.17: create a role before anyone holds it, so an admin can set
 	// up "Purchase Clerk" and its permissions first and then assign people.
@@ -896,6 +897,15 @@ func registerRoutes() {
 	http.HandleFunc("GET /api/v1/pos/offline-sales/{id}", apiMiddleware(handleGetOfflineSale))
 	http.HandleFunc("POST /api/v1/pos/offline-sales/{id}/validate", apiMiddleware(handleValidateOfflineSale))
 	http.HandleFunc("POST /api/v1/pos/offline-sales/{id}/reject", apiMiddleware(handleRejectOfflineSale))
+	// Ask 625: many bills from one Excel file, billed one after another (pos_bulk_bills.go).
+	http.HandleFunc("GET /api/v1/pos/bulk-bills/template", apiMiddleware(handlePOSBulkBillsTemplate))
+	http.HandleFunc("POST /api/v1/pos/bulk-bills/check", apiMiddleware(handlePOSBulkBillsCheck))
+	http.HandleFunc("GET /api/v1/pos/bulk-bills/check/{id}", apiMiddleware(handlePOSBulkBillsCheckStatus))
+	http.HandleFunc("GET /api/v1/pos/bulk-bills", apiMiddleware(handlePOSBulkBillsRuns))
+	http.HandleFunc("POST /api/v1/pos/bulk-bills", apiMiddleware(handlePOSBulkBillsStart))
+	http.HandleFunc("GET /api/v1/pos/bulk-bills/{id}", apiMiddleware(handlePOSBulkBillsRun))
+	http.HandleFunc("POST /api/v1/pos/bulk-bills/{id}/check", apiMiddleware(handlePOSBulkBillsCheckRun))
+	http.HandleFunc("POST /api/v1/pos/bulk-bills/{id}/stop", apiMiddleware(handlePOSBulkBillsStop))
 	// Stage 30.7: read-only offer preview for the POS cart. Checkout
 	// re-evaluates server-side regardless, so this never sets the price.
 	http.HandleFunc("POST /api/v1/pos/offers/preview", apiMiddleware(handlePOSOffersPreview))
@@ -1943,6 +1953,17 @@ func registerRoutes() {
 	http.HandleFunc("GET /api/v1/platform/tenants/{tenant}/attribute-library", apiMiddleware(handleAttributeLibrary))          // Stage 81
 	http.HandleFunc("POST /api/v1/platform/tenants/{tenant}/attribute-library", apiMiddleware(handleApplyAttributeLibrary))    // Stage 81
 	http.HandleFunc("POST /api/v1/platform/tenants/{tenant}/attribute-library/rules", apiMiddleware(handleApplyCategoryRules)) // 168.12
+	// Ask 626: the operator's own bills to clients, with receipts.
+	http.HandleFunc("GET /api/v1/platform/billing/profile", apiMiddleware(handlePlatformBillingProfile))
+	http.HandleFunc("POST /api/v1/platform/billing/profile", apiMiddleware(handleSavePlatformBillingProfile))
+	http.HandleFunc("GET /api/v1/platform/billing/clients", apiMiddleware(handlePlatformBillClients))
+	http.HandleFunc("GET /api/v1/platform/billing/clients/{tenant}", apiMiddleware(handlePlatformBillClient))
+	http.HandleFunc("GET /api/v1/platform/billing/bills", apiMiddleware(handlePlatformBills))
+	http.HandleFunc("POST /api/v1/platform/billing/bills", apiMiddleware(commandKeyed("platform-bill", handleCreatePlatformBill)))
+	http.HandleFunc("GET /api/v1/platform/billing/bills/{id}", apiMiddleware(handlePlatformBill))
+	http.HandleFunc("POST /api/v1/platform/billing/bills/{id}/payments", apiMiddleware(commandKeyed("platform-bill-payment", handleAddPlatformBillPayment)))
+	http.HandleFunc("POST /api/v1/platform/billing/bills/{id}/cancel", apiMiddleware(handleCancelPlatformBill))
+	http.HandleFunc("POST /api/v1/platform/billing/payments/{id}/cancel", apiMiddleware(handleCancelPlatformBillPayment))
 	http.HandleFunc("GET /api/v1/platform/tenants/{tenant}/tables", apiMiddleware(handlePlatformTables))
 	http.HandleFunc("GET /api/v1/platform/tenants/{tenant}/tables/{table}", apiMiddleware(handlePlatformRows))
 	http.HandleFunc("POST /api/v1/platform/tenants/{tenant}/tables/{table}/row", apiMiddleware(handlePlatformUpdateRow))

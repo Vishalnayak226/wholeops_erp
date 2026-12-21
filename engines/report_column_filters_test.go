@@ -135,7 +135,7 @@ func TestReportColumnViewPage(t *testing.T) {
 func TestReportColumnViewAfterMasking(t *testing.T) {
 	cols := []ReportColumn{{Key: "sku", Label: "SKU"}, {Key: "cost", Label: "Cost", Sensitive: true}}
 	rows := []map[string]interface{}{{"sku": "B", "cost": 50.0}, {"sku": "A", "cost": 900.0}, {"sku": "C", "cost": 10.0}}
-	shown := maskSensitiveColumns(cols, rows, RoleCashier)
+	shown := maskSensitiveColumns("", cols, rows, RoleCashier)
 	if find, _ := takeReportView(map[string]string{"col.cost": "900"}, cols); len(cutReportView(shown, cols, true, nil, find)) != 0 {
 		t.Fatal("a masked cost was found by its value")
 	}

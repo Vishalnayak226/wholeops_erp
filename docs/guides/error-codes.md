@@ -9,7 +9,7 @@
 
 Every error dialog in the app shows a code like `GLOBAL-0001`. Look it up here.
 
-There are **1087** codes. Each row says what the user is shown, what to do about
+There are **1088** codes. Each row says what the user is shown, what to do about
 it, and how serious it is.
 
 **How to read an error dialog** - it has up to three lines: the *headline* (the
@@ -94,7 +94,7 @@ fix. See the [user guide, §12](user-guide-store-app-and-help.md#12-if-you-get-l
 - [RFQ](#rfq) - 6 codes
 - [Reports](#reports) - 3 codes
 - [Reports & Exports](#reports--exports) - 8 codes
-- [SaaS / Multi-Tenant](#saas--multi-tenant) - 8 codes
+- [SaaS / Multi-Tenant](#saas--multi-tenant) - 9 codes
 - [Sales / POS](#sales--pos) - 40 codes
 - [Sales Return](#sales-return) - 9 codes
 - [Security](#security) - 10 codes
@@ -1428,6 +1428,7 @@ fix. See the [user guide, §12](user-guide-store-app-and-help.md#12-if-you-get-l
 | `SAAS-0193` | Subscription limit exceeded | Your plan limit has been reached. Please upgrade or disable unused records. | Upgrade plan or reduce usage. | High | 422 |
 | `SAAS-0194` | Industry switch blocked after transactions | Industry profile cannot be changed after transactions are posted. | Create a new tenant or archive data before switching. | High | 409 |
 | `SAAS-0195` | Tenant version mismatch | Tenant schema version does not match the running application version. Please run migration or rollback. | Contact tech admin to migrate or rollback. | High | 200 |
+| `SAAS-1770` | The platform operator's bill, receipt or billing details refused: a missing name, charge or amount, a GSTIN, SAC or date that is not valid, a payment above the balance, or a cancelled bill | This could not be saved. | Correct what the reason names and save again. | Medium | 422 |
 
 ## Sales / POS
 

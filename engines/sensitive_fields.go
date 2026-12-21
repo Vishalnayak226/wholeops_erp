@@ -98,14 +98,14 @@ type sensitiveFieldRule struct {
 	// role. Tokens are minted and rotated by their own commands.
 	HiddenFromAll bool
 	// HolderCapability (278.2) also gives read and write to every role whose
-	// template holds this route capability, so the role allowed to run a
-	// job's routes can see and key that job's fields.
+	// template or ticks (617.3) hold this route capability, so the role allowed
+	// to run a job's routes can see and key that job's fields.
 	HolderCapability string
 }
 
 // ruleAllows reports a role's read and write on one rule, Super Admin aside.
-func ruleAllows(rule sensitiveFieldRule, role string) (read, write bool) {
-	if rule.HolderCapability != "" && RoleHasCapability(role, rule.HolderCapability) {
+func ruleAllows(tenantID string, rule sensitiveFieldRule, role string) (read, write bool) {
+	if rule.HolderCapability != "" && RoleMayUseRight(tenantID, role, rule.HolderCapability) {
 		return true, true
 	}
 	return roleListAllows(rule.ReadRoles, role), roleListAllows(rule.WriteRoles, role)
@@ -303,11 +303,11 @@ func RoleMaySeeCost(role string) bool {
 }
 
 // RoleMaySeePay is the same question for pay: the rule Payslip amounts follow.
-func RoleMaySeePay(role string) bool {
+func RoleMaySeePay(tenantID, role string) bool {
 	if HasFullAccess(role) {
 		return true
 	}
-	read, _ := ruleAllows(payrollRule(""), role)
+	read, _ := ruleAllows(tenantID, payrollRule(""), role)
 	return read
 }
 
@@ -332,7 +332,7 @@ func roleListAllows(allowed []string, role string) bool {
 //
 // Read and write are decided independently, so a write-only secret and a
 // read-only cost field both express correctly.
-func sensitiveFieldPolicy(role, doctype string) map[string]FieldPermission {
+func sensitiveFieldPolicy(tenantID, role, doctype string) map[string]FieldPermission {
 	rules, ok := sensitiveFields[doctype]
 	if !ok {
 		return nil
@@ -346,7 +346,7 @@ func sensitiveFieldPolicy(role, doctype string) map[string]FieldPermission {
 			}
 			continue
 		}
-		read, write := ruleAllows(rule, role)
+		read, write := ruleAllows(tenantID, rule, role)
 		if read && write {
 			continue
 		}
@@ -418,7 +418,7 @@ type SensitiveFieldAccess struct {
 // and why" for every sensitive field on it. Super Admin sees everything and
 // the reason still says why the field is sensitive, rather than the list
 // coming back empty and looking like the doctype has no sensitive fields.
-func ExplainSensitiveFields(role, doctype string) []SensitiveFieldAccess {
+func ExplainSensitiveFields(tenantID, role, doctype string) []SensitiveFieldAccess {
 	rules, ok := sensitiveFields[doctype]
 	if !ok {
 		return nil
@@ -434,7 +434,7 @@ func ExplainSensitiveFields(role, doctype string) []SensitiveFieldAccess {
 		if superAdmin && !rule.HiddenFromAll {
 			access.CanRead, access.CanWrite = true, true
 		} else {
-			access.CanRead, access.CanWrite = ruleAllows(rule, role)
+			access.CanRead, access.CanWrite = ruleAllows(tenantID, rule, role)
 		}
 		out = append(out, access)
 	}

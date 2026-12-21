@@ -26,6 +26,9 @@ const BulkPurchaseDoctype = "BulkPurchase"
 // BulkSalesDoctype files a Sales Upload from Excel run (Stage 142.3) the same way.
 const BulkSalesDoctype = "BulkSales"
 
+// PosBulkBillsDoctype files a POS > Bulk Billing run (ask 625) the same way.
+const PosBulkBillsDoctype = "PosBulkBills"
+
 // setupWorkbookStaleAfter: a run still "Running" this long after its last
 // progress write was cut off (the server restarted mid-run). Re-uploading
 // the same file finishes it, since applying a workbook twice changes nothing

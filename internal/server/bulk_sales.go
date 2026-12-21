@@ -257,7 +257,7 @@ func newBSRun(c *swCaller, apply bool) (*bsRun, error) {
 	if err != nil {
 		return nil, err
 	}
-	canPost, _, _ := checkRouteCapability("POST /api/v1/finance/sales-invoice/{id}/post", c.role)
+	canPost, _, _ := routeAllowed(c.tenantID, "POST /api/v1/finance/sales-invoice/{id}/post", c.role)
 	return &bsRun{sw: sw, apply: apply, canPost: canPost, res: &bsResult{Customers: []*bsRowOut{}, Invoices: []*bsInvoiceOut{}, CanPost: canPost},
 		customers: map[string]string{}, custRows: map[string]*bsCustomerIn{}, custErr: map[string]string{}, perms: map[string]bool{}, storeState: map[string]string{}}, nil
 }
@@ -630,10 +630,11 @@ func (b *bsRun) resolveLine(l *bsLine) error {
 	if l.storeCode, err = b.storeCode(l.Store); err != nil {
 		return err
 	}
-	item, err := engines.ResolveItemBySKU(b.sw.c.tenantID, l.Barcode)
+	item, code, err := engines.ResolveUploadedItem(b.sw.c.tenantID, l.Barcode)
 	if err != nil {
 		return fmt.Errorf("no item has the barcode or code %q", l.Barcode)
 	}
+	l.Barcode = code // with the zeros Excel dropped (ask 625)
 	if item.Status != "" && item.Status != "Active" {
 		return fmt.Errorf("item %s (%s) is %s, not Active", swText(item.Data["code"]), l.Barcode, item.Status)
 	}

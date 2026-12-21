@@ -16,8 +16,8 @@ superseded_by: none
 section: Module Handbooks
 order: 90
 summary: For whoever runs the platform - every client on one page, which release is live and what number it carries, pausing a client or giving it a free trial, and repairing a record in any client with the Data Console.
-screens: [control-panel, platform-console, tenant-entitlements, tenant-usage]
-screen_sections: [control-panel=the-control-panel,platform-console=the-data-console,tenant-entitlements=tenant-entitlements,tenant-usage=tenant-usage]
+screens: [control-panel, platform-console, tenant-entitlements, tenant-usage, client-billing]
+screen_sections: [control-panel=the-control-panel,platform-console=the-data-console,tenant-entitlements=tenant-entitlements,tenant-usage=tenant-usage,client-billing=client-bills]
 topic_type: how-to
 module: platform
 task: Run the platform for every client
@@ -143,6 +143,37 @@ client's Activity Log as `PLATFORM_DATA_EDIT`, with the before and after values.
 To find the log behind a client's problem, open its `system_error_logs` table
 in the console and search by the correlation id the user saw in the error
 dialog. `audit_logs` holds every change.
+
+## Client bills
+
+> [!WHAT]
+> Your own bills to clients, with receipts, for the ERP, cloud hosting, AI
+> images or anything else. Only a platform operator sees them.
+
+> [!WHY]
+> A client gets a standard business bill to print or keep as a PDF, and you
+> see who still owes what.
+
+> [!USECASE]
+> At month end you open last month's bill for a client, click **Copy**, change
+> the cloud amount, save, and send the PDF. When the money arrives you add the
+> payment and send its receipt.
+
+> [!HOW]
+
+1. Once: open **Settings → Platform → My billing details**, fill your business
+   name, address and bank, and click **Save**. GSTIN can stay blank.
+2. Open **Client bills** and click **+ New bill**.
+3. Type the **Client**, click **+ ERP**, **+ Cloud**, **+ AI images** or
+   **+ Other**, and type each **Amount**.
+4. If the client has paid, pick how under **Payment**.
+5. Click **Save bill**, then **Print** or **PDF**.
+6. Later, open the bill and click **Add payment**. Each payment has its own
+   receipt to print.
+
+A saved bill is not edited: **Cancel bill** keeps its number, and **Copy**
+makes a new one. Once your GSTIN is saved, new bills are tax invoices with
+CGST and SGST, or IGST for another State.
 
 ## Tenant Entitlements
 

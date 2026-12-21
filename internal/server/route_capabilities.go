@@ -219,6 +219,7 @@ var routeCapabilities = map[string]RouteClassification{
 	"GET /api/v1/admin/roles":                                          {LevelAdmin, "admin.roles"},
 	"GET /api/v1/admin/roles/stores":                                   {LevelAdmin, "admin.roles"},
 	"GET /api/v1/admin/roles/landing":                                  {LevelAdmin, "admin.roles"},
+	"GET /api/v1/admin/roles/access":                                   {LevelAdmin, "admin.roles"}, // 617.3
 	"GET /api/v1/admin/sod-conflicts":                                  {LevelAdmin, "admin.sod-conflicts"},
 	"POST /api/v1/admin/role-templates/apply":                          {LevelAdmin, "admin.role-templates"},
 	"POST /api/v1/admin/role-templates/revert":                         {LevelAdmin, "admin.role-templates"},
@@ -1146,6 +1147,14 @@ var routeCapabilities = map[string]RouteClassification{
 	"GET /api/v1/pos/offline-sales/{id}":                            {LevelAuthenticated, "pos.offline_validate"},
 	"POST /api/v1/pos/offline-sales/{id}/validate":                  {LevelAuthenticated, "pos.offline_validate"},
 	"POST /api/v1/pos/offline-sales/{id}/reject":                    {LevelAuthenticated, "pos.offline_validate"},
+	"GET /api/v1/pos/bulk-bills/template":                           {LevelAuthenticated, "pos.default"}, // ask 625, the till's own rule in handler
+	"POST /api/v1/pos/bulk-bills/check":                             {LevelAuthenticated, "pos.default"},
+	"GET /api/v1/pos/bulk-bills/check/{id}":                         {LevelAuthenticated, "pos.default"},
+	"GET /api/v1/pos/bulk-bills":                                    {LevelAuthenticated, "pos.default"},
+	"POST /api/v1/pos/bulk-bills":                                   {LevelAuthenticated, "pos.default"},
+	"GET /api/v1/pos/bulk-bills/{id}":                               {LevelAuthenticated, "pos.default"},
+	"POST /api/v1/pos/bulk-bills/{id}/check":                        {LevelAuthenticated, "pos.default"},
+	"POST /api/v1/pos/bulk-bills/{id}/stop":                         {LevelAuthenticated, "pos.default"},
 	"POST /api/v1/pos/session/close":                                {LevelAuthenticated, "pos.default"},
 	"POST /api/v1/pos/session/open":                                 {LevelAuthenticated, "pos.default"},
 	"POST /api/v1/print/qz/log":                                     {LevelAuthenticated, "stickers.default"},
@@ -1371,6 +1380,16 @@ var routeCapabilities = map[string]RouteClassification{
 	"GET /api/v1/platform/tenants/{tenant}/attribute-library":        {LevelAdmin, "platform.console"},
 	"POST /api/v1/platform/tenants/{tenant}/attribute-library":       {LevelAdmin, "platform.console"},
 	"POST /api/v1/platform/tenants/{tenant}/attribute-library/rules": {LevelAdmin, "platform.console"},
+	"GET /api/v1/platform/billing/profile":                           {LevelAdmin, "platform.console"}, // ask 626
+	"POST /api/v1/platform/billing/profile":                          {LevelAdmin, "platform.console"},
+	"GET /api/v1/platform/billing/clients":                           {LevelAdmin, "platform.console"},
+	"GET /api/v1/platform/billing/clients/{tenant}":                  {LevelAdmin, "platform.console"},
+	"GET /api/v1/platform/billing/bills":                             {LevelAdmin, "platform.console"},
+	"POST /api/v1/platform/billing/bills":                            {LevelAdmin, "platform.console"},
+	"GET /api/v1/platform/billing/bills/{id}":                        {LevelAdmin, "platform.console"},
+	"POST /api/v1/platform/billing/bills/{id}/payments":              {LevelAdmin, "platform.console"},
+	"POST /api/v1/platform/billing/bills/{id}/cancel":                {LevelAdmin, "platform.console"},
+	"POST /api/v1/platform/billing/payments/{id}/cancel":             {LevelAdmin, "platform.console"},
 	"GET /api/v1/platform/tenants/{tenant}/tables":                   {LevelAdmin, "platform.console"},
 	"GET /api/v1/platform/tenants/{tenant}/tables/{table}":           {LevelAdmin, "platform.console"},
 	"POST /api/v1/platform/tenants/{tenant}/tables/{table}/row":      {LevelAdmin, "platform.console"},
@@ -1540,10 +1559,28 @@ var capabilityRoleAllowlist = func() map[string][]string {
 	return out
 }()
 
-// checkRouteCapability is called from apiMiddleware once role is resolved.
-// ok=false means the caller is not authorized; msg names why, for the
-// GLOBAL-0011 "Permission denied" response's audit log line.
+// routeAllowed is called from apiMiddleware once role is resolved: what the
+// role's template gives, with the rights and screens ticked for the role on this
+// client on top (617.3, engines/role_access.go).
+func routeAllowed(tenantID, pattern, role string) (ok bool, classification RouteClassification, found bool) {
+	return routeCheck(pattern, role, func(right string) (allowed, set bool) {
+		if engines.RoleMayCallRoute(tenantID, role, pattern) {
+			return true, true
+		}
+		return engines.RoleRightTick(tenantID, role, right)
+	})
+}
+
+// checkRouteCapability is the same by template alone, for a question about a
+// role rather than a request (the page inventory, the contract tests).
 func checkRouteCapability(pattern string, role string) (ok bool, classification RouteClassification, found bool) {
+	return routeCheck(pattern, role, func(string) (bool, bool) { return false, false })
+}
+
+// routeCheck is the one rule both read. tick answers for a right ticked, or
+// refused, for the role itself. ok=false means the caller is not authorized; msg names why, for the
+// GLOBAL-0011 "Permission denied" response's audit log line.
+func routeCheck(pattern string, role string, tick func(right string) (allowed, set bool)) (ok bool, classification RouteClassification, found bool) {
 	classification, found = routeCapabilities[pattern]
 	if !found {
 		// No registered classification for a route that reached this check
@@ -1564,13 +1601,22 @@ func checkRouteCapability(pattern string, role string) (ok bool, classification 
 		// Stage 132.15: a role template may hold one admin capability by
 		// name (Setup Operator: admin.setup-workbook, admin.settings) - that
 		// capability's routes only, never the admin level as a whole.
-		return engines.HasFullAccess(role) || engines.RoleHasCapability(role, classification.Capability), classification, true
+		if engines.HasFullAccess(role) {
+			return true, classification, true
+		}
+		if allowed, set := tick(classification.Capability); set {
+			return allowed, classification, true
+		}
+		return engines.RoleHasCapability(role, classification.Capability), classification, true
 	default: // LevelAuthenticated, LevelBackground
 		// 168.4: an outside Supplier reaches only the shell calls and the portal.
 		if engines.IsSupplierRole(role) && !supplierCapabilities[classification.Capability] && !supplierRoutes[pattern] {
 			return false, classification, true
 		}
 		if allowed, restricted := capabilityRoleAllowlist[classification.Capability]; restricted {
+			if given, set := tick(classification.Capability); set {
+				return given, classification, true
+			}
 			for _, want := range allowed {
 				// engines.RoleSuperAdmin in an allowlist means "either
 				// spelling" (IsSuperAdmin accepts the legacy "HR/Admin"

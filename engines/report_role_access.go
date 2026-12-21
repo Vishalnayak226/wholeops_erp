@@ -26,6 +26,9 @@
 //   - Any other report needs a read on one of its module's documents. A master
 //     list alone does not count: the Item tick a till uses must not open every
 //     Inventory report (the same trap 609.2 found in the sidebar).
+//   - 617.3: a report ticked, or refused, for the role by itself on the role page
+//     follows that tick before any of these. What a ticked screen lends the role
+//     does not count here: one screen gives one screen.
 //   - A cross-module report (the Reports area: MIS, exceptions, admin) that
 //     names no record type stays open to every role, as the Reports menu is.
 
@@ -39,8 +42,10 @@ import (
 
 // ReportAccess is what one role may run on one client.
 type ReportAccess struct {
-	role string
-	full bool
+	tenantID, role string
+	full           bool
+	// ticks: the role's own tick per report (617.3).
+	ticks *roleTicks
 	// reads: record type -> the role reads it.
 	reads map[string]bool
 	// documents: module key -> the role reads one of its documents (a
@@ -86,12 +91,15 @@ var reportReadTypes = map[string][]string{
 // (Administrator, Admin) needs no query; it still meets the report's own right
 // (finance.statements, audit.logs) through reportRightAllows.
 func ReportAccessFor(tenantID, role string) (ReportAccess, error) {
-	a := ReportAccess{role: role, full: HasFullAccess(role), reads: map[string]bool{}, documents: map[string]bool{}, moduleOf: map[string]string{}}
+	a := ReportAccess{tenantID: tenantID, role: role, ticks: noTicks, full: HasFullAccess(role), reads: map[string]bool{}, documents: map[string]bool{}, moduleOf: map[string]string{}}
 	if a.full {
 		return a, nil
 	}
 	schema, err := db.GetTenantSchema(tenantID)
 	if err != nil {
+		return a, err
+	}
+	if a.ticks, err = roleTicksFor(tenantID, role); err != nil {
 		return a, err
 	}
 	// The same rows RoleMayOnDoctype reads, for every record type at once.
@@ -130,7 +138,22 @@ func ReportReadTypes(def ReportDefinition) []string {
 
 // Allows says whether the role may see and run the report.
 func (a ReportAccess) Allows(def ReportDefinition) bool {
-	if !reportRightAllows(def, a.role) {
+	if on, set := a.ticks.reports[def.ID]; set {
+		return on
+	}
+	if a.ticks.drawn[def.ID] {
+		return true // the screen the role was given draws it
+	}
+	if on, set := a.ticks.screens["menu-reports"]; set && !on {
+		return false // Reports refused to the role: only a report ticked for it is left
+	}
+	return a.follows(def)
+}
+
+// follows is Allows without the report's own tick: what the role's record
+// types and rights give.
+func (a ReportAccess) follows(def ReportDefinition) bool {
+	if !reportRightAllows(a.tenantID, def, a.role) {
 		return false
 	}
 	if a.full || reportCarriesRight(def) {

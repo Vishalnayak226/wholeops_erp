@@ -1,0 +1,38 @@
+/* 626.1 (ask 626): the operator's Client bills and My billing details pages. */
+.cb-form { padding: 16px 20px; display: flex; flex-direction: column; gap: 16px; }
+.cb-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; align-items: start; }
+.cb-fields .form-group { margin: 0; min-width: 0; }
+.cb-fields .cb-wide { grid-column: span 2; }
+.cb-fields textarea { resize: vertical; }
+.cb-add { display: flex; flex-wrap: wrap; gap: 8px; }
+.cb-lines td { vertical-align: middle; }
+.cb-lines .form-input, .cb-lines .form-select { padding: 6px 8px; }
+.cb-lines [data-f="description"] { min-width: 200px; }
+.cb-lines [data-f="sac"] { width: 96px; }
+.cb-lines [data-f="qty"] { width: 72px; text-align: right; }
+.cb-lines [data-f="rate"] { width: 130px; text-align: right; }
+.cb-lines [data-f="gst_rate"] { width: 84px; }
+.cb-totals { margin-left: auto; display: grid; grid-template-columns: auto auto; gap: 4px 24px; text-align: right; }
+.cb-totals strong { font-size: 18px; }
+.cb-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.cb-actions .badge { margin-right: 8px; }
+.cb-note { color: var(--text-muted); }
+.cb-setup { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; padding: 12px 20px; margin-bottom: 12px; }
+.cb-preview { background: var(--surface-subtle); padding: 16px; display: flex; flex-direction: column; align-items: center; gap: 16px; overflow: hidden; }
+.cb-page { overflow: hidden; background: #fff; box-shadow: var(--shadow-md); flex: none; }
+.cb-page > .tdp-page { transform-origin: top left; }
+/* The phone rule caps every sized box in a panel; the page is scaled instead. */
+.table-panel .cb-page > .tdp-page { max-width: none !important; }
+@media (max-width: 640px) {
+  .cb-fields .cb-wide { grid-column: auto; }
+  .cb-form { padding: 12px; }
+  /* A charge is a card: its name on one line, the numbers under it. */
+  .cb-lines, .cb-lines tbody { display: block; }
+  .cb-lines thead { display: none; }
+  .cb-lines tbody tr { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 12px 0; border-bottom: 1px solid var(--border-color); }
+  .cb-lines tbody td { display: block; padding: 0; border: 0; text-align: left; }
+  .cb-lines tbody td[data-l]::before { content: attr(data-l); display: block; font-size: 12px; color: var(--text-muted); margin-bottom: 4px; }
+  .cb-lines tbody td:first-child { grid-column: 1 / -1; }
+  .cb-lines tbody td:last-child { text-align: right; align-self: end; }
+  .cb-lines tbody td .form-input, .cb-lines tbody td .form-select { width: 100%; min-width: 0; }
+}

@@ -488,7 +488,7 @@ func escposColumns(widthMM string) int {
 func receiptDiscountLabel(key string) string {
 	switch key {
 	case DiscountManualItem:
-		return "Manual item (in price)"
+		return "Item discount (in price)"
 	case DiscountReturnRedemption:
 		return "Return redemption"
 	default:
@@ -709,23 +709,26 @@ func BuildReceiptPayload(tenantID, cartNumber string, printer AgentPrinter) (*Ag
 		}
 	}
 
-	// 346.4: the offer discount printed by type, each named. A bill whose
-	// offers do not add up to its offer discount (saved before the offers
-	// were kept) prints the one line it always did.
+	// 620.1: the offers print as two rows, Item discount and Bill discount
+	// (346.4 printed one per type), as the roll bill does (trade-docs.js). A
+	// bill whose offers do not add up to its offer discount (saved before the
+	// offers were kept) prints it all as Bill discount.
 	types := BillDiscountTypes(data)
-	var offerLines []receiptLine
-	var offerSum int64
+	itemOffers := RupeesToPaise(types[DiscountOfferItem])
+	var typedOffers int64
 	for _, k := range offerDiscountTypes {
-		if v := types[k]; v > 0 {
-			offerLines = append(offerLines, receiptLine{sku: receiptDiscountLabel(k), amount: v})
-			offerSum += RupeesToPaise(v)
-		}
+		typedOffers += RupeesToPaise(types[k])
 	}
-	if offerSum != RupeesToPaise(totals.offerDiscount) {
-		offerLines = nil
-		if totals.offerDiscount > 0 {
-			offerLines = []receiptLine{{sku: "Offer discount", amount: totals.offerDiscount}}
-		}
+	billOffers := RupeesToPaise(totals.offerDiscount) - itemOffers
+	if typedOffers != RupeesToPaise(totals.offerDiscount) {
+		itemOffers, billOffers = 0, RupeesToPaise(totals.offerDiscount)
+	}
+	var offerLines []receiptLine
+	if itemOffers > 0 {
+		offerLines = append(offerLines, receiptLine{sku: "Item discount", amount: PaiseToRupees(itemOffers)})
+	}
+	if billOffers > 0 {
+		offerLines = append(offerLines, receiptLine{sku: "Bill discount", amount: PaiseToRupees(billOffers)})
 	}
 	// A line price the cashier lowered is already in the prices above, so it
 	// is named but not taken off again.

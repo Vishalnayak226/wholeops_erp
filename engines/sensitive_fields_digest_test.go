@@ -15,7 +15,7 @@ func TestTokenDigestsAreHiddenFromSuperAdminToo(t *testing.T) {
 		{"PIMImportSchedule", "hook_token_hash"},
 	} {
 		for _, role := range []string{RoleSuperAdmin, RoleLegacySuperAdmin, RoleStoreManager, RoleCashier} {
-			perm, ok := sensitiveFieldPolicy(role, c.doctype)[c.field]
+			perm, ok := sensitiveFieldPolicy("", role, c.doctype)[c.field]
 			if !ok || perm.AllowRead || perm.AllowWrite {
 				t.Errorf("%s.%s: role %q must get neither read nor write (present=%v)", c.doctype, c.field, role, ok)
 			}
@@ -34,14 +34,14 @@ func TestTokenDigestsAreHiddenFromSuperAdminToo(t *testing.T) {
 		if err := RejectRestrictedFieldWrites(tenantID, RoleSuperAdmin, c.doctype, map[string]interface{}{c.field: "forged"}); err == nil {
 			t.Errorf("Super Admin was allowed to write %s.%s", c.doctype, c.field)
 		}
-		for _, row := range ExplainSensitiveFields(RoleSuperAdmin, c.doctype) {
+		for _, row := range ExplainSensitiveFields("", RoleSuperAdmin, c.doctype) {
 			if row.Field == c.field && (row.CanRead || row.CanWrite) {
 				t.Errorf("%s.%s: explanation must say nobody reads it", c.doctype, row.Field)
 			}
 		}
 	}
 	// Other secrets stay readable to Super Admin (WebhookSubscription.secret is read by it).
-	if _, restricted := sensitiveFieldPolicy(RoleSuperAdmin, "WebhookSubscription")["secret"]; restricted {
+	if _, restricted := sensitiveFieldPolicy("", RoleSuperAdmin, "WebhookSubscription")["secret"]; restricted {
 		t.Error("Super Admin must keep reading WebhookSubscription.secret")
 	}
 }

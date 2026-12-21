@@ -40,6 +40,10 @@ start are listed in one place. You can go to other screens while they run.
 *About 2 min left* means the time comes from earlier runs of the same job,
 because that job cannot count its rows.
 
+The list shows today's work, from midnight, and anything still running. Click
+**Clear all** to take the finished lines off. **See all** opens the page, which
+keeps them for 30 days.
+
 ## For one module
 
 1. Open the module in the side menu and click **Progress**, the last entry. For

@@ -574,12 +574,13 @@ function onPOSSearchByChange(e) {
 }
 
 async function fetchPOSProductMatches(term, by = posSearchBy) {
-  const res = await apiFetch(`/api/v1/doc/Item?q=${encodeURIComponent(term)}&q_by=${encodeURIComponent(by || 'all')}&limit=100`);
+  const res = await apiFetch(`/api/v1/doc/Item?q=${encodeURIComponent(term)}&q_by=${encodeURIComponent(by || 'all')}&limit=100${posLocation ? `&till=${encodeURIComponent(posLocation)}` : ''}`);
   if (!res) return null;
   if (!res.ok) return { error: true };
   const rows = (await res.json()) || [];
   const skus = rows.map(r => r.code || r.id).filter(Boolean);
-  if (skus.length && posLocation) {
+  // 621.1: the search brings ats, design_no and the scanned item's stock.
+  if (skus.length && posLocation && rows[0].ats === undefined) {
     // 272.2: describe=1 also brings each one's Design No, for the list.
     const a = await apiFetch(`/api/v1/availability?skus=${encodeURIComponent(skus.join(','))}&location=${encodeURIComponent(posLocation)}&till=1&describe=1`).catch(() => null);
     const body = a && a.ok ? ((await a.json()) || {}) : {};
@@ -758,7 +759,7 @@ async function addPOSScanTerm(term, errorEl) {
     exact = any && !any.error ? posExactBarcode(any.rows, term) : null;
   }
   if (exact) {
-    await addResolvedItemToPOSCart(exact.code || exact.id, exact.name || '', term, exact.design_no);
+    await addResolvedItemToPOSCart(exact.code || exact.id, exact.name || '', term, exact.design_no, exact.stock);
     return;
   }
   if (rows.length === 0) {
@@ -774,19 +775,22 @@ async function addPOSScanTerm(term, errorEl) {
 // for certain. Both entry points - the scanner's exact match and the cashier's
 // pick from the result list - come through here, so a line added by scanning
 // and a line added by searching are identical in every respect.
-async function addResolvedItemToPOSCart(sku, name, scanned, designNo) {
+async function addResolvedItemToPOSCart(sku, name, scanned, designNo, stock) {
   const skuInput = document.getElementById('pos-sku-input');
   const errorEl = document.getElementById('pos-scan-error');
   if (!sku) return;
 
-  const res = await apiFetch(`/api/v1/availability?sku=${encodeURIComponent(sku)}&location=${encodeURIComponent(posLocation)}&till=1`);
-  if (!res) return;
-  if (!res.ok) {
-    errorEl.textContent = 'Failed to look up availability for this product.';
-    errorEl.classList.remove('hidden');
-    return;
+  let avail = stock; // 621.1: a scan already has it
+  if (!avail) {
+    const res = await apiFetch(`/api/v1/availability?sku=${encodeURIComponent(sku)}&location=${encodeURIComponent(posLocation)}&till=1`);
+    if (!res) return;
+    if (!res.ok) {
+      errorEl.textContent = 'Failed to look up availability for this product.';
+      errorEl.classList.remove('hidden');
+      return;
+    }
+    avail = await res.json();
   }
-  const avail = await res.json();
   // Stage 53.7: the sellable figure and the withheld figure are both kept on
   // the line. GetAvailableToSell has always returned all of this - the screen
   // simply threw it away and printed one number, which is why a cashier could
@@ -1652,6 +1656,7 @@ function posCouponLine(c) {
   return c && c.code ? `Next visit: ${c.gives} with code ${c.code}, ${formatDay(c.from)} to ${formatDay(c.to)}` : '';
 }
 
+const posPrintDocs = () => import('./trade-docs.js' + new URL(import.meta.url).search);
 function freezePOSTill(sale) {
   sale.cashTendered = +document.getElementById('pos-cash-tendered')?.value || 0;
   posCompletedSale = sale;
@@ -1719,6 +1724,7 @@ function freezePOSTill(sale) {
     sale.tendered = sale.changeDue = null;
     sale.cashTendered = 0;
     document.getElementById('pos-done-cash')?.remove();
+    posPrintDocs().then(d => d.warmTillBill(sale.cartNumber, posLocation)).catch(() => {}); // the bill changed
   })));
   // Stage 143.4: Print Receipt shows the bill first; Print there prints.
   // 213.3: in the print dialog - paper, template and printer for this bill,
@@ -1727,13 +1733,19 @@ function freezePOSTill(sale) {
   const printBtn = document.getElementById('pos-print-receipt-btn');
   if (printBtn) printBtn.addEventListener('click', async () => {
     let docs = null;
-    try { docs = await import('./trade-docs.js' + new URL(import.meta.url).search); } catch (e) {
+    try { docs = await posPrintDocs(); } catch (e) {
       console.debug('[POS] print dialog unavailable, using the plain receipt', e);
       printCompletedPOSSale();
       return;
     }
     docs.printTransactionDocument('POSCart', sale.cartNumber, { txn: 'POSTaxInvoice', roll: true, cashTendered: sale.cashTendered, onUnavailable: printCompletedPOSSale });
   });
+  // 621.2: the bill and its printer are made ready while this screen shows.
+  // 621.3: a client can have it print by itself (Settings > Point of Sale).
+  if (sale.canPrint && sale.status === 'paid') posPrintDocs().then(d => {
+    d.warmTillBill(sale.cartNumber, posLocation);
+    if (state.profile?.pos_print_after_payment) return d.printTillBill(sale.cartNumber, { cashTendered: sale.cashTendered });
+  }).catch(e => console.debug('[POS] bill not made ready to print', e));
   // Stage 85.D2: the tax invoice, from the Stage 71 print pack.
   const gstBtn = document.getElementById('pos-print-gst-btn');
   if (gstBtn) gstBtn.addEventListener('click', () => import('./trade-docs.js' + new URL(import.meta.url).search)

@@ -50,7 +50,7 @@ var commandFamilies = []commandFamily{
 	{"Tender", regexp.MustCompile(`/pos/payment/`)},
 	{"Quote / discount / override", regexp.MustCompile(`/pos/(quote|offers/preview|price-override)|/rfq/`)},
 	{"Return / refund / exchange", regexp.MustCompile(`/returns|/refunds|/return$|purchase-returns|/pos/exchange`)},
-	{"Sale", regexp.MustCompile(`^POST /api/v1/(checkout$|pos/(held-bills|bills|offline-sales|advances|gift-card/issue|session))`)},
+	{"Sale", regexp.MustCompile(`^POST /api/v1/(checkout$|pos/(held-bills|bills|bulk-bills$|offline-sales|advances|gift-card/issue|session))`)},
 	{"Allocation / pick / ship", regexp.MustCompile(`/wms/(wave|pick-scan|short-pick|pack-scan|pack-complete|transfer/pack|bin-replenishment)|/oms/shipping-packages|/logistics/manifest|/couriers/\{provider\}/pickup|/dispatch$`)},
 	{"Adjustment / count", regexp.MustCompile(`/inventory/adjustments|/cycle-count|/physical-inventory|/store-app/counts|/store-app/inspections/|/stock-age-inspections`)},
 	{"Vendor / payment", regexp.MustCompile(`/vendor-invoice/|/payment-proposal|/vendor-credit-note|/procurement/expense-bills`)},
@@ -98,6 +98,12 @@ var commandNotes = map[string]commandNote{
 		Inputs:        "prices, offers, tax split, bill number, GL and stock postings, session; the client sends the cart number, tenders and an idempotency key",
 		Preconditions: "an open till session; cart quoted; tenders cover the total; offline sales only on the till's day",
 		Invariants:    "one bill per cart, all-or-nothing: stock, COGS, revenue, tax and tender post in one transaction or not at all; a replay returns the first result"},
+	"POST /api/v1/pos/bulk-bills": { // ask 625
+		Inputs:        "the bills come from the file the server already checked; price, offers, tax, number and time are the till's own checkout, one bill at a time; the client sends the check, the seconds between bills and whether to print",
+		Preconditions: "a finished check of the caller's own file; the caller's till open at that store; no other run going there",
+		Invariants:    "each bill is one checkout under a cart number made from the template and Bill No, so a file never bills a bill twice; one bill failing leaves the others as they are",
+		Idempotency:   "cart number per template and Bill No; a check starts one run",
+		Audit:         "POS_BULK_BILLS per file, and each checkout's own rows"},
 	"POST /api/v1/pos/held-bills": {
 		Inputs: "hold number, time, holder", Preconditions: "an open session; a quoted cart",
 		Invariants: "a held bill reserves nothing and posts nothing until it is resumed through checkout"},

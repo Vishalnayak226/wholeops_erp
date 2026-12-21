@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"log"
 	"net/http"
+	"slices"
 
 	"wholeops_erp/db"
 	"wholeops_erp/engines"
@@ -82,6 +83,8 @@ func handleGetProfile(w http.ResponseWriter, r *http.Request) {
 		// Ask 346.14: the till suggests as the cashier types unless the client
 		// turned it off. Admin settings are not readable by a cashier.
 		"pos_suggest": engines.GetSettingBool(tenantID, engines.SettingPOSSuggest),
+		// 621.3: a paid bill prints by itself.
+		"pos_print_after_payment": engines.GetSettingBool(tenantID, engines.SettingPrintAfterPayment),
 		// 507.1: the transfer screen shows one Send and one Receive when on.
 		"simple_transfers": engines.SimpleTransfersOn(tenantID),
 	})
@@ -159,7 +162,7 @@ func handleMyPermissions(w http.ResponseWriter, r *http.Request) {
 	createable := []string{}
 	updatable := []string{}
 	deletable := []string{}
-	jvSave := journalVoucherSaveAllowed(role)
+	jvSave := journalVoucherSaveAllowed(tenantID, role)
 	for rows.Next() {
 		var d string
 		var canRead, canCreate, canUpdate, canDelete bool
@@ -186,15 +189,39 @@ func handleMyPermissions(w http.ResponseWriter, r *http.Request) {
 	if err := rows.Err(); err != nil {
 		log.Printf("handleMyPermissions: rows: %v", err)
 	}
+	// 617.3: the screens ticked for the role by itself, and what they lend it.
+	// The lists above then hold everything the server allows; "access" says which
+	// part is only lent, so the menu does not open other screens on it.
+	mine := map[string][]string{"read": doctypes, "create": createable, "update": updatable, "delete": deletable}
+	access, err := engines.RoleAccessFor(tenantID, role, func(doctype, action string) bool { return slices.Contains(mine[action], doctype) })
+	if err != nil {
+		writeAPIErrorGeneric(w, r, http.StatusInternalServerError, err.Error())
+		return
+	}
+	add := func(action string, given bool, doctype string) {
+		if doctype == "JournalVoucher" && (action == "create" || action == "update") && !jvSave {
+			return
+		}
+		if given && !slices.Contains(mine[action], doctype) {
+			mine[action] = append(mine[action], doctype)
+		}
+	}
+	for doctype, g := range access.Lent {
+		add("read", g.Read, doctype)
+		add("create", g.Create, doctype)
+		add("update", g.Update, doctype)
+		add("delete", g.Delete, doctype)
+	}
 	_ = json.NewEncoder(w).Encode(map[string]interface{}{
 		"role":         role,
 		"is_admin":     false,
-		"doctypes":     doctypes,
-		"create":       createable,
-		"update":       updatable,
-		"delete":       deletable,
-		"capabilities": engines.CapabilitiesForRole(role),
+		"doctypes":     mine["read"],
+		"create":       mine["create"],
+		"update":       mine["update"],
+		"delete":       mine["delete"],
+		"capabilities": access.Rights,
 		"own_screen":   madeOnOwnScreen,
+		"access":       access,
 	})
 }
 

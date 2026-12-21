@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"net/http"
 	"net/http/httptest"
+	"reflect"
 	"sort"
 	"strings"
 	"testing"
@@ -109,6 +110,55 @@ func TestItemSearchByAndDescribe(t *testing.T) {
 		if code, _ := call("/api/v1/doc/Item?q=T363&q_by="+bad, handleGenericDoc, "Item"); code != http.StatusUnprocessableEntity {
 			t.Errorf("q_by=%s: status %d, want 422", bad, code)
 		}
+	}
+
+	// 621.1: with the till's store on the search, each row carries what that
+	// store can sell, and the scanned item the full figures too - the same as
+	// the availability route gives, so the till need not ask again.
+	const shop = "T363-SHOP"
+	stockGone := func() {
+		_, _ = db.DB.Exec(`DELETE FROM tenant_default.inventory_availability WHERE location_code = $1`, shop)
+	}
+	stockGone()
+	defer stockGone()
+	if _, err := db.DB.Exec(`INSERT INTO tenant_default.inventory_availability (sku, location_code, available) VALUES ('T363-C1', $1, 7), ('T363-LONE', $1, 2)`, shop); err != nil {
+		t.Fatalf("stock: %v", err)
+	}
+	tillRows := func(q string) map[string]map[string]interface{} {
+		t.Helper()
+		code, body := call("/api/v1/doc/Item?limit=50&till="+shop+"&q="+q, handleGenericDoc, "Item")
+		var rows []map[string]interface{}
+		if code != http.StatusOK || json.Unmarshal(body, &rows) != nil {
+			t.Fatalf("till search %q: status %d %s", q, code, body)
+		}
+		out := map[string]map[string]interface{}{}
+		for _, r := range rows {
+			c, _ := r["code"].(string)
+			out[c] = r
+		}
+		return out
+	}
+	rows := tillRows("T363BC")
+	for c, want := range map[string]float64{"T363-C1": 7, "T363-C2": 0, "T363-LONE": 2} {
+		if rows[c]["ats"] != want {
+			t.Errorf("till search: %s shows %v, want %v", c, rows[c]["ats"], want)
+		}
+		if rows[c]["stock"] != nil {
+			t.Errorf("till search: %s was not scanned but carries stock", c)
+		}
+	}
+	if rows["T363-C1"]["design_no"] != "T363DN-5521" {
+		t.Errorf("till search: design_no %v", rows["T363-C1"]["design_no"])
+	}
+	scanned, _ := tillRows("T363BC-1")["T363-C1"]["stock"].(map[string]interface{})
+	_, body := call("/api/v1/availability?till=1&sku=T363-C1&location="+shop, handleGetAvailability, "")
+	var asked map[string]interface{}
+	_ = json.Unmarshal(body, &asked)
+	if len(scanned) == 0 || !reflect.DeepEqual(scanned, asked) || scanned["ats"] != 7.0 {
+		t.Errorf("scanned stock %v, the availability route says %v", scanned, asked)
+	}
+	if _, body := call("/api/v1/doc/Item?limit=5&q=T363BC-1", handleGenericDoc, "Item"); strings.Contains(string(body), `"ats"`) {
+		t.Error("a search without the till's store carries stock")
 	}
 
 	// The till's choices: the fixed fields first.

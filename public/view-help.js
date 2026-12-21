@@ -11,17 +11,19 @@
 function helpScreenOpen(screen) {
   const id = String(screen || '').toLowerCase();
   const types = state.activeDoctypes || [];
-  if (id.startsWith('doctype:')) return types.some(d => d.name.toLowerCase() === id.slice(8) && canReadDoctype(d.name));
-  if (id.startsWith('module:')) return types.some(d => String(d.module || '').toLowerCase() === id.slice(7) && canReadDoctype(d.name));
-  const menuId = (typeof STATIC_VIEW_MENU_IDS === 'object' && STATIC_VIEW_MENU_IDS[id]) || 'menu-' + id;
-  return isHomeActionVisible({ menuId });
+  if (id.startsWith('doctype:')) return types.some(d => d.name.toLowerCase() === id.slice(8) && listOpen(d.name));
+  if (id.startsWith('module:')) return types.some(d => String(d.module || '').toLowerCase() === id.slice(7) && listOpen(d.name));
+  const el = document.getElementById(routeEntryId(id) || 'menu-' + id);
+  // A screen with no menu entry is the supplier's own portal.
+  if (!el) return state.permissions.isAdmin || localStorage.getItem('erp_role') === 'Supplier';
+  return isHomeActionVisible({ menuId: el.id }) && !el.closest('.perm-hidden, .module-hidden, .empty-hidden');
 }
 
-// Home, Reports, Help, Guide, the profile and the generic list are on every
-// role's menu, so they decide nothing: the Procurement handbook names Reports
+// Home, Reports, Help, Guide, Approvals, the profile and the generic list are on
+// every role's menu, so they decide nothing: the Procurement handbook names Reports
 // too. An article about the whole app (getting started, reference,
 // troubleshooting) is for everyone, whatever screens it gives as examples.
-const HELP_SHARED_SCREENS = new Set(['home', 'reports', 'help', 'guide', 'profile', 'doctype-table']);
+const HELP_SHARED_SCREENS = new Set(['home', 'reports', 'help', 'guide', 'approvals', 'profile', 'doctype-table']);
 const HELP_WHOLE_APP = new Set(['platform', 'support', 'knowledge', 'cross-module']);
 function helpArticleOpen(article) {
   if (HELP_WHOLE_APP.has(article.module)) return true;

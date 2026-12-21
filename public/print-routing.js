@@ -71,12 +71,29 @@ const storeCode = (location) => location || (window.erpWorkingStore || {}).code 
 // computer's own (minn's store default named the owner's "LD0801 Label
 // Printer"; the store PC has "DP27 Label Printer (Copy 1)").
 export async function chosenPrinter(kind, location) {
-  const qs = new URLSearchParams({ computer: await printComputer(), kind, location: storeCode(location) });
-  const res = await window.apiFetch(`/api/v1/print/agent/assignments?${qs}`);
-  if (!res || !res.ok) return null;
-  const printer = (await res.json()).printer || null;
+  const key = `${kind}|${storeCode(location)}`;
+  const printer = warmed.key === key && Date.now() - warmed.at < TRAY_MS ? await warmed.printer : await assignedPrinter(kind, location);
   return printer && await installedHere(printer) ? printer : null;
 }
+
+async function assignedPrinter(kind, location) {
+  const qs = new URLSearchParams({ computer: await printComputer(), kind, location: storeCode(location) });
+  const res = await window.apiFetch(`/api/v1/print/agent/assignments?${qs}`);
+  return res && res.ok ? (await res.json()).printer || null : null;
+}
+
+// warmPrinting (621.2) gets a print of this kind ready while the paid screen
+// shows: PrintBridge connected, its printer list and this computer's printer
+// for the kind read. Nothing on a computer that never had PrintBridge.
+let warmed = { key: '', at: 0, printer: null };
+export async function warmPrinting(kind, location) {
+  if (neverReached() || !window.agentTryConnect || !await window.agentTryConnect()) return;
+  warmed = { key: `${kind}|${storeCode(location)}`, at: Date.now(), printer: assignedPrinter(kind, location).catch(() => null) };
+  await Promise.all([warmed.printer, trayPrinters()]);
+}
+const forgetWarmed = () => { warmed = { key: '', at: 0, printer: null }; };
+// forgetPrinters: the next print reads this computer's printers afresh (Retry).
+export function forgetPrinters() { forgetWarmed(); trayList = []; trayAt = 0; trayAsk = null; }
 
 // 453.2: Windows names a USB printer "X" and, plugged into another port,
 // "X (Copy 1)", "X (Copy 2)": one printer, several queues, and the one that
@@ -88,14 +105,21 @@ const COPY_RE = /\s*\(copy \d+\)\s*$/i;
 export const queueFamily = (name) => String(name || '').trim().replace(COPY_RE, '').toLowerCase();
 const QUEUE_KEY = 'erp_print_queue:'; // + family: the queue that last printed here
 
-// reuse: a run of labels reads the tray's list once, not once per label.
-let trayList = [], trayAt = 0;
-async function trayPrinters(reuse = false) {
+// 621.2: each read of the tray's list needs the server's signature (0.4 s for
+// minn) and one bill read it three times. A list read in the last 30 s is used
+// again; fresh reads it anyway - before saying a printer is not here, and after
+// a print failed on every queue the list named.
+const TRAY_MS = 30000;
+let trayList = [], trayAt = 0, trayAsk = null;
+async function trayPrinters(fresh = false) {
   if (!window.PrintAgent?.isConnected?.()) return null;
-  if (reuse && Date.now() - trayAt < 5000) return trayList;
-  try { trayList = ((await window.PrintAgent.listOSPrinters()) || []).map(n => String(n).trim()); } catch (_) { return null; }
-  trayAt = Date.now();
-  return trayList;
+  if (!fresh && trayList.length && Date.now() - trayAt < TRAY_MS) return trayList;
+  trayAsk = trayAsk || window.PrintAgent.listOSPrinters().then(list => {
+    trayList = (list || []).map(n => String(n).trim());
+    trayAt = Date.now();
+    return trayList;
+  }).catch(() => null).finally(() => { trayAsk = null; });
+  return trayAsk;
 }
 
 // installedHere (310.2) is false only when PrintBridge lists this computer's
@@ -105,16 +129,16 @@ async function trayPrinters(reuse = false) {
 export async function installedHere(printer) {
   const name = String((printer && printer.os_printer_name) || '').trim();
   if (!name) return true;
-  const list = await trayPrinters();
-  return !list || !list.length || list.some(n => queueFamily(n) === queueFamily(name));
+  const has = (list) => !list || !list.length || list.some(n => queueFamily(n) === queueFamily(name));
+  return has(await trayPrinters()) || has(await trayPrinters(true));
 }
 
 // queuesFor (453.2) is the order a printer's queues are tried on this
 // computer: the one that last printed here, the record's own, then the rest.
 // Just the record's name when the tray cannot list its printers.
-export async function queuesFor(printer, reuse = false) {
+export async function queuesFor(printer, fresh = false) {
   const name = String((printer && printer.os_printer_name) || '').trim();
-  const list = name ? await trayPrinters(reuse) : null;
+  const list = name ? await trayPrinters(fresh) : null;
   const family = (list || []).filter(n => queueFamily(n) === queueFamily(name));
   if (!family.length) return name ? [name] : [];
   let last = '';
@@ -139,14 +163,18 @@ export const queueFailed = (msg) => GONE_RE.test(msg) || DRAW_RE.test(msg);
 // computer's queues, so the next failure can be read on the server. Returns the
 // queue; throws the printer's own error when the job itself was refused, or
 // one that says what to check when every queue failed.
-export async function printOn(printer, items, copies, { kind = '', location = '', log = null, reuse = false } = {}) {
+export async function printOn(printer, items, copies, { kind = '', location = '', log = null } = {}) {
   const own = String((printer && printer.os_printer_name) || '').trim();
-  const queues = await queuesFor(printer, reuse);
+  const queues = await queuesFor(printer), read = trayAt;
   // 484.1: the agent's own release too, so the server shows which PrintBridge refused.
   const agent = () => { const v = window.PrintAgent?.updateStatus?.()?.current; return v ? ` · PrintBridge ${v}` : ''; };
   const where = async () => ` · computer ${await printComputer()} · queues here: ${trayList.join(' | ') || 'not listed'}${agent()}`;
   let lastMsg = '';
-  for (const q of queues) {
+  for (let i = 0; ; i++) {
+    // Every queue failed: the list may be up to 30 s old, so look once more.
+    if (i === queues.length && read === trayAt) queues.push(...(await queuesFor(printer, true)).filter(n => !queues.includes(n)));
+    if (i >= queues.length) break;
+    const q = queues[i];
     for (let again = 0; again < 2; again++) {
       try {
         await window.PrintAgent.printItems(q, items, copies);
@@ -177,6 +205,7 @@ async function rememberQueue(kind, location, own, queue, language) {
   const res = await window.apiFetch(`/api/v1/print/agent/assignments?${qs}`);
   const now = res && res.ok ? (await res.json()).printer : null;
   if (!now || queueFamily(now.os_printer_name) !== queueFamily(own)) return;
+  forgetWarmed();
   await window.apiFetch('/api/v1/print/agent/assignments', {
     method: 'POST',
     body: JSON.stringify({ computer, location: storeCode(location), print_kind: kind, os_printer_name: queue, printer_language: language || languageFor(kind, queue) })
@@ -474,7 +503,7 @@ export async function printNoDialog(kind, location, trySilent, browserPrint, onF
     }
     if (onFail) onFail(why.reason);
     const choice = await explainFailure(printKindFor(kind), why.reason || '', why.setup, true);
-    if (choice === 'retry') continue;
+    if (choice === 'retry') { forgetPrinters(); continue; }
     if (choice === 'install') {
       if (await offerInstall(true)) continue; // reinstalled - print silently now
       lastPrint.channel = 'browser'; await browserPrint(); return true;

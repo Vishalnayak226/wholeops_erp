@@ -19,7 +19,7 @@ applies_to: source registries; not release acceptance
 
 # Error code reference
 
-Every refusal in this application carries a code. There are **1087** of them,
+Every refusal in this application carries a code. There are **1088** of them,
 across **86** areas. This page is produced from the running catalog, so it
 cannot describe a code the application does not have, or miss one it does.
 
@@ -112,7 +112,7 @@ open the right page.
 - [RFQ](error-code-reference-4.md#rfq) - 6 codes
 - [Reports](error-code-reference-4.md#reports) - 3 codes
 - [Reports & Exports](error-code-reference-4.md#reports-exports) - 8 codes
-- [SaaS / Multi-Tenant](error-code-reference-4.md#saas-multi-tenant) - 8 codes
+- [SaaS / Multi-Tenant](error-code-reference-4.md#saas-multi-tenant) - 9 codes
 - [Sales / POS](error-code-reference-4.md#sales-pos) - 40 codes
 - [Sales Return](error-code-reference-4.md#sales-return) - 9 codes
 - [Security](error-code-reference-4.md#security) - 10 codes

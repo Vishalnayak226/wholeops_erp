@@ -99,7 +99,7 @@ func TestStage49106bThresholdSplittingReport(t *testing.T) {
 	}
 
 	def, ok := reportRegistry["threshold-splitting"]
-	if !ok || def.ModuleKey != "finance" || reportRightAllows(def, RoleCashier) || !reportRightAllows(def, RoleAdmin) {
+	if !ok || def.ModuleKey != "finance" || reportRightAllows("", def, RoleCashier) || !reportRightAllows("", def, RoleAdmin) {
 		t.Errorf("the report must be a finance report an admin can run and a cashier cannot: %+v", def.ModuleKey)
 	}
 }

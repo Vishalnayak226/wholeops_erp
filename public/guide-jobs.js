@@ -69,7 +69,7 @@ export function widerJobs(ui) {
         list.push({ kind: 'Screen', label: name, alt: CALLED[el.id], el, bias: 1 });
         if (s) list.push(...buttonsOf(s, name).map(b => ({ ...b, el })));
       });
-      (state.activeDoctypes || []).filter(d => !window.canReadDoctype(d.name)).forEach(d => list.push({ kind: 'Record type', label: label(d.name), bias: 0 }));
+      (state.activeDoctypes || []).filter(d => !window.listOpen(d.name)).forEach(d => list.push({ kind: 'Record type', label: label(d.name), bias: 0 }));
       k = knowledge(list);
       if (known) others = k;
     }
@@ -154,7 +154,7 @@ export function widerJobs(ui) {
     } else {
       // As typed first, in every kind; only then the nearest names.
       for (const [x, near] of [false, true].flatMap(n => ['Item', 'Customer', 'Vendor', 'Employee', 'Location'].map(k => [k, n]))) {
-        if (!window.canReadDoctype(x)) continue;
+        if (!window.listOpen(x)) continue;
         const hit = await findOne(x, target, { near });
         if (!hit.row && !hit.rows) continue;
         const m = await metaOf(x);
@@ -243,7 +243,7 @@ export function widerJobs(ui) {
 
   async function bulk(box, job) {
     const d = job.doctype;
-    if (!window.canReadDoctype(d) || !canCreateDoctype(d) || !await window.navigateToDeepLink({ kind: 'setup', doctype: d, search: '' })) return say(box, why.noRight(`import ${low(label(d))} records`, role()));
+    if (!window.listOpen(d) || !canCreateDoctype(d) || !await window.navigateToDeepLink({ kind: 'setup', doctype: d, search: '' })) return say(box, why.noRight(`import ${low(label(d))} records`, role()));
     const b = await act.until(() => act.buttonsIn(document.getElementById('view-root')).find(x => x.label === 'Bulk Import' && !x.off), 5000);
     if (b) b.el.click(); else act.strip(why.noRight(`import ${low(label(d))} records`, role()));
   }
@@ -367,7 +367,7 @@ export function widerJobs(ui) {
     // Something to do that this person has no button for never opens a list instead.
     for (const h of job.asked && isAction(job.q) ? [] : k.search(a.q, { limit: 6, min: 0.2, kinds: ['Record type', 'Screen'] })) {
       const p = h.entry.place, d = p.dest?.doctype || p.el?.dataset.doctype || p.code?.doctype || '', rest = beside(a.q, { label: h.entry.label });
-      if (!d || !rest || !window.canReadDoctype(d) || knowledge([{ label: h.entry.label }]).search(words(a.q).filter(w => !words(rest).includes(w)).join(' '), { min: 0.9 }).length === 0) continue;
+      if (!d || !rest || !window.listOpen(d) || knowledge([{ label: h.entry.label }]).search(words(a.q).filter(w => !words(rest).includes(w)).join(' '), { min: 0.9 }).length === 0) continue;
       if (await navigateToDeepLink({ kind: 'setup', doctype: d, search: rest })) return true;
     }
     if (!top || (job.asked && isAction(job.q))) return false;
@@ -413,7 +413,7 @@ export function widerJobs(ui) {
   async function record(box, q, mine, exact = false) {
     const t = q.replace(/^(?:find|search(?: for)?|open|show(?: me)?|where is|look up|lookup|check)\s+/i, '').trim();
     if (t.length < 3 || t.split(/\s+/).length > 6 || ASKED.test(t)) return false;
-    const kinds = PARTIES.filter(d => window.canReadDoctype(d));
+    const kinds = PARTIES.filter(d => window.listOpen(d));
     const sets = await Promise.all(kinds.map(async d => ({ d, got: await findOne(d, t, { near: false }).catch(() => ({})) })));
     if (stale(mine)) return true;
     const same = r => [codeOf(r), nameOf(r), r.barcode, r.phone, r.mobile, r.id].some(v => v && low(v).replace(/\s+/g, '') === low(t).replace(/\s+/g, ''));
@@ -430,7 +430,7 @@ export function widerJobs(ui) {
   async function partyOf(box, job, mine) {
     const sides = job.side === 'vendor' ? ['Vendor'] : job.side === 'customer' ? ['Customer'] : ['Vendor', 'Customer'];
     const found = [];
-    for (const d of sides.filter(x => window.canReadDoctype(x))) {
+    for (const d of sides.filter(x => window.listOpen(x))) {
       const got = await findOne(d, job.name);
       const row = got.row || (got.sure ? got.rows[0] : null);
       found.push(...(row ? [{ d, row }] : (got.rows || []).map(r => ({ d, row: r, maybe: true }))));
@@ -475,7 +475,7 @@ export function widerJobs(ui) {
 
   // "price of SKU-1", "phone number of Ravi": that detail, with a way to change it.
   async function tell(box, job, mine) {
-    const kinds = PARTIES.filter(d => d !== 'Location' && window.canReadDoctype(d));
+    const kinds = PARTIES.filter(d => d !== 'Location' && window.listOpen(d));
     let hit = null, rows = [];
     for (const d of kinds) {
       const got = await findOne(d, job.target, { near: false });

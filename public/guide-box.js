@@ -39,10 +39,10 @@ export function typingHelp(ui) {
     return [];
   }
   function types() {
-    if (typeCache.from !== state.activeDoctypes || typeCache.labels !== state.labels) {
-      const all = (state.activeDoctypes || []).filter(d => window.canReadDoctype(d.name)).map(d => ({ name: d.name, label: label(d.name), master: d.document_type === 'Master' }));
+    if (typeCache.from !== state.activeDoctypes || typeCache.labels !== state.labels || typeCache.mine !== state.permissions) {
+      const all = (state.activeDoctypes || []).filter(d => window.listOpen(d.name)).map(d => ({ name: d.name, label: label(d.name), master: d.document_type === 'Master' }));
       const at = t => { const i = COMMON_FIRST.indexOf(t.name); return i < 0 ? 99 : i; };
-      Object.assign(typeCache, { from: state.activeDoctypes, labels: state.labels, list: all.sort((a, b) => at(a) - at(b)) });
+      Object.assign(typeCache, { from: state.activeDoctypes, labels: state.labels, mine: state.permissions, list: all.sort((a, b) => at(a) - at(b)) });
     }
     return typeCache.list;
   }

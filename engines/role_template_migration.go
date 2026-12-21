@@ -120,7 +120,7 @@ func PlanRoleTemplateMigration(tenantID string) (RoleTemplateMigrationPlan, erro
 func diffRoleAgainstTemplate(tenantID, role string, template RoleTemplate) (RoleTemplateDiff, error) {
 	diff := RoleTemplateDiff{Role: role, Template: template.Name, Summary: template.Summary}
 
-	stored, err := StoredRoleGrants(tenantID, role)
+	stored, err := storedRecordGrants(tenantID, role) // what a ticked screen lends is not the template's to replace
 	if err != nil {
 		return diff, err
 	}
@@ -201,6 +201,10 @@ type storedRolePermissionRow struct {
 	Create  bool   `json:"create"`
 	Update  bool   `json:"update"`
 	Delete  bool   `json:"delete"`
+	// Refused (617.3) is only for an item of role_access ("screen:menu-grn"),
+	// which the grant history keeps in this same shape: taken away whatever the
+	// record types say. Read is then false; neither means it follows them.
+	Refused bool `json:"refused,omitempty"`
 }
 
 func snapshotRoles(tenantID string, roles []string) ([]storedRolePermissionRow, error) {

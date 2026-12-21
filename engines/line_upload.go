@@ -3,6 +3,7 @@
 package engines
 
 import (
+	"errors"
 	"fmt"
 	"strings"
 
@@ -29,6 +30,39 @@ type ResolvedLineCode struct {
 	DesignNumber string `json:"design_number,omitempty"`
 }
 
+// lostZeroCodes is what an all-digit code may have been before Excel dropped
+// its leading zeros (ask 625). A cell that is not text, or a CSV opened in
+// Excel, turns 0200000004798 into 200000004798, and every barcode the ERP
+// issues starts with a zero. Only for a code that matched nothing as it is.
+func lostZeroCodes(code string) []string {
+	if len(code) < 6 || strings.Trim(code, "0123456789") != "" {
+		return nil
+	}
+	var out []string
+	for _, width := range []int{13, 12, 8, 14} { // EAN-13, UPC, EAN-8, carton
+		if len(code) < width {
+			out = append(out, strings.Repeat("0", width-len(code))+code)
+		}
+	}
+	return out
+}
+
+// ResolveUploadedItem is ResolveItemBySKU for a code read from an Excel or CSV
+// file, which may have lost its leading zeros. It also returns the code as the
+// item has it.
+func ResolveUploadedItem(tenantID, code string) (*ResolvedItem, string, error) {
+	item, err := ResolveItemBySKU(tenantID, code)
+	if !errors.Is(err, ErrItemNotFound) {
+		return item, code, err
+	}
+	for _, c := range lostZeroCodes(code) {
+		if it, e := ResolveItemBySKU(tenantID, c); e == nil {
+			return it, c, nil
+		}
+	}
+	return nil, code, err
+}
+
 // ResolveLineCodes maps codes to items, in the order given (at most 2000).
 func ResolveLineCodes(tenantID string, codes []string) ([]ResolvedLineCode, error) {
 	if len(codes) > 2000 {
@@ -41,7 +75,7 @@ func ResolveLineCodes(tenantID string, codes []string) ([]ResolvedLineCode, erro
 	clean := make([]string, 0, len(codes))
 	for _, c := range codes {
 		if c = strings.TrimSpace(c); c != "" {
-			clean = append(clean, c)
+			clean = append(append(clean, c), lostZeroCodes(c)...)
 		}
 	}
 	found := map[string]ResolvedLineCode{}
@@ -82,12 +116,16 @@ func ResolveLineCodes(tenantID string, codes []string) ([]ResolvedLineCode, erro
 		}
 	}
 	out := make([]ResolvedLineCode, 0, len(codes))
-	for _, c := range codes {
-		r, ok := found[strings.TrimSpace(c)]
-		if !ok {
-			r = ResolvedLineCode{}
+	for _, raw := range codes {
+		c := strings.TrimSpace(raw)
+		r, ok := found[c]
+		for _, z := range lostZeroCodes(c) {
+			if ok {
+				break
+			}
+			r, ok = found[z]
 		}
-		r.Code = c
+		r.Code = raw
 		out = append(out, r)
 	}
 	return out, nil

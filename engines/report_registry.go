@@ -306,18 +306,18 @@ func ListReportDefinitions() []ReportDefinition {
 // same way (audit.logs, which the Auditor role holds). 617.1: this is only the
 // right a report carries; callers ask ReportAccess.Allows, which adds the
 // record types behind the report.
-func reportRightAllows(def ReportDefinition, role string) bool {
+func reportRightAllows(tenantID string, def ReportDefinition, role string) bool {
 	if def.ID == AuditTrailReportID {
-		return HasFullAccess(role) || RoleHasCapability(role, "audit.logs")
+		return HasFullAccess(role) || RoleOwnsRight(tenantID, role, "audit.logs")
 	}
 	if def.ModuleKey != "finance" {
 		return true
 	}
-	return HasFullAccess(role) || RoleHasCapability(role, "finance.statements")
+	return HasFullAccess(role) || RoleOwnsRight(tenantID, role, "finance.statements")
 }
 
-func reportRefused(def ReportDefinition, role string) error {
-	if !reportRightAllows(def, role) {
+func reportRefused(tenantID string, def ReportDefinition, role string) error {
+	if !reportRightAllows(tenantID, def, role) {
 		if def.ID == AuditTrailReportID {
 			return &ValidationError{Code: "GLOBAL-0011", Message: fmt.Sprintf("%s needs the audit log right", def.Label)}
 		}
@@ -342,26 +342,26 @@ var reportFullVisibilityRoles = map[string]bool{
 
 const redactedReportValue = "•••"
 
-func reportColumnMasked(c ReportColumn, role string) bool {
+func reportColumnMasked(tenantID string, c ReportColumn, role string) bool {
 	if !c.Sensitive || reportFullVisibilityRoles[CanonicalRole(role)] {
 		return false
 	}
-	if c.PayrollSees && RoleHasCapability(role, SensitiveCategoryPayroll) {
+	if c.PayrollSees && RoleOwnsRight(tenantID, role, SensitiveCategoryPayroll) {
 		return false
 	}
-	if c.AuditSees && RoleHasCapability(role, "audit.logs") {
+	if c.AuditSees && RoleOwnsRight(tenantID, role, "audit.logs") {
 		return false
 	}
-	return !c.FinanceSees || !RoleHasCapability(role, "finance.statements")
+	return !c.FinanceSees || !RoleOwnsRight(tenantID, role, "finance.statements")
 }
 
-func maskSensitiveColumns(columns []ReportColumn, rows []map[string]interface{}, role string) []map[string]interface{} {
+func maskSensitiveColumns(tenantID string, columns []ReportColumn, rows []map[string]interface{}, role string) []map[string]interface{} {
 	if reportFullVisibilityRoles[CanonicalRole(role)] {
 		return rows
 	}
 	var sensitiveKeys []string
 	for _, c := range columns {
-		if reportColumnMasked(c, role) {
+		if reportColumnMasked(tenantID, c, role) {
 			sensitiveKeys = append(sensitiveKeys, c.Key)
 		}
 	}
@@ -398,9 +398,9 @@ const maxSyncReportRows = 5000
 // reportMasked reports whether maskSensitiveColumns would actually redact
 // anything for this role/column set - shared by RunReport (REPORT-0287
 // annotation) and RunReportDrillDown so both stay consistent.
-func reportMasked(columns []ReportColumn, role string) bool {
+func reportMasked(tenantID string, columns []ReportColumn, role string) bool {
 	for _, c := range columns {
-		if reportColumnMasked(c, role) {
+		if reportColumnMasked(tenantID, c, role) {
 			return true
 		}
 	}
@@ -461,7 +461,7 @@ func RunReportContext(ctx context.Context, tenantID, reportID, role, userID stri
 	if ok, err := reportAllowed(tenantID, role, d); err != nil {
 		return nil, nil, false, err
 	} else if !ok {
-		return nil, nil, false, reportRefused(d, role)
+		return nil, nil, false, reportRefused(tenantID, d, role)
 	}
 	// 566.1: an item is named in its own columns, never stacked in one.
 	if reportItemColumn(d) >= 0 {
@@ -593,7 +593,7 @@ func RunReportContext(ctx context.Context, tenantID, reportID, role, userID stri
 	if !sqlPaged && len(rows) > limit {
 		return nil, nil, false, reportTooBig(limit)
 	}
-	masked = reportMasked(d.Columns, role)
+	masked = reportMasked(tenantID, d.Columns, role)
 	if sqlPaged {
 		page.Total = sqlTotal
 	} else if onePage && !view.active() {
@@ -606,7 +606,7 @@ func RunReportContext(ctx context.Context, tenantID, reportID, role, userID stri
 		readRole = real
 	}
 	logSensitiveReportRead(ctx, tenantID, userID, readRole, reportID, d.Columns, len(rows), params)
-	rows = maskSensitiveColumns(d.Columns, rows, role)
+	rows = maskSensitiveColumns(tenantID, d.Columns, rows, role)
 	rows = maskContactColumns(tenantID, d.Columns, rows, role)
 	rows = hide.rows(rows) // 593.4
 	if page != nil {
@@ -754,7 +754,7 @@ func RunReportDrillDownContext(ctx context.Context, tenantID, reportID, role, ro
 	if ok, err := reportAllowed(tenantID, role, def); err != nil {
 		return nil, err
 	} else if !ok {
-		return nil, reportRefused(def, role)
+		return nil, reportRefused(tenantID, def, role)
 	}
 	if def.DrillDown == nil {
 		return nil, fmt.Errorf("report %q has no drill-down", reportID)
@@ -803,7 +803,7 @@ func RunReportDrillDownContext(ctx context.Context, tenantID, reportID, role, ro
 	if maxRows := GetSettingInt(tenantID, "platform.max_sync_report_rows"); maxRows > 0 && len(rows) > maxRows {
 		return nil, &ValidationError{Code: "REPORT-0161", Message: fmt.Sprintf("This detail has %d rows, and the limit is %d.", len(rows), maxRows)}
 	}
-	filled, ferr := fillItemDrillRows(tenantID, maskContactColumns(tenantID, def.Columns, maskSensitiveColumns(def.Columns, rows, role), role))
+	filled, ferr := fillItemDrillRows(tenantID, maskContactColumns(tenantID, def.Columns, maskSensitiveColumns(tenantID, def.Columns, rows, role), role))
 	return reportHideFor(tenantID, role, def).rows(filled), ferr // 593.4
 }
 
@@ -820,7 +820,7 @@ func RunReportDrillDown(tenantID, reportID, role, rowKey string, params map[stri
 	if ok, err := reportAllowed(tenantID, role, def); err != nil {
 		return nil, err
 	} else if !ok {
-		return nil, reportRefused(def, role)
+		return nil, reportRefused(tenantID, def, role)
 	}
 	if def.DrillDown == nil {
 		return nil, fmt.Errorf("report %q has no drill-down", reportID)
@@ -829,7 +829,7 @@ func RunReportDrillDown(tenantID, reportID, role, rowKey string, params map[stri
 	if err != nil {
 		return nil, err
 	}
-	return reportHideFor(tenantID, role, def).rows(maskContactColumns(tenantID, def.Columns, maskSensitiveColumns(def.Columns, rows, role), role)), nil
+	return reportHideFor(tenantID, role, def).rows(maskContactColumns(tenantID, def.Columns, maskSensitiveColumns(tenantID, def.Columns, rows, role), role)), nil
 }
 
 // structsToRows converts a slice of any JSON-taggable struct (or a single

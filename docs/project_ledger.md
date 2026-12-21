@@ -49,12 +49,56 @@ Started as a static, client-side HTML dashboard. Brand/Style data lived in a moc
 > semicolon or colon and at 32 characters, so that part is read whole: "the till bill flows to its paper",
 > not "a refused page never prints tags twice". The Release click stops on a heading that breaks this (576.2).
 
+## 737. "template for bulk billing" - many till bills from one Excel, seconds apart (2026-12-21, ask 625; pos_bulk_bills.go, view-pos-bulk-bills.js)
+
+- POS > Bulk Billing (also a tile in the till's More... pad, code BLKB) makes 1 to 1,000 till bills from one Excel file. Upload lines still fills one bill. Items 625.1-625.4.
+- **Template:** made for the working store, with its payment types and salesmen in lists and its own Template No. One row per item; rows with the same Bill No are one bill.
+- **Check first:** every bill is priced and checked, nothing is billed. A bill with a problem says why and is left out.
+- **Billing:** on the server, through the till's own checkout, 1 to 60 seconds after the bill before it was made. Stop, Continue, and Interrupted after a restart. The same file never bills a bill twice.
+- **Printing:** it asks first. Yes prints each receipt on the till's receipt printer when billing ends (`printTillBills`); a computer with no printer set up gets one browser print.
+- **Barcodes (625.4):** Excel dropped the leading 0 of a barcode, so typed files failed. Template code columns are Text now, and uploads find a code that lost its zeros (`ResolveUploadedItem`).
+- **Kept file:** a run's Excel file follows Import file retention (0 keeps it).
+- New: internal/server/pos_bulk_bills.go, public/view-pos-bulk-bills.js. No migration. A run is an ImportJob of kind PosBulkBills; audit entry POS_BULK_BILLS.
+
+## 736. Smart till bill and faster till: "gst has duplicate", "I need smart print out", "make it ultra smooth and fast" - the bill sizes itself to its items, tax once, and a scan or print takes about half the time (2026-12-21, asks 620 and 621; items 620.1, 620.2, 621.1-621.3)
+
+- **One bill, each thing once** (620.1, 620.2, `rollBillLayout` in `public/trade-docs.js`). Company, the store's `address, city, State - PIN` on one line (its space stays while the store has none), GSTIN, bill, customer, mobile (last four digits). Then the shop owner's columns: S.No, Item, Qty, Rate, Disc %, Disc Rs, Amount, so Rate x Qty - Disc = Amount on every line. Total MRP, Item, Bill and Total Discount, Net Amount, Round Off and GRAND TOTAL print only when they say something new. GST prints once, by HSN, with each rate.
+- **It fits itself to the bill.** Columns are as wide as their figures; a bill with no discount has no discount columns; no figure is ever cut. On a 4x6 label the totals sit at the foot: 8 items on one label (4 before), 18 on two, with the bill number and page on each and always an item beside the totals.
+- **A free item prints as 0**, not at its full price. The bottom line of every printed table is back (the app's list style was hiding it).
+- **Why the till was slow** (621, minn's access log 18-21 Dec): the server took 26 ms for half of requests, but each trip cost the shop about 0.4 s and a scan made three in a row. Now one (`till=` on the item search, `addTillStock`). The bill and the printer are made ready while the paid screen shows, and the printer list is read once.
+- **Measured** with 0.4 s on every trip (Guide suite ask621): scan 1.4 to 0.5 s, Print Receipt 0.5 to 0.1 s, Print to printer 2.0 to 0.9 s, window closes at once.
+- **New settings, Point of Sale:** Closing lines on the till receipt (`pos.receipt_footer`) and Print the bill after payment (`pos.print_after_payment`, off). No migration and no client data change.
+- **Open:** 620.3 (QR to a digital bill), 620.4 (minn's address and settings), 621.4 (Cloudflare route).
+
+## 735. "I can one screen access also to anyone, Make access that detailed and functional" - Give a role just one screen: screens, reports and rights ticked one by one (2026-12-21, ask 617; items 617.3, 617.4)
+
+- **What the owner gets.** Settings › Roles shows a role in four tabs: Screens, Record types, Reports, Rights. Tick one screen and that is all the person gets: Home and that screen, working, with nothing else in the menu. One report or one right can be given the same way, and any of them can be taken away from a role that has it.
+- **Everything follows the same ticks:** sidebar, Home, favourites, Ctrl+K, shortcut codes, pasted links, reports and dashboard tiles, Guide's answers and the Knowledge Center. A change reaches a signed-in user at their next click.
+- **Existing roles do not change at release.** The new table role_access starts empty, and an untouched box follows the record types and the role's template as before. Record types (role_permissions) are not touched.
+- **How one screen works alone:** it lends the role its own records (with the Create, Update and Delete ticked beside it), the lists it picks from to read only, and the exact routes or reports it draws. One row per sidebar entry in engines/role_screens.go. Lent access never counts as the role's own, so those lists stay out of its menu, reports, search and help.
+- **Limits, on purpose:** posting money stays its own right, and the page names the right a screen's buttons need. 22 screens stay Admin only (Users, Roles, Approval Rules, Credentials, Data Healer and others). Ticks are per role, not per person.
+- **Also fixed:** Privacy approvals in the menu did nothing when clicked and now opens; a dashboard tile the role may not read is left out instead of showing 0.
+- **Not covered:** the set-up workbook carries record types only, and the server still answers any signed-in person who asks for a help article by its address; the Knowledge Center list is filtered in the browser.
+- **Taking a sensitive right away** (payroll, posting, audit, admin), or undoing one, signs its holders out at once, as before; the admin guide now says so.
+
+## 734. "I want a billing pannel only for me" - Client bills for the operator (2026-12-21, ask 626; items 626.1-626.3)
+
+- **Client bills** (Settings > Platform, platform operator only): type any client, add ERP, Cloud, AI images or any other charge, type the amount, save. Part payments, a receipt for each payment, cancel with a reason, and Copy for next month. Clients on the ERP and everyone billed before are suggested.
+- **The bill and receipt** are one A4 layout, printed or saved as PDF (`public/client-bill-print.js` on the pages of `trade-docs.js`). Numbers run per financial year: INV/26-27/0001 and RCT/26-27/0001. A saved bill is never edited.
+- **My billing details** hold the seller. With no GSTIN a bill is an Invoice with no tax. With one it is a Tax Invoice with SAC and CGST/SGST or IGST by State, or a Bill of Supply when no line has tax. Saved bills keep the details they were made with.
+- **Where:** `engines/platform_billing.go`, `internal/server/handlers_platform_billing.go`, `public/view-client-billing.js`, tables `public.platform_bill*` (`migrations_stage626_1_client_billing.sql`), refusals SAAS-1770. Separate from the Razorpay subscription invoices (SA/...), and not posted to any client's accounts.
+
 ## 733. "Fix all", "sticker print" - Stickers print without Retry (2026-12-21, ask 623; ../PrintBridge agent 0.3.6)
 
 - minn's DP27 driver refused 31 of 79 sticker runs on 2026-12-18 and 19 under PrintBridge 0.3.5. A page refused once stays refused for that whole print job; a fresh job usually goes through.
 - **PrintBridge 0.3.6:** a refused run on a label printer goes page by page, each page as its own held job with up to 12 fresh tries, and nothing is let go until every page is in. A run that loses a page for good, or is not in after 24 seconds, is deleted whole and says nothing printed, so Retry is safe.
 - **Checked:** on the DP27 driver, one 3-page job and three 1-page jobs send the same bytes; with 30% of pages refused on purpose no run failed. The cause on minn's PC is not known, so 623.1 stays open until minn's next sticker runs.
 - **Live 2026-12-21:** 0.54.1 (10c038e) on app and minn, with only the three PrintBridge files; no migration and no client data change. A PC updates itself the next time an ERP page opens on it.
+
+## 732. Progress list Clear all: "I need a clear all and it will show only 1 day data. Today" (2026-12-21, ask 622; item 622.1)
+
+- **Clear all** in the Progress button's list takes finished and failed lines off it, in that browser, for that user. Running work stays; work that ends later shows again. The Progress page (See all) and the bars inside screens still get every row (`public/task-progress.js`).
+- **Today** is from the business's midnight (`BusinessDayStart`, `engines/business_day.go`), not the last 24 hours, for the list and the page's Today choice. A task belongs to the day it ended, so one that runs past midnight is still announced and listed, and an upload cut off days ago no longer stays on the list.
 
 ## 731. "once all done, push and release" / "before release check all the work than release. It should be 0 athan it should release and publish" / "once all done push & release" - 0.54.0 live on app and minn (2026-12-21, ask 611, Bulk push and release; engines/procurement_company_use_test.go)
 

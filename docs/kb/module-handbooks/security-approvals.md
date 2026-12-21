@@ -123,6 +123,27 @@ directly from the live `role_permissions` table via
 as a prediction of what each role's screens actually show, not just what the
 API will accept.
 
+### Screens, reports and rights on their own
+
+The role page has four tabs: **Screens**, **Record types**, **Reports** and
+**Rights**. Record types are the grants above. On the other three, a tick gives
+one screen, one report or one right by itself, and clearing one takes it away.
+An untouched box follows the record types and the role's template.
+
+- **One screen opens one screen.** A screen given alone lets the person work on
+  it: it brings its own records, with the **Create**, **Update** and **Delete**
+  ticked beside it, and the lists it picks from, to read only. Those lists do
+  not appear in their menu, reports or search.
+- **Everything follows the same ticks:** the menu, Home, search, shortcuts,
+  links, reports, Guide's answers and the articles in this Knowledge Center.
+- **Posting money is a right of its own.** A screen whose buttons post shows
+  *needs right* until the role holds it.
+- **Admin only** screens, such as Users, Roles and Credentials, cannot be given
+  to another role.
+
+Ticks belong to the role. For one person's exception, make a role for them. The
+steps are in the admin guide, under Security and operations.
+
 ### Reading the permission matrix
 
 `PERMISSION_MATRIX.md` (generated 2026-08-07 as of this writing) covers

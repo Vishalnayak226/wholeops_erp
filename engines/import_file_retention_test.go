@@ -51,6 +51,11 @@ func TestStage47183ImportFilesExpire(t *testing.T) {
 		"control_totals":{"rows_read":2,"rows_accepted":1,"rows_rejected":1,"balanced":true},"rules_version":"test","source":{"sha256":"abc","size_bytes":10}}`
 	exec(`INSERT INTO `+schema+`.documents (id, doctype, data, status, created_by, created_at) VALUES ('IMPJOB47183OLD', 'ImportJob', $1, 'Completed', 'system', now() - interval '40 days')`, fmt.Sprintf(jobData, "IMPJOB47183OLD"))
 	exec(`INSERT INTO `+schema+`.documents (id, doctype, data, status, created_by, created_at) VALUES ('IMPJOB47183NEW', 'ImportJob', $1, 'Completed', 'system', now() - interval '1 day')`, fmt.Sprintf(jobData, "IMPJOB47183NEW"))
+	// Ask 625: a Bulk Billing run loses its Excel file, not its bills; another kind of run keeps its file.
+	for id, kind := range map[string]string{"IMPJOB625BILLS": PosBulkBillsDoctype, "IMPJOB625SETUP": SetupWorkbookDoctype} {
+		exec(`INSERT INTO `+schema+`.documents (id, doctype, data, status, created_by, created_at) VALUES ($1::text, 'ImportJob',
+			jsonb_build_object('id', $1::text, 'doctype_name', $2::text, 'status', 'Completed', 'file_b64', 'QUJD', 'bills', '[]'::jsonb), 'Completed', 'system', now() - interval '40 days')`, id, kind)
+	}
 	exists := func(p string) bool { _, err := os.Stat(p); return err == nil }
 	jobHas := func(id, key string) bool {
 		var has bool
@@ -74,8 +79,11 @@ func TestStage47183ImportFilesExpire(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if res.Files != 2 || res.Jobs != 1 {
-		t.Fatalf("swept %+v, want 2 files and 1 job", res)
+	if res.Files != 2 || res.Jobs != 2 {
+		t.Fatalf("swept %+v, want 2 files and 2 jobs", res)
+	}
+	if jobHas("IMPJOB625BILLS", "file_b64") || !jobHas("IMPJOB625BILLS", "bills") || !jobHas("IMPJOB625SETUP", "file_b64") {
+		t.Fatalf("the old Bulk Billing run kept its file or lost its bills, or a setup run lost its file")
 	}
 	if exists(old) || exists(failedOld) || !exists(fresh) || !exists(waiting) {
 		t.Fatalf("files: old %v, failed/old %v, fresh %v, waiting %v", exists(old), exists(failedOld), exists(fresh), exists(waiting))

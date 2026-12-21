@@ -399,7 +399,7 @@ func RecordNotifyDecision(tenantID, actor, id, decision, reason, evidenceRef, ap
 		if err := db.DB.QueryRow(fmt.Sprintf(`SELECT COALESCE(status, '') = 'Active', COALESCE(role, '') FROM %s.users WHERE lower(username) = lower($1)`, schema), approver).Scan(&active, &role); err != nil || !active {
 			return errors.New("the approver must be an active user of this business")
 		}
-		if !CanApproveNotifyDecisions(role) { // an Admin, or a Privacy Approver (49.12.5)
+		if !CanApproveNotifyDecisions(tenantID, role) { // an Admin, or a Privacy Approver (49.12.5)
 			return errors.New("the approver must be an Admin or a Privacy Approver")
 		}
 	} else {
@@ -449,7 +449,7 @@ func ReviewNotifyDecision(tenantID, actor, id string, approve bool, note, seenDe
 	// a role taken away, or an account switched off, after they were named ends it.
 	var active bool
 	var role string
-	if err := db.DB.QueryRow(fmt.Sprintf(`SELECT COALESCE(status, '') = 'Active', COALESCE(role, '') FROM %s.users WHERE lower(username) = lower($1)`, schema), actor).Scan(&active, &role); err != nil || !active || !CanApproveNotifyDecisions(role) {
+	if err := db.DB.QueryRow(fmt.Sprintf(`SELECT COALESCE(status, '') = 'Active', COALESCE(role, '') FROM %s.users WHERE lower(username) = lower($1)`, schema), actor).Scan(&active, &role); err != nil || !active || !CanApproveNotifyDecisions(tenantID, role) {
 		return errors.New("the named approver is no longer an active Admin or Privacy Approver")
 	}
 	// A new decision can replace the one on the approver's screen: they close the one they read.
@@ -500,7 +500,7 @@ func NotifyApproverCandidates(tenantID, exceptUsername string) ([]string, error)
 		if err := rows.Scan(&name, &role); err != nil {
 			return nil, err
 		}
-		if CanApproveNotifyDecisions(role) {
+		if CanApproveNotifyDecisions(tenantID, role) {
 			out = append(out, name)
 		}
 	}

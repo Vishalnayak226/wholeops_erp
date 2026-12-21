@@ -43,6 +43,7 @@ var tenantResetKeep = map[string]string{
 	"passkey_challenges":        "five-minute sign-in challenges (Stage 49.2.3)",
 	"roles":                     "roles",
 	"role_permissions":          "permissions",
+	"role_access":               "permissions: screens, reports and rights ticked by role (item 617.3)",
 	"role_landing":              "roles' landing screens (Stage 47.14.5)",
 	"field_permissions":         "permissions",
 	"role_template_migrations":  "role template history",

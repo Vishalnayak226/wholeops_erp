@@ -50,7 +50,7 @@ loyalty and voucher redemption - through `commandKeyed` in routes.go
 `idempotency_key` body field. The findings left are commands that move an
 existing record on, guarded by that record's status.
 
-Routes audited: **812**; keyed: **55**; findings (money / stock without a key): **166**.
+Routes audited: **821**; keyed: **57**; findings (money / stock without a key): **167**.
 
 ## Findings
 
@@ -143,6 +143,7 @@ A retry of any of these can repeat its effect. Each is either given a key throug
 | `POST /api/v1/orders/{id}/credit-notes` | `handleOrderCreditNotes` | money |
 | `POST /api/v1/orders/{id}/payment` | `handleRecordOrderPayment` | money |
 | `POST /api/v1/orders/{id}/pickup` | `handleOrderPickup` | stock |
+| `POST /api/v1/platform/billing/payments/{id}/cancel` | `handleCancelPlatformBillPayment` | money |
 | `POST /api/v1/pos/gift-card/balance` | `handleGiftCardBalance` | money |
 | `POST /api/v1/pos/offline-sales/{id}/reject` | `handleRejectOfflineSale` | money, stock |
 | `POST /api/v1/pos/payment/confirm` | `handlePOSPaymentConfirm` | money |
@@ -763,6 +764,11 @@ A retry of any of these can repeat its effect. Each is either given a key throug
 | `POST /api/v1/planning/readiness/clear` | `handlePlanningReadinessExclusion` | no | - | document |
 | `POST /api/v1/planning/readiness/exclude` | `handlePlanningReadinessExclusion` | no | - | document |
 | `POST /api/v1/planning/runs` | `handlePlanningRunNow` | no | - | document |
+| `POST /api/v1/platform/billing/bills` | `handleCreatePlatformBill` | yes (command key `platform-bill`) | 7 days (command claim) | document |
+| `POST /api/v1/platform/billing/bills/{id}/cancel` | `handleCancelPlatformBill` | no | - | document |
+| `POST /api/v1/platform/billing/bills/{id}/payments` | `handleAddPlatformBillPayment` | yes (command key `platform-bill-payment`) | 7 days (command claim) | money |
+| `POST /api/v1/platform/billing/payments/{id}/cancel` | `handleCancelPlatformBillPayment` | no | - | money |
+| `POST /api/v1/platform/billing/profile` | `handleSavePlatformBillingProfile` | no | - | document |
 | `POST /api/v1/platform/query-baseline` | `handleControlPanelQueryBaseline` | n.a. (a question, not a command) | - | document |
 | `POST /api/v1/platform/tenants/{tenant}/attribute-library` | `handleApplyAttributeLibrary` | no | - | document |
 | `POST /api/v1/platform/tenants/{tenant}/attribute-library/rules` | `handleApplyCategoryRules` | no | - | document |
@@ -776,6 +782,10 @@ A retry of any of these can repeat its effect. Each is either given a key throug
 | `POST /api/v1/pos/advances/refund` | `handlePOSAdvanceRefund` | yes (command key) | per engine (see handler) | money |
 | `POST /api/v1/pos/bills/{id}/cancel` | `handleCancelPOSBill` | no | - | document |
 | `POST /api/v1/pos/bills/{id}/correct` | `handleCorrectPOSBill` | yes (command key `pos.bill.correct`) | 7 days (command claim) | stock |
+| `POST /api/v1/pos/bulk-bills` | `handlePOSBulkBillsStart` | no | - | document |
+| `POST /api/v1/pos/bulk-bills/check` | `handlePOSBulkBillsCheck` | n.a. (a question, not a command) | - | document |
+| `POST /api/v1/pos/bulk-bills/{id}/check` | `handlePOSBulkBillsCheckRun` | n.a. (a question, not a command) | - | document |
+| `POST /api/v1/pos/bulk-bills/{id}/stop` | `handlePOSBulkBillsStop` | no | - | document |
 | `POST /api/v1/pos/exchange/start` | `handleStartPOSExchange` | no | - | document |
 | `POST /api/v1/pos/gift-card/balance` | `handleGiftCardBalance` | no | - | money |
 | `POST /api/v1/pos/gift-card/issue` | `handleIssueGiftCard` | yes (command key `pos.gift_card.issue`) | 7 days (command claim) | money, stock |

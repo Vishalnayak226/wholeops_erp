@@ -19,11 +19,21 @@ applies_to: source registries; not release acceptance
 
 # Release notes
 
-Generated from `docs/project_ledger.md`'s own Stage sections - the newest **220** of **569** entries as of this build. Each excerpt is that section's own opening paragraph, not a rewritten summary, so it reads like an engineering build log because that is what it is. Older entries, and the full detail behind any entry, including what was verified and how, are in the ledger itself.
+Generated from `docs/project_ledger.md`'s own Stage sections - the newest **221** of **574** entries as of this build. Each excerpt is that section's own opening paragraph, not a rewritten summary, so it reads like an engineering build log because that is what it is. Older entries, and the full detail behind any entry, including what was verified and how, are in the ledger itself.
 
 ## 2026-12-21
 
+**"template for bulk billing" - many till bills from one Excel, seconds apart** *(ask 625; pos_bulk_bills.go, view-pos-bulk-bills.js)*
+
+**Smart till bill and faster till: "gst has duplicate", "I need smart print out", "make it ultra smooth and fast" - the bill sizes itself to its items, tax once, and a scan or print takes about half the time** *(asks 620 and 621; items 620.1, 620.2, 621.1-621.3)*
+
+**"I can one screen access also to anyone, Make access that detailed and functional" - Give a role just one screen: screens, reports and rights ticked one by one** *(ask 617; items 617.3, 617.4)*
+
+**"I want a billing pannel only for me" - Client bills for the operator** *(ask 626; items 626.1-626.3)*
+
 **"Fix all", "sticker print" - Stickers print without Retry** *(ask 623; ../PrintBridge agent 0.3.6)*
+
+**Progress list Clear all: "I need a clear all and it will show only 1 day data. Today"** *(ask 622; item 622.1)*
 
 **"once all done, push and release" / "before release check all the work than release. It should be 0 athan it should release and publish" / "once all done push & release" - 0.54.0 live on app and minn** *(ask 611, Bulk push and release; engines/procurement_company_use_test.go)*
 
@@ -524,12 +534,4 @@ The roadmap records the POS cancellation retry and legacy-bin Heal attribution f
 **"start building all of above" - import lookups read the key; an import survives a crash at every step and one real kill** *(engines/ + cmd/journeylab/ + guides, ask 317; 313.2, 313.3, 313.3.1; not committed)*
 
 **"All recommended approved, build 297.5 and 297.8" - the report catalog answers 304, and journeylab sizes the server for 1 lakh users** *(internal/server/ + public/ + cmd/journeylab/ + guides, ask 318; 297.5, 297.8; not committed)*
-
-**"Need a UI where store wh can request in in ui & accept order & proces & dispatch it. or auto trigger" / "Order means inventory request for any case, I need submenu of request reason or can be text like advance order..." - stock requests between locations and a sourcing engine** *(engines + server + public + guides, ask 324; 324.1-324.4; released in 0.32.0, c37bcd9)*
-
-**"Now we have plan throughly the inv planning. I have a recomendation & books to gather knowledge & build this." - the inventory planning plan** *(docs only, ask 323; 323.1-323.30)*
-
-**"How to avoid this kind of things? clash" / "Fix it" - a sidebar menu and a page's drop-down list are never open together** *(public/app.js + user guide, ask 326; 326.1; release 0.32.0, c37bcd9)*
-
-**"see if anything helpful to build" / "Build it" - a reel's 19-point security list, checked against the ERP; the one gap, a guard on SQL built from text, is built** *(internal/securityscan/ + docs, ask 322; 322.1; not committed)*
 

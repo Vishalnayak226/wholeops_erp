@@ -19,7 +19,7 @@ import (
 // --- setup (PIM › AI photos, admin) --------------------------------------------
 
 func handleGetAIPhotos(w http.ResponseWriter, r *http.Request) {
-	if !requireHRAdmin(w, r, r.Header.Get("Resolved-Role")) {
+	if !requireAdminCapability(w, r, "admin.ai_photos") {
 		return
 	}
 	v, err := engines.GetAIPhotos(r.Header.Get("Resolved-Tenant-ID"))
@@ -40,7 +40,7 @@ func decodeAIPhotos(w http.ResponseWriter, r *http.Request) (engines.AIPhotoSett
 }
 
 func handleSaveAIPhotos(w http.ResponseWriter, r *http.Request) {
-	if !requireHRAdmin(w, r, r.Header.Get("Resolved-Role")) {
+	if !requireAdminCapability(w, r, "admin.ai_photos") {
 		return
 	}
 	in, ok := decodeAIPhotos(w, r)
@@ -70,7 +70,7 @@ func handleSaveAIPhotos(w http.ResponseWriter, r *http.Request) {
 }
 
 func handleTestAIPhotos(w http.ResponseWriter, r *http.Request) {
-	if !requireHRAdmin(w, r, r.Header.Get("Resolved-Role")) {
+	if !requireAdminCapability(w, r, "admin.ai_photos") {
 		return
 	}
 	in, ok := decodeAIPhotos(w, r)
@@ -86,7 +86,7 @@ func handleTestAIPhotos(w http.ResponseWriter, r *http.Request) {
 }
 
 func handleAIPhotoModels(w http.ResponseWriter, r *http.Request) {
-	if !requireHRAdmin(w, r, r.Header.Get("Resolved-Role")) {
+	if !requireAdminCapability(w, r, "admin.ai_photos") {
 		return
 	}
 	list, err := engines.AIPhotoModels(r.Context(), r.Header.Get("Resolved-Tenant-ID"))

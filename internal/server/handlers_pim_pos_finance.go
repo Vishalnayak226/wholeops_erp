@@ -402,6 +402,17 @@ func handleGetAvailability(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	res, err := itemStock(tenantID, sku, location, r.URL.Query().Get("till") == "1")
+	if err != nil {
+		writeAPIErrorGeneric(w, r, http.StatusInternalServerError, err.Error())
+		return
+	}
+	_ = json.NewEncoder(w).Encode(res)
+}
+
+// itemStock is one item's stock as GET /api/v1/availability answers it, and as
+// the till's search carries it for the item it found (621.1).
+func itemStock(tenantID, sku, location string, till bool) (map[string]interface{}, error) {
 	// Stage 147.1: no location is every location - the total and where it is.
 	var res map[string]interface{}
 	var err error
@@ -411,8 +422,7 @@ func handleGetAvailability(w http.ResponseWriter, r *http.Request) {
 		res, err = engines.GetAvailableToSell(tenantID, sku, location)
 	}
 	if err != nil {
-		writeAPIErrorGeneric(w, r, http.StatusInternalServerError, err.Error())
-		return
+		return nil, err
 	}
 	// Ask 262.2: whether the item keeps stock, so the till refuses only what
 	// needs stock. A Virtual bundle counts its components' stock.
@@ -423,16 +433,66 @@ func handleGetAvailability(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 	res["tracked"] = tracked
-	if n, ok := res["ats"].(int); ok && location != "" && r.URL.Query().Get("till") == "1" { // 556.4
+	if n, ok := res["ats"].(int); ok && location != "" && till { // 556.4
 		more, err := engines.TillMayTake(tenantID, []string{sku}, location)
 		if err != nil {
-			writeAPIErrorGeneric(w, r, http.StatusInternalServerError, err.Error())
-			return
+			return nil, err
 		}
 		res["ats"] = n + more[sku]
 	}
+	return res, nil
+}
 
-	_ = json.NewEncoder(w).Encode(res)
+// addTillStock (621.1) puts on each item the till's search found what it asked
+// for next, one trip at a time: ats, what this store can sell of it, its Design
+// No, and stock, the full figures, on the item whose barcode (or SKU, when it
+// has none) was scanned.
+func addTillStock(tenantID, location, term string, rows []map[string]interface{}) error {
+	code := func(r map[string]interface{}) string {
+		for _, k := range []string{"code", "id"} {
+			if s, _ := r[k].(string); s != "" {
+				return s
+			}
+		}
+		return ""
+	}
+	var skus []string
+	for _, r := range rows {
+		if c := code(r); c != "" {
+			skus = append(skus, c)
+		}
+	}
+	if len(skus) == 0 || len(skus) > engines.MaxATSBatch {
+		return nil // the till asks for the stock itself
+	}
+	ats, err := engines.AvailableToSellMany(tenantID, skus, location)
+	if err != nil {
+		return err
+	}
+	more, err := engines.TillMayTake(tenantID, skus, location)
+	if err != nil {
+		return err
+	}
+	designs, err := engines.DesignNumbersOf(tenantID, skus)
+	if err != nil {
+		designs = nil // the list shows the item without it
+	}
+	for _, r := range rows {
+		c := code(r)
+		if c == "" {
+			continue
+		}
+		r["ats"], r["design_no"] = ats[c]+more[c], designs[c]
+		barcode, _ := r["barcode"].(string)
+		gtin, _ := r["gtin"].(string)
+		if term != "" && (strings.EqualFold(barcode, term) || strings.EqualFold(gtin, term) ||
+			(strings.TrimSpace(barcode) == "" && strings.EqualFold(c, term))) {
+			if r["stock"], err = itemStock(tenantID, c, location, true); err != nil {
+				return err
+			}
+		}
+	}
+	return nil
 }
 
 func handleCreateReservation(w http.ResponseWriter, r *http.Request) {

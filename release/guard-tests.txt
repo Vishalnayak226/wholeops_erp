@@ -49,3 +49,5 @@ internal/webasset TestNoShippedFileHoldsAControlByte - a control byte in a publi
 internal/securityscan TestEveryRowsLoopChecksErr - a rows loop with no rows.Err() check after it, so a read cut off part way returns a short list as if complete (478 found in ask 496, item 496.14)
 internal/webasset TestGuideAtlasMatchesTheScreens - a renamed or deleted button still in the Guide's map, public/guide-atlas.json (stopped 0.49.0's first GitHub run: ask 562 renamed Mark Attendance, ask 571)
 engines TestNoReportShowsARetiredBarcode - a report that shows a barcode the item no longer carries, such as an old code the barcode-length heal kept (ask 614)
+engines TestEveryScreenCanBeGiven - a sidebar entry missing from engines/role_screens.go, so no role can be given that screen alone (ask 617)
+internal/server TestLentRoutesAreReal - a renamed route a ticked screen still lends by its old name, so the screen opens empty for a role holding it alone (ask 617)

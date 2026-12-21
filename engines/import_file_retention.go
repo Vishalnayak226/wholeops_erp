@@ -11,16 +11,18 @@ import (
 	"wholeops_erp/db"
 )
 
-// Stage 47.18.3: bounded retention for raw import files. Two places keep
+// Stage 47.18.3: bounded retention for raw import files. Three places keep
 // the bytes a client uploaded:
 //
 //   - a scheduled import (pim_import_schedule.go) moves each CSV it has
 //     processed into the drop folder's imported/ or failed/ subfolder, where
 //     it would otherwise sit forever;
 //   - an ImportJob document keeps the failed rows' original cells and the
-//     error file so the job can be resumed (Stage 55.11).
+//     error file so the job can be resumed (Stage 55.11);
+//   - a POS Bulk Billing run keeps its Excel file, with customers' phone
+//     numbers, so a stopped run can go on (ask 625).
 //
-// Both are swept hourly on the leader after platform.import_file_retention_days
+// All are swept hourly on the leader after platform.import_file_retention_days
 // (30 by default; 0 keeps everything - a hold, evidenced by the settings
 // audit line that names the key and value). A job keeps its counts, control
 // totals and source lineage: only the raw rows go, and the job says when.
@@ -75,13 +77,15 @@ func SweepImportFileRetention(tenantID string) (ImportFileSweepResult, error) {
 		out.Files += sweepImportDropFolder(folder, cutoff)
 	}
 
-	// Import jobs: the raw rows and error file go; the job stays.
+	// Import jobs: the raw rows and error file go, and a Bulk Billing run's
+	// Excel file; the job stays.
 	res, err := db.DB.Exec(fmt.Sprintf(`UPDATE %s.documents
-		SET data = (data - 'open_failed_rows' - 'source_header' - 'error_csv')
+		SET data = (data - 'open_failed_rows' - 'source_header' - 'error_csv' - CASE WHEN data->>'doctype_name' = $2 THEN 'file_b64' ELSE '' END)
 		           || jsonb_build_object('raw_rows_expired_at', to_char(now() AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS"Z"'), 'resumable', false),
 		    updated_at = CURRENT_TIMESTAMP
 		WHERE doctype = 'ImportJob' AND created_at < $1
-		  AND (data ? 'open_failed_rows' OR data ? 'source_header' OR COALESCE(data->>'error_csv', '') <> '')`, schema), cutoff)
+		  AND (data ? 'open_failed_rows' OR data ? 'source_header' OR COALESCE(data->>'error_csv', '') <> ''
+		       OR (data->>'doctype_name' = $2 AND data ? 'file_b64'))`, schema), cutoff, PosBulkBillsDoctype)
 	if err != nil {
 		return out, err
 	}

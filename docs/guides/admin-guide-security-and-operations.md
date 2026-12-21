@@ -132,13 +132,42 @@ Purchase orders keep their own settings and rules above (**Remind approvers of a
 
 **Inspection by rule (148.33) and by stock age (146.3.11).** Two settings, both off as shipped (Settings, Quality). **Inspect lots by rule** turns on the **Quality required** and **QC mode** fields on Items and Item types (the item's own value wins), the **Inspection rules** screen and **Inspection lots**. A receipt line is held in QC hold, in the same posting as the receipt, when its item is marked **Quality required = Yes** (with QC mode **Warehouse may decide** the lot is still held, and can be waived with a reason), or when a rule applies: **New vendor** (no earlier receipt from that vendor), **Vendor reject rate** (failed share of the vendor's last 20 lots above the threshold %), or **Skip lot** (after N clean lots in a row the vendor is sampled at the rule's smaller %). **Sample % of the lot** (10 as shipped) sizes the sample. A rule may name an **Inspection plan** (tests with min and max, one **acceptance %**; the plan's *Applies to* is *Incoming*). Results are entered in the Store app, Inspect; the lines total the lot, a blank result is Fail, and karat or weight go to the batch. A vendor bill is refused while a lot of that receipt is waiting or still holds failed units; the Inspect screen's **Scrap** (stock adjustment, needs a reason code) or **Release** (needs a note) clears them. Nothing is posted to the ledger by the hold or release; they move units between *available* and *QC hold* only. The hold takes whole units per line, the same as stock does (Stage 148.56). Turn the setting off and receipts behave as before; lots already held stay held until their results are entered. **Re-inspect stock by age** adds the *Stock age* rules (a category, or an item that overrides it, and the days between checks), a daily job that files one **Stock age inspection** per store per age band 7 days ahead (**Inspections filed ahead by**), and the report **Inspections due by stock age**. The outcomes are Pass, Re-polish (job-work order), Markdown (a flag) and Scrap (a stock adjustment, so it follows the usual approval and posting). The age is the receipt-date barcode's where the item has one, else the last receipt into the store (the report column *Age source* says which); the decision screen is the *Stock age inspections* section of Manufacturing, Quality Inspections. HR/Admin and Store Manager may decide.
 
-### B.4b What a role reaches: reports, Knowledge Center and Guide (617.1, 617.2)
+### B.4b What a role reaches: screens, reports, Knowledge Center and Guide (617.1-617.4)
 
 The ticks on **Settings → Roles** (§B.2 in the foundation guide) also decide what is inside **Reports**, the **Knowledge Center** and **Guide**.
 
 - **Reports:** a report shows and runs only when the role can read every record type it is built from. For example, Purchase Order Register needs **Purchase Order**. A report with no named records needs a document in its module: a till's **Item** tick alone opens no Inventory report, and WMS reports need a warehouse-floor record such as **Bin**. The till's bills and the stock ledger count as read once the role reads a document of their module. Cross-module reports in the Reports area stay open. Finance reports follow the finance right, as the finance screens do, and the Audit trail follows the audit log right.
 - **The same check runs everywhere a report runs:** its list, a run, details, an export, a schedule, a dashboard tile, the public API and Guide's answers. A refused run says "*Report* is not in your role's access".
 - **Knowledge Center:** an article about a module's screens is listed, searched and opened only by someone who can open one of those screens. Articles about the whole app (getting started, reference, troubleshooting) stay for everyone. Untick a module and its help leaves that role's Knowledge Center at the next click, with no reload.
+
+**One screen at a time (617.3, 617.4).** A role's page has four tabs. **Record types** gives whole modules or lists, as before. The other three give, or take away, one thing:
+
+| Tab | One tick is | Example |
+|---|---|---|
+| **Screens** | One sidebar entry, with **Open**, **Create**, **Update** and **Delete** | **Goods Receipt** alone, with Create |
+| **Reports** | One report | **Stock ledger** alone |
+| **Rights** | One right that is not a record | **Post and settle money**, **Payroll**, **Change price at the till** |
+
+To give a role one screen only:
+
+1. **Settings → Roles → + New Role**, name it, **Create Role**.
+2. On **Screens**, open **Procurement** and tick **Open** on **Goods Receipt**. Tick **Create** or **Update** if they may enter or change receipts.
+3. Under **General**, untick **Reports** or **Knowledge Center** if they should not have those either. Every role starts with both.
+4. **Save access**, then give the role to the person in **Settings → Users**.
+
+They now see **Home** and **Goods Receipt**. The screen brings what it needs to work: the purchase orders, vendors and items it picks from, to read only. Those lists do not appear in their menu, their reports or their Setup.
+
+How the ticks behave:
+
+- **An untouched box follows the record types.** Nothing changes for the roles you already have. Tick a box and it says *given*; clear one the record types give and it says *refused*. Put it back and it follows again.
+- **A refused screen is off everywhere:** the menu, Home, search, shortcuts, its Knowledge Center articles and its own link, which no longer opens. The records behind it stay under **Record types**: to stop a role reading vendor invoices at all, untick them there.
+- **A button that makes another kind of record needs that record too.** Awarding an RFQ makes a purchase order, so the role needs **Create** on Purchase Order.
+- **Posting money is a right of its own.** A screen that posts shows *needs right: Post and settle money* until the role holds it.
+- **Admin only** marks the screens no other role can be given, because they control access or the system itself: Users, Roles, Approval Rules, Prefix Configs, Dynamic Labels, Subscription, Credentials, the security logs, Data Governance, Data Healer, Migration, API Access, Add-ons, E-Invoice Settings, New joiner and Login from onboarding.
+- **Payroll, posting, audit and admin rights ask for a reason**, and every save is in the role's history with **Undo**, as record types are.
+- Signed-in users get the change at their next click. Taking away a payroll, posting, audit or admin right, or undoing one you gave, signs them out at once; they sign in again with the new access.
+
+**Ticks belong to the role, not the person.** For one person's exception, make a role for them. The set-up workbook carries record types only, so set screens, reports and rights on this page.
 
 ## Part C — Operator / Platform-Team Level
 

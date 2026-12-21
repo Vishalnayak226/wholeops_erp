@@ -131,15 +131,15 @@ func TestPOSSaleBelowCostIsFlaggedAndReported(t *testing.T) {
 
 		// RunReport masks with these (the throwaway tenant has no Reports module).
 		def, ok := reportRegistry["sold-below-cost"]
-		if !ok || !reportMasked(def.Columns, RoleCashier) {
+		if !ok || !reportMasked("", def.Columns, RoleCashier) {
 			t.Fatalf("the report is registered (%v) and masked for a cashier", ok)
 		}
 		fresh := func() []map[string]interface{} { r, _ := SoldBelowCost(tenantID, "", ""); return r }
-		cashierRows := maskSensitiveColumns(def.Columns, fresh(), RoleCashier)
+		cashierRows := maskSensitiveColumns("", def.Columns, fresh(), RoleCashier)
 		if cashierRows[0]["unit_cost"] == 900.0 || cashierRows[0]["loss"] == 100.0 || cashierRows[0]["sold_at"] != 850.0 {
 			t.Fatalf("a cashier must not read the cost or the loss: %v", cashierRows[0])
 		}
-		if managerRows := maskSensitiveColumns(def.Columns, fresh(), RoleStoreManager); managerRows[0]["unit_cost"] != 900.0 {
+		if managerRows := maskSensitiveColumns("", def.Columns, fresh(), RoleStoreManager); managerRows[0]["unit_cost"] != 900.0 {
 			t.Fatalf("a store manager reads the cost: %v", managerRows[0])
 		}
 	})

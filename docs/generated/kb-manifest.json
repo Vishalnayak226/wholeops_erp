@@ -2,7 +2,7 @@
   "schema_version": 1,
   "generator": "cmd/genkb",
   "generator_version": "stage48-v1",
-  "release": "0.54.1",
+  "release": "0.55.0",
   "scope": "repository registries; not deployed-release or tenant assurance",
   "schema": "source registries",
   "tenant": "none",
@@ -217,7 +217,7 @@
     },
     {
       "path": "internal/kb/content/articles/easy-selling.html",
-      "sha256": "fc2deba0964386f900f00b9273e66a7783d8a4eea4543415c5c9ff7c66d06c87",
+      "sha256": "eaba8a62d03f1723dc329c9844c30ebdf1a61e8961f557dba3b4e0565ffb80ce",
       "sources": [
         "docs/kb/**/*.md",
         "internal/kb/*.go",
@@ -226,7 +226,7 @@
     },
     {
       "path": "internal/kb/content/articles/easy-settings.html",
-      "sha256": "76c1ca867d082b5b4fb23aa5fedc6337bd7f5041797046d37f8a269881a1b189",
+      "sha256": "acb283be2663116a0bc40806acc7eaaaae1f9772526d8078b6d8bb842550b030",
       "sources": [
         "docs/kb/**/*.md",
         "internal/kb/*.go",
@@ -280,7 +280,7 @@
     },
     {
       "path": "internal/kb/content/articles/error-code-reference-4.html",
-      "sha256": "b8351b606ecf2aad01713e3fe968e5acbb060e61392734e4dd76ad155c8d63f2",
+      "sha256": "187a79931c396808e19299b17a12bdbac9aec7c35dcba8cb99420c81757766c6",
       "sources": [
         "docs/kb/**/*.md",
         "internal/kb/*.go",
@@ -289,7 +289,7 @@
     },
     {
       "path": "internal/kb/content/articles/error-code-reference.html",
-      "sha256": "0164c63bebcf486c6fcb4c1d7929f6721d1fefd91094867c474d1b3103c8098f",
+      "sha256": "7ed8d36a7e879aef8b1e93b857d1506733754b34a4a18ccf5a6525b45a50fe1a",
       "sources": [
         "docs/kb/**/*.md",
         "internal/kb/*.go",
@@ -433,7 +433,7 @@
     },
     {
       "path": "internal/kb/content/articles/journey-cashier.html",
-      "sha256": "35c2c460f5e0931521e7d594eb2e5251abe3927ac4d89157b334d868ff5309fd",
+      "sha256": "7289f2560cc7e006e74c1f51b843ea1be6ca11a3c19b410f81995f9f61658e5c",
       "sources": [
         "docs/kb/**/*.md",
         "internal/kb/*.go",
@@ -478,7 +478,7 @@
     },
     {
       "path": "internal/kb/content/articles/keyboard-shortcuts.html",
-      "sha256": "90fd1edccb6d0bffbe80c7ee1a04eeea620a777e1220c406c7e96d65a2546491",
+      "sha256": "782b76d0915a9effa863f9030b878d5c67cb621c7616b218c75c19a9c74c8e6c",
       "sources": [
         "docs/kb/**/*.md",
         "internal/kb/*.go",
@@ -559,7 +559,7 @@
     },
     {
       "path": "internal/kb/content/articles/platform-control-panel.html",
-      "sha256": "ca1396822c26ac5992ed25ed57cfea1545b61ec25f1c1d53ad50483b595fdfd5",
+      "sha256": "159d67fc3fb52fadddb6a03099231be0f99ffc58405e916e925e4ca8808651ab",
       "sources": [
         "docs/kb/**/*.md",
         "internal/kb/*.go",
@@ -568,7 +568,7 @@
     },
     {
       "path": "internal/kb/content/articles/pos-operations.html",
-      "sha256": "0f34452ad697d534bc6d045bbc79616333306b25ccd122afd4e7bd0578151a2a",
+      "sha256": "93e6514342607f795d0c1146d9a9d7440f5e56324ae0adfb56917aa4ea87af8f",
       "sources": [
         "docs/kb/**/*.md",
         "internal/kb/*.go",
@@ -604,7 +604,7 @@
     },
     {
       "path": "internal/kb/content/articles/progress.html",
-      "sha256": "6a7db1c1a748df188b4187ba683cb925bab90c867030a2b1c8975a380042b997",
+      "sha256": "e09951ef0d22e309afcd49d6c241045da9a8767333a96ab3f7593c51340cadd9",
       "sources": [
         "docs/kb/**/*.md",
         "internal/kb/*.go",
@@ -658,7 +658,7 @@
     },
     {
       "path": "internal/kb/content/articles/release-notes.html",
-      "sha256": "f9274edfc7a4587ef0b67032023a0080f0bc489e7994ceab427fa3a200d8529e",
+      "sha256": "bc4182576617bd5d5b029077ac809b659a62bd1958a087070dfe33b001feb030",
       "sources": [
         "docs/kb/**/*.md",
         "internal/kb/*.go",
@@ -739,7 +739,7 @@
     },
     {
       "path": "internal/kb/content/articles/security-approvals.html",
-      "sha256": "83c62c4c22f3f732af7916e8fcc2152b8ef78deace52a24f4c901c8933bee9a3",
+      "sha256": "77b9d47a2e53a90f4879e7cd1cee4d241d6f3e6752c4cfd37bf85d4dc8654ee3",
       "sources": [
         "docs/kb/**/*.md",
         "internal/kb/*.go",
@@ -1027,7 +1027,7 @@
     },
     {
       "path": "internal/kb/content/index.json",
-      "sha256": "4ed03f8a3f6d5a00f797c808f14ee0f7e8e9a20afd749a970169a8d104c9167b",
+      "sha256": "21019546c706036e304a063bbf187401ee2e2eeba15c3d41ce063b7275c0b191",
       "sources": [
         "docs/kb/**/*.md",
         "internal/kb/*.go",
@@ -1036,7 +1036,7 @@
     },
     {
       "path": "internal/kb/content/search.json",
-      "sha256": "d6e13c223aa19c2cbbccab6073c4c8c5c5a4c9f93280968b5fa91c1268973c8b",
+      "sha256": "af02bb7139660d5fd67c17587f8fad62f1f77c57e8902c20418c64211760b76e",
       "sources": [
         "docs/kb/**/*.md",
         "internal/kb/*.go",

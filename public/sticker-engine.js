@@ -1668,7 +1668,7 @@ async function printThermal(segments, printer, jobRef, { ask = true, told = hist
   const log = (q, detail) => window.agentLogJob && window.agentLogJob(Object.assign({}, entry, { os_printer_name: q, status: 'Failed', error_detail: detail }));
   for (let next = 0; next < items.length;) {
     try {
-      for (; next < items.length; next++) entry.os_printer_name = await r.printOn(target, [items[next]], 1, { kind: 'Sticker', log, reuse: next > 0 });
+      for (; next < items.length; next++) entry.os_printer_name = await r.printOn(target, [items[next]], 1, { kind: 'Sticker', log });
     } catch (err) {
       if (!ask) throw err;
       told.failed(err.message || String(err));

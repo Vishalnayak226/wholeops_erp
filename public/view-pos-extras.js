@@ -859,6 +859,7 @@ const POS_MORE_ACTIONS = [
   { key: 'exchange', group: 'Bill', label: 'Exchange', run: () => openPOSExchange(), can: () => !till.exchangeActive, why: 'In progress' },
   // Stage 85.E8: a bill's lines from a CSV (Barcode, Qty).
   { key: 'upload', group: 'Bill', label: 'Upload lines', run: () => uploadPOSLines() },
+  { key: 'bulk', group: 'Bill', label: 'Bulk Billing', run: () => window.renderView('pos-bulk-bills'), can: () => navigator.onLine, why: 'Offline', noKey: true }, // ask 625: the other tiles keep their keys
   // Ask 476.1: a split is two amounts in the Payment step; a new tender is added here.
   { key: 'tender', group: 'Money', label: 'Add tender', run: () => addPOSTenderFromTill(), can: () => canCreateDoctype('POSTender'), why: 'Not allowed' },
   { key: 'cash', group: 'Money', label: 'Cash in / out', run: () => openPOSCashMovement() },
@@ -1296,6 +1297,7 @@ const POS_PAD_ICONS = {
   resume: '<path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/><path d="M10 9l5 3-5 3z"/>',
   exchange: '<path d="M8 3 4 7l4 4"/><path d="M4 7h16"/><path d="m16 21 4-4-4-4"/><path d="M20 17H4"/>',
   upload: '<path d="M12 15V3"/><path d="m7 8 5-5 5 5"/><path d="M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/>',
+  bulk: '<rect x="8" y="3" width="12" height="15" rx="2"/><path d="M16 21H6a2 2 0 0 1-2-2V7"/><path d="M11 8h6M11 12h6"/>',
   tender: '<path d="M12 21v-7"/><path d="M12 14 5 7"/><path d="m12 14 7-7"/><path d="M5 12V7h5"/><path d="M19 12V7h-5"/>',
   cash: '<rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/><path d="M6 12h.01M18 12h.01"/>',
   takeover: '<path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><path d="m10 17 5-5-5-5"/><path d="M15 12H3"/>',
@@ -1313,8 +1315,8 @@ export async function openPOSMore(t) {
   const shown = POS_MORE_ACTIONS.filter(a => !a.manager || posIsManager());
   const groups = [...new Set(shown.map(a => a.group))];
   const tile = (a) => {
-    const n = shown.indexOf(a);
-    const key = n < 9 ? String(n + 1) : n === 9 ? '0' : '';
+    const n = shown.filter(x => !x.noKey).indexOf(a);
+    const key = n < 0 ? '' : n < 9 ? String(n + 1) : n === 9 ? '0' : '';
     const off = a.can && !a.can();
     return `<button type="button" class="pos-pad-tile" data-more="${a.key}" data-more-key="${key}"${off ? ' disabled' : ''}>`
       + (key ? `<kbd class="pos-pad-key">${key}</kbd>` : '')
@@ -1808,9 +1810,9 @@ async function posRegisterGiftCards(p) {
   await showCustomAlert(`${r.registered} card(s) registered as not yet issued.`, 'Gift Card');
 }
 
-// 346.4: the receipt's offer-type lines, in BuildReceiptPayload's order and words.
-const RECEIPT_DISCOUNTS = [['manual_bill', 'Manual bill discount'], ['offer_bill', 'Offer bill discount'],
-  ['offer_item', 'Offer item discount'], ['coupon', 'Coupon discount'], ['voucher', 'Issued coupon discount']];
+// 620.1: the receipt's two offer rows, in BuildReceiptPayload's words (346.4
+// printed one per type).
+const RECEIPT_DISCOUNTS = [['Item discount', ['offer_item']], ['Bill discount', ['manual_bill', 'offer_bill', 'coupon', 'voucher']]];
 
 // Stage 20.14: reuses the sticker-print-area's hidden-until-printing @media
 // print pattern (styles.css) rather than a new PDF/print dependency. This is
@@ -1838,17 +1840,19 @@ export function printPOSReceipt(t, cartNumber, location, paymentMode, items, sal
   const subtotalLine = (loyaltyDiscount > 0 || offerDiscount > 0) ? `
       <div class="receipt-line"><span>Subtotal</span><span>${Number(saleTotal).toFixed(2)}</span></div>
   ` : '';
-  // 346.4: the offer discount by type, named as BuildReceiptPayload names
-  // it; one line when the types do not add up to it (an older bill).
+  // 620.1: the offer discount as Item discount and Bill discount, as
+  // BuildReceiptPayload prints it; all of it as Bill discount when the types
+  // do not add up to it (an older bill).
   const dt = discountTypes || {};
-  const typed = RECEIPT_DISCOUNTS.filter(([k]) => Number(dt[k]) > 0).map(([k, label]) => [label, Number(dt[k])]);
+  const typed = RECEIPT_DISCOUNTS.map(([label, keys]) => [label, keys.reduce((n, k) => n + Math.round((Number(dt[k]) || 0) * 100), 0) / 100])
+    .filter(([, v]) => v > 0);
   const typedPaise = typed.reduce((n, [, v]) => n + Math.round(v * 100), 0);
   const offerRows = typed.length && typedPaise === Math.round(Number(offerDiscount) * 100) ? typed
-    : (offerDiscount > 0 ? [['Offer discount', Number(offerDiscount)]] : []);
+    : (offerDiscount > 0 ? [['Bill discount', Number(offerDiscount)]] : []);
   const receiptRow = (label, value) => `
       <div class="receipt-line"><span>${cfgEsc(label)}</span><span>${value}</span></div>`;
   const offerLine = offerRows.map(([label, v]) => receiptRow(label, `-${v.toFixed(2)}`)).join('');
-  const manualItemLine = Number(dt.manual_item) > 0 ? receiptRow('Manual item (in price)', Number(dt.manual_item).toFixed(2)) : '';
+  const manualItemLine = Number(dt.manual_item) > 0 ? receiptRow('Item discount (in price)', Number(dt.manual_item).toFixed(2)) : '';
   const loyaltyLine = loyaltyDiscount > 0 ? receiptRow('Loyalty discount', `-${Number(loyaltyDiscount).toFixed(2)}`) : '';
   const returnLine = Number(dt.return_redemption) > 0 ? receiptRow('Return redemption', Number(dt.return_redemption).toFixed(2)) : '';
   const amountDue = Number(saleTotal) - Number(loyaltyDiscount) - Number(offerDiscount);

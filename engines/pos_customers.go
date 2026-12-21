@@ -386,15 +386,16 @@ func validateCustomerTaxIDs(tenantID string, payload map[string]interface{}) err
 }
 
 // ReceiptCustomerLine is how the customer reads on a receipt (77.3): the name
-// and a real mobile number - never the customer code, and nothing at all for
-// a store's walk-in customer, whose number is a placeholder.
+// and a real mobile number, its last four digits only (620.1) - never the
+// customer code, and nothing at all for a store's walk-in customer, whose
+// number is a placeholder.
 func ReceiptCustomerLine(tenantID, customerID string) string {
 	c, found, err := LoadCustomerRef(tenantID, strings.TrimSpace(customerID))
 	if err != nil || !found || c.WalkIn {
 		return ""
 	}
-	if c.Phone != "" {
-		return c.Name + " · " + c.Phone
+	if len(c.Phone) >= 8 {
+		return c.Name + " · " + maskPhone(c.Phone)
 	}
 	return c.Name
 }

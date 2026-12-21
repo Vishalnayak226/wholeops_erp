@@ -1057,7 +1057,7 @@ func askErrorText(err error) string {
 func (q *askQuery) hidden(def *ReportDefinition, key string) bool {
 	for _, c := range def.Columns {
 		if c.Key == key {
-			return reportColumnMasked(c, q.role)
+			return reportColumnMasked(q.tenantID, c, q.role)
 		}
 	}
 	return false

@@ -41,6 +41,28 @@ function saveIds(ids) {
 
 const active = t => t.state === 'queued' || t.state === 'running';
 
+// 622.1: Clear all takes the finished work off this button's list; the Progress
+// page keeps it. The browser remembers when the last cleared one ended - the
+// server's time, so a wrong clock here cannot hide later work. This tab's own
+// work, on the browser's clock, is marked instead, and leaves after its day.
+const endedAt = t => Date.parse(t.finished_at || t.created_at) || 0;
+const clearedKey = () => storeKey().replace('erp_tasks:', 'erp_tasks_cleared:');
+const inList = t => active(t) || (t.local
+  ? !t.cleared && new Date(endedAt(t)).toDateString() === new Date().toDateString()
+  : endedAt(t) > Number(localStorage.getItem(clearedKey()) || 0));
+
+export function tasksClear() {
+  for (const t of local.values()) if (!active(t)) t.cleared = true;
+  const ended = tasks.filter(t => !active(t)).map(endedAt);
+  try {
+    if (ended.length) localStorage.setItem(clearedKey(), String(Math.max(...ended)));
+  } catch (_) { /* storage full: the list stays */ }
+  render();
+}
+
+// tasksInList is what the button's list shows.
+export function tasksInList() { return shown().filter(inList); }
+
 function schedule(ms) {
   clearTimeout(timer);
   timer = setTimeout(poll, ms);
@@ -73,7 +95,7 @@ function apply(list) {
   const still = [];
   for (const id of storedIds()) {
     const t = byId.get(id);
-    if (!t) continue; // gone from the list (removed, or older than a day)
+    if (!t) continue; // gone from the list (removed, or ended before today)
     if (active(t)) still.push(id);
     else announce(t);
   }
@@ -134,7 +156,7 @@ export function tabTask(label, module, total) {
   const show = state => {
     const sec = (Date.now() - started) / 1000;
     const left = state === 'running' && sec >= 5 && t.done ? Math.round(sec * (total - t.done) / t.done) : 0;
-    tasksLocal({ ...t, state, pct: Math.floor(t.done * 100 / (total || 1)), elapsed_sec: Math.floor(sec), eta_sec: left });
+    tasksLocal({ ...t, state, finished_at: state === 'running' ? undefined : new Date().toISOString(), pct: Math.floor(t.done * 100 / (total || 1)), elapsed_sec: Math.floor(sec), eta_sec: left });
   };
   const wait = setTimeout(() => { listed = true; show('running'); }, 1500);
   return {
@@ -307,7 +329,7 @@ function row(t) {
 function render() {
   const btn = document.getElementById('tasks-btn');
   if (!btn) return;
-  const all = shown();
+  const all = tasksInList();
   const running = all.filter(active).length;
   btn.classList.toggle('tasks-busy', running > 0);
   const count = btn.querySelector('.tasks-count');
@@ -320,18 +342,22 @@ function render() {
   const title = document.createElement('div');
   title.className = 'tasks-title';
   title.textContent = 'Progress';
-  const page = document.createElement('button');
-  page.type = 'button';
-  page.className = 'btn btn-ghost btn-sm';
-  page.dataset.task = 'page';
-  page.textContent = 'See all';
-  title.append(page);
+  const buttons = document.createElement('span');
+  for (const [name, text] of [...(running < all.length ? [['clear', 'Clear all']] : []), ['page', 'See all']]) {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'btn btn-ghost btn-sm';
+    b.dataset.task = name;
+    b.textContent = text;
+    buttons.append(' ', b);
+  }
+  title.append(buttons);
   const list = document.createElement('div');
   list.className = 'tasks-list';
   if (!all.length) {
     const empty = document.createElement('div');
     empty.className = 'task-empty';
-    empty.textContent = 'Nothing today';
+    empty.textContent = shown().length ? 'Cleared' : 'Nothing today';
     list.appendChild(empty);
   }
   for (const t of all) list.appendChild(row(t));
@@ -341,6 +367,7 @@ function render() {
 async function onPanelClick(e) {
   const b = e.target.closest('button[data-task]');
   if (!b) return;
+  if (b.dataset.task === 'clear') { tasksClear(); return; }
   if (b.dataset.task === 'page') { closePanel(); window.renderView('progress'); window.restoreActiveMenuState('progress'); return; }
   const t = shown().find(x => x.id === b.closest('.task-row')?.dataset.id);
   if (t) await taskAct(t, b);

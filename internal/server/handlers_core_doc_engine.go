@@ -100,10 +100,10 @@ var madeOnOwnScreen = []string{"ScheduledReport", "StockMove", "OMSBill", "MRPCh
 
 // journalVoucherSaveAllowed is 57.26(c)'s rule: a journal voucher is a
 // finance posting, saved only by a full-access role or one holding
-// finance.post. GET /api/v1/me/permissions uses it too, so a role whose seed
+// finance.post (by template or by tick, 617.3). GET /api/v1/me/permissions uses it too, so a role whose seed
 // grant says create is not offered a New it cannot save (245.5).
-func journalVoucherSaveAllowed(role string) bool {
-	return engines.HasFullAccess(role) || engines.RoleHasCapability(role, "finance.post")
+func journalVoucherSaveAllowed(tenantID, role string) bool {
+	return engines.HasFullAccess(role) || engines.RoleMayUseRight(tenantID, role, "finance.post")
 }
 
 // columnProfileRefusal answers a column layout this role may not change
@@ -471,7 +471,7 @@ func handleGenericDocInner(w http.ResponseWriter, r *http.Request) {
 			}
 			var hiddenFilterFields map[string]bool
 			for key, vals := range r.URL.Query() {
-				if key == "q" || key == "tenant_id" || key == "limit" || key == "offset" || key == "sort" || key == "count" || key == "q_fields" || key == "q_by" || key == "changed_since" || key == "cursor" || len(vals) == 0 {
+				if key == "q" || key == "tenant_id" || key == "limit" || key == "offset" || key == "sort" || key == "count" || key == "q_fields" || key == "q_by" || key == "till" || key == "changed_since" || key == "cursor" || len(vals) == 0 {
 					continue
 				}
 				if !safeFilterKeyRe.MatchString(key) {
@@ -847,6 +847,13 @@ func handleGenericDocInner(w http.ResponseWriter, r *http.Request) {
 			engines.MarkUnknownRoles(tenantID, doctype, docs) // Stage 148.47
 			if syncOrder && len(docs) > 0 && len(docs) >= limit {
 				w.Header().Set("X-Next-Cursor", lastSyncAt.UTC().Format(time.RFC3339Nano)+"|"+lastSyncID)
+			}
+			// 621.1: the till's search brings the store's stock with it.
+			if till := strings.TrimSpace(r.URL.Query().Get("till")); till != "" && doctype == "Item" {
+				if err := addTillStock(tenantID, till, strings.TrimSpace(searchQuery), docs); err != nil {
+					writeAPIErrorGeneric(w, r, http.StatusInternalServerError, err.Error())
+					return
+				}
 			}
 			_ = json.NewEncoder(w).Encode(docs)
 		}
@@ -1248,7 +1255,7 @@ func handleGenericDocInner(w http.ResponseWriter, r *http.Request) {
 		// 57.26(c): a journal voucher is a finance posting. Its own route
 		// already needs finance.post (140.12.9); the generic save asked only
 		// for the doctype grant, which the shipped seed gives a Store Manager.
-		if doctype == "JournalVoucher" && !journalVoucherSaveAllowed(role) {
+		if doctype == "JournalVoucher" && !journalVoucherSaveAllowed(tenantID, role) {
 			writeAPIErrorDetail(w, r, "GLOBAL-0011", "", "Journal vouchers are saved by a finance role.")
 			return
 		}

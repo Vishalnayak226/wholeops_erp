@@ -91,7 +91,7 @@ func handleCreateReturnRequest(w http.ResponseWriter, r *http.Request) {
 		// capability is what makes that structural rather than a matter of
 		// which screen someone opened. A Cashier is refused here even though
 		// the route itself is open to them for ordinary returns.
-		if !engines.RoleHasCapability(r.Header.Get("Resolved-Role"), "returns.exception") {
+		if !engines.RoleMayUseRight(r.Header.Get("Resolved-Tenant-ID"), r.Header.Get("Resolved-Role"), "returns.exception") {
 			writeAPIErrorDetail(w, r, "GLOBAL-0011", "",
 				"A No Receipt or Goodwill return needs a supervisor. Ask one to authorise it.")
 			return

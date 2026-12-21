@@ -22,7 +22,7 @@ func TestPayrollFieldsAreSuperAdminOnly(t *testing.T) {
 	}
 	for doctype, fields := range payrollDoctypes {
 		for _, role := range []string{RoleCashier, RoleStoreManager, "Picker", "Auditor", ""} {
-			policy := sensitiveFieldPolicy(role, doctype)
+			policy := sensitiveFieldPolicy("", role, doctype)
 			for _, field := range fields {
 				perm, ok := policy[field]
 				if !ok {
@@ -37,7 +37,7 @@ func TestPayrollFieldsAreSuperAdminOnly(t *testing.T) {
 		// Both spellings of the top role keep full access - a session token
 		// minted before the Stage 40.3 rename still says "HR/Admin".
 		for _, role := range []string{RoleSuperAdmin, RoleLegacySuperAdmin, "super admin"} {
-			if policy := sensitiveFieldPolicy(role, doctype); policy != nil {
+			if policy := sensitiveFieldPolicy("", role, doctype); policy != nil {
 				t.Errorf("%s: role %q must keep every field, got %d restrictions", doctype, role, len(policy))
 			}
 		}
@@ -58,11 +58,11 @@ func TestPayrollFieldsOpenToPayrollHolders(t *testing.T) {
 			if rule.Category != SensitiveCategoryPayroll {
 				continue
 			}
-			if perm, restricted := sensitiveFieldPolicy(hr, doctype)[field]; restricted {
+			if perm, restricted := sensitiveFieldPolicy("", hr, doctype)[field]; restricted {
 				t.Errorf("%s.%s: %s got read=%v write=%v, want both", doctype, field, hr, perm.AllowRead, perm.AllowWrite)
 			}
 			for _, role := range []string{RoleCashier, RoleStoreManager, "Accountant", "Auditor", "Employee Self-Service"} {
-				if perm, restricted := sensitiveFieldPolicy(role, doctype)[field]; !restricted || perm.AllowRead || perm.AllowWrite {
+				if perm, restricted := sensitiveFieldPolicy("", role, doctype)[field]; !restricted || perm.AllowRead || perm.AllowWrite {
 					t.Errorf("%s.%s: %s may use it (restricted=%v %+v)", doctype, field, role, restricted, perm)
 				}
 			}
@@ -72,11 +72,11 @@ func TestPayrollFieldsOpenToPayrollHolders(t *testing.T) {
 		{"BankAccount", "account_number"}, {"BankAccount", "ifsc_code"},
 		{"Vendor", "bank_account_number"}, {"Vendor", "bank_ifsc"},
 	} {
-		if perm, restricted := sensitiveFieldPolicy(hr, c.doctype)[c.field]; !restricted || perm.AllowRead || perm.AllowWrite {
+		if perm, restricted := sensitiveFieldPolicy("", hr, c.doctype)[c.field]; !restricted || perm.AllowRead || perm.AllowWrite {
 			t.Errorf("%s.%s: %s may use a company or vendor bank field (%+v)", c.doctype, c.field, hr, perm)
 		}
 	}
-	for _, row := range ExplainSensitiveFields(hr, "SalaryStructure") {
+	for _, row := range ExplainSensitiveFields("", hr, "SalaryStructure") {
 		if !row.CanRead || !row.CanWrite {
 			t.Errorf("SalaryStructure.%s: %s explained as read=%v write=%v", row.Field, hr, row.CanRead, row.CanWrite)
 		}
@@ -89,10 +89,10 @@ func TestPayrollFieldsOpenToPayrollHolders(t *testing.T) {
 		if !c.Sensitive {
 			continue
 		}
-		if reportColumnMasked(c, hr) {
+		if reportColumnMasked("", c, hr) {
 			t.Errorf("payroll reconciliation's %s is masked for %s", c.Key, hr)
 		}
-		if !reportColumnMasked(c, RoleCashier) || !reportColumnMasked(c, "Accountant") {
+		if !reportColumnMasked("", c, RoleCashier) || !reportColumnMasked("", c, "Accountant") {
 			t.Errorf("payroll reconciliation's %s is shown to Cashier or Accountant", c.Key)
 		}
 	}
@@ -132,7 +132,7 @@ func TestBankAndSecretFieldsAreNotReadableBelowSuperAdmin(t *testing.T) {
 	}
 	for _, c := range cases {
 		for _, role := range []string{RoleCashier, RoleStoreManager} {
-			perm, ok := sensitiveFieldPolicy(role, c.doctype)[c.field]
+			perm, ok := sensitiveFieldPolicy("", role, c.doctype)[c.field]
 			if !ok || perm.AllowRead {
 				t.Errorf("%s.%s: role %q can still read it (entry present=%v)", c.doctype, c.field, role, ok)
 			}
@@ -150,7 +150,7 @@ func TestWriteOnlyFieldsStayWritable(t *testing.T) {
 		{"Grievance", "description"},
 	} {
 		for _, role := range []string{RoleCashier, RoleStoreManager, "Picker"} {
-			perm, ok := sensitiveFieldPolicy(role, c.doctype)[c.field]
+			perm, ok := sensitiveFieldPolicy("", role, c.doctype)[c.field]
 			if !ok {
 				t.Fatalf("%s.%s: expected a policy entry for role %q", c.doctype, c.field, role)
 			}
@@ -173,10 +173,10 @@ func TestCostFieldsKeepStoreManagerAndDenyCashier(t *testing.T) {
 		{"WorkCenter", "cost_per_hour"},
 		{"Customer", "date_of_birth"},
 	} {
-		if _, restricted := sensitiveFieldPolicy(RoleStoreManager, c.doctype)[c.field]; restricted {
+		if _, restricted := sensitiveFieldPolicy("", RoleStoreManager, c.doctype)[c.field]; restricted {
 			t.Errorf("%s.%s: Store Manager must keep it (cost/margin and DOB are management data, not floor data)", c.doctype, c.field)
 		}
-		perm, ok := sensitiveFieldPolicy(RoleCashier, c.doctype)[c.field]
+		perm, ok := sensitiveFieldPolicy("", RoleCashier, c.doctype)[c.field]
 		if !ok || perm.AllowRead || perm.AllowWrite {
 			t.Errorf("%s.%s: Cashier must get neither read nor write (entry present=%v, %+v)", c.doctype, c.field, ok, perm)
 		}
@@ -206,7 +206,7 @@ func TestEverySensitiveRuleIsDocumented(t *testing.T) {
 }
 
 func TestExplainSensitiveFields(t *testing.T) {
-	rows := ExplainSensitiveFields(RoleCashier, "Payslip")
+	rows := ExplainSensitiveFields("", RoleCashier, "Payslip")
 	if len(rows) != len(SensitiveFieldNames("Payslip")) {
 		t.Fatalf("expected one row per sensitive field, got %d", len(rows))
 	}
@@ -218,12 +218,12 @@ func TestExplainSensitiveFields(t *testing.T) {
 			t.Errorf("%s: explanation is missing category/reason (%+v)", row.Field, row)
 		}
 	}
-	for _, row := range ExplainSensitiveFields(RoleSuperAdmin, "Payslip") {
+	for _, row := range ExplainSensitiveFields("", RoleSuperAdmin, "Payslip") {
 		if !row.CanRead || !row.CanWrite {
 			t.Errorf("%s: Super Admin must be explained as having full access", row.Field)
 		}
 	}
-	if ExplainSensitiveFields(RoleCashier, "Brand") != nil { // POSCart has one now: Stage 148.1 sale_costs
+	if ExplainSensitiveFields("", RoleCashier, "Brand") != nil { // POSCart has one now: Stage 148.1 sale_costs
 		t.Error("a doctype with no sensitive fields must explain as nil, not an empty-but-present list")
 	}
 }

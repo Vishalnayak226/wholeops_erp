@@ -148,6 +148,7 @@ make the bill again.** A manager checks these bills on **Offline Sales**.
 |---|---|
 | **POS / Billing** | The till: sell, return and exchange |
 | **Sales History** | Find any old bill, print it again or start a return |
+| **Bulk Billing** | Make many bills from one Excel file |
 | **Day End** | What your store still has open before it closes |
 | **POS Profiles** | Each till's normal settings |
 | **Offline Sales** | Check bills made without internet, then accept them |

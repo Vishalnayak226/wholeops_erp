@@ -16,7 +16,7 @@ func TestPOSTaxInvoicePrint(t *testing.T) {
 	if err != nil {
 		t.Fatalf("schema: %v", err)
 	}
-	ids := []string{"S85E-STORE", "S85E-CUST", "S85E-ITEM-A", "S85E-ITEM-B", "S85E-CART", "S85E-CART-OPEN"}
+	ids := []string{"S85E-STORE", "S85E-CUST", "S85E-ITEM-A", "S85E-ITEM-B", "S85E-CART", "S85E-CART-OPEN", "S85E-CART-OFF"}
 	cleanup := func() {
 		for _, id := range ids {
 			db.DB.Exec("DELETE FROM "+schema+".documents WHERE id = $1", id)
@@ -69,5 +69,26 @@ func TestPOSTaxInvoicePrint(t *testing.T) {
 	}
 	if _, err := BuildPrintDocument(tenantID, PrintTxnPOSTaxInvoice, "S85E-CART-OPEN", "", false); err == nil {
 		t.Error("an unpaid sale has no tax invoice")
+	}
+
+	// 620.2: each line says all that came off it - the cashier's price cut, the
+	// offers and its share of the bill discount - and an item given free is 0.
+	put("S85E-CART-OFF", "POSCart", "Paid", map[string]interface{}{"location": "S85E-STORE", "payment_mode": "Cash", "bill_number": "BS85E2627000002",
+		"gst_breakdown": map[string]interface{}{"interstate": false}, "discount_types": map[string]interface{}{"manual_item": 200.0, "offer_item": 610.0, "manual_bill": 80.0},
+		"items": []map[string]interface{}{
+			{"sku": "S85E-ITEM-A", "qty": 2, "reference_price": 1000, "sale_price": 900, "offer_share": 90, "net_total": 1710},
+			{"sku": "S85E-ITEM-B", "qty": 1, "reference_price": 600, "sale_price": 600, "offer_share": 600, "net_total": 0},
+		}})
+	d, err = BuildPrintDocument(tenantID, PrintTxnPOSTaxInvoice, "S85E-CART-OFF", "", false)
+	if err != nil {
+		t.Fatalf("build: %v", err)
+	}
+	for i, want := range [][2]float64{{290, 1710}, {600, 0}} {
+		if off, amount := numFromInterface(d.Lines[i]["disc_amount"]), numFromInterface(d.Lines[i]["amount"]); off != want[0] || amount != want[1] {
+			t.Errorf("line %d: off %v amount %v, want %v", i+1, off, amount, want)
+		}
+	}
+	if d.Totals["grand_total"] != 1710 {
+		t.Errorf("total %v, want 1710: a free item is not charged", d.Totals["grand_total"])
 	}
 }

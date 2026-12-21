@@ -240,10 +240,23 @@ func ApproverDoctypesForRole(tenantID, role string) (map[string]bool, error) {
 	return out, rows.Err()
 }
 
-// StoredRoleGrants reads a role's ACTUAL doctype grants from the tenant's
-// role_permissions table - what the role can do right now, as opposed to
-// what its template says it should.
+// StoredRoleGrants is a role's ACTUAL doctype access on this tenant - what the
+// role can do right now, as opposed to what its template says it should: its
+// record types and what its ticked screens lend it (617.3).
 func StoredRoleGrants(tenantID, role string) (map[string]AccessLevel, error) {
+	grants, err := storedRecordGrants(tenantID, role)
+	if err != nil {
+		return nil, err
+	}
+	ticks, err := roleTicksFor(tenantID, role)
+	if err != nil {
+		return nil, err
+	}
+	return ticks.withLent(grants), nil
+}
+
+// storedRecordGrants is the role_permissions rows alone.
+func storedRecordGrants(tenantID, role string) (map[string]AccessLevel, error) {
 	schema, err := db.GetTenantSchema(tenantID)
 	if err != nil {
 		return nil, err
@@ -310,11 +323,15 @@ func ExplainAccess(tenantID, role, doctype string) (AccessExplanation, error) {
 		return out, err
 	}
 
+	ticks, err := roleTicksFor(tenantID, role)
+	if err != nil {
+		return out, err
+	}
+	out.Capabilities = ticks.allRights(role) // the template's, with the role's own ticks (617.3)
 	template, hasTemplate := RoleTemplateFor(role)
 	if hasTemplate {
 		out.Template = template.Name
 		out.Summary = template.Summary
-		out.Capabilities = append(out.Capabilities, template.Capabilities...)
 		for _, dimension := range template.GlobalScopes {
 			out.GlobalScopes = append(out.GlobalScopes, string(dimension))
 		}
@@ -329,7 +346,7 @@ func ExplainAccess(tenantID, role, doctype string) (AccessExplanation, error) {
 
 	if doctype != "" {
 		out.StoredLevel = stored[doctype].String()
-		out.Fields = ExplainSensitiveFields(role, doctype)
+		out.Fields = ExplainSensitiveFields(tenantID, role, doctype)
 		constraints, known := ScopeConstraints(doctype, SessionScope{Role: role})
 		if !known {
 			out.ScopeReasons = append(out.ScopeReasons,

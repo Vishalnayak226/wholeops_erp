@@ -73,9 +73,10 @@ func HasFullAccess(role string) bool {
 
 // CanApproveNotifyDecisions reports whether a role may be named as, and act as,
 // the approver of a notification decision (49.12.5): a client's Admin or Super
-// Admin, or a role whose template holds CapPrivacyApproval (Privacy Approver).
-func CanApproveNotifyDecisions(role string) bool {
-	return HasFullAccess(role) || RoleHasCapability(role, CapPrivacyApproval)
+// Admin, or a role whose template (Privacy Approver) or ticks hold
+// CapPrivacyApproval.
+func CanApproveNotifyDecisions(tenantID, role string) bool {
+	return HasFullAccess(role) || RoleMayUseRight(tenantID, role, CapPrivacyApproval)
 }
 
 // IsSuperAdmin reports whether a role has unrestricted access, under either

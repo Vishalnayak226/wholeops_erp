@@ -129,6 +129,31 @@ The **Clients** card counts how many are *on trial* and how many are *paused* (b
 
 **Lighter idle server (283.2, 283.3).** Background jobs read the client list and each client's module switches at most once per `AUTH_STATE_CACHE_SECONDS` (server environment, 30 by default; 0 reads them every time). A client added, suspended or resumed, a package change or a module switched in the app reaches them on their next run; a change made straight in the database can take up to that many seconds. The outbox, job queue, PIM publishing, report exports and CRM visit a client only when it has something due. A report or list the user leaves (closes the tab or goes to another page) now stops its query in the database at once, so its connection and report slot come back instead of waiting for the query to end.
 
+### C.8a Client bills — charge a client and give a receipt (ask 626)
+
+**Settings → Platform → Client bills** is the platform operator's own billing book: what you charge a client for the ERP, cloud hosting, AI images or anything else. Only a platform operator (§C.7) sees it. A client never does, and a bill never changes a client's access, modules or trial.
+
+**First, once: your details.** **Settings → Platform → My billing details** holds what prints as the seller: business name (the only one needed), address, State, GSTIN, PAN, phone, email, bank, UPI ID and terms, plus the bill and receipt number prefixes and **Due days** (0 leaves the due date blank). Click **Save**.
+
+**To bill a client:**
+
+1. **Client bills → + New bill**.
+2. Type the **Client**. Clients on this ERP and everyone billed before are suggested, and picking one fills its address, GSTIN and State. Any other name works too.
+3. Click **+ ERP**, **+ Cloud**, **+ AI images** or **+ Other** for each charge and type its **Amount**. Change the wording if you like; **Qty** is 1 unless you change it.
+4. **Payment**: leave **Not paid yet**, or pick how the client paid and check the amount **Received**.
+5. Click **Save bill**. The bill opens with its number (`INV/26-27/0001`, starting again each April) and a preview.
+6. Click **Print**, or **PDF** to download the file.
+
+**When the client pays**, open the bill, click **Add payment**, check the amount and click **Save receipt**. Part payments are fine: each has its own receipt number, with its own **Print** and **PDF**, and the bill shows the balance. **TDS deducted** is a payment too: record the tax the client kept back, so the bill closes.
+
+**Next month**, open the last bill and click **Copy**: the same client and charges, with this month's name and today's date.
+
+**A mistake.** A saved bill is not edited. **Cancel bill** asks why, keeps the number, and cancels its receipts too; then **Copy** makes the right one. A receipt is cancelled on its own with **Cancel** in its row, and its amount is due again.
+
+**GST.** With no GSTIN in My billing details a bill is titled **Invoice** and carries no tax, whatever the client's GSTIN. Save your GSTIN and every new bill is a **Tax Invoice**: each charge gets a SAC and a GST %, and the tax is CGST and SGST in your own State, or IGST in another. A bill with no tax on any line is titled **Bill of Supply**. Bills already given never change. The suggested SACs (ERP 997331, cloud 998315, AI images 998319) and the 18% rate are starting points: confirm them with your CA before the first tax invoice.
+
+Every save and cancel is in the Activity Log as `CLIENT_BILLING`. The Razorpay subscription invoices keep their own series (`SA/...`) and are not in this list.
+
 ### C.9 A client's product attributes, from the industry library (Stage 81)
 
 Each client gets its product attributes from you, once — Colour, Polish, Size, Stone Colour for a jewellery client — each with its dropdown values already filled in. The client then uses them everywhere (the Item's variant options, PO designs, prints, PIM) without anyone being asked to invent an attribute. They stay with the client: it can switch an attribute off and remove values, but never delete one.

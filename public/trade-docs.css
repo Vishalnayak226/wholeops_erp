@@ -93,9 +93,25 @@ tr.grn-rate-diff td { background: var(--warning-soft-bg); }
 .tdp-table { width: 100%; border-collapse: collapse; table-layout: fixed; }
 .tdp-table th, .tdp-table td { border: 0.2mm solid #999; padding: 0.7mm 1mm; vertical-align: top; overflow-wrap: anywhere; }
 .tdp-table th { font-weight: 700; }
+/* The app drops the last row's rule in its lists (tr:last-child td); a printed table is closed (620.2). */
+.tdp-table:not(.tdp-norules) tr:last-child td { border-bottom: 0.2mm solid #999; }
 .tdp-table.tdp-norules td { border-top: 0; border-bottom: 0; }
 .tdp-table .num, .tdp-totals .num { text-align: right; }
 .tdp-tax th, .tdp-tax td { font-size: 0.95em; }
+.tdp-table.tdp-center th, .tdp-table.tdp-center td { text-align: center; }
+/* 620.2: the till bill - tight rows, columns as wide as their figures, a rule under each item instead of boxes. */
+.tdp-dense .tdp-el { padding: 0.2mm 1mm; }
+.tdp-dense .tdp-totals td { padding: 0.15mm 1mm; border-bottom: 0; }
+.tdp-dense .tdp-totals td { white-space: nowrap; }
+.tdp-dense .tdp-tax { table-layout: auto; }
+.tdp-dense .tdp-tax th, .tdp-dense .tdp-tax td { padding: 0.4mm 0.5mm; }
+.tdp-dense .tdp-tax td { white-space: nowrap; }
+.tdp-dense .tdp-tax th { overflow-wrap: normal; word-break: normal; }
+.tdp-smart th, .tdp-smart td { border: 0; border-bottom: 0.2mm solid #999; padding: 0.4mm 0.6mm; line-height: 1.15; white-space: nowrap; }
+.tdp-smart th { border-top: 0.3mm solid #333; border-bottom: 0.3mm solid #333; }
+.tdp-smart td.tdp-flex { white-space: normal; }
+.tdp-smart .tdp-sub { line-height: 1.15; }
+.tdp-smart.tdp-span .tdp-flex .tdp-sub { white-space: nowrap; }
 .tdp-totals { width: 100%; border-collapse: collapse; }
 .tdp-totals td { padding: 0.6mm 1mm; border-bottom: 0.2mm solid #ddd; }
 .tdp-totals tr.tdp-strong td { border-top: 0.3mm solid #333; border-bottom: 0; font-size: 1.1em; }

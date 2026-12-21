@@ -1662,7 +1662,7 @@ func apiMiddleware(next http.HandlerFunc) http.HandlerFunc {
 		// for why it is a dedicated lookup mux, not http.DefaultServeMux).
 		if purpose != "extension" {
 			pattern := matchedRoutePattern(r)
-			allowed, classification, _ := checkRouteCapability(pattern, role)
+			allowed, classification, _ := routeAllowed(tenantID, pattern, role)
 			// Stage 49.11.2: the capability this request needed and the policy
 			// that decided it, on every security event it writes - a refusal
 			// below included.

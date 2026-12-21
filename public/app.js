@@ -407,7 +407,7 @@ const loadedViewModules = new Map();
 const viewModuleLoadAttempts = new Map();
 // 53.17: VIEW_MODULE_VERSION busts lazy view modules' cache after a deploy (the release bumps it
 // with index.html's app.js?v=); viewModuleCacheBust is set by Reset so it re-fetches them too.
-const VIEW_MODULE_VERSION = '136';
+const VIEW_MODULE_VERSION = '137';
 let viewModuleCacheBust = '';
 function loadViewModule(src) {
   // 573.8: a screen that loads another passes its own query on (import.meta.url);
@@ -503,6 +503,7 @@ const LAZY_VIEW_MODULES = {
   reprint: ['view-reprint.js', 'renderReprintView', 'Reprint'],
   progress: ['view-progress.js', 'renderProgressView', 'Progress', 'txn-screen.css'], // 577.3
   'offline-sales': ['view-offline-sales.js', 'renderOfflineSalesView', 'Offline Sales', 'txn-screen.css'], // 49.5.6a
+  'pos-bulk-bills': ['view-pos-bulk-bills.js', 'renderBulkBillsView', 'Bulk Billing', 'txn-screen.css'], // ask 625
   'sales-history': ['view-sales-history.js', 'renderSalesHistoryView', 'Sales History', 'txn-screen.css'], // ask 215 (215.12)
   hr: ['view-hr.js', 'renderHRView', 'HR'],
   assets: ['view-assets.js', 'renderAssetsView', 'Fixed Assets'],
@@ -530,6 +531,7 @@ const LAZY_VIEW_MODULES = {
   'tenant-usage': ['view-admin.js', 'renderTenantUsageView', 'Tenant Usage'],
   'platform-console': ['view-admin.js', 'renderPlatformConsoleView', 'Data Console'],
   'control-panel': ['view-control-panel.js', 'renderControlPanelView', 'Control Panel'],
+  'client-billing': ['view-client-billing.js', 'renderClientBillingView', 'Client bills', 'client-billing.css'], // ask 626
   profile: ['view-profile.js', 'renderProfileView', 'Profile'],
   help: ['view-help.js', 'renderHelpView', 'Help', 'kb.css'],
 };
@@ -1329,7 +1331,7 @@ function noteAccessStamp(stamp) {
 }
 const accessKey = () => {
   const p = state.permissions;
-  return JSON.stringify([p.isAdmin, ...['doctypes', 'create', 'update', 'delete', 'capabilities'].map(k => [...(p[k] || [])].sort())]);
+  return JSON.stringify([p.isAdmin, p.screens, ...[p, p.own || p].flatMap(x => ['doctypes', 'create', 'update', 'delete', 'capabilities'].map(k => [...(x[k] || [])].sort()))]);
 };
 async function refreshAccess() {
   if (accessBusy) { accessAgain = true; return; }
@@ -1338,7 +1340,11 @@ async function refreshAccess() {
   try {
     const before = accessKey();
     await fetchAndApplyPermissions();
-    if (accessKey() !== before) { accessRedrawDue = true; redrawForAccess(); }
+    if (accessKey() !== before) {
+      document.querySelectorAll('[data-filled]').forEach(f => delete f.dataset.filled); // 617.4: the Reports menu lists again
+      accessRedrawDue = true;
+      redrawForAccess();
+    }
   } finally {
     accessBusy = false;
     if (accessAgain) { accessAgain = false; refreshAccess(); }
@@ -1362,15 +1368,17 @@ function redrawForAccess() {
   }
   loadViewModule('/view-store.js?v=1').then(m => m.rerenderKeeping(route)).catch(() => renderView(route, true));
 }
-// screenLeftMenu: every sidebar entry of the screen on view (its menu id, or
-// its data-go route) is now hidden. Favourites are the user's own and do not count.
+// screenLeftMenu: the sidebar entry of the screen on view is now hidden.
 function screenLeftMenu(route) {
-  if (currentView === 'doctype-table') return !canReadDoctype(currentDoctype);
-  const id = STATIC_VIEW_MENU_IDS[currentView];
-  const own = [...(id ? [document.getElementById(id)] : []),
-    ...document.querySelectorAll(`#app-sidebar [data-go="${CSS.escape(route)}"], #app-sidebar [data-go="${CSS.escape(currentView)}"]`)]
-    .filter(el => el && !el.closest('#fav-flyout'));
-  return own.length > 0 && own.every(el => el.closest('.perm-hidden, .module-hidden, .empty-hidden'));
+  if (currentView === 'doctype-table') return !listOpen(currentDoctype);
+  const menuId = routeEntryId(route);
+  return !!menuId && !isHomeActionVisible({ menuId });
+}
+// The sidebar entry a route belongs to: its own, a report's, else its view's.
+// Favourites are the user's own copies and do not count.
+function routeEntryId(route) {
+  const own = [...document.querySelectorAll(`#app-sidebar [data-go="${CSS.escape(route)}"]`)].find(el => !el.closest('#fav-flyout'));
+  return own ? own.id : route.startsWith('reports:') ? 'menu-report-' + route.slice(8) : STATIC_VIEW_MENU_IDS[route.split(':')[0]];
 }
 function probeAccess() {
   if (document.hidden || !accessStamp || !localStorage.getItem('erp_token')) return;
@@ -3747,7 +3755,7 @@ async function navigateToDeepLink(link) {
   if (!link) return false;
   if (link.kind === 'setup') {
     const known = state.activeDoctypes.some(d => d.name === link.doctype);
-    if (!known || !canReadDoctype(link.doctype)) return false;
+    if (!known || !listOpen(link.doctype)) return false;
     // BLD-037: plain navigation, not openSetupDoctype(), whose quickCreateReturn showed a bogus
     // "Back to home" on a cold deep link; restoreActiveMenuState lights the menu instead.
     currentDoctype = link.doctype;
@@ -3765,7 +3773,7 @@ async function navigateToDeepLink(link) {
   if (link.kind === 'view') {
     // 439.2: a pasted link to a screen whose menu entry this role cannot see
     // (operator-only, a capability, a module that is off) opened it anyway.
-    const menuId = STATIC_VIEW_MENU_IDS[link.view.split(':')[0]];
+    const menuId = routeEntryId(link.view);
     if (menuId && !isHomeActionVisible({ menuId })) return false;
     viewQuery = { route: link.view, query: link.query || '', push: false }; // 431.2
     await renderView(link.view);
@@ -4876,6 +4884,7 @@ const MENU_PERMISSION_MAP = {
   'menu-pos-offline-sync': { doctypes: ['POSOfflineSyncVariance'] },
   'menu-pos-offline-gaps': { doctypes: ['POSOfflineQueueGap'] },
   'menu-pos-offline-sales': { capability: 'pos.offline_validate' }, // 49.5.6a
+  'menu-pos-bulk-bills': { doctypes: ['POSCart', 'POSSession'] }, // ask 625
 
   'menu-finance': { modules: ['Finance'] },
   'menu-approvals': { open: true },
@@ -4899,6 +4908,7 @@ const MENU_PERMISSION_MAP = {
   'menu-rf-traceability': { doctypes: WMS_FLOOR },
 
   'menu-reports': { open: true },
+  'menu-knowledge-center': { open: true }, // 617.3: a role can be refused it
 
   'menu-purchase-requisitions': { doctypes: ['PurchaseRequisition'] },
   'menu-purchase-orders': { doctypes: ['PurchaseOrder'] },
@@ -5083,7 +5093,8 @@ const MENU_PERMISSION_MAP = {
   // as handleTenantUsage.
   'menu-tenant-usage': { opOnly: true },
   'menu-platform-console': { opOnly: true },
-  'menu-control-panel': { opOnly: true }
+  'menu-control-panel': { opOnly: true },
+  'menu-client-billing': { opOnly: true } // ask 626
 };
 
 // Module navigation registry (BLD-021); @ entries are views without a menu. module_manifest_test.go
@@ -5293,6 +5304,12 @@ const MENU_MODULE_MAP = {
     "module": "sales",
     "views": [
       "offline-sales"
+    ]
+  },
+  "menu-pos-bulk-bills": {
+    "module": "sales",
+    "views": [
+      "pos-bulk-bills"
     ]
   },
   "menu-pos-sales-history": {
@@ -5513,6 +5530,12 @@ const MENU_MODULE_MAP = {
       "control-panel"
     ]
   },
+  "@client-billing": {
+    "module": "core",
+    "views": [
+      "client-billing"
+    ]
+  },
   "account-menu-profile-btn": {
     "module": "core",
     "views": [
@@ -5615,6 +5638,17 @@ const MENU_MODULE_MAP = {
 function canReadDoctype(doctype) {
   return state.permissions.isAdmin || state.permissions.doctypes.has(doctype);
 }
+// 617.3: a screen ticked for the role alone lends it what that screen needs. The
+// menu and the Setup lists go by what the role holds itself, so one screen opens one screen.
+function ownsDoctype(doctype) {
+  return state.permissions.isAdmin || (state.permissions.own || state.permissions).doctypes.has(doctype);
+}
+// A record type's list: the role's own, or its screen is open.
+function listOpen(doctype) {
+  if (ownsDoctype(doctype)) return true;
+  const id = canReadDoctype(doctype) && listMenuEntryId(doctype);
+  return !!id && id.startsWith('menu-') && screenOpen(id);
+}
 
 // 30.5.7: hide what the role cannot do (the server decides).
 const canDo = (verb, doctype) => state.permissions.isAdmin || state.permissions[verb].has(doctype);
@@ -5622,19 +5656,38 @@ function canCreateDoctype(doctype) { return !state.permissions.ownScreen?.has(do
 function canUpdateDoctype(doctype) { return canDo('update', doctype); }
 function canDeleteDoctype(doctype) { return canDo('delete', doctype); }
 
-function isMenuRuleVisible(rule) {
+// screenOpen is the one answer to "may this role open this screen" for every
+// surface: the menu, Home, a pasted link, the Knowledge Center, Guide, codes and
+// favourites. The screen's own tick on the role page decides first (617.3); with
+// none, its rule and the one it borrows (data-like) do, on what the role holds
+// itself. entry is a sidebar id or element; p is whose access (the role page asks
+// for the role on it).
+function screenOpen(entry, p = state.permissions) {
+  const el = typeof entry === 'string' ? document.getElementById(entry) : entry, id = el ? el.id : entry;
+  if (!p.isAdmin && p.screens) {
+    // Reports refused leaves only the reports ticked one by one, and the way to them.
+    const off = p.screens['menu-reports'] === false;
+    if (off && id === 'menu-reports') return Object.keys(p.screens).some(k => p.screens[k] && k.startsWith('menu-report-') && k !== 'menu-report-schedules');
+    if (id in p.screens) return p.screens[id];
+    if (off && id.startsWith('menu-report-')) return false;
+  }
+  const own = p.own || p, { doctype, like } = el ? el.dataset : {};
+  if (doctype) return isMenuRuleVisible({ doctypes: [doctype] }, own);
+  return (!like || isMenuRuleVisible(MENU_PERMISSION_MAP[like], own)) && isMenuRuleVisible(MENU_PERMISSION_MAP[id], own);
+}
+
+function isMenuRuleVisible(rule, p = state.permissions) {
   if (!rule || rule.open) return true;
-  if (rule.adminOnly) return state.permissions.isAdmin || [].concat(rule.capability || []).some(c => state.permissions.capabilities.has(c));
+  if (rule.adminOnly) return p.isAdmin || [].concat(rule.capability || []).some(c => p.capabilities.has(c));
   // 132.18; strict (ask 191): a capability even a client's Admin may lack, such as system.logs.
-  if (rule.capability) return (!rule.strict && state.permissions.isAdmin) || state.permissions.capabilities.has(rule.capability);
-  if (rule.devOnly) return state.permissions.isSuperAdmin; // 125.6
-  if (rule.opOnly) return state.permissions.isOperator; // 132.10: the server's operator allowlist
-  if (rule.update) return [].concat(rule.update).some(canUpdateDoctype);
-  if (rule.doctypes) return state.permissions.isAdmin || rule.doctypes.some(canReadDoctype);
+  if (rule.capability) return (!rule.strict && p.isAdmin) || p.capabilities.has(rule.capability);
+  if (rule.devOnly) return p.isSuperAdmin; // 125.6
+  if (rule.opOnly) return p.isOperator; // 132.10: the server's operator allowlist
+  if (rule.update) return p.isAdmin || [].concat(rule.update).some(d => p.update.has(d));
+  if (rule.doctypes) return p.isAdmin || rule.doctypes.some(d => p.doctypes.has(d));
   // 57.17: a module shows once the role can read anything in it.
   if (rule.modules) {
-    return state.permissions.isAdmin ||
-      state.activeDoctypes.some(d => rule.modules.includes(d.module) && canReadDoctype(d.name));
+    return p.isAdmin || state.activeDoctypes.some(d => rule.modules.includes(d.module) && p.doctypes.has(d.name));
   }
   return true;
 }
@@ -5650,9 +5703,7 @@ function applyBorrowedMenuRules() {
   document.querySelectorAll('.sidebar-menu [data-like], .sidebar-menu [data-doctype]').forEach(el => {
     const li = el.closest('li'), name = el.dataset.doctype;
     const d = name && state.activeDoctypes.find(x => x.name === name);
-    // 132.18: an entry's own rule (MENU_PERMISSION_MAP[its id]) applies on top of the borrowed one.
-    const own = MENU_PERMISSION_MAP[el.id];
-    li.classList.toggle('perm-hidden', name ? !d || !isMenuRuleVisible({ doctypes: [name] }) : !(isMenuRuleVisible(MENU_PERMISSION_MAP[el.dataset.like]) && (!own || isMenuRuleVisible(own))));
+    li.classList.toggle('perm-hidden', (!!name && !d) || !screenOpen(el));
     if (state.modules.loaded) li.classList.toggle('module-hidden', !isMenuModuleVisible(name ? d && d.module_key : (MENU_MODULE_MAP[el.dataset.like] || {}).module));
   });
   ['perm-hidden', 'module-hidden'].forEach(cls => document.querySelectorAll('li.has-subflyout').forEach(row => {
@@ -5678,7 +5729,7 @@ function applySidebarPermissions() {
     // '.menu-item-container.has-flyout' <li> it's nested inside.
     const item = el.closest('li');
     if (!item) return;
-    item.classList.toggle('perm-hidden', !isMenuRuleVisible(MENU_PERMISSION_MAP[id]));
+    item.classList.toggle('perm-hidden', !screenOpen(id));
   });
   applyBorrowedMenuRules();
 
@@ -5696,7 +5747,7 @@ function applySidebarPermissions() {
     // all. The vacuous-true case is preserved deliberately: zero real entries
     // still means hide (see the comment above).
     const items = Array.from(container.querySelectorAll('.menu-flyout > li'))
-      .filter(li => li.querySelector('.submenu-item[data-view], .menu-item') && !li.hasAttribute('data-cross-module'));
+      .filter(li => li.querySelector('.submenu-item[data-view], .menu-item') && !visitsMenu(li));
     const allHidden = items.every(li => li.classList.contains('perm-hidden'));
     container.classList.toggle('perm-hidden', allHidden);
   });
@@ -5735,12 +5786,16 @@ function applyModuleEntitlements() {
   document.querySelectorAll('.has-flyout').forEach(container => {
     // Section headings (Stage 57) are never module-hidden themselves, so
     // they must not count or an empty flyout could never collapse.
-    const items = Array.from(container.querySelectorAll('.menu-flyout > li')).filter(li => !li.classList.contains('submenu-group-label') && !li.hasAttribute('data-cross-module'));
+    const items = Array.from(container.querySelectorAll('.menu-flyout > li')).filter(li => !li.classList.contains('submenu-group-label') && !visitsMenu(li));
     const allHidden = items.length > 0 && items.every(li => li.classList.contains('module-hidden'));
     container.classList.toggle('module-hidden', allHidden);
   });
   syncFlyoutHeadings();
 }
+
+// visitsMenu: an entry shared by several menus never holds this one open by
+// itself, unless the role was given that very screen (617.3).
+const visitsMenu = li => li.hasAttribute('data-cross-module') && state.permissions.screens?.[li.querySelector('a')?.id] !== true;
 
 // syncFlyoutHeadings hides a static flyout's section heading (the Stock
 // menu's "WMS", Stage 57) when every entry under it is hidden for this role
@@ -5757,7 +5812,7 @@ function syncFlyoutHeadings() {
   });
   document.querySelectorAll('.has-flyout').forEach(container => {
     const items = [...container.querySelectorAll(':scope > .menu-flyout > li')]
-      .filter(li => !li.classList.contains('submenu-group-label') && li.querySelector('.submenu-item[data-view], .menu-item') && !li.hasAttribute('data-cross-module'));
+      .filter(li => !li.classList.contains('submenu-group-label') && li.querySelector('.submenu-item[data-view], .menu-item') && !visitsMenu(li));
     container.classList.toggle('empty-hidden', items.length > 0 && items.every(gone));
   });
   document.querySelectorAll('.has-flyout > .menu-flyout > li.submenu-group-label').forEach(heading => {
@@ -5829,6 +5884,13 @@ async function fetchAndApplyPermissions() {
         capabilities: new Set(data.capabilities || []),
         loaded: true
       };
+      const access = data.access; // 617.3: the role's own ticks, and what they only lend it
+      if (access) {
+        const p = state.permissions, less = (all, lent) => new Set([...all].filter(x => !(lent || []).includes(x)));
+        p.screens = { ...access.screens };
+        for (const [id, on] of Object.entries(access.reports || {})) p.screens['menu-report-' + id] = on;
+        p.own = { ...p, own: null, doctypes: less(p.doctypes, access.lent_reads), update: less(p.update, access.lent_updates), capabilities: less(p.capabilities, access.lent_rights) };
+      }
     }
   } catch (err) {
     console.error('Error fetching permissions:', err);
@@ -5914,7 +5976,7 @@ function renderSidebarSubmenu() {
 
   // 162.5 (ask 191): the lists with their own menu entry, read once - a query per doctype was a cold-load cost.
   const ownEntry = new Set(Array.from(document.querySelectorAll('.sidebar-menu [data-doctype]'), a => a.dataset.doctype));
-  const visible = state.activeDoctypes.filter(d => d.document_type === 'Master' && canReadDoctype(d.name) && !['PrintTemplate', 'StickerTemplate'].includes(d.name) &&
+  const visible = state.activeDoctypes.filter(d => d.document_type === 'Master' && ownsDoctype(d.name) && !['PrintTemplate', 'StickerTemplate'].includes(d.name) &&
     !ownEntry.has(d.name));
   const needle = setupMenuFilter.trim().toLowerCase();
   const groupOf = d => SETUP_PRINTING.includes(d.name) ? 'Printing' : d.module === 'Inventory' && !SETUP_INVENTORY_ERP.includes(d.name) ? 'WMS' : (d.module || 'Other');
@@ -6330,7 +6392,7 @@ function setupEventListeners() {
   // Offline Queue Gaps (24.36) - same generic doctype-table pattern as Offline Sync Review above.
   document.getElementById('menu-pos-offline-gaps').addEventListener('click', (e) => { e.preventDefault(); setActiveMenu('menu-pos-offline-gaps'); closeSubmenus(); currentDoctype = 'POSOfflineQueueGap'; currentSearchQuery = ''; currentTablePage = 1; renderView('doctype-table'); });
 
-  ['menu-inventory', 'menu-journal-vouchers', 'menu-transfers', 'menu-stock-moves', 'menu-stock-locations', 'menu-location-movement', 'menu-putaway', 'menu-warehouse-cockpit', 'menu-bin-conditions', 'menu-bin-tools', 'menu-cycle-count', 'menu-asn', 'menu-lpn', 'menu-bin-replenishment', 'menu-wave-picking', 'menu-mobile-picking', 'menu-users', 'menu-roles', 'menu-prefix-configs', 'menu-approval-rules', 'menu-dynamic-labels', 'menu-extension-hooks', 'menu-api-access', 'menu-addons', 'menu-subscription', 'menu-audit-logs', 'menu-system-status', 'menu-configuration', 'menu-tenant-entitlements', 'menu-tenant-usage', 'menu-platform-console', 'menu-control-panel'].forEach(id => {
+  ['menu-inventory', 'menu-journal-vouchers', 'menu-transfers', 'menu-stock-moves', 'menu-stock-locations', 'menu-location-movement', 'menu-putaway', 'menu-warehouse-cockpit', 'menu-bin-conditions', 'menu-bin-tools', 'menu-cycle-count', 'menu-asn', 'menu-lpn', 'menu-bin-replenishment', 'menu-wave-picking', 'menu-mobile-picking', 'menu-users', 'menu-roles', 'menu-prefix-configs', 'menu-approval-rules', 'menu-dynamic-labels', 'menu-extension-hooks', 'menu-api-access', 'menu-addons', 'menu-subscription', 'menu-audit-logs', 'menu-privacy-approvals', 'menu-system-status', 'menu-configuration', 'menu-tenant-entitlements', 'menu-tenant-usage', 'menu-platform-console', 'menu-control-panel'].forEach(id => {
     const btn = document.getElementById(id);
     if (btn) {
       btn.addEventListener('click', (e) => {
@@ -7171,6 +7233,7 @@ const STATIC_VIEW_MENU_IDS = {
   'tenant-usage': 'menu-tenant-usage',
   'platform-console': 'menu-platform-console',
   'control-panel': 'menu-control-panel',
+  'client-billing': 'menu-client-billing',
   'vendor-invoices': 'menu-vendor-invoices',
   'payment-proposals': 'menu-payment-proposals',
   'bank-reconciliation': 'menu-bank-reconciliation',
@@ -7461,7 +7524,10 @@ async function renderViewContent(view, root) {
   const moduleKey = view === 'doctype-table'
     ? (state.activeDoctypes.find(item => item.name === currentDoctype) || {}).module_key
     : entry && entry.module;
-  if (!moduleKey || !isMenuModuleVisible(moduleKey)) {
+  // 617.4: a screen refused to this role, whatever opened it.
+  const entryId = view === 'doctype-table' ? listMenuEntryId(currentDoctype) : routeEntryId(currentViewTab ? `${view}:${currentViewTab}` : view);
+  const refused = !state.permissions.isAdmin && (state.permissions.screens?.[entryId] === false || String(entryId).startsWith('menu-report-')) && !screenOpen(entryId);
+  if (refused || !moduleKey || !isMenuModuleVisible(moduleKey)) {
     currentView = view;
     document.body.classList.remove('rf-shell');
     root.innerHTML = '<div class="table-panel state-denied" role="status"><h2>Unavailable</h2><p>This page is not available for your current modules. Contact your administrator if you need access.</p></div>';
@@ -7612,12 +7678,11 @@ const HOME_QUICK_ACTIONS = [
 ];
 
 // isHomeActionVisible reuses the exact predicates the sidebar itself is
-// gated by (isMenuRuleVisible/canReadDoctype/isMenuModuleVisible) - no
+// gated by (screenOpen/canReadDoctype/isMenuModuleVisible) - no
 // second definition of "can this session actually get there" to drift from
 // the real one.
 function isHomeActionVisible(action) {
-  const permRule = MENU_PERMISSION_MAP[action.menuId];
-  if (permRule && !isMenuRuleVisible(permRule)) return false;
+  if (action.menuId && !screenOpen(action.menuId)) return false;
   if (action.doctype && !canReadDoctype(action.doctype)) return false;
   const moduleEntry = MENU_MODULE_MAP[action.menuId];
   if (moduleEntry && !isMenuModuleVisible(moduleEntry.module)) return false;

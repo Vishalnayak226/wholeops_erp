@@ -136,6 +136,7 @@ var envelopeRoutes = []envelopeRoute{
 	{pattern: "/api/v1/procurement/bulk-upload/apply", maxBody: 9 << 20},
 	{pattern: "/api/v1/sales/bulk-upload/preview", maxBody: 9 << 20},
 	{pattern: "/api/v1/sales/bulk-upload/apply", maxBody: 9 << 20},
+	{pattern: "/api/v1/pos/bulk-bills/check", maxBody: 9 << 20}, // ask 625
 	// The import hook takes a raw CSV body from a scheduled external sender,
 	// limited to 5 MiB by the handler itself.
 	{pattern: "/api/v1/pim/import/hook", maxBody: 5 << 20, extraTypes: []string{"text/csv", "text/plain", "application/octet-stream"}},

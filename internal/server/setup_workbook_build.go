@@ -60,6 +60,13 @@ func swTableSheet(cols []swCol, data [][]engines.XLSXCell) engines.XLSXSheet {
 	}
 	s := engines.XLSXSheet{ColWidths: widths, FreezeRows: 2, Rows: append([][]engines.XLSXCell{head, hint}, data...)}
 	for i, c := range cols {
+		// Ask 625: a barcode, phone or account typed in stays as typed.
+		if engines.IsCodeColumn(strings.TrimRight(c.Head, "* ")) {
+			if s.TextCols == nil {
+				s.TextCols = map[int]bool{}
+			}
+			s.TextCols[i] = true
+		}
 		if len(c.Options) > 0 {
 			s.Validations = append(s.Validations, engines.XLSXListValidation{Col: i, FromRow: 2, ToRow: 2 + len(data) + swRowsBelow, Options: c.Options})
 		}

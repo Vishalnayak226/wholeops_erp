@@ -7,8 +7,11 @@
 // list first). Moved out of the cold-core app.js, where the old one-grant-at-a-
 // time form lived. Shared shell services (apiFetch, state, getDoctypeLabel,
 // isAdminRoleName, showToast ...) resolve from the classic shell.
+// 617.3: a role's page has four tabs - Screens, Record types, Reports, Rights -
+// over one draft; view-role-access.js draws the three that tick single items.
 
 const { txnPageTitle, txnNewButton, txnRestorePane, txnPageOf } = await import('./txn-screen.js' + new URL(import.meta.url).search);
+const { loadRoleAccess, bindRoleAccess, rightLabel, drawAccessTab, accessTabHint, accessTabGroups } = await import('./view-role-access.js' + new URL(import.meta.url).search);
 
 // 49.4.3: a constructed sheet (adoptCss in app.js), which a strict style-src allows.
 adoptCss('view-roles-css', `
@@ -43,8 +46,10 @@ const COLS = [['r', 'Read'], ['c', 'Create'], ['u', 'Update'], ['d', 'Delete']];
 
 // Survives a re-render of the screen (a refresh of the view, not of the page).
 let selectedRole = '';
-let saved = new Map();   // doctype -> {r,c,u,d} as stored
-let draft = new Map();   // doctype -> {r,c,u,d} as ticked
+let saved = new Map();   // record type, or "screen:<id>" ... -> {r,c,u,d,x} as stored (x: refused)
+let draft = new Map();   // the same as ticked
+let tab = 'screen';      // screen | type | report | right
+const ROLE_TABS = [['screen', 'Screens'], ['type', 'Record types'], ['report', 'Reports'], ['right', 'Rights']];
 let expanded = new Set();
 let filterText = '';
 let grantsByRole = new Map();
@@ -66,7 +71,9 @@ const RISKY = {
 };
 
 const blank = () => ({ r: false, c: false, u: false, d: false });
-const same = (a, b) => COLS.every(([k]) => !!a[k] === !!b[k]);
+const same = (a, b) => COLS.every(([k]) => !!a[k] === !!b[k]) && !!a.x === !!b.x;
+const stored = g => ({ r: !!g.allow_read, c: !!g.allow_create, u: !!g.allow_update, d: !!g.allow_delete, x: !!g.refused });
+const riskName = g => (g.doctype ? getDoctypeLabel(g.doctype) : rightLabel(g.capability));
 const anyRight = g => COLS.some(([k]) => g[k]);
 
 // Every record type the tenant has, grouped by module, in label order.
@@ -95,7 +102,8 @@ function summarise(role) {
     const g = grants.get(d.name);
     if (g && anyRight(g)) { types++; mods.add(d.module || 'Other'); }
   }
-  return { mods: mods.size, types };
+  const screens = [...grants].filter(([k, g]) => k.startsWith('screen:') && g.r).length;
+  return { mods: mods.size, types, screens };
 }
 
 export async function renderRolesView(container) {
@@ -121,7 +129,7 @@ export async function renderRolesView(container) {
   grantsByRole = new Map();
   for (const g of grants) {
     if (!grantsByRole.has(g.role)) grantsByRole.set(g.role, new Map());
-    grantsByRole.get(g.role).set(g.doctype_name, { r: !!g.allow_read, c: !!g.allow_create, u: !!g.allow_update, d: !!g.allow_delete });
+    grantsByRole.get(g.role).set(g.doctype_name, stored(g));
   }
   usersByRole = new Map();
   for (const u of users) {
@@ -171,7 +179,7 @@ export async function renderRolesView(container) {
     if (!e.target.closest('.txn-crumb') || !section.querySelector('[data-pane="access"]:not(.hidden)') || !dirtyNames().length) return;
     e.stopPropagation();
     if (await showCustomConfirm('The access you ticked on this role is not saved yet. Leave without saving?', 'Unsaved changes')) {
-      draft = cloneGrants(saved);
+      replaceDraft(saved);
       window.txnShowPane(`${SCREEN}:list`);
     }
   }, true);
@@ -197,10 +205,10 @@ function drawList(ordered) {
       <thead><tr><th>Role</th><th>Access</th><th>Stores</th><th>Hidden data</th><th>Users</th><th></th></tr></thead>
       <tbody>${ordered.map(role => {
         const admin = isAdminRoleName(role);
-        const { mods, types } = summarise(role);
+        const { mods, types, screens } = summarise(role);
         const holders = usersByRole.get(role) || [];
         const access = admin ? '<span class="roles-badge">Full access (built in)</span>'
-          : types ? `${mods} module${mods === 1 ? '' : 's'} <span class="roles-muted">· ${types} record type${types === 1 ? '' : 's'}</span>`
+          : types || screens ? [types ? `${mods} module${mods === 1 ? '' : 's'} <span class="roles-muted">· ${types} record type${types === 1 ? '' : 's'}</span>` : '', screens ? `${screens} screen${screens === 1 ? '' : 's'}` : ''].filter(Boolean).join(' <span class="roles-muted">·</span> ')
           : '<span class="roles-muted">No access yet</span>';
         const who = holders.length ? `${holders.length} <span class="roles-muted">· ${escapeHTMLText(holders.slice(0, 3).join(', '))}${holders.length > 3 ? ', …' : ''}</span>` : '<span class="roles-muted">None</span>';
         return `<tr data-role="${escapeHTMLText(role)}"${admin ? ' data-admin="1"' : ''}>
@@ -297,6 +305,15 @@ async function editHiddenData(role) {
   overlay.querySelector('input')?.focus();
 }
 
+// The screens, rights and reports of the role on the page, again after a save:
+// what its record types now give comes from the server.
+async function refreshItems() {
+  const role = selectedRole;
+  if (!(await loadRoleAccess(role)) || selectedRole !== role) return;
+  accessLoaded = role;
+  drawRows();
+}
+
 function cloneGrants(map) {
   const out = new Map();
   for (const [k, v] of map) out.set(k, { ...v });
@@ -311,6 +328,9 @@ function openRole(role, restoring = false) {
   draft = cloneGrants(saved);
   expanded = new Set();
   filterText = '';
+  bindRoleAccess({ draft, blank, filter: () => filterText, changed: syncTicks });
+  accessLoaded = '';
+  refreshItems();
   const nameEl = document.getElementById('roles-page-name');
   if (nameEl) nameEl.textContent = role;
   drawAccess();
@@ -318,13 +338,16 @@ function openRole(role, restoring = false) {
   document.getElementById('roles-access')?.scrollIntoView({ block: 'start' });
 }
 
+// The table of the tab on show. The three item tabs wait for loadRoleAccess.
+let accessLoaded = '';
 function drawAccess() {
   const host = document.getElementById('roles-access');
   if (!host) return;
   const holders = usersByRole.get(selectedRole) || [];
   host.innerHTML = `
+    <div class="roles-toolbar" role="tablist" aria-label="Access">${ROLE_TABS.map(([k, l]) => `<button type="button" role="tab" class="btn btn-sm" data-role-tab="${k}">${l}</button>`).join('')}</div>
     <div class="roles-toolbar">
-      <input type="search" class="form-input" id="roles-filter" placeholder="Find a module or record type" aria-label="Find a module or record type" value="${escapeHTMLText(filterText)}" autocomplete="off">
+      <input type="search" class="form-input" id="roles-filter" value="${escapeHTMLText(filterText)}" autocomplete="off">
       <button type="button" class="btn btn-outline btn-sm" id="roles-expand">Expand all</button>
       <button type="button" class="btn btn-outline btn-sm" id="roles-collapse">Collapse all</button>
       <button type="button" class="btn btn-outline btn-sm" id="roles-history-btn">History</button>
@@ -335,7 +358,8 @@ function drawAccess() {
     </div>
     <div class="roles-risk-line hidden" id="roles-risk-line"></div>
     <div class="hidden" id="roles-history"></div>
-    <div class="roles-matrix-wrap">
+    <div class="roles-matrix-wrap" id="roles-items"></div>
+    <div class="roles-matrix-wrap" id="roles-types">
       <table class="roles-matrix">
         <thead><tr><th>Module / record type</th><th class="roles-col">Full access</th>${COLS.map(([k, l]) => `<th class="roles-col"${k === 'd' ? ' title="Delete removes records - give it sparingly"' : ''}>${l}${k === 'd' ? ' ⚠' : ''}</th>`).join('')}</tr></thead>
         <tbody id="roles-matrix-body"></tbody>
@@ -349,9 +373,10 @@ function drawAccess() {
 
   const filterEl = host.querySelector('#roles-filter');
   filterEl.addEventListener('input', () => { filterText = filterEl.value; drawRows(); });
-  host.querySelector('#roles-expand').addEventListener('click', () => { expanded = new Set(moduleGroups().map(([m]) => m)); drawRows(); });
+  host.querySelectorAll('[data-role-tab]').forEach(b => b.addEventListener('click', () => { tab = b.dataset.roleTab; expanded = new Set(); filterText = filterEl.value = ''; drawRows(); }));
+  host.querySelector('#roles-expand').addEventListener('click', () => { expanded = new Set(tab === 'type' ? moduleGroups().map(([m]) => m) : accessTabGroups(tab)); drawRows(); });
   host.querySelector('#roles-collapse').addEventListener('click', () => { expanded = new Set(); drawRows(); });
-  host.querySelector('#roles-discard').addEventListener('click', () => { draft = cloneGrants(saved); syncTicks(); });
+  host.querySelector('#roles-discard').addEventListener('click', () => { replaceDraft(saved); drawRows(); });
   host.querySelector('#roles-save').addEventListener('click', saveAccess);
   host.querySelector('#roles-stores').addEventListener('click', () => editRoleStores(selectedRole));
   host.querySelector('#roles-hidden').addEventListener('click', () => editHiddenData(selectedRole));
@@ -390,9 +415,31 @@ function setRight(name, col, on) {
   draft.set(name, g);
 }
 
+// The draft keeps one identity per role page: view-role-access.js holds it too.
+function replaceDraft(from) {
+  draft.clear();
+  for (const [k, v] of from) draft.set(k, { ...v });
+}
+
 function drawRows() {
   const body = document.getElementById('roles-matrix-body');
   if (!body) return;
+  document.querySelectorAll('[data-role-tab]').forEach(b => {
+    const on = b.dataset.roleTab === tab;
+    b.setAttribute('aria-selected', on);
+    b.classList.toggle('btn-primary', on);
+    b.classList.toggle('btn-outline', !on);
+  });
+  const items = document.getElementById('roles-items'), hint = tab === 'type' ? 'Find a module or record type' : accessTabHint(tab);
+  items.classList.toggle('hidden', tab === 'type');
+  document.getElementById('roles-types').classList.toggle('hidden', tab !== 'type');
+  Object.assign(document.getElementById('roles-filter'), { placeholder: hint, ariaLabel: hint });
+  if (tab !== 'type') {
+    if (accessLoaded === selectedRole) drawAccessTab(tab, items, expanded);
+    else items.innerHTML = '<p class="s-65f9d5 roles-muted">Loading…</p>';
+    syncTicks();
+    return;
+  }
   const q = filterText.trim().toLowerCase();
   const tick = (attrs, label) => `<input type="checkbox" ${attrs} aria-label="${escapeHTMLText(label)}">`;
   const rowTicks = (attrs, label) =>
@@ -458,7 +505,7 @@ function syncTicks() {
   const changed = dirtyNames().length;
   const note = document.getElementById('roles-dirty-note');
   if (note) {
-    note.textContent = changed ? `${changed} record type${changed === 1 ? '' : 's'} changed - not saved yet` : 'All changes saved';
+    note.textContent = changed ? `${changed} change${changed === 1 ? '' : 's'} not saved yet` : 'All changes saved';
     note.classList.toggle('dirty', !!changed);
   }
   const saveBtn = document.getElementById('roles-save');
@@ -485,7 +532,7 @@ async function toggleHistory() {
   const res = await apiFetch('/api/v1/admin/role-permissions/changes?role=' + encodeURIComponent(selectedRole));
   if (!res || !res.ok) { await showApiError(res, 'Could not load the history.'); return; }
   const changes = (await res.json().catch(() => ({}))).changes || [];
-  const risk = c => [...(c.dangerous_gained || []).map(g => '+ ' + (g.doctype ? getDoctypeLabel(g.doctype) : g.capability)), ...(c.dangerous_removed || []).map(g => '- ' + (g.doctype ? getDoctypeLabel(g.doctype) : g.capability))].join(', ');
+  const risk = c => [...(c.dangerous_gained || []).map(g => '+ ' + riskName(g)), ...(c.dangerous_removed || []).map(g => '- ' + riskName(g))].join(', ');
   box.innerHTML = changes.length ? `<div class="table-panel"><table><thead><tr><th>When</th><th>By</th><th>Reason</th><th>Sensitive</th><th></th></tr></thead><tbody>${changes.map(c => `<tr>
     <td>${escapeHTMLText(formatDateTime(c.changed_at))}</td><td>${escapeHTMLText(c.changed_by)}</td>
     <td>${escapeHTMLText(c.rollback_of ? 'Undo. ' + c.reason : c.reason)}</td><td>${escapeHTMLText(risk(c))}</td>
@@ -505,7 +552,7 @@ async function toggleHistory() {
     const pr = await apiFetch('/api/v1/admin/role-permissions');
     if (pr && pr.ok) {
       const m = new Map();
-      for (const g of await pr.json()) if (g.role === selectedRole) m.set(g.doctype_name, { r: !!g.allow_read, c: !!g.allow_create, u: !!g.allow_update, d: !!g.allow_delete });
+      for (const g of await pr.json()) if (g.role === selectedRole) m.set(g.doctype_name, stored(g));
       grantsByRole.set(selectedRole, m);
     }
     openRole(selectedRole, true);
@@ -520,14 +567,14 @@ async function saveAccess() {
   if (saveBtn) saveBtn.disabled = true;
   const grants = names.map(name => {
     const g = draft.get(name);
-    return { doctype_name: name, allow_read: g.r, allow_create: g.c, allow_update: g.u, allow_delete: g.d };
+    return { doctype_name: name, allow_read: g.r, allow_create: g.c, allow_update: g.u, allow_delete: g.d, refused: !!g.x };
   });
   // 49.3.6: a dangerous grant gained or lost asks for a reason first.
   const body = { role: selectedRole, grants };
   const pv = await apiFetch('/api/v1/admin/role-permissions', { method: 'POST', body: JSON.stringify({ ...body, preview: true }) });
   const pre = pv && pv.ok ? ((await pv.json().catch(() => ({}))).preview || {}) : {};
   if (pre.high_risk) {
-    const list = [...(pre.dangerous_gained || []).map(g => '+ ' + (g.doctype ? getDoctypeLabel(g.doctype) : g.capability)), ...(pre.dangerous_removed || []).map(g => '- ' + (g.doctype ? getDoctypeLabel(g.doctype) : g.capability))].join(', ');
+    const list = [...(pre.dangerous_gained || []).map(g => '+ ' + riskName(g)), ...(pre.dangerous_removed || []).map(g => '- ' + riskName(g))].join(', ');
     const why = await showCustomPrompt(list, '', 'Reason');
     if (!why || !why.trim()) { syncTicks(); return; }
     body.reason = why.trim();
@@ -542,7 +589,8 @@ async function saveAccess() {
   saved = cloneGrants(draft);
   grantsByRole.set(selectedRole, cloneGrants(draft));
   syncTicks();
-  showToast(`${selectedRole}: access saved for ${names.length} record type${names.length === 1 ? '' : 's'}. Its users see it now.`, { variant: 'success' }); // 609.1
+  refreshItems();
+  showToast(`${selectedRole}: access saved. Its users see it now.`, { variant: 'success' }); // 609.1
   const roles = [...document.querySelectorAll('#roles-list tbody tr')].map(tr => tr.dataset.role);
   drawList(roles);
 }
@@ -572,7 +620,7 @@ async function createRole() {
     const pr = await apiFetch('/api/v1/admin/role-permissions');
     if (pr && pr.ok) {
       const m = new Map();
-      for (const g of await pr.json()) if (g.role === created) m.set(g.doctype_name, { r: !!g.allow_read, c: !!g.allow_create, u: !!g.allow_update, d: !!g.allow_delete });
+      for (const g of await pr.json()) if (g.role === created) m.set(g.doctype_name, stored(g));
       grantsByRole.set(created, m);
     }
   }

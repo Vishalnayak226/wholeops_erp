@@ -452,11 +452,11 @@ func TestStage1574bMovedReportsKeepWhatTheirScreensShowed(t *testing.T) {
 	for id, key := range map[string]string{"sales-register": "sale_total", "vendor-ledger": "total_amount"} {
 		def := reportRegistry[id]
 		for role, wantMasked := range map[string]bool{"Accountant": false, "Auditor": false, "Admin": false, "Cashier": true, "Picker": true} {
-			rows := maskSensitiveColumns(def.Columns, []map[string]interface{}{{key: 5.0}}, role)
+			rows := maskSensitiveColumns("", def.Columns, []map[string]interface{}{{key: 5.0}}, role)
 			if masked := rows[0][key] == redactedReportValue; masked != wantMasked {
 				t.Errorf("%s: %s reads %v", id, role, rows[0][key])
 			}
-			if got := reportMasked(def.Columns, role); got != wantMasked {
+			if got := reportMasked("", def.Columns, role); got != wantMasked {
 				t.Errorf("%s: reportMasked(%s) = %v", id, role, got)
 			}
 		}

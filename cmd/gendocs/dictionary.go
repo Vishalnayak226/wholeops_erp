@@ -190,7 +190,7 @@ func dictionaryFiles(root, stamp string) (map[string][]byte, error) {
 	}
 	sensitive := map[string][]engines.SensitiveFieldAccess{}
 	for _, doctype := range engines.SensitiveFieldDoctypes() {
-		sensitive[doctype] = engines.ExplainSensitiveFields("", doctype)
+		sensitive[doctype] = engines.ExplainSensitiveFields("", "", doctype)
 	}
 	sum := sha256.Sum256(raw)
 	dictionary := struct {

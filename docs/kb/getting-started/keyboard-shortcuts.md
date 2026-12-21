@@ -116,6 +116,7 @@ Your administrator can switch codes off for the company (**Configuration ▸ Nav
 | Sales | `DE` | Day End |
 | Sales | `OFS` | Offline Sales |
 | Sales | `SLH` | Sales History |
+| Sales | `BLKB` | Bulk Billing |
 | Sales | `OMH` | OMS home |
 | Sales | `SO` | Sales Order |
 | Sales | `PEND` | Pending Orders |
@@ -365,6 +366,8 @@ Your administrator can switch codes off for the company (**Configuration ▸ Nav
 | Admin | `CPM` | Capability maturity |
 | Admin | `CPL` | Server load |
 | Admin | `CPD` | Storage |
+| Admin | `CBL` | Client bills |
+| Admin | `CBD` | My billing details |
 | Admin | `ENT` | Tenant Entitlements |
 | Admin | `USG` | Tenant Usage |
 | Admin | `DCON` | Data Console |

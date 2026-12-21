@@ -235,12 +235,13 @@ func setupStepOwners(tenantID, schema string) func(SetupPathStep) []string {
 			switch {
 			case may:
 			case step.ID == "users":
-				may = RoleHasCapability(role, "admin.users")
+				may = RoleMayUseRight(tenantID, role, "admin.users")
 			case len(step.Doctypes) > 0:
 				anyOne := step.ID == "registers"
 				may = !anyOne
+				ticks, _ := roleTicksFor(tenantID, role) // 617.3: a ticked screen may give it
 				for _, dt := range step.Doctypes {
-					if creates[role][dt] == anyOne {
+					if (creates[role][dt] || ticks.lends(dt, "create")) == anyOne {
 						may = anyOne
 						break
 					}

@@ -41,6 +41,7 @@ var reviewedCaches = map[string]string{
 	"amazonSchemaCache":      "Amazon host + marketplace + seller id + product type; Amazon's own listing schema for that seller, no client data, kept a day (402.3)",
 	"todayCache":             "tenant; the Today queues' facts for every store, kept five minutes; each viewer's rows are cut to their role's queues and their stores when read (496.7)",
 	"posPairsCache":          "tenant; item pairs per store group counted from paid bills, no customer data, kept a business day (496.10)",
+	"roleTickCache":          "tenant; every role's screen, report and right ticks, and each question names the role it asks for; dropped when that client's role access changes, else after 30 seconds (617.3)",
 }
 
 func securitySourceFiles(t *testing.T) []string {

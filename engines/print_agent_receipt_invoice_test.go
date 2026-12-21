@@ -193,6 +193,44 @@ func TestBuildReceiptPayloadFromTheStoredSale(t *testing.T) {
 		}
 	})
 
+	t.Run("offers print as one Item discount and one Bill discount", func(t *testing.T) {
+		// 620.1: the types fold into two rows; all of it is Bill discount when
+		// they do not add up to the offer discount.
+		const typedCart = "TEST-AGENT-RECEIPT-TYPED"
+		defer db.DB.Exec("DELETE FROM "+schema+".documents WHERE id = $1", typedCart)
+		for _, tc := range []struct {
+			types map[string]interface{}
+			want  []string
+		}{
+			{map[string]interface{}{"offer_item": 20.0, "manual_bill": 25.0, "coupon": 5.0}, []string{"Item discount", "-20.00", "Bill discount", "-30.00"}},
+			{map[string]interface{}{"offer_item": 20.0}, []string{"Bill discount", "-50.00"}},
+		} {
+			typed := map[string]interface{}{"discount_types": tc.types}
+			for k, v := range cart {
+				typed[k] = v
+			}
+			db.DB.Exec("DELETE FROM "+schema+".documents WHERE id = $1", typedCart)
+			seedPrintableDoc(t, schema, "POSCart", typedCart, typed, "Paid")
+			for _, printer := range []AgentPrinter{escpos, {Language: "PDF"}} {
+				p, err := BuildReceiptPayload(tenantID, typedCart, printer)
+				if err != nil {
+					t.Fatalf("build: %v", err)
+				}
+				body := p.Items[0].Data
+				for _, w := range tc.want {
+					if !strings.Contains(body, w) {
+						t.Errorf("%v: %q missing from the %s receipt:\n%q", tc.types, w, printer.Language, body)
+					}
+				}
+				for _, old := range []string{"Manual bill discount", "Offer item discount", "Coupon discount", "Offer discount"} {
+					if strings.Contains(body, old) {
+						t.Errorf("%v: the receipt still prints %q", tc.types, old)
+					}
+				}
+			}
+		}
+	})
+
 	t.Run("remarks print wrapped to the roll, never as printer commands", func(t *testing.T) {
 		// Ask 260.3. Checkout cleans remarks; the receipt cleans them again, so
 		// a sale stored before that (or by another path) cannot drive the printer.

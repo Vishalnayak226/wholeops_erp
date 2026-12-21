@@ -40,13 +40,15 @@ async function fillReportsMenu(flyout) {
   };
   // 496.22: a fixed report is listed only for a role its route lets read it
   // (the catalog's own reports come from the server already filtered).
-  const canRead = t => !t.cap || state.permissions.isAdmin || state.permissions.capabilities.has(t.cap);
+  const canRead = t => !t.cap || isMenuRuleVisible({ capability: t.cap }, state.permissions.own || undefined);
   REPORT_TABS.filter(t => REPORT_TAB_AREAS[t.id] && canRead(t)).forEach(t => add(REPORT_TAB_AREAS[t.id], t.id, t.label));
   catalog.forEach(d => add(d.category || 'Other', d.id, d.label, d.number));
   const rank = area => (REPORT_AREA_ORDER.indexOf(area) + 1) || 99;
   const rows = Object.keys(areas).sort((a, b) => rank(a) - rank(b) || a.localeCompare(b)).map(area =>
     `<li class="has-subflyout"><a class="menu-item submenu-parent">${escapeHTMLText(area)}</a><ul class="menu-subflyout">${areas[area].map(r =>
       `<li><a class="menu-item" id="menu-report-${escapeHTMLText(r.id)}" data-go="reports:${escapeHTMLText(r.id)}" data-like="menu-reports"><span>${escapeHTMLText(r.label)}</span>${r.number ? `<span class="menu-code">${escapeHTMLText(r.number)}</span>` : ''}</a></li>`).join('')}</ul></li>`).join('');
+  // 617.4: filled again after the role's access changed.
+  [...flyout.children].filter(li => li.querySelector('[id^="menu-report-"]') && !li.querySelector(':scope > #menu-report-schedules')).forEach(li => li.remove());
   flyout.lastElementChild.insertAdjacentHTML('beforebegin', rows);
   // Stage 100: custom dashboards sit under the Dashboard; 348.1: Ask sits first.
   flyout.firstElementChild.insertAdjacentHTML('afterend', '<li><a class="menu-item" id="menu-report-ask" data-go="reports:ask" data-like="menu-reports"><span>Ask</span></a></li>'
@@ -57,6 +59,8 @@ async function fillReportsMenu(flyout) {
 async function renderReportsView(container) {
   if (REPORT_TABS.some(t => t.id === currentViewTab)) currentReportTab = currentViewTab;
   else if (currentViewTab) { currentReportTab = 'report-catalog'; reportCatalogSelectedId = currentViewTab; }
+  // 617.4: Reports refused, some reports given one by one: their list is all there is.
+  if (currentReportTab === 'exec-dashboard' && state.permissions.screens?.['menu-reports'] === false) currentReportTab = 'report-catalog';
   const header = document.createElement('div');
   header.className = 'page-header';
   header.innerHTML = `
@@ -152,7 +156,7 @@ let dashboardReportCatalog = [];
 async function loadDashboardLayouts() {
   const res = await apiFetch('/api/v1/dashboards/layouts');
   dashboardLayouts = (res && res.ok) ? ((await res.json()).layouts || []) : [];
-  if (dashboardReportCatalog.length === 0) dashboardReportCatalog = (await reportCatalog()) || [];
+  dashboardReportCatalog = (await reportCatalog()) || [];
 }
 
 async function renderExecDashboard(panel) {
@@ -169,7 +173,9 @@ let execDashboardLast = null;
 let kpiContractSummary = null;
 
 async function renderExecDashboardBody(panel) {
-  const tiles = dashboardCurrentTiles || defaultDashboardTiles();
+  // 617.4: a report the role may not read has no tile; it used to show a 0.
+  const open = new Set(dashboardReportCatalog.map(d => d.id));
+  const tiles = (dashboardCurrentTiles || defaultDashboardTiles()).filter(t => !open.size || open.has(t.report_id));
   const results = await Promise.all(tiles.map(t => fetchReportRows(t.report_id, {})));
   if (!kpiContractSummary) kpiContractSummary = (await import('./view-dashboards.js' + new URL(import.meta.url).search)).kpiContractSummary;
   execDashboardLast = { tiles, results };
@@ -434,7 +440,7 @@ function stockOnHandHTML(rows, cols, showTasks, searched) {
   };
   // 319.13: a task shows only when the role can open its screen (the sidebar's own rule),
   // so a cashier is not sent to Transfers to read "Something went wrong".
-  const canOpen = view => isMenuRuleVisible(MENU_PERMISSION_MAP[STATIC_VIEW_MENU_IDS[view]]);
+  const canOpen = view => screenOpen(STATIC_VIEW_MENU_IDS[view]);
   const taskLinks = [['transfers', 'transfer', 'Transfer'], ['cycle-count', 'count', 'Count'], ['place-hold', 'hold', 'Hold']].filter(([view]) => canOpen(view));
   const tasks = r => {
     const attrs = `data-stock-sku="${escapeHTMLText(r.sku || '')}" data-stock-location="${escapeHTMLText(r.location_code || '')}"`;

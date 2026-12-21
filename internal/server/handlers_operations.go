@@ -665,7 +665,7 @@ func handleMatchVendorInvoice(w http.ResponseWriter, r *http.Request) {
 	}
 	// 148.12c: finance.post roles, or anyone who may update a vendor bill.
 	role := r.Header.Get("Resolved-Role")
-	if !engines.HasFullAccess(role) && !engines.RoleHasCapability(role, "finance.post") {
+	if !engines.HasFullAccess(role) && !engines.RoleMayUseRight(tenantID, role, "finance.post") {
 		if !requireUpdate(w, r, "VendorInvoice") {
 			return
 		}

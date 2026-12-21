@@ -169,6 +169,27 @@ func GetPrintCatalog(tenantID, txn string) (PrintCatalog, error) {
 	}
 	// Stage 75.2.8a: the e-invoice details (blank until the IRP acknowledges);
 	// a credit note's and (215.19) a B2B till bill's.
+	// 620.1: the bill's two discount rows, which trade-docs.js works out from
+	// the types below (so does the store's address on one line, the customer's
+	// mobile with its last four digits, and Paid with Cashier).
+	addBillDiscounts := func(out *PrintCatalog) {
+		add(&out.Header, "Totals", "fields.discount_item", "Item discount")
+		add(&out.Header, "Totals", "fields.discount_bill", "Bill discount")
+		// 620.2: the sums between the lines and the grand total. Total MRP is
+		// blank where a price is not the MRP; Total before discount prints there.
+		for _, f := range [][2]string{{"discount_total", "Total discount"}, {"total_mrp", "Total MRP"},
+			{"total_before", "Total before discount"}, {"net_amount", "Net amount (before round off)"}} {
+			add(&out.Header, "Totals", "fields."+f[0], f[1])
+		}
+		add(&out.Header, "Document", "fields.gst_note", "Prices inclusive of GST")
+		add(&out.Header, "Document", "fields.thank_you", "Closing lines")
+		add(&out.Line, "Line", "list_rate", "Rate before discount")
+		add(&out.Line, "Line", "disc_pct", "Discount %")
+		add(&out.Line, "Line", "disc_amount", "Discount amount")
+		add(&out.Header, "Document", "store.address_line", "Store address on one line")
+		add(&out.Header, "Document", "party.mobile_masked", "Customer mobile, last 4 digits")
+		add(&out.Header, "Document", "fields.paid_line", "Paid and cashier")
+	}
 	addIRN := func() {
 		for _, f := range [][2]string{{"irn", "IRN"}, {"irn_ack_no", "IRN Ack No"}, {"irn_ack_date", "IRN Ack date"},
 			{"irn_status", "IRN status (IRN PENDING)"}, {"irn_signed_qr", "IRN signed QR (for a QR code)"}} {
@@ -208,6 +229,7 @@ func GetPrintCatalog(tenantID, txn string) (PrintCatalog, error) {
 		add(&out.Header, "Document", "fields.export_details", "Shipping bill, port, destination")
 		// 346.5: a channel order's discounts, by type (already in the rates).
 		add(&out.Header, "Document", "fields.discounts", "Discounts by type")
+		addBillDiscounts(&out)
 		for _, t := range DiscountTypes {
 			if t.Key != DiscountLoyalty && t.Key != DiscountReturnRedemption {
 				add(&out.Header, "Totals", "fields.discount_"+t.Key, t.Label+" discount")
@@ -220,6 +242,7 @@ func GetPrintCatalog(tenantID, txn string) (PrintCatalog, error) {
 			{"discounts", "Discounts by type"}, {"discount_offers", "Offer discount (not split)"}} {
 			add(&out.Header, "Document", "fields."+f[0], f[1])
 		}
+		addBillDiscounts(&out)
 		// 346.4: each discount type on its own.
 		for _, t := range DiscountTypes {
 			if t.Key != DiscountLoyalty && t.Key != DiscountReturnRedemption {

@@ -970,7 +970,7 @@ func registerStage282Settings() {
 		// shipped as 30 in 0.20.0).
 		Label: "Import file retention", Type: SettingTypeInt, Default: "0", Unit: "days",
 		Min: settingBound(0), Max: settingBound(3650),
-		Description: "How long raw import files are kept: the CSVs a scheduled import moved into its drop folder's imported/ and failed/ subfolders, and an import job's stored failed rows and error file (its counts, totals and source lineage stay). Swept hourly (Stage 47.18.3). 0 keeps everything (a hold).",
+		Description: "How long raw import files are kept: the CSVs a scheduled import moved into its drop folder's imported/ and failed/ subfolders, an import job's stored failed rows and error file, and a Bulk Billing run's Excel file (its counts, totals and source lineage stay). Swept hourly (Stage 47.18.3). 0 keeps everything (a hold).",
 	})
 	RegisterSetting(SettingDefinition{
 		Key: "platform.integration_log_retention_days", Module: "Platform",

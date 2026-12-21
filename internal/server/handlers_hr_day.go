@@ -179,7 +179,7 @@ func handleRunPayrollForEveryone(w http.ResponseWriter, r *http.Request) {
 // handleDraftPayRuns lists the Draft payslips by period: what Post can post
 // (578.2). It shows everyone's net pay, so only to who may see pay.
 func handleDraftPayRuns(w http.ResponseWriter, r *http.Request) {
-	if !engines.RoleMaySeePay(r.Header.Get("Resolved-Role")) {
+	if !engines.RoleMaySeePay(r.Header.Get("Resolved-Tenant-ID"), r.Header.Get("Resolved-Role")) {
 		writeAPIError(w, r, "GLOBAL-0011", "")
 		return
 	}

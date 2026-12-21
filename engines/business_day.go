@@ -34,3 +34,9 @@ func BusinessLocation() *time.Location { return businessLocation() }
 
 // BusinessToday is today's date in the business's time zone, "2006-01-02".
 func BusinessToday() string { return time.Now().In(businessLocation()).Format("2006-01-02") }
+
+// BusinessDayStart is the midnight t's business day began at.
+func BusinessDayStart(t time.Time) time.Time {
+	y, m, d := t.In(businessLocation()).Date()
+	return time.Date(y, m, d, 0, 0, 0, 0, businessLocation())
+}

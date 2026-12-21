@@ -35,7 +35,7 @@ func historyRunOr404(w http.ResponseWriter, r *http.Request) (map[string]interfa
 // ledgers and stock, and finishing closes periods.
 func historyMayPost(w http.ResponseWriter, r *http.Request) bool {
 	role := r.Header.Get("Resolved-Role")
-	if engines.HasFullAccess(role) || engines.RoleHasCapability(role, "finance.post") {
+	if engines.HasFullAccess(role) || engines.RoleMayUseRight(r.Header.Get("Resolved-Tenant-ID"), role, "finance.post") {
 		return true
 	}
 	writeAPIError(w, r, "GLOBAL-0011", "")

@@ -128,7 +128,7 @@ func TestStage4982SensitiveColumnsNeverReachAnExport(t *testing.T) {
 	run := func(role string) string {
 		t.Helper()
 		rows, _ := def.Run("default", nil)
-		csv, err := reportRowsToCSV(def, maskSensitiveColumns(def.Columns, rows, role))
+		csv, err := reportRowsToCSV(def, maskSensitiveColumns("", def.Columns, rows, role))
 		if err != nil {
 			t.Fatal(err)
 		}

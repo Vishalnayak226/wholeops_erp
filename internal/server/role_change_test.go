@@ -221,3 +221,104 @@ func TestRoleAccessStampFollowsAGrantChange(t *testing.T) {
 		t.Fatal("another client's stamp moved")
 	}
 }
+
+// 617.3 over HTTP: a role given one screen gets through that screen's routes on
+// this client alone, its own permissions say what is only lent, and the role
+// page lists screens, rights and reports.
+func TestRoleAccessTicksOverHTTP(t *testing.T) {
+	db.InitDB(testConnStr())
+	mux := http.NewServeMux()
+	mux.HandleFunc("POST /api/v1/admin/role-permissions", apiMiddleware(handleRolePermissions))
+	mux.HandleFunc("GET /api/v1/admin/role-permissions", apiMiddleware(handleRolePermissions))
+	mux.HandleFunc("GET /api/v1/admin/roles/access", apiMiddleware(handleRoleAccess))
+	mux.HandleFunc("GET /api/v1/me/permissions", apiMiddleware(handleMyPermissions))
+	adminID, cleanupAdmin := seedStage47User(t, engines.RoleSuperAdmin, "")
+	t.Cleanup(cleanupAdmin)
+	admin := stage47Token(adminID, engines.RoleSuperAdmin, "")
+	role := fmt.Sprintf("QA Screen %d", time.Now().UnixNano()%1_000_000_000)
+	t.Cleanup(func() {
+		db.DB.Exec(`DELETE FROM tenant_default.role_access WHERE role = $1`, role)
+		db.DB.Exec(`DELETE FROM tenant_default.role_grant_changes WHERE role = $1`, role)
+	})
+	userID, cleanupUser := seedStage47User(t, role, "")
+	t.Cleanup(cleanupUser)
+	user := stage47Token(userID, role, "")
+	ip := mfaTestIP()
+	const statements = "GET /api/v1/finance/trial-balance"
+	if ok, _, found := routeAllowed("default", statements, role); ok || !found {
+		t.Fatalf("a new role reaches %s (known route: %v)", statements, found)
+	}
+
+	rec := doRequestFromIP(t, mux.ServeHTTP, "POST", "/api/v1/admin/role-permissions", admin, map[string]interface{}{"role": role,
+		"grants": []map[string]interface{}{{"doctype_name": "screen:menu-finance-trial-balance", "allow_read": true},
+			{"doctype_name": "screen:menu-grn", "allow_read": true, "allow_update": true}, {"doctype_name": "screen:menu-assets", "allow_read": true},
+			{"doctype_name": "screen:menu-reports", "refused": true}}}, ip)
+	if rec.Code != http.StatusOK {
+		t.Fatalf("save: %d %s", rec.Code, rec.Body.String())
+	}
+	if ok, _, _ := routeAllowed("default", statements, role); !ok {
+		t.Fatal("the ticked screen's route is refused")
+	}
+	if ok, _, _ := routeAllowed("default", "GET /api/v1/reports/sales-register", role); ok {
+		t.Fatal("the Trial Balance screen opened another finance statement")
+	}
+	if ok, _, _ := routeAllowed("some-other-client", statements, role); ok {
+		t.Fatal("the tick works on another client")
+	}
+
+	rec = doRequestFromIP(t, mux.ServeHTTP, "GET", "/api/v1/me/permissions", user, nil, ip)
+	var mine struct {
+		Doctypes, Update, Capabilities []string
+		Access                         struct {
+			Screens    map[string]bool `json:"screens"`
+			LentReads  []string        `json:"lent_reads"`
+			LentRights []string        `json:"lent_rights"`
+		}
+	}
+	if err := json.Unmarshal(rec.Body.Bytes(), &mine); err != nil || rec.Code != http.StatusOK {
+		t.Fatalf("my permissions: %d %s", rec.Code, rec.Body.String())
+	}
+	has := func(list []string, want string) bool {
+		return strings.Contains(","+strings.Join(list, ",")+",", ","+want+",")
+	}
+	if !has(mine.Doctypes, "GRN") || !has(mine.Update, "GRN") || !has(mine.Access.LentReads, "GRN") || !has(mine.Capabilities, "assets.manage") || has(mine.Capabilities, "finance.statements") ||
+		!has(mine.Access.LentRights, "assets.manage") || !mine.Access.Screens["menu-grn"] || mine.Access.Screens["menu-reports"] {
+		t.Fatalf("my permissions do not carry the ticks: %s", rec.Body.String())
+	}
+
+	rec = doRequestFromIP(t, mux.ServeHTTP, "GET", "/api/v1/admin/role-permissions", admin, nil, ip)
+	if !strings.Contains(rec.Body.String(), `"screen:menu-grn"`) {
+		t.Fatal("the role page is not sent the stored ticks")
+	}
+	rec = doRequestFromIP(t, mux.ServeHTTP, "GET", "/api/v1/admin/roles/access?role="+url.QueryEscape(role), admin, nil, ip)
+	var page struct {
+		Screens map[string]engines.RoleScreen `json:"screens"`
+		Rights  []engines.RoleRight           `json:"rights"`
+		Reports []engines.RoleReport          `json:"reports"`
+	}
+	if err := json.Unmarshal(rec.Body.Bytes(), &page); err != nil || len(page.Screens) < 150 || len(page.Rights) == 0 || len(page.Reports) < 100 {
+		t.Fatalf("role page: %d, %d screens, %d rights, %d reports (%v)", rec.Code, len(page.Screens), len(page.Rights), len(page.Reports), err)
+	}
+	if rec = doRequestFromIP(t, mux.ServeHTTP, "GET", "/api/v1/admin/roles/access?role=x", user, nil, ip); rec.Code != http.StatusForbidden {
+		t.Fatalf("a plain role reads the role page: %d", rec.Code)
+	}
+}
+
+// TestLentRoutesAreReal: every route a screen lends by name exists and is held
+// back by a right of its own. A renamed route would leave its screen empty for
+// a role given that screen alone.
+func TestLentRoutesAreReal(t *testing.T) {
+	n := 0
+	for id, s := range engines.RoleScreens() {
+		for _, pattern := range s.Routes {
+			n++
+			c, ok := routeCapabilities[pattern]
+			if _, restricted := capabilityRoleAllowlist[c.Capability]; !ok || c.Level != LevelAuthenticated || !restricted {
+				t.Errorf("%s lends %s, which is not a route held back by a right (%+v)", id, pattern, c)
+			}
+		}
+	}
+	if n == 0 {
+		t.Fatal("no screen lends a route: the test no longer reads them")
+	}
+}

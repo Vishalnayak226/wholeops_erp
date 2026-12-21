@@ -65,7 +65,7 @@ func LogSensitiveBulkRead(ctx context.Context, tenantID, userID, role, doctype s
 		return
 	}
 	var fields []string
-	for _, a := range ExplainSensitiveFields(role, doctype) {
+	for _, a := range ExplainSensitiveFields(tenantID, role, doctype) {
 		if a.CanRead {
 			fields = append(fields, a.Field)
 		}
@@ -80,7 +80,7 @@ func LogSensitiveBulkRead(ctx context.Context, tenantID, userID, role, doctype s
 // logSensitiveReportRead records a report that carries a sensitive column
 // and ran unmasked for this role.
 func logSensitiveReportRead(ctx context.Context, tenantID, userID, role, reportID string, columns []ReportColumn, rows int, params map[string]string) {
-	if rows <= 0 || reportMasked(columns, role) {
+	if rows <= 0 || reportMasked(tenantID, columns, role) {
 		return
 	}
 	var sensitive []string

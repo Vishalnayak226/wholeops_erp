@@ -53,11 +53,11 @@ func requireSuperAdmin(w http.ResponseWriter, r *http.Request, role string) bool
 }
 
 // requireAdminCapability (Stage 132.15) is full access, or a role whose
-// template holds this one admin capability by name (Setup Operator) - the
-// in-handler twin of checkRouteCapability's LevelAdmin rule.
+// template (Setup Operator) or own ticks (617.3) hold this one admin capability
+// by name - the in-handler twin of routeAllowed's LevelAdmin rule.
 func requireAdminCapability(w http.ResponseWriter, r *http.Request, capability string) bool {
 	role := r.Header.Get("Resolved-Role")
-	return requireAdminGate(w, r, engines.HasFullAccess(role) || engines.RoleHasCapability(role, capability))
+	return requireAdminGate(w, r, engines.HasFullAccess(role) || engines.RoleMayUseRight(r.Header.Get("Resolved-Tenant-ID"), role, capability))
 }
 
 func requireAdminGate(w http.ResponseWriter, r *http.Request, allowed bool) bool {
@@ -652,6 +652,9 @@ type rolePermissionRow struct {
 	AllowCreate bool   `json:"allow_create"`
 	AllowUpdate bool   `json:"allow_update"`
 	AllowDelete bool   `json:"allow_delete"`
+	// Refused (617.3) is for a screen, report or right (doctype_name then reads
+	// "screen:menu-grn"): taken away whatever the record types say.
+	Refused bool `json:"refused"`
 }
 
 func handleRolePermissions(w http.ResponseWriter, r *http.Request) {
@@ -692,6 +695,19 @@ func handleRolePermissions(w http.ResponseWriter, r *http.Request) {
 		if err := rows.Err(); err != nil {
 			log.Printf("handleRolePermissions: rows: %v", err)
 		}
+		// 617.3: the screens, reports and rights ticked one by one, in the same
+		// shape (doctype_name reads "screen:menu-grn").
+		items, err := engines.ListRoleAccess(tenantID)
+		if err != nil {
+			writeAPIErrorGeneric(w, r, http.StatusInternalServerError, err.Error())
+			return
+		}
+		for _, it := range items {
+			grants = append(grants, map[string]interface{}{
+				"role": it.Role, "doctype_name": it.Item, "refused": it.Refused,
+				"allow_read": it.Read, "allow_create": it.Create, "allow_update": it.Update, "allow_delete": it.Delete,
+			})
+		}
 		_ = json.NewEncoder(w).Encode(grants)
 
 	case http.MethodPost:
@@ -729,7 +745,7 @@ func handleRolePermissions(w http.ResponseWriter, r *http.Request) {
 		}
 		grants := make([]rolePermissionRow, 0, len(names)+len(req.Grants))
 		for _, name := range names {
-			grants = append(grants, rolePermissionRow{name, req.AllowRead, req.AllowCreate, req.AllowUpdate, req.AllowDelete})
+			grants = append(grants, rolePermissionRow{DoctypeName: name, AllowRead: req.AllowRead, AllowCreate: req.AllowCreate, AllowUpdate: req.AllowUpdate, AllowDelete: req.AllowDelete})
 		}
 		for _, g := range req.Grants {
 			if g.DoctypeName = strings.TrimSpace(g.DoctypeName); g.DoctypeName != "" {
@@ -752,7 +768,7 @@ func handleRolePermissions(w http.ResponseWriter, r *http.Request) {
 		}
 		for _, g := range grants {
 			change.Grants = append(change.Grants, engines.RoleGrantInput{Doctype: g.DoctypeName,
-				Read: g.AllowRead, Create: g.AllowCreate, Update: g.AllowUpdate, Delete: g.AllowDelete})
+				Read: g.AllowRead, Create: g.AllowCreate, Update: g.AllowUpdate, Delete: g.AllowDelete, Refused: g.Refused})
 		}
 		if req.Preview {
 			preview, err := engines.PreviewRoleGrantChange(tenantID, change)

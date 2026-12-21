@@ -185,7 +185,7 @@ var capabilityMaturity = []CapabilityMaturity{
 		Limits:   "no client has raised one yet"},
 	{Key: "stickers.labels", Module: "stickers", Title: "Stickers · barcode and label printing", Level: MaturityPreview,
 		Evidence:   []string{prodRead + " (961 stickers asked for on minn)", "engines/print_documents.go", "PrintBridge (docs/guides/admin-guide.md Printing)"},
-		Limits:     "on minn 306 prints were refused by its DP27 up to 2026-12-07; the fix is live and waits for the store's next sticker (484.1)",
+		Limits:     "on minn its DP27 still refused 31 of 79 sticker runs on 2026-12-18 and 19; PrintBridge 0.3.6, live since 2026-12-21, sends a refused run page by page; waits for the store's next sticker runs (623.1)",
 		VerifiedOn: prodReadDate},
 	{Key: "crm_loyalty.campaign_send", Module: "crm_loyalty", Title: "CRM · WhatsApp / SMS campaign send", Level: MaturityPreview,
 		Evidence:   []string{orgCycle + " §6 (sent locally with a test sender: matched 1, sent 1, delivered 1)"},

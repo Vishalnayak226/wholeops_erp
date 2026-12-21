@@ -60,11 +60,11 @@ Sidebar: **Settings** → **Roles**. This controls what each non-admin role can 
 ![A role's access page: every module with Full access / Read / Create / Update / Delete](img/roles.png)
 
 1. The screen opens on the **list of roles**: what each can reach and which users hold it. **+ New Role** creates one (name, optional description, **Create Role**) and opens its access page.
-2. Click a role (or **Set access**) to open its **access page**. Every module is listed.
+2. Click a role (or **Set access**) to open its **access page**. It opens on **Screens**: tick one screen to give the role that screen alone, with what it needs to work. **Reports** and **Rights** work the same way. **Record types** lists every module, and steps 3 and 4 are about it.
 3. Tick **Read / Create / Update / Delete** (or **Full access**) on a **module** row to give that right on all of its record types. Click the module name to expand it and tick single record types instead. A half-filled box means some of the module's record types have that right.
 4. Ticking Create, Update or Delete also ticks Read; clearing Read clears the other three.
-5. Click **Save access**. All the ticks on the page are saved together. Until then the bar at the bottom says how many record types changed, **Discard changes** undoes them, and leaving the page asks first. The role's users see the change at once, with no reload: what you untick leaves their sidebar.
-6. **A role with no access to a record type cannot use it at all — it fails closed, not open.** If a role should be able to see/use something and can't, open the role, tick that record type (or its module), and save — not a code change.
+5. Click **Save access**. All the ticks on the page are saved together. Until then the bar at the bottom says how much changed, **Discard changes** undoes them, and leaving the page asks first. The role's users see the change at once, with no reload: what you untick leaves their sidebar.
+6. **A role with no access to a record type cannot use it at all — it fails closed, not open.** If a role should be able to see/use something and can't, open the role, tick that screen, record type or module, and save — not a code change.
 
 ### A.3 Prefix Configs — document numbering formats
 

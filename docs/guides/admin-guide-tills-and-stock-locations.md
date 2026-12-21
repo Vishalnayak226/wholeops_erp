@@ -124,3 +124,14 @@ Nothing to set up. Below 760 px wide or 520 px tall (a phone, or a 1366x768 scre
 - **The WMS follows it:** a bin's condition Good / Damaged / QC-Hold / RTV moves the units into Main / Damage / QC Hold / Purchase Return, and the Bin Conditions screen shows the ERP names.
 - **Physically in store? (Stage 107):** says whether a location's stock is on the premises. In-Transit never is - it is already left out of the store's on-hand. For your own locations choose **Not in the store** for stock that has left the building but is still yours (at a repair shop, out for alteration): a **stock count** then does not expect it on the shelf, so it is not reported short. It does not change what sells.
 - **Reports:** *Stock by Location*.
+
+## Bulk Billing (POS → Bulk Billing)
+
+A store bills up to 1,000 bills from one Excel file (user guide §4.11.1). There is nothing to set up.
+
+- **Who sees it:** every role that sees **POS / Billing**. A user bills only at their own stores, and their till must be open.
+- **Rules:** each bill goes through the till's own checkout, so stock, offers, GST, the discount approval slab, the below-cost rule, the cash limit and the bill number series apply as they do to a sale rung up by hand. A bill over the approval slab waits in **Approvals**.
+- **New customers:** a phone number not on file adds a customer, if the role may create customers. If not, the check says so and leaves the bill out.
+- **Time:** a bill's time is when it was made. A file cannot set or backdate it.
+- **One file at a time** per store. If the server restarts, the file shows **Interrupted**; **Continue** bills the rest.
+- **Audit:** each file is one `POS_BULK_BILLS` entry in the audit log. The Excel file is kept with its result for as long as **Settings → Platform → Import file retention** says (0 keeps it).

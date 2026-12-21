@@ -77,8 +77,9 @@ func normalizeForCompare(v interface{}) interface{} {
 }
 
 // irpTaxRole is who may ask for a cancel or a manual import.
-func irpTaxRole(role string) bool {
-	return HasFullAccess(role) || RoleHasCapability(role, "finance.statements")
+func irpTaxRole(tenantID, role string) bool {
+	return HasFullAccess(role) || RoleMayUseRight(tenantID, role, "finance.statements") ||
+		RoleMayCallRoute(tenantID, role, "POST /api/v1/einvoice/documents/{id}/{action}")
 }
 
 var irpCancelCodes = map[string]bool{"1": true, "2": true, "3": true, "4": true}
@@ -96,7 +97,7 @@ func RequestIRNCancellation(tenantID string, recordID int64, code, reason, userI
 	if err != nil {
 		return r, err
 	}
-	if !irpTaxRole(role) {
+	if !irpTaxRole(tenantID, role) {
 		return r, einvoiceError("EINV-0984", "Role", "only the tax role (Accountant) or an admin can ask to cancel an IRN")
 	}
 	if r.State != IRPStateAcknowledged {
@@ -139,7 +140,7 @@ func RequestIRNManualImport(tenantID string, recordID int64, irn, ackNo, ackDate
 	if err != nil {
 		return r, err
 	}
-	if !irpTaxRole(role) {
+	if !irpTaxRole(tenantID, role) {
 		return r, einvoiceError("EINV-0985", "Role", "only the tax role (Accountant) or an admin can enter a portal IRN")
 	}
 	switch r.State {

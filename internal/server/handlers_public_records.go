@@ -53,7 +53,7 @@ func asKeyOwner(w http.ResponseWriter, r *http.Request, pattern string) (*http.R
 			location = stores[0]
 		}
 	}
-	allowed, classification, _ := checkRouteCapability(pattern, state.Role)
+	allowed, classification, _ := routeAllowed(tenantID, pattern, state.Role)
 	r2 := r.Clone(engines.WithRequestPolicy(r.Context(), classification.Capability, policyVersion()))
 	r2 = r2.WithContext(engines.WithOutsideCallsTenant(r2.Context(), tenantID))
 	r2 = r2.WithContext(engines.WithJobActor(r2.Context(), call.Access.OwnerUserID))

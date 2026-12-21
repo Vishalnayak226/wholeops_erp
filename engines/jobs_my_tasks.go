@@ -100,18 +100,14 @@ func EnqueueUserTask(ctx context.Context, tenantID, jobType, label string, paylo
 	return id, err
 }
 
-// myTasksWindow is how long a finished task stays in the list: long enough
-// to come back to after lunch, short enough that the list stays a few rows.
-const myTasksWindow = 24 * time.Hour
-
 const myTasksMax = 20
 
 // TaskQuery narrows the list for a Progress page (577.3): one module, and
-// further back than a day.
+// further back than today.
 type TaskQuery struct {
 	Username string // uploaded workbooks are filed under the sign-in name
 	Module   string // "" = every module
-	Days     int    // 0 = the last day
+	Days     int    // 0 or 1 = today, from the business's midnight (622.1)
 	Limit    int    // 0 = 20
 }
 
@@ -119,7 +115,7 @@ type TaskQuery struct {
 const taskDaysMax = jobDefaultRetention
 
 // ListMyTasks is the user's own tasks: every one still running, and those
-// finished in the last day - running first, then newest first, at most 20.
+// finished today - running first, then newest first, at most 20.
 func ListMyTasks(tenantID, userID string) ([]MyTask, error) {
 	return ListMyTasksFor(tenantID, userID, TaskQuery{})
 }
@@ -139,8 +135,8 @@ func ListMyTasksFor(tenantID, userID string, q TaskQuery) ([]MyTask, error) {
 		limit = min(q.Limit, 500)
 	}
 	now := time.Now()
-	since := now.Add(-myTasksWindow)
-	if q.Days > 0 {
+	since := BusinessDayStart(now)
+	if q.Days > 1 {
 		since = now.AddDate(0, 0, -min(q.Days, taskDaysMax))
 	}
 
@@ -148,6 +144,11 @@ func ListMyTasksFor(tenantID, userID string, q TaskQuery) ([]MyTask, error) {
 	add := func(list []MyTask) {
 		for _, t := range list {
 			if seen[t.ID] || (q.Module != "" && t.Module != q.Module) {
+				continue
+			}
+			// The day a task ended is its day: one begun before midnight and
+			// done after it is today's, one cut off last week is not.
+			if t.FinishedAt != nil && t.FinishedAt.Before(since) {
 				continue
 			}
 			seen[t.ID] = true
@@ -252,7 +253,7 @@ func listMyJobTasks(schema, userID, module string, since time.Time, limit int) (
 		       COALESCE(result::text, ''), last_error, created_at, completed_at, module
 		FROM %s.async_jobs
 		WHERE actor = $1 AND (job_type = ANY($2) OR job_type LIKE $7)
-		  AND (status IN ('Pending', 'Leased') OR created_at >= $3)
+		  AND (status IN ('Pending', 'Leased') OR COALESCE(completed_at, created_at) >= $3)
 		  AND ($5 = '' OR module = $5 OR (module = '' AND job_type = ANY($6)))
 		ORDER BY created_at DESC LIMIT $4`, schema), userID, pq.Array(types), since, limit, module, pq.Array(moduleTypes), TaskRunPrefix+"%")
 	if err != nil {
@@ -361,7 +362,7 @@ func listMyExportTasks(schema, userID string, since time.Time, limit int) ([]MyT
 	rows, err := db.DB.Query(fmt.Sprintf(`
 		SELECT id, COALESCE(data->>'report_id', ''), status, created_at::timestamptz, COALESCE(updated_at, created_at)::timestamptz
 		FROM %s.documents
-		WHERE doctype = 'ReportExportJob' AND created_by = $1 AND (status = 'Pending' OR created_at >= $2::timestamptz::timestamp)
+		WHERE doctype = 'ReportExportJob' AND created_by = $1 AND (status = 'Pending' OR COALESCE(updated_at, created_at) >= $2::timestamptz::timestamp)
 		ORDER BY created_at DESC LIMIT $3`, schema), userID, since, limit)
 	if err != nil {
 		return nil, err
@@ -432,6 +433,7 @@ var uploadTaskKinds = map[string]userTaskType{
 	SetupWorkbookDoctype: {"Setup Workbook", "admin"},
 	BulkPurchaseDoctype:  {"Bulk Purchase", "procurement"},
 	BulkSalesDoctype:     {"Sales upload", "fulfillment"},
+	PosBulkBillsDoctype:  {"Bulk Billing", "pos"},
 }
 
 // listMyUploadTasks (577.1) is the workbooks this user uploaded. A run whose
@@ -452,7 +454,7 @@ func listMyUploadTasks(schema, userID, username string, since time.Time, limit i
 		       created_at::timestamptz, COALESCE(updated_at, created_at)::timestamptz
 		FROM %s.documents
 		WHERE doctype = 'ImportJob' AND created_by = ANY($1) AND data->>'doctype_name' = ANY($2)
-		  AND deleted_at IS NULL AND (status = 'Running' OR created_at >= $3::timestamptz::timestamp)
+		  AND deleted_at IS NULL AND (status = 'Running' OR COALESCE(updated_at, created_at) >= $3::timestamptz::timestamp)
 		ORDER BY created_at DESC LIMIT $4`, schema), pq.Array([]string{userID, username}), pq.Array(kinds), since, limit)
 	if err != nil {
 		return nil, err

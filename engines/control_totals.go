@@ -100,7 +100,7 @@ func RunReportWithControlTotals(ctx context.Context, tenantID, reportID, role, u
 		if ok, err := reportAllowed(tenantID, role, d); err != nil {
 			return nil, nil, false, nil, err
 		} else if !ok {
-			return nil, nil, false, nil, reportRefused(d, role)
+			return nil, nil, false, nil, reportRefused(tenantID, d, role)
 		}
 		if access, limited := reportStoreScope(tenantID, role, userID); limited {
 			// A store-limited user gets their stores' rows, without the
@@ -168,11 +168,11 @@ func RunReportWithControlTotals(ctx context.Context, tenantID, reportID, role, u
 	if hide != nil {
 		def.Columns, def.Params = hide.columns(def.Columns), hide.params(def.Params)
 	}
-	masked := reportMasked(def.Columns, role)
+	masked := reportMasked(tenantID, def.Columns, role)
 	if onePage && !view.active() {
 		rawRows = slicePage(rawRows, def.Columns, masked, page)
 	}
-	rows := hide.rows(maskContactColumns(tenantID, def.Columns, maskSensitiveColumns(def.Columns, rawRows, role), role))
+	rows := hide.rows(maskContactColumns(tenantID, def.Columns, maskSensitiveColumns(tenantID, def.Columns, rawRows, role), role))
 	if page != nil {
 		hide.totals(page.Totals)
 	}

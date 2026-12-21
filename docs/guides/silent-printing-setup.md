@@ -223,9 +223,9 @@ can print the till bill on its 4x6 sticker labels, one bill a label:
 2. On **Setup → Printing → Print Profiles**, give the till's **Tax Invoice**
    (for that store) the **Paper** `4 inch roll (4x6 label)`. The bill is then
    laid out 4 inches wide.
-3. Print one bill. Each bill starts on a new label. A bill of a few items
+3. Print one bill. Each bill starts on a new label. A bill of up to about eight items
    fits one label; a longer one breaks onto the next between item rows, with
-   the column headings repeated, and no line is cut at a label edge. If it sits off to one side, set **Shift right (mm)** (and **Shift
+   the bill number, the page and the column headings, and no line is cut at a label edge. If it sits off to one side, set **Shift right (mm)** (and **Shift
    down (mm)**) on the printer and print again, 1-2 mm at a time.
 
 A label printer left on `ESC-POS` still prints the 4-inch bill across its

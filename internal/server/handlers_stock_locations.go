@@ -46,7 +46,7 @@ func handleStockLocations(w http.ResponseWriter, r *http.Request) {
 		})
 		return
 	}
-	if !requireHRAdmin(w, r, r.Header.Get("Resolved-Role")) {
+	if !requireAdminCapability(w, r, "admin.stock_locations") {
 		return
 	}
 	var req engines.StockLocation
@@ -63,7 +63,7 @@ func handleStockLocations(w http.ResponseWriter, r *http.Request) {
 
 // handleStoreStockLocations saves which locations one store uses.
 func handleStoreStockLocations(w http.ResponseWriter, r *http.Request) {
-	if !requireHRAdmin(w, r, r.Header.Get("Resolved-Role")) {
+	if !requireAdminCapability(w, r, "admin.stock_locations") {
 		return
 	}
 	var req struct {
@@ -83,7 +83,7 @@ func handleStoreStockLocations(w http.ResponseWriter, r *http.Request) {
 
 // handleStockLocationDefault saves one transaction's from / to.
 func handleStockLocationDefault(w http.ResponseWriter, r *http.Request) {
-	if !requireHRAdmin(w, r, r.Header.Get("Resolved-Role")) {
+	if !requireAdminCapability(w, r, "admin.stock_locations") {
 		return
 	}
 	var req struct {

@@ -163,6 +163,8 @@ example: when an order is put on hold, make a task for the manager.
 | **Storage** | How full the disk is |
 | **Query plan** | How the database finds an answer |
 | **Capability maturity** | How ready each part is |
+| **Client bills** | Bills and receipts for the businesses you charge |
+| **My billing details** | Your name, bank and GSTIN on those bills |
 | **Tenant Entitlements** | Which parts a business has bought |
 | **Tenant Usage** | How much each business uses |
 | **Data Console** | Repair a record, with a second person watching |

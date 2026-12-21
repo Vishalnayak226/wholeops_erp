@@ -28,7 +28,7 @@ Stage 49.5.1. Every command of the families below, one row each. **Actor** is th
 | Tender | 2 |
 | Quote / discount / override | 9 |
 | Return / refund / exchange | 16 |
-| Sale | 14 |
+| Sale | 15 |
 | Allocation / pick / ship | 24 |
 | Adjustment / count | 21 |
 | Vendor / payment | 10 |
@@ -38,7 +38,7 @@ Stage 49.5.1. Every command of the families below, one row each. **Actor** is th
 | Staged import | 10 |
 | Channel listing | 3 |
 | Assistant order | 1 |
-| **Total** | **178** |
+| **Total** | **179** |
 
 ## Export
 
@@ -154,6 +154,7 @@ Stage 49.5.1. Every command of the families below, one row each. **Actor** is th
 | `POST /api/v1/pos/advances/refund` | authenticated · pos.default | GL reversal and the refund's tender row | an advance with balance >= the refund | a refund cannot exceed the advance's remaining balance | client idempotency_key | POS / CUSTOMER_ADVANCE_REFUNDED; POS_SESSION / OPENED; refusal: <error code> / Error (AuditRequired entries) |
 | `POST /api/v1/pos/bills/{id}/cancel` | authenticated · pos.default; module oms | the reversal's own number, reason stamp, GL and stock reversal | a posted bill of this store, within the cancel window, reason given; *approval rule may gate it* | the reversal mirrors the original exactly - stock back, GL reversed, tender refunded - and a bill cancels once | none - a repeat is a second command | POS_BILL_CANCELLED / SUCCESS; POS_BILL_CANCEL_REQUESTED / SUCCESS; refusal: <error code> / Error (AuditRequired entries); approval_log (approval engine) |
 | `POST /api/v1/pos/bills/{id}/correct` | authenticated · pos.default | the clearing-account journal, the bill's tenders and line allocation, the salesman and incentive, the remarks, the correction log | a paid till bill whose till is still open, nothing returned, not paid on the terminal; a role in pos.bill_edit.sale_roles (blank: the till's cashier or a Store Manager); reason given | the bill's money total never changes; the clearing accounts move by the difference only; every line still adds up to its net; a repeat changes nothing, and a retry under the same idempotency key answers the first result | ClaimCommand(pos.bill.correct) via commandKeyed | POS_BILL_CORRECTED / SUCCESS; refusal: <error code> / Error (AuditRequired entries) |
+| `POST /api/v1/pos/bulk-bills` | authenticated · pos.default | the bills come from the file the server already checked; price, offers, tax, number and time are the till's own checkout, one bill at a time; the client sends the check, the seconds between bills and whether to print | a finished check of the caller's own file; the caller's till open at that store; no other run going there | each bill is one checkout under a cart number made from the template and Bill No, so a file never bills a bill twice; one bill failing leaves the others as they are | cart number per template and Bill No; a check starts one run | POS_BULK_BILLS / BILLED; POS_SESSION / OPENED |
 | `POST /api/v1/pos/gift-card/issue` | authenticated · pos.default | card number, liability posting | an open session; tender received | card balance = issued - redeemed; issuing posts the liability once | ClaimCommand(pos.gift_card.issue) via commandKeyed | POS_SESSION / OPENED; refusal: <error code> / Error (AuditRequired entries) |
 | `POST /api/v1/pos/held-bills` | authenticated · pos.default | hold number, time, holder | an open session; a quoted cart | a held bill reserves nothing and posts nothing until it is resumed through checkout | none - a repeat is a second command | POS_BILL / HELD; refusal: <error code> / Error (AuditRequired entries) |
 | `POST /api/v1/pos/held-bills/{id}/{action}` | authenticated · pos.default | the resumed cart's prices are re-quoted | the held bill exists in this store and is still held | resume or discard once; a resumed hold cannot be resumed again | none - a repeat is a second command | POS_BILL / DISCARDED; POS_BILL / RESUMED |

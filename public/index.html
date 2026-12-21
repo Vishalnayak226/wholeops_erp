@@ -203,6 +203,7 @@
           <ul class="menu-flyout">
             <li><a class="menu-item" id="menu-pos"><span>POS / Billing</span></a></li>
             <li><a class="menu-item" id="menu-pos-sales-history" data-go="sales-history" data-like="menu-pos"><span>Sales History</span></a></li>
+            <li><a class="menu-item" id="menu-pos-bulk-bills" data-go="pos-bulk-bills" data-like="menu-pos"><span>Bulk Billing</span></a></li>
             <li><a class="menu-item" id="menu-day-end" data-go="day-end"><span>Day End</span></a></li>
             <li><a class="menu-item" id="menu-pos-profiles" data-doctype="POSProfile"><span>POS Profiles</span></a></li>
             <li><a class="menu-item" id="menu-pos-offline-sync"><span>Offline Sync Review</span></a></li>
@@ -692,6 +693,8 @@
               <li><a class="menu-item" id="menu-cp-storage" data-go="control-panel:storage" data-like="menu-control-panel"><span>Storage</span></a></li>
               <li><a class="menu-item" id="menu-cp-plan" data-go="control-panel:plan" data-like="menu-control-panel"><span>Query plan</span></a></li>
               <li><a class="menu-item" id="menu-cp-maturity" data-go="control-panel:maturity" data-like="menu-control-panel"><span>Capability maturity</span></a></li>
+              <li><a class="menu-item" id="menu-client-billing"><span>Client bills</span></a></li>
+              <li><a class="menu-item" id="menu-billing-details" data-go="client-billing:details" data-like="menu-client-billing"><span>My billing details</span></a></li>
               <li><a class="menu-item" id="menu-tenant-entitlements"><span>Tenant Entitlements</span></a></li>
               <li><a class="menu-item" id="menu-tenant-usage"><span>Tenant Usage</span></a></li>
               <li><a class="menu-item" id="menu-platform-console"><span>Data Console</span></a></li>
@@ -1044,11 +1047,11 @@
   <div id="bol-print-area"></div>
 
   <!-- 297.1: db.js carries the view-module version, bumped with app.js?v= at release (G4). -->
-  <script src="/db.js?v=136"></script>
+  <script src="/db.js?v=137"></script>
   <!-- 21.14: this app's first Web Component - plain <script>, no build
        step, registers <erp-typeahead> globally before app.js runs. -->
   <script src="/components/erp-typeahead.js?v=2"></script>
-  <script src="/app.js?v=136"></script>
+  <script src="/app.js?v=137"></script>
   <!-- 234.5: print-agent.js loads from app.js -->
 </body>
 </html>

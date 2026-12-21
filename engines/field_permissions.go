@@ -46,7 +46,7 @@ func fieldPermissions(tenantID, role, doctype string) (map[string]FieldPermissio
 	// details or a connector secret by inserting an allow row. Before this,
 	// a doctype with no rows meant every field was readable by every role
 	// that passed the doctype gate.
-	for field, policy := range sensitiveFieldPolicy(role, doctype) {
+	for field, policy := range sensitiveFieldPolicy(tenantID, role, doctype) {
 		existing, ok := result[field]
 		if !ok {
 			result[field] = policy
@@ -201,7 +201,8 @@ func FilterFieldMetaForRole(tenantID, role, doctype string, fields []FieldMeta) 
 // RoleMayOnDoctype is the record-type permission check (role_permissions):
 // may this role read, create, update or delete this doctype at all. A role
 // with full access may; a role with no row may not. The HTTP layer's
-// checkPermission and the CSV import (Stage 49.3.4) both ask it here.
+// checkPermission and the CSV import (Stage 49.3.4) both ask it here. 617.3: a
+// role also has what the screens ticked for it need (role_access.go).
 func RoleMayOnDoctype(tenantID, role, doctype, action string) (bool, error) {
 	if HasFullAccess(role) {
 		return true, nil
@@ -239,9 +240,16 @@ func RoleMayOnDoctype(tenantID, role, doctype, action string) (bool, error) {
 	var allowed bool
 	err = db.DB.QueryRow(fmt.Sprintf("SELECT COALESCE(%s, false) FROM %s.role_permissions WHERE role = $1 AND doctype_name = $2", column, schema), role, doctype).Scan(&allowed)
 	if err == sql.ErrNoRows {
-		return false, nil // default: deny if no mapping rule exists
+		err = nil // default: deny if no mapping rule exists
 	}
-	return allowed, err
+	if err != nil || allowed {
+		return allowed, err
+	}
+	ticks, err := roleTicksFor(tenantID, role)
+	if err != nil {
+		return false, err
+	}
+	return ticks.lends(doctype, action), nil
 }
 
 // RedactPrintDocument (Stage 49.3.4) takes out of a print what the role may

@@ -706,6 +706,7 @@ function bindInspector(box, el) {
     const c = el.columns[Number(inp.getAttribute('data-col'))];
     const k = inp.getAttribute('data-colprop');
     c[k] = k === 'width' ? Math.max(1, Number(inp.value) || 1) : inp.value;
+    if (k === 'width' && el.smart) { c.fixed = true; delete c.flex; } // 620.2: the till bill sizes its columns itself until one is set here
   })));
   box.querySelectorAll('[data-colalign]').forEach(b => b.addEventListener('click', () => commit(() => {
     const c = el.columns[Number(b.getAttribute('data-colalign'))];

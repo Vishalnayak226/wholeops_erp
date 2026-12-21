@@ -141,13 +141,13 @@ func TestStage4962aGatePassDriverPhoneClearedAfter90Days(t *testing.T) {
 // salesmen - through the one field policy every read, form and import uses.
 func TestStage4962aSalesmanPhoneOnlyForThoseWhoManageSalesmen(t *testing.T) {
 	for _, role := range []string{RoleCashier, "Picker", "Accounts Receivable", "Night Lead"} {
-		perm, ok := sensitiveFieldPolicy(role, "Salesman")["phone"]
+		perm, ok := sensitiveFieldPolicy("", role, "Salesman")["phone"]
 		if !ok || perm.AllowRead || perm.AllowWrite {
 			t.Errorf("%s: Salesman.phone read/write allowed (entry %v, %+v)", role, ok, perm)
 		}
 	}
 	for _, role := range []string{RoleStoreManager, "Store Supervisor", RoleSetupOperator, RoleSuperAdmin, RoleAdmin} {
-		if perm, ok := sensitiveFieldPolicy(role, "Salesman")["phone"]; ok {
+		if perm, ok := sensitiveFieldPolicy("", role, "Salesman")["phone"]; ok {
 			t.Errorf("%s manages salesmen but Salesman.phone is restricted: %+v", role, perm)
 		}
 	}

@@ -538,7 +538,7 @@ async function helpJob(box, q, orAsk = 0) {
   const said = orAsk ? await meaning(asked) : null;
   if (said) {
     const d = (state.activeDoctypes || []).find(x => [x.name, label(x.name)].some(v => low(v) === low(asked).trim()));
-    return say(box, said.text, [...(d && window.canReadDoctype(d.name) ? [{ label: `Open ${label(d.name)}`, run: () => openDestination({ t: 'setup', doctype: d.name }) }] : []),
+    return say(box, said.text, [...(d && window.listOpen(d.name) ? [{ label: `Open ${label(d.name)}`, run: () => openDestination({ t: 'setup', doctype: d.name }) }] : []),
       { label: 'Open the page', run: () => window.openHelpArticle(said.slug, '') }]);
   }
   const hits = m.searchHelp(index, asked).slice(0, 6);

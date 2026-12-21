@@ -178,15 +178,15 @@ func TestStage140TillVariancePosts(t *testing.T) {
 // 140.12.10: finance reports carry the finance screens' right.
 func TestStage140FinanceReportsNeedFinanceRole(t *testing.T) {
 	def := ReportDefinition{ID: "x", Label: "Trial Balance", ModuleKey: "finance"}
-	if reportRightAllows(def, "Cashier") {
+	if reportRightAllows("", def, "Cashier") {
 		t.Fatal("a Cashier may run a finance report")
 	}
 	for _, role := range []string{RoleAdmin, "Accountant", "Accounts Receivable"} {
-		if !reportRightAllows(def, role) {
+		if !reportRightAllows("", def, role) {
 			t.Fatalf("%s may not run a finance report", role)
 		}
 	}
-	if !reportRightAllows(ReportDefinition{ModuleKey: "sales"}, "Cashier") {
+	if !reportRightAllows("", ReportDefinition{ModuleKey: "sales"}, "Cashier") {
 		t.Fatal("a Cashier lost a sales report")
 	}
 }

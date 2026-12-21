@@ -11,7 +11,7 @@ Evidence, not one number (Stage 49.17.4). Judged as of 2026-12-21, the newest da
 
 | Area | Measure | State | Evidence |
 |---|---|---|---|
-| Attack surface | 1322 routes: integration-credential 5, none 7, public 33, session 1272, static 5 | classified (every route has a capability; tests fail otherwise) | `docs/security/attack_surface.json` |
+| Attack surface | 1341 routes: integration-credential 5, none 7, public 33, session 1291, static 5 | classified (every route has a capability; tests fail otherwise) | `docs/security/attack_surface.json` |
 | Configuration | 57 environment flags, 15 security-critical | listed | `docs/security/attack_surface.json` |
 | Dependencies | 3 modules, 2 direct | pinned by go.sum | `docs/security/attack_surface.json` |
 | Dependency provenance | ledger updated 2026-11-19 | current | `docs/security/dependency-ledger.json` |

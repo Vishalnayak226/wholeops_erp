@@ -31,6 +31,8 @@ const (
 	SettingTemplateApproval      = "print.template_approval"
 	SettingTaxDocumentNeedsGSTIN = "print.tax_document_needs_gstin"
 	SettingReceiptReturnPolicy   = "pos.receipt_return_policy"
+	SettingReceiptFooter         = "pos.receipt_footer"      // 620.2
+	SettingPrintAfterPayment     = "pos.print_after_payment" // 621.3
 	PrintTemplateVersionDoctype  = "PrintTemplateVersion"
 )
 
@@ -53,6 +55,16 @@ func init() {
 		Key: SettingReceiptReturnPolicy, Module: "Point of Sale",
 		Label: "Return policy on the till receipt", Type: SettingTypeString, Default: "",
 		Description: "A line printed at the foot of every till receipt, e.g. \"Exchange within 7 days with this bill. No cash refund.\" Blank prints none.",
+	})
+	RegisterSetting(SettingDefinition{
+		Key: SettingReceiptFooter, Module: "Point of Sale",
+		Label: "Closing lines on the till receipt", Type: SettingTypeString, Default: "",
+		Description: "The last lines of every till bill; | starts a new line, e.g. \"Thank you for shopping with us!|Shop online at www.example.com\". Blank prints \"Thank you for shopping with us\".",
+	})
+	RegisterSetting(SettingDefinition{
+		Key: SettingPrintAfterPayment, Module: "Point of Sale",
+		Label: "Print the bill after payment", Type: SettingTypeBool, Default: "false",
+		Description: "On: a paid bill prints by itself on a computer whose receipt printer is set up. Off: the cashier presses Print Receipt.",
 	})
 	RegisterReport(ReportDefinition{ID: "print-template-coverage", Label: "Print template coverage", Category: "Admin",
 		Columns: []ReportColumn{{Key: "transaction", Label: "Print"}, {Key: "doctype", Label: "Record"}, {Key: "templates", Label: "Templates"},

@@ -80,13 +80,17 @@ func noteRoleAccessChanged(tenantID string) {
 // dangerous grant back - that needs a fresh change with its own reason.
 // RevertRoleTemplateMigration (47.1.7) follows the same rules.
 
-// RoleGrantInput is one record type's four rights, as a caller asks for them.
+// RoleGrantInput is one record type's four rights, as a caller asks for them,
+// or (617.3) one screen, report or right: Doctype is then its role_access item
+// and Refused takes it away. With neither Read nor Refused it follows the
+// record types again.
 type RoleGrantInput struct {
 	Doctype string `json:"doctype_name"`
 	Read    bool   `json:"allow_read"`
 	Create  bool   `json:"allow_create"`
 	Update  bool   `json:"allow_update"`
 	Delete  bool   `json:"allow_delete"`
+	Refused bool   `json:"refused"`
 }
 
 // RoleGrantChangeRequest is one save of a role's grants.
@@ -157,6 +161,9 @@ func rowLevel(r storedRolePermissionRow) AccessLevel {
 }
 
 func rowRights(r storedRolePermissionRow) string {
+	if r.Refused {
+		return "refused"
+	}
 	var parts []string
 	for _, p := range []struct {
 		on   bool
@@ -173,12 +180,13 @@ func rowRights(r storedRolePermissionRow) string {
 }
 
 func sameRights(a, b storedRolePermissionRow) bool {
-	return a.Read == b.Read && a.Create == b.Create && a.Update == b.Update && a.Delete == b.Delete
+	return a.Read == b.Read && a.Create == b.Create && a.Update == b.Update && a.Delete == b.Delete && a.Refused == b.Refused
 }
 
-// widens / narrows: any right switched on / off from a to b.
+// widens / narrows: any right switched on / off from a to b. An item no longer
+// refused is wider: it follows the record types again.
 func widens(a, b storedRolePermissionRow) bool {
-	return (!a.Read && b.Read) || (!a.Create && b.Create) || (!a.Update && b.Update) || (!a.Delete && b.Delete)
+	return (!a.Read && b.Read) || (!a.Create && b.Create) || (!a.Update && b.Update) || (!a.Delete && b.Delete) || (a.Refused && !b.Refused)
 }
 
 func narrows(a, b storedRolePermissionRow) bool { return widens(b, a) }
@@ -192,7 +200,14 @@ func normaliseGrantInput(role string, in []RoleGrantInput) []storedRolePermissio
 		if doctype == "" {
 			continue
 		}
-		byDoctype[doctype] = storedRolePermissionRow{Role: role, Doctype: doctype, Read: g.Read, Create: g.Create, Update: g.Update, Delete: g.Delete}
+		row := storedRolePermissionRow{Role: role, Doctype: doctype, Read: g.Read, Create: g.Create, Update: g.Update, Delete: g.Delete}
+		if isAccessItem(doctype) {
+			row.Refused = g.Refused && !g.Read
+			if !g.Read { // Create, Update and Delete belong to a given screen
+				row.Create, row.Update, row.Delete = false, false, false
+			}
+		}
+		byDoctype[doctype] = row
 	}
 	out := make([]storedRolePermissionRow, 0, len(byDoctype))
 	for _, r := range byDoctype {
@@ -224,7 +239,26 @@ func currentGrantRows(q queryer, schema, role string, doctypes []string, forUpda
 		}
 		out[r.Doctype] = r
 	}
-	return out, rows.Err()
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	var items []string
+	for _, d := range doctypes {
+		if isAccessItem(d) {
+			items = append(items, d)
+		}
+	}
+	if len(items) == 0 {
+		return out, nil
+	}
+	ticks, err := readRoleAccess(q, schema, role, items, forUpdate)
+	if err != nil {
+		return nil, err
+	}
+	for _, r := range ticks {
+		out[r.Doctype] = r
+	}
+	return out, nil
 }
 
 // buildPreview compares before (by record type) with the requested rows.
@@ -248,32 +282,48 @@ func buildPreview(tenantID, role string, before map[string]storedRolePermissionR
 				p.SessionsWillEnd = true
 			}
 		}
-		beforeLevels[a.Doctype], afterLevels[a.Doctype] = rowLevel(b), rowLevel(a)
-	}
-	p.DangerousGained = DangerousGained(role, beforeLevels, afterLevels)
-	p.DangerousRemoved = DangerousGained(role, afterLevels, beforeLevels)
-	p.HighRisk = len(p.DangerousGained)+len(p.DangerousRemoved) > 0
-
-	// The SoD picture after the change: the role's whole stored access with
-	// this change laid over it.
-	whole, err := StoredRoleGrants(tenantID, role)
-	if err != nil {
-		return p, err
-	}
-	for doctype, level := range afterLevels {
-		whole[doctype] = level
-	}
-	approver, err := ApproverDoctypesForRole(tenantID, role)
-	if err != nil {
-		return p, err
-	}
-	p.Conflicts = DetectSoDConflicts(EffectiveAccess{Role: role, Grants: whole, Capabilities: CapabilitiesForRole(role), ApproverFor: approver})
-	if p.Conflicts == nil {
-		p.Conflicts = []SoDFinding{}
+		if !isAccessItem(a.Doctype) {
+			beforeLevels[a.Doctype], afterLevels[a.Doctype] = rowLevel(b), rowLevel(a)
+		}
 	}
 	schema, err := db.GetTenantSchema(tenantID)
 	if err != nil {
 		return p, err
+	}
+	// 617.3: what the role's ticked screens and rights add, before and after, so
+	// a screen that lends payroll or posting is as visible as a ticked record type.
+	ticksBefore, ticksAfter, err := roleTicksAround(schema, role, before, after)
+	if err != nil {
+		return p, err
+	}
+	// The role's whole stored access before the change, and with it laid over.
+	whole, err := storedRecordGrants(tenantID, role)
+	if err != nil {
+		return p, err
+	}
+	for doctype, level := range beforeLevels {
+		whole[doctype] = level
+	}
+	wholeBefore := ticksBefore.withLent(whole)
+	for doctype, level := range afterLevels {
+		whole[doctype] = level
+	}
+	wholeAfter := ticksAfter.withLent(whole)
+	rightsBefore, rightsAfter := ticksBefore.allRights(role), ticksAfter.allRights(role)
+	p.DangerousGained = append(DangerousGained(role, wholeBefore, wholeAfter), rightsGained(role, rightsBefore, rightsAfter)...)
+	p.DangerousRemoved = append(DangerousGained(role, wholeAfter, wholeBefore), rightsGained(role, rightsAfter, rightsBefore)...)
+	p.HighRisk = len(p.DangerousGained)+len(p.DangerousRemoved) > 0
+	if ticksBefore != ticksAfter && len(p.DangerousRemoved) > 0 {
+		p.SessionsWillEnd = true
+	}
+
+	approver, err := ApproverDoctypesForRole(tenantID, role)
+	if err != nil {
+		return p, err
+	}
+	p.Conflicts = DetectSoDConflicts(EffectiveAccess{Role: role, Grants: wholeAfter, Capabilities: rightsAfter, ApproverFor: approver})
+	if p.Conflicts == nil {
+		p.Conflicts = []SoDFinding{}
 	}
 	if err := db.DB.QueryRow(fmt.Sprintf(`SELECT count(*) FROM %s.users WHERE role = $1 AND status = 'Active'`, schema), role).Scan(&p.UsersWithRole); err != nil {
 		return p, err
@@ -281,11 +331,67 @@ func buildPreview(tenantID, role string, before map[string]storedRolePermissionR
 	return p, nil
 }
 
+// roleTicksAround is a role's ticks before and after a change: its stored items
+// with the changed ones laid over. With no item in the change both are the same.
+func roleTicksAround(schema, role string, before map[string]storedRolePermissionRow, after []storedRolePermissionRow) (*roleTicks, *roleTicks, error) {
+	stored, err := readRoleAccess(db.DB, schema, role, nil, false)
+	if err != nil {
+		return nil, nil, err
+	}
+	if HasFullAccess(role) {
+		return noTicks, noTicks, nil
+	}
+	was, will := map[string]storedRolePermissionRow{}, map[string]storedRolePermissionRow{}
+	for _, r := range stored {
+		was[r.Doctype], will[r.Doctype] = r, r
+	}
+	changed := false
+	for _, a := range after {
+		if isAccessItem(a.Doctype) {
+			changed = true
+			was[a.Doctype], will[a.Doctype] = before[a.Doctype], a
+			if b := was[a.Doctype]; b.Doctype == "" {
+				delete(was, a.Doctype)
+			}
+		}
+	}
+	list := func(m map[string]storedRolePermissionRow) []storedRolePermissionRow {
+		out := make([]storedRolePermissionRow, 0, len(m))
+		for _, r := range m {
+			out = append(out, r)
+		}
+		return out
+	}
+	t := buildRoleTicks(list(was))
+	if !changed {
+		return t, t, nil
+	}
+	return t, buildRoleTicks(list(will)), nil
+}
+
+// rightsGained is the sensitive rights in after that before lacked.
+func rightsGained(role string, before, after []string) []DangerousGrant {
+	out := []DangerousGrant{}
+	for _, right := range after {
+		if category, ok := rightRiskCategory(right); ok && !containsString(before, right) {
+			out = append(out, DangerousGrant{Role: role, Capability: right, Category: category})
+		}
+	}
+	return out
+}
+
 func validateRoleGrantRequest(req RoleGrantChangeRequest) (string, []storedRolePermissionRow, error) {
 	role := strings.TrimSpace(req.Role)
 	rows := normaliseGrantInput(role, req.Grants)
 	if role == "" || len(rows) == 0 {
 		return "", nil, &ValidationError{Code: "GLOBAL-0002", Message: "Fields 'role' and 'doctype_name' (or 'doctype_names' or 'grants') are required"}
+	}
+	for _, r := range rows {
+		if isAccessItem(r.Doctype) {
+			if err := checkAccessItem(role, r.Doctype); err != nil {
+				return "", nil, err
+			}
+		}
 	}
 	return role, rows, nil
 }
@@ -385,6 +491,12 @@ func applyRoleGrantRows(ctx context.Context, tenantID, role string, rows []store
 		return RoleGrantChangeResult{}, err
 	}
 	for _, g := range rows {
+		if isAccessItem(g.Doctype) {
+			if err := writeRoleAccess(tx, schema, g); err != nil {
+				return RoleGrantChangeResult{}, err
+			}
+			continue
+		}
 		if deletes[g.Doctype] {
 			if _, err := tx.Exec(fmt.Sprintf(`DELETE FROM %s.role_permissions WHERE role = $1 AND doctype_name = $2`, schema), role, g.Doctype); err != nil {
 				return RoleGrantChangeResult{}, err
@@ -487,10 +599,10 @@ func roleChangeAuditLine(e roleGrantEvidence, p RoleGrantChangePreview, r RoleGr
 		fmt.Fprintf(&b, "; %s %s -> %s", c.Doctype, c.From, c.To)
 	}
 	for _, g := range p.DangerousGained {
-		fmt.Fprintf(&b, ". GAINS %s (%s)", g.Doctype, g.Category)
+		fmt.Fprintf(&b, ". GAINS %s%s (%s)", g.Doctype, g.Capability, g.Category)
 	}
 	for _, g := range p.DangerousRemoved {
-		fmt.Fprintf(&b, ". LOSES %s (%s)", g.Doctype, g.Category)
+		fmt.Fprintf(&b, ". LOSES %s%s (%s)", g.Doctype, g.Capability, g.Category)
 	}
 	if r.SessionsEnded > 0 {
 		fmt.Fprintf(&b, ". %d session(s) ended", r.SessionsEnded)
@@ -550,6 +662,10 @@ func planGrantRollback(current map[string]storedRolePermissionRow, previous, app
 			continue
 		}
 		if widens(cur, target) {
+			if g, dangerous := dangerousItem(role, cur, target); dangerous {
+				out.Withheld = append(out.Withheld, g)
+				continue
+			}
 			if category, dangerous := IsDangerousGrant(role, doctype, rowLevel(target)); dangerous {
 				out.Withheld = append(out.Withheld, DangerousGrant{Role: role, Doctype: doctype, Category: category, Level: rowLevel(target).String()})
 				continue
@@ -565,6 +681,22 @@ func planGrantRollback(current map[string]storedRolePermissionRow, previous, app
 	return writes, deletes, out
 }
 
+// dangerousItem is IsDangerousGrant for a screen or a right (617.3): the first
+// sensitive record type or right that going from cur to target would give.
+func dangerousItem(role string, cur, target storedRolePermissionRow) (DangerousGrant, bool) {
+	if !isAccessItem(target.Doctype) {
+		return DangerousGrant{}, false
+	}
+	a, b := buildRoleTicks([]storedRolePermissionRow{cur}), buildRoleTicks([]storedRolePermissionRow{target})
+	if g := rightsGained(role, a.allRights(role), b.allRights(role)); len(g) > 0 {
+		return g[0], true
+	}
+	if g := DangerousGained(role, a.withLent(nil), b.withLent(nil)); len(g) > 0 {
+		return g[0], true
+	}
+	return DangerousGrant{}, false
+}
+
 func existingDoctypes(q queryer, schema string, doctypes []string) (map[string]bool, error) {
 	rows, err := q.Query(fmt.Sprintf(`SELECT name FROM %s.doctype_meta WHERE name = ANY($1)`, schema), pq.Array(doctypes))
 	if err != nil {
@@ -578,6 +710,11 @@ func existingDoctypes(q queryer, schema string, doctypes []string) (map[string]b
 			return nil, err
 		}
 		out[name] = true
+	}
+	for _, d := range doctypes {
+		if isAccessItem(d) && checkAccessItem("", d) == nil {
+			out[d] = true
+		}
 	}
 	return out, rows.Err()
 }
@@ -650,7 +787,7 @@ func rollbackSummary(o RollbackOutcome) string {
 		parts = append(parts, "changed again since: "+strings.Join(o.Superseded, ", "))
 	}
 	for _, w := range o.Withheld {
-		parts = append(parts, fmt.Sprintf("%s (%s) is not handed back - grant it again with a reason", w.Doctype, w.Category))
+		parts = append(parts, fmt.Sprintf("%s%s (%s) is not handed back - grant it again with a reason", w.Doctype, w.Capability, w.Category))
 	}
 	if len(o.Gone) > 0 {
 		parts = append(parts, "no longer exist: "+strings.Join(o.Gone, ", "))

@@ -64,7 +64,7 @@ const codesOn = () => !state.modules?.nav?.no_codes;
 // A code shows only where its screen does: the sidebar entry's own permission
 // and module filtering decide, so a code never opens what a menu would not.
 function codeOpen(c) {
-  if (c.setup) return (state.activeDoctypes || []).some(d => d.name === c.setup) && window.canReadDoctype(c.setup);
+  if (c.setup) return (state.activeDoctypes || []).some(d => d.name === c.setup) && window.ownsDoctype(c.setup);
   const el = document.getElementById(c.menu);
   return !!el && !el.closest('.perm-hidden, .module-hidden');
 }
@@ -392,7 +392,7 @@ function computeGlobalSearchIndex() {
   (state.activeDoctypes || []).forEach(d => {
     // Personal records (favourites, saved filters, layouts) are not places.
     if (/^(UserShortcut|ReportFilterPreset|ReportColumnProfile|DashboardLayout|OMSSavedView)$/.test(d.name)) return;
-    if (!window.canReadDoctype(d.name)) return; // 555.2: picking one did nothing
+    if (!window.listOpen(d.name)) return; // 555.2: picking one did nothing
     const label = window.getDoctypeLabel(d.name);
     if (seen.has('label:' + label.toLowerCase()) || seen.has('doc:' + d.name)) return;
     seen.add('doc:' + d.name);

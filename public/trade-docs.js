@@ -122,6 +122,7 @@ export function formatValue(v, fmt) {
   if (typeof v === 'object') return '';
   switch (fmt) {
     case 'money': return isNaN(Number(v)) ? String(v) : moneyFmt.format(Number(v));
+    case 'inr': return isNaN(Number(v)) ? String(v) : `${Number(v) < 0 ? '-' : ''}₹${moneyFmt.format(Math.abs(Number(v)))}`; // 620.2
     // Stage 94.15: an MRP is a whole rupee; one saved with paise keeps them.
     case 'rupee': return isNaN(Number(v)) ? String(v) : (Number.isInteger(Number(v)) ? qtyFmt.format(Number(v)) : moneyFmt.format(Number(v)));
     case 'qty': return isNaN(Number(v)) ? String(v) : qtyFmt.format(Number(v));
@@ -142,7 +143,7 @@ export function formatValue(v, fmt) {
 export function guessFormat(key) {
   const k = String(key || '').split('.').pop();
   if (/^(mrp|old_mrp|current_mrp|suggested_mrp)$/.test(k)) return 'rupee';
-  if (/^(rate|mrp|taxable|cgst|sgst|igst|tax|amount|grand_total|round_off|po_rate|invoice_rate|rate_difference|po_value|invoice_value|invoice_gst|invoice_total|vendor_invoice_amount|invoice_amount_difference|total_amount|standard_cost|sale_price|gst_amount|total_with_gst|original_taxable|original_disc|discount)$/.test(k)) return 'money';
+  if (/^(rate|mrp|taxable|cgst|sgst|igst|tax|amount|grand_total|round_off|po_rate|invoice_rate|rate_difference|po_value|invoice_value|invoice_gst|invoice_total|vendor_invoice_amount|invoice_amount_difference|total_amount|standard_cost|sale_price|gst_amount|total_with_gst|original_taxable|original_disc|discount|list_rate|disc_amount)$/.test(k)) return 'money';
   if (/(^|_)qty$|^qty|line_count/.test(k)) return 'qty';
   if (/gst_rate$/.test(k)) return 'percent';
   if (/date$|^date$/.test(k)) return 'date';
@@ -350,7 +351,7 @@ export function defaultLayout(txn, doc) {
 }
 
 // Stage 106.3: the till's bill on 80 mm receipt paper - shop header, one
-// row per item with its barcode and HSN / design under the name, totals, the
+// row per item with its barcode, HSN and design under the name, totals, the
 // HSN-wise GST table and a thank-you line. Every piece is an ordinary element,
 // so a copy saved in the Print Template Studio can be changed freely (logo,
 // website, CIN, terms...). ROLL_TEMPLATE_ID is how the print dialog offers it.
@@ -374,7 +375,10 @@ export function rollBillLayout(txn, paper = '') {
     const k = 50 / 72;
     const wide = rollBillLayout(txn);
     wide.page.size = '58 mm roll (2 inch)';
-    wide.elements = wide.elements.map(el => ({ ...el, x: X + (el.x - X) * k, w: el.w * k, fontSize: (el.fontSize || 7.5) * 0.9,
+    // 620.2: the totals take the whole width, with the quantity on a line above.
+    wide.elements = wide.elements.map(el => (el.type === 'totals' ? { ...el, x: X, w: W, y: el.y + 4, h: el.h - 4 }
+      : /Total Qty/.test(el.text) ? { ...el, w: W, h: 3.5, text: el.text.replace('\n', '  ') } : el))
+      .map(el => ({ ...el, x: X + (el.x - X) * k, w: el.w * k, fontSize: (el.fontSize || 7.5) * 0.9,
       columns: el.columns && el.columns.map(cl => ({ ...cl, width: cl.width * k })) }));
     return wide;
   }
@@ -391,43 +395,44 @@ export function rollBillLayout(txn, paper = '') {
   }
   return {
     version: 1,
-    page: { size: '80 mm roll (3 inch)', orientation: 'portrait', margin: 3, font: 'Arial, sans-serif' },
+    page: { size: '80 mm roll (3 inch)', orientation: 'portrait', margin: 3, font: 'Arial, sans-serif', dense: true, foot: 'bottom' },
     elements: [
-      E({ type: 'field', key: 'brand.name', x: X, y: 3, w: W, h: 7, fontSize: 13, bold: true, align: 'center' }),
-      E({ type: 'block', block: 'store', show: ['legal_name', 'address', 'city_pin', 'phone', 'email'], title: '', x: X, y: 10, w: W, h: 15, align: 'center' }),
-      E({ type: 'field', key: 'title', x: X, y: 25.5, w: W, h: 4.5, fontSize: 9, bold: true, align: 'center' }),
-      E({ type: 'text', text: 'Bill: {number}', x: X, y: 30.5, w: 38, h: 4 }),
-      E({ type: 'text', text: '{fields.bill_datetime}', x: 42, y: 30.5, w: 34, h: 4, align: 'right' }),
-      E({ type: 'text', text: 'Customer: {party.name} {party.phone}', x: X, y: 34.5, w: W, h: 4 }),
-      E({ type: 'text', text: 'Buyer GSTIN: {fields.buyer_gstin}', x: X, y: 38.5, w: W, h: 4 }),
-      E({ type: 'line', x: X, y: 43, w: W, h: 0.3, thickness: 0.3 }),
-      E({ type: 'table', x: X, y: 43.5, w: W, h: 30, fontSize: 7, headerBg: '', pages: 'all', columns: [
-        // 586.1: wide enough for a two-digit line number on one line.
-        c('sr', '#', 5.5, { align: 'center' }),
-        c('item_name', 'Item', 27.5, { format: 'text', under: ['barcode', 'HSN {hsn_code}  {design}'] }),
-        c('qty', 'Qty', 8),
-        c('rate', 'Rate', 12, { under: ['discount'] }),
-        c('amount', 'Amount', 13)
+      // 620.1, 620.2 (owner): each thing once and in the order Rule 46 lists it.
+      // Seller and address; bill, customer and mobile; the items; and, at the
+      // foot of a label, the totals, the tax by HSN and the closing lines.
+      E({ type: 'field', key: 'brand.name', x: X, y: 3, w: W, h: 6, fontSize: 13, bold: true, align: 'center' }),
+      E({ type: 'text', text: '{store.address_line}', x: X, y: 9, w: W, h: 4, align: 'center', keep: true }),
+      E({ type: 'text', text: 'Ph: {store.phone}', x: X, y: 13, w: W, h: 4, align: 'center' }),
+      E({ type: 'text', text: 'GSTIN: {store.gstin}', x: X, y: 17, w: W, h: 4, bold: true, align: 'center' }),
+      E({ type: 'field', key: 'title', x: X, y: 21, w: W, h: 4.5, fontSize: 9, bold: true, align: 'center' }),
+      E({ type: 'text', text: 'Bill: {number}', x: X, y: 25.5, w: 38, h: 4 }),
+      E({ type: 'text', text: '{fields.bill_datetime}', x: 42, y: 25.5, w: 34, h: 4, align: 'right' }),
+      E({ type: 'text', text: 'Customer: {party.name}', x: X, y: 29.5, w: W, h: 4 }),
+      E({ type: 'text', text: 'Mobile: {party.mobile_masked}', x: X, y: 33.5, w: W, h: 4 }),
+      E({ type: 'text', text: 'Buyer GSTIN: {fields.buyer_gstin}', x: X, y: 37.5, w: W, h: 4 }),
+      E({ type: 'table', x: X, y: 42, w: W, h: 30, fontSize: 7, headerBg: '', pages: 'all', smart: true, columns: [
+        c('sr', 'S.No', 7, { align: 'center' }),
+        c('item_name', 'Item', 20, { format: 'text', flex: true, under: ['{barcode}[  HSN {hsn_code}][  {design}]'] }),
+        c('qty', 'Qty', 6),
+        c('list_rate', 'Rate', 11, { format: 'money', align: 'right' }),
+        c('disc_pct', 'Disc', 7, { format: 'percent', align: 'right', hideBlank: true, drop: 1 }),
+        c('disc_amount', 'Disc ₹', 9, { format: 'money', align: 'right', hideBlank: true, drop: 2, under_col: 'list_rate' }),
+        c('amount', 'Amount', 12)
       ] }),
-      E({ type: 'line', x: X, y: 74, w: W, h: 0.3, thickness: 0.3, pages: 'last' }),
-      E({ type: 'totals', x: 24, y: 75, w: 52, h: 35, fontSize: 8, pages: 'last', rows: [
-        tot('qty', 'Total qty', { format: 'qty' }),
-        ...(txn === 'POSTaxInvoice' ? POS_DISCOUNT_ROWS : [...(txn === 'OMSBill' || txn === 'SalesInvoice' ? POS_DISCOUNT_ROWS : []),
-          tot('discount', 'Item discount', { hideZero: true })]), tot('taxable', 'Taxable value'),
-        ...TAX_ROWS, tot('round_off', 'Round off', { hideZero: true }), tot('grand_total', 'NET AMOUNT', { strong: true })] }),
+      E({ type: 'text', text: 'Total Qty: {totals.qty}\n{fields.gst_note}', x: X, y: 72.5, w: 24, h: 10, fontSize: 7, pages: 'last' }),
+      E({ type: 'totals', x: 28, y: 72.5, w: 48, h: 26, fontSize: 8, pages: 'last', rows: [
+        ...[['total_mrp', 'Total MRP'], ['total_before', 'Total'], ['discount_item', 'Item Discount'], ['discount_bill', 'Bill Discount'],
+          ['discount_total', 'Total Discount'], ['net_amount', 'Net Amount']].map(([k, label]) => ({ key: `fields.${k}`, label, format: 'inr', hideZero: true })),
+        tot('round_off', 'Round Off', { format: 'inr', hideZero: true }), tot('grand_total', 'GRAND TOTAL', { format: 'inr', strong: true })] }),
+      E({ type: 'taxSummary', x: X, y: 99, w: W, h: 12, fontSize: 6.5, align: 'center', rates: true, pages: 'last' }),
       // Stage 130.16 (74.3.4): every tender, the change, the return policy.
-      E({ type: 'text', text: 'Paid: {fields.tenders}', x: X, y: 110.5, w: W, h: 8, pages: 'last' }),
-      E({ type: 'text', text: '{fields.change_text}', x: X, y: 118.5, w: W, h: 4, bold: true, pages: 'last' }),
-      E({ type: 'text', text: 'Cashier: {fields.cashier}', x: X, y: 122.5, w: W, h: 4, pages: 'last' }),
-      E({ type: 'taxSummary', x: X, y: 127, w: W, h: 16, fontSize: 6.5, pages: 'last' }),
-      E({ type: 'text', text: 'GSTIN: {store.gstin}', x: X, y: 144, w: W, h: 4.5, fontSize: 8, bold: true, pages: 'last' }),
-      E({ type: 'text', text: '{amount_in_words}', x: X, y: 149, w: W, h: 7, fontSize: 7, italic: true, pages: 'last' }),
-      E({ type: 'text', text: '{fields.return_policy}', x: X, y: 156.5, w: W, h: 8, fontSize: 6.5, italic: true, align: 'center', pages: 'last' }),
-      E({ type: 'text', text: 'Thank you for shopping with us', x: X, y: 165, w: W, h: 5, fontSize: 8, bold: true, align: 'center', pages: 'last' }),
-      // Ask 260.3: last, so a bill without remarks prints no longer than before.
-      E({ type: 'text', text: 'Remarks: {fields.remarks}', x: X, y: 170.5, w: W, h: 8, pages: 'last' }),
-      // 397.4: the coupon this bill earned; a bill without one prints as before.
-      E({ type: 'text', text: '{fields.next_coupon}', x: X, y: 179, w: W, h: 10, fontSize: 7.5, bold: true, align: 'center', pages: 'last' })
+      E({ type: 'text', text: '{fields.paid_line}', x: X, y: 111.5, w: W, h: 4, align: 'center', pages: 'last' }),
+      E({ type: 'text', text: '{fields.change_text}', x: X, y: 115.5, w: W, h: 4, bold: true, align: 'center', pages: 'last' }),
+      E({ type: 'text', text: '{amount_in_words}', x: X, y: 119.5, w: W, h: 7, fontSize: 7, italic: true, align: 'center', pages: 'last' }),
+      E({ type: 'text', text: '{fields.return_policy}', x: X, y: 126.5, w: W, h: 8, fontSize: 6.5, italic: true, align: 'center', pages: 'last' }),
+      E({ type: 'text', text: 'Remarks: {fields.remarks}', x: X, y: 134.5, w: W, h: 8, align: 'center', pages: 'last' }), // ask 260.3
+      E({ type: 'text', text: '{fields.thank_you}', x: X, y: 142.5, w: W, h: 12, bold: true, align: 'center', pages: 'last' }),
+      E({ type: 'text', text: '{fields.next_coupon}', x: X, y: 155, w: W, h: 10, bold: true, align: 'center', pages: 'last' }) // 397.4: the coupon this bill earned
     ]
   };
 }
@@ -485,7 +490,9 @@ function blockHTML(el, ctx) {
   return `${title ? `<div class="tdp-block-title">${esc(title)}</div>` : ''}${rows.join('')}`;
 }
 
-function cellHTML(colDef, line, el) {
+// 620.1: a [part] whose tokens are all blank drops out of its line.
+const underParts = (k, line) => k.replace(/\[([^\[\]]*)\]/g, (m, seg) => (!/\{/.test(seg) ? m : tokensAllBlank(seg, line) ? '' : seg));
+export function cellHTML(colDef, line, el) {
   if (colDef.key === 'image') {
     const src = line.image;
     const size = el.imageSize || 14;
@@ -496,11 +503,48 @@ function cellHTML(colDef, line, el) {
   // a field key, or text with {tokens} ("HSN {hsn_code}  {design}"). A blank
   // one drops out.
   const under = (colDef.under || []).map(k => /\{/.test(k)
-    ? (tokensAllBlank(k, line) ? '' : fillTokens(k, line))
+    ? (tokensAllBlank(k, line) ? '' : fillTokens(underParts(k, line), line).trim())
     : (Number(resolvePath(line, k)) === 0 && guessFormat(k) !== 'text' ? '' : formatValue(resolvePath(line, k), guessFormat(k))))
     .filter(v => String(v).trim() !== '');
   return main + under.map(v => `<div class="tdp-sub">${esc(v)}</div>`).join('');
 }
+
+// smartTable (620.2) fits a bill's columns to what they hold: a figure column
+// is as wide as its longest figure and the item name takes the rest; a column
+// with nothing in it (a bill with no discount) goes; on narrow paper Disc %
+// goes first, then the discount prints under the rate. The line under the
+// item runs across the row when nothing else is on it. A width set by hand in
+// the Template studio (fixed) stays; a long text column wraps at COL_MAX_MM.
+// Figures too long even so print in smaller type, down to PT_MIN.
+const EM = (ch) => (/[0-9₹]/.test(ch) ? 0.556 : /[.,: ]/.test(ch) ? 0.278 : ch === '%' ? 0.889 : ch === '-' ? 0.333 : /[A-Z]/.test(ch) ? 0.72 : 0.56);
+const textMM = (t, pt) => [...String(t)].reduce((n, ch) => n + EM(ch), 0) * pt * 0.3528;
+const ITEM_MIN_MM = 17, COL_MAX_MM = 22, PT_MIN = 5;
+export function smartTable(layout, lines, size = 0) {
+  const el = (layout.elements || []).find(e => e.type === 'table' && e.smart);
+  if (!el) return layout;
+  const pt = size || el.fontSize || 8, inner = el.w - 2;
+  const text = (c, l) => formatValue(resolvePath(l, c.key), c.format || guessFormat(c.key));
+  let cols = (el.columns || []).filter(c => !c.hideBlank || !lines.length || lines.some(l => Number(resolvePath(l, c.key))))
+    .map(c => {
+      if (c.flex || c.fixed || c.key === 'image') return { ...c };
+      const w = Math.max(textMM(c.label, pt) * 1.08, ...lines.map(l => textMM(text(c, l), pt))) * 1.04 + 1.4;
+      return { ...c, width: Math.min(w, COL_MAX_MM), wrap: w > COL_MAX_MM };
+    });
+  const room = () => inner - cols.reduce((n, c) => n + (c.flex ? 0 : c.width), 0);
+  let under = false;
+  while (room() < ITEM_MIN_MM && cols.some(c => c.drop)) {
+    const out = cols.filter(c => c.drop).sort((a, b) => a.drop - b.drop)[0];
+    cols = cols.filter(c => c !== out);
+    if (out.under_col) { under = true; cols = cols.map(c => (c.key === out.under_col ? { ...c, under: [out.key] } : c)); }
+  }
+  if (room() < ITEM_MIN_MM && cols.some(c => c.flex) && pt - 0.5 >= PT_MIN) return smartTable(layout, lines, pt - 0.5);
+  const at = cols.findIndex(c => c.flex), across = inner - cols.slice(0, at).reduce((n, c) => n + c.width, 0) - 1.4;
+  cols = cols.map(c => (c.flex ? { ...c, width: Math.max(ITEM_MIN_MM / 2, room()) } : c));
+  const longest = Math.max(0, ...lines.flatMap(l => (cols[at]?.under || []).map(k => textMM(fillTokens(underParts(k, l), l), pt * 0.92))));
+  const next = { ...el, fontSize: pt, columns: cols, span: !under && longest <= across };
+  return { ...layout, elements: layout.elements.map(e => (e === el ? next : e)) };
+}
+const tableClass = (el) => `tdp-table${el.rowLines === false ? ' tdp-norules' : ''}${el.smart ? ` tdp-smart${el.span ? ' tdp-span' : ''}` : ''}`;
 
 function tableHead(el) {
   const cols = el.columns || [];
@@ -511,7 +555,7 @@ function tableHead(el) {
 
 function tableRowsHTML(el, lines) {
   const cols = el.columns || [];
-  return lines.map(l => `<tr>${cols.map(c => `<td data-css="text-align:${esc(c.align || 'left')}">${cellHTML(c, l, el)}</td>`).join('')}</tr>`).join('');
+  return lines.map(l => `<tr>${cols.map(c => `<td${c.flex || c.wrap ? ' class="tdp-flex"' : ''} data-css="text-align:${esc(c.align || 'left')}">${cellHTML(c, l, el)}</td>`).join('')}</tr>`).join('');
 }
 
 function taxSummaryHTML(el, ctx) {
@@ -519,9 +563,29 @@ function taxSummaryHTML(el, ctx) {
   const inter = !!ctx.interstate;
   // Stage 85.D2: a tax invoice's summary is HSN-wise.
   const hsn = rows.some(r => r.hsn_code !== undefined);
+  if (el.rates) return taxRatesHTML(el, rows, inter, hsn);
   const head = (hsn ? ['HSN'] : []).concat(inter ? ['GST %', 'Taxable', 'IGST', 'Total tax'] : ['GST %', 'Taxable', 'CGST', 'SGST', 'Total tax']);
   const body = rows.map(r => `<tr>${hsn ? `<td>${esc(r.hsn_code || '-')}</td>` : ''}<td>${formatValue(r.gst_rate, 'percent')}</td><td class="num">${formatValue(r.taxable, 'money')}</td>${inter ? `<td class="num">${formatValue(r.igst, 'money')}</td>` : `<td class="num">${formatValue(r.cgst, 'money')}</td><td class="num">${formatValue(r.sgst, 'money')}</td>`}<td class="num">${formatValue(r.tax, 'money')}</td></tr>`).join('');
-  return `<table class="tdp-table tdp-tax"><thead><tr>${head.map((h, i) => `<th${i ? ' class="num"' : ''}>${h}</th>`).join('')}</tr></thead><tbody>${body || `<tr><td colspan="${head.length}">No tax</td></tr>`}</tbody></table>`;
+  return `<table class="tdp-table tdp-tax${el.align === 'center' ? ' tdp-center' : ''}"><thead><tr>${head.map((h, i) => `<th${i ? ' class="num"' : ''}>${h}</th>`).join('')}</tr></thead><tbody>${body || `<tr><td colspan="${head.length}">No tax</td></tr>`}</tbody></table>`;
+}
+
+// taxRatesHTML (620.2): the tax once, each tax with its own rate as Rule 46
+// asks - in the heading when the bill has one rate, else beside each amount.
+function taxRatesHTML(el, rows, inter, hsn) {
+  const taxes = inter ? [['IGST', 'igst', 1]] : [['CGST', 'cgst', 2], ['SGST', 'sgst', 2]];
+  const pct = (r, part) => formatValue(r2(Number(r.gst_rate) / part * 10) / 10, 'percent');
+  const one = rows.length > 0 && rows.every(r => Number(r.gst_rate) === Number(rows[0].gst_rate));
+  const money = (r, k) => formatValue(r[k], 'money');
+  const row = (r, name) => [...(hsn ? [name] : []), money(r, 'taxable'), ...taxes.map(([, k, part]) => `${one || r.gst_rate === undefined ? '' : `${pct(r, part)} `}${money(r, k)}`), money(r, 'tax')];
+  let head = [...(hsn ? ['HSN'] : []), 'Taxable', ...taxes.map(([n, , part]) => (one ? `${n} @\u00a0${pct(rows[0], part)}` : n)), 'Total Tax'];
+  let body = rows.map(r => row(r, r.hsn_code || '-'));
+  if (rows.length > 1 && hsn) body.push(row(rows.reduce((t, r) => { ['taxable', 'cgst', 'sgst', 'igst', 'tax'].forEach(k => { t[k] = r2((t[k] || 0) + (Number(r[k]) || 0)); }); return t; }, {}), 'Total'));
+  // A figure is never cut: on narrow paper Total Tax goes, then the type shrinks.
+  const pt = (el.fontSize || 6.5) * 0.95, wide = (h) => Math.max(...h.split(' ').map(w => textMM(w, pt))) * 1.08;
+  const over = () => (head.reduce((n, h, i) => n + Math.max(wide(h), ...body.map(r => textMM(r[i], pt))) * 1.04 + 1.3, 0)) / (el.w - 2);
+  if (over() > 1) { head = head.slice(0, -1); body = body.map(r => r.slice(0, -1)); }
+  const size = over() > 1 ? ` data-css="font-size:${Math.floor(97 / over()) / 100}em"` : '';
+  return `<table class="tdp-table tdp-tax tdp-center"${size}><thead><tr>${head.map(h => `<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${body.map(r => `<tr>${r.map(v => `<td>${esc(v)}</td>`).join('')}</tr>`).join('') || `<tr><td colspan="${head.length}">No tax</td></tr>`}</tbody></table>`;
 }
 
 export const DEFAULT_TOTAL_ROWS = [
@@ -635,7 +699,7 @@ function measureTable(el, lines, fontFamily) {
   // (.tdp-el), so a wrapped cell is counted at its real height.
   const inner = Math.max(1, el.w - 2);
   probe.style.cssText = `position:absolute;left:-10000px;top:0;width:${inner}mm;font-family:${fontFamily};`;
-  probe.innerHTML = `<table class="tdp-table" data-css="width:${inner}mm;font-size:${esc(el.fontSize || 8)}pt">${tableHead(el)}<tbody>${tableRowsHTML(el, lines)}</tbody></table>`;
+  probe.innerHTML = `<table class="${tableClass(el)}" data-css="width:${inner}mm;font-size:${esc(el.fontSize || 8)}pt">${tableHead(el)}<tbody>${tableRowsHTML(el, lines)}</tbody></table>`;
   document.body.appendChild(probe);
   applyDataCss(probe); // 49.4.3: measured in this task
   const head = probe.querySelector('thead');
@@ -675,13 +739,64 @@ export function paginate(layout, doc, opts = {}) {
   }
 }
 
+// 620.1, 620.2: what the till bill prints, worked out here so a reprint of a
+// bill issued before today gets it too. Every price is GST inclusive.
+const maskMobile = (p) => {
+  const d = String(p || '').replace(/\D/g, '');
+  return d.length < 8 ? '' : '*'.repeat(d.length - 4) + d.slice(-4);
+};
+const r2 = (n) => Math.round((Number(n) || 0) * 100) / 100;
+
+// billLines gives each line its price before any discount (list_rate), what
+// came off it (disc_amount, disc_pct) and so Rate x Qty - Disc = Amount.
+export function billLines(lines) {
+  return (lines || []).map(l => {
+    const off = r2(l.disc_amount ?? l.discount), full = r2(Number(l.amount) + off), qty = Number(l.qty) || 1;
+    return { ...l, list_rate: r2(full / qty), disc_amount: off, disc_pct: full > 0 ? Math.round(off / full * 1000) / 10 : 0 };
+  });
+}
+
+// addressLine is "address, city, State - PIN" on one line; '' until the store
+// has one. A part the address already says is not said again.
+export function addressLine(st) {
+  if (!st || !(st.address || st.city || st.pincode)) return '';
+  const said = String(st.address || '').toLowerCase();
+  const parts = [st.city, String(st.state || '').replace(/\s*\([^)]*\)$/, '')].filter(v => v && !said.includes(String(v).toLowerCase()));
+  const pin = st.pincode && !said.includes(String(st.pincode)) ? st.pincode : '';
+  return [[st.address, ...parts].filter(Boolean).join(', '), pin].filter(Boolean).join('\u00a0-\u00a0');
+}
+
+// billRows: Item Discount is what lowered single items, Bill Discount what
+// came off the whole bill. A row that would repeat another is left out: Total
+// Discount when only one kind was given, Net Amount when nothing is rounded.
+function billRows(doc) {
+  const f = doc.fields || {}, lines = billLines(doc.lines), out = {};
+  const sum = (...keys) => r2(keys.reduce((t, k) => t + (Number(f[`discount_${k}`]) || 0), 0));
+  let item = sum('manual_item', 'offer_item');
+  const bill = sum('manual_bill', 'offer_bill', 'coupon', 'voucher', 'offers');
+  // What came off the lines decides, so the rows always add up to the total.
+  const onLines = r2(lines.reduce((t, l) => t + l.disc_amount, 0));
+  if (onLines > 0) item = r2(Math.max(0, onLines - bill));
+  const net = r2(lines.reduce((t, l) => t + (Number(l.amount) || 0), 0)), off = r2(item + bill);
+  if (item > 0) out.discount_item = item;
+  if (bill > 0) out.discount_bill = bill;
+  if (item > 0 && bill > 0) out.discount_total = off;
+  // "MRP" only when that is what the prices are.
+  if (off > 0) out[lines.length && lines.every(l => Math.abs(Number(l.mrp) - l.list_rate) < 0.01) ? 'total_mrp' : 'total_before'] = r2(net + off);
+  if (Number(doc.totals?.round_off)) out.net_amount = net;
+  if ((doc.tax_summary || []).some(r => Number(r.tax) > 0)) out.gst_note = '(Prices inclusive of GST)'; // not on a Bill of Supply
+  out.paid_line = [f.tenders && `Paid: ${f.tenders}`, f.cashier && `Cashier: ${f.cashier}`].filter(Boolean).join(' · ');
+  out.thank_you = String(f.receipt_footer || '').split('|').map(v => v.trim()).filter(Boolean).join('\n') || 'Thank you for shopping with us';
+  return out;
+}
+
 // printContext is what tokens and field keys resolve against.
 export function printContext(doc) {
   return {
     ...doc,
     brand: doc.brand || {},
-    store: doc.store || {}, party: doc.party || {}, ship_to: doc.ship_to || {},
-    fields: doc.fields || {}, totals: doc.totals || {},
+    store: { ...(doc.store || {}), address_line: addressLine(doc.store) }, party: { ...(doc.party || {}), mobile_masked: maskMobile(doc.party?.phone) }, ship_to: doc.ship_to || {},
+    fields: { ...billRows(doc), ...(doc.fields || {}) }, totals: doc.totals || {},
     // Stage 71: who printed it and when, beside the server's created /
     // approved audit fields.
     // Stage 130.16 (74.1.4): who and when from the server; a reprint of an
@@ -701,7 +816,7 @@ async function logPrint(txn, id, doc, action, reason = '', extra = {}) {
     // 589.1: which PrintBridge release printed it (the server keeps it for an agent print only).
     const agentVersion = channel === 'agent' && window.PrintAgent?.releaseWithin ? await window.PrintAgent.releaseWithin(1500) : '';
     await window.apiFetch(`/api/v1/print/document/${encodeURIComponent(txn)}/${encodeURIComponent(id)}/log`, {
-      method: 'POST',
+      method: 'POST', keepalive: true,
       body: JSON.stringify({ action, number: doc.number || '', title: doc.title || '', store: doc.store?.code || '', reprint_reason: reason,
         copies: Math.max(1, labels.length), copy_labels: labels, template_id: extra.templateId || '', channel, approval_id: doc.issue?.approved_request || '',
         agent_version: agentVersion })
@@ -768,7 +883,12 @@ export const rollLabelMM = (page) => (isRollPage(page) && /label/i.test(page?.si
 // table) }. Returns a Map key -> { y, h, pieces? } - pieces, for a table, are
 // { y, h, from, to } runs of its rows. margin is where a new label's content
 // starts; guard keeps a block that far clear of a label's edge.
-export function flowRoll(items, { labelMM = 0, margin = 3, guard = 1 } = {}) {
+// footY (620.2): on a label roll the blocks designed from there down, the
+// totals and what follows, print together at the foot of the last label, the
+// spare space left above them; when they do not fit under the items they go to
+// the next label with the last item. strip is the room kept on a bill of
+// several labels for its number and page.
+export function flowRoll(items, { labelMM = 0, margin = 3, guard = 1, footY = Infinity, strip = 0 } = {}) {
   const bands = [];
   [...items].sort((a, b) => a.y - b.y || a.h - b.h).forEach(it => {
     const b = bands[bands.length - 1];
@@ -776,15 +896,19 @@ export function flowRoll(items, { labelMM = 0, margin = 3, guard = 1 } = {}) {
     else bands.push({ top: it.y, bottom: it.y + it.h, items: [it] });
   });
   const edgeAfter = (y) => (Math.floor(y / labelMM + 1e-9) + 1) * labelMM;
-  const atLabelTop = (y) => Math.abs(y - (edgeAfter(y) - labelMM) - margin) < 0.01;
+  const topOfNext = (y) => edgeAfter(y) + margin + strip;
+  const atLabelTop = (y) => { const start = edgeAfter(y) - labelMM; return Math.abs(y - start - margin - (start > 0 ? strip : 0)) < 0.01; };
+  const at = labelMM ? bands.findIndex(b => b.top >= footY - 0.01) : -1;
+  const foot = at < 0 ? [] : bands.splice(at);
   const out = new Map();
-  let cursor = null, prevBottom = null;
+  let cursor = null, prevBottom = null, split = null;
+  const bandHeight = (b) => Math.max(...b.items.filter(it => !it.blank).map(it => it.y - b.top + it.natural));
   bands.forEach(b => {
     const live = b.items.filter(it => !it.blank);
     // A blank band gives up its room and the gap above it.
     if (!live.length) { if (prevBottom !== null) prevBottom = b.bottom; return; }
     let top = cursor === null ? b.top : cursor + Math.max(0, b.top - prevBottom);
-    const height = Math.max(...live.map(it => it.y - b.top + it.natural));
+    const height = bandHeight(b);
     const table = live.length === 1 && live[0].rows ? live[0] : null;
     if (table) {
       const { headMM, rowsMM } = table.rows;
@@ -792,32 +916,60 @@ export function flowRoll(items, { labelMM = 0, margin = 3, guard = 1 } = {}) {
       const pieces = [];
       let y0 = top, i = 0;
       while (i < rowsMM.length || !pieces.length) {
-        const room = labelMM ? edgeAfter(y0) - guard - y0 - headMM - pad : Infinity;
+        const room = labelMM ? edgeAfter(y0) - (strip ? margin + strip : guard) - y0 - headMM - pad : Infinity;
         let j = i, used = 0;
         while (j < rowsMM.length && used + rowsMM[j] <= room + 0.01) used += rowsMM[j++];
         if (j === i && i < rowsMM.length) {
           // Not one more row fits on this label: the next one, unless this
           // label is fresh - a row taller than a whole label prints as it is.
-          if (!atLabelTop(y0)) { y0 = edgeAfter(y0) + margin; continue; }
+          if (!atLabelTop(y0)) { y0 = topOfNext(y0); continue; }
           used = rowsMM[j++];
         }
         pieces.push({ y: y0, h: headMM + used + pad, from: i, to: j });
         i = j;
-        if (i < rowsMM.length) y0 = edgeAfter(y0) + margin;
+        if (i < rowsMM.length) y0 = topOfNext(y0);
       }
       const last = pieces[pieces.length - 1];
       out.set(table.key, { y: pieces[0].y, h: last.y + last.h - pieces[0].y, pieces });
       cursor = last.y + last.h;
+      split = { key: table.key, pieces, headMM, rowsMM, pad };
     } else {
-      if (labelMM && top + height > edgeAfter(top) - guard && height <= labelMM - margin - guard) top = edgeAfter(top) + margin;
+      if (labelMM && top + height > edgeAfter(top) - guard && height <= labelMM - margin - strip - guard) top = topOfNext(top);
       live.forEach(it => out.set(it.key, { y: top + it.y - b.top, h: it.natural }));
       cursor = top + height;
     }
     prevBottom = b.bottom;
   });
+  if (foot.length) {
+    const rel = [];
+    let h = 0, prev = foot[0].top;
+    foot.forEach(b => {
+      if (b.items.some(it => !it.blank)) { h += Math.max(0, b.top - prev); rel.push(h); h += bandHeight(b); } else rel.push(h);
+      prev = b.bottom;
+    });
+    let end = cursor ?? margin;
+    if (end + h > edgeAfter(end) - margin && h <= labelMM - 2 * margin - strip) {
+      const last = split && split.pieces[split.pieces.length - 1];
+      let y = topOfNext(end);
+      if (last && last.to - last.from > 1) { // the totals never print without an item beside them
+        const mm = split.rowsMM[last.to - 1], hh = split.headMM + mm + split.pad;
+        if (hh + h <= labelMM - 2 * margin - strip) {
+          last.to--; last.h -= mm;
+          split.pieces.push({ y, h: hh, from: last.to, to: last.to + 1 });
+          out.set(split.key, { y: split.pieces[0].y, h: y + hh - split.pieces[0].y, pieces: split.pieces });
+          y += hh;
+        }
+      }
+      end = y;
+    }
+    const fits = end + h <= edgeAfter(end) - margin;
+    const start = fits ? edgeAfter(end) - margin - h : end;
+    foot.forEach((b, i) => b.items.filter(it => !it.blank).forEach(it => out.set(it.key, { y: start + rel[i] + it.y - b.top, h: it.natural })));
+  }
   return out;
 }
 
+const STRIP_MM = 5;
 // rollPlan measures a roll layout's blocks over this bill and flows them.
 function rollPlan(layout, ctx, lines, pw) {
   const font = layout.page?.font || 'Arial';
@@ -832,13 +984,14 @@ function rollPlan(layout, ctx, lines, pw) {
     }
     const html = elementHTML(el, ctx, { page: 1, pages: 1 });
     inner.set(el, html);
-    if (html === '' && !['box', 'line'].includes(el.type)) items.push({ key: el, y: el.y, h: el.h, blank: true });
+    if (html === '' && el.keep) items.push({ key: el, y: el.y, h: el.h, natural: el.h }); // 620.2: its space stays
+    else if (html === '' && !['box', 'line'].includes(el.type)) items.push({ key: el, y: el.y, h: el.h, blank: true });
     else if (['line', 'box', 'image', 'qr'].includes(el.type)) items.push({ key: el, y: el.y, h: el.h, natural: el.h });
     else measure.push(el);
   });
   if (measure.length) {
     const probe = document.createElement('div');
-    probe.className = 'tdp-page tdp-measure';
+    probe.className = `tdp-page tdp-measure${layout.page?.dense ? ' tdp-dense' : ''}`;
     probe.style.cssText = `position:absolute;left:-10000px;top:0;width:${pw}mm;font-family:${font};`;
     probe.innerHTML = measure.map(el => `<div class="${esc(elementClass(el))}" data-css="${esc(boxStyle(el))};top:0;height:auto">${inner.get(el)}</div>`).join('');
     document.body.appendChild(probe);
@@ -849,7 +1002,8 @@ function rollPlan(layout, ctx, lines, pw) {
     });
     probe.remove();
   }
-  const at = flowRoll(items, { labelMM: rollLabelMM(layout.page), margin: layout.page?.margin ?? 3 });
+  const table = itemsTable(layout), pin = layout.page?.foot === 'bottom' && table && rollLabelMM(layout.page);
+  const at = flowRoll(items, { labelMM: rollLabelMM(layout.page), margin: layout.page?.margin ?? 3, ...(pin ? { footY: table.y + table.h, strip: STRIP_MM } : {}) });
   return { at, inner, end: Math.max(0, ...[...at.values()].map(p => p.y + p.h)) };
 }
 
@@ -861,11 +1015,13 @@ const LABEL_FIT_STEPS = [0.95, 0.9, 0.85];
 const scaledType = (layout, s) => ({ ...layout, elements: (layout.elements || []).map(el =>
   (el.type === 'line' || el.type === 'box' || el.type === 'image' ? el : { ...el, fontSize: (el.fontSize || (el.type === 'table' ? 8 : 9)) * s })) });
 function rollFit(layout, ctx, lines, pw) {
+  const designed = layout;
+  layout = smartTable(designed, lines);
   const plan = rollPlan(layout, ctx, lines, pw);
   const label = rollLabelMM(layout.page);
   if (!label || plan.end <= label - 1 || layout.page?.fit === false) return { layout, plan };
   for (const s of LABEL_FIT_STEPS) {
-    const smaller = scaledType(layout, s);
+    const smaller = smartTable(scaledType(designed, s), lines);
     const p = rollPlan(smaller, ctx, lines, pw);
     if (p.end <= label - 1) return { layout: smaller, plan: p };
   }
@@ -875,6 +1031,8 @@ function rollFit(layout, ctx, lines, pw) {
 export function renderPages(layout, doc, opts = {}) {
   const [pw, ph] = pageDims(layout.page);
   const ctx = printContext(doc);
+  if (['POSTaxInvoice', 'SalesInvoice', 'OMSBill'].includes(doc.transaction)) doc = { ...doc, lines: billLines(doc.lines) }; // 620.2
+  if (opts.design || !isRollPage(layout.page)) layout = smartTable(layout, doc.lines || []);
   const table = itemsTable(layout);
   const chunks = paginate(layout, doc, opts);
   const total = chunks.length;
@@ -885,12 +1043,12 @@ export function renderPages(layout, doc, opts = {}) {
   const roll = isRollPage(layout.page) && !opts.design;
   let plan = null;
   if (roll) ({ layout, plan } = rollFit(layout, ctx, doc.lines || [], pw));
-  const tableHTML = (el, top, h, rows) => `<div class="${esc(elementClass(el))}" data-css="${esc(boxStyle({ ...el, y: top, h, border: false, bg: '' }))}"><table class="tdp-table${el.rowLines === false ? ' tdp-norules' : ''}" data-css="font-size:${esc(el.fontSize || 8)}pt">${tableHead(el)}<tbody>${tableRowsHTML(el, rows)}</tbody></table></div>`;
+  const tableHTML = (el, top, h, rows) => `<div class="${esc(elementClass(el))}" data-css="${esc(boxStyle({ ...el, y: top, h, border: false, bg: '' }))}"><table class="${tableClass(el)}" data-css="font-size:${esc(el.fontSize || 8)}pt">${tableHead(el)}<tbody>${tableRowsHTML(el, rows)}</tbody></table></div>`;
   return (opts.design ? chunks.slice(0, 1) : chunks).map((rows, i) => {
     const pageNo = i + 1;
     const first = opts.design || pageNo === 1, last = opts.design || pageNo === total;
     const page = document.createElement('div');
-    page.className = 'tdp-page';
+    page.className = `tdp-page${layout.page?.dense ? ' tdp-dense' : ''}`;
     page.style.width = `${pw}mm`;
     page.style.height = `${ph}mm`;
     let bottom = 0;
@@ -925,8 +1083,18 @@ export function renderPages(layout, doc, opts = {}) {
     // 586.1: a label roll's page is whole labels, so the printer's cut falls
     // where the flow planned it.
     const label = roll ? rollLabelMM(layout.page) : 0;
-    if (label) page.style.height = `${Math.max(1, Math.ceil((bottom - 0.01) / label)) * label}mm`;
+    const labels = label ? Math.max(1, Math.ceil((bottom - 0.01) / label)) : 0;
+    if (label) page.style.height = `${labels * label}mm`;
     else if (roll) page.style.height = `${Math.ceil(bottom + (layout.page?.margin ?? 3))}mm`;
+    // 620.2: a bill of several labels says which bill and which page on each.
+    if (labels > 1 && layout.page?.foot === 'bottom') {
+      const m = layout.page?.margin ?? 3;
+      const strip = (top, text) => `<div class="tdp-el tdp-text" data-css="left:${m}mm;top:${top}mm;width:${pw - 2 * m}mm;height:${STRIP_MM}mm;font-size:8pt;text-align:center">${esc(text)}</div>`;
+      for (let k = 0; k < labels; k++) {
+        if (k) html += strip(k * label + m, `Bill: ${ctx.number || ''} · Page ${k + 1} of ${labels}`);
+        if (k < labels - 1) html += strip((k + 1) * label - m - STRIP_MM + 0.5, `Continued · Page ${k + 1} of ${labels}`);
+      }
+    }
     page.innerHTML = html;
     applyDataCss(page); // 49.4.3: now - the page may be rasterised before it is ever attached
     return page;
@@ -937,10 +1105,10 @@ export function renderPages(layout, doc, opts = {}) {
 // Printing
 // ---------------------------------------------------------------------------
 
-export async function printPages(pages, layout) {
+export async function printPages(pages, layout, height = 0) {
   await tradeStylesReady;
   const [pw] = pageDims(layout.page);
-  const ph = renderedHeightMM(pages[0], layout);
+  const ph = height || renderedHeightMM(pages[0], layout);
   let area = document.getElementById('trade-print-area');
   if (!area) {
     area = document.createElement('div');
@@ -973,6 +1141,43 @@ async function fetchPrintData(txn, id, store, images, quiet = false) {
   if (!res) return null;
   if (!res.ok) { if (!quiet) await window.showApiError(res, 'Could not prepare this document for printing.'); return null; }
   return res.json();
+}
+
+// warmTillBill (621.2) fetches a bill just paid and gets its printer ready
+// while the paid screen shows, so Print Receipt opens at once. Called again
+// after the bill is corrected, and used once.
+let warmBill = null;
+export function warmTillBill(id, store = '') {
+  warmBill = { id, at: Date.now(), data: fetchPrintData('POSTaxInvoice', id, '', false, true).catch(() => null) };
+  window.loadViewModule('./print-routing.js').then(r => r.warmPrinting('Receipt', store)).catch(() => {});
+  pdfModule().catch(() => {});
+}
+async function takeWarmBill(txn, id) {
+  const w = warmBill;
+  if (!w || txn !== 'POSTaxInvoice' || w.id !== id || Date.now() - w.at > 120000) return null;
+  warmBill = null;
+  return w.data;
+}
+
+// printTillBill (621.3) prints a bill just paid with no window: its default
+// template on this computer's printer. False, and nothing printed, when the
+// bill printed before or this computer has no printer set up for it - the
+// cashier's Print Receipt does those.
+export async function printTillBill(id, opts = {}) {
+  const txn = 'POSTaxInvoice';
+  await tradeStylesReady;
+  let data = await takeWarmBill(txn, id) || await fetchPrintData(txn, id, '', false, true);
+  if (!data || data.document.issue?.reprint) return false;
+  const { templateId, paper } = defaultPrintChoice(data, txn, true);
+  const layout = choiceLayout(data, txn, templateId, paper);
+  const r = await window.loadViewModule('./print-routing.js');
+  if (!await r.silentSetUp(isRollPage(layout.page) ? 'Receipt' : txn, data.document.store?.code || '')) return false;
+  if (layoutUsesImages(layout)) data = await fetchPrintData(txn, id, '', true, true) || data;
+  if (opts.cashTendered) addChangeText(data.document, opts.cashTendered);
+  if (!await printLayout(txn, layout, data.document)) return false;
+  logPrint(txn, id, data.document, 'Print', '', { templateId });
+  await printExtras(data, txn);
+  return true;
 }
 
 // --- 213.1 / 213.2: paper, template and their defaults -------------------
@@ -1183,7 +1388,7 @@ export async function printTransactionDocument(doctype, id, opts = {}) {
     // print this way says nothing and hands over.
     const quiet = first && !!opts.onUnavailable;
     const fail = () => { close(); if (quiet) opts.onUnavailable(); };
-    let data = await fetchPrintData(S.txn, id, S.store, S.images, quiet);
+    let data = (first && !S.store && !S.images && await takeWarmBill(S.txn, id)) || await fetchPrintData(S.txn, id, S.store, S.images, quiet);
     if (!data) { fail(); return; }
     S.choices = printChoices(data, S.txn);
     // 213.2: the print profile's choice until the user picks; a pick holds
@@ -1254,7 +1459,8 @@ export async function printTransactionDocument(doctype, id, opts = {}) {
     // Stage 127.2: set up for silent print, a failure explains itself
     // instead of opening the browser's print dialog.
     if (await printLayout(S.txn, currentLayout(), S.data.document, { printer: S.printer })) {
-      await logPrint(S.txn, id, S.data.document, reason ? 'Reprint' : 'Print', reason, { templateId: S.templateId });
+      // 621.2: the window closes now; the log is written behind it.
+      logPrint(S.txn, id, S.data.document, reason ? 'Reprint' : 'Print', reason, { templateId: S.templateId });
       const extras = S.data;
       close();
       await printExtras(extras, S.txn);
@@ -1415,6 +1621,53 @@ export async function printMany(txn, ids) {
       () => printPages(g.pages, g.layout));
     if (ok !== false) g.ids.forEach(([id, doc]) => logPrint(txn, id, doc, 'Print'));
   }
+}
+
+// printTillBills (ask 625) prints many till bills, each as the till prints one:
+// its own paper, on this computer's printer, with no window. On a computer with
+// no printer set up they go to the browser as one print, not one window a bill.
+// A bill under reprint control is left out, as each needs its own reason. onEach
+// hears the number it is on. Gives { done, left }; the rest were not printed
+// because the user gave up on the printer.
+export async function printTillBills(ids, onEach = () => {}) {
+  const txn = 'POSTaxInvoice';
+  await tradeStylesReady;
+  const r = await window.loadViewModule('./print-routing.js');
+  const done = [], left = [], silent = new Map(), sheets = new Map();
+  const log = async (id, doc, templateId) => { await logPrint(txn, id, doc, 'Print', '', { templateId }); done.push(id); };
+  for (const [i, id] of ids.entries()) {
+    onEach(i + 1);
+    let data = await fetchPrintData(txn, id, '', false);
+    const issue = data?.document.issue || {};
+    if (!data || (issue.reprint && issue.control)) { left.push(id); continue; }
+    const { templateId, paper } = defaultPrintChoice(data, txn, true);
+    let layout = choiceLayout(data, txn, templateId, paper);
+    if (layoutUsesImages(layout)) {
+      data = await fetchPrintData(txn, id, '', true) || data;
+      layout = choiceLayout(data, txn, templateId, paper);
+    }
+    const doc = data.document, kind = isRollPage(layout.page) ? 'Receipt' : txn, at = `${kind}|${doc.store?.code || ''}`;
+    doc.reprint = !!issue.reprint;
+    if (!silent.has(at)) silent.set(at, await r.silentSetUp(kind, doc.store?.code || ''));
+    if (silent.get(at)) {
+      r.lastPrint.channel = '';
+      await printLayout(txn, layout, doc);
+      if (!r.lastPrint.channel) return { done, left };
+      await log(id, doc, templateId);
+      await printExtras(data, txn);
+      continue;
+    }
+    await qrEncoderReady(layout);
+    const size = pageDims(layout.page).join('x');
+    if (!sheets.has(size)) sheets.set(size, { layout, pages: [], bills: [] });
+    sheets.get(size).pages.push(...renderCopies(layout, doc));
+    sheets.get(size).bills.push([id, doc, templateId]);
+  }
+  for (const s of sheets.values()) {
+    await printPages(s.pages, s.layout, Math.max(...s.pages.map(p => renderedHeightMM(p, s.layout))));
+    for (const b of s.bills) { r.lastPrint.channel = 'browser'; await log(...b); }
+  }
+  return { done, left };
 }
 
 // printPDFBlob (556.2) prints a PDF the server made (courier labels) on this

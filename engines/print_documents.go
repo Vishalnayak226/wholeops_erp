@@ -869,6 +869,7 @@ func BuildPrintDocumentAs(tenantID, user, txn, id, store string, withImages bool
 			tenderText = append(tenderText, fmt.Sprintf("Points %d", points))
 		}
 		d.Fields["tenders"] = firstNonEmpty(strings.Join(tenderText, " · "), strField(data, "payment_mode"))
+		d.Fields["receipt_footer"] = strings.TrimSpace(GetSettingString(tenantID, SettingReceiptFooter)) // 620.2
 		d.Fields["return_policy"] = strings.TrimSpace(GetSettingString(tenantID, SettingReceiptReturnPolicy))
 		d.Fields["remarks"] = strField(data, "remarks")                     // ask 260.3: the cashier's remarks on the bill
 		d.Fields["next_coupon"] = issuedCouponFromCart(data).Line(tenantID) // 397.4: the coupon this bill earned
@@ -890,13 +891,15 @@ func BuildPrintDocumentAs(tenantID, user, txn, id, store string, withImages bool
 			// The till's prices include GST: the line's net (after offers)
 			// is split back into taxable value and tax at the item's rate.
 			value := numFromInterface(l["net_total"])
-			if value == 0 {
-				value = round2(unit * qty)
+			if value == 0 { // a sale from before net_total; an item given free stays 0 (620.2)
+				value = round2(unit*qty - numFromInterface(l["offer_share"]))
 			}
 			gstRate := numFromInterface(printItemFields(tenantID, sku, cache)["gst_rate"])
 			taxable := round2(value / (1 + gstRate/100))
 			d.addLine(tenantID, printLineIn{SKU: sku, Qty: qty, Rate: unit, Taxable: taxable, GST: round2(value - taxable), GSTRate: gstRate,
-				Extra: map[string]interface{}{"discount": round2(numFromInterface(l["offer_share"]))}}, cache, withImages)
+				Extra: map[string]interface{}{"discount": round2(numFromInterface(l["offer_share"])),
+					// 620.2: all that came off the line, the cashier's own price cut too.
+					"disc_amount": math.Max(0, round2(math.Max(unit, numFromInterface(l["reference_price"]))*qty-value))}}, cache, withImages)
 		}
 		d.setDiscountTypeFields(data, lines)
 	case PrintTxnPickList:

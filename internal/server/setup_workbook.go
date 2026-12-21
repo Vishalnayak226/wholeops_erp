@@ -208,7 +208,7 @@ func swErrBody(msg string) []byte {
 // call runs one request through its handler after the route-capability and
 // module checks apiMiddleware applies to the same pattern.
 func (c *swCaller) call(pattern, method, target string, pathValues map[string]string, body interface{}, h http.HandlerFunc) (int, []byte) {
-	if ok, _, _ := checkRouteCapability(pattern, c.role); !ok {
+	if ok, _, _ := routeAllowed(c.tenantID, pattern, c.role); !ok {
 		return http.StatusForbidden, swErrBody("Your role may not do this (" + pattern + ").")
 	}
 	if dt := pathValues["doctype"]; dt != "" {

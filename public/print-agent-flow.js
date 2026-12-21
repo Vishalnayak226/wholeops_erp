@@ -20,7 +20,7 @@ export async function agentTryConnect(silent = true) {
 export async function agentLogJob(entry) {
   try {
     const agentVersion = window.PrintAgent?.releaseWithin ? await window.PrintAgent.releaseWithin(1500) : '';
-    await apiFetch('/api/v1/print/agent/log', { method: 'POST', body: JSON.stringify({ ...entry, agent_version: agentVersion }) });
+    await apiFetch('/api/v1/print/agent/log', { method: 'POST', keepalive: true, body: JSON.stringify({ ...entry, agent_version: agentVersion }) });
   } catch (err) {
     console.debug('[PrintBridge] print log write failed', err);
   }
@@ -126,7 +126,7 @@ export async function agentTryPrint(jobType, opts = {}) {
     return false;
   }
 
-  await agentLogJob(entry(queue, 'Submitted', ''));
+  agentLogJob(entry(queue, 'Submitted', '')); // 621.2: not waited for - the paper is already out
   // 506.2 / 506.4: a document print (opts.paper) asks how it came out the
   // first time on this printer and paper, and its note carries a small Fix
   // that opens Fix from photo; opts.fix(printer) is a sticker print's Fix.

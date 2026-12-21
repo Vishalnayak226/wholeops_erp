@@ -40,7 +40,7 @@ func handleDashboardDatasets(w http.ResponseWriter, r *http.Request) {
 		"refresh_min": engines.GetSettingInt(r.Header.Get("Resolved-Tenant-ID"), "reports.dashboard_refresh_minutes"),
 		// 298.3: who may limit a ready-made dashboard to some roles (a
 		// setting, so the same right as changing settings).
-		"can_set_roles": r.Header.Get("Resolved-Purpose") != "extension" && (engines.HasFullAccess(role) || engines.RoleHasCapability(role, "admin.settings")),
+		"can_set_roles": r.Header.Get("Resolved-Purpose") != "extension" && (engines.HasFullAccess(role) || engines.RoleMayUseRight(r.Header.Get("Resolved-Tenant-ID"), role, "admin.settings")),
 	})
 }
 

@@ -5,7 +5,7 @@ order: 10
 summary: Open a till, ring up a sale with automatic offers and tax, take a return, print silently, and reconcile the drawer at close — all backed by the same server-side checks whether the till is online or not.
 audience: cashier, store manager, admin
 last_verified: 2026-11-16
-screens: [pos, offline-sales, module:pos, module:sales, doctype:offer, reports, approvals, configuration, sales-history]
+screens: [pos, pos-bulk-bills, offline-sales, module:pos, module:sales, doctype:offer, reports, approvals, configuration, sales-history]
 screen_sections: [pos=till-lifecycle-opening-and-closing-a-session,pos=ringing-up-a-sale,reports=day-close-reconciliation]
 doc_id: DOC-446204194D
 type: procedure
@@ -198,6 +198,18 @@ Name. The **B2B bill** panel then asks for the legal name, address, PO number
 and date, and where the goods go. Shipped to another state, the bill is
 taxed as IGST. Then **Print GST Invoice**. User Guide §4.10 and §4.10a have
 the steps.
+
+### Many bills from one Excel file
+
+**POS → Bulk Billing** makes 1 to 1,000 bills from one file. Press **Download
+template**, fill one row per item (rows with the same **Bill No** are one bill)
+and press **Upload**. Every bill is checked before anything is billed. Then set
+**Seconds between bills** and press **Bill**: the bills are made one after
+another, each with its own time and number. It asks **Print the bills?** first;
+**No** skips printing.
+
+**Stop** ends it after the bill it is on and **Continue** bills the rest. The
+same file never bills twice. For new bills, download a new template.
 
 ## Discounts and offers
 
@@ -396,6 +408,10 @@ using silent printing. This section covers the receipt itself.
   `redeem_points`), never from whatever the browser still has in memory.
   Offer and loyalty lines print as their own line items, not folded into the
   total, so the printed receipt matches the cash actually in the drawer.
+- **It can print by itself.** With *Print the bill after payment* on
+  (Configuration → Point of Sale, off by default), a paid bill prints with no
+  window on a computer whose receipt printer is set up. **Print Receipt** still
+  does a second copy, and every bill on other computers.
 - **A 58mm roll** needs **Label Width (mm)** set to `58` on the Printer
   record whose **Default For** is `Receipt`, or lines are laid out for 80mm
   and wrap.

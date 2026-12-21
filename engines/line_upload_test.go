@@ -1,6 +1,7 @@
 package engines
 
 import (
+	"errors"
 	"fmt"
 	"testing"
 	"wholeops_erp/db"
@@ -28,13 +29,14 @@ func TestStage85E8LineCodesCarryTheDesignNumber(t *testing.T) {
 		{"T85E8-C", "Item", `{"code": "T85E8-C", "name": "C", "family": "T85E8-FAM2"}`},
 		{"T85E8-D", "Item", `{"code": "T85E8-D", "name": "D", "family": "T85E8-GONE"}`},
 		{"T85E8-E", "Item", `{"code": "T85E8-E", "name": "E"}`},
+		{"T85E8-Z", "Item", `{"code": "T85E8-Z", "name": "Z", "barcode": "0200000625018"}`},
 	} {
 		if _, err := db.DB.Exec(fmt.Sprintf(`INSERT INTO %s.documents (id, doctype, data, status, created_by) VALUES ($1, $2, $3::jsonb, 'Active', 'admin')`, schema), d.id, d.doctype, d.data); err != nil {
 			t.Fatalf("seed %s: %v", d.id, err)
 		}
 	}
 
-	got, err := ResolveLineCodes(tenantID, []string{"T85E8-BC", "T85E8-B", "NO-SUCH-85E8", "T85E8-C", "T85E8-D", "T85E8-E"})
+	got, err := ResolveLineCodes(tenantID, []string{"T85E8-BC", "T85E8-B", "NO-SUCH-85E8", "T85E8-C", "T85E8-D", "T85E8-E", "200000625018", "200000625019"})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -45,6 +47,9 @@ func TestStage85E8LineCodesCarryTheDesignNumber(t *testing.T) {
 		{Code: "T85E8-C", SKU: "T85E8-C", Name: "C", Found: true, Design: "T85E8-FAM2", DesignNumber: "T85E8-FAM2C"},
 		{Code: "T85E8-D", SKU: "T85E8-D", Name: "D", Found: true, Design: "T85E8-GONE", DesignNumber: "T85E8-GONE"},
 		{Code: "T85E8-E", SKU: "T85E8-E", Name: "E", Found: true},
+		// Ask 625: Excel dropped this barcode's leading zero.
+		{Code: "200000625018", SKU: "T85E8-Z", Name: "Z", Found: true},
+		{Code: "200000625019"},
 	}
 	if len(got) != len(want) {
 		t.Fatalf("got %d rows, want %d", len(got), len(want))
@@ -53,5 +58,11 @@ func TestStage85E8LineCodesCarryTheDesignNumber(t *testing.T) {
 		if got[i] != want[i] {
 			t.Errorf("row %d: got %+v, want %+v", i, got[i], want[i])
 		}
+	}
+	if item, code, err := ResolveUploadedItem(tenantID, "200000625018"); err != nil || item.ID != "T85E8-Z" || code != "0200000625018" {
+		t.Errorf("a barcode without its leading zero: %v %q (err %v)", item, code, err)
+	}
+	if _, _, err := ResolveUploadedItem(tenantID, "625018"); !errors.Is(err, ErrItemNotFound) {
+		t.Errorf("part of a barcode found an item (err %v)", err)
 	}
 }

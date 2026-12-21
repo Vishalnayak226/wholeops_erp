@@ -133,7 +133,7 @@ The sidebar has **fifteen top-level entries**. Most are module groups: hover one
 4. You can go to other screens while it runs. A large export, an import of a big file or a photo copy also carries on if you close the tab; photos going up need the tab open.
 5. **Cancel** stops background work that is still running, **Download** gets an export's file and **Error file** gets the rows that did not go in.
 
-The list is your own work only. The button lists the last day; the page goes back 30 days.
+The list is your own work only. The button lists today's work, from midnight, and anything still running. **Clear all** at its top takes the finished lines off the list in that browser; work still running stays. The page keeps them all, for 30 days: press **See all**.
 
 **Creating something and looking at what you've already made are two different pages** — the way Odoo, ERPNext and Zoho work. Every screen where you record something (Purchase Order, Goods Receipt, Purchase Return, Stock Transfer, Location Movement, Journal Vouchers, ASN, RFQ and its quotes, Expenses, Fixed Assets, Payment Proposals, Yard Board, Sticker Printing's Print tab, the manual order in OMS → Orders, Marketplace's settlements / bookings / manifests, Manufacturing's orders, and HR's Attendance, Leave, Payroll, Loans/Advances and My Requests):
 
@@ -171,7 +171,7 @@ A group (**Planning**, **Fulfilment**, **Marketing**, ...) opens beside its row 
 
 ![The sidebar, showing its top-level entries](img/sidebar.png)
 
-**You only see what your role can use.** If a module or a screen isn't in your menu, your role doesn't have access to it — that's the system working, not something missing. Ask your administrator if you need it. **Home**, **Reports** and the **Knowledge Center** are there for everyone; if you approve documents, your queue is on **Home** ("waiting on you") even when you have no Finance menu. What is inside them follows your role too (617.1, 617.2). **Reports** lists only the reports built on records your role can read. The **Knowledge Center** lists only the articles about screens you can open, plus the general ones (how a sale works, the glossary, error codes). **Guide** answers from those same reports and articles.
+**You only see what your role can use.** If a module or a screen isn't in your menu, your role doesn't have access to it — that's the system working, not something missing. Ask your administrator if you need it. **Home** is there for everyone, and **Reports** and the **Knowledge Center** unless your administrator took them out of your role; if you approve documents, your queue is on **Home** ("waiting on you") even when you have no Finance menu. What is inside them follows your role too (617.1, 617.2). Your role may also hold a single screen: you then see Home and that screen, with the lists it picks from ready inside it (617.3). **Reports** lists only the reports built on records your role can read. The **Knowledge Center** lists only the articles about screens you can open, plus the general ones (how a sale works, the glossary, error codes). **Guide** answers from those same reports and articles.
 
 **Back and Forward.** The browser's **Back** and **Forward** buttons move between the screens you opened, as on any website — Back from **Reports** returns to the screen you came from, it does not close the system. Moving to another page of a list, or searching it, does not add a step, so one Back press is one screen.
 
@@ -376,6 +376,7 @@ Your administrator can switch codes off for the company (**Configuration ▸ Nav
 | Sales | `DE` | Day End |
 | Sales | `OFS` | Offline Sales |
 | Sales | `SLH` | Sales History |
+| Sales | `BLKB` | Bulk Billing |
 | Sales | `OMH` | OMS home |
 | Sales | `SO` | Sales Order |
 | Sales | `PEND` | Pending Orders |
@@ -625,6 +626,8 @@ Your administrator can switch codes off for the company (**Configuration ▸ Nav
 | Admin | `CPM` | Capability maturity |
 | Admin | `CPL` | Server load |
 | Admin | `CPD` | Storage |
+| Admin | `CBL` | Client bills |
+| Admin | `CBD` | My billing details |
 | Admin | `ENT` | Tenant Entitlements |
 | Admin | `USG` | Tenant Usage |
 | Admin | `DCON` | Data Console |

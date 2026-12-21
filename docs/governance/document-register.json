@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "source_commit": "72ff5babee2b592f812483d4e05f929fc5194045",
+  "source_commit": "c515ccf37e4bac54e9204c00a3030579f1d9ec48",
   "captured_on": "2026-12-21",
   "scope": "working tree; provisional owners; not a release approval or pre-migration baseline",
   "documents": [
@@ -478,9 +478,9 @@
       "confidentiality": "internal",
       "disposition": "keep",
       "last_commit": "35b0961a 2026-12-20",
-      "worktree_status": "clean",
-      "bytes": 62751,
-      "sha256": "6e9930af82572927493fd7a8c5980dbb6541a8f00d63eaf543c7699c80304b97",
+      "worktree_status": "modified",
+      "bytes": 63512,
+      "sha256": "9b649bc6015a6de5ab21efc2c00a0a7026da27a4d35cd2291d353abac05b8d2d",
       "inbound_links": [
         "docs/brain/brain-map.md"
       ]
@@ -516,9 +516,9 @@
       "confidentiality": "internal",
       "disposition": "keep",
       "last_commit": "714d453e 2026-12-14",
-      "worktree_status": "clean",
-      "bytes": 11601,
-      "sha256": "b6036335a5213d4d340c1e8e6d9e1e0af2bbb80f0e454cbd0cd7c7d10dad0042",
+      "worktree_status": "modified",
+      "bytes": 11605,
+      "sha256": "8d042adf59e560fa4fbfd1721c9c4a80d2380bcd3b7d4b03a9e0f98bba9ed0d0",
       "inbound_links": [
         "docs/brain/brain-map.md"
       ]
@@ -931,10 +931,10 @@
       "review_by": "2026-12-12",
       "superseded_by": "none",
       "last_verified": "2026-11-12",
-      "last_commit": "2fe71afe 2026-12-21",
-      "worktree_status": "clean",
-      "bytes": 61385,
-      "sha256": "eaf2bb5d20e19b830558a6302df3b5164fc1f36aedf58f69075864ea945b13f6",
+      "last_commit": "c515ccf3 2026-12-21",
+      "worktree_status": "modified",
+      "bytes": 64514,
+      "sha256": "25608b42c872f3266bf68c7c02ad45d9224bfa66331c804cc1326f8cb7f07cdb",
       "inbound_links": [
         "CONTRIBUTING.md",
         "README.md",
@@ -2613,9 +2613,9 @@
       "confidentiality": "internal",
       "disposition": "keep",
       "last_commit": "2fe71afe 2026-12-21",
-      "worktree_status": "clean",
-      "bytes": 3327468,
-      "sha256": "fbd125dfcd02131234c25086c8e0bc8e3d3f267d1e928dbf67b47ba38b680789",
+      "worktree_status": "modified",
+      "bytes": 3346683,
+      "sha256": "5f5589bd7b1e6bd25495c2050a46f8f8aadfd5cb7758709348a41f4abb42b710",
       "inbound_links": [
         "docs/archive/micro_checklist_closed_stages.md",
         "docs/archive/readme.md",
@@ -3271,10 +3271,10 @@
       "authority": "projection",
       "confidentiality": "internal",
       "disposition": "keep",
-      "last_commit": "2fe71afe 2026-12-21",
-      "worktree_status": "clean",
-      "bytes": 478521,
-      "sha256": "13c30111446519fb6306154fcda291e0f1ef1b58f0aa9085c5c3c3384cfd035c",
+      "last_commit": "c515ccf3 2026-12-21",
+      "worktree_status": "modified",
+      "bytes": 480125,
+      "sha256": "f87ee2f13004b0bd3f64c55524d57eabdec74bd0c4e98d1bed781f11d9451cf1",
       "inbound_links": [
         "docs/archive/readme.md",
         "docs/brain/README.md",
@@ -3292,10 +3292,10 @@
       "authority": "projection",
       "confidentiality": "internal",
       "disposition": "keep",
-      "last_commit": "2fe71afe 2026-12-21",
-      "worktree_status": "clean",
-      "bytes": 303108,
-      "sha256": "07431f333b46825aade5f5be84b3deaea4288cf1b4a616cdc623f3fc4e1c1a81",
+      "last_commit": "c515ccf3 2026-12-21",
+      "worktree_status": "modified",
+      "bytes": 303838,
+      "sha256": "6c704aa574487b9588495c978ad0e982af665de4b5016382b5fead030d66dd87",
       "inbound_links": [
         "docs/brain/README.md",
         "docs/brain/brain-map.md"
@@ -3313,9 +3313,9 @@
       "confidentiality": "internal",
       "disposition": "rebuild",
       "last_commit": "75324106 2026-12-21",
-      "worktree_status": "clean",
-      "bytes": 78838,
-      "sha256": "76a42af1e0822745311190f241e803c50dfb235025bfbe2c66e41f2b0c8ab034",
+      "worktree_status": "modified",
+      "bytes": 79255,
+      "sha256": "bc2cfd72c8a303472bbf846ad64d23a708bcd4e7a4de20ff856ac478972cbc51",
       "inbound_links": [
         "docs/brain/README.md",
         "docs/brain/brain-map.md"
@@ -3653,10 +3653,10 @@
       "authority": "projection",
       "confidentiality": "internal",
       "disposition": "keep",
-      "last_commit": "2fe71afe 2026-12-21",
+      "last_commit": "c515ccf3 2026-12-21",
       "worktree_status": "modified",
       "bytes": 1023,
-      "sha256": "64d9f1581e8eda3d187347a9741ce2dcfa3e3abec2756e7359d5ff7d74061a84",
+      "sha256": "1da14e629671e7428b215071f5a43631bda2e5dde25bf6128855cca9a58eab40",
       "inbound_links": [
         "docs/brain/brain-map.md"
       ]
@@ -3734,9 +3734,9 @@
       "confidentiality": "internal",
       "disposition": "keep",
       "last_commit": "35b0961a 2026-12-20",
-      "worktree_status": "clean",
+      "worktree_status": "modified",
       "bytes": 1021,
-      "sha256": "226abe9b2f0e90e72447ec8444290024ce8ef03941914ce23bf13f7650d55679",
+      "sha256": "317269e9e610f819d88606888263f7b1f286ad3823e566725047e5f3c8e47b69",
       "inbound_links": [
         "docs/brain/brain-map.md"
       ]
@@ -3752,10 +3752,10 @@
       "authority": "projection",
       "confidentiality": "internal",
       "disposition": "keep",
-      "last_commit": "75324106 2026-12-21",
+      "last_commit": "10c038ee 2026-12-21",
       "worktree_status": "modified",
       "bytes": 10081,
-      "sha256": "13d2eafb4346086809aa729eefafb1b27007066e1f08be0c6799f75f495ec816",
+      "sha256": "27c3c41ce5fdbdf30925378d1bc8ba710c9513d7b7d4b76d3cffd263d62dd3fb",
       "inbound_links": [
         "docs/brain/brain-map.md"
       ]
@@ -3771,10 +3771,10 @@
       "authority": "projection",
       "confidentiality": "internal",
       "disposition": "keep",
-      "last_commit": "75324106 2026-12-21",
+      "last_commit": "10c038ee 2026-12-21",
       "worktree_status": "modified",
       "bytes": 32775,
-      "sha256": "037f31af8a4ab6b9f6f4b4d4030781f0b7bab9b2ee9c2eaff36827d38a3c57c2",
+      "sha256": "27e285de1f39010c896b8fba284231e98570b04ed12746cefcc513cda55f6d1e",
       "inbound_links": [
         "docs/brain/brain-map.md"
       ]
@@ -3790,10 +3790,10 @@
       "authority": "projection",
       "confidentiality": "internal",
       "disposition": "keep",
-      "last_commit": "75324106 2026-12-21",
+      "last_commit": "10c038ee 2026-12-21",
       "worktree_status": "modified",
       "bytes": 1016,
-      "sha256": "7d49bb1f6b3037a5c9383ab2274e231cb4c7b056ccad3c3df67a51fa33326ccd",
+      "sha256": "389f6f7e81afcca9f6def6354309ff05480ef9d96e1f652b645df5a1608ccf53",
       "inbound_links": [
         "docs/brain/brain-map.md"
       ]
@@ -4165,9 +4165,9 @@
       "superseded_by": "none",
       "last_verified": "2026-12-01",
       "last_commit": "a0aa330d 2026-12-18",
-      "worktree_status": "clean",
-      "bytes": 38455,
-      "sha256": "d4051a1a3e16da59f7162ec1ba070e0f3f0886aa4589e619c25da18aed6d15f2",
+      "worktree_status": "modified",
+      "bytes": 41209,
+      "sha256": "608a6fc6cd4334cbdaff3e02315e876a7a813eb52b6c57a46cc56a0dcd32e2fa",
       "inbound_links": [
         "docs/brain/brain-map.md",
         "docs/guides/admin-guide-security-and-operations.md",
@@ -4339,9 +4339,9 @@
       "superseded_by": "none",
       "last_verified": "2026-12-09",
       "last_commit": "75324106 2026-12-21",
-      "worktree_status": "clean",
-      "bytes": 122871,
-      "sha256": "4e4a47a2ab23e916ac9d047cdb217eb0b578f431ebbe9c21d1a486b17c75051e",
+      "worktree_status": "modified",
+      "bytes": 122869,
+      "sha256": "388879a81bd260cce58a989137282cf466eec5f1032293c265cbd83561ba137c",
       "inbound_links": [
         "docs/brain/brain-map.md",
         "docs/guides/admin-guide-finance-integrations-and-go-live.md",
@@ -4514,9 +4514,9 @@
       "superseded_by": "none",
       "last_verified": "2026-12-09",
       "last_commit": "75324106 2026-12-21",
-      "worktree_status": "clean",
-      "bytes": 100982,
-      "sha256": "9f4aae4c031f7870d8d70094c7cf3f6162b515c10cb7499ff7b0442ff91cb99c",
+      "worktree_status": "modified",
+      "bytes": 103873,
+      "sha256": "a5338da5ebfe13feecf299fdcf510c5cad7fe96ef21dd9c5c297a0ebdca7152a",
       "inbound_links": [
         "docs/brain/brain-map.md",
         "docs/guides/admin-guide-control-panel-and-data-console.md",
@@ -4603,9 +4603,9 @@
       "superseded_by": "none",
       "last_verified": "2026-12-01",
       "last_commit": "72ff5bab 2026-12-21",
-      "worktree_status": "clean",
-      "bytes": 50662,
-      "sha256": "362780b6306cfc926e9f08122368e7e9e2269bf95bc5e7b1151f760f46a37b83",
+      "worktree_status": "modified",
+      "bytes": 51307,
+      "sha256": "8adfe6e17bdfe5afd6972ec48f09d414836df07660de8d6b205972eb18bc197f",
       "inbound_links": [
         "docs/brain/brain-map.md",
         "docs/guides/admin-guide-items-printing-and-stock.md",
@@ -4645,9 +4645,9 @@
       "superseded_by": "none",
       "last_verified": "2026-12-02",
       "last_commit": "75324106 2026-12-21",
-      "worktree_status": "clean",
-      "bytes": 15924,
-      "sha256": "1fb34a79292a6c5486523b4b59e72ddf49dd7fbd3d13d2f689c57de41e69d459",
+      "worktree_status": "modified",
+      "bytes": 17017,
+      "sha256": "9d214c85bc34ed02c4f90f3c0c9d4580735326c8d76bfb08a93e2afe939acd39",
       "inbound_links": [
         "docs/brain/brain-map.md",
         "docs/guides/admin-guide-settings-numbering-and-batches.md",
@@ -4795,9 +4795,9 @@
       "superseded_by": "none",
       "last_verified": "2026-09-09",
       "last_commit": "75324106 2026-12-21",
-      "worktree_status": "clean",
-      "bytes": 40997,
-      "sha256": "0e3ede2f31820c166058a6ef7383728b2180d057d06ffd725a91b6fa26fcb550",
+      "worktree_status": "modified",
+      "bytes": 41182,
+      "sha256": "4eb76eae5a4b04e31d874dd63423dfd11fb4148a6842431999caed305dbdaeb9",
       "inbound_links": [
         "docs/README.md",
         "docs/archive/readme.md",
@@ -4877,9 +4877,9 @@
       "confidentiality": "internal",
       "disposition": "keep",
       "last_commit": "75324106 2026-12-21",
-      "worktree_status": "clean",
-      "bytes": 235399,
-      "sha256": "7cd1c12d8d0151964b464560b58ad9992d146eec053c4799d34081e94407d422",
+      "worktree_status": "modified",
+      "bytes": 235696,
+      "sha256": "b138cb0273c1da3ece5f2dd95849348388fe870d24b43b64c0d2588674b295a2",
       "inbound_links": [
         "docs/README.md",
         "docs/archive/readme.md",
@@ -5184,9 +5184,9 @@
       "superseded_by": "none",
       "last_verified": "2026-12-09",
       "last_commit": "72ff5bab 2026-12-21",
-      "worktree_status": "clean",
-      "bytes": 25879,
-      "sha256": "b24793d441b58940325c55b251748a27b22ff2ff3f5567867dde7977da8913e7",
+      "worktree_status": "modified",
+      "bytes": 25912,
+      "sha256": "26320dcebe3ce9cc733a155a9a5c3a79f757c6709a83df999bd403f9604d89c5",
       "inbound_links": [
         "docs/README.md",
         "docs/archive/readme.md",
@@ -5233,9 +5233,9 @@
       "superseded_by": "none",
       "last_verified": "2026-09-09",
       "last_commit": "35b0961a 2026-12-20",
-      "worktree_status": "clean",
-      "bytes": 88709,
-      "sha256": "00a4ecc4f82d9d2101ff9903c0f866a8511b8cb65826a84c2617c82186416c3b",
+      "worktree_status": "modified",
+      "bytes": 89532,
+      "sha256": "8e44d311b9d96e61ab678e18229374020ec8f6dcfaa9f2ac131fb585ee84320e",
       "inbound_links": [
         "docs/README.md",
         "docs/archive/readme.md",
@@ -5341,9 +5341,9 @@
       "superseded_by": "none",
       "last_verified": "2026-12-09",
       "last_commit": "75324106 2026-12-21",
-      "worktree_status": "clean",
-      "bytes": 72584,
-      "sha256": "100a9c1dcd8378438180e1d6adb97025459aceee10ad4eb0eb070cf09f72e5d6",
+      "worktree_status": "modified",
+      "bytes": 73054,
+      "sha256": "19b27d00a6ce24dfc67346c56dbc9241969f0bc6f940fc190c6ccf1869173269",
       "inbound_links": [
         "docs/brain/brain-map.md",
         "docs/guides/user-guide-selling-and-stock.md",
@@ -5383,9 +5383,9 @@
       "superseded_by": "none",
       "last_verified": "2026-12-09",
       "last_commit": "72ff5bab 2026-12-21",
-      "worktree_status": "clean",
-      "bytes": 68336,
-      "sha256": "2419e31606224003397dcf4a95622df8340bfef6cd58012fd27107786dfcb22b",
+      "worktree_status": "modified",
+      "bytes": 68659,
+      "sha256": "1f128f36d5a693191cf2032538c9f44d284b0cce6c0c5580a492334f2f3211cf",
       "inbound_links": [
         "docs/brain/brain-map.md",
         "docs/guides/user-guide-master-data.md",
@@ -5641,9 +5641,9 @@
       "superseded_by": "none",
       "last_verified": "2026-12-09",
       "last_commit": "35b0961a 2026-12-20",
-      "worktree_status": "clean",
-      "bytes": 113533,
-      "sha256": "7dd1a610b2c62e3c2e2c46a8dc68ad3c52fd803bd72e2c04a9d366b0f5b93041",
+      "worktree_status": "modified",
+      "bytes": 116825,
+      "sha256": "f9c9ea9d7c2530a8ad44a018bb960838f82593723aea88eb44f4e0037731ff18",
       "inbound_links": [
         "docs/brain/brain-map.md",
         "docs/guides/user-guide-getting-started.md",
@@ -6717,9 +6717,9 @@
       "superseded_by": "none",
       "last_verified": "2026-12-16",
       "last_commit": "29fddab5 2026-12-18",
-      "worktree_status": "clean",
-      "bytes": 6301,
-      "sha256": "0e5ed31247717b27ff823eee79bb2bd076d42cfd496291b43ca22c54891a19de",
+      "worktree_status": "modified",
+      "bytes": 6360,
+      "sha256": "ba40964c93352fc6e9e8ee490cc7e57869ecf2997d037e6892fcb8f871a7a7f2",
       "inbound_links": [
         "docs/brain/brain-map.md",
         "docs/kb/easy-guide/easy-start.md"
@@ -6766,9 +6766,9 @@
       "superseded_by": "none",
       "last_verified": "2026-12-16",
       "last_commit": "29fddab5 2026-12-18",
-      "worktree_status": "clean",
-      "bytes": 7018,
-      "sha256": "db0408fede0137219c78e8a5e95befe67f89ef609097a44a942e809d6c7fdf42",
+      "worktree_status": "modified",
+      "bytes": 7160,
+      "sha256": "b1d4eee12932d9d9b53278d704aa960389a7bee9319fbd30302cb9b0c1e5f449",
       "inbound_links": [
         "docs/brain/brain-map.md",
         "docs/kb/easy-guide/easy-start.md"
@@ -7264,9 +7264,9 @@
       "superseded_by": "none",
       "last_verified": "2026-10-26",
       "last_commit": "75324106 2026-12-21",
-      "worktree_status": "clean",
-      "bytes": 16930,
-      "sha256": "1432cdd739bb8f81325713f18a891202c0fd3a589be4d97e91ab91fe6b5c27d2",
+      "worktree_status": "modified",
+      "bytes": 17036,
+      "sha256": "f7c7b48dc61b54d3fcb66a50ef007acb22420fb5ba437114fd4ff27be134a930",
       "inbound_links": [
         "docs/brain/brain-map.md",
         "docs/kb/getting-started/finding-your-way-around.md",
@@ -7366,9 +7366,9 @@
       "superseded_by": "none",
       "last_verified": "2026-12-17",
       "last_commit": "29fddab5 2026-12-18",
-      "worktree_status": "clean",
-      "bytes": 2711,
-      "sha256": "e9b8d612a67c562b77d6a47a56425ff9f5698d7e9e60be0c36e0e40414148d65",
+      "worktree_status": "modified",
+      "bytes": 2894,
+      "sha256": "a2d69e3f12f6deb5873d42c6726df98ad3e36cc3ab61212d6cc3425d73bd40eb",
       "inbound_links": [
         "docs/brain/brain-map.md"
       ],
@@ -8765,9 +8765,9 @@
       "superseded_by": "none",
       "last_verified": "2026-10-18",
       "last_commit": "9f13307d 2026-11-27",
-      "worktree_status": "clean",
-      "bytes": 9028,
-      "sha256": "5a9cc96c14b48b108b6e080cdec74008da2e846be47cca1c76d353343db10ab1",
+      "worktree_status": "modified",
+      "bytes": 10280,
+      "sha256": "d00949e8ed8777165d18a8a33d306a0558c70b3e0073798656221d603c702eb8",
       "inbound_links": [
         "docs/brain/brain-map.md"
       ],
@@ -8785,8 +8785,8 @@
         "owner": "operations-owner",
         "prerequisites": "A Super Admin login listed in the server setting ERP_PLATFORM_OPERATORS",
         "review_by": "2026-11-18",
-        "screen_sections": "[control-panel=the-control-panel,platform-console=the-data-console,tenant-entitlements=tenant-entitlements,tenant-usage=tenant-usage]",
-        "screens": "[control-panel, platform-console, tenant-entitlements, tenant-usage]",
+        "screen_sections": "[control-panel=the-control-panel,platform-console=the-data-console,tenant-entitlements=tenant-entitlements,tenant-usage=tenant-usage,client-billing=client-bills]",
+        "screens": "[control-panel, platform-console, tenant-entitlements, tenant-usage, client-billing]",
         "section": "Module Handbooks",
         "status": "draft",
         "summary": "For whoever runs the platform - every client on one page, which release is live and what number it carries, pausing a client or giving it a free trial, and repairing a record in any client with the Data Console.",
@@ -8814,9 +8814,9 @@
       "superseded_by": "none",
       "last_verified": "2026-11-16",
       "last_commit": "bed1dad1 2026-12-16",
-      "worktree_status": "clean",
-      "bytes": 27442,
-      "sha256": "bac46ab4ed2e44a641a0a0db3b37a179a46ba3fc5327977318dd5b279307b382",
+      "worktree_status": "modified",
+      "bytes": 28347,
+      "sha256": "5b8cd4b8a01ecdf45e37d1a3250ad35a41b78aacafdfb5d4a2509008571451b5",
       "inbound_links": [
         "docs/architecture/pos-proposed-design.md",
         "docs/brain/brain-map.md",
@@ -8841,7 +8841,7 @@
         "prerequisites": "Signed-in account with permission for the described task; observe the article prerequisites",
         "review_by": "2027-02-13",
         "screen_sections": "[pos=till-lifecycle-opening-and-closing-a-session,pos=ringing-up-a-sale,reports=day-close-reconciliation]",
-        "screens": "[pos, offline-sales, module:pos, module:sales, doctype:offer, reports, approvals, configuration, sales-history]",
+        "screens": "[pos, pos-bulk-bills, offline-sales, module:pos, module:sales, doctype:offer, reports, approvals, configuration, sales-history]",
         "section": "Module Handbooks",
         "status": "draft",
         "summary": "Open a till, ring up a sale with automatic offers and tax, take a return, print silently, and reconcile the drawer at close — all backed by the same server-side checks whether the till is online or not.",
@@ -9177,9 +9177,9 @@
       "superseded_by": "none",
       "last_verified": "2026-11-15",
       "last_commit": "1e470cc4 2026-12-02",
-      "worktree_status": "clean",
-      "bytes": 28289,
-      "sha256": "7238844a15c3389ae493f5d0753d844547a90dc055af8c6302889efd7afa9d64",
+      "worktree_status": "modified",
+      "bytes": 29436,
+      "sha256": "15a372369bf24420537658609728a45d1ab58ab3a3fd035ad866b599f419fc87",
       "inbound_links": [
         "docs/README.md",
         "docs/brain/brain-map.md",
@@ -9972,10 +9972,10 @@
       "confidentiality": "internal",
       "disposition": "keep",
       "last_verified": "2026-09-10",
-      "last_commit": "75324106 2026-12-21",
+      "last_commit": "10c038ee 2026-12-21",
       "worktree_status": "modified",
-      "bytes": 62307,
-      "sha256": "b6b13b9992ed5917262573901fb21bfbb40134f35660d840eb8d59692b62a15a",
+      "bytes": 62138,
+      "sha256": "10eff88780eb974e8849fa8f3d7dd618789bc412218048fedb366a79df435fd8",
       "inbound_links": [
         "docs/README.md",
         "docs/brain/brain-map.md"
@@ -10260,9 +10260,9 @@
       "superseded_by": "none",
       "last_verified": "2026-11-24",
       "last_commit": "7d59685a 2026-11-24",
-      "worktree_status": "clean",
-      "bytes": 6340,
-      "sha256": "502fd714961eecb19bff7a168ccd83282f546a9a5840bd80b626c128961f28e8",
+      "worktree_status": "modified",
+      "bytes": 6397,
+      "sha256": "1c28b4eda0ca2dcc2492155583ecfc4e4d6d1a78bb975d28cb1b738b67030bdd",
       "inbound_links": [
         "docs/brain/brain-map.md",
         "docs/kb/role-journeys/role-journeys-overview.md"
@@ -10632,9 +10632,9 @@
       "disposition": "keep",
       "last_verified": "2026-09-10",
       "last_commit": "75324106 2026-12-21",
-      "worktree_status": "clean",
-      "bytes": 64361,
-      "sha256": "1d669546865f8df4d691c3e117d60395540d201b8573b7a7689b1e169c5e7f94",
+      "worktree_status": "modified",
+      "bytes": 64658,
+      "sha256": "cee07b919452c6679ed86c18a5eeae85348d22ae46dfcb2ff0f41030530f9b37",
       "inbound_links": [
         "docs/brain/brain-map.md",
         "docs/kb/troubleshooting/error-code-reference-4.md",
@@ -10669,9 +10669,9 @@
       "disposition": "keep",
       "last_verified": "2026-09-10",
       "last_commit": "75324106 2026-12-21",
-      "worktree_status": "clean",
+      "worktree_status": "modified",
       "bytes": 50055,
-      "sha256": "04f7c0641130e7dc6936f85f03eca513dda8c1414d0d6c95c0daad6ef386ed1c",
+      "sha256": "fbf0f87a01882c94a706fe7f377f1eb23523284bcf6a0d3633993a9f6e347442",
       "inbound_links": [
         "docs/brain/brain-map.md",
         "docs/kb/role-journeys/journey-admin.md",
@@ -11001,10 +11001,10 @@
       "authority": "canonical",
       "confidentiality": "internal",
       "disposition": "keep",
-      "last_commit": "75324106 2026-12-21",
+      "last_commit": "10c038ee 2026-12-21",
       "worktree_status": "modified",
-      "bytes": 100116,
-      "sha256": "a8e01b5939898e6590dca1b365812ac3e0c5fbfda5a61f750bf21aa2af7832e3",
+      "bytes": 101527,
+      "sha256": "abb9f8644a91b53658ff75277a44b9fa23ba1bc1ff04dcb7e676f6441b86eab5",
       "inbound_links": [
         "docs/README.md",
         "docs/brain/brain-map.md",
@@ -11023,10 +11023,10 @@
       "authority": "canonical",
       "confidentiality": "internal",
       "disposition": "keep",
-      "last_commit": "75324106 2026-12-21",
+      "last_commit": "10c038ee 2026-12-21",
       "worktree_status": "modified",
-      "bytes": 811993,
-      "sha256": "1265002b607d3f691c207025c0a2af8babb41a16735fae27e56ef53b3a59b5af",
+      "bytes": 815311,
+      "sha256": "71c3bb6bf79de67bf28f9f4888e0f5bab96dda3972e661cb529a56960ef48bcd",
       "inbound_links": [
         "docs/README.md",
         "docs/brain/brain-map.md",
@@ -11051,10 +11051,10 @@
       "review_by": "2026-10-09",
       "superseded_by": "none",
       "last_verified": "2026-09-09",
-      "last_commit": "2fe71afe 2026-12-21",
-      "worktree_status": "clean",
-      "bytes": 884523,
-      "sha256": "3cdbb5d594b7c83e4745d305532c087b22f1a4c6a9f850a8ec9981db770e18a8",
+      "last_commit": "c515ccf3 2026-12-21",
+      "worktree_status": "modified",
+      "bytes": 884621,
+      "sha256": "788ff502861316d914d936dd4c894db79c3c232224a6112bd1d8a9c36c187daa",
       "inbound_links": [
         "CONTRIBUTING.md",
         "README.md",
@@ -12082,9 +12082,9 @@
       "disposition": "keep",
       "last_verified": "2026-09-10",
       "last_commit": "fa1a9877 2026-12-17",
-      "worktree_status": "clean",
-      "bytes": 12350,
-      "sha256": "e9f4d6d15c7bceb363d0dd42161acc63744f2e5cbd42ca85b7bbbc6cfd130e83",
+      "worktree_status": "modified",
+      "bytes": 12424,
+      "sha256": "c669339d7620f43aa53ff41e160ff8c6d8a63a75f4101cee4634aafc58f5c0b1",
       "inbound_links": [
         "docs/brain/brain-map.md",
         "docs/product/sales-pitch/readme.md",
@@ -13559,10 +13559,10 @@
       "authority": "historical",
       "confidentiality": "internal",
       "disposition": "keep",
-      "last_commit": "72ff5bab 2026-12-21",
-      "worktree_status": "clean",
-      "bytes": 1808217,
-      "sha256": "543245c00601f99433c0acbb2105e2f7a7eada4a71406926ae1a98478562dd08",
+      "last_commit": "c515ccf3 2026-12-21",
+      "worktree_status": "modified",
+      "bytes": 1816004,
+      "sha256": "6201468ae094a87a232a9747bae69bbee07c29fe49699ddc5622e911e63398aa",
       "inbound_links": [
         "CONTRIBUTING.md",
         "README.md",
@@ -13926,10 +13926,10 @@
       "authority": "canonical",
       "confidentiality": "internal",
       "disposition": "keep",
-      "last_commit": "0af11a6b 2026-12-21",
+      "last_commit": "10c038ee 2026-12-21",
       "worktree_status": "modified",
-      "bytes": 243421,
-      "sha256": "18995d5e60e12c79f29122a23a9c802b8e4b960eb7204a8d089d40cb8ff45f3b",
+      "bytes": 249651,
+      "sha256": "8fe9077d4be1d5cc61aad538f4d61d2611fbee04a0cb40cacadec823ac264815",
       "inbound_links": [
         "docs/brain/brain-map.md"
       ]
@@ -14030,10 +14030,10 @@
       "authority": "projection",
       "confidentiality": "internal",
       "disposition": "keep",
-      "last_commit": "75324106 2026-12-21",
+      "last_commit": "10c038ee 2026-12-21",
       "worktree_status": "modified",
-      "bytes": 16109,
-      "sha256": "5cd183ecaebef3db03c6a0f958b512974e9505f2a8b954e654c60d236fba6714",
+      "bytes": 16045,
+      "sha256": "5a93173fb16f3eef6ee476074fde2e363614d5e6edc240824f8effc6c44713d8",
       "inbound_links": [
         "docs/brain/brain-map.md"
       ]
@@ -14050,9 +14050,9 @@
       "confidentiality": "internal",
       "disposition": "keep",
       "last_commit": "75324106 2026-12-21",
-      "worktree_status": "clean",
-      "bytes": 456445,
-      "sha256": "1eab5e97af04f408cac938fe63152bef1b24abcd21875714dcb771dbd4460a15",
+      "worktree_status": "modified",
+      "bytes": 461427,
+      "sha256": "a2b569316a3d1ab3212289bec24560d0fdf21f512d58d92dd42321887394a1d7",
       "inbound_links": [
         "docs/README.md",
         "docs/brain/brain-map.md",
@@ -14071,10 +14071,10 @@
       "authority": "projection",
       "confidentiality": "internal",
       "disposition": "keep",
-      "last_commit": "75324106 2026-12-21",
+      "last_commit": "10c038ee 2026-12-21",
       "worktree_status": "modified",
       "bytes": 3055,
-      "sha256": "57b44d15c4708766df57b76c7b1bda79a4d40c9e4e5d73fb44ebb949ab52a620",
+      "sha256": "d664ee9e5ab539ff78213ebe2c7212d4fb8daf34e8e0a72ceeab72fe19d63387",
       "inbound_links": [
         "SECURITY.md",
         "docs/README.md",
@@ -14096,9 +14096,9 @@
       "confidentiality": "internal",
       "disposition": "keep",
       "last_commit": "75324106 2026-12-21",
-      "worktree_status": "clean",
+      "worktree_status": "modified",
       "bytes": 4246,
-      "sha256": "3b22fd7603f2064b0c7f8a076f0cd6fe6511e6b637f72a9e905b33429d7a9cc2",
+      "sha256": "2476daaa0767639bd6949461426b56c560a811e33a9d5e8279b29a287a9da6fd",
       "inbound_links": [
         "docs/README.md",
         "docs/brain/brain-map.md",
@@ -16138,9 +16138,9 @@
       "confidentiality": "internal",
       "disposition": "keep",
       "last_commit": "75324106 2026-12-21",
-      "worktree_status": "clean",
-      "bytes": 238760,
-      "sha256": "59c9a71f9f55070a9573043bb5623c43868140d8a7a2d6ae7f24f41da809f201",
+      "worktree_status": "modified",
+      "bytes": 241816,
+      "sha256": "52e93d0f19fbdab84474cfc000b8075049ca9d8c366b52048f471434a14f6de2",
       "inbound_links": [
         "docs/brain/brain-map.md",
         "docs/security/README.md",
@@ -16302,9 +16302,9 @@
       "disposition": "rebuild",
       "last_verified": "2026-09-10",
       "last_commit": "35b0961a 2026-12-20",
-      "worktree_status": "clean",
-      "bytes": 74163,
-      "sha256": "731f14d222b0bfb4b8a718e586686418a93dd868074aca381b2ffa57ea596dac",
+      "worktree_status": "modified",
+      "bytes": 74833,
+      "sha256": "137c1b35a08918623dade805e2973780cac2e95e304f282a2e7c0371aeeb98e9",
       "inbound_links": [
         "docs/brain/brain-map.md",
         "docs/security/README.md"
@@ -16585,9 +16585,9 @@
       "superseded_by": "none",
       "last_verified": "2026-10-29",
       "last_commit": "75324106 2026-12-21",
-      "worktree_status": "clean",
-      "bytes": 96299,
-      "sha256": "489db0a910f486b91ab13e90a03294a46147119d765047cc77f6bb78ad501d1c",
+      "worktree_status": "modified",
+      "bytes": 97440,
+      "sha256": "720c00353e6a45e0721ca04a9c228cc9b70e582a4c9ce0eddb7e7a29483059ac",
       "inbound_links": [
         "docs/brain/brain-map.md",
         "docs/security/README.md"
@@ -18189,9 +18189,9 @@
       "confidentiality": "internal",
       "disposition": "keep",
       "last_commit": "35b0961a 2026-12-20",
-      "worktree_status": "clean",
-      "bytes": 7704,
-      "sha256": "fc2deba0964386f900f00b9273e66a7783d8a4eea4543415c5c9ff7c66d06c87",
+      "worktree_status": "modified",
+      "bytes": 7795,
+      "sha256": "eaba8a62d03f1723dc329c9844c30ebdf1a61e8961f557dba3b4e0565ffb80ce",
       "inbound_links": [
         "docs/brain/brain-map.md"
       ]
@@ -18208,9 +18208,9 @@
       "confidentiality": "internal",
       "disposition": "keep",
       "last_commit": "35b0961a 2026-12-20",
-      "worktree_status": "clean",
-      "bytes": 9354,
-      "sha256": "76c1ca867d082b5b4fb23aa5fedc6337bd7f5041797046d37f8a269881a1b189",
+      "worktree_status": "modified",
+      "bytes": 9560,
+      "sha256": "acb283be2663116a0bc40806acc7eaaaae1f9772526d8078b6d8bb842550b030",
       "inbound_links": [
         "docs/brain/brain-map.md"
       ]
@@ -18322,9 +18322,9 @@
       "confidentiality": "internal",
       "disposition": "keep",
       "last_commit": "75324106 2026-12-21",
-      "worktree_status": "clean",
-      "bytes": 90292,
-      "sha256": "b8351b606ecf2aad01713e3fe968e5acbb060e61392734e4dd76ad155c8d63f2",
+      "worktree_status": "modified",
+      "bytes": 90667,
+      "sha256": "187a79931c396808e19299b17a12bdbac9aec7c35dcba8cb99420c81757766c6",
       "inbound_links": [
         "docs/brain/brain-map.md"
       ]
@@ -18341,9 +18341,9 @@
       "confidentiality": "internal",
       "disposition": "keep",
       "last_commit": "75324106 2026-12-21",
-      "worktree_status": "clean",
+      "worktree_status": "modified",
       "bytes": 68876,
-      "sha256": "0164c63bebcf486c6fcb4c1d7929f6721d1fefd91094867c474d1b3103c8098f",
+      "sha256": "7ed8d36a7e879aef8b1e93b857d1506733754b34a4a18ccf5a6525b45a50fe1a",
       "inbound_links": [
         "docs/brain/brain-map.md"
       ]
@@ -18645,9 +18645,9 @@
       "confidentiality": "internal",
       "disposition": "keep",
       "last_commit": "35b0961a 2026-12-20",
-      "worktree_status": "clean",
-      "bytes": 6553,
-      "sha256": "35c2c460f5e0931521e7d594eb2e5251abe3927ac4d89157b334d868ff5309fd",
+      "worktree_status": "modified",
+      "bytes": 6610,
+      "sha256": "7289f2560cc7e006e74c1f51b843ea1be6ca11a3c19b410f81995f9f61658e5c",
       "inbound_links": [
         "docs/brain/brain-map.md"
       ]
@@ -18740,9 +18740,9 @@
       "confidentiality": "internal",
       "disposition": "keep",
       "last_commit": "75324106 2026-12-21",
-      "worktree_status": "clean",
-      "bytes": 28060,
-      "sha256": "90fd1edccb6d0bffbe80c7ee1a04eeea620a777e1220c406c7e96d65a2546491",
+      "worktree_status": "modified",
+      "bytes": 28274,
+      "sha256": "782b76d0915a9effa863f9030b878d5c67cb621c7616b218c75c19a9c74c8e6c",
       "inbound_links": [
         "docs/brain/brain-map.md"
       ]
@@ -18911,9 +18911,9 @@
       "confidentiality": "internal",
       "disposition": "keep",
       "last_commit": "35b0961a 2026-12-20",
-      "worktree_status": "clean",
-      "bytes": 11175,
-      "sha256": "ca1396822c26ac5992ed25ed57cfea1545b61ec25f1c1d53ad50483b595fdfd5",
+      "worktree_status": "modified",
+      "bytes": 13126,
+      "sha256": "159d67fc3fb52fadddb6a03099231be0f99ffc58405e916e925e4ca8808651ab",
       "inbound_links": [
         "docs/brain/brain-map.md"
       ]
@@ -18930,9 +18930,9 @@
       "confidentiality": "internal",
       "disposition": "keep",
       "last_commit": "35b0961a 2026-12-20",
-      "worktree_status": "clean",
-      "bytes": 32388,
-      "sha256": "0f34452ad697d534bc6d045bbc79616333306b25ccd122afd4e7bd0578151a2a",
+      "worktree_status": "modified",
+      "bytes": 33492,
+      "sha256": "93e6514342607f795d0c1146d9a9d7440f5e56324ae0adfb56917aa4ea87af8f",
       "inbound_links": [
         "docs/brain/brain-map.md"
       ]
@@ -19006,9 +19006,9 @@
       "confidentiality": "internal",
       "disposition": "keep",
       "last_commit": "35b0961a 2026-12-20",
-      "worktree_status": "clean",
-      "bytes": 2538,
-      "sha256": "6a7db1c1a748df188b4187ba683cb925bab90c867030a2b1c8975a380042b997",
+      "worktree_status": "modified",
+      "bytes": 2757,
+      "sha256": "e09951ef0d22e309afcd49d6c241045da9a8767333a96ab3f7593c51340cadd9",
       "inbound_links": [
         "docs/brain/brain-map.md"
       ]
@@ -19119,10 +19119,10 @@
       "authority": "projection",
       "confidentiality": "internal",
       "disposition": "keep",
-      "last_commit": "75324106 2026-12-21",
+      "last_commit": "10c038ee 2026-12-21",
       "worktree_status": "modified",
-      "bytes": 72172,
-      "sha256": "f9274edfc7a4587ef0b67032023a0080f0bc489e7994ceab427fa3a200d8529e",
+      "bytes": 72001,
+      "sha256": "bc4182576617bd5d5b029077ac809b659a62bd1958a087070dfe33b001feb030",
       "inbound_links": [
         "docs/brain/brain-map.md"
       ]
@@ -19291,9 +19291,9 @@
       "confidentiality": "internal",
       "disposition": "keep",
       "last_commit": "35b0961a 2026-12-20",
-      "worktree_status": "clean",
-      "bytes": 32936,
-      "sha256": "83c62c4c22f3f732af7916e8fcc2152b8ef78deace52a24f4c901c8933bee9a3",
+      "worktree_status": "modified",
+      "bytes": 34327,
+      "sha256": "77b9d47a2e53a90f4879e7cd1cee4d241d6f3e6752c4cfd37bf85d4dc8654ee3",
       "inbound_links": [
         "docs/brain/brain-map.md"
       ]
@@ -19899,9 +19899,9 @@
       "confidentiality": "internal",
       "disposition": "keep",
       "last_commit": "75324106 2026-12-21",
-      "worktree_status": "clean",
-      "bytes": 81195,
-      "sha256": "4ed03f8a3f6d5a00f797c808f14ee0f7e8e9a20afd749a970169a8d104c9167b",
+      "worktree_status": "modified",
+      "bytes": 81366,
+      "sha256": "21019546c706036e304a063bbf187401ee2e2eeba15c3d41ce063b7275c0b191",
       "inbound_links": [
         "docs/brain/brain-map.md"
       ]
@@ -19918,9 +19918,9 @@
       "confidentiality": "internal",
       "disposition": "keep",
       "last_commit": "75324106 2026-12-21",
-      "worktree_status": "clean",
-      "bytes": 228599,
-      "sha256": "d6e13c223aa19c2cbbccab6073c4c8c5c5a4c9f93280968b5fa91c1268973c8b",
+      "worktree_status": "modified",
+      "bytes": 228957,
+      "sha256": "af02bb7139660d5fd67c17587f8fad62f1f77c57e8902c20418c64211760b76e",
       "inbound_links": [
         "docs/brain/brain-map.md"
       ]

@@ -58,8 +58,8 @@ the single most common first-day confusion, and now you know it.
 6. Choose the **Payment Mode**. For cash, type what the customer handed you
    into **Cash tendered** to see the change due. Click **Complete Sale**.
 7. The finished bill stays on screen. **Print Receipt** shows it and prints it;
-   the paper, template and printer are chosen there. **Print GST Invoice** prints
-   a tax invoice when the customer needs one. Click **New Sale (Reset)** for the
+   the paper, template and printer are chosen there. If your store prints bills by
+   itself, it is already out. **Print GST Invoice** prints a tax invoice when the customer needs one. Click **New Sale (Reset)** for the
    next customer.
 
 Stock falls and the accounting entries are made in that same moment. You never
