@@ -51,3 +51,4 @@ internal/webasset TestGuideAtlasMatchesTheScreens - a renamed or deleted button 
 engines TestNoReportShowsARetiredBarcode - a report that shows a barcode the item no longer carries, such as an old code the barcode-length heal kept (ask 614)
 engines TestEveryScreenCanBeGiven - a sidebar entry missing from engines/role_screens.go, so no role can be given that screen alone (ask 617)
 internal/server TestLentRoutesAreReal - a renamed route a ticked screen still lends by its old name, so the screen opens empty for a role holding it alone (ask 617)
+internal/server TestLongRoutesAreTracked - a new route that reads like long work (bulk, import, export, sync, run) named neither in longTasks nor in shortTasks, so the Progress list misses it or lists it wrongly (stopped 0.55.0's first GitHub run: ask 625's bulk-bills routes)

@@ -188,6 +188,9 @@ var shortTasks = map[string]bool{
 	"POST /api/v1/procurement/purchase-order/{id}/images":      true,
 	"POST /api/v1/reports/ask/words":                           true,
 	"POST /api/v1/reports/export":                              true, // queues the export, which is listed itself
+	"POST /api/v1/pos/bulk-bills":                              true, // starts the run, which is listed itself (Bulk Billing)
+	"POST /api/v1/pos/bulk-bills/check":                        true, // answers at once; its screen follows the check
+	"POST /api/v1/pos/bulk-bills/{id}/check":                   true, // the same check, from the kept file
 	"GET /api/v1/reports/exports":                              true, // the list of exports
 	"POST /api/v1/pim/value-rules/run":                         true, // queues the job, which is listed itself
 	"POST /api/v1/pim/value-rules/{code}/run":                  true,
