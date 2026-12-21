@@ -19,7 +19,13 @@ applies_to: source registries; not release acceptance
 
 # Release notes
 
-Generated from `docs/project_ledger.md`'s own Stage sections - the newest **219** of **567** entries as of this build. Each excerpt is that section's own opening paragraph, not a rewritten summary, so it reads like an engineering build log because that is what it is. Older entries, and the full detail behind any entry, including what was verified and how, are in the ledger itself.
+Generated from `docs/project_ledger.md`'s own Stage sections - the newest **220** of **569** entries as of this build. Each excerpt is that section's own opening paragraph, not a rewritten summary, so it reads like an engineering build log because that is what it is. Older entries, and the full detail behind any entry, including what was verified and how, are in the ledger itself.
+
+## 2026-12-21
+
+**"Fix all", "sticker print" - Stickers print without Retry** *(ask 623; ../PrintBridge agent 0.3.6)*
+
+**"once all done, push and release" / "before release check all the work than release. It should be 0 athan it should release and publish" / "once all done push & release" - 0.54.0 live on app and minn** *(ask 611, Bulk push and release; engines/procurement_company_use_test.go)*
 
 ## 2026-12-20
 
@@ -526,6 +532,4 @@ The roadmap records the POS cancellation retry and legacy-bin Heal attribution f
 **"How to avoid this kind of things? clash" / "Fix it" - a sidebar menu and a page's drop-down list are never open together** *(public/app.js + user guide, ask 326; 326.1; release 0.32.0, c37bcd9)*
 
 **"see if anything helpful to build" / "Build it" - a reel's 19-point security list, checked against the ERP; the one gap, a guard on SQL built from text, is built** *(internal/securityscan/ + docs, ask 322; 322.1; not committed)*
-
-**"1 click/ meessage it will do all steps" / "It will do you waant print. yes will print" / "buld that" - the bulk PO upload sends the stock on to a store and offers the stickers** *(internal/server/ + engines/ + public/ + guides, ask 320; 320.1-320.2; not committed)*
 

@@ -1,8 +1,8 @@
 {
   "product": "PrintBridge",
-  "version": "0.3.5",
+  "version": "0.3.6",
   "file": "printbridge-setup.exe",
-  "size": 2981679,
-  "sha256": "6992e7395d2d545d0d62a9a50a7ab276eb5ddc29a04c5cf3242aa74860ad8cbe",
-  "signature": "aA/t8ymxXWqZC5Lgr2aTgHzu+MI1Lq9jd3Vlje1C5QKu07FOWbMMOhbMUv1/ER0rNdFrWzYVsDXIiCULqJSABg=="
+  "size": 2991565,
+  "sha256": "2c88622200ff4e5ce930863bb7bc26e6da612fc5e6573b99447da0ff2a8c2443",
+  "signature": "lzlKeJiQVQOaQ49c/ZxKXAsjKyzDqwuOGjv5wgxlZrTZOI+r5vvsdZBs0Fk3I/vCJUVgegIkb8mVWE8D5u0/Aw=="
 }
