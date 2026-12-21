@@ -26,9 +26,10 @@ func TestCompanyUsePO(t *testing.T) {
 		expenseSKU = "TEST618-PANTRY"
 		stockSKU   = "TEST618-SHIRT"
 		vendor     = "TEST618-V"
+		store      = "TEST618-HO"
 	)
 	cleanup := func() {
-		for _, id := range []string{assetSKU, expenseSKU, stockSKU, vendor} {
+		for _, id := range []string{assetSKU, expenseSKU, stockSKU, vendor, store} {
 			db.DB.Exec("DELETE FROM "+schema+".documents WHERE id = $1", id)
 		}
 	}
@@ -42,6 +43,9 @@ func TestCompanyUsePO(t *testing.T) {
 	}
 	insert := func(id string, data map[string]interface{}) { insertAs("Item", id, data) }
 	insertAs("Vendor", vendor, map[string]interface{}{"code": vendor, "name": "Test 618 Vendor", "state": "Karnataka", "status": "Active"})
+	// Its own store with a State: on a fresh database the seeded HO has none, and
+	// RequirePOStoreState refuses the PO before the type rule is reached (0.54.0's run).
+	insertAs("Location", store, map[string]interface{}{"code": store, "name": "Test 618 store", "type": "Store", "state": "Karnataka", "status": "Active"})
 	insert(assetSKU, map[string]interface{}{"code": assetSKU, "name": "Office Laptop", "hsn_code": "8471", "gst_rate": 18.0, "item_type": ItemTypeFixedAsset})
 	insert(expenseSKU, map[string]interface{}{"code": expenseSKU, "name": "Pantry Tea", "hsn_code": "0902", "gst_rate": 5.0, "stock_tracking": StockNotTracked})
 	insert(stockSKU, map[string]interface{}{"code": stockSKU, "name": "Shirt", "hsn_code": "6205", "gst_rate": 5.0, "sale_price": 999.0})
@@ -99,7 +103,7 @@ func TestCompanyUsePO(t *testing.T) {
 		whole := func(kind, status string, skus ...string) map[string]interface{} {
 			d := po(kind, skus...)
 			for k, v := range map[string]interface{}{"code": "TEST618-PO", "po_number": "TEST618-PO", "vendor": vendor, "vendor_id": vendor,
-				"location": "HO", "target_warehouse": "HO", "total_amount": 100.0, "status": status} {
+				"location": store, "target_warehouse": store, "total_amount": 100.0, "status": status} {
 				d[k] = v
 			}
 			return d

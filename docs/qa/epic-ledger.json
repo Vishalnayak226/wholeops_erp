@@ -7505,8 +7505,8 @@
     {
       "id": "release-0.54.0",
       "label": "release 0.54.0",
-      "recorded_at": "2026-12-21T00:06:22Z",
-      "commit": "d175e1fd4811198ce199dda721fa55ca996aaa8c",
+      "recorded_at": "2026-12-21T00:27:57Z",
+      "commit": "75324106477b16960ac60ca6f92c4ccf4989cc4f",
       "root": ".",
       "metrics": {
         "backup.seconds_to_verified_restore": {
@@ -7551,7 +7551,7 @@
           "status": "measured"
         },
         "budget.cold_core_gzip_bytes": {
-          "value": 133281,
+          "value": 133282,
           "unit": "bytes",
           "source": "release budget report",
           "status": "measured"
@@ -7660,7 +7660,7 @@
           "status": "measured"
         },
         "static.public_gzip_bytes": {
-          "value": 4893981,
+          "value": 4893982,
           "unit": "bytes",
           "source": "each file gzipped on its own, summed (what a browser downloads)",
           "status": "measured"
