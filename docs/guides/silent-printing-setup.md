@@ -424,7 +424,9 @@ The printer's driver refused a page partway through a run. Up to PrintBridge
 run again, and the half-drawn page left the head mid-tag, so the second try
 printed over the die-cuts. From PrintBridge 0.3.5 each run is held in the
 Windows queue until its last page is in: a refused try is dropped whole and the
-next try prints every tag once, on its own tag. PrintBridge updates itself, with
+next try prints every tag once, on its own tag. From PrintBridge 0.3.6 a refused
+label run then goes page by page by itself, up to 12 tries a page, and prints
+only when every page is in (623.1). PrintBridge updates itself, with
 nothing to download or click: the first print or Sticker Printing on that
 computer after an ERP update fetches the new version from the ERP. Sticker
 Printing's print history shows the version under each run's printer.
