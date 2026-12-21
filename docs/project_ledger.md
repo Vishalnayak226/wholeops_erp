@@ -49,6 +49,15 @@ Started as a static, client-side HTML dashboard. Brand/Style data lived in a moc
 > semicolon or colon and at 32 characters, so that part is read whole: "the till bill flows to its paper",
 > not "a refused page never prints tags twice". The Release click stops on a heading that breaks this (576.2).
 
+## 738. "once all done push & release" - 0.55.0 live on app and minn (2026-12-21, ask 624, Bulk push and release; internal/server/task_tracking.go, release/guard-tests.txt)
+
+- **Shipped in 0.55.0:** asks 617 (617.3, 617.4), 620 (620.1, 620.2), 621 (621.1-621.3), 622, 625, 626 and ask 623's status line (its PrintBridge 0.3.6 went out alone as 0.54.1). Not waited for: 623.1 (minn's next sticker runs), 620.3, 620.4, 621.4, 611.2, 619.3 and 604.3 (the owner), 615.4 and 615.5 (development end).
+- **First GitHub run failed** (50760075227, candidate 0597c70): TestLongRoutesAreTracked, because 625's POST /api/v1/pos/bulk-bills and /check were in neither longTasks nor shortTasks. They answer at once and the run lists itself in Progress, so they went into shortTasks (internal/server/task_tracking.go) with the {id}/check route. 625's ready check was green because the test was not a guard; it is now in release/guard-tests.txt. The rerun on the same snapshot passed (50762881844), journeys and browser budgets included.
+- **Deployed:** app.wholeops.in and minn.wholeops.in answer 0.55.0 (cdeb360). Rollback copy /opt/erp/rollback_20261221_143500.
+- **Security:** 0 high-risk; 19 new routes. The ten client-billing routes refuse everyone but the platform operator (requirePlatformOperator); one lists role access; eight are bulk till bills, under the till's own right. Screens, reports and rights can be given to a role one by one (617.3, 617.4).
+- **Data:** two additive migrations, 617_3 (an empty role_access table) and 626_1 (the operator's own bill tables); no client data changed. New settings pos.receipt_footer (empty) and pos.print_after_payment (off).
+- Item ids: micro_checklist 624.1 and the ask 624 run header.
+
 ## 737. "template for bulk billing" - many till bills from one Excel, seconds apart (2026-12-21, ask 625; pos_bulk_bills.go, view-pos-bulk-bills.js)
 
 - POS > Bulk Billing (also a tile in the till's More... pad, code BLKB) makes 1 to 1,000 till bills from one Excel file. Upload lines still fills one bill. Items 625.1-625.4.
