@@ -49,6 +49,17 @@ Started as a static, client-side HTML dashboard. Brand/Style data lived in a moc
 > semicolon or colon and at 32 characters, so that part is read whole: "the till bill flows to its paper",
 > not "a refused page never prints tags twice". The Release click stops on a heading that breaks this (576.2).
 
+## 731. "once all done, push and release" / "before release check all the work than release. It should be 0 athan it should release and publish" / "once all done push & release" - 0.54.0 live on app and minn (2026-12-21, ask 611, Bulk push and release; engines/procurement_company_use_test.go)
+
+- **Waited for 0 pending:** the release started only when no card was building and every item of asks 602-619 was Done, except 617.3 and 617.4 (they change the same files as 609, so they follow it), 615.4 and 615.5 (they run when development ends), and 619.3 and 604.3 (they wait on the owner and ship no code). Two sessions had stopped overnight; asked to carry on from their cards, they finished 617.1-617.2 and 618.1-619.2.
+- **Shipped in 0.54.0:** asks 605, 606, 608, 609, 610, 612, 613, 614, 615 (615.1-615.3), 616, 617 (617.1-617.2), 618 and 619 (619.1-619.2). Release title: "Re-order and POs by email · Company use POs and WDV · Reports and help follow the role +10 more".
+- **First GitHub run failed** (50698879786, candidate 7532410): TestCompanyUsePO sent its PO from the seeded store HO, which has no State on a fresh database, so the store-state check refused it before the Company use rule. The test now makes its own store with a State; it passed on a freshly migrated scratch database (12 subtests) and on the shared one. The rerun with -SameSnapshot -Refresh shipped only that file on the same snapshot and passed GitHub (50701186190); main moved to 0af11a6.
+- **Deployed:** app.wholeops.in and minn.wholeops.in answer 0.54.0 (0af11a6b). Migrations 618_1 (the Company use PO type and its CPO number series) and 618_2 (the requisition Type field) changed field and numbering setup only, no client records. Rollback copy /opt/erp/rollback_20261221_062516; disk 40%.
+- **Security changes:** 0 high-risk. One new route, POST /api/v1/me/mfa/turn-off (session). By default a password may be any length from 1 and the easy-password checks are off (606.1), for clients that never saved those settings. Staff may turn off their own two-factor, but not Admin or Super Admin (606.2). Role changes now reach open screens (609), and reports follow the record types the role can read (617.1).
+- **Data:** no client data changed. New settings ship off or empty, except assets.low_value_writeoff, which defaults to 5000 and applies only to assets capitalised after the release.
+- **Found:** a test that leans on old rows of the shared database passes the ready check and fails on GitHub, costing a round; 611.2 recommends running the ask's tests on the ready check's fresh copy too.
+- Item ids: micro_checklist 611.1, 611.2 and the ask 611 run header.
+
 ## 730. Re-order and POs by email: "Need a mechanism of re-order. Easy way" (2026-12-20, ask 619; items 619.1, 619.2)
 
 - Re-order page: a vendor's past items with stock, reorder point, last qty and rate, and Make PO; Order again on a PO opens it (619.1).
