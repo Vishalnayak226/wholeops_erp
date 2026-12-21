@@ -118,7 +118,7 @@ Inventory to Master Data & Audit.
 
 - **Store** (`location`) - text, optional
 
-**Columns:** As Of Date · Store Code · Store Name · Location Code · Location Name · Item Code · Item Name · SKU · Barcode · Design No · Combination ID · Category Name · EAN Code · MRP · Purchase Price *(sensitive)* · Stock Status · Rack · Shelf · Box
+**Columns:** Barcode · As Of Date · Store Code · Store Name · Location Code · Location Name · Item Code · Item Name · SKU · Design No · Combination ID · Category Name · EAN Code · MRP · Purchase Price *(sensitive)* · Stock Status · Rack · Shelf · Box
 
 **Drill-down:** no.
 

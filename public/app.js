@@ -407,7 +407,7 @@ const loadedViewModules = new Map();
 const viewModuleLoadAttempts = new Map();
 // 53.17: VIEW_MODULE_VERSION busts lazy view modules' cache after a deploy (the release bumps it
 // with index.html's app.js?v=); viewModuleCacheBust is set by Reset so it re-fetches them too.
-const VIEW_MODULE_VERSION = '133';
+const VIEW_MODULE_VERSION = '134';
 let viewModuleCacheBust = '';
 function loadViewModule(src) {
   // 573.8: a screen that loads another passes its own query on (import.meta.url);
@@ -486,6 +486,8 @@ const LAZY_VIEW_MODULES = {
   'migration-history': ['view-migration-history.js', 'renderMigrationHistoryView', 'Migration history', 'txn-screen.css'],
   stores: ['view-stores.js', 'renderStoresView', 'Stores', 'txn-screen.css'],
   'purchase-orders': ['view-procurement.js', 'renderPurchaseOrdersView', 'Purchase Orders', 'txn-screen.css'],
+  'company-purchase-orders': ['view-procurement.js', 'renderCompanyPurchaseOrdersView', 'Company use POs', 'txn-screen.css'], // 618.1
+  reorder: ['view-reorder.js', 'renderReorderView', 'Re-order', 'txn-screen.css'], // 619.1
   grn: ['view-procurement.js', 'renderGRNWorkbenchView', 'Goods Receipt', 'txn-screen.css'],
   'gate-entry': ['view-gate-entry.js', 'renderGateEntryView', 'Gate entries', 'txn-screen.css'],
   'purchase-contracts': ['view-purchase-contracts.js', 'renderPurchaseContractsView', 'Contracts', 'txn-screen.css'],
@@ -1294,7 +1296,10 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) keepW
     const write = method !== 'GET' && method !== 'HEAD';
     if (write) writesOpen++;
     const sent = nativeFetch(input, init);
-    sent.then(r => { const b = r.headers.get('X-ERP-Build'); if (b) noteServerBuild(b); }, () => {});
+    sent.then(r => {
+      const b = r.headers.get('X-ERP-Build'); if (b) noteServerBuild(b);
+      const a = r.headers.get('X-ERP-Access'); if (a) noteAccessStamp(a);
+    }, () => {});
     return write ? sent.finally(() => { writesOpen--; }) : sent;
   };
 }
@@ -1302,6 +1307,80 @@ function noteServerBuild(build) {
   serverBuild = build;
   if (build !== VIEW_MODULE_VERSION && !updateTimer) updateTimer = setInterval(() => reloadForUpdate('idle'), 30000);
 }
+
+// 609.1 (owner, 2026-12-20: "User screen will refresh like paper", "No hard
+// refresh"): a role change reaches the open tabs of its users. Every API reply
+// carries the session's access stamp (X-ERP-Access, engines.RoleAccessStamp);
+// when it moves, the tab re-reads its permissions and redraws the menu, and the
+// screen on view too once that loses nothing (the same moments a new build
+// waits for). An idle tab asks when it is shown or focused, and every 30 s
+// while visible; that answer is a few bytes when nothing changed.
+let accessStamp = '';
+let accessSeenAt = 0;
+let accessBusy = false;
+let accessAgain = false;
+let accessRedrawDue = false;
+function noteAccessStamp(stamp) {
+  accessSeenAt = Date.now();
+  if (stamp === accessStamp) return;
+  const first = !accessStamp;
+  accessStamp = stamp;
+  if (!first) refreshAccess();
+}
+const accessKey = () => {
+  const p = state.permissions;
+  return JSON.stringify([p.isAdmin, ...['doctypes', 'create', 'update', 'delete', 'capabilities'].map(k => [...(p[k] || [])].sort())]);
+};
+async function refreshAccess() {
+  if (accessBusy) { accessAgain = true; return; }
+  if (!localStorage.getItem('erp_token') || !state.permissions.loaded) return;
+  accessBusy = true;
+  try {
+    const before = accessKey();
+    await fetchAndApplyPermissions();
+    if (accessKey() !== before) { accessRedrawDue = true; redrawForAccess(); }
+  } finally {
+    accessBusy = false;
+    if (accessAgain) { accessAgain = false; refreshAccess(); }
+  }
+}
+function redrawForAccess() {
+  if (!accessRedrawDue || writesOpen > 0 || posCart.length || quickCreateReturn || typedUnsaved()) return;
+  for (const busy of updateHolds.values()) { try { if (busy()) return; } catch { return; } }
+  if (document.querySelector('.modal-overlay.open, .modal-overlay.active, .custom-dialog-backdrop:not(.hidden), dialog[open]')) return;
+  accessRedrawDue = false;
+  // A screen the new access takes off the menu goes, as a pasted link to it
+  // would (439.2): to Home, saying why. Any other screen redraws in place.
+  const route = currentView + (currentViewTab ? `:${currentViewTab}` : '');
+  if (screenLeftMenu(route)) {
+    const name = currentView === 'doctype-table' ? getDoctypeLabel(currentDoctype) : (LAZY_VIEW_MODULES[currentView] || [])[2] || 'this screen';
+    showToast(`No access to ${name}`, { variant: 'warning' });
+    setActiveMenu('menu-home');
+    closeSubmenus();
+    renderView('home');
+    return;
+  }
+  loadViewModule('/view-store.js?v=1').then(m => m.rerenderKeeping(route)).catch(() => renderView(route, true));
+}
+// screenLeftMenu: every sidebar entry of the screen on view (its menu id, or
+// its data-go route) is now hidden. Favourites are the user's own and do not count.
+function screenLeftMenu(route) {
+  if (currentView === 'doctype-table') return !canReadDoctype(currentDoctype);
+  const id = STATIC_VIEW_MENU_IDS[currentView];
+  const own = [...(id ? [document.getElementById(id)] : []),
+    ...document.querySelectorAll(`#app-sidebar [data-go="${CSS.escape(route)}"], #app-sidebar [data-go="${CSS.escape(currentView)}"]`)]
+    .filter(el => el && !el.closest('#fav-flyout'));
+  return own.length > 0 && own.every(el => el.closest('.perm-hidden, .module-hidden, .empty-hidden'));
+}
+function probeAccess() {
+  if (document.hidden || !accessStamp || !localStorage.getItem('erp_token')) return;
+  if (accessRedrawDue) redrawForAccess();
+  if (Date.now() - accessSeenAt < 20000) return; // a reply this moment already told us
+  apiFetch('/api/v1/me/permissions?since=' + encodeURIComponent(accessStamp)).catch(() => {});
+}
+setInterval(probeAccess, 30000);
+window.addEventListener('focus', probeAccess);
+document.addEventListener('visibilitychange', probeAccess);
 // Only fields the user typed into count: a screen sets some by code (the
 // till's payment mode, a report's layout picker), and those are not work.
 const typedFields = new WeakSet();
@@ -2154,6 +2233,9 @@ function attachLinkTypeahead(inputEl, doctype, opts = {}) {
   // listeners; skipped where the caller owns the split (onPick) or the value
   // (valueFields).
   if (typeof opts.onPick !== 'function' && !opts.valueFields && !opts.keepCode && !(TYPEAHEAD_DOCTYPE_OPTS[doctype] || {}).valueFields) {
+    // 610.1: a free-text box (noSetupHint) is never told its text is not in the list.
+    if (opts.noSetupHint) inputEl.dataset.linkFreeText = '1';
+    if (opts.onCreate) inputEl._linkOnCreate = opts.onCreate;
     installNameDisplay(inputEl, doctype);
   }
   attachTypeahead(inputEl, doctype, { ...(TYPEAHEAD_DOCTYPE_OPTS[doctype] || {}), ...opts });
@@ -2375,8 +2457,17 @@ function installNameDisplay(inputEl, doctype) {
   const nativeSet = v => NATIVE_INPUT_VALUE.set.call(inputEl, v);
   let committed = null; // the code callers read; null = the box holds free text
   let seq = 0;          // invalidates a lookup the user has since typed over
+  // 610.1: drop a "Not in the list" note (markLinkMiss, view-pickers.js).
+  const clearMiss = () => {
+    if (!inputEl.dataset.linkMiss) return;
+    delete inputEl.dataset.linkMiss;
+    inputEl.setCustomValidity('');
+    inputEl.removeAttribute('aria-invalid');
+    if (inputEl._linkMissNote) inputEl._linkMissNote.remove();
+  };
 
   const show = (code, doc) => {
+    clearMiss();
     committed = code;
     const name = linkDisplayName(doc);
     nativeSet(name || code);
@@ -2407,7 +2498,7 @@ function installNameDisplay(inputEl, doctype) {
   });
 
   // Typing starts a new free-text value; what was committed no longer is.
-  inputEl.addEventListener('input', () => { seq++; committed = null; inputEl.title = ''; });
+  inputEl.addEventListener('input', () => { seq++; committed = null; inputEl.title = ''; clearMiss(); });
 
   // Exact name/code typed and tabbed away: resolve it (unambiguous matches only).
   inputEl.addEventListener('blur', () => setTimeout(async () => {
@@ -2418,9 +2509,16 @@ function installNameDisplay(inputEl, doctype) {
     const res = await apiFetch(`/api/v1/doc/${encodeURIComponent(doctype)}?q=${encodeURIComponent(text)}&limit=10`);
     if (!res || !res.ok || mySeq !== seq) return;
     const lower = text.toLowerCase();
-    const exact = ((await res.json()) || []).filter(d =>
+    const found = (await res.json()) || [];
+    const exact = found.filter(d =>
       [d.code, d.id, d.name, d.short_code].some(v => String(v || '').toLowerCase() === lower));
-    if (exact.length !== 1 || nativeGet().trim() !== text) return;
+    if (nativeGet().trim() !== text) return;
+    // 610.1: text that matches nothing is marked now, not refused at save.
+    if (!exact.length && !inputEl.dataset.linkFreeText) {
+      loadPickers().then(m => m.markLinkMiss(inputEl, doctype, text, found, () => mySeq === seq)).catch(() => {});
+      return;
+    }
+    if (exact.length !== 1) return;
     const code = linkCodeOf(exact[0]);
     rememberLinkDoc(doctype, exact[0]);
     show(code, exact[0]);
@@ -3375,7 +3473,8 @@ function validateFieldFormatInput(el, spec) {
   if (!v) { showFieldFormatMessage(el, ''); return; }
   // 410.5: a vendor's GSTIN box also takes URP (not registered for GST).
   if (el.dataset.urp === '1' && v.toUpperCase() === 'URP') { showFieldFormatMessage(el, ''); return; }
-  showFieldFormatMessage(el, fieldFormatValueIsValid(spec, v) ? '' : spec.hint);
+  // 610.3: and the box says so when the GSTIN is not one.
+  showFieldFormatMessage(el, fieldFormatValueIsValid(spec, v) ? '' : spec.hint + (el.dataset.urp === '1' ? ' Not registered for GST? Type URP.' : ''));
 }
 
 // 410.5: a vendor's GSTIN box (record form, quick create) takes URP for a
@@ -3843,6 +3942,8 @@ function attachSetupHint(inputEl, doctype, onCreate) {
 const VIEW_SETUP_PREREQS = {
   'pos': ['Location', 'Item'],
   'purchase-orders': ['Vendor', 'Item'],
+  'company-purchase-orders': ['Vendor', 'Item'], // 618.1
+  reorder: ['Vendor', 'Item'], // 619.1
   'purchase-requisitions': ['Item'],
   'grn': ['Vendor', 'Location'],
   'purchase-returns': ['Vendor'],
@@ -4755,6 +4856,13 @@ async function fetchLabels() {
   }
 }
 
+// 609.2: the warehouse floor's record types. The WMS floor screens show for a
+// role that can read one of them; before, any Inventory tick showed them all,
+// so the Item tick a till uses opened the whole WMS menu.
+const WMS_FLOOR = ['Bin', 'HomeBin', 'Zone', 'LPN', 'CartonType', 'Wave', 'WaveTemplate', 'WarehouseTask',
+  'BinReplenishmentRule', 'PutawayRule', 'CycleClass', 'CycleCountLine', 'Hold', 'PackStation', 'SortStation',
+  'LoadingTask', 'FulfillmentTask'];
+
 // 22.6: which doctype(s) gate each sidebar item, from what each handler's own
 // role check enforces. Visible if the role reads ANY listed doctype
 // (`doctypes`), is HR/Admin (`adminOnly`, as requireHRAdmin), or the item is
@@ -4788,7 +4896,7 @@ const MENU_PERMISSION_MAP = {
   // 455.2: the screen's own list, ReturnRequest. SalesReturn (never read there) hid it from the Store Manager who approves and refunds.
   'menu-returns': { doctypes: ['ReturnRequest'] },
   'menu-loyalty': { doctypes: ['LoyaltyPointAdjustment'] },
-  'menu-rf-traceability': { modules: ['Inventory'] },
+  'menu-rf-traceability': { doctypes: WMS_FLOOR },
 
   'menu-reports': { open: true },
 
@@ -4805,7 +4913,7 @@ const MENU_PERMISSION_MAP = {
   'menu-inventory-planning': { doctypes: ['SupplyProposal'] }, // 323.13
   'menu-stock-moves': { doctypes: ['StockMove'] },
   'menu-stock-locations': { adminOnly: true },
-  'menu-location-movement': { modules: ['Inventory'] },
+  'menu-location-movement': { doctypes: WMS_FLOOR },
   'menu-bins': { doctypes: ['Bin'] },
   // handlers_wms.go has no role_permissions check today (its own header
   // comment: "All role-open... a warehouse operator role doesn't exist
@@ -4819,6 +4927,21 @@ const MENU_PERMISSION_MAP = {
   'menu-crm-settings': { update: 'Campaign' }, // the server's can_manage
   'menu-crm-ready': { update: 'Campaign' }, // 288.3: left CRM Settings, same gate
   'menu-crm-meta': { update: 'Campaign' }, // 486.1: same gate; the accounts are admin-only
+  // 609.2 (owner, 2026-12-20: CRM unticked for Store Keeper, still on its menu):
+  // the rest of CRM had no rule, so every role saw it. It follows the CRM
+  // ticks now; Customers (a Sales tick the till needs) no longer holds the CRM
+  // menu open (data-cross-module).
+  'menu-crm': { modules: ['CRM'] },
+  'menu-crm-worklist': { modules: ['CRM'] },
+  'menu-crm-inbox': { modules: ['CRM'] },
+  'menu-crm-segments': { modules: ['CRM'] },
+  'menu-crm-templates': { modules: ['CRM'] },
+  'menu-campaigns': { modules: ['CRM'] },
+  'menu-crm-journeys': { modules: ['CRM'] },
+  'menu-crm-messages': { modules: ['CRM'] },
+  'menu-crm-feedback': { modules: ['CRM'] },
+  'menu-crm-referrals': { modules: ['CRM'] },
+  'menu-service-tickets': { doctypes: ['ServiceTicket'] }, // Service desk borrows it
   'menu-einvoice': { capability: 'finance.statements' }, // /einvoice/documents (on top of data-like Finance)
   // 162.4: a screen whose data the role cannot read is hidden, on top of the borrowed module rule.
   'menu-finance-trial-balance': { capability: 'finance.statements' },
@@ -4826,20 +4949,20 @@ const MENU_PERMISSION_MAP = {
   // Stage 42.2.10: same role-open convention as the rest of the WMS
   // floor-ops screens (handlers_warehouse_task.go's cockpit route has no
   // role_permissions check either).
-  'menu-warehouse-cockpit': { modules: ['Inventory'] },
+  'menu-warehouse-cockpit': { doctypes: WMS_FLOOR },
   'menu-wms-labour': { doctypes: ['LaborOperation', 'LaborStandard'] }, // 162.4
-  'menu-bin-conditions': { modules: ['Inventory'] },
-  'menu-bin-tools': { modules: ['Inventory'] },
-  'menu-cycle-count': { modules: ['Inventory'] },
+  'menu-bin-conditions': { doctypes: WMS_FLOOR },
+  'menu-bin-tools': { doctypes: WMS_FLOOR },
+  'menu-cycle-count': { doctypes: WMS_FLOOR },
   // Stage 26.5: same role-open convention as the rest of the WMS floor-ops
   // screens above (handlers_wms_enterprise.go has no role_permissions check
   // either) - menu-asn is the exception, gated by the ASN doctype itself
   // since it goes through the generic /api/v1/doc/ASN endpoint.
   'menu-asn': { doctypes: ['ASN'] },
-  'menu-lpn': { modules: ['Inventory'] },
-  'menu-bin-replenishment': { modules: ['Inventory'] },
-  'menu-wave-picking': { modules: ['Inventory'] },
-  'menu-mobile-picking': { modules: ['Inventory'] },
+  'menu-lpn': { doctypes: WMS_FLOOR },
+  'menu-bin-replenishment': { doctypes: WMS_FLOOR },
+  'menu-wave-picking': { doctypes: WMS_FLOOR },
+  'menu-mobile-picking': { doctypes: WMS_FLOOR },
   'menu-stickers': { modules: ['Inventory', 'PIM'] },
   // Stage 42.3: DockDoor/Trailer/HoldCode/Hold/HoldReleaseRequest all ride
   // the generic doctype-table screen, gated by the doctype's own
@@ -4852,7 +4975,7 @@ const MENU_PERMISSION_MAP = {
   'menu-yard-board': { doctypes: ['YardCheckIn'] },
   'menu-trailers': { doctypes: ['Trailer'] },
   'menu-holds': { doctypes: ['Hold'] },
-  'menu-place-hold': { modules: ['Inventory'] },
+  'menu-place-hold': { doctypes: WMS_FLOOR },
   'menu-hold-release-requests': { doctypes: ['HoldReleaseRequest'] },
   'menu-crossdock-plans': { doctypes: ['CrossDockPlan'] },
   'menu-rf-receiving': { doctypes: ['GRN'] },
@@ -4902,6 +5025,7 @@ const MENU_PERMISSION_MAP = {
   'menu-pim-workbench': { doctypes: ['ProductFamily'] },
   'menu-pim-my-work': { doctypes: ['PIMProductGroup'] }, // its template runner reads the groups
   'menu-pim-templates': { doctypes: ['ChannelCategoryTemplate'] },
+  'menu-pim-channels': { doctypes: ['Channel'] }, // 612.1
   'menu-pim-feeds': { doctypes: ['PIMFeed'] },
   'menu-pim-design-values': { doctypes: ['ProductAttributeValue'] },
   'menu-pim-stewardship': { doctypes: ['AttributeStewardship'] },
@@ -5080,6 +5204,8 @@ const MENU_MODULE_MAP = {
     "module": "procurement",
     "views": [
       "purchase-orders",
+      "company-purchase-orders",
+      "reorder",
       "purchase-contracts",
       "purchase-jobs",
       "service-entry",
@@ -5534,8 +5660,10 @@ function applyBorrowedMenuRules() {
     row.classList.toggle(cls, items.length > 0 && items.every(li => li.classList.contains(cls)));
   }));
   // 577.3: a module's Progress page shows while anything else in that module does.
+  // 609.2: an entry from another module (Approvals, Sales Invoice, Customers) is
+  // not "in that module"; counted, it held Financial Accounting open for every role.
   document.querySelectorAll('.sidebar-menu [data-go^="progress:"]').forEach(a => {
-    const li = a.closest('li'), rest = [...li.parentElement.children].filter(x => x !== li && x.querySelector('a'));
+    const li = a.closest('li'), rest = [...li.parentElement.children].filter(x => x !== li && x.querySelector('a') && !x.hasAttribute('data-cross-module'));
     ['perm-hidden', 'module-hidden'].forEach(cls => li.classList.toggle(cls, rest.every(x => x.classList.contains(cls))));
   });
 }
@@ -7004,6 +7132,8 @@ const STATIC_VIEW_MENU_IDS = {
   vendors: 'menu-vendors',
   stores: 'menu-stores',
   'purchase-orders': 'menu-purchase-orders',
+  'company-purchase-orders': 'menu-company-purchase-orders',
+  reorder: 'menu-reorder',
   grn: 'menu-grn',
   'purchase-returns': 'menu-purchase-returns',
   inventory: 'menu-inventory',

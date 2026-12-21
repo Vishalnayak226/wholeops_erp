@@ -25,6 +25,9 @@ Describe the concrete problem and resulting behavior, then record relevant valid
   trackers and guides updated. Say which rule, if any, it could not follow and why.
 - Old records: if records made before this change must catch up, name the Heal that does it
   (Settings › Data Healer). A release never changes them at deploy.
+- Fixed everywhere (second principle): list the readers of what this changes - reports,
+  screens, exports, prints, API routes, jobs (the ready check's `everywhere` step lists them) -
+  say each is fixed or checked, and name the test that fails if one is wrong.
 
 - Requirements / support scope: affected documents, or reason unchanged.
 - Architecture / ADR / API / data migration: affected contracts and compatibility.

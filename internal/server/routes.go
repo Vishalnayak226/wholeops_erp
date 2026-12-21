@@ -421,6 +421,7 @@ func registerRoutes() {
 	http.HandleFunc("POST /api/v1/me/mfa/reenroll/confirm", apiMiddleware(handleMFAReenrollConfirm))
 	http.HandleFunc("POST /api/v1/me/mfa/reenroll/cancel", apiMiddleware(handleMFAReenrollCancel))
 	http.HandleFunc("POST /api/v1/me/mfa/devices/forget", apiMiddleware(handleForgetMyMFADevices)) // Stage 125.8
+	http.HandleFunc("POST /api/v1/me/mfa/turn-off", apiMiddleware(handleMFATurnOff))               // 606.2
 	http.HandleFunc("GET /api/v1/me/passkeys", apiMiddleware(handleListMyPasskeys))                // 49.2.3
 	http.HandleFunc("POST /api/v1/me/passkeys/options", apiMiddleware(handlePasskeyRegisterOptions))
 	http.HandleFunc("POST /api/v1/me/passkeys", apiMiddleware(handlePasskeyRegisterFinish))

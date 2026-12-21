@@ -45,12 +45,22 @@ The very first time you set up MFA, the app shows you **ten recovery codes** and
 
 ### Remember this device (fewer codes on your own computer)
 
-On the code screen, tick **Remember this device for 30 days** before you click **Verify**. For the next 30 days, signing in **on that browser** asks only for your username and password — no code. Your administrator sets the number of days (Configuration → Security → **Remember a device for**; 0 hides the tick box).
+On the code screen, **Remember this device for 90 days** is already ticked; click **Verify**. For the next 90 days, signing in **on that browser** asks only for your username and password — no code. Your administrator sets the number of days (Configuration → Security → **Remember a device for**, default 90; 0 hides the tick box).
 
-- **Tick it only on your own computer or phone.** Never on a shared counter PC, a cyber café or someone else's laptop: anyone who then knows your password could sign in as you there.
+- **Untick it on a computer that is not yours.** A shared counter PC, a cyber café or someone else's laptop: anyone who then knows your password could sign in as you there.
 - **The password is always asked.** Remembering only skips the 6-digit code.
 - **It stops by itself** when the days run out, when you change your password, when you set up a new authenticator, or when an administrator resets your two-factor setup.
 - **To stop it yourself** — a lost laptop, a computer you no longer use: **My Profile → Two-Factor Recovery → Forget remembered devices**. Every browser you ticked asks for the code again at its next sign-in, this one included.
+
+### Turning two-factor off
+
+Everyone except **Admin** and **Super Admin** can switch their own two-factor off, unless the administrator has set **Two-factor for sensitive actions** to **Required**.
+
+1. Open **My Profile** from the account menu.
+2. In the **Two-Factor Recovery** panel, click **Turn off two-factor**.
+3. Type your **password** and confirm.
+
+Your authenticator, recovery codes, passkeys and remembered browsers are removed. An administrator can do the same for you from **Users → Reset 2FA**.
 
 ### Moving your authenticator to a new phone
 
@@ -78,7 +88,7 @@ The same panel shows **how many recovery codes you have left** and lets you gene
 
 **If you have lost both your phone and your codes**, ask an administrator to reset your two-factor setup for you (ADMIN_GUIDE §Users & Roles). You'll be asked to set it up again from scratch at your next login.
 
-Once you're in, you'll see a **sidebar** on the left. **It only shows what your role can actually use** — if a colleague has menu entries you don't, that's your role, not a fault. A whole module disappears if you have no access to anything inside it, and your business only sees the modules it has licensed. Within a screen, buttons you can't use aren't shown either: if you can view a list but not add to it, you'll see a small **"Read-only for your role"** label where the **New** button would be. Ask your administrator if you need more access. A **Read-only · changes paused** strip at the foot of the window means an administrator has paused changes for the whole business: you can open and look up everything, but saves are refused until the strip goes. A till keeps any offline bills and sends them then.
+Once you're in, you'll see a **sidebar** on the left. **It only shows what your role can actually use** — if a colleague has menu entries you don't, that's your role, not a fault. A whole module disappears if you have no access to anything inside it, and your business only sees the modules it has licensed. Within a screen, buttons you can't use aren't shown either: if you can view a list but not add to it, you'll see a small **"Read-only for your role"** label where the **New** button would be. Ask your administrator if you need more access. When your administrator changes your role, your sidebar changes by itself within moments, with no reload; a screen you can no longer use closes to Home with a **No access to ...** note once nothing you typed on it is unsaved (item 609). A **Read-only · changes paused** strip at the foot of the window means an administrator has paused changes for the whole business: you can open and look up everything, but saves are refused until the strip goes. A till keeps any offline bills and sends them then.
 
 ## 3. Finding Your Way Around
 
@@ -111,7 +121,7 @@ The sidebar has **fifteen top-level entries**. Most are module groups: hover one
 - **Phone.** The top bar is one row. Tap the search box and it takes the whole bar; tap away and the buttons come back. Tiles sit two in a row, and a list's buttons share the line under its title, so the first records are on the first screen. Orders keeps its filters behind one **Filters** button, which says how many are on.
 - **Touch.** On a touch screen every button, link and tick box is finger-size. With a mouse they stay compact.
 - **Amounts** line up on the right in every list, so figures compare at a glance.
-- **Light and dark.** Every text, button, badge and box is readable in both, and menus, date pickers and scroll bars follow the theme.
+- **Light and dark.** Every text, button, badge and box is readable in both, and menus, date pickers and scroll bars follow the theme. In dark, a row lights up under the pointer and an open menu sits above the page.
 
 **A button that changes records for good says what it does (370.8).** Under **Post**, **Cancel order**, **Close period**, **Refund** and **Delete**, a short grey line says what the click will do: *Adds 12 units to stock*, *Frees its reserved stock*, *Postings dated in it are refused*, *Records it; sends no money*, *Hidden from every list*. In a row's **⋯** menu it is the item's second line.
 
@@ -152,7 +162,7 @@ It also keeps the screen itself, the way an app on a phone does (item 513). The 
 | **WMS** | Home · Labour plan · Labour standards · Warehouse Billing, then three groups that each open beside it: **Inbound** (Appointment Calendar · Dock Doors · Yard Board · Trailers · RF Receiving · Putaway · Cross-Dock Plans) · **Storage & Control** (Bin · Bin Conditions · Bin Generator · LPN / Cartons / Pallets · Look up an LPN · Bin Replenishment · Location Movement · Cycle Count · ABC count plan · Count lines · RF Lot & Serial · Holds · Place Hold · Hold Release Requests) · **Outbound** (Waves · Wave / Batch Picking · Mobile Picking · Sortation / Put-Wall · Loading) |
 | **HRM** | Home (expense claim counts) · My Requests · Attendance · Leave · Shift Roster, then three groups: **Payroll** (Payroll · Payroll Export · Tax & Benefits · PF ECR · Form 24Q · Salary arrears · Loans/Advances) · **Onboarding** (New joiner · Onboarding/Offboarding · Accept offer · Login from onboarding) · **Performance** (Appraisals · Calibration · Rating spread · Training), then Grievances · People analytics · Certificates expiring · Fixed Assets (§6.7) · Leases · Expenses |
 | **Manufacturing** | Production: Production Orders · Production Schedule · Job Work — Planning: MRP Suggestions · Supply Proposals — Quality: Quality Inspections · Certificates · Non-conformance — Maintenance: Maintenance Orders |
-| **PIM** | Home · Workbench · My Work · Workflow runs · Media Library · Supplier Submissions · Design Values · Value Rules, then three groups: **Channels** (Catalogs · Templates · Feeds · Listing Drift) · **Import and export** (Export Templates · Import Templates · Property Map) · **Data quality** (Stewardship · Category Rules · Checklists), then Range · Markdowns · PIM Reports. PIM's setup lists (families, attributes, workflows, channel maps) are under **Setup → PIM**. |
+| **PIM** | Home · Workbench · My Work · Workflow runs · Media Library · Supplier Submissions · Design Values · Value Rules, then three groups: **Channels** (Channels · Category Mapping · Field Mapping · Validation Rules · Templates · Feeds · Listing Drift) · **Import and export** (Export Templates · Import Templates · Property Map · Catalogs) · **Data quality** (Stewardship · Category Rules · Checklists), then Range · Markdowns · PIM Reports. PIM's setup lists (families, attributes, workflows) are under **Setup → PIM**; the channel maps are in the **Channels** group (612.1). |
 | **Setup** | The module names; point at one and its reference lists open beside it (§8) |
 | **Settings** | Admin-only: Configuration · Credentials · Workflows, then four groups that each open beside it: **Users & Access** (Users · Roles · Approval Rules) · **Customize** (Prefix Configs · Dynamic Labels · Database Schema Design · Extension Hooks · Extension tokens) · **Monitoring** (Activity Log · System Errors · Integration Payloads · Async Jobs · Workflow Log · Security Events · Access Review · Trace & Evidence · Breach Notifications · Emergency Controls · System Status · Deployment history · Backup history) · **Platform** (Control Panel · Clients · Releases · Certificates · Slow queries · Query plan · Capability maturity · Tenant Entitlements · Tenant Usage · Data Console — platform operator) |
 
@@ -161,7 +171,7 @@ A group (**Planning**, **Fulfilment**, **Marketing**, ...) opens beside its row 
 
 ![The sidebar, showing its top-level entries](img/sidebar.png)
 
-**You only see what your role can use.** If a module or a screen isn't in your menu, your role doesn't have access to it — that's the system working, not something missing. Ask your administrator if you need it. **Home**, **Reports** and the **Knowledge Center** are there for everyone; if you approve documents, your queue is on **Home** ("waiting on you") even when you have no Finance menu.
+**You only see what your role can use.** If a module or a screen isn't in your menu, your role doesn't have access to it — that's the system working, not something missing. Ask your administrator if you need it. **Home**, **Reports** and the **Knowledge Center** are there for everyone; if you approve documents, your queue is on **Home** ("waiting on you") even when you have no Finance menu. What is inside them follows your role too (617.1, 617.2). **Reports** lists only the reports built on records your role can read. The **Knowledge Center** lists only the articles about screens you can open, plus the general ones (how a sale works, the glossary, error codes). **Guide** answers from those same reports and articles.
 
 **Back and Forward.** The browser's **Back** and **Forward** buttons move between the screens you opened, as on any website — Back from **Reports** returns to the screen you came from, it does not close the system. Moving to another page of a list, or searching it, does not add a step, so one Back press is one screen.
 
@@ -415,9 +425,11 @@ Your administrator can switch codes off for the company (**Configuration ▸ Nav
 | Buying | `PRQ` | Purchase Requisition |
 | Buying | `RFQ` | Request for Quotation |
 | Buying | `PO` | Purchase Order |
+| Buying | `RO` | Re-order |
 | Buying | `PCON` | Purchase Contracts |
 | Buying | `PST` | Purchase to Store |
 | Buying | `SES` | Service Entry |
+| Buying | `CPO` | Company use POs |
 | Buying | `PHO` | Product Photos |
 | Buying | `ASN` | Advance Shipment Notice |
 | Buying | `GE` | Gate Entry |
@@ -538,6 +550,10 @@ Your administrator can switch codes off for the company (**Configuration ▸ Nav
 | Products | `RNG` | Range |
 | Products | `MKD` | Markdowns |
 | Products | `DRFT` | Listing Drift |
+| Products | `CHNL` | Channels |
+| Products | `CMAP` | Category Mapping |
+| Products | `FMAP` | Field Mapping |
+| Products | `CVAL` | Validation Rules |
 | Products | `CATR` | Category Rules |
 | Products | `CHK` | Checklists |
 | Products | `PRPT` | PIM Reports |

@@ -777,7 +777,7 @@ func validateDocumentWith(tenantID string, doctype string, docData map[string]in
 	// See engines/field_formats.go for why this is keyed off the fieldname
 	// rather than a new fieldtype.
 	if err := ValidateDocumentFieldFormatsFor(lk.country, fields, docData); err != nil {
-		return err
+		return withVendorURPHint(doctype, err) // 610.3
 	}
 
 	// Stage 36.1 / 37.1 foundations: domain rules for the new PIM group,
@@ -788,6 +788,10 @@ func validateDocumentWith(tenantID string, doctype string, docData map[string]in
 	}
 	// Stage 49.5.6b: a PO's vendor has a state, and the supply type is derived.
 	if err := validateSupplyStateDocument(tenantID, doctype, docData); err != nil {
+		return err
+	}
+	// 618.1: a new or Draft PO's lines fit its type (Company use or Goods).
+	if err := validateKindDocument(tenantID, doctype, docData); err != nil {
 		return err
 	}
 	// Stage 148.47: a PO routing rule names a role the client has (form, API and CSV alike).

@@ -183,3 +183,76 @@ func TestPIMProductStageOrder(t *testing.T) {
 		t.Errorf("with AI photos off a filled design with a photo is Ready: %s %d", stage, needed)
 	}
 }
+
+// 612.2: a product page lists every field the category needs - the ones
+// still to fill and, after them, the filled ones with their value - and each
+// attribute a switched-on channel's field mapping marks mandatory, with the
+// channels that need it. A switched-off channel, a core field (mrp) and a
+// field nobody needs stay off the page.
+func TestPIMProductPageShowsEveryCategoryField(t *testing.T) {
+	tenant, schema := healTestTenant(t)
+	seed := func(doctype, id, status string, data map[string]interface{}) {
+		t.Helper()
+		healSeed(t, schema, doctype, id, data)
+		if _, err := db.DB.Exec(fmt.Sprintf(`UPDATE %s.documents SET status = $2 WHERE id = $1`, schema), id, status); err != nil {
+			t.Fatal(err)
+		}
+	}
+	seed("Category", "PP612-NECK", "Active", map[string]interface{}{"code": "PP612-NECK", "name": "Necklace set"})
+	seed("ProductFamily", "PP612-D1", "Active", map[string]interface{}{"code": "PP612-D1", "name": "Necklace one"})
+	for _, it := range []string{"PP612-I1", "PP612-I2"} {
+		seed("Item", it, "Active", map[string]interface{}{"code": it, "name": "Necklace one " + it, "family": "PP612-D1", "category": "PP612-NECK"})
+	}
+	for code, label := range map[string]string{"PP612-MAT": "Material", "PP612-PLT": "Plating", "PP612-STN": "Stone", "PP612-FAB": "Fabric", "PP612-SPARE": "Spare"} {
+		seed("ProductAttributeDef", code, "Active", map[string]interface{}{"code": code, "label": label, "value_type": "Text"})
+	}
+	for _, a := range []string{"PP612-MAT", "PP612-PLT", "PP612-STN"} {
+		seed("CategoryAttributeRule", "PP612-R-"+a, "Active", map[string]interface{}{"category": "PP612-NECK", "attribute": a, "rule": "Required"})
+	}
+	value := func(item, attr, v string) {
+		seed("ProductAttributeValue", item+"::"+attr, "Active", map[string]interface{}{"item": item, "attribute": attr, "value": v, "locale": "", "channel": ""})
+	}
+	value("PP612-I1", "PP612-MAT", "Brass")
+	value("PP612-I2", "PP612-MAT", "Brass")
+	value("PP612-I1", "PP612-PLT", "Gold")
+	seed("Channel", "PP612-AMZ", "Active", map[string]interface{}{"code": "PP612-AMZ", "name": "Amazon", "platform": "Amazon"})
+	seed("Channel", "PP612-OFF", "Inactive", map[string]interface{}{"code": "PP612-OFF", "name": "Old shop", "platform": "Myntra"})
+	for id, m := range map[string][2]string{"PP612-FM1": {"PP612-AMZ", "PP612-FAB"}, "PP612-FM2": {"PP612-AMZ", "PP612-MAT"}, "PP612-FM3": {"PP612-AMZ", "mrp"}, "PP612-FM4": {"PP612-OFF", "PP612-STN"}} {
+		seed("ChannelFieldMap", id, "Active", map[string]interface{}{"channel": m[0], "source_field": m[1], "target_field": "t-" + m[1], "mandatory": "Yes"})
+	}
+	addPIMProductsFromReceipt(tenant, "GRN-612", "tester", []interface{}{map[string]interface{}{"sku": "PP612-I1"}})
+
+	p, err := GetPIMProduct(tenant, "PP612-D1")
+	if err != nil {
+		t.Fatal(err)
+	}
+	got := map[string]PIMProductField{}
+	for _, f := range p.Fields {
+		got[f.Label] = f
+	}
+	check := func(label string, filled bool, items int, value, channels string) {
+		t.Helper()
+		f, ok := got[label]
+		if !ok {
+			t.Fatalf("%s is not on the page: %+v", label, p.Fields)
+		}
+		if f.Filled != filled || len(f.Items) != items || f.Value != value || fmt.Sprint(f.Channels) != channels {
+			t.Errorf("%s: %+v", label, f)
+		}
+	}
+	check("Material", true, 2, "Brass", "[Amazon]")
+	check("Plating", false, 1, "", "[]")
+	check("Stone", false, 2, "", "[]")
+	check("Fabric", false, 2, "", "[Amazon]")
+	for _, gone := range []string{"Spare", "mrp", "t-mrp"} {
+		if _, ok := got[gone]; ok {
+			t.Errorf("%s should not be on the page: %+v", gone, p.Fields)
+		}
+	}
+	if last := p.Fields[len(p.Fields)-1]; !last.Filled {
+		t.Errorf("filled fields come after the ones to fill: %+v", p.Fields)
+	}
+	if p.Missing == 0 {
+		t.Errorf("the design still has fields to fill: %+v", p.PIMProductRow)
+	}
+}

@@ -68,7 +68,7 @@ var reviewedSQLSplices = map[string]struct {
 	"engines/vendor_invoice.go":                    {1, "field is grn_id or po_id, literals"},
 	"engines/worker_sweep.go":                      {1, "s is a schema name checked against sweepSchemaRe just above"},
 	"internal/server/document_read_rule.go":        {1, "the field comes from ScopeConstraints, defined in code"},
-	"internal/server/handlers_core_doc_engine.go":  {6, "scope fields come from code, supplierScopeField is a constant, and a filter key must match safeFilterKeyRe and be a declared field"},
+	"internal/server/handlers_core_doc_engine.go":  {7, "scope fields come from code, supplierScopeField is a constant, and a filter key must match safeFilterKeyRe and be a declared field (a field__not key is trimmed from such a key, 618.1)"},
 	"internal/server/handlers_core_list_search.go": {4, "field lists are package constants, and doctype must be a key of masterSearchFields"},
 	"internal/testfault/testfault.go":              {1, "the constant Marker, in a test-only trigger"},
 }

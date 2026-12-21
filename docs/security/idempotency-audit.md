@@ -50,7 +50,7 @@ loyalty and voucher redemption - through `commandKeyed` in routes.go
 `idempotency_key` body field. The findings left are commands that move an
 existing record on, guarded by that record's status.
 
-Routes audited: **811**; keyed: **55**; findings (money / stock without a key): **166**.
+Routes audited: **812**; keyed: **55**; findings (money / stock without a key): **166**.
 
 ## Findings
 
@@ -647,6 +647,7 @@ A retry of any of these can repeat its effect. Each is either given a key throug
 | `POST /api/v1/me/mfa/reenroll` | `handleMFAReenrollStart` | no | - | document |
 | `POST /api/v1/me/mfa/reenroll/cancel` | `handleMFAReenrollCancel` | no | - | document |
 | `POST /api/v1/me/mfa/reenroll/confirm` | `handleMFAReenrollConfirm` | no | - | document |
+| `POST /api/v1/me/mfa/turn-off` | `handleMFATurnOff` | no | - | document |
 | `POST /api/v1/me/passkeys` | `handlePasskeyRegisterFinish` | no | - | document |
 | `POST /api/v1/me/passkeys/options` | `handlePasskeyRegisterOptions` | no | - | document |
 | `POST /api/v1/me/tasks/{id}/cancel` | `handleCancelMyTask` | no | - | document |

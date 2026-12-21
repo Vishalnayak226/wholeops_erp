@@ -19,7 +19,7 @@ applies_to: source registries; not release acceptance
 
 # Error code reference
 
-Every refusal in this application carries a code. There are **1086** of them,
+Every refusal in this application carries a code. There are **1087** of them,
 across **86** areas. This page is produced from the running catalog, so it
 cannot describe a code the application does not have, or miss one it does.
 
@@ -103,7 +103,7 @@ open the right page.
 - [Planning](error-code-reference-4.md#planning) - 1 codes
 - [Procurement](error-code-reference-4.md#procurement) - 1 codes
 - [Procurement / RFQ](error-code-reference-4.md#procurement-rfq) - 6 codes
-- [Purchase Order](error-code-reference-4.md#purchase-order) - 84 codes
+- [Purchase Order](error-code-reference-4.md#purchase-order) - 85 codes
 - [Purchase Requisition](error-code-reference-4.md#purchase-requisition) - 6 codes
 - [Purchase Return](error-code-reference-4.md#purchase-return) - 1 codes
 - [Purchase Return / RTV](error-code-reference-4.md#purchase-return-rtv) - 5 codes

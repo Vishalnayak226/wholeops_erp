@@ -128,3 +128,26 @@ func TestReportColumnsMatchCatalogSpec(t *testing.T) {
 		}
 	}
 }
+
+// 608.1: Current Stock Barcode Detail opens on Barcode, so a VLOOKUP by
+// barcode in the downloaded sheet reaches every other column - also after the
+// client's attribute columns are put in beside SKU.
+func TestBarcodeDetailOpensOnBarcode(t *testing.T) {
+	def, ok := reportRegistry["cat-current-stock-barcode-detail"]
+	if !ok {
+		t.Fatal("cat-current-stock-barcode-detail is not registered")
+	}
+	def = withItemColumns(def, []DesignAttribute{{Code: "COLOUR", Label: "Colour"}})
+	if len(def.Columns) == 0 || def.Columns[0].Label != "Barcode" {
+		t.Fatalf("first column %+v, want Barcode (608.1)", def.Columns[0])
+	}
+	barcodes := 0
+	for _, c := range def.Columns {
+		if c.Label == "Barcode" {
+			barcodes++
+		}
+	}
+	if barcodes != 1 {
+		t.Errorf("%d Barcode columns, want 1", barcodes)
+	}
+}

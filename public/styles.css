@@ -19,6 +19,12 @@
   --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.02);
   --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.03);
   --shadow-lg: 0 10px 15px -3px rgba(15, 23, 42, 0.08), 0 4px 6px -2px rgba(15, 23, 42, 0.04);
+  /* 616.1: a row under the pointer, a menu's surface and its shadow. Light
+     keeps the values it always had; dark lifts a hovered row and a menu above
+     the panel, since --bg-color there is darker than the panel and sank them. */
+  --hover-bg: #f8fafc;
+  --panel-raised: #ffffff;
+  --shadow-pop: 0 10px 30px rgba(15, 23, 42, 0.16);
   /* The platform UI font, best-first. -apple-system/BlinkMacSystemFont resolve
      to San Francisco; Segoe UI on Windows. Inter is kept last-but-one so a
      machine that happens to have it installed still uses it. 50.20 (user,
@@ -77,28 +83,35 @@
   color-scheme: dark;
   --logo-light-display: none;
   --logo-dark-display: block;
-  --primary-color: #6b82a8;
-  --primary-hover: #7f96bd;
-  --primary-light: #26324a;
-  --bg-color: #0f172a;
-  --panel-bg: #1a2436;
-  --surface-subtle: #212d42;
-  --text-main: #e6ebf2;
-  --text-muted: #94a3b8;
-  --border-color: #334155;
-  --border-hover: #475569;
+  --primary-color: #82a2dc;
+  --primary-hover: #9ab4e6;
+  --primary-light: #172a4a;
+  --bg-color: #04070d;
+  --panel-bg: #0d1421;
+  --surface-subtle: #161f30;
+  --text-main: #f3f6fa;
+  --text-muted: #b3bfd0;
+  --border-color: #2b384e;
+  --border-hover: #43546f;
   --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.30);
   --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.40), 0 2px 4px -1px rgba(0, 0, 0, 0.30);
   --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.50), 0 4px 6px -2px rgba(0, 0, 0, 0.40);
+  --hover-bg: #1e293d;
+  --panel-raised: #131b2b;
+  --shadow-pop: 0 14px 36px rgba(0, 0, 0, 0.55), 0 2px 8px rgba(0, 0, 0, 0.35);
   /* Dark themes lift the accent so it reads against a dark panel, which makes
-     white-on-accent fail: #ffffff on #6b82a8 is 3.90:1. The fix is the
+     white-on-accent fail: #ffffff on #82a2dc is 2.6:1. The fix is the
      standard on-colour flip - dark text on a light accent - rather than
      darkening the accent, which would have cost it its contrast against
-     --panel-bg and made primary buttons recede into the page. 4.58:1. */
-  --on-primary: #0f172a;
-  --accent-text: #9db4dc;
-  --focus-ring: rgba(157, 180, 220, 0.35);
-  --text-placeholder: #8494ab;
+     --panel-bg and made primary buttons recede into the page. 7.8:1.
+     616.2/616.3 (owner: "Color contrast should be better", "darker is
+     better"): near-black page and panels, brighter text (17:1 on a panel)
+     and grey labels (9.9:1, was 6.1), and an accent at 6.3:1 or more on a
+     panel (was 4.0). */
+  --on-primary: #04070d;
+  --accent-text: #aec8f5;
+  --focus-ring: rgba(174, 200, 245, 0.4);
+  --text-placeholder: #8d9db4;
   --danger-color: #f87171;
   --danger-hover: #ef4444;
   --danger-strong: #fca5a5;
@@ -118,27 +131,30 @@
     color-scheme: dark;
     --logo-light-display: none;
     --logo-dark-display: block;
-    --primary-color: #6b82a8;
-    --primary-hover: #7f96bd;
-    --primary-light: #26324a;
-    --bg-color: #0f172a;
-    --panel-bg: #1a2436;
-    --surface-subtle: #212d42;
-    --text-main: #e6ebf2;
-    --text-muted: #94a3b8;
-    --border-color: #334155;
-    --border-hover: #475569;
+    --primary-color: #82a2dc;
+    --primary-hover: #9ab4e6;
+    --primary-light: #172a4a;
+    --bg-color: #04070d;
+    --panel-bg: #0d1421;
+    --surface-subtle: #161f30;
+    --text-main: #f3f6fa;
+    --text-muted: #b3bfd0;
+    --border-color: #2b384e;
+    --border-hover: #43546f;
     --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.30);
     --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.40), 0 2px 4px -1px rgba(0, 0, 0, 0.30);
     --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.50), 0 4px 6px -2px rgba(0, 0, 0, 0.40);
+    --hover-bg: #1e293d;
+    --panel-raised: #131b2b;
+    --shadow-pop: 0 14px 36px rgba(0, 0, 0, 0.55), 0 2px 8px rgba(0, 0, 0, 0.35);
     /* Same on-colour flip as the explicit dark block above, for the same
        measured reason - white on this accent is 3.90:1. The two dark blocks
        must agree; a token that is correct in one and not the other is exactly
        the drift the token-block rule exists to prevent. */
-    --on-primary: #0f172a;
-    --accent-text: #9db4dc;
-    --focus-ring: rgba(157, 180, 220, 0.35);
-    --text-placeholder: #8494ab;
+    --on-primary: #04070d;
+    --accent-text: #aec8f5;
+    --focus-ring: rgba(174, 200, 245, 0.4);
+    --text-placeholder: #8d9db4;
     --danger-color: #f87171;
     --danger-hover: #ef4444;
     --danger-strong: #fca5a5;
@@ -294,7 +310,7 @@ body {
 }
 
 .menu-item:hover {
-  background-color: var(--bg-color);
+  background-color: var(--hover-bg);
   color: var(--text-main);
 }
 
@@ -400,7 +416,7 @@ body {
   height: 8px;
   margin: -4px 0 0 -4px;
   transform: rotate(45deg);
-  background-color: var(--panel-bg);
+  background-color: var(--panel-raised);
   border-left: 1px solid var(--border-color);
   border-bottom: 1px solid var(--border-color);
   z-index: 101;
@@ -422,10 +438,10 @@ body {
      trigger's actual vertical position - a flat viewport-height value here
      would still let a flyout anchored low in the sidebar run off-screen. */
   overflow-y: auto;
-  background-color: var(--panel-bg);
+  background-color: var(--panel-raised);
   border: 1px solid var(--border-color);
   border-radius: 8px;
-  box-shadow: 0 10px 30px rgba(15, 23, 42, 0.16);
+  box-shadow: var(--shadow-pop);
   padding: 6px;
   z-index: 100;
 }
@@ -449,7 +465,7 @@ body {
   .menu-subflyout.cols-2 { column-count: 2; column-gap: 6px; }
   .menu-subflyout.cols-2 > li { break-inside: avoid; }
 }.submenu-parent::after { content: '\203A'; margin-left: auto; padding-left: 12px; }
-.has-subflyout.subflyout-open > .submenu-parent { background-color: var(--bg-color); }
+.has-subflyout.subflyout-open > .submenu-parent { background-color: var(--hover-bg); }
 
 @keyframes flyout-in {
   from { opacity: 0; transform: translateX(-6px); }
@@ -504,7 +520,7 @@ body {
 
 .account-trigger:hover,
 .account-menu.open .account-trigger {
-  background-color: var(--bg-color);
+  background-color: var(--hover-bg);
 }
 
 .account-trigger .user-info {
@@ -549,10 +565,10 @@ body {
   bottom: calc(100% + 8px);
   left: 0;
   right: 0;
-  background-color: var(--panel-bg);
+  background-color: var(--panel-raised);
   border: 1px solid var(--border-color);
   border-radius: 8px;
-  box-shadow: var(--shadow-lg);
+  box-shadow: var(--shadow-pop);
   padding: 8px;
   display: flex;
   flex-direction: column;
@@ -602,7 +618,7 @@ body {
 }
 
 .account-popover-item:hover {
-  background-color: var(--bg-color);
+  background-color: var(--hover-bg);
 }
 
 .account-popover-item-danger {
@@ -916,7 +932,7 @@ body {
 }
 
 .btn-outline:hover {
-  background-color: var(--bg-color);
+  background-color: var(--hover-bg);
   border-color: var(--border-hover);
 }
 
@@ -1236,7 +1252,7 @@ tr:last-child td {
 }
 
 tr:hover td {
-  background-color: var(--bg-color);
+  background-color: var(--hover-bg);
 }
 
 /* Badges */
@@ -1609,7 +1625,7 @@ tr:hover td {
 .typeahead-menu {
   position: fixed;
   z-index: 300;
-  background-color: var(--panel-bg);
+  background-color: var(--panel-raised);
   border: 1px solid var(--border-color);
   border-radius: 6px;
   box-shadow: var(--shadow-lg);
@@ -1754,7 +1770,7 @@ input:checked + .slider:before {
 }
 
 .pagination-btn:hover {
-  background-color: var(--bg-color);
+  background-color: var(--hover-bg);
 }
 
 .pagination-btn:disabled {
@@ -3541,7 +3557,7 @@ html[data-boot~="snap"] #login-screen.hidden ~ #app-root.hidden :is(.sidebar > :
   padding: 6px 9px;
   border: 1px solid var(--border-color);
   border-radius: 6px;
-  background: var(--panel-bg);
+  background: var(--panel-raised);
   box-shadow: var(--shadow-md);
   font-family: var(--font-family);
   font-size: 12px;

@@ -7,7 +7,7 @@
 > **Generated 2026-09-10.** This page is produced from `docs/micro_checklist.md` open items, `docs/product/erp-build-checklist.md` JRN table, for this source revision.
 > It is not release or tenant assurance. Hand edits are lost on the next run - change the source instead.
 
-BLD-002: the 166 open checklist items reconciled into the business journeys they serve. Acceptance environment for every journey: Chromium at three viewports, en-IN, tenant tiers Small / Mid / Large (BLD-002 §9). Reference configurations: REF-RETAIL-IN (PIM, OMS, CRM) and REF-WAREHOUSE-IN (WMS, procurement, OMS); a journey in neither is deferred until a customer needs it, which is its exclusion rationale. Item IDs are kept as they are in the checklist.
+BLD-002: the 170 open checklist items reconciled into the business journeys they serve. Acceptance environment for every journey: Chromium at three viewports, en-IN, tenant tiers Small / Mid / Large (BLD-002 §9). Reference configurations: REF-RETAIL-IN (PIM, OMS, CRM) and REF-WAREHOUSE-IN (WMS, procurement, OMS); a journey in neither is deferred until a customer needs it, which is its exclusion rationale. Item IDs are kept as they are in the checklist.
 
 | Journey | Reference configuration | Owner | Open | Needs decision | Blocked |
 |---|---|---|---:|---:|---:|
@@ -36,9 +36,9 @@ BLD-002: the 166 open checklist items reconciled into the business journeys they
 | JRN-23 knowledge/implementation | REF-RETAIL-IN, REF-WAREHOUSE-IN | Documentation/implementation; Stage 39/47.15/48.7 | 5 | 0 | 5 |
 | Cross-journey acceptance and audits | - | - | 30 | 1 | 25 |
 | Engineering housekeeping | - | - | 1 | 0 | 1 |
-| Unmapped - place these stages | - | - | 74 | 7 | 29 |
+| Unmapped - place these stages | - | - | 78 | 7 | 30 |
 
-**Unmapped:** Stage 143 (2), Stage 146 (2), Stage 154 (1), Stage 176 (1), Stage 184 (1), Stage 185 (1), Stage 194 (1), Stage 203 (2), Stage 213 (2), Stage 214 (1), Stage 251 (1), Stage 254 (1), Stage 255 (1), Stage 258 (1), Stage 267 (4), Stage 269 (1), Stage 275 (2), Stage 286 (1), Stage 289 (1), Stage 290 (1), Stage 310 (1), Stage 313 (1), Stage 320 (1), Stage 323 (1), Stage 328 (1), Stage 332 (1), Stage 340 (1), Stage 348 (1), Stage 352 (1), Stage 370 (2), Stage 384 (1), Stage 390 (1), Stage 398 (1), Stage 402 (2), Stage 405 (1), Stage 409 (2), Stage 411 (2), Stage 412 (1), Stage 415 (1), Stage 441 (2), Stage 442 (2), Stage 444 (1), Stage 450 (1), Stage 453 (1), Stage 484 (1), Stage 489 (1), Stage 505 (1), Stage 509 (3), Stage 530 (1), Stage 537 (1), Stage 556 (1), Stage 573 (1), Stage 575 (1), Stage 586 (1), Stage 587 (1), Stage 588 (1), Stage 601 (1), Stage 604 (1) - add each to `stageJourney` in `cmd/gendocs/journeys.go`.
+**Unmapped:** Stage 143 (2), Stage 146 (2), Stage 154 (1), Stage 176 (1), Stage 184 (1), Stage 185 (1), Stage 194 (1), Stage 203 (2), Stage 213 (2), Stage 214 (1), Stage 251 (1), Stage 254 (1), Stage 255 (1), Stage 258 (1), Stage 267 (4), Stage 269 (1), Stage 275 (2), Stage 286 (1), Stage 289 (1), Stage 290 (1), Stage 310 (1), Stage 313 (1), Stage 320 (1), Stage 323 (1), Stage 328 (1), Stage 332 (1), Stage 340 (1), Stage 348 (1), Stage 352 (1), Stage 370 (2), Stage 384 (1), Stage 390 (1), Stage 398 (1), Stage 402 (2), Stage 405 (1), Stage 409 (2), Stage 411 (2), Stage 412 (1), Stage 415 (1), Stage 441 (2), Stage 442 (2), Stage 444 (1), Stage 450 (1), Stage 453 (1), Stage 484 (1), Stage 489 (1), Stage 505 (1), Stage 509 (3), Stage 530 (1), Stage 537 (1), Stage 556 (1), Stage 573 (1), Stage 575 (1), Stage 586 (1), Stage 588 (1), Stage 604 (1), Stage 611 (1), Stage 615 (2), Stage 617 (2), Stage 619 (1) - add each to `stageJourney` in `cmd/gendocs/journeys.go`.
 
 ## JRN-01 POS/store
 
@@ -166,7 +166,6 @@ BLD-002: the 166 open checklist items reconciled into the business journeys they
 
 - **409.3** minn's items carry no colour, polish, size or weight, so the tag prints none *(blocked)*
 - **415.2** Set up on app, test, then disassociate
-- **587.1** Vendor GSTIN can be optional, client by client
 - **320.2** After the upload, "Print stickers?" prints every received bill's stickers at once
 - **573.9** Post all for an item bought for the first time *(decision)*
 - **323.30** Optimal allocator, only if measured *(blocked)*
@@ -208,6 +207,7 @@ BLD-002: the 166 open checklist items reconciled into the business journeys they
 - **213.1** Change the print for this one document before it prints
 - **213.5** One switch maps the rest *(decision)*
 - **586.1** The till bill fits its paper: no second label, no empty gaps
+- **619.3** The server's mail account, so POs really go out *(blocked)*
 - **405.3** A big price change reaches Shopify in one job *(decision)*
 - **412.2** SHOPIFY-TEST is removed when testing ends *(blocked)*
 - **537.1** Shopify orders need the app's protected customer data access *(blocked)*
@@ -217,12 +217,14 @@ BLD-002: the 166 open checklist items reconciled into the business journeys they
 - **185.3** Razorpay payment links *(blocked)*
 - **384.2** BharatPe live API (BharatPeX) *(blocked)*
 - **332.18** Hops reach the channel
+- **617.3** Screen ticks on the role page
+- **617.4** Every surface follows the screen ticks
 - **267.7** Keep speed while the 267 items land
 - **313.4** Grow the server only where the load test points *(blocked)*
 - **370.6** Role Home lists assigned actions; Back restores where you were *(blocked)*
 - **450.3** The release commit names a held ask as held
 - **489.7** After the deploy, minn works
-- **601.1** Everything built since 0.52.0 live on app and minn
+- **611.1** Everything built since 0.53.0 live on app and minn
 - **267.6** One evidence pack for what runs where *(blocked)*
 - **290.2** Point-in-time recovery: archive the write-ahead log *(blocked)*
 - **370.15** System health page an admin can act on
@@ -231,6 +233,8 @@ BLD-002: the 166 open checklist items reconciled into the business journeys they
 - **442.1** Text the Telegram bot; a Claude session works on it and answers there
 - **442.3** Board commands from Telegram
 - **453.4** Read production logs and tables without a permission stop
+- **615.4** No hand-written file too big to open
+- **615.5** Maintenance mode at development end
 - **604.3** Guide does minn's stock chores on one command the owner can run *(decision)*
 - **254.1** Guide presses Sign In itself when Edge filled the saved login
 - **214.1** Guide `journey`: the whole store journey, watched and recorded at human speed

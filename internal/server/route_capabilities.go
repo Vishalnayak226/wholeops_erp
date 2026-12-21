@@ -956,6 +956,7 @@ var routeCapabilities = map[string]RouteClassification{
 	"POST /api/v1/me/mfa/reenroll/cancel":                           {LevelAuthenticated, "me.default"},
 	"POST /api/v1/me/mfa/reenroll/confirm":                          {LevelAuthenticated, "me.default"},
 	"POST /api/v1/me/mfa/devices/forget":                            {LevelAuthenticated, "me.default"},
+	"POST /api/v1/me/mfa/turn-off":                                  {LevelAuthenticated, "me.default"},
 	"POST /api/v1/me/working-store":                                 {LevelAuthenticated, "me.default"},
 	"POST /api/v1/stock-locations":                                  {LevelAdmin, "admin.stock_locations"},
 	"POST /api/v1/stock-locations/defaults":                         {LevelAdmin, "admin.stock_locations"},

@@ -9,7 +9,7 @@
 
 Every error dialog in the app shows a code like `GLOBAL-0001`. Look it up here.
 
-There are **1086** codes. Each row says what the user is shown, what to do about
+There are **1087** codes. Each row says what the user is shown, what to do about
 it, and how serious it is.
 
 **How to read an error dialog** - it has up to three lines: the *headline* (the
@@ -85,7 +85,7 @@ fix. See the [user guide, §12](user-guide-store-app-and-help.md#12-if-you-get-l
 - [Planning](#planning) - 1 codes
 - [Procurement](#procurement) - 1 codes
 - [Procurement / RFQ](#procurement--rfq) - 6 codes
-- [Purchase Order](#purchase-order) - 84 codes
+- [Purchase Order](#purchase-order) - 85 codes
 - [Purchase Requisition](#purchase-requisition) - 6 codes
 - [Purchase Return](#purchase-return) - 1 codes
 - [Purchase Return / RTV](#purchase-return--rtv) - 5 codes
@@ -1323,6 +1323,7 @@ fix. See the [user guide, §12](user-guide-store-app-and-help.md#12-if-you-get-l
 | `PURCHA-6121` | Service entry sheet with no lines, an item not on the order, or more than is still open; or an accepted sheet edited | This service entry sheet can't be saved. | Use items on the approved service order and no more than is still open. | Medium | 422 |
 | `PURCHA-6122` | Service entry sheet accepted twice, past the open quantity, or by a role that cannot approve its value | This sheet can't be accepted. | Ask the person who approves purchase orders of this value; check the sheet is Draft and within the order. | Medium | 422 |
 | `PURCHA-6123` | Bill for a service order without a service entry sheet | A service bill needs its service entry sheet. | Pick the accepted service entry sheet on the bill, then match it. | Medium | 422 |
+| `PURCHA-6180` | Company use PO with a stock item, or a Goods PO with a Fixed Asset item (618.1) | This item does not fit this PO type. | Buy laptops, furniture and office items on a Company use PO, and stock on a Goods PO. | Medium | 422 |
 | `PURCHA-9364` | Purchase order lines changed after a goods receipt was raised against it (399.1) | Goods are already received on this PO. | Short-close the balance or raise a new PO. Fix the receipt in Goods receipt. | Medium | 409 |
 | `PURCHA-9365` | Purchase order cancelled with no reason, from Closed or Cancelled, or while a receipt or approval was saved (484.3) | This purchase order can't be cancelled. | Give a reason. A PO with goods received is short-closed from its Balance. | Medium | 409 |
 

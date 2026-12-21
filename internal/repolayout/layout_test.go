@@ -16,10 +16,11 @@ import (
 // else belongs in a folder. Local-only entries (bin/, .local/, logs/,
 // backups/, media_store/, graphify-out/, .claude/, ...) are git-ignored, so
 // the file listing below never contains them. manage.ps1, promote.ps1 and
-// environments.json moved to scripts/ (item 292.2, 2026-12-14).
+// environments.json moved to scripts/ (item 292.2, 2026-12-14). AGENTS.md is
+// the rule file other AI tools load from the root (item 615.1, 2026-12-20).
 var rootEntries = map[string]bool{
 	".dockerignore": true, ".gitattributes": true, ".github": true, ".gitignore": true,
-	"CONTRIBUTING.md": true, "Dockerfile": true, "README.md": true, "SECURITY.md": true,
+	"AGENTS.md": true, "CONTRIBUTING.md": true, "Dockerfile": true, "README.md": true, "SECURITY.md": true,
 	"cmd": true, "db": true, "deploy": true, "docker-compose.yml": true, "docs": true,
 	"engines": true, "extension-sdk": true, "go.mod": true, "go.sum": true,
 	"internal": true, "public": true, "railway.json": true, "release": true, "scripts": true,

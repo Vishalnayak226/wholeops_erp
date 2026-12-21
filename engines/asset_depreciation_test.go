@@ -18,6 +18,7 @@ func cleanupAssetDepreciationTest(schema string) {
 
 func capitalisedTestAsset(t *testing.T, schema, id string, cost, lifeYears float64, capDate string) {
 	t.Helper()
+	pinAssetSetting(t, "default", SettingAssetLowValue, "0") // 618.3: these small assets are planned straight line
 	insertTestDoc(t, schema, id, "Asset", map[string]interface{}{"code": id, "category": "Test", "cost": cost,
 		"useful_life_years": lifeYears, "capitalisation_date": capDate, "location": "HQ"})
 	db.DB.Exec("UPDATE " + schema + ".documents SET status = 'Draft' WHERE id = '" + id + "'")

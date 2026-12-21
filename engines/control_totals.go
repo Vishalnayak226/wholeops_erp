@@ -97,8 +97,10 @@ func RunReportWithControlTotals(ctx context.Context, tenantID, reportID, role, u
 	// The caller's own rights first (140.12.10) - the unmasked run below is
 	// a full-visibility role and would skip them.
 	if d, known := reportRegistry[reportID]; known {
-		if !ReportAllowedForRole(d, role) {
-			return nil, nil, false, nil, reportRefused(d)
+		if ok, err := reportAllowed(tenantID, role, d); err != nil {
+			return nil, nil, false, nil, err
+		} else if !ok {
+			return nil, nil, false, nil, reportRefused(d, role)
 		}
 		if access, limited := reportStoreScope(tenantID, role, userID); limited {
 			// A store-limited user gets their stores' rows, without the

@@ -1,20 +1,62 @@
 // BLD-041: native ES module, loaded on first authorized view visit.
 // Shared app services resolve from the classic shell; these named exports
 // are published by the loader for legacy cross-view calls.
+// 617.2 (owner, ask 617: "what ever access in role it will have that much
+// access in knowledge ceter and everywhere"): an article about screens shows
+// only when the person can open one of them, by the rule a pasted link follows
+// (439.2); one about no screen (how a sale works, the glossary, error codes) is
+// for everyone. Every reader passes through these two loaders - the Help
+// screen, its search, the help drawer, Guide and Guide's search box - and the
+// caches keep the full index, so a role change shows at the next read.
+function helpScreenOpen(screen) {
+  const id = String(screen || '').toLowerCase();
+  const types = state.activeDoctypes || [];
+  if (id.startsWith('doctype:')) return types.some(d => d.name.toLowerCase() === id.slice(8) && canReadDoctype(d.name));
+  if (id.startsWith('module:')) return types.some(d => String(d.module || '').toLowerCase() === id.slice(7) && canReadDoctype(d.name));
+  const menuId = (typeof STATIC_VIEW_MENU_IDS === 'object' && STATIC_VIEW_MENU_IDS[id]) || 'menu-' + id;
+  return isHomeActionVisible({ menuId });
+}
+
+// Home, Reports, Help, Guide, the profile and the generic list are on every
+// role's menu, so they decide nothing: the Procurement handbook names Reports
+// too. An article about the whole app (getting started, reference,
+// troubleshooting) is for everyone, whatever screens it gives as examples.
+const HELP_SHARED_SCREENS = new Set(['home', 'reports', 'help', 'guide', 'profile', 'doctype-table']);
+const HELP_WHOLE_APP = new Set(['platform', 'support', 'knowledge', 'cross-module']);
+function helpArticleOpen(article) {
+  if (HELP_WHOLE_APP.has(article.module)) return true;
+  const own = (article.screens || []).filter(s => !HELP_SHARED_SCREENS.has(String(s).toLowerCase()));
+  return !own.length || own.some(helpScreenOpen);
+}
+
+function helpIndexForRole(index) {
+  const open = new Set();
+  const sections = (index.sections || [])
+    .map(section => ({ ...section, articles: (section.articles || []).filter(a => helpArticleOpen(a) && open.add(a.slug)) }))
+    .filter(section => section.articles.length);
+  const keep = map => Object.fromEntries(Object.entries(map || {})
+    .map(([screen, refs]) => [screen, refs.filter(ref => open.has(String(ref).split('#')[0]))])
+    .filter(([, refs]) => refs.length));
+  return { ...index, sections, screen_map: keep(index.screen_map), screen_sections: keep(index.screen_sections), article_count: open.size, open };
+}
+
 async function loadHelpIndex() {
-  if (helpIndexCache) return helpIndexCache;
-  const res = await apiFetch('/api/v1/help/index');
-  if (!res || !res.ok) return null;
-  helpIndexCache = await res.json();
-  return helpIndexCache;
+  if (!helpIndexCache) {
+    const res = await apiFetch('/api/v1/help/index');
+    if (!res || !res.ok) return null;
+    helpIndexCache = await res.json();
+  }
+  return helpIndexForRole(helpIndexCache);
 }
 
 async function loadHelpSearchIndex() {
-  if (helpSearchCache) return helpSearchCache;
-  const res = await apiFetch('/api/v1/help/search-index');
-  if (!res || !res.ok) return null;
-  helpSearchCache = await res.json();
-  return helpSearchCache;
+  if (!helpSearchCache) {
+    const res = await apiFetch('/api/v1/help/search-index');
+    if (!res || !res.ok) return null;
+    helpSearchCache = await res.json();
+  }
+  const index = await loadHelpIndex();
+  return { ...helpSearchCache, open: index ? index.open : new Set() };
 }
 
 // searchHelp scores a document by the query's words it contains. A word few
@@ -45,6 +87,7 @@ function searchHelp(index, query) {
     });
   });
   return [...scores.entries()]
+    .filter(([doc]) => !index.open || index.open.has(index.docs[doc].slug)) // 617.2
     .sort((a, b) => b[1] - a[1])
     .slice(0, 20)
     .map(([doc, score]) => ({ ...index.docs[doc], score }));
@@ -251,6 +294,9 @@ async function renderHelpArticle(slug) {
   const holder = document.getElementById('kb-article');
   if (!holder) return;
   if (!slug) { holder.innerHTML = '<p class="text-muted">Select an article from the list.</p>'; return; }
+  // 617.2: a link, a bookmark or Back to an article about screens this role cannot open.
+  const allowed = await loadHelpIndex();
+  if (allowed && !allowed.open.has(slug)) { holder.innerHTML = '<p class="text-muted">No access to this article.</p>'; return; }
   const res = await apiFetch(`/api/v1/help/article/${encodeURIComponent(slug)}`);
   if (!res || !res.ok) {
     holder.innerHTML = `<p class="text-muted">That article could not be loaded.</p>`;

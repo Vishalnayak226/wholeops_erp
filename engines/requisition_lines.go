@@ -123,6 +123,11 @@ func PrepareRequisitionLines(tenantID string, isCreate bool, payload map[string]
 		qty += q
 		out = append(out, nl)
 	}
+	if kind := POKindOf(payload); kind == poKindCompanyUse || kind == poKindGoods { // 618.2
+		if err := validateKindLines(tenantID, kind, "requisition", out); err != nil {
+			return err
+		}
+	}
 	b, _ := json.Marshal(out)
 	payload["items"] = string(b)
 	payload["quantity"] = qty
@@ -264,7 +269,9 @@ func CombineRequisitionLines(tenantID, userID, vendor, storeFilter string) (*Com
 		ix int
 	}
 	var reqs []*req
-	byStore := map[string][]pick{}
+	byStore := map[string][]pick{} // 618.2: keyed by store and type, so a PO is one type
+	storeOf := map[string]string{}
+	kindOf := map[string]string{}
 	var storeOrder []string
 	poLive := map[string]bool{}
 	live := func(po string) bool {
@@ -303,10 +310,13 @@ func CombineRequisitionLines(tenantID, userID, vendor, storeFilter string) (*Com
 			if storeFilter != "" && store != storeFilter {
 				continue
 			}
-			if _, ok := byStore[store]; !ok {
-				storeOrder = append(storeOrder, store)
+			kind := POKindOf(d)
+			key := store + "\x00" + kind
+			if _, ok := byStore[key]; !ok {
+				storeOrder = append(storeOrder, key)
+				storeOf[key], kindOf[key] = store, kind
 			}
-			byStore[store] = append(byStore[store], pick{r, i})
+			byStore[key] = append(byStore[key], pick{r, i})
 		}
 	}
 	if len(storeOrder) == 0 {
@@ -317,9 +327,9 @@ func CombineRequisitionLines(tenantID, userID, vendor, storeFilter string) (*Com
 	fy := documentFinancialYear(time.Now())
 	res := &CombineResult{Vendor: vendor}
 	touched := map[string]*req{}
-	for _, store := range storeOrder {
-		picks := byStore[store]
-		poID, err := GenerateSequence(tenantID, "PO", store, fy)
+	for _, key := range storeOrder {
+		picks, store, kind := byStore[key], storeOf[key], kindOf[key]
+		poID, err := GenerateSequence(tenantID, poSeriesKey(kind), store, fy)
 		if err != nil {
 			return nil, err
 		}
@@ -359,6 +369,7 @@ func CombineRequisitionLines(tenantID, userID, vendor, storeFilter string) (*Com
 			"target_warehouse": store, "items": string(rawLines), "total_amount": round2(total), "gst_mode": GSTModeExclusive,
 			"source_requisition_ids": strings.Join(reqIDs, ","), "status": "Draft",
 		}
+		stampPOKind(po, kind)
 		if err := RequirePOStoreState(tenantID, po); err != nil {
 			return nil, err
 		}

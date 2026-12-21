@@ -323,6 +323,7 @@ func ApplyRoleTemplateMigration(tenantID string, roles []string, approvedBy stri
 	if err := tx.Commit(); err != nil {
 		return "", err
 	}
+	noteRoleAccessChanged(tenantID) // 609.1
 	return migrationID, nil
 }
 
@@ -412,6 +413,7 @@ func RevertRoleTemplateMigration(tenantID, migrationID, revertedBy string) (Roll
 	if err := tx.Commit(); err != nil {
 		return RollbackOutcome{}, err
 	}
+	noteRoleAccessChanged(tenantID) // 609.1
 	LogAuditEvent(tenantID, revertedBy, "ROLE_PERMISSIONS", "TEMPLATE_MIGRATION_REVERTED",
 		fmt.Sprintf("Reverted role-template migration %s (%s): %d record type(s) restored; %s",
 			migrationID, rolesCSV, len(outcome.Restored), rollbackSummary(outcome)))

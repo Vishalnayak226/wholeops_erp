@@ -31106,6 +31106,11 @@
       "module_key": "inventory",
       "columns": [
         {
+          "key": "barcode",
+          "label": "Barcode",
+          "sensitive": false
+        },
+        {
           "key": "as_of_date",
           "label": "As Of Date",
           "sensitive": false
@@ -31143,11 +31148,6 @@
         {
           "key": "sku",
           "label": "SKU",
-          "sensitive": false
-        },
-        {
-          "key": "barcode",
-          "label": "Barcode",
           "sensitive": false
         },
         {

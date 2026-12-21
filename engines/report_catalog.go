@@ -115,6 +115,20 @@ func (w *catReport) sources() []*catSource {
 	return w.Union
 }
 
+// readTypes (617.1) is the record types the report's rows come from, for the
+// role check: nil when a source names none (the GL, stock balances, audit
+// tables), so the report's module decides instead.
+func (w *catReport) readTypes() []string {
+	var out []string
+	for _, s := range w.sources() {
+		if s.Doctype == "" {
+			return nil
+		}
+		out = append(out, s.Doctype)
+	}
+	return dedupeStrings(out)
+}
+
 var catalogWiring = map[string]*catReport{}
 
 // catWire registers a report's wiring; used in package-level var blocks so
@@ -210,6 +224,7 @@ func init() {
 		RegisterReport(ReportDefinition{
 			ID: spec.ID, Label: spec.Name, Category: spec.Module, ModuleKey: catalogModuleKeys[spec.Module],
 			Description: spec.Purpose + " (" + spec.Grain + ".)", Columns: cols, Params: params, StoreKey: storeKey,
+			ReadTypes: w.readTypes(), // 617.1
 			Run: func(tenantID string, p map[string]string) ([]map[string]interface{}, error) {
 				return runCatalogReport(tenantID, spec, w, p)
 			},

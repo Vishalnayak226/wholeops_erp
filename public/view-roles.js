@@ -542,7 +542,7 @@ async function saveAccess() {
   saved = cloneGrants(draft);
   grantsByRole.set(selectedRole, cloneGrants(draft));
   syncTicks();
-  showToast(`${selectedRole}: access saved for ${names.length} record type${names.length === 1 ? '' : 's'}. Users holding it see the change at their next sign-in or refresh.`, { variant: 'success' });
+  showToast(`${selectedRole}: access saved for ${names.length} record type${names.length === 1 ? '' : 's'}. Its users see it now.`, { variant: 'success' }); // 609.1
   const roles = [...document.querySelectorAll('#roles-list tbody tr')].map(tr => tr.dataset.role);
   drawList(roles);
 }

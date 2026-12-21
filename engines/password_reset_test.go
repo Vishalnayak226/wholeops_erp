@@ -94,7 +94,9 @@ func TestCompletePasswordResetRevokesSessionsAndEnforcesPolicy(t *testing.T) {
 	}
 
 	// 49.2.2: a weak new password must be refused, and refusal must not
-	// consume the single-use token - the user gets another try.
+	// consume the single-use token - the user gets another try. The easy-
+	// password rules are off by default since 606.1, so this turns them on.
+	setPasswordRules(t, "12", "true")
 	if err := CompletePasswordReset("default", rawToken, "abcdefghijkl"); err == nil {
 		t.Error("a trivial-sequence password must be rejected by CompletePasswordReset")
 	}

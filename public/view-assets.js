@@ -207,8 +207,18 @@ async function capitalizeAsset(assetId, usefulLifeYears, asset = {}) {
   // Stage 55.16: what capitalising will post, before it is posted.
   const cost = Number(asset.cost) || 0;
   const fmt = v => formatNumber(v);
+  const months = Math.round(life * 12);
+  // 618.3, 618.4: the server says which plan capitalising will stamp.
+  let plan = {};
+  const pre = cost > 0 ? await apiFetch(`/api/v1/assets/${encodeURIComponent(assetId)}/lifecycle`) : null;
+  if (pre && pre.ok) plan = ((await pre.json().catch(() => ({}))).depreciation) || {};
+  const how = plan.method === 'Low value'
+    ? `low value, all ${fmt(cost)} in the month of ${asset.capitalisation_date || 'today'}`
+    : plan.method === 'WDV'
+      ? `written down value, ${plan.wdv_rate}% a year, ${assetMoney(Math.floor(cost * plan.wdv_rate / 12) / 100)} in month 1, for ${months} months from the month of ${asset.capitalisation_date || 'today'}; the last month writes off the rest`
+      : `straight line, ${assetMoney(Math.floor(cost * 100 / months) / 100)} a month for ${months} months from the month of ${asset.capitalisation_date || 'today'}`;
   if (cost > 0 && !await showCustomConfirm(
-    `Capitalise ${asset.code || assetId}?\n\nPosts: Dr 1400 Fixed Assets ${fmt(cost)} / Cr 2100 GRN Suspense ${fmt(cost)}.\nDepreciation: straight line, ${assetMoney(Math.floor(cost * 100 / Math.round(life * 12)) / 100)} a month for ${Math.round(life * 12)} months from the month of ${asset.capitalisation_date || 'today'} - posted monthly, Dr 5310 Depreciation Expense / Cr 1410 Accumulated Depreciation.`,
+    `Capitalise ${asset.code || assetId}?\n\nPosts: Dr 1400 Fixed Assets ${fmt(cost)} / Cr 2100 GRN Suspense ${fmt(cost)}.\nDepreciation: ${how} - posted monthly, Dr 5310 Depreciation Expense / Cr 1410 Accumulated Depreciation.`,
     'Capitalise asset')) return;
   const res = await apiFetch('/api/v1/assets/capitalize', {
     method: 'POST',
@@ -444,7 +454,7 @@ async function toggleAssetLifecycle(assetId) {
       ${lc.schedule.length ? `<table><thead><tr><th>Year</th><th>From</th><th>To</th><th>Opening</th>${adjusted ? '<th>Adjusted</th>' : ''}<th>Depreciation</th><th>Posted</th><th>To come</th><th>Closing</th></tr></thead><tbody>
         ${lc.schedule.map(s => `<tr class="${s.current ? 'u-fw7' : ''}"><td>${s.year}${s.current ? ' (now)' : ''}</td><td>${escapeHTMLText(s.from)}</td><td>${escapeHTMLText(s.to)}</td><td>${assetMoney(s.opening)}</td>${adjusted ? `<td>${s.adjustment ? assetMoney(s.adjustment) : ''}</td>` : ''}<td>${assetMoney(s.depreciation)}</td><td>${assetMoney(s.posted)}${s.months_posted ? ` (${s.months_posted} of ${s.months} mo)` : ''}</td><td>${assetMoney(s.to_come)}</td><td>${assetMoney(s.closing)}</td></tr>`).join('')}
         </tbody></table>` : '<div class="s-5872de">No schedule until a useful life is set.</div>'}
-      ${dep.total_months ? `<div><b>Depreciation:</b> ${assetMoney(dep.monthly_amount)} a month for ${dep.total_months} months &middot; ${dep.months_posted} month(s) posted, ${assetMoney(dep.posted)}${a.status === 'Capitalised' ? ` &middot; ${dep.months_due} month(s) ended so far, ${assetMoney(dep.due)} due` : ''}</div>` : ''}
+      ${dep.total_months ? `<div><b>Depreciation:</b> ${dep.method === 'Low value' ? `low value, all ${assetMoney(dep.monthly_amount)} in its first month` : dep.method === 'WDV' ? `written down value, ${dep.wdv_rate}% a year, ${assetMoney(dep.monthly_amount)} in month 1, over ${dep.total_months} months` : `${assetMoney(dep.monthly_amount)} a month for ${dep.total_months} months`} &middot; ${dep.months_posted} month(s) posted, ${assetMoney(dep.posted)}${a.status === 'Capitalised' ? ` &middot; ${dep.months_due} month(s) ended so far, ${assetMoney(dep.due)} due` : ''}</div>` : ''}
       ${(dep.postings || []).length ? `<details><summary>Depreciation posted (${dep.postings.length} month${dep.postings.length === 1 ? '' : 's'})</summary>
         <table><thead><tr><th>Month</th><th>Dr 5310 / Cr 1410</th><th>Dated</th><th>Posted by</th></tr></thead><tbody>
         ${dep.postings.map(p => `<tr><td>${escapeHTMLText(p.month)}</td><td>${assetMoney(p.amount)}</td><td>${escapeHTMLText(p.dated)}</td><td>${escapeHTMLText(p.posted_by)}</td></tr>`).join('')}

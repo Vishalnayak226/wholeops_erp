@@ -156,3 +156,68 @@ func TestStage4936HistoryRollbackAndStoreEvidenceOverHTTP(t *testing.T) {
 		t.Fatalf("store evidence: %v", err)
 	}
 }
+
+// 609.1: a role's holder learns of a grant change without a reload. Every
+// reply carries X-ERP-Access; an idle tab's ?since=<stamp> gets a tiny
+// "unchanged" answer until a save that changes something moves the stamp, and
+// then the full permissions with the new grant. A save that changes nothing,
+// and another client's change, leave it alone.
+func TestRoleAccessStampFollowsAGrantChange(t *testing.T) {
+	db.InitDB(testConnStr())
+	mux := http.NewServeMux()
+	mux.HandleFunc("POST /api/v1/admin/role-permissions", apiMiddleware(handleRolePermissions))
+	mux.HandleFunc("GET /api/v1/me/permissions", apiMiddleware(handleMyPermissions))
+	adminID, cleanupAdmin := seedStage47User(t, engines.RoleSuperAdmin, "")
+	t.Cleanup(cleanupAdmin)
+	adminToken := stage47Token(adminID, engines.RoleSuperAdmin, "")
+	role := fmt.Sprintf("QA Stamp %d", time.Now().UnixNano()%1_000_000_000)
+	holderID, cleanupHolder := seedStage47User(t, role, "")
+	t.Cleanup(cleanupHolder)
+	holderToken := stage47Token(holderID, role, "")
+	t.Cleanup(func() {
+		db.DB.Exec(`DELETE FROM tenant_default.role_permissions WHERE role = $1`, role)
+		db.DB.Exec(`DELETE FROM tenant_default.role_grant_changes WHERE role = $1`, role)
+	})
+	ip := mfaTestIP()
+	ask := func(path string) (string, string) {
+		rec := doRequestFromIP(t, mux.ServeHTTP, "GET", path, holderToken, nil, ip)
+		if rec.Code != http.StatusOK {
+			t.Fatalf("GET %s: %d %s", path, rec.Code, rec.Body.String())
+		}
+		return rec.Header().Get("X-ERP-Access"), rec.Body.String()
+	}
+	save := func(read bool) {
+		rec := doRequestFromIP(t, mux.ServeHTTP, "POST", "/api/v1/admin/role-permissions", adminToken, map[string]interface{}{
+			"role": role, "grants": []map[string]interface{}{{"doctype_name": "Item", "allow_read": read}},
+		}, ip)
+		if rec.Code != http.StatusOK {
+			t.Fatalf("save: %d %s", rec.Code, rec.Body.String())
+		}
+	}
+	otherBefore := engines.RoleAccessStamp("qa-other-client", role)
+
+	stamp, body := ask("/api/v1/me/permissions")
+	if stamp == "" || strings.Contains(body, `"Item"`) {
+		t.Fatalf("first answer: stamp %q body %s", stamp, body)
+	}
+	if again, body := ask("/api/v1/me/permissions?since=" + url.QueryEscape(stamp)); again != stamp || body != "{\"unchanged\":true}\n" {
+		t.Fatalf("idle check before a change: stamp %q body %s", again, body)
+	}
+
+	save(true)
+	moved, body := ask("/api/v1/me/permissions?since=" + url.QueryEscape(stamp))
+	if moved == stamp || !strings.Contains(body, `"Item"`) {
+		t.Fatalf("after the grant: stamp %q (was %q) body %s", moved, stamp, body)
+	}
+	save(true) // the same ticks again: nothing changed
+	if same, body := ask("/api/v1/me/permissions?since=" + url.QueryEscape(moved)); same != moved || !strings.Contains(body, "unchanged") {
+		t.Fatalf("a save that changes nothing moved the stamp: %q -> %q %s", moved, same, body)
+	}
+	save(false) // unticked: the holder's next answer drops it
+	if gone, body := ask("/api/v1/me/permissions?since=" + url.QueryEscape(moved)); gone == moved || strings.Contains(body, `"Item"`) {
+		t.Fatalf("after unticking: stamp %q body %s", gone, body)
+	}
+	if engines.RoleAccessStamp("qa-other-client", role) != otherBefore {
+		t.Fatal("another client's stamp moved")
+	}
+}

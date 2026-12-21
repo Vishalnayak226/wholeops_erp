@@ -90,24 +90,33 @@ function markMenuCodes() {
 window.markMenuCodes = markMenuCodes;
 codesReady.then(markMenuCodes);
 
-let reports = null, reportsTried = 0, reportsLoading = null;
+let reports = null, reportsTried = 0, reportsLoading = null, reportsFor = null;
+// 617.1: the catalog is the role's (the server lists only the reports it reads).
+// A role change re-reads the permissions into a new object (609.1), and the
+// next use loads the catalog again - a 304 when nothing in it moved.
+const permissionsNow = () => (typeof state === 'object' ? state.permissions : null);
+const dropStaleReports = () => { if (reports && reportsFor !== permissionsNow()) reports = null; };
 // 297.8: one report catalog per page. Ctrl+K, the Reports menu, the Report
 // Catalog and Dashboards all share this load (views reach it through
 // loadViewModule('./shortcuts.js')); the server answers an unchanged catalog
 // with a 304. Resolves to the list, or null when it could not be loaded.
 export function loadReportCatalog() {
+  dropStaleReports();
   if (reports) return Promise.resolve(reports);
   if (!reportsLoading) {
+    const asked = permissionsNow();
     reportsLoading = (async () => {
       const res = await window.apiFetch('/api/v1/reports/catalog');
       const list = res && res.ok ? await res.json() : null;
       reports = Array.isArray(list) ? list : null;
+      reportsFor = asked;
       return reports;
     })().catch(() => null).finally(() => { reportsLoading = null; });
   }
   return reportsLoading;
 }
 async function loadReports() {
+  dropStaleReports();
   if (reports) return reports;
   // 297.6: a load still on its way is waited for, not skipped. On a slow line
   // the second key typed searched without the reports, and built the whole

@@ -19,9 +19,41 @@ applies_to: source registries; not release acceptance
 
 # Release notes
 
-Generated from `docs/project_ledger.md`'s own Stage sections - the newest **219** of **553** entries as of this build. Each excerpt is that section's own opening paragraph, not a rewritten summary, so it reads like an engineering build log because that is what it is. Older entries, and the full detail behind any entry, including what was verified and how, are in the ledger itself.
+Generated from `docs/project_ledger.md`'s own Stage sections - the newest **219** of **567** entries as of this build. Each excerpt is that section's own opening paragraph, not a rewritten summary, so it reads like an engineering build log because that is what it is. Older entries, and the full detail behind any entry, including what was verified and how, are in the ledger itself.
 
 ## 2026-12-20
+
+**Re-order and POs by email: "Need a mechanism of re-order. Easy way"** *(ask 619; items 619.1, 619.2)*
+
+**Company use POs and WDV: "two PO ... one for asset/non asset like laptop table"** *(ask 618; items 618.1-618.4)*
+
+## 2026-12-21
+
+**Reports and help follow the role: "Everything is linked with acccess"** *(ask 617; items 617.1, 617.2)*
+
+## 2026-12-20
+
+**"I am liking dark theme. make it better" / "UI should be better, Color contrast should be better." / "no darker is better" - Darker dark theme; brighter text, rows lift under the pointer, menus float** *(ask 616; public/styles.css, shell-steady.css, inventory.css, kb.css)*
+
+**"I want once all developement that easy it can happend in less token" / "if i use gpt and antigravity also they can fix easiliy" - easier fixes for any AI tool; nothing clients see changed** *(ask 615, Token usage reduction for Pro; AGENTS.md, docs/record-ask.ps1, CONTRIBUTING.md, internal/repolayout/layout_test.go)*
+
+**"trim the server binary budget too" - Server size limit now 64 MiB** *(ask 613, Wait, push, and release; cmd/releasebudget/main.go, cmd/releasebudget/main_test.go, docs/requirements/nonfunctional-requirements.md, release/README.md)*
+
+**"trim the search index budget too" - Help search index back to 89%; same results** *(ask 605, Wait, push, and release; internal/kb/build.go, internal/kb/build_test.go, internal/kb/content/search.json)*
+
+**"Read the minns log and see where issue faced and guides issue/ask how to improvise." - Pickers flag unknown names; till store for any role; URP in the GSTIN refusal** *(ask 610, Minns log issues; public/view-pickers.js, public/app.js, public/view-pos.js, engines/location_masters.go, engines/supply_state.go)*
+
+**"Channel has not any relevant thing. CHannel means shopify, amazon and etc setup" / "Where is manualy entry field. Ex- One category has 3 manual enty where it is and ampping" - PIM Channels sets up each shop; the product page shows every field** *(ask 612, Shopify and Amazon channel setup; public/view-pim-channels.js, public/view-pim.js, public/index.html, engines/pim_products.go, public/view-pim-products.js, public/view-pim-category-rules.js)*
+
+**"I vlookup the R3003 from minn and barcode of minn and the file are not matching why. grt the RC and fix" / "ANy fix, It should fix everywhere." - Reports show today's barcode; any fix fixes everywhere** *(ask 614, erp-82; engines/report_barcode_current.go, engines/report_catalog_inventory.go, CONTRIBUTING.md, release/scripts/Invoke-ReadyCheck.ps1)*
+
+**"If I save the role by removing the access it is not removong" / "User screen will refresh like paper" - Role changes reach open screens** *(ask 609, Store Keeper role access removal; engines/role_grant_change.go, internal/server/middleware.go, public/app.js, public/index.html)*
+
+**"WHy it is showing wrong barcode and make it easy for vlook up." - Barcode report opens on Barcode, Excel download first** *(ask 608, erp-82; docs/specs/reports/catalog_columns.tsv, public/view-reports.js)*
+
+**"Change password limit as anything" / "For user MFA I can disable or user can disable by them self" - Any password and 2FA turn-off** *(ask 606, Password limit; engines/password_policy.go, internal/server/handlers_mfa_recovery.go)*
+
+**"once all work done, Commit and push and release" - 0.53.0 live on app and minn** *(ask 601, Wait, push, and release)*
 
 **"change ui. plan & tell me. bill levl wil come up & walin & edit will be icon next to customer edit required if did mistake. role wise both sale & return. wrong % or tender etc. remarks" - one-row till and Edit bill** *(ask 595, Cash tender vs cash received difference; public/view-pos.js, public/view-pos-extras.js, public/view-sales-history.js, public/txn-screen.css, engines/pos_bill_correct.go, engines/pos_bill_replace.go, engines/pos_return_correct.go)*
 
@@ -496,34 +528,4 @@ The roadmap records the POS cancellation retry and legacy-bin Heal attribution f
 **"see if anything helpful to build" / "Build it" - a reel's 19-point security list, checked against the ERP; the one gap, a guard on SQL built from text, is built** *(internal/securityscan/ + docs, ask 322; 322.1; not committed)*
 
 **"1 click/ meessage it will do all steps" / "It will do you waant print. yes will print" / "buld that" - the bulk PO upload sends the stock on to a store and offers the stickers** *(internal/server/ + engines/ + public/ + guides, ask 320; 320.1-320.2; not committed)*
-
-**"pim has 5 open itm cabe built" - PIM's open items are built; Shopify now drops a removed recommendation list** *(code + guides, ask 321; 321.1)*
-
-**"See the latest image why there is a gap in sequnce of comb id" / "Bulk upload is not working in Min properly ... It should accept and auto fix in erp" - the upload reads bills as a person would** *(internal/server/ + public/ + guides, asks 315 and 316; 315.1, 316.1-316.4; not committed)*
-
-**"Read all and plan below problem statement" - the scaling and recovery plan** *(docs only, ask 313; 313.1-313.4, refines 297.5 and 297.8)*
-
-**"Can you learn something for erp" - Zerodha's Blobasaur, checked against the ERP: nothing to copy** *(docs only, ask 314; 314.1)*
-
-## 2026-11-27
-
-**"approved" - Security Events is five pages under Settings › Monitoring** *(public/ + guides, ask 311; 311.1-311.2, closes 288.3; not committed)*
-
-**"fix it  what is open from above" - a list the user leaves is not a server error; point-in-time recovery still waits for the owner** *(internal/server/ + admin guide, ask 312; not committed)*
-
-**"Analyse the telegram folder and see why min is faciling issue" / "Fix it from here" / "read the log of error for min and see how to fix from here" / "Set up everything from here" - minn's stickers go to the store PC's DP27** *(minn data + public/, ask 310; 310.1-310.2)*
-
-**"Once all activity done, push all release all. Wait for all developement to finish" - 0.30.0 and 0.31.0 live on app and minn** *(release/ + internal/server/ test, ask 308; 308.1)*
-
-**"Is the printer page is better/best for increasing and zoom in and config wise..." / "Printer will be handed over. All should be checked and closed." / "Text style, I need world class" - the LD0801 round shipped and closed, all but the real print** *(public/ + release/ + Guide, ask 289 with ask 286; 286.1-286.3, 289.1-289.3, 275.2)*
-
-**"Is the erp is lightweight for browser? It should work in very kbps speed of internet... If User bulk upload 1Cr row also it should not fail..." / "All recommended approved, build all" - no hard refresh after a deploy, the 2G profile, the tab's footprint, a Tasks bar for long work, imports of any size** *(engines/ + internal/server/ + public/ + db/migrations/ + release/ + guides, ask 297; 297.1/297.3/297.6/297.7 in release 0.30.0, 297.2 in release 0.31.0)*
-
-**"What is open, no one is working start building next 10 itesm" - the Stores screen, print logs on local days, empty-list text cut, CRM Ready to send as its own page** *(engines/ + public/ + guides + KB, ask 309; not committed)*
-
-**"Paid algorithms course ($5); its terms forbid reuse- Is it required? I can get a book" / "& Above each and everypoint approved build it" - point-in-time recovery, the version check on every edit, and "How it works" pages in Help** *(deploy/ + engines/ + internal/server/ + public/ + KB + guides, ask 305; not committed)*
-
-**"Fix open items" - what ask 298 left open: a stale dashboard load, the emailed dashboard's read check and % format, the code map** *(engines/ + internal/server/ + public/ + guides, ask 307; not committed)*
-
-**"Not alllowing me to create new product type" / "I can't any product detail. I want to see everything expaned design number, comb id , color and all attrubute price" - a picker offers "+ Create" beside close matches, and the item grid keeps room for its lines** *(public/ + guides, asks 303 and 304; not committed)*
 

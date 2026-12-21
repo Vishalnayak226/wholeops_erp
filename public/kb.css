@@ -47,10 +47,10 @@
   right: 0;
   top: calc(100% + 4px);
   z-index: 20;
-  background: var(--panel-bg);
+  background: var(--panel-raised);
   border: 1px solid var(--border-color);
   border-radius: 8px;
-  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.12);
+  box-shadow: var(--shadow-pop);
   max-height: 320px;
   overflow-y: auto;
 }

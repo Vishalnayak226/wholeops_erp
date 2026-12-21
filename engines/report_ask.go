@@ -2428,8 +2428,9 @@ func (q *askQuery) answerSearch(a *AskAnswer) {
 	}
 	var hits []hit
 	modules := map[string]bool{}
+	access, accessErr := ReportAccessFor(q.tenantID, q.role) // 617.1: what the role reads
 	for _, def := range ListReportDefinitions() {
-		if len(terms) == 0 || !ReportAllowedForRole(def, q.role) {
+		if len(terms) == 0 || accessErr != nil || !access.Allows(def) {
 			continue
 		}
 		label, question := askNormalise(def.Label), askNormalise(def.Question+" "+def.Description)

@@ -119,7 +119,8 @@ function detailsSection(p) {
   const host = s.querySelector('.pp-section-body');
   const items = p.product_items || [];
   const fields = p.fields || [];
-  host.innerHTML = `${fields.length ? fields.map((f, i) => fieldRow(f, i, items.length)).join('') : '<p class="pp-done">All filled.</p>'}
+  // 612.2: the fields already filled follow the ones still to fill, so every field the category needs is seen.
+  host.innerHTML = `${fields.some(f => !f.filled) ? '' : '<p class="pp-done">All filled.</p>'}${fields.map((f, i) => fieldRow(f, i, items.length)).join('')}
     <div class="table-wrapper"><table class="pp-table"><thead><tr><th>Combination</th><th>Name</th><th>Complete</th><th>Missing</th></tr></thead><tbody>
       ${items.map(it => `<tr><td><button type="button" class="pp-link" data-pp-item="${esc(it.code)}">${esc(it.code)}</button></td><td>${esc(it.name)}</td>
         <td>${esc(Math.round(it.score || 0))}%</td><td>${esc((it.missing || []).map(m => CORE_LABELS[m] || m).join(', ') || '-')}</td></tr>`).join('')}
@@ -152,17 +153,23 @@ function fieldRow(f, i, total) {
   } else {
     control = `<div class="pp-inline">${f.items.map(c => `<button type="button" class="btn btn-outline btn-sm" data-pp-item="${esc(c)}">${esc(c)}</button>`).join('')}</div>`;
   }
-  return `<div class="pp-field" data-pp-field="${i}"><div class="pp-field-head"><b>${esc(label)}</b><span class="pp-scope">${esc(scope)}</span></div>${control}</div>`;
+  // 612.2: the channels whose field mapping needs it, and whether it is already filled.
+  const tags = [scope, (f.channels || []).join(', '), f.filled ? (f.value ? 'Filled' : 'Filled · varies') : ''].filter(Boolean);
+  return `<div class="pp-field" data-pp-field="${i}"><div class="pp-field-head"><b>${esc(label)}</b>${tags.map(t => `<span class="pp-scope">${esc(t)}</span>`).join('')}</div>${control}</div>`;
 }
 
 // The value box follows the attribute's type, as on the Workbench (146.5.11).
+// 612.2: a filled field opens on its value.
 function valueControl(f) {
   const opts = String(f.options || '').split(',').map(x => x.trim()).filter(Boolean);
-  if (f.type === 'Yes / No') return `<select class="form-select" data-pp-value aria-label="${esc(f.label)}"><option value="">-</option><option>Yes</option><option>No</option></select>`;
-  if (opts.length) return `<select class="form-select" data-pp-value aria-label="${esc(f.label)}"${f.type === 'Multi-select' ? ` multiple size="${Math.min(4, opts.length)}"` : ''}>${f.type === 'Multi-select' ? '' : '<option value="">-</option>'}${opts.map(o => `<option>${esc(o)}</option>`).join('')}</select>`;
-  if (f.type === 'Long text') return `<textarea class="form-input" rows="2" data-pp-value aria-label="${esc(f.label)}"></textarea>`;
+  const now = String(f.value || '');
+  const picked = new Set(now.split(',').map(x => x.trim()));
+  const opt = (o) => `<option${picked.has(o) ? ' selected' : ''}>${esc(o)}</option>`;
+  if (f.type === 'Yes / No') return `<select class="form-select" data-pp-value aria-label="${esc(f.label)}"><option value="">-</option>${opt('Yes')}${opt('No')}</select>`;
+  if (opts.length) return `<select class="form-select" data-pp-value aria-label="${esc(f.label)}"${f.type === 'Multi-select' ? ` multiple size="${Math.min(4, opts.length)}"` : ''}>${f.type === 'Multi-select' ? '' : '<option value="">-</option>'}${opts.map(opt).join('')}</select>`;
+  if (f.type === 'Long text') return `<textarea class="form-input" rows="2" data-pp-value aria-label="${esc(f.label)}">${esc(now)}</textarea>`;
   const type = f.type === 'Number' ? 'number' : f.type === 'Date' ? 'date' : f.type === 'URL' ? 'url' : 'text';
-  return `<input class="form-input" type="${type}" data-pp-value aria-label="${esc(f.label)}">`;
+  return `<input class="form-input" type="${type}" data-pp-value aria-label="${esc(f.label)}" value="${esc(now)}">`;
 }
 
 function wireField(row, f, p) {

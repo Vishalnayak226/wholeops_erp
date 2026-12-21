@@ -20,6 +20,8 @@ verification_scope: metadata and lifecycle classification; domain acceptance pen
 
 A metadata-driven, pluggable, ledger-backed Enterprise Resource Planning (ERP) system serving retail checkout, warehouses, and e-commerce. Backend is a single Go binary; database is PostgreSQL with schema-per-tenant isolation; frontend is a vanilla JS SPA served as static files.
 
+To fix or change something, start with **[AGENTS.md](AGENTS.md)**: where to look, how to test and how to record the change, for any AI tool or developer.
+
 ## Project Structure
 
 The rules for where things live and how they are named are in **[CONTRIBUTING.md](CONTRIBUTING.md)**, the project constitution. A test (`internal/repolayout`) fails the build when a file breaks them.

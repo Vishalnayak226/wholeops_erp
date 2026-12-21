@@ -216,6 +216,64 @@ func handleMFAReenrollCancel(w http.ResponseWriter, r *http.Request) {
 	_ = json.NewEncoder(w).Encode(map[string]string{"status": "success"})
 }
 
+// clearMFAEnrollment removes everything that makes up a user's two-factor in
+// one transaction: the authenticator secret (active and pending), recovery
+// codes, remembered browsers (Stage 125.8) and passkeys (49.2.3). Shared by an
+// admin's Reset 2FA and a user's own Turn off (606.2), so both clear the same.
+func clearMFAEnrollment(schema, userID string) error {
+	tx, err := db.DB.Begin()
+	if err != nil {
+		return err
+	}
+	defer func() { _ = tx.Rollback() }()
+	for _, stmt := range []string{
+		`UPDATE %s.users SET mfa_enabled = FALSE, mfa_secret = NULL, mfa_pending_secret = NULL WHERE id = $1`,
+		`DELETE FROM %s.mfa_recovery_codes WHERE user_id = $1`,
+		`DELETE FROM %s.mfa_trusted_devices WHERE user_id = $1`,
+		`DELETE FROM %s.user_passkeys WHERE user_id = $1`,
+	} {
+		if _, err := tx.Exec(fmt.Sprintf(stmt, schema), userID); err != nil {
+			return err
+		}
+	}
+	return tx.Commit()
+}
+
+// handleMFATurnOff lets a signed-in user switch off their own two-factor
+// (606.2, owner: "user can disable by them self"), after their password. It
+// is refused when their role must use it (Admin, Super Admin) or the client
+// has set Two-factor for sensitive actions to Required.
+func handleMFATurnOff(w http.ResponseWriter, r *http.Request) {
+	var req struct {
+		Password string `json:"password"`
+	}
+	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+		writeAPIErrorGeneric(w, r, http.StatusUnprocessableEntity, "Invalid request payload")
+		return
+	}
+	tenantID := r.Header.Get("Resolved-Tenant-ID")
+	userID := r.Header.Get("Resolved-User-ID")
+	username := r.Header.Get("Resolved-Username")
+	if !engines.CanTurnOffOwnMFA(tenantID, r.Header.Get("Resolved-Role")) {
+		writeAPIErrorGeneric(w, r, http.StatusForbidden, "Two-factor is required for your account.")
+		return
+	}
+	if !verifyOwnPassword(w, r, tenantID, userID, req.Password) {
+		return
+	}
+	schema, err := db.GetTenantSchema(tenantID)
+	if err != nil {
+		writeAPIErrorGeneric(w, r, http.StatusInternalServerError, err.Error())
+		return
+	}
+	if err := clearMFAEnrollment(schema, userID); err != nil {
+		writeAPIErrorGeneric(w, r, http.StatusInternalServerError, "Could not turn off two-factor")
+		return
+	}
+	engines.LogAuditEventCtx(r.Context(), tenantID, username, "PROFILE", "MFA_TURNED_OFF", "Two-factor turned off by the user")
+	_ = json.NewEncoder(w).Encode(map[string]string{"status": "success"})
+}
+
 // handleSetUserSupplier links a Supplier login to the Vendor it speaks for
 // (Stage 26.4.10). Without this there is no way to finish creating a supplier
 // account from inside the app at all - the column would have to be set by
@@ -316,35 +374,7 @@ func handleAdminResetUserMFA(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	tx, err := db.DB.Begin()
-	if err != nil {
-		writeAPIErrorGeneric(w, r, http.StatusInternalServerError, "Failed to reset MFA")
-		return
-	}
-	defer func() { _ = tx.Rollback() }()
-
-	if _, err := tx.Exec(fmt.Sprintf(
-		`UPDATE %s.users SET mfa_enabled = FALSE, mfa_secret = NULL, mfa_pending_secret = NULL WHERE id = $1`, schema), targetID); err != nil {
-		writeAPIErrorGeneric(w, r, http.StatusInternalServerError, "Failed to reset MFA")
-		return
-	}
-	if _, err := tx.Exec(fmt.Sprintf(
-		`DELETE FROM %s.mfa_recovery_codes WHERE user_id = $1`, schema), targetID); err != nil {
-		writeAPIErrorGeneric(w, r, http.StatusInternalServerError, "Failed to reset MFA")
-		return
-	}
-	// Stage 125.8: a reset means the authenticator is gone - every browser
-	// remembered with it asks for the new code.
-	if _, err := tx.Exec(fmt.Sprintf(`DELETE FROM %s.mfa_trusted_devices WHERE user_id = $1`, schema), targetID); err != nil {
-		writeAPIErrorGeneric(w, r, http.StatusInternalServerError, "Failed to reset MFA")
-		return
-	}
-	// 49.2.3: a lost device may hold a passkey; it goes with the reset.
-	if _, err := tx.Exec(fmt.Sprintf(`DELETE FROM %s.user_passkeys WHERE user_id = $1`, schema), targetID); err != nil {
-		writeAPIErrorGeneric(w, r, http.StatusInternalServerError, "Failed to reset MFA")
-		return
-	}
-	if err := tx.Commit(); err != nil {
+	if err := clearMFAEnrollment(schema, targetID); err != nil {
 		writeAPIErrorGeneric(w, r, http.StatusInternalServerError, "Failed to reset MFA")
 		return
 	}

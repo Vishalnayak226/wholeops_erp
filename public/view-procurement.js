@@ -378,7 +378,7 @@ function newPODraft() {
 // entry, so Back returns to the list; poDraft keeps a half-typed PO across a
 // look at the list. This screen re-renders per page (txnOnPage).
 let poPage = 'history';
-txnOnPage('po-composer', () => renderView('purchase-orders'));
+txnOnPage('po-composer', () => renderView(poRoute()));
 
 window.showPOPage = function(page) {
   window.txnShowPane(`po-composer:${page === 'new' ? 'new' : 'history'}`);
@@ -395,19 +395,40 @@ window.newPurchaseOrder = function() {
 // detour (Edit store) can name its way back ("Back to Purchase Orders").
 function poPageHead(count) {
   const editing = poDraft && poDraft.id;
-  return txnPageTitle({ screen: 'po-composer', title: 'Purchase Orders', count,
-    page: editing ? `Edit ${escapeHTMLText(poDraft.po_number || poDraft.id)}` : 'New purchase order' });
+  return txnPageTitle({ screen: 'po-composer', title: poMode ? 'Company use POs' : 'Purchase Orders', count,
+    page: editing ? `Edit ${escapeHTMLText(poDraft.po_number || poDraft.id)}` : poMode ? 'New Company use PO' : 'New purchase order' });
 }
 
 // 578.5: the list is paged on the server; To receive is Home's number.
 const PO_VIEWS = { all: {}, receive: { status: ['Approved', 'Partially Received'] }, approval: { status: 'Pending Approval' }, draft: { status: 'Draft' } };
 const poList = txnListState();
 
+// 618.1: Company use POs (laptops, furniture, office items) have a page of
+// their own - the same screen, its own list, title and New; the Purchase Orders
+// list leaves them out. poMode is the page the screen is on, poRoute its view.
+const PO_COMPANY_USE = 'Company use';
+const cpoList = txnListState();
+let poMode = '';
+const poRoute = () => (poMode === PO_COMPANY_USE ? 'company-purchase-orders' : 'purchase-orders');
+const poCurList = () => (poMode === PO_COMPANY_USE ? cpoList : poList);
+const poKindFilter = () => (poMode === PO_COMPANY_USE ? { po_kind: PO_COMPANY_USE } : { po_kind__not: PO_COMPANY_USE });
+
 async function renderPurchaseOrdersView(container) {
+  poMode = '';
+  return renderPOScreen(container);
+}
+
+async function renderCompanyPurchaseOrdersView(container) {
+  poMode = PO_COMPANY_USE;
+  return renderPOScreen(container);
+}
+
+async function renderPOScreen(container) {
   // 446.1: a sign-out and in on this page since: the PO is the new person's kept one.
   const who = globalThis.keepWho?.() || '';
   if (who !== poDraftWho) { poDraft = poKept(); poPreview = null; poDraftWho = who; }
   if (!poDraft) poDraft = newPODraft();
+  if (!poDraft.id && !poHasWork(poDraft)) poDraft.po_kind = poMode; // 618.1: a fresh New takes its page's type
   globalThis.keepWorkOf?.('po', () => (poHasWork(poDraft) ? poDraft : null));
   poPage = txnPageOf('po-composer', 'history');
 
@@ -433,13 +454,14 @@ async function renderPurchaseOrdersView(container) {
   // 234.1: a revisit draws the last list at once and refreshes it behind,
   // redrawing only if it changed. The copy is used only under the same sign-in
   // and with no write since (apiWriteSeq), so a save never shows an old status.
-  txnListLink(poList, 'purchase-orders', Object.keys(PO_VIEWS));
-  const asked = JSON.stringify(poList);
+  const list = poCurList();
+  txnListLink(list, poRoute(), Object.keys(PO_VIEWS));
+  const asked = JSON.stringify([poMode, list]);
   const fetchOrders = async () => {
     const seq = apiWriteSeq;
     const tok = localStorage.getItem('erp_token');
     // 267.11: last change first - in id order a new PO sat below the first rows drawn, and past 500 never came.
-    const page = await txnLoadList('PurchaseOrder', poList, { filters: PO_VIEWS[poList.view] });
+    const page = await txnLoadList('PurchaseOrder', list, { filters: { ...PO_VIEWS[list.view], ...poKindFilter() } });
     const key = JSON.stringify(page);
     if (!page.error && seq === apiWriteSeq) poListLast = { page, key, seq, tok, asked };
     return { page, key };
@@ -462,19 +484,19 @@ function drawPOList(screen, page) {
   screen.innerHTML = `<div class="txn-bar">${poPageHead(ordersLoadFailed ? undefined : txnListCount(page))}${txnContext()}
     <div class="txn-actions txn-landing-only">
       ${columnsButtonHTML('po-columns-btn')}
-      ${canCreateDoctype('PurchaseOrder') ? `<button type="button" class="btn btn-outline" ${actionAttrs('txnShowPane', ['po-composer:upload'])}>Upload from Excel</button>` : ''}
+      ${canCreateDoctype('PurchaseOrder') && !poMode ? `<button type="button" class="btn btn-outline" ${actionAttrs('txnShowPane', ['po-composer:upload'])}>Upload from Excel</button>` : ''}
       <button type="button" class="btn btn-outline" ${actionAttrs('showPOOverdue', [])}>Overdue lines</button>
-      <button type="button" class="btn btn-primary" ${actionAttrs('newPurchaseOrder', [])}>+ New Purchase Order</button></div></div>`;
-  if (state.modules.enabled?.has('wholesale')) import('./view-wholesale.js' + new URL(import.meta.url).search).then(m => m.addWholesaleButton(screen.querySelector('.txn-actions'), 'Drop-ship shipments', m.openDropShipConfirm)).catch(() => {}); // 148.32
+      <button type="button" class="btn btn-primary" ${actionAttrs('newPurchaseOrder', [])}>${poMode ? '+ New Company use PO' : '+ New Purchase Order'}</button></div></div>`;
+  if (state.modules.enabled?.has('wholesale') && !poMode) import('./view-wholesale.js' + new URL(import.meta.url).search).then(m => m.addWholesaleButton(screen.querySelector('.txn-actions'), 'Drop-ship shipments', m.openDropShipConfirm)).catch(() => {}); // 148.32
   const panel = document.createElement('div');
   panel.className = 'txn-grid';
   // BLD-036: the New tab still works even if this list failed to load, so
   // this stays a partial-section message rather than a full renderErrorPanel
   // takeover - but it used to have no way back short of navigating away.
   let html = ordersLoadFailed
-    ? `<p class="s-89ffe3">Failed to load existing purchase orders. <button class="btn btn-outline btn-sm" ${actionAttrs('renderView', ['purchase-orders'])}>Try Again</button></p>`
+    ? `<p class="s-89ffe3">Failed to load existing purchase orders. <button class="btn btn-outline btn-sm" ${actionAttrs('renderView', [poRoute()])}>Try Again</button></p>`
     : '';
-  if (!ordersLoadFailed) html += txnListBar(poList, page, [['all', 'All orders'], ['receive', 'To receive'], ['approval', 'Waiting for approval'], ['draft', 'Drafts']], 'PO number');
+  if (!ordersLoadFailed) html += txnListBar(poCurList(), page, [['all', 'All orders'], ['receive', 'To receive'], ['approval', 'Waiting for approval'], ['draft', 'Drafts']], 'PO number');
   html += `
     <div class="table-wrapper">
     <table>
@@ -494,7 +516,7 @@ function drawPOList(screen, page) {
       <tbody>
   `;
   if (orders.length === 0) {
-    html += `<tr><td colspan="9" class="s-306094">${ordersLoadFailed ? 'Not loaded.' : poList.view === 'all' && !poList.q ? 'No purchase orders yet.' : 'Nothing here.'}</td></tr>`;
+    html += `<tr><td colspan="9" class="s-306094">${ordersLoadFailed ? 'Not loaded.' : poCurList().view === 'all' && !poCurList().q ? 'No purchase orders yet.' : 'Nothing here.'}</td></tr>`;
   }
   // 234.4: the first LIST_FIRST_ROWS rows draw with the screen, the rest on scroll (app.js drawRestOfRows).
   const rowHTML = po => {
@@ -530,6 +552,7 @@ function drawPOList(screen, page) {
             (po.status === 'Approved' || po.status === 'Closed') && { label: 'Balance', act: ['showPOBalance', [po.id]] },
             live && { label: 'Edit', act: ['amendPurchaseOrder', [po.id]] },
             canCreateDoctype('PurchaseOrder') && { label: 'Copy', title: 'A new PO with the same vendor, terms and lines', act: ['copyPurchaseOrder', [po.id]] },
+            canCreateDoctype('PurchaseOrder') && po.status !== 'Draft' && po.status !== 'Cancelled' && { label: 'Order again', title: 'Stock and suggested qty for these items', act: ['reorderFromPO', [po.id]] }, // 619.1
             { label: 'Print', act: ['printPurchaseOrder', [po.id]] },
             (po.status === 'Approved' || po.status === 'Closed') && { label: 'Stickers', act: ['stickersForPO', [po.id]] },
             po.status !== 'Cancelled' && lineCount > 0 && { label: 'Images', act: ['openPOImages', [po.id]] },
@@ -550,7 +573,7 @@ function drawPOList(screen, page) {
   drawRestOfRows(panel.querySelector('tbody'), orders.slice(LIST_FIRST_ROWS), rowHTML);
   // The walk found Source requisition blank on every row: off unless chosen.
   wireColumns(panel.querySelector('table'), screen.querySelector('#po-columns-btn'), 'purchase-orders', ['Source requisition']);
-  txnWireListBar(panel, poList, () => renderView('purchase-orders'));
+  txnWireListBar(panel, poCurList(), () => renderView(poRoute()));
 }
 
 // Stage 95: a PO's Images page - its designs and Combination IDs with their
@@ -597,7 +620,7 @@ window.deletePurchaseOrder = async function(poId, poNumber) {
   if (!res.ok) { await showApiError(res, 'Failed to delete the purchase order.', 'Delete Purchase Order'); return; }
   if (poDraft && poDraft.id === poId) { poDraft = newPODraft(); poPreview = null; globalThis.keepWorkNow?.(); }
   showToast(`Purchase order ${poNumber} deleted.`);
-  renderView('purchase-orders');
+  renderView(poRoute());
 };
 
 // Stage 73.2.4 (D05): one view of a PO end to end - ordered, received,
@@ -691,7 +714,7 @@ window.showPOBalance = async function(poId) {
     const out = await r.json();
     close();
     await showCustomAlert(`PO ${rec.po_number} closed: ${n(out.closed_units)} open unit(s) closed.${(out.claims || []).length ? ` Claim${out.claims.length === 1 ? '' : 's'} raised for the rejected / damaged goods: ${out.claims.join(', ')} (Procurement → Purchase Return, post to send them back).` : ''}`, 'Short-close');
-    renderView('purchase-orders');
+    renderView(poRoute());
   }));
 };
 
@@ -808,7 +831,7 @@ window.newPOFromContract = function(contract, vendor, location) {
   Object.assign(poDraft, { contract, vendor: vendor || '', location: location || '' });
   poPreview = null;
   if (document.getElementById('po-composer')) showPOPage('new');
-  else Promise.resolve(renderView('purchase-orders')).then(() => showPOPage('new'));
+  else Promise.resolve(renderView(poRoute())).then(() => showPOPage('new'));
 };
 
 // 551.1: Guide's purchase order - the New page with the vendor, store and lines
@@ -818,7 +841,9 @@ window.newPOWith = async function(values, save) {
   if (poHasWork(poDraft) && !await showCustomConfirm('A purchase order is half typed. Replace it?', 'New purchase order')) return;
   poDraft = Object.assign(newPODraft(), values);
   poPreview = null;
-  if (currentView !== 'purchase-orders') { await renderView('purchase-orders'); setActiveMenu('menu-purchase-orders'); }
+  // 619.1: the Re-order page passes po_kind, so a Company use PO opens on its own page.
+  const route = values.po_kind === PO_COMPANY_USE ? 'company-purchase-orders' : 'purchase-orders';
+  if (currentView !== route) { await renderView(route); setActiveMenu(route === 'purchase-orders' ? 'menu-purchase-orders' : 'menu-company-purchase-orders'); }
   showPOPage('new');
   const until = Date.now() + 5000;
   while (!document.querySelector('#view-root #po-create-btn') && Date.now() < until) await new Promise(r => setTimeout(r, 50));
@@ -947,6 +972,7 @@ function renderPOComposer(panel) {
         <select id="po-kind" class="form-input">
           <option value="">Goods</option>
           <option value="Service"${d.po_kind === 'Service' ? ' selected' : ''}>Service</option>
+          <option value="Company use"${d.po_kind === 'Company use' ? ' selected' : ''}>Company use</option>
         </select>
       </div>
       <div class="form-group">
@@ -2921,6 +2947,21 @@ window.amendPurchaseOrder = async function(poId, { copy = false } = {}) {
 
 window.copyPurchaseOrder = (poId) => window.amendPurchaseOrder(poId, { copy: true });
 
+// 619.1: Order again - the Re-order page with this PO's vendor, store and lines ticked.
+window.reorderFromPO = async function(poId) {
+  const res = await apiFetch(`/api/v1/doc/PurchaseOrder/${encodeURIComponent(poId)}`);
+  if (!res) return;
+  if (!res.ok) { await showApiError(res, 'The purchase order could not be read.', 'Order again'); return; }
+  const po = await res.json();
+  let lines = [];
+  try { lines = JSON.parse(po.items || '[]'); } catch (_) { lines = []; }
+  const preset = { vendor: po.vendor_id || po.vendor || '', store: po.target_warehouse || po.location || '',
+    kind: po.po_kind === PO_COMPANY_USE ? PO_COMPANY_USE : '', lines: Object.fromEntries(lines.filter(l => l.sku).map(l => [l.sku, Number(l.qty) || 0])) };
+  try { sessionStorage.setItem('erp-reorder-preset', JSON.stringify(preset)); } catch (_) { /* storage can be disabled */ }
+  await renderView('reorder');
+  setActiveMenu('menu-reorder');
+};
+
 // 484.3 (the owner: "I need PO cancelation. It should work" / "If partial grn
 // done, partal PO can be closed. Once GRN done can't do anything"): Cancel on
 // the list, with a reason. Nothing received: the PO is cancelled. Part
@@ -2955,7 +2996,7 @@ window.cancelPurchaseOrder = async function(poId, poNumber) {
   } else {
     showToast(`PO ${poNumber} cancelled`, { variant: 'success' });
   }
-  renderView('purchase-orders');
+  renderView(poRoute());
 };
 
 // ---------------------------------------------------------------------------
@@ -2979,11 +3020,11 @@ window.printPurchaseOrder = async function(poId) {
 // never needs a vendor email (92.4).
 window.sendPurchaseOrderToVendor = async function(poId) {
   const m = await tradeDocsReady;
-  await m.openSendDocument('VendorPO', poId, { onDone: () => renderView('purchase-orders') });
+  await m.openSendDocument('VendorPO', poId, { onDone: () => renderView(poRoute()) });
 };
 
 async function submitPOForApproval(documentId) {
-  if (await sendPOForApproval(documentId)) renderView('purchase-orders');
+  if (await sendPOForApproval(documentId)) renderView(poRoute());
 }
 
 async function sendPOForApproval(documentId) {
@@ -5081,4 +5122,4 @@ async function cancelPurchaseReturn(id) {
   renderView('purchase-returns');
 }
 
-export { billChargeEntryRow, showChargeLinesRow, renderApprovalsView, decideApproval, decideApprovalInner, newPODraft, renderPurchaseOrdersView, renderPOComposer, renderPOLines, schedulePOPreview, runPOPreview, poDraftPayload, renderPOSupplyBanner, renderPOTotals, savePurchaseOrder, savePurchaseOrderInner, submitPOForApproval, submitDocForApproval, submitQualityInspectionForApproval, sendSubcontractOrder, receiveSubcontractOrder, mergeCustomerRow, renderGRNWorkbenchView, renderGRNLinesList, lookupGRNBarcode, addGRNLine, populateGRNBatchRow, loadGRNItemsFromPO, loadGRNItemsFromPOInner, loadGRNItemsFromASN, createGRN, createGRNInner, renderASNView, renderASNLinesList, addASNLine, createASN, createASNInner, renderPurchaseReturnsView, loadPurchaseReturnLines, savePurchaseReturn, postPurchaseReturn, submitPurchaseReturnForApproval, cancelPurchaseReturn };
+export { billChargeEntryRow, showChargeLinesRow, renderApprovalsView, decideApproval, decideApprovalInner, newPODraft, renderPurchaseOrdersView, renderCompanyPurchaseOrdersView, renderPOComposer, renderPOLines, schedulePOPreview, runPOPreview, poDraftPayload, renderPOSupplyBanner, renderPOTotals, savePurchaseOrder, savePurchaseOrderInner, submitPOForApproval, submitDocForApproval, submitQualityInspectionForApproval, sendSubcontractOrder, receiveSubcontractOrder, mergeCustomerRow, renderGRNWorkbenchView, renderGRNLinesList, lookupGRNBarcode, addGRNLine, populateGRNBatchRow, loadGRNItemsFromPO, loadGRNItemsFromPOInner, loadGRNItemsFromASN, createGRN, createGRNInner, renderASNView, renderASNLinesList, addASNLine, createASN, createASNInner, renderPurchaseReturnsView, loadPurchaseReturnLines, savePurchaseReturn, postPurchaseReturn, submitPurchaseReturnForApproval, cancelPurchaseReturn };

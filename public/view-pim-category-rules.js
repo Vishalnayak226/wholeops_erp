@@ -15,7 +15,9 @@ const idOf = r => r.code || r.id;
 const catName = c => c.name || idOf(c);
 
 export async function renderCategoryRules(container) {
-  const [cats, attrs, rules] = await Promise.all([loadList('Category'), loadList('ProductAttributeDef'), loadList('CategoryAttributeRule')]);
+  // 612.2: each field's channel mapping too, so a category shows its fields and where each one goes.
+  const [cats, attrs, rules, fieldMaps, channels] = await Promise.all([loadList('Category'), loadList('ProductAttributeDef'), loadList('CategoryAttributeRule'),
+    loadList('ChannelFieldMap'), loadList('Channel')]);
   const { txnPagedSection, txnRestorePane, txnDone } = await import('./txn-screen.js' + new URL(import.meta.url).search);
   const root = document.createElement('div');
   root.id = 'pim-category-rules';
@@ -23,6 +25,8 @@ export async function renderCategoryRules(container) {
 
   const catById = Object.fromEntries(cats.map(c => [idOf(c), c]));
   const attrLabel = id => { const a = attrs.find(x => idOf(x) === id); return a ? (a.label || id) : id; };
+  const channelName = id => { const c = channels.find(x => idOf(x) === id); return c ? catName(c) : id; };
+  const goesTo = attr => fieldMaps.filter(m => m.source_field === attr).map(m => `${channelName(m.channel)}: ${m.target_field}`).join(' · ');
   const selected = (() => { try { return sessionStorage.getItem('pim-cat-rules-cat') || ''; } catch (e) { return ''; } })();
 
   const form = document.createElement('div');
@@ -45,8 +49,8 @@ export async function renderCategoryRules(container) {
     <div class="form-group"><label class="form-label" for="pcr-pick">Category</label>
       <select id="pcr-pick" class="form-input">${cats.length === 0 ? '<option value="">No categories</option>' : cats.map(c => `<option value="${escapeHTMLText(idOf(c))}"${idOf(c) === selected ? ' selected' : ''}>${escapeHTMLText(catName(c))}</option>`).join('')}</select></div>
     <div class="table-wrapper"><table>
-      <thead><tr><th>Attribute</th><th>Rule</th><th>Default</th><th>Source</th><th>Actions</th></tr></thead>
-      <tbody id="pcr-body"><tr><td colspan="5" class="text-muted">Loading…</td></tr></tbody>
+      <thead><tr><th>Attribute</th><th>Rule</th><th>Default</th><th>Source</th><th>Goes to</th><th>Actions</th></tr></thead>
+      <tbody id="pcr-body"><tr><td colspan="6" class="text-muted">Loading…</td></tr></tbody>
     </table></div>`;
 
   root.appendChild(txnPagedSection({ id: 'pim-cat-rules', title: 'Category rules', page: 'New rule', count: rules.length, newLabel: 'New rule', form, list }));
@@ -57,17 +61,17 @@ export async function renderCategoryRules(container) {
   const refresh = async () => {
     const cat = root.querySelector('#pcr-pick').value;
     try { sessionStorage.setItem('pim-cat-rules-cat', cat); } catch (e) { /* optional */ }
-    if (!cat) { body.innerHTML = '<tr><td colspan="5" class="text-muted">None yet</td></tr>'; return; }
+    if (!cat) { body.innerHTML = '<tr><td colspan="6" class="text-muted">None yet</td></tr>'; return; }
     const res = await apiFetch(`/api/v1/pim/category-rules?category=${encodeURIComponent(cat)}`);
-    if (!res || !res.ok) { body.innerHTML = '<tr><td colspan="5" class="text-muted">Could not load</td></tr>'; return; }
+    if (!res || !res.ok) { body.innerHTML = '<tr><td colspan="6" class="text-muted">Could not load</td></tr>'; return; }
     const out = (await res.json()).rules || [];
     body.innerHTML = out.length === 0
-      ? '<tr><td colspan="5" class="text-muted">None yet</td></tr>'
+      ? '<tr><td colspan="6" class="text-muted">None yet</td></tr>'
       : out.map(r => {
         const own = !r.inherited ? ownRule(cat, r.attribute) : null;
         const from = r.inherited ? `from ${escapeHTMLText(catName(catById[r.from] || { name: r.from }))}` : 'This category';
         return `<tr><td>${escapeHTMLText(r.label || attrLabel(r.attribute))}</td><td><span class="badge badge-secondary">${escapeHTMLText(r.rule)}</span></td>
-          <td>${escapeHTMLText(r.default_value || '')}</td><td>${from}</td>
+          <td>${escapeHTMLText(r.default_value || '')}</td><td>${from}</td><td>${escapeHTMLText(goesTo(r.attribute)) || '-'}</td>
           <td>${own ? `<button class="action-btn action-btn-danger" data-pcr-remove="${escapeHTMLText(idOf(own))}">Remove</button>` : ''}</td></tr>`;
       }).join('');
   };

@@ -401,8 +401,9 @@ function formatOMSLag(seconds) {
   return `${Math.floor(value / 86400)}d`;
 }
 
-async function showOMSChannelSetup(button, host) {
-  const channel = button.getAttribute('data-channel-setup');
+// 612.1: PIM › Channels' channel page passes the channel itself.
+export async function showOMSChannelSetup(button, host) {
+  const channel = typeof button === 'string' ? button : button.getAttribute('data-channel-setup');
   const res = await apiFetch(`/api/v1/marketplace/channels/${encodeURIComponent(channel)}/setup-check`);
   if (!res || !res.ok) { if (res) await showApiError(res, 'Could not check the setup.'); return; }
   const c = await res.json();
@@ -414,7 +415,7 @@ async function showOMSChannelSetup(button, host) {
   panel.innerHTML = `<strong>${escapeHTMLText(c.channel)} (${escapeHTMLText(c.platform)})</strong>
     <span class="badge ${c.ready ? 'badge-success' : 'badge-warning'} s-391ef1">${c.ready ? 'Ready to connect' : 'Not ready'}</span>
     ${c.problem ? `<div class="s-c782c5">${escapeHTMLText(c.problem)}</div>` : ''}
-    ${(c.fields || []).length ? `<table class="s-8a77e5"><thead><tr><th>Needs</th><th>Saved</th><th>Where to find it</th></tr></thead><tbody>${c.fields.map(f => `<tr><td>${escapeHTMLText(f.label)}</td><td>${f.set ? '✓' : '—'}</td><td>${escapeHTMLText(f.where)}</td></tr>`).join('')}</tbody></table>` : ''}
+    ${(c.fields || []).length ? `<div class="table-wrapper"><table class="s-8a77e5"><thead><tr><th>Needs</th><th>Saved</th><th>Where to find it</th></tr></thead><tbody>${c.fields.map(f => `<tr><td>${escapeHTMLText(f.label)}</td><td>${f.set ? '✓' : '—'}</td><td>${escapeHTMLText(f.where)}</td></tr>`).join('')}</tbody></table></div>` : ''}
     ${(c.steps || []).length ? `<ol class="s-cf7c0b">${c.steps.map(s => `<li>${escapeHTMLText(s)}</li>`).join('')}</ol>` : ''}
     ${c.last_status ? `<div class="text-muted s-fe7b49">Last sync: ${escapeHTMLText(c.last_status)} ${escapeHTMLText(c.last_sync_at || '')}${c.last_error ? ' - ' + escapeHTMLText(c.last_error) : ''}</div>` : ''}`;
   host.appendChild(panel);

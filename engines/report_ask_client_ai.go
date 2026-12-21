@@ -85,8 +85,9 @@ func (q *askQuery) askAIReports() ([]ReportDefinition, map[string]ReportDefiniti
 	var list []ReportDefinition
 	byID := map[string]ReportDefinition{}
 	modules := map[string]bool{}
+	access, accessErr := ReportAccessFor(q.tenantID, q.role) // 617.1: what the role reads
 	for _, def := range ListReportDefinitions() {
-		if !ReportAllowedForRole(def, q.role) {
+		if accessErr != nil || !access.Allows(def) {
 			continue
 		}
 		on, seen := modules[def.ModuleKey]

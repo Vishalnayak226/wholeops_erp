@@ -63,13 +63,20 @@ type assetDepPlan struct {
 	// planned on; each reset is the charge from month idx on.
 	baseCost int64
 	rebases  []assetDepRebase
+	// 618.3 and 618.4 (asset_depreciation_methods.go): a low-value asset is
+	// written off in month 1; a WDV asset charges wdvRate % a year on its
+	// written-down value, month i's charge at wdv[i-1].
+	lowValue bool
+	wdvRate  float64
+	wdv      []int64
 }
 
 // assetDepRebase is one reset of the depreciation base (170.7): from month idx
-// the charge is per, and the last month of the life takes last.
+// the charge is per, and the last month of the life takes last. book is the
+// book value it reset to, which a WDV plan restarts from (618.4).
 type assetDepRebase struct {
-	idx       int
-	per, last int64
+	idx             int
+	per, last, book int64
 }
 
 // assetCostPaise is what capitalisation debits (or debited) to 1400, the
@@ -105,15 +112,23 @@ func assetDepreciationPlan(data map[string]interface{}, capDate string) (assetDe
 			m, _ := raw.(map[string]interface{})
 			idx, per, last := int(numFromInterface(m["idx"])), int64(numFromInterface(m["per"])), int64(numFromInterface(m["last"]))
 			if idx > 0 {
-				plan.rebases = append(plan.rebases, assetDepRebase{idx: idx, per: per, last: last})
+				plan.rebases = append(plan.rebases, assetDepRebase{idx: idx, per: per, last: last, book: int64(numFromInterface(m["book"]))})
 			}
 		}
+	}
+	if data["low_value_writeoff"] == true {
+		plan.lowValue, plan.months = true, 1
+	} else if r := numFromInterface(data["wdv_rate"]); strField(data, "depreciation_method") == assetMethodWDV && r > 0 && r < 100 {
+		plan.wdvRate = r
 	}
 	t, err := time.Parse("2006-01-02", capDate)
 	if err != nil || plan.months <= 0 || plan.costPaise <= 0 {
 		return plan, false
 	}
 	plan.start = time.Date(t.Year(), t.Month(), 1, 0, 0, 0, 0, time.UTC)
+	if plan.wdvRate > 0 {
+		plan.wdv = plan.wdvSchedule()
+	}
 	return plan, true
 }
 
@@ -123,6 +138,12 @@ func (p assetDepPlan) monthKey(i int) string      { return p.monthStart(i).Forma
 
 // amount is month i's charge in paise; the last month takes the remainder.
 func (p assetDepPlan) amount(i int) int64 {
+	if p.wdv != nil {
+		if i < 1 || i > len(p.wdv) {
+			return 0
+		}
+		return p.wdv[i-1]
+	}
 	for k := len(p.rebases) - 1; k >= 0; k-- {
 		if r := p.rebases[k]; i >= r.idx {
 			if i == p.months {

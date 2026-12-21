@@ -199,6 +199,7 @@ func CapitalizeAssetWithLife(tenantID, assetID string, usefulLifeYears float64) 
 	if _, ok := data["capitalisation_date"].(string); !ok || data["capitalisation_date"] == "" {
 		data["capitalisation_date"] = BusinessToday()
 	}
+	stampAssetDepreciationMethod(tenantID, data, cost) // 618.3, 618.4
 
 	if err := PostDoubleEntryTx(tx, tenantID, schema, "Asset", assetID, map[string]int64{"1400": cost}, map[string]int64{"2100": cost}, "", fmt.Sprintf("Asset:%s:CAPITALIZE", assetID)); err != nil {
 		return fmt.Errorf("failed to post capitalisation GL entry: %v", err)

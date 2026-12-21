@@ -1644,6 +1644,11 @@ func apiMiddleware(next http.HandlerFunc) http.HandlerFunc {
 		r.Header.Set("Resolved-Scope-Doctype", scopeDoctype)
 		// Stage 102.1.4: the registered phone a PIN session runs on, else "".
 		r.Header.Set("Resolved-Store-Device", storeDevice)
+		// 609.1: the session's access stamp; an open tab that sees it move
+		// re-reads its permissions and redraws its menu, no reload.
+		if userID != "" && purpose == "" {
+			w.Header().Set("X-ERP-Access", engines.RoleAccessStamp(tenantID, engines.CanonicalRole(role)))
+		}
 
 		// Stage 47.1.1: route-capability enforcement (route_capabilities.go),
 		// once every Resolved-* header above is set. Skipped only for

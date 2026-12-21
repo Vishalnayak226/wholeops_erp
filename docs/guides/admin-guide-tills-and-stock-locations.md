@@ -67,6 +67,8 @@ This degrades rather than failing, deliberately: a missing Location record, a Lo
 
 Both print paths build the same header: the server-side ESC-POS/HTML rebuild (`engines/qz_payload.go`, used whenever PrintBridge and a Receipt printer are set up) and the browser fallback. If you ever see them disagree, that is a defect — report it.
 
+**A till role needs no rights on Location or Legal Entity (610.2).** The till reads its store's name, GSTIN and whether it sells from the server, for any store the user may work at. A role such as Store Keeper, with neither record type ticked, still gets the full header and its offline bill numbers; before, its browser receipt showed only the store code.
+
 #### B.3.0.6 Refresh and Reset — what each one actually clears (Stage 53.17)
 
 Support calls go wrong when these two are treated as the same button at two strengths. They are not. **Refresh** is the round-arrow icon at the top right of the shell. **Reset** is in the user menu at the bottom left, under **My Profile** (item 276.15 moved it there so it is not pressed by mistake).

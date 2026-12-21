@@ -9,14 +9,48 @@ import (
 	"encoding/hex"
 	"encoding/json"
 	"fmt"
+	"hash/fnv"
 	"sort"
+	"strconv"
 	"strings"
+	"sync"
+	"sync/atomic"
 	"time"
 
 	"wholeops_erp/db"
 
 	"github.com/lib/pq"
 )
+
+// 609.1 (owner, 2026-12-20: "User screen will refresh like paper", "No hard
+// refresh"): the access stamp. Every API reply carries it (X-ERP-Access, set
+// in apiMiddleware); it moves whenever a client's role grants are saved, undone
+// or moved to a template, and an open tab that sees it move re-reads its own
+// permissions and redraws its menu without a reload. It is kept in memory: a
+// restart moves every stamp, so each open tab re-reads once - harmless.
+var (
+	roleAccessBoot = strconv.FormatInt(time.Now().UnixNano(), 36)
+	roleAccessGen  sync.Map // tenantID -> *atomic.Int64
+)
+
+// RoleAccessStamp is what the reply header carries for one session: the
+// client's grant generation and the session's role, so a role moved to
+// another user changes it too. Short and header-safe.
+func RoleAccessStamp(tenantID, role string) string {
+	var n int64
+	if v, ok := roleAccessGen.Load(tenantID); ok {
+		n = v.(*atomic.Int64).Load()
+	}
+	h := fnv.New32a()
+	_, _ = h.Write([]byte(role))
+	return roleAccessBoot + "." + strconv.FormatInt(n, 36) + "." + strconv.FormatUint(uint64(h.Sum32()), 36)
+}
+
+// noteRoleAccessChanged moves a client's stamp after a committed grant change.
+func noteRoleAccessChanged(tenantID string) {
+	v, _ := roleAccessGen.LoadOrStore(tenantID, new(atomic.Int64))
+	v.(*atomic.Int64).Add(1)
+}
 
 // Stage 49.3.6 - privilege-change safety for a role's record-type grants.
 //
@@ -425,6 +459,7 @@ func applyRoleGrantRows(ctx context.Context, tenantID, role string, rows []store
 	if err := tx.Commit(); err != nil {
 		return RoleGrantChangeResult{}, err
 	}
+	noteRoleAccessChanged(tenantID) // 609.1: open tabs redraw their menu
 	result.ChangeID = id
 	if result.SessionsEnded > 0 {
 		// Now, not after the ~30s live-state cache window.

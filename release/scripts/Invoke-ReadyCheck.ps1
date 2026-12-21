@@ -8,6 +8,9 @@
 #   build     go build of the touched packages and cmd/server; go vet of the touched packages
 #   tests     the tests defined in the touched _test.go files (go test -p 1)
 #   readers   the tests in other _test.go files that name one of the ask's files (428.10)
+#   everywhere every other source file that reads a record type or stored field the ask's
+#             changed lines name, listed in the report; a warning when the ask writes stored
+#             data, so each reader is checked (614.5, the second principle)
 #   secrets   with -InTree or -SkipGuards only: the secret guard over HEAD's files plus
 #             this ask's, through a scratch index (428.8)
 #   migration each new migration is recorded in the test database
@@ -449,6 +452,67 @@ try {
             if ($code -ne 0) { $readerFailed[$d] = @($failed); Add-Step 'readers' 'fail' ("$d`: $(if ($failed.Count) { 'failed ' + ($failed -join ', ') } else { "exit $code" }) - tests that read this ask's files") $out }
             else { Add-Step 'readers' 'pass' "$d`: $($names.Count) test(s) that read this ask's files" }
         }
+    }
+
+    # -------------------------------------------------------------- everywhere (614.5)
+    # The second principle: any fix fixes everywhere. Ask 614: the barcode-length heal (368.3)
+    # changed Item barcodes and kept the old codes in the Item Barcode register; 40 reports
+    # read a barcode, two listed that register, nobody checked them, and a client's report
+    # showed codes the items no longer carried. So the record types and stored fields the
+    # ask's changed lines name are looked up in every other source file, and each file that
+    # reads one is listed in the report. When the ask writes stored data (an UPDATE, INSERT,
+    # DELETE or jsonb_set, a heal or a migration) the step warns: a reader left behind there
+    # shows old data. The machine finds the readers; the session checks each one, and a test
+    # fails if one is wrong.
+    if ($Files.Count) {
+        try {
+            $diffArgs = if ($InTree) { @('-C', $repo, 'diff', '-U0', 'HEAD', '--') + @($Files | Where-Object { $deleted -notcontains $_ }) } else { @('-C', $root, 'diff', '--cached', '-U0', 'HEAD') }
+            $changedLines = [System.Collections.Generic.List[string]]::new(); $cur = ''
+            foreach ($l in @(& git @diffArgs 2>$null)) {
+                if ($l -match '^diff --git a/(\S+) ') { $cur = $Matches[1]; continue }
+                if ($cur -like '*_test.go' -or $cur -notmatch '\.(go|js|sql|ps1|sh)$') { continue }
+                if ($l -match '^[+-](?![+-]{2} )') { $changedLines.Add($l.Substring(1)) }
+            }
+            $doctypes = [System.Collections.Generic.HashSet[string]]::new()
+            $fields = [System.Collections.Generic.HashSet[string]]::new()
+            $writes = @($Files | Where-Object { $_ -like 'db/migrations/*.sql' -or $_ -like 'engines/data_healer*.go' }).Count -gt 0
+            foreach ($l in $changedLines) {
+                foreach ($m in [regex]::Matches($l, "(?:doctype|DOCTYPE)\s*(?:=|<>|!=)\s*'([A-Z]\w+)'")) { [void]$doctypes.Add($m.Groups[1].Value) }
+                foreach ($m in [regex]::Matches($l, "(?:doctype|DOCTYPE)\s+(?:NOT\s+)?IN\s*\(([^)]*)\)")) { foreach ($q in [regex]::Matches($m.Groups[1].Value, "'([A-Z]\w+)'")) { [void]$doctypes.Add($q.Groups[1].Value) } }
+                foreach ($m in [regex]::Matches($l, '(?:Doctype:\s*|"doctype"\s*:\s*|doctype:\s*)["'']([A-Z]\w+)["'']')) { [void]$doctypes.Add($m.Groups[1].Value) }
+                foreach ($m in [regex]::Matches($l, "jsonb_set\(\s*[\w.]*data\s*,\s*'\{(\w+)")) { [void]$fields.Add($m.Groups[1].Value) }
+                if ($l -match '\b(?:UPDATE\s+\S+\s+SET|INSERT\s+INTO|DELETE\s+FROM)\b|jsonb_set\(') { $writes = $true }
+            }
+            $keys = @(@($doctypes) | Sort-Object | ForEach-Object { [pscustomobject]@{ kind = 'record'; name = $_; rx = [regex]::new("['""]" + [regex]::Escape($_) + "['""]") } }) +
+                @(@($fields) | Sort-Object | ForEach-Object { $e = [regex]::Escape($_); [pscustomobject]@{ kind = 'field'; name = $_; rx = [regex]::new("['""]$e['""]|\{$e\}|\.$e\b") } })
+            if (-not $keys.Count) { Add-Step 'everywhere' 'pass' 'the changed lines name no record type or stored field' }
+            else {
+                $own = @{}; foreach ($f in $Files) { $own[$f] = $true }
+                $texts = @{}
+                foreach ($top in 'engines', 'internal', 'public', 'cmd') {
+                    $dir = Join-Path $root $top
+                    if (-not (Test-Path -LiteralPath $dir)) { continue }
+                    foreach ($sf in (Get-ChildItem -LiteralPath $dir -Recurse -File -Include '*.go', '*.js', '*.html' | Where-Object { $_.Name -notlike '*_test.go' -and $_.Name -notlike '*_generated.go' -and $_.FullName -notmatch '[\\/](testdata|node_modules|vendor)[\\/]' })) {
+                        $rel = [IO.Path]::GetRelativePath($root, $sf.FullName).Replace('\', '/')
+                        if (-not $own.ContainsKey($rel)) { $texts[$rel] = [IO.File]::ReadAllText($sf.FullName) }
+                    }
+                }
+                $total = 0; $list = [System.Collections.Generic.List[string]]::new()
+                foreach ($k in $keys) {
+                    $hits = @($texts.Keys | Where-Object { $k.rx.IsMatch($texts[$_]) } | Sort-Object)
+                    if (-not $hits.Count) { continue }
+                    $total += $hits.Count
+                    $list.Add("    $($k.kind) $($k.name): $($hits.Count) file(s) outside this ask read it")
+                    foreach ($h in @($hits | Select-Object -First 40)) { $list.Add("      $h") }
+                    if ($hits.Count -gt 40) { $list.Add("      ... and $($hits.Count - 40) more: grep for '$($k.name)'") }
+                }
+                $what = "$((@($keys | ForEach-Object { $_.name }) | Select-Object -First 6) -join ', ')$(if ($keys.Count -gt 6) { " and $($keys.Count - 6) more" })"
+                if (-not $total) { Add-Step 'everywhere' 'pass' "$what - no other file reads them" }
+                elseif ($writes) { Add-Step 'everywhere' 'warn' "this ask writes stored data: $what; $total reader file(s) elsewhere - check each one (second principle), list in the report" }
+                else { Add-Step 'everywhere' 'pass' "$what named; $total reader file(s) elsewhere, listed in the report" }
+                foreach ($x in $list) { $log.Add($x) }
+            }
+        } catch { Add-Step 'everywhere' 'warn' "could not list the readers: $_" }
     }
 
     # -------------------------------------------------------------- secrets in the ask's files (428.8)

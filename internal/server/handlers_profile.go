@@ -69,6 +69,7 @@ func handleGetProfile(w http.ResponseWriter, r *http.Request) {
 		"role":                 role,
 		"status":               status,
 		"mfa_enabled":          mfaEnabled,
+		"mfa_can_turn_off":     mfaEnabled && engines.CanTurnOffOwnMFA(tenantID, role), // 606.2
 		"idle_timeout_minutes": idleTimeout,
 		"theme_preference":     themePref,
 		"employee_id":          employeeID,
@@ -99,6 +100,13 @@ func handleGetProfile(w http.ResponseWriter, r *http.Request) {
 func handleMyPermissions(w http.ResponseWriter, r *http.Request) {
 	role := r.Header.Get("Resolved-Role")
 	tenantID := r.Header.Get("Resolved-Tenant-ID")
+
+	// 609.1: an idle tab's check (?since=<its stamp>). The same stamp means
+	// nothing changed: a tiny answer and no query.
+	if since := r.URL.Query().Get("since"); since != "" && since == engines.RoleAccessStamp(tenantID, role) {
+		_ = json.NewEncoder(w).Encode(map[string]bool{"unchanged": true})
+		return
+	}
 
 	if engines.HasFullAccess(role) {
 		// Stage 125: is_admin is a client's administrator (Admin too);

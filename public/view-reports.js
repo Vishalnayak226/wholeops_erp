@@ -1231,7 +1231,7 @@ async function renderMyReportExports() {
       <td><small>${escapeHTMLText(Object.entries(j.params || {}).map(([k, v]) => `${k}=${v}`).join(', ') || '-')}</small></td>
       <td>${escapeHTMLText(reportCellText(j.created_at))}</td>
       <td><span class="badge ${j.status === 'Completed' ? 'badge-success' : j.status === 'Failed' ? 'badge-danger' : 'badge-secondary'}">${escapeHTMLText(j.status)}</span>${j.code ? ` <small>${escapeHTMLText(j.code)}</small>` : ''}</td>
-      <td>${j.status === 'Completed' ? `<button class="action-btn" data-export-download="${escapeHTMLText(j.id)}" data-report-id="${escapeHTMLText(j.report_id || '')}">Download CSV</button> <button class="action-btn" data-export-download="${escapeHTMLText(j.id)}" data-report-id="${escapeHTMLText(j.report_id || '')}" data-format="xlsx">Download Excel</button>${j.expires_at ? ` <small>until ${escapeHTMLText(reportCellText(j.expires_at))}</small>` : ''}` : ''}
+      <td>${j.status === 'Completed' ? `<button class="action-btn" data-export-download="${escapeHTMLText(j.id)}" data-report-id="${escapeHTMLText(j.report_id || '')}" data-format="xlsx">Download Excel</button> <button class="action-btn" data-export-download="${escapeHTMLText(j.id)}" data-report-id="${escapeHTMLText(j.report_id || '')}">Download CSV</button>${j.expires_at ? ` <small>until ${escapeHTMLText(reportCellText(j.expires_at))}</small>` : ''}` : ''}
           ${j.status === 'Pending' ? `<button class="action-btn" data-export-cancel="${escapeHTMLText(j.id)}">Cancel</button>` : ''}
           ${j.status === 'Completed' || j.status === 'Failed' ? `<button class="action-btn" data-export-cancel="${escapeHTMLText(j.id)}">Revoke</button>` : ''}</td></tr>`).join('')}
     </tbody></table>`;
@@ -1968,7 +1968,8 @@ async function pollReportExportJob(t, statusEl) {
     statusEl.innerHTML = '<p>Export cancelled.</p>';
     return;
   }
-  statusEl.innerHTML = `<p><button class="action-btn" id="rc-download-btn">Download CSV</button> <button class="action-btn" id="rc-download-xlsx-btn">Download Excel</button></p>`;
+  // 608.2: Excel first - it keeps a barcode's leading 0; a CSV opened in Excel drops it.
+  statusEl.innerHTML = `<p><button class="action-btn" id="rc-download-xlsx-btn">Download Excel</button> <button class="action-btn" id="rc-download-btn">Download CSV</button></p>`;
   document.getElementById('rc-download-btn').addEventListener('click', () => downloadReportExportCSV(jobId, t.type || reportCatalogSelectedId));
   document.getElementById('rc-download-xlsx-btn').addEventListener('click', () => downloadReportExportCSV(jobId, t.type || reportCatalogSelectedId, 'xlsx'));
 }

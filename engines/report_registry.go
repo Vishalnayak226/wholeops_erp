@@ -105,6 +105,10 @@ type ReportDefinition struct {
 	// none. The nightly reconciliation totals a report through it, so the check
 	// ties a book of any size. Nil = the check runs the report as an export does.
 	EachRow ReportEachRowFunc `json:"-"`
+	// ReadTypes (617.1) is the record types the report reads; a role must read
+	// every one to see or run it (report_role_access.go). Empty = its module
+	// decides. A catalog report fills it from its document sources.
+	ReadTypes []string `json:"-"`
 }
 
 // ReportEachRowFunc reads every row of a report once, handing each to fn.
@@ -294,14 +298,15 @@ func ListReportDefinitions() []ReportDefinition {
 	return out
 }
 
-// ReportAllowedForRole (140.12.10): a finance report - trial balance, ledgers,
+// reportRightAllows (140.12.10): a finance report - trial balance, ledgers,
 // statements, registers - carries the same right as the finance screens
 // (finance.statements), so a role refused /finance/trial-balance cannot read
 // the same figures through the report runner, an export, a dashboard tile or a
 // schedule. The Audit trail (406.1) carries the audit log screen's right the
-// same way (audit.logs, which the Auditor role holds). Every other report is
-// open to any role with the module.
-func ReportAllowedForRole(def ReportDefinition, role string) bool {
+// same way (audit.logs, which the Auditor role holds). 617.1: this is only the
+// right a report carries; callers ask ReportAccess.Allows, which adds the
+// record types behind the report.
+func reportRightAllows(def ReportDefinition, role string) bool {
 	if def.ID == AuditTrailReportID {
 		return HasFullAccess(role) || RoleHasCapability(role, "audit.logs")
 	}
@@ -311,11 +316,15 @@ func ReportAllowedForRole(def ReportDefinition, role string) bool {
 	return HasFullAccess(role) || RoleHasCapability(role, "finance.statements")
 }
 
-func reportRefused(def ReportDefinition) error {
-	if def.ID == AuditTrailReportID {
-		return &ValidationError{Code: "GLOBAL-0011", Message: fmt.Sprintf("%s needs the audit log right", def.Label)}
+func reportRefused(def ReportDefinition, role string) error {
+	if !reportRightAllows(def, role) {
+		if def.ID == AuditTrailReportID {
+			return &ValidationError{Code: "GLOBAL-0011", Message: fmt.Sprintf("%s needs the audit log right", def.Label)}
+		}
+		return &ValidationError{Code: "GLOBAL-0011", Message: fmt.Sprintf("%s is a finance report - it needs a finance role", def.Label)}
 	}
-	return &ValidationError{Code: "GLOBAL-0011", Message: fmt.Sprintf("%s is a finance report - it needs a finance role", def.Label)}
+	// 617.1: the role does not read the records behind it.
+	return &ValidationError{Code: "GLOBAL-0011", Message: fmt.Sprintf("%s is not in your role's access", def.Label)}
 }
 
 // reportFullVisibilityRoles see every column in full; any other role gets
@@ -449,8 +458,10 @@ func RunReportContext(ctx context.Context, tenantID, reportID, role, userID stri
 	if err := RequireModules(tenantID, "reports", d.ModuleKey); err != nil {
 		return nil, nil, false, err
 	}
-	if !ReportAllowedForRole(d, role) {
-		return nil, nil, false, reportRefused(d)
+	if ok, err := reportAllowed(tenantID, role, d); err != nil {
+		return nil, nil, false, err
+	} else if !ok {
+		return nil, nil, false, reportRefused(d, role)
 	}
 	// 566.1: an item is named in its own columns, never stacked in one.
 	if reportItemColumn(d) >= 0 {
@@ -740,8 +751,10 @@ func RunReportDrillDownContext(ctx context.Context, tenantID, reportID, role, ro
 	if err := RequireModules(tenantID, "reports", def.ModuleKey); err != nil {
 		return nil, err
 	}
-	if !ReportAllowedForRole(def, role) {
-		return nil, reportRefused(def)
+	if ok, err := reportAllowed(tenantID, role, def); err != nil {
+		return nil, err
+	} else if !ok {
+		return nil, reportRefused(def, role)
 	}
 	if def.DrillDown == nil {
 		return nil, fmt.Errorf("report %q has no drill-down", reportID)
@@ -804,8 +817,10 @@ func RunReportDrillDown(tenantID, reportID, role, rowKey string, params map[stri
 	if err := RequireModules(tenantID, "reports", def.ModuleKey); err != nil {
 		return nil, err
 	}
-	if !ReportAllowedForRole(def, role) {
-		return nil, reportRefused(def)
+	if ok, err := reportAllowed(tenantID, role, def); err != nil {
+		return nil, err
+	} else if !ok {
+		return nil, reportRefused(def, role)
 	}
 	if def.DrillDown == nil {
 		return nil, fmt.Errorf("report %q has no drill-down", reportID)

@@ -109,12 +109,16 @@ their own part on **PIM → My Work**.
 | **Value Rules** | Write a small rule, and the ERP fills that detail by itself |
 | **Range** | Which shop sells which items |
 | **Markdowns** | Sale prices between two dates |
-| **Catalogs** | A nice list of goods to share |
+| **Channels** | Your online shops, like Shopify or Amazon, and how each one is linked |
+| **Category Mapping** | Which shop group each of your groups goes in |
+| **Field Mapping** | Which shop box each detail goes in |
+| **Validation Rules** | What each shop will not take |
 | **Templates** | The sheet each online marketplace asks for |
 | **Feeds** | Make that sheet, filled with your items |
 | **Listing Drift** | Where the website and the ERP say different things |
 | **Export Templates** | Make a file for a website or a marketplace, filled by itself |
 | **Import Templates** | Bring in a vendor's file, with its columns put in the right place |
+| **Catalogs** | A nice list of goods to share |
 | **Property Map** | Where each detail comes from, and where it goes |
 | **Stewardship** | Who looks after each detail |
 | **Category Rules** | Which details each kind of item must have |

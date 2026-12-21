@@ -220,7 +220,12 @@ func AdjustAsset(tenantID, assetID, userID string, in AssetAdjustmentInput) (*As
 	per := newCarrying / remaining
 	last := newCarrying - per*(remaining-1)
 	rebases, _ := data["dep_rebases"].([]interface{})
-	data["dep_rebases"] = append(rebases, map[string]interface{}{"idx": float64(idx), "per": float64(per), "last": float64(last)})
+	data["dep_rebases"] = append(rebases, map[string]interface{}{"idx": float64(idx), "per": float64(per), "last": float64(last), "book": float64(newCarrying)})
+	if plan.wdvRate > 0 { // 618.4: a WDV plan restarts from the new book value
+		if next, ok := assetDepreciationPlan(data, ""); ok {
+			per = next.amount(idx)
+		}
+	}
 	data["adjustment_accumulated_paise"] = float64(assetAdjustmentAccumulated(data) + credit1410)
 	data["revaluation_reserve_paise"] = float64(reserve)
 	entry := map[string]interface{}{

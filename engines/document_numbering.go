@@ -30,11 +30,28 @@ import (
 // KeepID (Stage 76.11) marks a doctype whose id stays internal: a record-form
 // create fills NumberFields but not the id, the way the engines that create
 // these documents keep theirs (routes, links and replay keys use the id).
+//
+// KindField / KindSeries (618.1) give one type of the document its own series:
+// a PurchaseOrder whose po_kind is Company use draws from CPO, not PO. A series
+// with no Prefix Configs row of its own still issues (numbering.go's fallback).
 type documentNumberSeries struct {
 	SeriesKey    string
 	NumberFields []string
 	StoreFields  []string
 	KeepID       bool
+	KindField    string
+	KindSeries   map[string]string
+}
+
+// keyFor is the series this document draws from: its type's own series, else
+// the doctype's.
+func (s documentNumberSeries) keyFor(doc map[string]interface{}) string {
+	if s.KindField != "" && doc != nil {
+		if key, ok := s.KindSeries[strings.ToLower(strField(doc, s.KindField))]; ok {
+			return key
+		}
+	}
+	return s.SeriesKey
 }
 
 // documentNumberSeriesByDoctype is the whole scope of server-side numbering:
@@ -49,7 +66,7 @@ type documentNumberSeries struct {
 // PO's* number, not the ASN's own, and overwriting it would silently detach
 // every ASN from its purchase order.
 var documentNumberSeriesByDoctype = map[string]documentNumberSeries{
-	"PurchaseOrder":     {SeriesKey: "PO", NumberFields: []string{"po_number", "code"}, StoreFields: []string{"location", "target_warehouse"}},
+	"PurchaseOrder":     {SeriesKey: "PO", NumberFields: []string{"po_number", "code"}, StoreFields: []string{"location", "target_warehouse"}, KindField: "po_kind", KindSeries: map[string]string{"company use": "CPO"}},
 	"GRN":               {SeriesKey: "GRN", NumberFields: []string{"code"}, StoreFields: []string{"location"}},
 	"ASN":               {SeriesKey: "ASN", NumberFields: []string{"asn_number"}, StoreFields: []string{"location"}},
 	"RFQ":               {SeriesKey: "RFQ", NumberFields: []string{"code"}, StoreFields: []string{"location"}},
@@ -281,7 +298,7 @@ func DrawDocumentNumber(tenantID, location, doctype string, isCreate bool, paylo
 	}
 	storeCode := numberingStore(tenantID, location, own...)
 
-	code, draw, err := drawSequence(tenantID, series.SeriesKey, storeCode, documentFinancialYear(time.Now()))
+	code, draw, err := drawSequence(tenantID, series.keyFor(payload), storeCode, documentFinancialYear(time.Now()))
 	if err != nil {
 		// Preserve a precise *ValidationError (e.g. ADMINC-0030, an
 		// deactivated series) instead of flattening it into a plain error -

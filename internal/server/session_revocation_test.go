@@ -112,6 +112,22 @@ func TestChangePasswordRejectsWeakPasswordWithoutMutatingAnything(t *testing.T) 
 		t.Fatalf("read initial credential_version: %v", err)
 	}
 
+	// 606.1: the easy-password rules are off by default; turn them on so a
+	// refusal can be checked, then put the defaults back (1 and false).
+	for key, value := range map[string][2]string{
+		engines.SettingPasswordMinLength: {"12", "1"},
+		engines.SettingPasswordBlockEasy: {"true", "false"},
+	} {
+		if err := engines.SetSetting("default", key, value[0], "test"); err != nil {
+			t.Fatalf("SetSetting(%s): %v", key, err)
+		}
+		key, def := key, value[1]
+		t.Cleanup(func() {
+			_ = engines.SetSetting("default", key, def, "test")
+			_, _ = db.DB.Exec(`DELETE FROM tenant_default.system_settings WHERE key = $1`, key)
+		})
+	}
+
 	token := engines.SignToken(userID, userID, "Cashier", "default", "HO", 1)
 	changePW := apiMiddleware(handleChangePassword)
 

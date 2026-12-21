@@ -163,7 +163,7 @@ const SERIES_DISPLAY_NAMES = {
 // Stage 76.11/76.12: the transaction each document series numbers. Names
 // only - unlike SERIES_DISPLAY_NAMES, these series keep the 16-character rule.
 const SERIES_TRANSACTION_NAMES = {
-  PR: 'Purchase requisition', PO: 'Purchase order', GRN: 'Goods receipt', ASN: 'Advance shipping notice', RFQ: 'Request for quotation',
+  PR: 'Purchase requisition', PO: 'Purchase order', CPO: 'Company use PO', GRN: 'Goods receipt', ASN: 'Advance shipping notice', RFQ: 'Request for quotation',
   QTN: 'Vendor quote', PRT: 'Purchase return', TO: 'Transfer order', TI: 'Transfer in', SI: 'Sales invoice', CN: 'Credit note',
   DN: 'Debit note', VCN: 'Vendor credit note', SO: 'Sales order', SR: 'Sales return', RF: 'Refund', JV: 'Journal voucher',
   PI: 'Physical inventory', GP: 'Gate pass', CE: 'Consumption entry', KIT: 'Kit / de-kit', LCV: 'Landed cost voucher',
@@ -189,7 +189,7 @@ function seriesDisplayName(docType) {
 // the same module names as the setup lists; a record type not named here
 // takes its own module.
 const SERIES_GROUPS = {
-  Procurement: ['PR', 'PO', 'GRN', 'ASN', 'RFQ', 'QTN', 'PRT', 'VCN', 'DN', 'LCV', 'GRNBatchSeq', 'Vendor'],
+  Procurement: ['PR', 'PO', 'CPO', 'GRN', 'ASN', 'RFQ', 'QTN', 'PRT', 'VCN', 'DN', 'LCV', 'GRNBatchSeq', 'Vendor'],
   Sales: ['SI', 'SR', 'CN', 'RF', 'CA', 'AVR', 'CV', 'DC', 'TKT', 'Customer'],
   OMS: ['SO', 'OB', 'PK', 'MAN'], // 337
   POS: ['POSBILL'],

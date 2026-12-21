@@ -97,6 +97,19 @@ func applyVendorGSTRegistration(doctype string, docData map[string]interface{}) 
 	}
 }
 
+// withVendorURPHint (610.3): a vendor's badly formed GSTIN is refused with URP
+// named. minn's admin typed made-up GSTINs ("271232312312312", "M") for
+// suppliers with none, 2026-12-18: the 15-character hint never said URP.
+func withVendorURPHint(doctype string, err error) error {
+	ve, ok := err.(*ValidationError)
+	if !ok || doctype != "Vendor" || ve.Code != "MASTER-0049" {
+		return err
+	}
+	out := *ve
+	out.Message = strings.TrimSpace(ve.Message) + " Not registered for GST? Type " + VendorUnregisteredGSTIN + "."
+	return &out
+}
+
 // vendorGSTUnregistered: the vendor was saved as not registered for GST (URP).
 func vendorGSTUnregistered(docData map[string]interface{}) bool {
 	return truthy(docData[vendorGSTUnregisteredKey])

@@ -667,15 +667,20 @@ func registerStage282Settings() {
 	})
 	RegisterSetting(SettingDefinition{
 		Key: SettingMFARememberDays, Module: "Security",
-		Label: "Remember a device for", Type: SettingTypeInt, Default: "30", Unit: "days",
+		Label: "Remember a device for", Type: SettingTypeInt, Default: "90", Unit: "days",
 		Min: settingBound(0), Max: settingBound(90),
-		Description: "Stage 125.8: after a correct authenticator code, Admin and Super Admin may tick \"Remember this device\"; that browser then skips the code (never the password) for this many days. A password change, a 2FA reset or a new authenticator ends it. 0 turns the option off and makes every remembered device ask for the code again. Lowering it shortens devices already remembered.",
+		Description: "Stage 125.8: after a correct authenticator code, Admin and Super Admin may tick \"Remember this device\"; that browser then skips the code (never the password) for this many days. A password change, a 2FA reset or a new authenticator ends it. 0 turns the option off and makes every remembered device ask for the code again. Lowering it shortens devices already remembered. Default 90 since item 606.2, so an admin types the code about once a quarter per browser.",
 	})
 	RegisterSetting(SettingDefinition{
-		Key: "security.password_min_length", Module: "Security",
-		Label: "Minimum password length", Type: SettingTypeInt, Default: "12", Unit: "characters",
-		Min: settingBound(8), Max: settingBound(128),
-		Description: "Stage 49.2.2: shortest password ValidatePasswordStrength accepts for a self-service change, a reset completion or an admin-created account. Does not retroactively affect an existing password shorter than this.",
+		Key: SettingPasswordMinLength, Module: "Security",
+		Label: "Minimum password length", Type: SettingTypeInt, Default: "1", Unit: "characters",
+		Min: settingBound(1), Max: settingBound(128),
+		Description: "Stage 49.2.2, item 606.1: shortest password accepted for a self-service change, a reset completion or an admin-created account. 1 (the default) accepts any password; 12 is the old baseline. Does not affect an existing password shorter than this.",
+	})
+	RegisterSetting(SettingDefinition{
+		Key: SettingPasswordBlockEasy, Module: "Security",
+		Label: "Refuse easy passwords", Type: SettingTypeBool, Default: "false",
+		Description: "Item 606.1: while on, a new password is refused when it is the username, one of the most common passwords, or a simple repeated or sequential pattern (Stage 49.2.2). Off (the default) accepts any password. Does not affect existing passwords.",
 	})
 	RegisterSetting(SettingDefinition{
 		Key: SettingFreezeExports, Module: "Security",

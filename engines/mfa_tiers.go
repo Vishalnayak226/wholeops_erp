@@ -145,6 +145,13 @@ func RequiresMFAAtLogin(tenantID, userID, role string) bool {
 	return MFATierPolicy(tenantID) == MFAPolicyEnforce && UserHasMFA(tenantID, userID)
 }
 
+// CanTurnOffOwnMFA reports whether someone in role may switch off their own
+// two-factor from Profile (606.2): not when the role must use it, and not
+// while the client has set Two-factor for sensitive actions to Required.
+func CanTurnOffOwnMFA(tenantID, role string) bool {
+	return !RequiresMFA(role) && MFATierPolicy(tenantID) != MFAPolicyEnforce
+}
+
 // MFATierDecision is the outcome of EvaluateMFATier.
 type MFATierDecision struct {
 	Refuse bool     // enforce, and the person has no authenticator

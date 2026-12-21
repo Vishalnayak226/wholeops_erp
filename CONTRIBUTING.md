@@ -28,9 +28,12 @@ rules, and GitHub shows it to anyone who opens a pull request.
 2. **The standards it hands detail to:** the [documentation standard](docs/governance/documentation-standard.md),
    the [security policy](SECURITY.md), the [release gates](release/README.md) and the
    [brain map rules](docs/brain/README.md).
-3. **`CLAUDE.md`** (local, git-ignored). It tells an AI session how to work inside these rules.
-   It may add to them but never contradict them.
-4. **Skills and general advice**, such as the vendored Karpathy guidelines.
+3. **`AGENTS.md`** at the root. It tells any AI tool or developer how to work inside these rules:
+   where to look, how to make and record a fix, and the traps. It may add to them but never
+   contradict them.
+4. **`CLAUDE.md`** (local, git-ignored). It adds only what a Claude session needs, and the same
+   limit applies.
+5. **Skills and general advice**, such as the vendored Karpathy guidelines.
 
 When two documents disagree, the lower one is wrong: fix it so it matches the higher one.
 
@@ -53,6 +56,27 @@ must never overload it. This comes before every article below.
 approval for every step of that release, to the live sites. Nobody asks for approval again. The
 checks still run: what fails is fixed, not skipped, and the final report lists every security and
 data change that went out.
+
+## Second principle - Any fix fixes everywhere
+
+The owner's words: "Any fix, it should fix everywhere." A fix is done only when everything that
+shows, reads or depends on the thing it changed is right too. A client must never meet a bug
+that the project has already fixed somewhere else.
+
+- **Find every reader before you call it done.** Search for each record type, field, register
+  and function the change touches: grep, `graphify explain` and the brain map's region. Fix or
+  check every report, screen, export, print, API route and job that reads it.
+- **Fix it at the shared point** every reader already passes through (Article 1), so the next
+  reader is right too.
+- **A change to stored data checks every reader of that data.** A heal, a migration or a new
+  register row changes what every report and screen shows. Ask 614: a heal shortened barcodes
+  and kept the old codes in a register, and reports went on showing the old codes to a client.
+- **Prove it with a test** that fails if any reader still shows the old result. When a whole
+  class of readers can drift (every report, every route), the test walks all of them and is
+  listed in `release/guard-tests.txt`, so every ready check runs it.
+- **The ready check lists the readers.** Its `everywhere` step lists every file that reads a
+  record type or stored field a change names, and warns when the change writes stored data.
+  Check each one before Done.
 
 ## Article 1 - Lightweight, future-proof, solid
 
@@ -114,7 +138,7 @@ user can do any task by following them.
 | `.github/` | CI, pull request template, CODEOWNERS |
 
 **The repository root holds only what a tool reads from there:** `README.md`, `CONTRIBUTING.md`,
-`SECURITY.md`, `go.mod`, `go.sum`, `Dockerfile`, `docker-compose.yml`, `railway.json`,
+`AGENTS.md`, `SECURITY.md`, `go.mod`, `go.sum`, `Dockerfile`, `docker-compose.yml`, `railway.json`,
 `.gitignore`, `.gitattributes` and `.dockerignore`. Anything else goes in a folder; the
 developer scripts `manage.ps1` and `promote.ps1` and their `environments.json` sit in `scripts/`.
 
@@ -275,6 +299,7 @@ These are the product owner's rules for every screen, dialog and panel:
 | Data-changing releases confirmed | Deploy click (explicit YES) | every deploy |
 | Old records catch up through a Heal, not at deploy | the pull request template asks; the Deploy click lists every data change before its YES | every change, every deploy |
 | Build without overloading the machine (first principle) | `GOFLAGS=-p=2` in the AI sessions' settings caps Go build parallelism; the rest is checked in review | every AI session's Go command |
+| Any fix fixes everywhere (second principle) | the ready check's `everywhere` step lists every reader of what a change names and warns when it writes stored data; a guard test walks each class of reader (`release/guard-tests.txt`, such as `TestNoReportShowsARetiredBarcode`) | every ready check, GitHub's first job |
 | The server only drops comments from `public/` scripts and stylesheets | `go test ./internal/webasset/` (every shipped file is read to the end, and a script changes only in emptied `//` lines); `node --check` on every script in `public/` | CI, release G8 and G10 |
 
 Some rules cannot be checked by a machine, such as reusing a pattern or keeping text short.
@@ -301,3 +326,5 @@ Those are checked in review against this file.
 | 2026-12-14 | Article 3: the root keeps only what a tool reads from there. `manage.ps1`, `promote.ps1` and `environments.json` moved to `scripts/`, and the local-only list lost `CLAUDE.md` and `Open-ERP.cmd`, which now sit in `.claude/` and `.local/`. Article 6 states the header-comment rule and Article 10 gained its row. Approved by the owner ("All approved", items 292.2 and 292.3, ask 542). |
 | 2026-12-17 | First principle: go-live means go live. The owner's go-live approves every step of a release, and nobody asks again; the checks still run. Checked in review. Asked for by the owner ("Once I told go-live go-live. no approval", "Make change in the 1st priciple we have", item 576.1, ask 576). |
 | 2026-12-18 | Article 7: Guide is the one page with no sidebar entry. It helps on every screen, so its entry is a button in the top bar. Checked in review. Approved by the owner ("yes, build the top bar Guide button", item 580.1, ask 580). |
+| 2026-12-20 | Second principle added: any fix fixes everywhere. A fix is done only when every reader of what it changed is fixed or checked, with a test; the ready check lists the readers (its `everywhere` step), and Article 10 gained its row. Asked for by the owner ("keep a note loud and clear. ANy fix, It should fix everywhere.", "Make that logic aligned with any developement. Do what is required to acheive that.", items 614.4 and 614.5, ask 614). |
+| 2026-12-20 | Order of authority and Article 3: `AGENTS.md` joins the root. It is the one rule file Codex, Antigravity and other AI tools load by themselves, so any tool or developer can fix the app cheaply; Claude reads it through `CLAUDE.md`. The layout guard's root allowlist gained it. Approved by the owner in the question dialog ("AGENTS.md at root", item 615.1, ask 615). |

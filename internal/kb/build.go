@@ -584,6 +584,21 @@ func isReleaseNotes(slug string) bool {
 	return slug == "release-notes" || strings.HasPrefix(slug, "release-notes-")
 }
 
+// searchWordForm files a plural under its singular (605.1). Help search
+// (searchHelp in public/view-help.js) already scores "orders" and "order" as one
+// word - a typed word matches an indexed word it begins, or itself without its
+// last "s" - so a second entry only repeated the page list. Words ending in "ss"
+// ("address", "process") stay whole: their stem would change what a half-typed
+// word matches. A stem that is a stop word keeps the plural, so no stop word is
+// ever indexed.
+func searchWordForm(term string) string {
+	stem := strings.TrimSuffix(term, "s")
+	if len(term) >= 4 && stem != term && !strings.HasSuffix(stem, "s") && !searchStopwords[stem] {
+		return stem
+	}
+	return term
+}
+
 // buildSearchIndex tokenizes title, summary and body. The title's terms are
 // added twice so a query that matches a title outranks one that only appears in
 // a paragraph - which is the whole of the ranking model, and enough for a
@@ -595,6 +610,7 @@ func buildSearchIndex(articles []Article) SearchIndex {
 		if len(term) < 3 || searchStopwords[term] {
 			return
 		}
+		term = searchWordForm(term)
 		key := term + "\x00" + strconv.Itoa(docIndex)
 		if seenPerDoc[key] {
 			return

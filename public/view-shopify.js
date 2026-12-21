@@ -163,7 +163,9 @@ export async function renderShopifyPage(root, channel, from) {
   const busy = async (btn, fn) => { btn.disabled = true; try { await fn(); } finally { btn.disabled = false; } };
   const again = () => renderShopifyPage(root, channel, from);
 
-  $('shp-back').addEventListener('click', () => (from === 'oms' ? renderView('oms:settings') : window.openSetupDoctype('Channel')));
+  // 612.1: opened from PIM › Channels, Back returns to that list.
+  $('shp-back').addEventListener('click', () => (from === 'oms' ? renderView('oms:settings')
+    : from === 'pim' ? (setViewQuery('pim:channels', '', false), renderView('pim:channels')) : window.openSetupDoctype('Channel')));
   $('shp-save-cred').addEventListener('click', (e) => busy(e.currentTarget, async () => {
     // 381.2: the client ID is sent only when changed, so saving the shop
     // address alone keeps a fixed-token login as it is.

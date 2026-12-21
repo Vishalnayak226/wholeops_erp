@@ -427,8 +427,12 @@ func AIOrderStatus(a *AIActor, identifier string) (map[string]interface{}, error
 func AIReportList(a *AIActor) []map[string]interface{} {
 	modules := map[string]bool{}
 	out := []map[string]interface{}{}
+	access, err := ReportAccessFor(a.TenantID, a.State.Role) // 617.1: what the role reads
+	if err != nil {
+		return out
+	}
 	for _, d := range ListReportDefinitions() {
-		if !ReportAllowedForRole(d, a.State.Role) {
+		if !access.Allows(d) {
 			continue
 		}
 		ok, seen := modules[d.ModuleKey]
@@ -455,7 +459,9 @@ func AIReportRun(ctx context.Context, a *AIActor, reportID string, params map[st
 	if !known {
 		return nil, ErrAIReportNotFound
 	}
-	if !ReportAllowedForRole(def, a.State.Role) {
+	if ok, err := reportAllowed(a.TenantID, a.State.Role, def); err != nil {
+		return nil, err
+	} else if !ok {
 		return nil, ErrAIReportRefused
 	}
 	page := &ReportPage{Limit: aiReportRows}

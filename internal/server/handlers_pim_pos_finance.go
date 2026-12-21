@@ -1906,7 +1906,13 @@ func handlePOSSessionCurrent(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	// 510.3: auto_open tells the till its first sale opens the session.
-	_ = json.NewEncoder(w).Encode(map[string]interface{}{"session_id": id, "open": id != "", "auto_open": engines.POSSessionAutoOpen(tenantID)})
+	out := map[string]interface{}{"session_id": id, "open": id != "", "auto_open": engines.POSSessionAutoOpen(tenantID)}
+	// 610.2: the till's store (name, GSTIN, sellable) for a store the caller
+	// may work at, so a till role needs no Read on the Location master.
+	if access, err := engines.UserStoreAccess(tenantID, r.Header.Get("Resolved-User-ID")); err == nil && access.Allows(location) {
+		out["store"] = engines.POSStoreProfile(tenantID, location)
+	}
+	_ = json.NewEncoder(w).Encode(out)
 }
 
 func handleTrialBalance(w http.ResponseWriter, r *http.Request) {

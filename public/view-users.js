@@ -60,7 +60,7 @@ export async function renderUsersView(container) {
       </div>
       <div class="form-group s-50435f">
         <label class="form-label" for="user-password">Password</label>
-        <input type="password" id="user-password" class="form-input" autocomplete="new-password" minlength="12">
+        <input type="password" id="user-password" class="form-input" autocomplete="new-password">
       </div>
       <div class="form-group s-50435f">
         <label class="form-label" for="user-email">Email</label>

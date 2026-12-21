@@ -70,6 +70,12 @@ func handlePublicReports(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	role := engines.CanonicalRole(state.Role)
+	// 617.1: the key's owner sees the reports their role reads, as on screen.
+	access, err := engines.ReportAccessFor(tenantID, state.Role)
+	if err != nil {
+		writeEngineError(w, r, err, http.StatusServiceUnavailable)
+		return
+	}
 	moduleOK := map[string]bool{}
 	out := []publicReportRow{}
 	for _, def := range engines.WithItemColumns(tenantID, engines.ListReportDefinitions()) {
@@ -79,7 +85,7 @@ func handlePublicReports(w http.ResponseWriter, r *http.Request) {
 			ok = cerr == nil && refusal == nil
 			moduleOK[def.ModuleKey] = ok
 		}
-		if !ok || !engines.ReportAllowedForRole(def, role) {
+		if !ok || !access.Allows(def) {
 			continue
 		}
 		def = engines.HideReportDataInCatalog(tenantID, role, def) // 593.4

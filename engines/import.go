@@ -1049,8 +1049,8 @@ func importBatch(shared *sql.Tx, tenantID, schema, doctype, userID, role string,
 			// Doctypes with no registered series keep the old behavior exactly.
 			seriesKey := doctype
 			seriesYear := time.Now().Format("2006")
-			if key, ok := DocumentNumberSeriesKey(doctype); ok {
-				seriesKey = key
+			if _, ok := DocumentNumberSeriesKey(doctype); ok {
+				seriesKey = documentNumberSeriesByDoctype[doctype].keyFor(docData) // 618.1: a Company use PO draws CPO
 				seriesYear = documentFinancialYear(time.Now())
 			}
 			seqCode, seqErr := GenerateSequence(tenantID, seriesKey, "HQ", seriesYear)

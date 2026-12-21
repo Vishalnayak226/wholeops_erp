@@ -229,6 +229,22 @@ func TestReceiptStoreHeaderResolvesStoreAndEntity(t *testing.T) {
 			t.Errorf("Line() = %q, want the code itself", h.Line())
 		}
 	})
+
+	// 610.2: the till's store profile, which the till now reads from its
+	// session check instead of the Location master.
+	ins("S53-RCPT-WH", "Location", map[string]interface{}{"code": "S53-RCPT-WH", "name": "Back Warehouse", "type": "Warehouse", "status": "Active"})
+	t.Run("the till's store profile follows the masters", func(t *testing.T) {
+		p := POSStoreProfile(tenantID, locFull)
+		if !p.Registered || !p.Sellable || p.Type != "Store" || p.Name != "Bandra Flagship" || p.GSTIN != "27AAAAA0000A1Z5" {
+			t.Errorf("full store = %+v", p)
+		}
+		if p := POSStoreProfile(tenantID, "S53-RCPT-WH"); !p.Registered || p.Sellable {
+			t.Errorf("a warehouse must come back registered and not selling, got %+v", p)
+		}
+		if p := POSStoreProfile(tenantID, "S53-RCPT-NOT-THERE"); p.Registered || !p.Sellable || p.Name != "S53-RCPT-NOT-THERE" {
+			t.Errorf("an unknown code is unregistered and sells, as LocationIsSellable says; got %+v", p)
+		}
+	})
 }
 
 // Stage 53.1's other half: the save-time stamp that keeps `sellable` real data

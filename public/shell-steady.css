@@ -72,7 +72,7 @@
   overflow-y: auto;
   padding: 6px;
   color: var(--text-main);
-  background-color: var(--panel-bg);
+  background-color: var(--panel-raised);
   border: 1px solid var(--border-color);
   border-radius: 8px;
   box-shadow: var(--shadow-lg);
@@ -102,7 +102,7 @@ td.row-actions-cell, .po-row-actions { white-space: nowrap; }
   width: min(300px, calc(100vw - 16px));
   padding: 8px;
   color: var(--text-main);
-  background-color: var(--panel-bg);
+  background-color: var(--panel-raised);
   border: 1px solid var(--border-color);
   border-radius: 8px;
   box-shadow: var(--shadow-lg);

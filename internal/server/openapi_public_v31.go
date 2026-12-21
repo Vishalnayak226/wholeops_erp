@@ -720,9 +720,10 @@ func BuildAPISpec31(opt apiSpecOptions) map[string]interface{} {
 		}}
 	}
 
-	// Reports the key can run.
+	// Reports the key can run: 617.1, the ones the owner's role reads.
+	reportAccess, reportAccessErr := engines.ReportAccessFor(tenantID, opt.Role)
 	for _, def := range engines.ListReportDefinitions() {
-		if view, _ := apiSpecHasModule(opt, def.ModuleKey); !view || !engines.ReportAllowedForRole(def, engines.CanonicalRole(opt.Role)) {
+		if view, _ := apiSpecHasModule(opt, def.ModuleKey); !view || reportAccessErr != nil || !reportAccess.Allows(def) {
 			continue
 		}
 		addTag("Reports", "Reports from the report catalogue.")

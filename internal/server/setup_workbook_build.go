@@ -364,7 +364,7 @@ func swModuleRank(module string) int {
 // ---------------------------------------------------------------- number series
 
 func swSeriesRank(key string) int {
-	for i, k := range []string{"PO", "GRN", "PRT", "DN", "VCN", "PR", "RFQ", "QTN", "ASN", "LCV", "GRNBatchSeq"} {
+	for i, k := range []string{"PO", "CPO", "GRN", "PRT", "DN", "VCN", "PR", "RFQ", "QTN", "ASN", "LCV", "GRNBatchSeq"} { // CPO: Company use POs (618.1)
 		if k == key {
 			return i
 		}

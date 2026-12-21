@@ -735,7 +735,8 @@ func AwardRFQ(tenantID, rfqID, quoteID, userID, storeCode string, opts AwardOpti
 	storeCode = numberingStore(tenantID, storeCode, location, strField(rfqDoc, "location"))
 	// The number is taken before the transaction, as every converter here
 	// does; a refusal below leaves a gap in the series, never a duplicate.
-	poID, err := GenerateSequence(tenantID, "PO", storeCode, documentFinancialYear(time.Now()))
+	poKind := requisitionPOKind(tenantID, strField(rfqDoc, "source_requisition_id")) // 618.2
+	poID, err := GenerateSequence(tenantID, poSeriesKey(poKind), storeCode, documentFinancialYear(time.Now()))
 	if err != nil {
 		return nil, err
 	}
@@ -831,6 +832,7 @@ func AwardRFQ(tenantID, rfqID, quoteID, userID, storeCode string, opts AwardOpti
 		"quote_valid_until": str(quote, "valid_until"), "source_rfq_id": rfqID, "source_quote_id": quoteID,
 		"source_requisition_id": str(rfq, "source_requisition_id"), "status": "Draft",
 	}
+	stampPOKind(po, poKind)
 	// 49.5.6b / 49.5.6e: not for a vendor or a store with no state; the
 	// supply type is derived.
 	if err := RequirePOStates(tenantID, po); err != nil {

@@ -43,19 +43,33 @@ func buildCommonPasswordSet() map[string]struct{} {
 	return set
 }
 
-// ValidatePasswordStrength enforces the 49.2.2 baseline. username may be
-// empty (no caller passes empty today, but an unknown username should never
-// panic here); a real value is compared case-insensitively so "Priya2026"
-// for user "priya" is refused the same as the literal username. tenantID
-// selects the tenant's configured minimum length
-// ("security.password_min_length", Stage 30.7 settings-registry pattern).
+// Item 606.1 (owner: "Change password limit as anything"): by default any
+// non-empty password is accepted. A client that wants the 49.2.2 rules back
+// raises the minimum length and turns on SettingPasswordBlockEasy.
+const (
+	SettingPasswordMinLength = "security.password_min_length"
+	SettingPasswordBlockEasy = "security.password_block_easy"
+)
+
+// ValidatePasswordStrength enforces the tenant's password rules. username may
+// be empty (no caller passes empty today, but an unknown username should
+// never panic here); a real value is compared case-insensitively so
+// "Priya2026" for user "priya" is refused the same as the literal username.
+// tenantID selects the tenant's minimum length and whether easy passwords
+// (the username, the common list, simple patterns) are refused.
 func ValidatePasswordStrength(tenantID, password, username string) error {
-	minLen := GetSettingInt(tenantID, "security.password_min_length")
+	minLen := GetSettingInt(tenantID, SettingPasswordMinLength)
 	if minLen <= 0 {
-		minLen = 12
+		minLen = 1
 	}
 	if len(password) < minLen {
+		if minLen == 1 {
+			return errors.New("type a password")
+		}
 		return fmt.Errorf("password must be at least %d characters", minLen)
+	}
+	if !GetSettingBool(tenantID, SettingPasswordBlockEasy) {
+		return nil
 	}
 	lower := strings.ToLower(strings.TrimSpace(password))
 	if username != "" && lower == strings.ToLower(strings.TrimSpace(username)) {

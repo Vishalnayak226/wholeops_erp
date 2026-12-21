@@ -359,7 +359,7 @@ var catCommon = map[string]catFn{
 	"Item Name": func(r *catRow) interface{} {
 		return firstNonEmpty(catStr(r.item()["name"]), r.ls("item_name"), r.ls("description"))
 	},
-	"Barcode":  func(r *catRow) interface{} { return firstNonEmpty(r.ls("barcode"), catStr(r.item()["barcode"])) },
+	"Barcode":  func(r *catRow) interface{} { return catBarcode(r, r.ls("barcode")) }, // 614.1: the item's barcode today
 	"EAN Code": catItemProp("gtin"),
 	"Design No": func(r *catRow) interface{} {
 		if f := r.family(); f != nil {

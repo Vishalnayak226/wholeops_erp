@@ -122,6 +122,7 @@ func TestAssetLifecycleShowsScheduleAndPostings(t *testing.T) {
 	}
 	cleanup()
 	defer cleanup()
+	pinAssetSetting(t, tenantID, SettingAssetLowValue, "0") // 618.3: this asset is planned straight line
 	capDate := time.Now().AddDate(-1, 0, -10).Format("2006-01-02")
 	insertTestDoc(t, schema, "T5516-A1", "Asset", map[string]interface{}{"code": "AST-T1", "category": "Furniture", "cost": 1200.0,
 		"useful_life_years": 3.0, "capitalisation_date": capDate, "location": "HQ"})

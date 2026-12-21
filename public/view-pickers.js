@@ -13,6 +13,8 @@
 adoptCss('view-pickers-css', `
 /* Inline quick-create (57.2) opens on top of a form that is already open. */
 .modal-overlay.quick-create-overlay { z-index: 120; }
+/* 610.1: "Not in the list" under a picker, with the names to pick. */
+.link-miss-note { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
 .quick-create-overlay .modal-footer { align-items: center; }
 .quick-create-overlay .quick-create-full { margin-right: auto; font-size: 12px; }
 
@@ -511,6 +513,14 @@ async function openQuickCreateDialog(doctype, seedText) {
         form.querySelector(`[name="${missing[0].fieldname}"]`).focus();
         return;
       }
+      const miss = linkMissIn(form); // 610.1
+      if (miss) {
+        const f = asked.find(x => x.fieldname === miss.name);
+        errorEl.textContent = `${f ? getTranslatedLabel(f.label) : 'A box'}: not in the list. Pick one, or + Create.`;
+        errorEl.classList.remove('hidden');
+        miss.focus();
+        return;
+      }
       const payload = {};
       asked.forEach(f => {
         const el = form.querySelector(`[name="${f.fieldname}"]`);
@@ -708,6 +718,8 @@ async function openCustomerForm({ id = '', phone = '', name = '', title = '', ne
         errorEl.classList.add('hidden');
         const missing = shown.filter(n => required.has(n) && !v(n));
         if (missing.length) return fail(`Please fill in: ${missing.map(labelOf).join(', ')}.`, missing[0]);
+        const miss = linkMissIn(form); // 610.1
+        if (miss) return fail(`${labelOf(miss.name)}: not in the list. Pick one, or + Create.`, miss.name);
         const body = isNew ? {} : { ...doc };
         shown.forEach(n => {
           const f = byName.get(n);
@@ -1690,6 +1702,66 @@ function wireLocationRegion(body) {
     }
     regions = [...seen.values()].sort((a, b) => a.localeCompare(b));
   }).catch(() => {});
+}
+
+// 610.1 (minn, 2026-12-18: "CZ Maang tikha" typed in Product Type, the type is
+// "maang tikka", 7 saves refused in 90 seconds): a picker left holding text that
+// matches nothing says so under the box, offers the closest names and, where
+// the user may create one, + Create. The box stays invalid until it changes, so
+// a form's save stops there (linkMissIn) instead of at the server.
+const bigrams = s => {
+  const t = ` ${String(s || '').toLowerCase()} `, g = new Map();
+  for (let i = 0; i < t.length - 1; i++) g.set(t.slice(i, i + 2), (g.get(t.slice(i, i + 2)) || 0) + 1);
+  return g;
+};
+const likeness = (a, b) => {
+  const A = bigrams(a), B = bigrams(b);
+  let same = 0, all = 0;
+  A.forEach((n, k) => { same += Math.min(n, B.get(k) || 0); all += n; });
+  B.forEach(n => { all += n; });
+  return all ? (2 * same) / all : 0;
+};
+
+export async function markLinkMiss(input, doctype, text, found = [], still = () => true) {
+  const near = new Map();
+  (found || []).forEach(d => near.set(linkCodeOf(d), d));
+  // Each word's first letters on their own, so "CZ Maang tikha" still finds
+  // "maang tikka" and "Earrinh" finds "Earring".
+  for (const w of [...new Set(text.toLowerCase().split(/[^\p{L}\p{N}]+/u).filter(x => x.length >= 3).map(x => x.slice(0, 4)))].slice(0, 3)) {
+    const res = await apiFetch(`/api/v1/doc/${encodeURIComponent(doctype)}?q=${encodeURIComponent(w)}&limit=10`);
+    if (res && res.ok) ((await res.json().catch(() => null)) || []).forEach(d => near.set(linkCodeOf(d), d));
+  }
+  if (!still() || !input.isConnected || typedTextOf(input).trim() !== text) return;
+  const picks = [...near.values()].map(d => [d, likeness(text, linkDisplayName(d))])
+    .sort((a, b) => b[1] - a[1]).slice(0, 3).map(x => x[0]);
+  const create = canCreateDoctype(doctype);
+  input.dataset.linkMiss = text;
+  input.setCustomValidity('Not in the list');
+  input.setAttribute('aria-invalid', 'true');
+  let note = input._linkMissNote;
+  if (!note) {
+    note = input._linkMissNote = document.createElement('div');
+    note.className = 'field-format-note field-format-bad link-miss-note';
+  }
+  const after = input.nextElementSibling && input.nextElementSibling.matches('.setup-hint') ? input.nextElementSibling : input;
+  after.insertAdjacentElement('afterend', note);
+  note.innerHTML = `<span>Not in the list.</span>${picks.map((d, i) =>
+    `<button type="button" class="btn btn-secondary btn-sm" data-pick="${i}">${escapeHTMLText(linkDisplayName(d))}</button>`).join('')}${create
+    ? `<button type="button" class="btn btn-secondary btn-sm" data-make>+ Create “${escapeHTMLText(text)}”</button>` : ''}`;
+  note.querySelectorAll('button').forEach(b => b.addEventListener('mousedown', e => e.preventDefault()));
+  note.querySelectorAll('[data-pick]').forEach(b => b.addEventListener('click', () => {
+    const d = picks[Number(b.dataset.pick)];
+    if (input._nameDisplay) input._nameDisplay.commit(d, linkCodeOf(d));
+    else input.value = linkCodeOf(d);
+    input.dispatchEvent(new Event('change', { bubbles: true }));
+  }));
+  const make = note.querySelector('[data-make]');
+  if (make) make.addEventListener('click', () => (input._linkOnCreate ? input._linkOnCreate(text) : quickCreateIntoInput(input, doctype, text)));
+}
+
+// linkMissIn: the first picker in a form still marked "Not in the list".
+export function linkMissIn(form) {
+  return form ? form.querySelector('[data-link-miss]') : null;
 }
 
 export { openDatePicker, closeDatePicker, openQuickCreateDialog, openCustomerForm, attachSmartHSNPicker, wireAttributeDefForm, attachFieldSuggestList,

@@ -310,7 +310,7 @@ This is the newer, general-purpose reporting framework — every report register
 3. Click **Run** to see the results table.
 4. **Drill-down**: if the report supports it, each row has a **View Details** button — click it to expand an inline sub-table of the underlying records behind that row, without leaving the page.
 5. **Save Filter**: click it, name your current parameter values, and they're saved to the **Saved Filter** dropdown (only visible to you, tied to your username) for next time. Pick one from that dropdown to instantly re-fill the parameters.
-6. **Export in Background**: click it to queue an async CSV export job instead of just viewing on-screen. A status line shows *"Export queued (job ...)... waiting for it to complete"* and polls automatically every couple of seconds. Once ready, click **Download CSV** to save the file — you don't need to keep the tab open and re-click; it keeps polling for you.
+6. **Export in Background**: click it to queue an async CSV export job instead of just viewing on-screen. A status line shows *"Export queued (job ...)... waiting for it to complete"* and polls automatically every couple of seconds. Once ready, click **Download Excel** to save the file (it keeps a barcode's leading 0; **Download CSV** is for loading into another system) — you don't need to keep the tab open and re-click; it keeps polling for you.
 
 ---
 
@@ -718,7 +718,7 @@ Click your name/avatar at the bottom of the sidebar to open the account popover.
 
 1. **My Profile**: shows your Username, Role, Status, linked Employee (if any), and whether MFA is enabled — all read-only. Below that:
    - **Contact & Session**: edit your **Email** and your personal **Auto Logout (inactivity)** timer (Never / 15 min / 30 min / 1 hour / 2 hours / 12 hours — 12 hours unless you change it), click **Save Changes**.
-   - **Change Password**: enter your Current Password, a New Password (12+ characters by default, and not one of the most common/breached passwords, your username, or a simple repeated/sequential pattern), confirm it, click **Update Password**. This signs your other active sessions out immediately — only this one keeps working. A wrong Current Password says *Your current password is not right.* and you stay signed in; forgot it? Sign out and use **Forgot password**.
+   - **Change Password**: enter your Current Password, a New Password (any password, unless your administrator has set a minimum length or turned on **Refuse easy passwords**), confirm it, click **Update Password**. This signs your other active sessions out immediately — only this one keeps working. A wrong Current Password says *Your current password is not right.* and you stay signed in; forgot it? Sign out and use **Forgot password**.
 2. **Sign Out**: click it, confirm in the dialog. You'll see a brief "Signing you out..." transition before landing back on the login screen.
 
 ---

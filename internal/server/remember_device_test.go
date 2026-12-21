@@ -76,15 +76,15 @@ func TestStage125RememberDevice(t *testing.T) {
 	asksCode := func(out map[string]interface{}) bool { return out["mfa_required"] == true }
 
 	first := login("")
-	if !asksCode(first) || first["remember_days"] != float64(30) {
-		t.Fatalf("first login = %v, want the code asked with remember_days 30", first)
+	if !asksCode(first) || first["remember_days"] != float64(90) {
+		t.Fatalf("first login = %v, want the code asked with remember_days 90 (the default since 606.2)", first)
 	}
 	if out := verify(false); out["device_token"] != nil {
 		t.Fatalf("a device was remembered without the tick: %v", out)
 	}
 	session := verify(true)
 	token, _ := session["device_token"].(string)
-	if token == "" || session["device_days"] != float64(30) {
+	if token == "" || session["device_days"] != float64(90) {
 		t.Fatalf("verify with the tick = %v", session)
 	}
 

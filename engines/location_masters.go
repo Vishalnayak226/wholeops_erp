@@ -232,6 +232,47 @@ func ReceiptStoreHeader(tenantID, locationCode string) ReceiptStore {
 	return out
 }
 
+// POSStore is what a till shows of the store it sells at (610.2). The till used
+// to read the Location and LegalEntity masters itself, so a till role with no
+// Read on them (Store Keeper on minn, 2026-12-20) was refused, fell back to the
+// bare code with no shop name or GSTIN, and never set up its offline bill
+// series. The till's own session check now carries this, read on the server.
+type POSStore struct {
+	Code       string `json:"code"`
+	Name       string `json:"name"`
+	Type       string `json:"type"`
+	Sellable   bool   `json:"sellable"`
+	Registered bool   `json:"registered"` // a Location record exists for the code
+	EntityName string `json:"entity_name"`
+	GSTIN      string `json:"gstin"`
+	State      string `json:"state"`
+}
+
+// POSStoreProfile resolves a till's store. Like ReceiptStoreHeader it never
+// fails: an unknown code comes back unregistered and sellable, as
+// LocationIsSellable treats it.
+func POSStoreProfile(tenantID, locationCode string) POSStore {
+	h := ReceiptStoreHeader(tenantID, locationCode)
+	out := POSStore{Code: locationCode, Name: h.Line(), Sellable: true, EntityName: h.EntityName, GSTIN: h.GSTIN, State: h.State}
+	schema, err := db.GetTenantSchema(tenantID)
+	if err != nil || locationCode == "" {
+		return out
+	}
+	var locType sql.NullString
+	if db.DB.QueryRow(fmt.Sprintf(
+		`SELECT data->>'type' FROM %s.documents
+		  WHERE doctype = 'Location' AND id = $1 AND deleted_at IS NULL`, schema),
+		locationCode).Scan(&locType) != nil {
+		return out
+	}
+	out.Registered = true
+	out.Type = strings.TrimSpace(locType.String)
+	if ok, err := LocationIsSellable(tenantID, locationCode); err == nil {
+		out.Sellable = ok
+	}
+	return out
+}
+
 // Line is how the store reads on one line of a receipt: the shop's name. Stage
 // 60.5 dropped the code that used to follow it in brackets - no internal code
 // in front of a customer. A Location whose name was never filled in stores its

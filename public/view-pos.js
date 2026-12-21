@@ -1811,7 +1811,15 @@ async function loadPOSStoreProfile() {
   // sellable follows engines.LocationIsSellable: no Location record sells
   // (unregistered codes keep working), a blank flag follows the type.
   const profile = { code, name: code, type: '', sellable: true, registered: false, entityName: '', gstin: '', stateName: '', cashier: '' };
-  const locRes = await apiFetch(`/api/v1/doc/Location/${encodeURIComponent(code)}`);
+  // 610.2: the till's own session check carries its store, so a till role
+  // needs no Read on Location or Legal entity (Store Keeper on minn was
+  // refused, and printed the bare code with no offline bill numbers).
+  const sesRes = await apiFetch(`/api/v1/pos/session/current?location=${encodeURIComponent(code)}`);
+  const store = sesRes && sesRes.ok ? ((await sesRes.json().catch(() => null)) || {}).store : null;
+  if (store) {
+    Object.assign(profile, { name: store.name || code, type: store.type || '', sellable: !!store.sellable, registered: !!store.registered, entityName: store.entity_name || '', gstin: store.gstin || '', stateName: store.state || '' });
+  }
+  const locRes = store ? null : await apiFetch(`/api/v1/doc/Location/${encodeURIComponent(code)}`);
   if (locRes && locRes.ok) {
     const loc = await locRes.json();
     profile.registered = true;

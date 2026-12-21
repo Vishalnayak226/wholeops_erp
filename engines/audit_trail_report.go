@@ -24,7 +24,7 @@ import (
 // dates past the hot year, the audit archive (406.5).
 
 // AuditTrailReportID is the report's id; it needs the audit log right, audit.logs
-// (ReportAllowedForRole).
+// (reportRightAllows).
 const AuditTrailReportID = "audit-trail"
 
 // auditTrailDefaultDays is how far back a run reads when it names no date

@@ -51,8 +51,9 @@ func validatePOKind(priorStatus string, priorData, payload map[string]interface{
 	if priorData == nil || priorStatus == "" || priorStatus == "Draft" {
 		return nil
 	}
-	if POIsService(priorData) != POIsService(payload) {
-		return contractErr(codeServicePO, "a purchase order's type (Goods or Service) cannot change once it has gone for approval - raise a new one")
+	// 618.1: Company use is a third type, fixed the same way.
+	if POKindOf(priorData) != POKindOf(payload) {
+		return contractErr(codeServicePO, "a purchase order's type (Goods, Service or Company use) cannot change once it has gone for approval - raise a new one")
 	}
 	return nil
 }

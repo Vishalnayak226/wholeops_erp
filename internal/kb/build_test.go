@@ -268,3 +268,38 @@ func TestScreenMapPutsTheArticleAboutTheScreenFirst(t *testing.T) {
 		}
 	}
 }
+
+// 605.1: a plural is filed under its singular, since Help search scores the two
+// as one word; "ss" words and plurals of stop words stay whole.
+func TestSearchIndexFilesPluralsUnderTheSingular(t *testing.T) {
+	dir := t.TempDir()
+	page := func(title, body string) string {
+		return "---\ntitle: " + title + "\nsection: Reference\norder: 1\nsummary: Words.\nlast_verified: 2026-12-20\n---\n\n# " + title + "\n\n" + body + "\n"
+	}
+	writeArticle(t, dir, "reference/alpha.md", page("Alpha", "Open orders and one order. The address and the process. It uses bins."))
+	writeArticle(t, dir, "reference/beta.md", page("Beta", "Only orders here."))
+	result, err := Build(dir)
+	if err != nil {
+		t.Fatalf("build: %v", err)
+	}
+	var search SearchIndex
+	if err := json.Unmarshal(result.Files["search.json"], &search); err != nil {
+		t.Fatalf("search index is not valid JSON: %v", err)
+	}
+	if got := search.Terms["order"]; len(got) != 2 {
+		t.Errorf(`"order" lists %v, want both pages (alpha has order and orders, beta only orders)`, got)
+	}
+	for _, gone := range []string{"orders", "bins"} {
+		if got, ok := search.Terms[gone]; ok {
+			t.Errorf("plural %q kept its own entry %v; it belongs under its singular", gone, got)
+		}
+	}
+	for _, kept := range []string{"bin", "address", "process", "uses"} {
+		if len(search.Terms[kept]) != 1 {
+			t.Errorf("%q should be indexed once, got %v", kept, search.Terms[kept])
+		}
+	}
+	if _, ok := search.Terms["use"]; ok {
+		t.Error(`"uses" was filed under the stop word "use"`)
+	}
+}

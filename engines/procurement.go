@@ -29,7 +29,8 @@ func ConvertRequisitionToOrder(tenantID, requisitionID, target, storeCode, finan
 	// codebase) before the conversion transaction below opens - a failure
 	// past this point leaves a gap in the sequence, not a duplicate or lost
 	// number, the normal and accepted behavior for a sequence counter.
-	seqDocType := "PO"
+	kind := requisitionPOKind(tenantID, requisitionID) // 618.2: a Company use request makes a Company use PO
+	seqDocType := poSeriesKey(kind)
 	if target == "RFQ" {
 		seqDocType = "RFQ"
 	}
@@ -94,6 +95,7 @@ func ConvertRequisitionToOrder(tenantID, requisitionID, target, storeCode, finan
 			"target_warehouse": "", "location": "", "items": "[]", "total_amount": totalAmount,
 			"status": "Draft", "source_requisition_id": requisitionID,
 		}
+		stampPOKind(newData, kind)
 	}
 	newDataBytes, _ := json.Marshal(newData)
 	if _, err := tx.Exec(fmt.Sprintf(

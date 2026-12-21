@@ -495,7 +495,8 @@ var barcodeCols = map[string]catFn{
 	"Qty":          catConst(1.0),
 }
 
-var catBarcodes = &catSource{Label: "Barcode", Doctype: "ItemBarcode", SKU: "item", DateField: "received_on",
+// 614.2: the old codes the 368.3 heal kept are left out (catRetiredBarcodeWhere).
+var catBarcodes = &catSource{Label: "Barcode", Doctype: "ItemBarcode", SKU: "item", DateField: "received_on", Where: catRetiredBarcodeWhere,
 	StoreOf: func(r *catRow) string { return catStr(barcodeGRN(r)["location"]) },
 	Cols:    barcodeCols}
 
@@ -593,7 +594,7 @@ var catStickers = &catSource{Label: "Label print", Rows: stickerRows, SKU: "sku"
 		return ""
 	},
 	Cols: map[string]catFn{
-		"Barcode":       func(r *catRow) interface{} { return firstNonEmpty(r.hs("barcode"), catStr(r.item()["barcode"])) },
+		"Barcode":       func(r *catRow) interface{} { return catBarcode(r, r.hs("barcode")) }, // 614.1
 		"Document Date": func(r *catRow) interface{} { return catDay(r.Created) },
 	}}
 
@@ -775,8 +776,11 @@ func invLastOut(r *catRow) string {
 var _ = catWire("cat-current-stock-summary", &catReport{Src: catStockByLocation, NoDates: true,
 	Group: []string{"As Of Date", "Store Code", "Store Name", "Location Code", "Location Name", "Category Name", "SKU"}})
 var _ = catWire("cat-current-stock-itemwise-detail", &catReport{Src: catStockByLocation, NoDates: true})
-var _ = catWire("cat-current-stock-barcode-detail", &catReport{Src: catBarcodes, NoDates: true,
-	Keep: func(r *catRow) bool { return r.Status == "Active" }})
+
+// 614.2: receipt-date barcodes from the register, every other item in stock
+// under its own barcode.
+var _ = catWire("cat-current-stock-barcode-detail", &catReport{Src: catBarcodes, Union: []*catSource{catItemBarcodeStock}, NoDates: true,
+	Keep: func(r *catRow) bool { return r.src == catItemBarcodeStock || r.Status == "Active" }})
 var _ = catWire("cat-stock-details-period-wise", &catReport{Src: catLedgerPeriod})
 var _ = catWire("cat-stock-ledger", &catReport{Src: catLedger})
 var _ = catWire("cat-stock-ledger-category-summary", &catReport{Src: catLedgerPeriod,
@@ -787,7 +791,9 @@ var _ = catWire("cat-stock-aging", &catReport{Src: catStock, NoDates: true, Keep
 var _ = catWire("cat-stock-valuation-summary", &catReport{Src: catStockByLocation, NoDates: true,
 	Keep:  func(r *catRow) bool { return r.hn("on_hand") != 0 },
 	Group: []string{"As Of Date", "Store Code", "Store Name", "Location Name", "Category Name"}})
-var _ = catWire("cat-barcode-wise-cost-and-mrp-report", &catReport{Src: catBarcodes, NoDates: true})
+
+// 614.2: as Current Stock Barcode Detail.
+var _ = catWire("cat-barcode-wise-cost-and-mrp-report", &catReport{Src: catBarcodes, Union: []*catSource{catItemBarcodeStock}, NoDates: true})
 var _ = catWire("cat-stock-movement-history", &catReport{Src: catLedger})
 var _ = catWire("cat-inventory-by-location-summary", &catReport{Src: catStockByLocation, NoDates: true,
 	Group: []string{"As Of Date", "Store Code", "Store Name", "Location Code", "Location Name"}, Agg: map[string]string{"Unique Design Count": "countd"}})

@@ -34,7 +34,11 @@ const (
 	// sudden jump. CI and the release click (G4c) both run this check.
 	// Raised to 48 MiB on 2026-11-30 (item 351.4): about 30 asks of new code
 	// took it to 41,951,392 bytes, 8 KB over 40 MiB, with no single big addition.
-	binaryBudget = 48 * MiB
+	// Raised to 64 MiB on 2026-12-20 (item 613.1): 47,407,264 bytes (94%). A size
+	// breakdown found 85% of it is ERP code, no dead methods kept and no single big
+	// part; a lossless trim (gzipped help and lists) saves about 2 MB against
+	// growth of about 2 MB a week. The 90% warning (351.6) still comes first.
+	binaryBudget = 64 * MiB
 )
 
 // Three profiles, because NFR-COST-001 states two different budgets and they

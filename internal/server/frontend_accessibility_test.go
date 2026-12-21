@@ -167,6 +167,13 @@ func TestDesignTokenContrastMeetsAA(t *testing.T) {
 		{"--success-color", "--panel-bg"},
 		{"--danger-color", "--surface-subtle"},
 		{"--text-placeholder", "--panel-bg"},
+		// 616.1: a menu's rows sit on --panel-raised, and a row under the
+		// pointer on --hover-bg.
+		{"--text-muted", "--panel-raised"},
+		{"--accent-text", "--panel-raised"},
+		{"--danger-color", "--panel-raised"},
+		{"--text-main", "--hover-bg"},
+		{"--text-muted", "--hover-bg"},
 	}
 
 	for theme, tokens := range themes {
@@ -184,6 +191,35 @@ func TestDesignTokenContrastMeetsAA(t *testing.T) {
 				t.Errorf("[%s] %s on %s has contrast %.2f:1, below the WCAG AA minimum of 4.5:1 for normal text. "+
 					"An operator reads this on a device in an aisle; adjust the token, not the place it is used.",
 					theme, p.fg, p.bg, ratio)
+			}
+		}
+	}
+}
+
+// TestNoHoverSinksToThePage walks every stylesheet in public/ (616.1). In the
+// dark theme --bg-color is darker than the panel a row sits on, so a hover or
+// open-row rule painted with it turned the row into a hole instead of lifting
+// it: the sidebar, the menus, table rows, buttons. Such a rule uses --hover-bg,
+// which is the same colour in light and a lighter one in dark.
+func TestNoHoverSinksToThePage(t *testing.T) {
+	files, err := filepath.Glob(filepath.Join("..", "..", "public", "*.css"))
+	if err != nil || len(files) == 0 {
+		t.Fatalf("public/*.css: %d files, %v", len(files), err)
+	}
+	comment := regexp.MustCompile(`(?s)/\*.*?\*/`)
+	rule := regexp.MustCompile(`([^{}]+)\{([^{}]*)\}`)
+	sinks := regexp.MustCompile(`background(-color)?\s*:\s*var\(--bg-color\)`)
+	lit := regexp.MustCompile(`:hover|[.-]open\b`)
+	for _, f := range files {
+		raw, err := os.ReadFile(f)
+		if err != nil {
+			t.Fatal(err)
+		}
+		css := comment.ReplaceAllString(string(raw), "")
+		for _, m := range rule.FindAllStringSubmatch(css, -1) {
+			if lit.MatchString(m[1]) && sinks.MatchString(m[2]) {
+				t.Errorf("%s: %q paints a hovered or open row with --bg-color, which sinks it below the panel in the dark theme; use var(--hover-bg)",
+					filepath.Base(f), strings.TrimSpace(m[1]))
 			}
 		}
 	}

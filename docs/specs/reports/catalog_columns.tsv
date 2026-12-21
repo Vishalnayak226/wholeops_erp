@@ -374,6 +374,7 @@ cat-current-stock-itemwise-detail	Current Stock Itemwise Detail	In-Transit Qty	Q
 cat-current-stock-itemwise-detail	Current Stock Itemwise Detail	MRP	Item value including applicable tax before discounts.
 cat-current-stock-itemwise-detail	Current Stock Itemwise Detail	MRP Value	Quantity multiplied by MRP.
 cat-current-stock-itemwise-detail	Current Stock Itemwise Detail	Stock Status	Current inventory status of the barcode/SKU.
+cat-current-stock-barcode-detail	Current Stock Barcode Detail	Barcode	Unique physical barcode assigned to the stock unit.
 cat-current-stock-barcode-detail	Current Stock Barcode Detail	As Of Date	Point-in-time date for balance/snapshot reporting.
 cat-current-stock-barcode-detail	Current Stock Barcode Detail	Store Code	Unique store/outlet code.
 cat-current-stock-barcode-detail	Current Stock Barcode Detail	Store Name	Store/outlet name.
@@ -382,7 +383,6 @@ cat-current-stock-barcode-detail	Current Stock Barcode Detail	Location Name	Inve
 cat-current-stock-barcode-detail	Current Stock Barcode Detail	Item Code	ERP item master identifier.
 cat-current-stock-barcode-detail	Current Stock Barcode Detail	Item Name	Business item/product name.
 cat-current-stock-barcode-detail	Current Stock Barcode Detail	SKU	Internal stock keeping unit identifying the sellable variant.
-cat-current-stock-barcode-detail	Current Stock Barcode Detail	Barcode	Unique physical barcode assigned to the stock unit.
 cat-current-stock-barcode-detail	Current Stock Barcode Detail	Design No	Design-level identifier shared by related variants.
 cat-current-stock-barcode-detail	Current Stock Barcode Detail	Combination ID	Unique variant/attribute combination identifier.
 cat-current-stock-barcode-detail	Current Stock Barcode Detail	Category Name	Merchandise category name.

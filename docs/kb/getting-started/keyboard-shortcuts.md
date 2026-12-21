@@ -165,9 +165,11 @@ Your administrator can switch codes off for the company (**Configuration ▸ Nav
 | Buying | `PRQ` | Purchase Requisition |
 | Buying | `RFQ` | Request for Quotation |
 | Buying | `PO` | Purchase Order |
+| Buying | `RO` | Re-order |
 | Buying | `PCON` | Purchase Contracts |
 | Buying | `PST` | Purchase to Store |
 | Buying | `SES` | Service Entry |
+| Buying | `CPO` | Company use POs |
 | Buying | `PHO` | Product Photos |
 | Buying | `ASN` | Advance Shipment Notice |
 | Buying | `GE` | Gate Entry |
@@ -288,6 +290,10 @@ Your administrator can switch codes off for the company (**Configuration ▸ Nav
 | Products | `RNG` | Range |
 | Products | `MKD` | Markdowns |
 | Products | `DRFT` | Listing Drift |
+| Products | `CHNL` | Channels |
+| Products | `CMAP` | Category Mapping |
+| Products | `FMAP` | Field Mapping |
+| Products | `CVAL` | Validation Rules |
 | Products | `CATR` | Category Rules |
 | Products | `CHK` | Checklists |
 | Products | `PRPT` | PIM Reports |

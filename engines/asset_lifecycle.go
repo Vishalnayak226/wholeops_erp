@@ -37,6 +37,8 @@ type AssetScheduleLine struct {
 
 // AssetDepreciationStatus is the asset's monthly plan against the books.
 type AssetDepreciationStatus struct {
+	Method          string                   `json:"method"`             // Straight line, WDV or Low value (618.3, 618.4)
+	WDVRate         float64                  `json:"wdv_rate,omitempty"` // % a year, a WDV plan only
 	MonthlyAmount   float64                  `json:"monthly_amount"`
 	TotalMonths     int                      `json:"total_months"`
 	MonthsDue       int                      `json:"months_due"`
@@ -106,13 +108,29 @@ func GetAssetLifecycle(tenantID, assetID string) (*AssetLifecycle, error) {
 	}
 	st := &lc.Depreciation
 	st.MonthsNotPosted, st.Postings = []string{}, []map[string]interface{}{}
-	plan, planned := assetDepreciationPlan(data, capDate)
+	planData := data
+	if entry.Status == "Draft" { // 618.3, 618.4: preview the plan capitalising would stamp
+		planData = make(map[string]interface{}, len(data))
+		for k, v := range data {
+			planData[k] = v
+		}
+		stampAssetDepreciationMethod(tenantID, planData, assetCostPaise(planData))
+	}
+	plan, planned := assetDepreciationPlan(planData, capDate)
+	st.Method, st.WDVRate = plan.method(), plan.wdvRate // known before a useful life is
 	if planned {
 		today := BusinessToday()
 		if entry.Status == "Capitalised" {
 			st.MonthsDue = plan.monthsDue(time.Now())
 		}
 		st.MonthlyAmount, st.TotalMonths = PaiseToRupees(plan.amount(1)), plan.months
+		if plan.lowValue || plan.wdvRate > 0 {
+			var first int64
+			for i := 1; i <= plan.months && i <= 12; i++ {
+				first += plan.amount(i)
+			}
+			lc.Annual = int(first / 100)
+		}
 		// Ask 176: the table starts from the cost before any revaluation and
 		// carries each impairment or revaluation in the year it took effect,
 		// so a year's closing is the book value the GL shows for it.

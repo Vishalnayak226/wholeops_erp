@@ -9,7 +9,7 @@
   <!-- Absolute, not relative (Stage 39.4): the SPA is served for multi-segment
        URLs like /help/<article>, where a relative "styles.css" would resolve to
        /help/styles.css and be answered with the SPA shell itself. -->
-  <link rel="stylesheet" href="/styles.css?v=65">
+  <link rel="stylesheet" href="/styles.css?v=66">
   <!-- Stage 28.2/47.8: external same-origin theme bootstrap avoids an inline
        script exception in the strict CSP candidate. -->
   <script src="/theme-boot.js?v=7"></script>
@@ -121,7 +121,7 @@
               Lost your phone? <a href="#" id="mfa-use-recovery-link">Use a recovery code</a>
             </p>
           </div>
-          <label id="mfa-remember-row" class="hidden s-32bdf9"><input type="checkbox" id="mfa-remember"><span>Remember this device for <span id="mfa-remember-days">30</span> days</span></label>
+          <label id="mfa-remember-row" class="hidden s-32bdf9"><input type="checkbox" id="mfa-remember" checked><span>Remember this device for <span id="mfa-remember-days">90</span> days</span></label>
           <div id="mfa-challenge-error" class="login-error hidden"></div>
           <button type="submit" class="btn btn-primary s-f8ff87" id="mfa-challenge-submit-btn">Verify</button>
         </form>
@@ -240,7 +240,7 @@
             <li><a class="menu-item" id="menu-finance-notes" data-go="finance-notes:debit"><span>Debit Notes</span></a></li>
             <li><a class="menu-item" id="menu-finance-vcn" data-go="finance-notes:vendor-credit" data-like="menu-finance"><span>Vendor Credit Notes</span></a></li>
             <li class="submenu-group-label" role="presentation">Receivables</li>
-            <li><a class="menu-item" id="menu-sales-invoices"><span>Sales Invoice</span></a></li>
+            <li data-cross-module><a class="menu-item" id="menu-sales-invoices"><span>Sales Invoice</span></a></li>
             <li><a class="menu-item" id="menu-finance-cn" data-go="finance-notes:customer-credit" data-like="menu-finance"><span>Customer Credit Notes</span></a></li>
             <li><a class="menu-item" id="menu-einvoice" data-go="einvoice" data-like="menu-finance"><span>E-Invoice (IRN)</span></a></li>
             <li><a class="menu-item" id="menu-einvoice-settings" data-go="einvoice:settings" data-like="menu-prefix-configs"><span>E-Invoice Settings</span></a></li>
@@ -298,7 +298,7 @@
           </a>
           <ul class="menu-flyout">
             <li><a class="menu-item" id="menu-crm" data-go="crm"><span>Home</span></a></li>
-            <li><a class="menu-item" id="menu-customers" data-go="crm:customers"><span>Customers</span></a></li>
+            <li data-cross-module><a class="menu-item" id="menu-customers" data-go="crm:customers"><span>Customers</span></a></li>
             <li><a class="menu-item" id="menu-crm-worklist" data-go="crm:worklist"><span>Worklist</span></a></li>
             <li><a class="menu-item" id="menu-crm-pipeline" data-go="crm:pipeline"><span>Pipeline</span></a></li>
             <li><a class="menu-item" id="menu-crm-inbox" data-go="crm:inbox"><span>Inbox</span></a></li>
@@ -370,9 +370,11 @@
           <ul class="menu-flyout">
             <li><a class="menu-item" id="menu-purchase-requisitions"><span>Purchase Requisitions</span></a></li>
             <li><a class="menu-item" id="menu-purchase-orders"><span>Purchase Order</span></a></li>
+            <li><a class="menu-item" id="menu-reorder" data-go="reorder" data-like="menu-purchase-orders"><span>Re-order</span></a></li>
             <li><a class="menu-item" id="menu-purchase-contracts" data-go="purchase-contracts" data-like="menu-purchase-orders"><span>Contracts</span></a></li>
             <li><a class="menu-item" id="menu-purchase-jobs" data-go="purchase-jobs" data-like="menu-purchase-orders"><span>Purchase to Store</span></a></li>
             <li><a class="menu-item" id="menu-service-entry" data-go="service-entry" data-like="menu-purchase-orders"><span>Service Entry</span></a></li>
+            <li><a class="menu-item" id="menu-company-purchase-orders" data-go="company-purchase-orders" data-like="menu-purchase-orders"><span>Company use POs</span></a></li>
             <li><a class="menu-item" id="menu-product-photos" data-go="product-photos" data-like="menu-purchase-orders"><span>Product Photos</span></a></li>
             <li><a class="menu-item" id="menu-asn"><span>ASN (Advance Shipment)</span></a></li>
             <li><a class="menu-item" id="menu-grn"><span>Goods Receipt</span></a></li>
@@ -583,9 +585,13 @@
               <li><a class="menu-item" id="menu-pim-range" data-go="pim:range" data-like="menu-pim"><span>Range</span></a></li>
               <li><a class="menu-item" id="menu-pim-markdown" data-go="pim:markdown" data-like="menu-pim"><span>Markdowns</span></a></li>
             </ul></li>
-            <!-- 373.2: channel pages and data-quality pages fold into groups. -->
+            <!-- 373.2: channel pages and data-quality pages fold into groups. 612.1: the channels themselves and their mappings come first. -->
             <li class="has-subflyout"><a class="menu-item submenu-parent">Channels</a><ul class="menu-subflyout">
-              <li><a class="menu-item" id="menu-pim-catalogs" data-go="doctype-table" data-doctype="PIMCatalog"><span>Catalogs</span></a></li>
+              <!-- 612.1: not data-doctype="Channel" - OMS and CRM accounts keep the Channel list in their Setup (386.3). -->
+              <li><a class="menu-item" id="menu-pim-channels" data-go="pim:channels" data-like="menu-pim"><span>Channels</span></a></li>
+              <li><a class="menu-item" id="menu-pim-category-map" data-go="doctype-table" data-doctype="ChannelCategoryMap"><span>Category Mapping</span></a></li>
+              <li><a class="menu-item" id="menu-pim-field-map" data-go="doctype-table" data-doctype="ChannelFieldMap"><span>Field Mapping</span></a></li>
+              <li><a class="menu-item" id="menu-pim-channel-checks" data-go="doctype-table" data-doctype="ChannelValidationRule"><span>Validation Rules</span></a></li>
               <li><a class="menu-item" id="menu-pim-templates" data-go="pim:channel-templates" data-like="menu-pim"><span>Templates</span></a></li>
               <li><a class="menu-item" id="menu-pim-feeds" data-go="pim:feeds" data-like="menu-pim"><span>Feeds</span></a></li>
               <li><a class="menu-item" id="menu-pim-drift" data-go="pim:drift" data-like="menu-pim"><span>Listing Drift</span></a></li>
@@ -595,6 +601,7 @@
               <li><a class="menu-item" id="menu-pim-export-templates" data-go="pim:export-templates" data-doctype="PIMExportTemplate"><span>Export Templates</span></a></li>
               <li><a class="menu-item" id="menu-pim-import-templates" data-go="pim:import-templates" data-doctype="PIMImportTemplate"><span>Import Templates</span></a></li>
               <li><a class="menu-item" id="menu-pim-property-map" data-go="pim:property-map" data-like="menu-pim"><span>Property Map</span></a></li>
+              <li><a class="menu-item" id="menu-pim-catalogs" data-go="doctype-table" data-doctype="PIMCatalog"><span>Catalogs</span></a></li>
             </ul></li>
             <li class="has-subflyout"><a class="menu-item submenu-parent">Data quality</a><ul class="menu-subflyout">
               <li><a class="menu-item" id="menu-pim-stewardship" data-go="pim:stewardship" data-like="menu-pim"><span>Stewardship</span></a></li>
@@ -1037,11 +1044,11 @@
   <div id="bol-print-area"></div>
 
   <!-- 297.1: db.js carries the view-module version, bumped with app.js?v= at release (G4). -->
-  <script src="/db.js?v=133"></script>
+  <script src="/db.js?v=134"></script>
   <!-- 21.14: this app's first Web Component - plain <script>, no build
        step, registers <erp-typeahead> globally before app.js runs. -->
   <script src="/components/erp-typeahead.js?v=2"></script>
-  <script src="/app.js?v=133"></script>
+  <script src="/app.js?v=134"></script>
   <!-- 234.5: print-agent.js loads from app.js -->
 </body>
 </html>

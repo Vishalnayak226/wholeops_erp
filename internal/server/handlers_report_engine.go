@@ -37,8 +37,14 @@ func handleReportCatalog(w http.ResponseWriter, r *http.Request) {
 		enabled[module.ModuleKey] = module.Enabled
 	}
 	role := r.Header.Get("Resolved-Role")
+	// 617.1: a report shows only when the role reads the records behind it.
+	access, err := engines.ReportAccessFor(tenantID, role)
+	if err != nil {
+		writeEngineError(w, r, err, http.StatusServiceUnavailable)
+		return
+	}
 	for _, def := range engines.ListReportDefinitions() {
-		if enabled["reports"] && enabled[def.ModuleKey] && engines.ReportAllowedForRole(def, role) {
+		if enabled["reports"] && enabled[def.ModuleKey] && access.Allows(def) {
 			// 350.3: a filter box that names a store, item or vendor suggests the list.
 			def.Params = engines.SuggestReportParams(tenantID, def.Params, func(m string) bool { return enabled[m] })
 			// 593.4: without the columns and filters hidden from this role.

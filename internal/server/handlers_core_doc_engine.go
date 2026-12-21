@@ -493,7 +493,14 @@ func handleGenericDocInner(w http.ResponseWriter, r *http.Request) {
 						hiddenFilterFields[f] = true
 					}
 				}
-				if (len(declaredFilterFields) > 2 && !declaredFilterFields[key]) || hiddenFilterFields[key] {
+				// 618.1: field__not=value is "anything but these values", a
+				// blank field included (the Purchase Orders list leaves out
+				// Company use POs with po_kind__not=Company use).
+				field, negate := key, false
+				if strings.HasSuffix(key, "__not") {
+					field, negate = strings.TrimSuffix(key, "__not"), true
+				}
+				if field == "" || (len(declaredFilterFields) > 2 && !declaredFilterFields[field]) || hiddenFilterFields[field] {
 					writeAPIErrorGeneric(w, r, http.StatusUnprocessableEntity, fmt.Sprintf("Unknown filter %q: not a field of %s", key, doctype))
 					return
 				}
@@ -509,6 +516,10 @@ func handleGenericDocInner(w http.ResponseWriter, r *http.Request) {
 					holders[i] = fmt.Sprintf("$%d", argIndex)
 					args = append(args, v)
 					argIndex++
+				}
+				if negate {
+					whereClause += fmt.Sprintf(" AND COALESCE(data->>'%s', '') NOT IN (%s)", field, strings.Join(holders, ", "))
+					continue
 				}
 				whereClause += fmt.Sprintf(" AND data->>'%s' IN (%s)", key, strings.Join(holders, ", "))
 			}

@@ -90,11 +90,11 @@ export async function renderProfileView(container) {
         </div>
         <div class="form-group s-50435f">
           <label class="form-label" for="profile-new-password">New Password</label>
-          <input type="password" id="profile-new-password" class="form-input" autocomplete="new-password" minlength="12" required>
+          <input type="password" id="profile-new-password" class="form-input" autocomplete="new-password" required>
         </div>
         <div class="form-group s-50435f">
           <label class="form-label" for="profile-confirm-password">Confirm New Password</label>
-          <input type="password" id="profile-confirm-password" class="form-input" autocomplete="new-password" minlength="12" required>
+          <input type="password" id="profile-confirm-password" class="form-input" autocomplete="new-password" required>
         </div>
       </div>
       <button type="submit" class="btn btn-primary s-4c0544">Update Password</button>
@@ -109,6 +109,7 @@ export async function renderProfileView(container) {
     mfaPanel.className = 'table-panel';
     mfaPanel.style.padding = '24px';
     mfaPanel.id = 'profile-mfa-panel';
+    mfaPanel.dataset.canTurnOff = data.mfa_can_turn_off ? '1' : ''; // 606.2
     container.appendChild(mfaPanel);
     await renderMFARecoveryPanel(mfaPanel);
   }
@@ -287,6 +288,7 @@ async function renderMFARecoveryPanel(panel) {
       <button type="button" class="btn btn-secondary" id="mfa-newdevice-btn">Set up a new authenticator device</button>
       ${info.reenroll_in_progress ? '<button type="button" class="btn btn-secondary" id="mfa-cancel-reenroll-btn">Cancel device change</button>' : ''}
       ${info.remembered_devices ? `<button type="button" class="btn btn-secondary" id="mfa-forget-devices-btn">Forget remembered devices (${info.remembered_devices})</button>` : ''}
+      ${panel.dataset.canTurnOff ? '<button type="button" class="btn btn-secondary" id="mfa-turn-off-btn">Turn off two-factor</button>' : ''}
     </div>
   `;
 
@@ -298,6 +300,17 @@ async function renderMFARecoveryPanel(panel) {
     if (r && !r.ok) return showApiError(r, 'Failed to forget your devices.');
     localStorage.removeItem('erp_mfa_device:' + localStorage.getItem('erp_username'));
     await renderMFARecoveryPanel(panel);
+  });
+  // 606.2: a user whose role does not require two-factor may switch it off.
+  document.getElementById('mfa-turn-off-btn')?.addEventListener('click', async () => {
+    const password = await showCustomPrompt('Your password', '', 'Turn off two-factor', 'password');
+    if (password === null) return;
+    const r = await apiFetch('/api/v1/me/mfa/turn-off', { method: 'POST', body: JSON.stringify({ password }) });
+    if (!r) return;
+    if (!r.ok) return showApiError(r, 'Could not turn off two-factor.');
+    localStorage.removeItem('erp_mfa_device:' + localStorage.getItem('erp_username'));
+    showToast('Two-factor is off.', { variant: 'success' });
+    renderView('profile');
   });
   document.getElementById('mfa-regen-btn').addEventListener('click', async () => {
     const password = await showCustomPrompt(

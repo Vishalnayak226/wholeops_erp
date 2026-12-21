@@ -63,7 +63,7 @@ Sidebar: **Settings** → **Roles**. This controls what each non-admin role can 
 2. Click a role (or **Set access**) to open its **access page**. Every module is listed.
 3. Tick **Read / Create / Update / Delete** (or **Full access**) on a **module** row to give that right on all of its record types. Click the module name to expand it and tick single record types instead. A half-filled box means some of the module's record types have that right.
 4. Ticking Create, Update or Delete also ticks Read; clearing Read clears the other three.
-5. Click **Save access**. All the ticks on the page are saved together. Until then the bar at the bottom says how many record types changed, **Discard changes** undoes them, and leaving the page asks first.
+5. Click **Save access**. All the ticks on the page are saved together. Until then the bar at the bottom says how many record types changed, **Discard changes** undoes them, and leaving the page asks first. The role's users see the change at once, with no reload: what you untick leaves their sidebar.
 6. **A role with no access to a record type cannot use it at all — it fails closed, not open.** If a role should be able to see/use something and can't, open the role, tick that record type (or its module), and save — not a code change.
 
 ### A.3 Prefix Configs — document numbering formats

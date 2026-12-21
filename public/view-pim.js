@@ -7,7 +7,7 @@ const { onePageTitle } = await import('./txn-screen.js' + new URL(import.meta.ur
 const PIM_TITLES = {
   dashboard: 'PIM home', products: 'Products', workbench: 'Workbench', reports: 'PIM Reports', 'my-work': 'My Work',
   'workflow-runs': 'Workflow runs', 'media-library': 'Media Library', 'ai-photos': 'AI Photos', 'ai-drafts': 'AI Drafts',
-  drift: 'Listing Drift', 'property-map': 'Property map'
+  drift: 'Listing Drift', 'property-map': 'Property map', channels: 'Channels'
 };
 function openPIMTab(tab) {
   if (!tab) return;
@@ -81,6 +81,9 @@ async function renderPIMView(container) {
   } else if (currentPIMTab === 'export-templates' || currentPIMTab === 'import-templates') {
     // 573.4: templates written column by column, with formulas
     await (await loadViewModule('/view-pim-templates.js' + new URL(import.meta.url).search)).renderTemplates(container, currentPIMTab.split('-')[0]);
+  } else if (currentPIMTab === 'channels') {
+    // 612.1: Shopify, Amazon, Myntra ... each with its state and its own setup page
+    await (await loadViewModule('/view-pim-channels.js' + new URL(import.meta.url).search)).renderPIMChannels(container);
   } else if (currentPIMTab === 'property-map') {
     await (await loadViewModule('/view-pim-property-map.js' + new URL(import.meta.url).search)).renderPropertyMap(container);
   } else if (currentPIMTab === 'stewardship') {

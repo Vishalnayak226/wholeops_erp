@@ -105,6 +105,14 @@ func TestVendorGSTINRequiredOrURP(t *testing.T) {
 	if got := VendorGSTINShown(urp); got != VendorUnregisteredGSTIN {
 		t.Errorf("a vendor saved as URP is shown as %q", got)
 	}
+	// 610.3: a made-up GSTIN (minn, 2026-12-18) is refused with URP named;
+	// another record's GSTIN refusal is left as it was.
+	if err := ValidateDocument(tenantID, "Vendor", vendor(map[string]interface{}{"gstin": "M"})); !errors.As(err, &ve) || ve.Code != "MASTER-0049" || !strings.HasSuffix(ve.Message, "Not registered for GST? Type URP.") {
+		t.Errorf("a vendor's bad GSTIN: %v, want MASTER-0049 naming URP", err)
+	}
+	if err := withVendorURPHint("Customer", &ValidationError{Code: "MASTER-0049", Message: "GSTIN \"M\" is not a valid GSTIN."}); strings.Contains(err.Error(), "URP") {
+		t.Errorf("a customer's GSTIN refusal named URP: %v", err)
+	}
 	// An update that does not touch the GSTIN keeps the mark (the merge sends it back).
 	if err := ValidateDocument(tenantID, "Vendor", vendor(map[string]interface{}{"gstin": "", "gst_unregistered": true})); err != nil {
 		t.Errorf("a vendor saved as URP, saved again: %v", err)

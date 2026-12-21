@@ -392,6 +392,10 @@ type PIMProductItem struct {
 // PIMProductField is one field still to fill, with the items that miss it.
 // Attribute is the attribute code when it is an attribute value - those are
 // filled once for the whole design (500.1 D2); other fields open the item.
+// 612.2: a field the category or design needs that every item already has is
+// listed too (Filled, Items = the items that need it, Value = their value when
+// they share one), and Channels names each switched-on channel whose field
+// mapping marks it mandatory.
 type PIMProductField struct {
 	Label     string   `json:"label"`
 	Attribute string   `json:"attribute,omitempty"`
@@ -399,6 +403,9 @@ type PIMProductField struct {
 	Options   string   `json:"options,omitempty"`
 	Content   bool     `json:"content,omitempty"`
 	Items     []string `json:"items"`
+	Filled    bool     `json:"filled,omitempty"`
+	Value     string   `json:"value,omitempty"`
+	Channels  []string `json:"channels,omitempty"`
 }
 
 // PIMProductDetail is the product page (500.4): Details, Photos, Publish.
@@ -429,19 +436,22 @@ func GetPIMProduct(tenantID, design string) (*PIMProductDetail, error) {
 			out.AIKinds = append(out.AIKinds, k.Name)
 		}
 	}
-	itemRows, err := db.DB.Query(fmt.Sprintf(`SELECT id, COALESCE(data->>'name', '') FROM %s.documents
+	itemRows, err := db.DB.Query(fmt.Sprintf(`SELECT id, COALESCE(data->>'name', ''), COALESCE(data->>'category', '') FROM %s.documents
 		WHERE doctype = 'Item' AND deleted_at IS NULL AND data->>'family' = $1 ORDER BY id LIMIT 100`, schema), design)
 	if err != nil {
 		return nil, err
 	}
 	var items []PIMProductItem
+	var categories []string
 	for itemRows.Next() {
 		var it PIMProductItem
-		if err := itemRows.Scan(&it.Code, &it.Name); err != nil {
+		var category string
+		if err := itemRows.Scan(&it.Code, &it.Name, &category); err != nil {
 			itemRows.Close()
 			return nil, err
 		}
 		items = append(items, it)
+		categories = append(categories, category)
 	}
 	itemRows.Close()
 	if err := itemRows.Err(); err != nil {
@@ -474,10 +484,133 @@ func GetPIMProduct(tenantID, design string) (*PIMProductDetail, error) {
 			f.Items = append(f.Items, it.Code)
 		}
 	}
+	filled, order, err := pimDesignFieldsBeyondMissing(tenantID, schema, design, items, categories, labels, byLabel, order)
+	if err != nil {
+		return nil, err
+	}
 	for _, m := range order {
 		out.Fields = append(out.Fields, *byLabel[m])
 	}
+	out.Fields = append(out.Fields, filled...)
 	return out, nil
+}
+
+// pimDesignFieldsBeyondMissing (612.2) adds what completeness alone leaves off
+// a product page: each attribute the items' category or the design needs that
+// is already filled (so all of them are seen and can be changed), and each
+// attribute a switched-on channel's field mapping marks mandatory, with the
+// channels that need it - still to fill, or filled. Values are read as
+// completeness reads them (locale en, no channel), so a field is never shown
+// filled here and missing there. Formulas and core fields (mrp, barcode) are
+// left out: neither is typed on this page.
+func pimDesignFieldsBeyondMissing(tenantID, schema, design string, items []PIMProductItem, categories []string,
+	labels map[string]pimAttrLabel, byLabel map[string]*PIMProductField, order []string) ([]PIMProductField, []string, error) {
+	byCode := map[string]struct{ label, typ, options string }{}
+	for label, a := range labels {
+		byCode[a.code] = struct{ label, typ, options string }{label, a.typ, a.options}
+	}
+	family, err := fetchMandatoryFamilyAttributes(tenantID, design)
+	if err != nil {
+		return nil, order, err
+	}
+	rules, err := loadCategoryRuleIndex(tenantID)
+	if err != nil {
+		return nil, order, err
+	}
+	var codes []string
+	needBy := map[string][]string{} // attribute -> the items that need it
+	need := func(code, item string) {
+		if _, ok := needBy[code]; !ok {
+			codes = append(codes, code)
+		}
+		for _, have := range needBy[code] {
+			if have == item {
+				return
+			}
+		}
+		needBy[code] = append(needBy[code], item)
+	}
+	for i, it := range items {
+		for _, a := range rules.mergeAttrs(categories[i], family) {
+			need(a.AttributeCode, it.Code)
+		}
+	}
+	channels := map[string][]string{} // attribute -> the channels whose mapping needs it
+	chRows, err := db.DB.Query(fmt.Sprintf(`SELECT id, COALESCE(NULLIF(data->>'name', ''), id) FROM %s.documents
+		WHERE doctype = 'Channel' AND status = 'Active' AND deleted_at IS NULL ORDER BY id`, schema))
+	if err != nil {
+		return nil, order, err
+	}
+	type channelRow struct{ id, name string }
+	var active []channelRow
+	for chRows.Next() {
+		var c channelRow
+		if err := chRows.Scan(&c.id, &c.name); err != nil {
+			chRows.Close()
+			return nil, order, err
+		}
+		active = append(active, c)
+	}
+	chRows.Close()
+	if err := chRows.Err(); err != nil {
+		return nil, order, err
+	}
+	for _, c := range active {
+		mapped, err := fetchChannelMandatoryFields(tenantID, c.id)
+		if err != nil {
+			return nil, order, err
+		}
+		for _, m := range mapped {
+			if _, isAttr := byCode[m.SourceField]; m.Formula || !isAttr {
+				continue
+			}
+			for _, it := range items {
+				need(m.SourceField, it.Code)
+			}
+			if names := channels[m.SourceField]; len(names) == 0 || names[len(names)-1] != c.name {
+				channels[m.SourceField] = append(names, c.name)
+			}
+		}
+	}
+	var filled []PIMProductField
+	for _, code := range codes {
+		info, ok := byCode[code]
+		if !ok {
+			continue // an attribute with no definition cannot be typed here
+		}
+		if f, ok := byLabel[info.label]; ok { // already on the page as still to fill
+			f.Channels = channels[code]
+			continue
+		}
+		var missing []string
+		values := map[string]bool{}
+		value := ""
+		for _, item := range needBy[code] {
+			v, err := ResolveAttributeValue(tenantID, item, code, "en", "")
+			if err != nil {
+				return nil, order, err
+			}
+			if v = strings.TrimSpace(v); v == "" {
+				missing = append(missing, item)
+				continue
+			}
+			values[v] = true
+			value = v
+		}
+		f := PIMProductField{Label: info.label, Attribute: code, Type: info.typ, Options: info.options, Channels: channels[code]}
+		if len(missing) > 0 {
+			f.Items = missing
+			byLabel[info.label] = &f
+			order = append(order, info.label)
+			continue
+		}
+		f.Items, f.Filled = needBy[code], true
+		if len(values) == 1 {
+			f.Value = value
+		}
+		filled = append(filled, f)
+	}
+	return filled, order, nil
 }
 
 type pimAttrLabel struct{ code, typ, options string }

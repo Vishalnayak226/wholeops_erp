@@ -196,6 +196,7 @@ func CapitalizeCWIPAsset(tenantID, assetID, userID string, usefulLifeYears float
 	data["cost"] = PaiseToRupees(total)
 	data["capitalisation_date"] = date
 	data["cwip_collected"] = PaiseToRupees(total)
+	stampAssetDepreciationMethod(tenantID, data, total) // 618.3, 618.4
 	if err := PostDoubleEntryTx(tx, tenantID, schema, "Asset", assetID,
 		map[string]int64{assetAccFixed: total}, map[string]int64{cwipAccount: total}, date,
 		fmt.Sprintf("Asset:%s:CWIP-CAPITALIZE", assetID)); err != nil {
