@@ -2,7 +2,7 @@
   "schema_version": 1,
   "generator": "cmd/gendocs",
   "generator_version": "stage48-v1",
-  "release": "0.55.0",
+  "release": "0.56.0",
   "scope": "repository registries; not deployed-release or tenant assurance",
   "schema": "source registries",
   "tenant": "none",
@@ -49,7 +49,7 @@
     },
     {
       "path": "docs/guides/error-codes.md",
-      "sha256": "b138cb0273c1da3ece5f2dd95849348388fe870d24b43b64c0d2588674b295a2",
+      "sha256": "c3d56cc085e98756fc411bdf5651320e14cf53ceadc5399557452f00fd267d68",
       "sources": [
         "cmd/gendocs/*.go",
         "engines/*.go",
@@ -88,7 +88,7 @@
     },
     {
       "path": "docs/kb/reference/release-notes.md",
-      "sha256": "10eff88780eb974e8849fa8f3d7dd618789bc412218048fedb366a79df435fd8",
+      "sha256": "6f582ee3545c8bbd6f21b6c6517b27b4c17faae1d11a0b344bc488e87e049049",
       "sources": [
         "cmd/gendocs/*.go",
         "engines/*.go",
@@ -179,7 +179,7 @@
     },
     {
       "path": "docs/kb/troubleshooting/error-code-reference-3.md",
-      "sha256": "74208e916ca8fedae64918cac380cec3f9758b63a5651d330f9328a556167dab",
+      "sha256": "960bf9c2b1cd8b269d3aaa0e7af4488783a74b52a8ad492ac2018d7bdb9587ab",
       "sources": [
         "cmd/gendocs/*.go",
         "engines/*.go",
@@ -231,7 +231,7 @@
     },
     {
       "path": "docs/qa/generated/backlog-journey-map.md",
-      "sha256": "5a93173fb16f3eef6ee476074fde2e363614d5e6edc240824f8effc6c44713d8",
+      "sha256": "5d6f99b45e015e214ffc108a242f64c119aa39da83601f716f646c942d0e9714",
       "sources": [
         "cmd/gendocs/*.go",
         "engines/*.go",
@@ -257,7 +257,7 @@
     },
     {
       "path": "docs/qa/generated/security-assurance-statement.md",
-      "sha256": "d664ee9e5ab539ff78213ebe2c7212d4fb8daf34e8e0a72ceeab72fe19d63387",
+      "sha256": "f0a9cd7d9beadaa38fe9170ac3e6ee2bfca9b7f4d0eadfa900b1666854e91e5a",
       "sources": [
         "cmd/gendocs/*.go",
         "engines/*.go",
@@ -283,7 +283,7 @@
     },
     {
       "path": "docs/security/command-catalog.md",
-      "sha256": "137c1b35a08918623dade805e2973780cac2e95e304f282a2e7c0371aeeb98e9",
+      "sha256": "bd0b522fa0b11df6f8cdcc9a3f8f82da3bfbe5332514ed7310dc597f42d18154",
       "sources": [
         "cmd/gendocs/*.go",
         "engines/*.go",

@@ -1910,11 +1910,7 @@ export async function openPOSPriceOverride(t, sku) {
   if (!line) return;
   const newPrice = await posLineDiscountDialog(line);
   if (newPrice === null) return;
-  // Stage 74.1.1: a reason from the reason codes, with an optional note.
-  const rp = await import('./reason-picker.js' + new URL(import.meta.url).search);
-  const picked = await rp.chooseReason({ category: 'Price Override', title: 'Override Reason', question: `Why is ${sku} being sold below its list price?` });
-  if (!picked) return;
-  const res = await apiFetch('/api/v1/pos/price-override', {
+  const send = (why) => apiFetch('/api/v1/pos/price-override', {
     method: 'POST',
     body: JSON.stringify({
       cart_number: t.cart,
@@ -1923,10 +1919,19 @@ export async function openPOSPriceOverride(t, sku) {
       location: posLocation,
       customer_id: (document.getElementById('pos-customer') || {}).value || '',
       override_price: newPrice,
-      reason: picked.text,
-      reason_code: picked.code
+      reason: why.text,
+      reason_code: why.code
     })
   });
+  let res = await send({ text: '', code: '' });
+  // 627.1: the server asks for a reason only above the client's limit. Stage
+  // 74.1.1: one from the reason codes, with an optional note.
+  if (res && !res.ok && (await res.clone().json().catch(() => ({}))).code === 'POSOFF-0877') {
+    const rp = await import('./reason-picker.js' + new URL(import.meta.url).search);
+    const picked = await rp.chooseReason({ category: 'Price Override', title: 'Override Reason', question: `Why is the price of ${sku} being changed?` });
+    if (!picked) return;
+    res = await send(picked);
+  }
   if (!res) return;
   if (!res.ok) {
     await showApiError(res, 'The price override was not applied.');

@@ -930,6 +930,10 @@ func approvedPriceOverrides(tenantID, cartNumber string) map[string]resolvedOver
 
 // --- 47.2.3: the price-override command ------------------------------------
 
+// SettingDiscountReasonAbove is the percentage above which the cashier must
+// say why: a bill discount at checkout, or a line's price change (627.1).
+const SettingDiscountReasonAbove = "pos.manual_discount.reason_above_pct"
+
 // PriceOverrideRequest is what POST /api/v1/pos/price-override accepts. Note
 // what it does NOT accept: the reference price. That is resolved here, from
 // the same quote engine the sale will use, so an approver cannot be shown - or
@@ -975,16 +979,15 @@ func RecordPriceOverride(tenantID, actorUserID, actorRole string, req PriceOverr
 	if req.OverridePrice < 0 {
 		return nil, &ValidationError{Code: "GLOBAL-0002", SubFor: "override_price", Message: "an override price cannot be negative"}
 	}
-	// Stage 74.1.1: the reason code beside the typed reason.
-	if code, text, rerr := ReasonForException(tenantID, ReasonPriceOverride, req.ReasonCode, req.Reason); rerr != nil {
-		return nil, rerr
-	} else {
+	// Stage 74.1.1: the reason code beside the typed reason. Whether one is
+	// needed at all depends on the size of the cut, measured below (627.1).
+	hasReason := strings.TrimSpace(req.ReasonCode) != "" || strings.TrimSpace(req.Reason) != ""
+	if hasReason {
+		code, text, rerr := ReasonForException(tenantID, ReasonPriceOverride, req.ReasonCode, req.Reason)
+		if rerr != nil {
+			return nil, rerr
+		}
 		req.ReasonCode, req.Reason = code, text
-	}
-	if strings.TrimSpace(req.Reason) == "" {
-		// A price deviation with no stated reason is not evidence, it is a
-		// hole with a signature on it.
-		return nil, &ValidationError{Code: "GLOBAL-0002", SubFor: "reason", Message: "a reason is required for a price override"}
 	}
 	if strings.TrimSpace(req.Location) == "" {
 		// Location is what scopes this evidence to one store (scope_policy.go
@@ -1017,6 +1020,18 @@ func RecordPriceOverride(tenantID, actorUserID, actorRole string, req PriceOverr
 	discountPct := 0.0
 	if reference > 0 && req.OverridePrice < reference {
 		discountPct = round2((reference - req.OverridePrice) / reference * 100)
+	}
+	// 627.1: a line's price change, up or down, needs a reason above the same
+	// limit as the bill discount (POSOFF-0877 at checkout). It is capped at
+	// 100%, so a limit of 100 never asks.
+	if !hasReason {
+		changePct := 100.0
+		if reference > 0 {
+			changePct = math.Min(100, round2(math.Abs(reference-req.OverridePrice)/reference*100))
+		}
+		if limit := GetSettingFloat(tenantID, SettingDiscountReasonAbove); changePct > limit {
+			return nil, &ValidationError{Code: "POSOFF-0877", Message: fmt.Sprintf("A %.2f%% price change is over %.2f%% - say why.", changePct, limit)}
+		}
 	}
 
 	// 47.2.3's "allowed threshold": above it, the override is not the

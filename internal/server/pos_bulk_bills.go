@@ -305,7 +305,7 @@ func (j *pbJob) check() error {
 	if err != nil {
 		return err
 	}
-	reasonAbove := engines.GetSettingFloat(tenant, "pos.manual_discount.reason_above_pct")
+	reasonAbove := engines.GetSettingFloat(tenant, engines.SettingDiscountReasonAbove)
 	belowCostRule := engines.BelowCostRule(tenant)
 
 	for _, b := range j.bills {

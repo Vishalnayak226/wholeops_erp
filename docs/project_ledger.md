@@ -49,6 +49,11 @@ Started as a static, client-side HTML dashboard. Brand/Style data lived in a moc
 > semicolon or colon and at 32 characters, so that part is read whole: "the till bill flows to its paper",
 > not "a refused page never prints tags twice". The Release click stops on a heading that breaks this (576.2).
 
+## 739. "Still asking after 100%" - line discounts ask why less, only above the limit (2026-12-21, ask 627; pos_quote.go, view-pos-extras.js)
+
+- The % beside a price at the till asked for a reason every time; *Discount needs a reason above* (Configuration > Point of Sale) covered only the bill discount. Now RecordPriceOverride measures a line's price change, up or down, against the same limit and refuses a missing reason above it with POSOFF-0877; the till sends first and asks only on that answer. At 100 it never asks.
+- Unchanged: every price change is recorded with who made it, a reason given is kept, and the POSPriceOverride and POSCart approval slabs still send big cuts to a manager. Item 627.1.
+
 ## 738. "once all done push & release" - 0.55.0 live on app and minn (2026-12-21, ask 624, Bulk push and release; internal/server/task_tracking.go, release/guard-tests.txt)
 
 - **Shipped in 0.55.0:** asks 617 (617.3, 617.4), 620 (620.1, 620.2), 621 (621.1-621.3), 622, 625, 626 and ask 623's status line (its PrintBridge 0.3.6 went out alone as 0.54.1). Not waited for: 623.1 (minn's next sticker runs), 620.3, 620.4, 621.4, 611.2, 619.3 and 604.3 (the owner), 615.4 and 615.5 (development end).

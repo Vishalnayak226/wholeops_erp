@@ -1246,7 +1246,7 @@ func handleCheckout(w http.ResponseWriter, r *http.Request) {
 	// see (below every approval slab) needs the cashier's reason; one that
 	// goes to a manager is the manager's decision.
 	if requiredRole == "" && manualShare > 0 {
-		if limit := engines.GetSettingFloat(tenantID, "pos.manual_discount.reason_above_pct"); manualShare > limit && strings.TrimSpace(req.DiscountReason) == "" {
+		if limit := engines.GetSettingFloat(tenantID, engines.SettingDiscountReasonAbove); manualShare > limit && strings.TrimSpace(req.DiscountReason) == "" {
 			writeAPIErrorDetail(w, r, "POSOFF-0877", "", fmt.Sprintf("A %.2f%% discount is over %.2f%% - say why.", manualShare, limit))
 			return
 		}

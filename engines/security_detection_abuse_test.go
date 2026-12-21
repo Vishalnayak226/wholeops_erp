@@ -73,7 +73,7 @@ func seedAbuseDrill(t *testing.T, s, actor string) func() {
 	for i := 0; i < stage4954Rule(t, "refund_burst").Threshold; i++ {
 		doc(fmt.Sprintf("RR-%s-%d", actor, i), "ReturnRequest", map[string]interface{}{"requested_by": actor})
 	}
-	over := GetSettingFloat(tenant, "pos.manual_discount.reason_above_pct") + 5
+	over := GetSettingFloat(tenant, SettingDiscountReasonAbove) + 5
 	for i := 0; i < stage4954Rule(t, "manual_discount_burst").Threshold; i++ {
 		doc(fmt.Sprintf("CART-%s-%d", actor, i), "POSCart", map[string]interface{}{"manual_discount_pct": over})
 	}

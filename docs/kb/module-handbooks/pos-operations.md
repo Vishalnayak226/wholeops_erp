@@ -217,10 +217,13 @@ A bill keeps **three discounts** apart, applied in this order, and every
 sales report shows each in its own column:
 
 1. **Item discount:** a line sold below its list price through its
-   **Override**.
+   **%** button.
 2. **Offer discount:** head-office offers and vouchers. The cashier does not
    apply these; they appear as the cart qualifies.
 3. **Bill discount:** the cashier's % or ₹ off the whole bill.
+
+The item and bill discounts ask why only above **Discount needs a reason
+above** (Configuration → Point of Sale; 5% as shipped, 100 never asks).
 
 GST is worked on what is left after all three.
 

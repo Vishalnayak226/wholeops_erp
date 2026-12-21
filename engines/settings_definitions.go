@@ -432,10 +432,10 @@ func registerStage282Settings() {
 	// (engines/pos_customers.go countryHighValueDefaults); 0 = no rule.
 	// Stage 85.E7: a bill discount above this % needs the cashier's reason.
 	RegisterSetting(SettingDefinition{
-		Key: "pos.manual_discount.reason_above_pct", Module: "Point of Sale",
+		Key: SettingDiscountReasonAbove, Module: "Point of Sale",
 		Label: "Discount needs a reason above", Type: SettingTypeFloat, Default: "5", Unit: "%",
 		Min:         settingBound(0),
-		Description: "A bill discount the cashier gives above this percentage needs a reason, printed nowhere and kept on the bill. Above an approval slab (Approval Rules, POSCart) it also waits for a manager, as before.",
+		Description: "A bill or line discount the cashier gives above this percentage needs a reason, printed nowhere and kept on the bill. 100 never asks. Above an approval slab (Approval Rules, POSCart) it also waits for a manager, as before.",
 	})
 	RegisterSetting(SettingDefinition{
 		Key: "pos.high_value.address_from", Module: "Point of Sale",

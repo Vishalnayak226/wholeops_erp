@@ -44,7 +44,7 @@ func init() {
 	RegisterSetting(SettingDefinition{
 		Key: SettingReasonCodesRequired, Module: "Platform",
 		Label: "Reasons must be picked from the reason codes", Type: SettingTypeBool, Default: "false",
-		Description: "When on, a rejected or damaged GRN line, a purchase or sales return, a price override and a reprint all need a reason code (Setup > Reason Codes) - a typed reason alone is refused. When off, the code is offered and a typed reason is still accepted.",
+		Description: "When on, a rejected or damaged GRN line, a purchase or sales return, a price override above the discount reason limit and a reprint all need a reason code (Setup > Reason Codes) - a typed reason alone is refused. When off, the code is offered and a typed reason is still accepted.",
 	})
 }
 

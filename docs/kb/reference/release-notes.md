@@ -19,9 +19,13 @@ applies_to: source registries; not release acceptance
 
 # Release notes
 
-Generated from `docs/project_ledger.md`'s own Stage sections - the newest **221** of **574** entries as of this build. Each excerpt is that section's own opening paragraph, not a rewritten summary, so it reads like an engineering build log because that is what it is. Older entries, and the full detail behind any entry, including what was verified and how, are in the ledger itself.
+Generated from `docs/project_ledger.md`'s own Stage sections - the newest **222** of **576** entries as of this build. Each excerpt is that section's own opening paragraph, not a rewritten summary, so it reads like an engineering build log because that is what it is. Older entries, and the full detail behind any entry, including what was verified and how, are in the ledger itself.
 
 ## 2026-12-21
+
+**"Still asking after 100%" - line discounts ask why less, only above the limit** *(ask 627; pos_quote.go, view-pos-extras.js)*
+
+**"once all done push & release" - 0.55.0 live on app and minn** *(ask 624, Bulk push and release; internal/server/task_tracking.go, release/guard-tests.txt)*
 
 **"template for bulk billing" - many till bills from one Excel, seconds apart** *(ask 625; pos_bulk_bills.go, view-pos-bulk-bills.js)*
 
@@ -532,6 +536,4 @@ The roadmap records the POS cancellation retry and legacy-bin Heal attribution f
 **"build next 20 untouched items to build" - 13 defects found with Guide on a local copy of HEAD; 11 fixed, 2 wait on the owner** *(engines/ + public/ + admin guide, ask 319; 319.1-319.13; not committed)*
 
 **"start building all of above" - import lookups read the key; an import survives a crash at every step and one real kill** *(engines/ + cmd/journeylab/ + guides, ask 317; 313.2, 313.3, 313.3.1; not committed)*
-
-**"All recommended approved, build 297.5 and 297.8" - the report catalog answers 304, and journeylab sizes the server for 1 lakh users** *(internal/server/ + public/ + cmd/journeylab/ + guides, ask 318; 297.5, 297.8; not committed)*
 

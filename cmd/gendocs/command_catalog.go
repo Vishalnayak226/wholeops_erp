@@ -155,7 +155,7 @@ var commandNotes = map[string]commandNote{
 		Inputs: "offer evaluation", Preconditions: "a quoted cart", Invariants: "a preview changes nothing; it is the same evaluation checkout will run",
 		Idempotency: "read-only preview", Audit: "none (preview)"},
 	"POST /api/v1/pos/price-override": {
-		Inputs: "override stamp, approver, original price kept", Preconditions: "a manager's credential or approval; reason given",
+		Inputs: "override stamp, approver, original price kept", Preconditions: "a manager's credential or approval; a reason above the client's discount limit",
 		Invariants: "the original price and the overrider are kept on the line; an override is counted by the till-reversal detection"},
 	"POST /api/v1/rfq/save": {
 		Inputs: "RFQ number, status Draft", Preconditions: "items and vendors exist", Invariants: "a sent RFQ's lines do not change through save"},

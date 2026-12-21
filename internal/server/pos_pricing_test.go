@@ -22,6 +22,7 @@ import (
 	"fmt"
 	"net/http"
 	"net/http/httptest"
+	"strconv"
 	"strings"
 	"testing"
 
@@ -267,6 +268,86 @@ func TestStage472CashierNeverReceivesCostFields(t *testing.T) {
 	}
 }
 
+// setDiscountReasonLimit sets the client's "Discount needs a reason above" for
+// one test and puts the old value back.
+func setDiscountReasonLimit(t *testing.T, pct string) {
+	t.Helper()
+	prior := strconv.FormatFloat(engines.GetSettingFloat("default", engines.SettingDiscountReasonAbove), 'f', -1, 64)
+	t.Cleanup(func() { _ = engines.SetSetting("default", engines.SettingDiscountReasonAbove, prior, "test") })
+	if err := engines.SetSetting("default", engines.SettingDiscountReasonAbove, pct, "test"); err != nil {
+		t.Fatalf("failed to set the reason limit to %s: %v", pct, err)
+	}
+}
+
+// TestLineDiscountFollowsTheReasonLimit (627.1): the line discount asks why
+// only above the client's "Discount needs a reason above", as the bill
+// discount does. At 100 it never asks, but the change is still recorded and
+// still goes to a manager above the approval slab.
+func TestLineDiscountFollowsTheReasonLimit(t *testing.T) {
+	f := newPOSPricingFixture(t, 1000)
+	t.Cleanup(func() {
+		db.DB.Exec(fmt.Sprintf(`DELETE FROM %s.documents WHERE doctype = 'POSPriceOverride' AND data->>'sku' = $1`, f.schema), f.sku)
+	})
+	send := func(cart string, price float64, reason string) (int, map[string]interface{}) {
+		return f.post(handlePOSPriceOverride, "/api/v1/pos/price-override", f.superviserTok, map[string]interface{}{
+			"cart_number": cart + "-" + f.suffix, "sku": f.sku, "qty": 1, "location": f.location,
+			"override_price": price, "reason": reason,
+		})
+	}
+	for _, c := range []struct {
+		limit string
+		cart  string
+		price float64
+		asks  bool
+	}{
+		{"5", "P627-AT", 950, false},
+		{"5", "P627-OVER", 949, true},
+		{"5", "P627-UP", 1200, true},
+		{"0", "P627-ANY", 999, true},
+		{"100", "P627-HALF", 500, false},
+		{"100", "P627-FREE", 0, false},
+		{"100", "P627-TREBLE", 3000, false},
+	} {
+		setDiscountReasonLimit(t, c.limit)
+		status, resp := send(c.cart, c.price, "")
+		asked := resp["code"] == "POSOFF-0877"
+		if asked != c.asks || (!c.asks && status != http.StatusOK) {
+			t.Errorf("limit %s%%, 1000 to %.0f: HTTP %d %v, want asked=%v", c.limit, c.price, status, resp, c.asks)
+		}
+		var kept int
+		if err := db.DB.QueryRow(fmt.Sprintf(`SELECT COUNT(*) FROM %s.documents WHERE doctype = 'POSPriceOverride'
+			AND data->>'cart_number' = $1 AND status = 'Approved' AND data->>'requested_by' <> ''`, f.schema), c.cart+"-"+f.suffix).Scan(&kept); err != nil {
+			t.Fatalf("failed to count the recorded changes: %v", err)
+		}
+		if want := map[bool]int{true: 0, false: 1}[c.asks]; kept != want {
+			t.Errorf("limit %s%%, 1000 to %.0f: %d recorded, want %d", c.limit, c.price, kept, want)
+		}
+	}
+
+	// A reason given under the limit is still kept.
+	if status, resp := send("P627-SAID", 900, "shop-soiled"); status != http.StatusOK {
+		t.Fatalf("an override with a reason was refused: HTTP %d %v", status, resp)
+	}
+	var reason string
+	if err := db.DB.QueryRow(fmt.Sprintf(`SELECT data->>'reason' FROM %s.documents WHERE doctype = 'POSPriceOverride' AND data->>'cart_number' = $1`, f.schema),
+		"P627-SAID-"+f.suffix).Scan(&reason); err != nil || reason != "shop-soiled" {
+		t.Errorf("the reason given is kept as %q (%v), want shop-soiled", reason, err)
+	}
+
+	// The approval slab stands whatever the reason limit is.
+	if _, err := db.DB.Exec(fmt.Sprintf(
+		`INSERT INTO %s.approval_rules (doctype, min_amount, max_amount, required_role) VALUES ('POSPriceOverride', 25, NULL, $1) ON CONFLICT (doctype, min_amount) DO NOTHING`, f.schema),
+		engines.RoleSuperAdmin); err != nil {
+		t.Fatalf("failed to seed the approval slab: %v", err)
+	}
+	t.Cleanup(func() {
+		db.DB.Exec(fmt.Sprintf(`DELETE FROM %s.approval_rules WHERE doctype = 'POSPriceOverride' AND min_amount = 25`, f.schema))
+	})
+	if status, resp := send("P627-SLAB", 500, ""); status == http.StatusOK || resp["code"] != "SALESP-0123" {
+		t.Errorf("a 50%% cut over the 25%% slab: HTTP %d %v, want it sent for approval (SALESP-0123)", status, resp)
+	}
+}
+
 // TestStage472PriceOverrideIsCapabilityGated covers "unauthorized override".
 func TestStage472PriceOverrideIsCapabilityGated(t *testing.T) {
 	f := newPOSPricingFixture(t, 1000)
@@ -301,11 +382,13 @@ func TestStage472ApprovedOverridePricesTheSaleAndIsSpentByIt(t *testing.T) {
 		db.DB.Exec(fmt.Sprintf(`DELETE FROM %s.documents WHERE doctype = 'POSPriceOverride' AND data->>'cart_number' = $1`, f.schema), cart)
 	})
 
-	// A reason is mandatory - an unexplained deviation is not evidence.
-	if status, _ := f.post(handlePOSPriceOverride, "/api/v1/pos/price-override", f.superviserTok, map[string]interface{}{
+	// Above the client's limit a reason is mandatory, and the refusal is the
+	// code the till asks on (627.1).
+	setDiscountReasonLimit(t, "5")
+	if status, resp := f.post(handlePOSPriceOverride, "/api/v1/pos/price-override", f.superviserTok, map[string]interface{}{
 		"cart_number": cart, "sku": f.sku, "qty": 1, "location": f.location, "override_price": 900,
-	}); status == http.StatusOK {
-		t.Error("an override with no reason was accepted")
+	}); status == http.StatusOK || resp["code"] != "POSOFF-0877" {
+		t.Errorf("a 10%% override with no reason over a 5%% limit: HTTP %d %v, want POSOFF-0877", status, resp)
 	}
 
 	status, resp := f.post(handlePOSPriceOverride, "/api/v1/pos/price-override", f.superviserTok, map[string]interface{}{

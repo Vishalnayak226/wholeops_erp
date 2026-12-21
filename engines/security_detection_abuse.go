@@ -208,7 +208,7 @@ func detectRefundBurst(schema string, now time.Time, rule SecurityDetectionRule)
 // (pos.manual_discount.reason_above_pct) - the discount the server measured,
 // stored on the cart, not the one the till claimed.
 func detectManualDiscountBurst(schema string, now time.Time, rule SecurityDetectionRule) ([]detectionHit, error) {
-	line := GetSettingFloatForSchema(schema, "pos.manual_discount.reason_above_pct")
+	line := GetSettingFloatForSchema(schema, SettingDiscountReasonAbove)
 	return countRecentDocs(schema, now, rule, "POSCart", "created_by",
 		"jsonb_typeof(data->'manual_discount_pct') = 'number' AND (data->>'manual_discount_pct')::numeric > $2", line)
 }
