@@ -2,7 +2,7 @@
   "schema_version": 1,
   "generator": "cmd/gendocs",
   "generator_version": "stage48-v1",
-  "release": "0.57.0",
+  "release": "0.58.0",
   "scope": "repository registries; not deployed-release or tenant assurance",
   "schema": "source registries",
   "tenant": "none",
@@ -49,7 +49,7 @@
     },
     {
       "path": "docs/guides/error-codes.md",
-      "sha256": "c3d56cc085e98756fc411bdf5651320e14cf53ceadc5399557452f00fd267d68",
+      "sha256": "f2e022d71d8ee0b97954d9b04ec9a0432db9720e4b5edf734bc2bc87859a606b",
       "sources": [
         "cmd/gendocs/*.go",
         "engines/*.go",
@@ -88,7 +88,7 @@
     },
     {
       "path": "docs/kb/reference/release-notes.md",
-      "sha256": "7e6e1cd67ce212c4fa2fa5415dee829b41e98d57e2e421a14a0e94d268cf26e2",
+      "sha256": "d62baee254c468f3be369f8709b34dacc99958acc0ed26090f7ce70ced0361b4",
       "sources": [
         "cmd/gendocs/*.go",
         "engines/*.go",
@@ -179,7 +179,7 @@
     },
     {
       "path": "docs/kb/troubleshooting/error-code-reference-3.md",
-      "sha256": "960bf9c2b1cd8b269d3aaa0e7af4488783a74b52a8ad492ac2018d7bdb9587ab",
+      "sha256": "1136502e7ab636350efc1c6e43bc10ae8520e769acf1a59f52525b149eedb36f",
       "sources": [
         "cmd/gendocs/*.go",
         "engines/*.go",
@@ -205,7 +205,7 @@
     },
     {
       "path": "docs/kb/troubleshooting/error-code-reference.md",
-      "sha256": "fbf0f87a01882c94a706fe7f377f1eb23523284bcf6a0d3633993a9f6e347442",
+      "sha256": "7edb269dff0cdf8ca38121da0cfb84254c518e33ad8bd9e987e76da97682df65",
       "sources": [
         "cmd/gendocs/*.go",
         "engines/*.go",
@@ -231,7 +231,7 @@
     },
     {
       "path": "docs/qa/generated/backlog-journey-map.md",
-      "sha256": "ed550f638691d61fa6c5580b831ef22d82a652cc7123c94ffe67582092ad914b",
+      "sha256": "3bdf7526459e20cfff867fb025bde2a0ad768b7627a8c2e6de1d2c67233744c3",
       "sources": [
         "cmd/gendocs/*.go",
         "engines/*.go",
@@ -257,7 +257,7 @@
     },
     {
       "path": "docs/qa/generated/security-assurance-statement.md",
-      "sha256": "ff0a57eea707573f2717954ba95788dcdf974c643a524812d2eb2ddab58afe08",
+      "sha256": "29ac72b48a5abb4f84b683545f449b30fa91d20efac54f371223214d95681921",
       "sources": [
         "cmd/gendocs/*.go",
         "engines/*.go",

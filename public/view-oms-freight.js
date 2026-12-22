@@ -163,7 +163,7 @@ export async function renderOMSFreightView(container, part = 'claims') {
     const open = (claims || []).filter(c => OPEN_CLAIM.includes(c.status)).length;
     panel.innerHTML = `
       <div class="oms-console-head"><h2>Carrier claims · ${open} open</h2>
-        ${canCreateDoctype('CarrierClaim') ? '<button type="button" class="btn btn-primary btn-sm" data-claim-new>Raise claim</button>' : ''}</div>
+        ${canDo('create', 'CarrierClaim') ? '<button type="button" class="btn btn-primary btn-sm" data-claim-new>Raise claim</button>' : ''}</div>
       <div class="table-wrapper"><table>
         <thead><tr><th>Claim</th><th>Booking</th><th>Order</th><th>Carrier</th><th>AWB</th><th>Type</th><th class="num">Claimed</th><th class="num">Settled</th><th>Status</th><th>Actions</th></tr></thead>
         <tbody>${claimRows(claims || [])}</tbody>

@@ -669,15 +669,16 @@ A print profile for Sales Invoices (paper A5, copies "Original, Duplicate", a fo
 
 ## Approval rule
 
-Rule: Purchase Orders of ₹1 or more need a Super Admin. A test PO for GUIDE-TS was raised and submitted, rejected, deleted, and the rule removed.
+A test approval rule on PurchaseReturn was saved, changed (amounts 2-2000) and deleted. A test purchase order POGTS00038/2627 then went through the existing PO rules (0-49999: Store Manager; 50000-any: Admin): submitted, rejected and deleted.
 
 | Check | Result |
 |---|---|
-| Rule saved | 200 |
+| Test rule saved, changed, deleted | 200, 200, 200 |
 | PO status after submit | Pending Approval |
 | In the approvals queue | yes |
 | After reject | Rejected |
-| Rule removed, rules back to 61 | yes |
+| PO deleted | 200 |
+| Rules back to 61 | yes |
 | Result | Pass |
 
 ## Security switches

@@ -9,7 +9,7 @@
 
 Every error dialog in the app shows a code like `GLOBAL-0001`. Look it up here.
 
-There are **1088** codes. Each row says what the user is shown, what to do about
+There are **1090** codes. Each row says what the user is shown, what to do about
 it, and how serious it is.
 
 **How to read an error dialog** - it has up to three lines: the *headline* (the
@@ -22,7 +22,7 @@ fix. See the [user guide, §12](user-guide-store-app-and-help.md#12-if-you-get-l
 
 - [API Access](#api-access) - 23 codes
 - [Admin / Configuration](#admin--configuration) - 21 codes
-- [Approvals / Workflow](#approvals--workflow) - 8 codes
+- [Approvals / Workflow](#approvals--workflow) - 9 codes
 - [Audit & Compliance](#audit--compliance) - 2 codes
 - [Backup / DR](#backup--dr) - 5 codes
 - [CRM](#crm) - 1 codes
@@ -76,7 +76,7 @@ fix. See the [user guide, §12](user-guide-store-app-and-help.md#12-if-you-get-l
 - [Observability / Incident](#observability--incident) - 3 codes
 - [Omnichannel / OMS](#omnichannel--oms) - 5 codes
 - [Order Management](#order-management) - 12 codes
-- [PIM](#pim) - 67 codes
+- [PIM](#pim) - 68 codes
 - [PIM / Product Publishing](#pim--product-publishing) - 8 codes
 - [POS / Billing](#pos--billing) - 53 codes
 - [POS / Offline & Cash Drawer](#pos--offline--cash-drawer) - 8 codes
@@ -175,6 +175,7 @@ fix. See the [user guide, §12](user-guide-store-app-and-help.md#12-if-you-get-l
 | `APPROV-0842` | Submitter decides their own document above the amount set in Own decisions above this amount need a reason, with no written reason | Write why you are deciding your own document. | Add a reason of at least 10 characters in the comment, or ask another approver to decide it. | Medium | 422 |
 | `APPROV-0843` | Send back of a document no person sent from Draft, or in a batch | This one can't be sent back. | Approve or reject it; send back one document at a time from its details. | Medium | 422 |
 | `APPROV-0844` | Send back with no note | Write what the sender should correct. | Add a note, then send it back. | Medium | 422 |
+| `APPROV-0845` | Workflow saved outside the Workflows page | Workflows are made on their own page. | Open Settings → Workflows and use New workflow there. | Low | 422 |
 
 ## Audit & Compliance
 
@@ -1109,6 +1110,7 @@ fix. See the [user guide, §12](user-guide-store-app-and-help.md#12-if-you-get-l
 | `PIM-9408` | AI photo already approved or rejected | This AI photo is already done. | Refresh the list. | Low | 409 |
 | `PIM-9409` | Bulk AI photo run already going | A bulk AI run is still going. | Wait for it to finish. | Low | 409 |
 | `PIM-9410` | AI photo chosen as the main image | An AI photo stays in its own slot. | Make a real photo the main image. | Low | 422 |
+| `PIM-9411` | Value rule saved outside PIM › Value rules | Value rules are made on their own page. | Open PIM → Value rules and use New there. | Low | 422 |
 
 ## PIM / Product Publishing
 

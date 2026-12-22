@@ -49,6 +49,12 @@ Started as a static, client-side HTML dashboard. Brand/Style data lived in a moc
 > semicolon or colon and at 32 characters, so that part is read whole: "the till bill flows to its paper",
 > not "a refused page never prints tags twice". The Release click stops on a heading that breaks this (576.2).
 
+## 745. "test all setting of erp" - Raise claim shows again; Setup lists drop a New that always failed (2026-12-22, ask 628; engines/currency.go, internal/server/handlers_core_doc_engine.go, error_catalog_extensions.go, public/view-oms.js, view-oms-freight.js, view-workflows.js, view-pim-value-rules.js)
+
+- App run 2 (0.57.0, report 2) found one more bug, item 628.14: Setup's plain list for Workflow, Workflow Task and PIM Value Rule offered New, and every save was refused as "not allowed for the current document status". They are made only on Settings → Workflows and PIM → Value rules (556.5, 556.6), so the plain list no longer offers New, and a save through the record API says where they are made (APPROV-0845, PIM-9411).
+- The same check found **Raise claim** on OMS → Carrier claims and **Carrier claim** on an order hidden from every role since 0.24.0; they show again for a role that may create a carrier claim.
+- Guard tests TestOwnScreenPagesDoNotHideTheirOwnNew and TestRecordTypesSavedOnlyOnTheirPageAreMadeOnOwnScreen keep a page made on its own screen from hiding its own New.
+
 ## 744. "test all setting of erp" - every setting tested, 8 fixes: Admins set their password first, print paper kept, sidebar shows only pages a role opens (2026-12-22, ask 628; engines/field_formats.go, security_emergency.go, settings_registry.go, internal/server/handlers_auth.go, handlers_settings.go, refusal_hint.go, setup_workbook.go, public/app.js, trade-docs.js, view-admin.js, view-hr.js, view-supplier-portal.js; docs/qa/settings-test-report-1-2026-12-22.md)
 
 - Guide tested every setting on app (0.56.0): each of the 394 was changed on Configuration, saved, its screens opened, and put back; every role got a test user signed in in a private window; a print profile and an approval rule were created, tried and deleted. Report 1: docs/qa/settings-test-report-1-2026-12-22.md (382 settings pass, 8 of 12 roles pass). The bugs it found:

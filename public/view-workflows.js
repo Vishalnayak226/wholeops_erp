@@ -61,7 +61,7 @@ export async function renderWorkflowsView(container) {
   const [data, help] = await Promise.all([load(URL_BASE), load(`${URL_BASE}/help`)]);
   if (!data || !help) { renderErrorPanel(container, 'Unable to load the workflows.', () => renderView('workflows')); return; }
   const flows = data.workflows || [];
-  const canWrite = canCreateDoctype('Workflow');
+  const canWrite = canDo('create', 'Workflow'); // 628.14: made only here, so canCreateDoctype (Setup's New) is false
   const ready = canWrite ? (help.ready || []).filter(r => !flows.some(w => w.name === r.workflow.name && w.doctype === r.workflow.doctype)) : [];
 
   const act = (what, code, label) => `<button type="button" class="btn btn-outline btn-sm" data-wf="${what}" data-code="${esc(code)}">${label}</button>`;
@@ -370,7 +370,7 @@ const RUN_BADGE = { Done: 'badge-success', Failed: 'badge-danger', 'Not sent': '
 export async function renderWorkflowLogView(container) {
   const data = await load('/api/v1/workflow-runs');
   if (!data) { renderErrorPanel(container, 'Unable to load the log.', () => renderView('workflow-log')); return; }
-  const runs = data.runs || [], canWrite = canCreateDoctype('Workflow');
+  const runs = data.runs || [], canWrite = canDo('create', 'Workflow');
   const again = r => (canWrite && r.status !== 'Done' && RUN_BADGE[r.status]
     ? `<button type="button" class="btn btn-outline btn-sm" data-wf-log="retry" data-id="${esc(r.id)}">${r.status === 'Held' ? 'Go ahead' : 'Try again'}</button>` : '');
   const row = r => `<tr><td>${esc(when(r.at))}</td><td>${esc(r.name)}<div class="text-muted">${esc(r.action)}</div></td>

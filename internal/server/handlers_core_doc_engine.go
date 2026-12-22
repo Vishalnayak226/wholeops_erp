@@ -96,7 +96,9 @@ func scopeValueExpr(fields []string) string {
 // 439.1: an add-on install request is sent from Settings ▸ Add-ons; it has
 // no form fields, so its generic save always failed (META-0196).
 var madeOnOwnScreen = []string{"ScheduledReport", "StockMove", "OMSBill", "MRPChange", "InventoryAdjustment", "TradeChargeEntry", "VendorAdvance", "VendorRebateClaim", "CustomOrderQuote", "CarrierClaim",
-	"AccessChangeRequest", "ClientDataRemoval", engines.DocumentReprintDoctype, "LogisticsBooking", engines.AddonInstallDoctype}
+	"AccessChangeRequest", "ClientDataRemoval", engines.DocumentReprintDoctype, "LogisticsBooking", engines.AddonInstallDoctype,
+	// 628.14: saved only by their own pages (556.5, 556.6), so the plain Setup list's New always failed.
+	engines.WorkflowDoctype, engines.WorkflowTaskDoctype, engines.PIMValueRuleDoctype}
 
 // journalVoucherSaveAllowed is 57.26(c)'s rule: a journal voucher is a
 // finance posting, saved only by a full-access role or one holding

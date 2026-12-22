@@ -19,9 +19,11 @@ applies_to: source registries; not release acceptance
 
 # Release notes
 
-Generated from `docs/project_ledger.md`'s own Stage sections - the newest **221** of **581** entries as of this build. Each excerpt is that section's own opening paragraph, not a rewritten summary, so it reads like an engineering build log because that is what it is. Older entries, and the full detail behind any entry, including what was verified and how, are in the ledger itself.
+Generated from `docs/project_ledger.md`'s own Stage sections - the newest **221** of **582** entries as of this build. Each excerpt is that section's own opening paragraph, not a rewritten summary, so it reads like an engineering build log because that is what it is. Older entries, and the full detail behind any entry, including what was verified and how, are in the ledger itself.
 
 ## 2026-12-22
+
+**"test all setting of erp" - Raise claim shows again; Setup lists drop a New that always failed** *(ask 628; engines/currency.go, internal/server/handlers_core_doc_engine.go, error_catalog_extensions.go, public/view-oms.js, view-oms-freight.js, view-workflows.js, view-pim-value-rules.js)*
 
 **"test all setting of erp" - every setting tested, 8 fixes: Admins set their password first, print paper kept, sidebar shows only pages a role opens** *(ask 628; engines/field_formats.go, security_emergency.go, settings_registry.go, internal/server/handlers_auth.go, handlers_settings.go, refusal_hint.go, setup_workbook.go, public/app.js, trade-docs.js, view-admin.js, view-hr.js, view-supplier-portal.js; docs/qa/settings-test-report-1-2026-12-22.md)*
 
@@ -530,8 +532,4 @@ The roadmap records the POS cancellation retry and legacy-bin Heal attribution f
 ## 2026-11-28
 
 **"Do all in this laptop and same server" / "But test it out" - many tenants on one server tested on this laptop: 200 users pass, 480 and 2,000 fail on query planning** *(cmd/journeylab + engines + db/migrations + docs, ask 329; 329.1-329.8; shipped in 0.32.0, 77a4e23)*
-
-## 2026-11-29
-
-**"All recommended approved & Builldall of above" - inventory planning built: one nightly network run with forecast, safety stock, redistribution and the planning pages** *(engines/ + internal/server/ + db/migrations/ + public/ + guides, ask 331 on ask 323's plan; 323.3-323.7, 323.10-323.29; not committed, held)*
 

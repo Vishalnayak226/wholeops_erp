@@ -602,6 +602,7 @@ Off by default. **Warn** or **Block** makes a store (or channel) that has rows u
 **Settings → Workflows** (code `WF`) holds the rules the ERP acts on by itself; **Monitoring → Workflow Log** (`WFL`) holds what they did. The help article *Workflows* has the steps and examples. For the administrator:
 
 - A workflow starts when a record is added, when a field reaches a value, or on a schedule, and only for changes made after it is turned on. Old records are never swept in.
+- Workflows and PIM value rules are made only on their own pages; Setup's record list shows them without **New**, and the record API refuses them (APPROV-0845, PIM-9411; 628.14).
 - It can make a task for a role, send an email, call a web address, send a file by SFTP, or publish items to a channel, with a list or a PIM export template attached where it sends a file.
 - **SFTP (556.13).** Server, port, user, folder, and a password or a private key. The login is kept encrypted and never shown again. The server's identity is recorded the first time the workflow is switched on; if it changes later, nothing is sent until someone types the password or key again. Private and local addresses are refused.
 - **Publish to a channel (556.17).** For items only. It uses the same queue and the same readiness check as the Publish button; an item that is not ready is left out and the log says what is missing.

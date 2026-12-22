@@ -2,7 +2,7 @@
   "schema_version": 1,
   "generator": "cmd/genkb",
   "generator_version": "stage48-v1",
-  "release": "0.57.0",
+  "release": "0.58.0",
   "scope": "repository registries; not deployed-release or tenant assurance",
   "schema": "source registries",
   "tenant": "none",
@@ -271,7 +271,7 @@
     },
     {
       "path": "internal/kb/content/articles/error-code-reference-3.html",
-      "sha256": "44311a1fbdf3b6c8ab8ba9ec6080d58047677c6ff4828172b95f4c9713dea331",
+      "sha256": "cb8621369a3750110e46dcf16bbeaabb8c769070eed0ebdd3888f65cb7e5f306",
       "sources": [
         "docs/kb/**/*.md",
         "internal/kb/*.go",
@@ -289,7 +289,7 @@
     },
     {
       "path": "internal/kb/content/articles/error-code-reference.html",
-      "sha256": "7ed8d36a7e879aef8b1e93b857d1506733754b34a4a18ccf5a6525b45a50fe1a",
+      "sha256": "0cda9648deb5f4bbd88bcdbe895141f5ad4e61227f609fb40d16bdd03a0d1874",
       "sources": [
         "docs/kb/**/*.md",
         "internal/kb/*.go",
@@ -658,7 +658,7 @@
     },
     {
       "path": "internal/kb/content/articles/release-notes.html",
-      "sha256": "1e55470baffa889c5fc9d71070fddca2680fbfb015083b9f634589b0e428e019",
+      "sha256": "3fc9f509e28ed16c66716166bfe3e7afbf156837ce32e763bec6af280072823f",
       "sources": [
         "docs/kb/**/*.md",
         "internal/kb/*.go",
@@ -1036,7 +1036,7 @@
     },
     {
       "path": "internal/kb/content/search.json",
-      "sha256": "eaf45d4f8d97d181fe6d7ce7a15b41badbfad3be127b2218a0a126b7490b7f59",
+      "sha256": "6a1aaebed14100dd0d57e0b2149cc8fcd1c1128792e08e2956a489ff277c7a34",
       "sources": [
         "docs/kb/**/*.md",
         "internal/kb/*.go",

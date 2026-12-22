@@ -19,7 +19,7 @@ applies_to: source registries; not release acceptance
 
 # Error code reference
 
-Every refusal in this application carries a code. There are **1088** of them,
+Every refusal in this application carries a code. There are **1090** of them,
 across **86** areas. This page is produced from the running catalog, so it
 cannot describe a code the application does not have, or miss one it does.
 
@@ -40,7 +40,7 @@ open the right page.
 
 - [API Access](#api-access) - 23 codes
 - [Admin / Configuration](#admin-configuration) - 21 codes
-- [Approvals / Workflow](#approvals-workflow) - 8 codes
+- [Approvals / Workflow](#approvals-workflow) - 9 codes
 - [Audit & Compliance](#audit-compliance) - 2 codes
 - [Backup / DR](#backup-dr) - 5 codes
 - [CRM](#crm) - 1 codes
@@ -94,7 +94,7 @@ open the right page.
 - [Observability / Incident](error-code-reference-3.md#observability-incident) - 3 codes
 - [Omnichannel / OMS](error-code-reference-3.md#omnichannel-oms) - 5 codes
 - [Order Management](error-code-reference-3.md#order-management) - 12 codes
-- [PIM](error-code-reference-3.md#pim) - 67 codes
+- [PIM](error-code-reference-3.md#pim) - 68 codes
 - [PIM / Product Publishing](error-code-reference-3.md#pim-product-publishing) - 8 codes
 - [POS / Billing](error-code-reference-3.md#pos-billing) - 53 codes
 - [POS / Offline & Cash Drawer](error-code-reference-4.md#pos-offline-cash-drawer) - 8 codes
@@ -191,6 +191,7 @@ open the right page.
 | `APPROV-0842` | Submitter decides their own document above the amount set in Own decisions above this amount need a reason, with no written reason | Write why you are deciding your own document. | Add a reason of at least 10 characters in the comment, or ask another approver to decide it. | Medium | 422 |
 | `APPROV-0843` | Send back of a document no person sent from Draft, or in a batch | This one can't be sent back. | Approve or reject it; send back one document at a time from its details. | Medium | 422 |
 | `APPROV-0844` | Send back with no note | Write what the sender should correct. | Add a note, then send it back. | Medium | 422 |
+| `APPROV-0845` | Workflow saved outside the Workflows page | Workflows are made on their own page. | Open Settings → Workflows and use New workflow there. | Low | 422 |
 
 ## Audit & Compliance
 

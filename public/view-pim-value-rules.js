@@ -37,7 +37,7 @@ export async function renderValueRules(container) {
   if (!res) return;
   if (!res.ok) { renderErrorPanel(container, 'Unable to load the rules.', () => renderView('pim:value-rules')); return; }
   const rules = (await res.json()).rules || [];
-  const canWrite = canCreateDoctype('PIMValueRule');
+  const canWrite = canDo('create', 'PIMValueRule'); // 628.14: made only here, so canCreateDoctype (Setup's New) is false
 
   const list = document.createElement('div');
   list.append(panel('', 'vr-result hidden'), panel(`<div class="table-wrapper"><table>
