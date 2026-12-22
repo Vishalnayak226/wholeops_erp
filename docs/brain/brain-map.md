@@ -9,10 +9,10 @@ Every part of this system, grouped into brain regions, wired by the call graph g
 
 | | |
 |---|---|
-| Graph built from commit | `5db9460a` |
-| Brain redrawn | source graph 5db9460a |
+| Graph built from commit | `c1433470` |
+| Brain redrawn | source graph c1433470 |
 | Regions / lobes | 38 / 8 |
-| Files in the working tree | 3995 (3104 of them parsed into the graph) |
+| Files in the working tree | 3996 (3104 of them parsed into the graph) |
 | Files claimed by a region | **100.0%** |
 | Symbols in the graph | 37322 |
 | Cross-region relationships | 15855 extracted (95% inferred) + 8 declared by hand |
@@ -39,7 +39,7 @@ flowchart LR
   n_business["Functional Lobes — Business Operations<br/><small>836 files · 10592 symbols</small>"]
   n_peripheral["Peripheral Nerves — Integrations<br/><small>131 files · 2390 symbols</small>"]
   n_autonomic["Autonomic — Background & Reflexes<br/><small>41 files · 632 symbols</small>"]
-  n_memory["Hippocampus — Written Memory<br/><small>602 files · 7157 symbols</small>"]
+  n_memory["Hippocampus — Written Memory<br/><small>603 files · 7157 symbols</small>"]
   n_motor["Motor Cortex — Build & Delivery<br/><small>92 files · 495 symbols</small>"]
   n_verification["Cerebellum — Verification<br/><small>1192 files · 5872 symbols</small>"]
   n_business -->|5194| n_brainstem
@@ -106,7 +106,7 @@ flowchart LR
 | **Functional Lobes — Business Operations** | The specialised areas. Each one owns a domain and can be licensed on its own. | 16 | 836 | 10592 | 4156 |
 | **Peripheral Nerves — Integrations** | Contact with the outside world: storefronts, payment terminals, marketing clouds, third-party extensions. | 3 | 131 | 2390 | 20 |
 | **Autonomic — Background & Reflexes** | Runs without anyone asking it to: outbox drain, pollers, alerting, scheduled sweeps. | 2 | 41 | 632 | 56 |
-| **Hippocampus — Written Memory** | What this project knows about itself: the backlog, the ledger, the guides, the handover note. | 2 | 602 | 7157 | 349 |
+| **Hippocampus — Written Memory** | What this project knows about itself: the backlog, the ledger, the guides, the handover note. | 2 | 603 | 7157 | 349 |
 | **Motor Cortex — Build & Delivery** | How the system actually moves: build, migrate, promote, back up, restore. | 1 | 92 | 495 | 0 |
 | **Cerebellum — Verification** | Balance and correction. Kept out of the wiring diagrams on purpose — tests touch everything, so drawing them would grey out every real edge. | 1 | 1192 | 5872 | 0 |
 
@@ -167,7 +167,7 @@ flowchart LR
   end
   subgraph n_g_memory ["Hippocampus — Written Memory"]
     direction TB
-    n_docs_memory["Project Documentation<br/><small>595 files · 7037 symbols</small>"]
+    n_docs_memory["Project Documentation<br/><small>596 files · 7037 symbols</small>"]
     n_brain["The Brain Map (this)<br/><small>7 files · 120 symbols</small>"]
   end
   subgraph n_g_motor ["Motor Cortex — Build & Delivery"]
@@ -568,7 +568,7 @@ flowchart LR
   end
   subgraph n_g_memory ["Hippocampus — Written Memory"]
     direction TB
-    n_docs_memory["Project Documentation<br/><small>595 files · 7037 symbols</small>"]
+    n_docs_memory["Project Documentation<br/><small>596 files · 7037 symbols</small>"]
     n_brain["The Brain Map (this)<br/><small>7 files · 120 symbols</small>"]
   end
   subgraph n_g_motor ["Motor Cortex — Build & Delivery"]
@@ -1186,7 +1186,7 @@ flowchart LR
 | [Extension Platform](#extension-platform) | Peripheral Nerves — Integrations | 47 | 802 | → Error & Message Catalog (96) |
 | [Event Outbox & Async Job Runner](#event-outbox--async-job-runner) | Autonomic — Background & Reflexes | 23 | 407 | ← Product Information (PIM) (115) |
 | [Logging, Alerting & Notifications](#logging-alerting--notifications) | Autonomic — Background & Reflexes | 18 | 225 | ← Finance & General Ledger (99) |
-| [Project Documentation](#project-documentation) | Hippocampus — Written Memory | 595 | 7037 | ← The Brain Map (this) (346) |
+| [Project Documentation](#project-documentation) | Hippocampus — Written Memory | 596 | 7037 | ← The Brain Map (this) (346) |
 | [The Brain Map (this)](#the-brain-map-this) | Hippocampus — Written Memory | 7 | 120 | → Project Documentation (346) |
 | [Build, Deploy & Operate](#build-deploy--operate) | Motor Cortex — Build & Delivery | 92 | 495 | → Identity, RBAC & MFA (16) |
 | [Security Baseline & Attack Surface](#security-baseline--attack-surface) | Brainstem — Kernel | 59 | 525 | → Logging, Alerting & Notifications (55) |
@@ -4560,7 +4560,7 @@ The big 3 (micro_checklist / project_ledger / ai_handover) plus the guides, SOPs
 - ← **Tenancy, Packaging & Settings** — 3 relationships, 3 inferred
 - ← **Extension Platform** — 2 relationships, 2 inferred
 
-<details><summary>595 files</summary>
+<details><summary>596 files</summary>
 
 - [AGENTS.md](../../AGENTS.md)
 - [CONTRIBUTING.md](../../CONTRIBUTING.md)
@@ -4951,6 +4951,7 @@ The big 3 (micro_checklist / project_ledger / ai_handover) plus the guides, SOPs
 - [docs/qa/run_maturity_audit.py](../../docs/qa/run_maturity_audit.py)
 - [docs/qa/run_maturity_suites.py](../../docs/qa/run_maturity_suites.py)
 - [docs/qa/settings-test-report-1-2026-12-22.md](../../docs/qa/settings-test-report-1-2026-12-22.md)
+- [docs/qa/settings-test-report-2-2026-12-22.md](../../docs/qa/settings-test-report-2-2026-12-22.md)
 - [docs/qa/shared-correctness.cjs](../../docs/qa/shared-correctness.cjs)
 - [docs/qa/state-contract.cjs](../../docs/qa/state-contract.cjs)
 - [docs/qa/summarize_maturity_audit.py](../../docs/qa/summarize_maturity_audit.py)
@@ -6543,10 +6544,10 @@ Every *_test.go in the tree plus the shared test-DB fixture. Deliberately exclud
 
 ## 6. What the brain does not know yet
 
-Nothing — every one of the 3995 files in the working tree is claimed by a region (100.0% coverage). When that stops being true, the unclaimed files get listed here and `update-brain.ps1 -Check` fails, which is the signal to add a `match` pattern (or a whole new region) to `brain.map.json`.
+Nothing — every one of the 3996 files in the working tree is claimed by a region (100.0% coverage). When that stops being true, the unclaimed files get listed here and `update-brain.ps1 -Check` fails, which is the signal to add a `match` pattern (or a whole new region) to `brain.map.json`.
 
 Two other things the brain is honest about not seeing:
 
-- **3104 of 3995 files are parsed into the call graph.** The rest — `.sql` migrations, JSON industry profiles, PowerShell, CI config, Markdown — are filed into regions by path, but contribute no symbols or edges, because graphify has no extractor for them. A region can therefore be substantial and still show few symbols.
+- **3104 of 3996 files are parsed into the call graph.** The rest — `.sql` migrations, JSON industry profiles, PowerShell, CI config, Markdown — are filed into regions by path, but contribute no symbols or edges, because graphify has no extractor for them. A region can therefore be substantial and still show few symbols.
 - **2877 graph nodes are external type references** (`sql.Tx`, `context.Context` and friends) with no source file of their own. They belong to no region by design.
 

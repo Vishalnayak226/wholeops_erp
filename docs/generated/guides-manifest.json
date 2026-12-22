@@ -231,7 +231,7 @@
     },
     {
       "path": "docs/qa/generated/backlog-journey-map.md",
-      "sha256": "3bdf7526459e20cfff867fb025bde2a0ad768b7627a8c2e6de1d2c67233744c3",
+      "sha256": "58b706e8069d12dffdd03031ac4f50bc89a17bdfde1ef78fbc745c8e8a7a0f09",
       "sources": [
         "cmd/gendocs/*.go",
         "engines/*.go",
