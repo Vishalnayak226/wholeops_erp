@@ -126,23 +126,43 @@ func TestStage47104BigTablesAreChunkedAccessibly(t *testing.T) {
 	}
 }
 
-// 163.3: every PIM menu entry that borrows the module rule (data-like="menu-pim") also names the
-// records its page reads, so a role that cannot read them never sees a screen that opens on an error.
-func TestMenuPIMEntriesGateOnTheirOwnRecords(t *testing.T) {
+// 163.3, 628.11: every menu entry that borrows a module's rule (data-like="menu-pim", "menu-oms" and
+// any other `modules:` rule) also names the records its page reads, so a role that cannot read them
+// never sees a screen that opens on an error. A module shows once the role reads anything in it: an
+// Accountant reads OMS settlements, and so was offered Pack, Ship and Store pickup, which failed.
+// The open ones show their records through routes of their own, which refuse what the role may not see.
+func TestMenuModuleEntriesGateOnTheirOwnRecords(t *testing.T) {
 	html := readPublicAsset(t, "index.html")
 	app := readPublicAsset(t, "app.js")
-	ids := regexp.MustCompile(`id="(menu-pim-[a-z-]+)"[^>]*data-like="menu-pim"`).FindAllStringSubmatch(html, -1)
-	if len(ids) == 0 {
-		t.Fatal("no PIM menu entries found")
+	i := strings.Index(app, "const MENU_PERMISSION_MAP = {")
+	if i < 0 {
+		t.Fatal("app.js has no MENU_PERMISSION_MAP")
 	}
-	open := map[string]bool{"menu-pim-dashboard": true, "menu-pim-media": true, "menu-pim-checklists": true}
-	for _, m := range ids {
-		if open[m[1]] {
+	block := app[i : i+strings.Index(app[i:], "\n};")]
+	rules := map[string]string{}
+	for _, m := range regexp.MustCompile(`(?m)^\s*'(menu-[a-z0-9-]+)':\s*\{(.*)\}`).FindAllStringSubmatch(block, -1) {
+		rules[m[1]] = m[2]
+	}
+	open := map[string]string{
+		"menu-pim-dashboard": "PIM home counts", "menu-pim-media": "/api/v1/pim/media", "menu-pim-checklists": "PIM checklists",
+		"menu-oms-home": "/api/v1/oms home counts", "menu-oms-pending": "/api/v1/oms/orders", "menu-oms-on-hold": "/api/v1/oms/orders",
+		"menu-oms-unsent": "/api/v1/oms/orders", "menu-oms-channels": "/api/v1/oms channels", "menu-oms-online": "/api/v1/oms online selling",
+		"menu-oms-pick": "/api/v1/oms/pick-queue", "menu-finance-periods": "/api/v1/finance/periods",
+		"menu-inventory-dashboard": "/api/v1/inventory/dashboard", "menu-inventory-ledger": "/api/v1/reports/run/stock-ledger",
+	}
+	checked := 0
+	for _, m := range regexp.MustCompile(`id="(menu-[a-z0-9-]+)"[^>]*data-like="(menu-[a-z0-9-]+)"`).FindAllStringSubmatch(html, -1) {
+		id, like := m[1], m[2]
+		if !strings.Contains(rules[like], "modules:") || open[id] != "" {
 			continue
 		}
-		if !strings.Contains(app, "'"+m[1]+"': { doctypes: [") {
-			t.Errorf("%s borrows the PIM module rule and has no rule of its own in MENU_PERMISSION_MAP", m[1])
+		checked++
+		if rules[id] == "" {
+			t.Errorf("%s borrows the %s module rule and has no rule of its own in MENU_PERMISSION_MAP: name the records its page reads", id, like)
 		}
+	}
+	if checked < 10 {
+		t.Fatalf("only %d module entries were checked: the test no longer finds them", checked)
 	}
 }
 

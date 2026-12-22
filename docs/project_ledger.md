@@ -49,6 +49,51 @@ Started as a static, client-side HTML dashboard. Brand/Style data lived in a moc
 > semicolon or colon and at 32 characters, so that part is read whole: "the till bill flows to its paper",
 > not "a refused page never prints tags twice". The Release click stops on a heading that breaks this (576.2).
 
+## 744. "test all setting of erp" - every setting tested, 8 fixes: Admins set their password first, print paper kept, sidebar shows only pages a role opens (2026-12-22, ask 628; engines/field_formats.go, security_emergency.go, settings_registry.go, internal/server/handlers_auth.go, handlers_settings.go, refusal_hint.go, setup_workbook.go, public/app.js, trade-docs.js, view-admin.js, view-hr.js, view-supplier-portal.js; docs/qa/settings-test-report-1-2026-12-22.md)
+
+- Guide tested every setting on app (0.56.0): each of the 394 was changed on Configuration, saved, its screens opened, and put back; every role got a test user signed in in a private window; a print profile and an approval rule were created, tried and deleted. Report 1: docs/qa/settings-test-report-1-2026-12-22.md (382 settings pass, 8 of 12 roles pass). The bugs it found:
+- **Print profile paper (628.6):** a profile's paper (A5) and layout now reach the print dialog and the PDF sent by email; "Standard layout (built-in)" fits the profile's paper.
+- **Grants at once (628.7):** a tick on Roles works on the user's next click, even on a list refused a moment before (it took 24-50 s).
+- **Emergency switches (628.8):** read-only and the export and integration freezes are switched only on Settings → Monitoring → Security Events, with a reason and your password; Configuration shows where they are set (it switched them with neither, and could not switch read-only back off).
+- **Text kept as typed (628.9):** a setting or field is checked by its own type, never by a guess from its name: the company name keeps its brackets, the WhatsApp auto-reply its words, and supplier onboarding ticks save as Yes (they were refused as a GSTIN or PAN).
+- **Supplier portal (628.10):** staff who open its address see "For supplier sign-ins only." instead of an error.
+- **Sidebar (628.11):** Orders' Pack, Ship, Make manifest, On the way and Store pickup show only to roles with their records; TestMenuModuleEntriesGateOnTheirOwnRecords (guard test) checks every such entry.
+- **Refusal hints (628.12):** read-only, set-elsewhere and server-setup refusals say what to do, not "Correct the field format."
+- **Admins' first sign-in (628.13):** a new Admin, HR/Admin or Super Admin sets up the authenticator, then their own password, before the app opens (it opened and refused every call).
+- Guide suite ask628 and its report maker are in ~/dev-tools/guide; report 2 follows the deploy.
+
+## 743. "guide learn" - reads 72% right, by meaning; learns your picks and teaches the ERP Guide (2026-12-22, ask 631; public/guide-called.json, public/guide-jobs.js, internal/webasset/guide_called_test.go, guide_atlas_test.go; ~/dev-tools/guide desk/, RULES.md)
+
+- Guide, the owner's own tester on the laptop, now learns and is measured. Nothing changes for clients until the next release ships the ERP Guide's word box.
+- **Reads by meaning** (631.5): rules first, then the owner's remembered picks, then a 37 MB meaning model (bge-small on llama.cpp's CPU program, about 30 ms). On the guides' 93 How-do-I questions the desk reads 72% right, up from 59%. The 3B chat model was measured picking right less often than the rules and was dropped; Ollama is gone.
+- **Learns from the owner** (631.2): each pick is kept (500 at most, words only), and the same words go straight there next time.
+- **Sync button and 'guide learn'** (631.6): reads the guides again, gates the ERP Guide's synonyms on the score, refreshes the meaning index, scores, teaches the ERP Guide, refreshes an old screen map, tidies, backs up.
+- **The ERP Guide's word box** (631.4): what people call a screen moved from guide-jobs.js to public/guide-called.json (514 bytes); TestGuideWordBoxStaysSmallAndTrue holds it to 1 KB of words for real screens.
+- **Space** (631.3): 8.9 GB measured; Ollama -3.8 GB, the model 1.9 GB to 37 MB once 631.7 is approved; tidy after every run; screenshots JPEG.
+- **Rule book** (631.1): ~/dev-tools/guide/RULES.md. Guide commit df0fc49 (private erp-guide repo).
+
+## 742. "clean c, all approved" - C: from 62.4 to 76.6 GB free (2026-12-22, ask 632, outside the repo; 632.1 Done)
+
+- The owner asked how much C: could be cleaned, then approved it all. The dev dump went (temp installers, old Guide reports and builds, finished asks' test databases dumped first, ended Claude session temp, Claude rewind backups over 14 days). graphify had kept a 45 MB graph backup for every day since 11-11 (1.7 GB); the cleanup script now keeps only the newest 3, and also prunes ended Claude temp and per-ask test databases. Installed apps (about 27 GB), the owner's other projects and the local LLM model stay. Detail in 632.1.
+
+## 741. "Steps in UI" - shown on screen, Guide captions each step and points at it (2026-12-22, ask 630; ~/dev-tools/guide suites/guidecheck.js, guide.js, desk/)
+
+- Item 630.1. On the Guide desk, 'show me how to <task>' or the Show on screen button under explained steps plays that guide or SOP section on the real ERP screen in a visible window: a caption per step, each named button, field, tab or menu outlined, + New / tabs / Open followed, a step's 'Module » Screen' opened, never Save, Post or Delete. Read-only on app and minn.
+- What a step names but the screen does not have yet is listed as 'not on screen'. The desk run log no longer shows pwsh XML and says 'Waiting its turn' while another Guide run or build has the machine.
+- No ERP code changed; the Guide is outside the repo (private backup erp-guide, commit 82a6594).
+
+## 740. "without token" - Guide alone, from its own desk: explain an SOP, test it, hunt bugs (2026-12-22, ask 629; ~/dev-tools/guide desk/, suites/task.js, private repo erp-guide)
+
+- Owner, 2026-12-22: "If I remove claude tomorrow, Can you be able to work", "The guide for me to get task/tested/explain me sop/bug hunt", "User guide will enrich what/how the current guide learn". Chosen in the question dialog: a desk page on the laptop, the free model qwen2.5:3b, a private backup (all recommended).
+- 629.1 Guide desk: `Guide-Desk.cmd` or **Guide desk** on the Desktop opens 127.0.0.1:8186. Type a request; Guide shows the plan and its exact Guide.ps1 line and runs only on **Run**, one run at a time, with the live log, findings and report. Only its own page can start a run; it stops after 30 idle minutes.
+- 629.2 Rules first; the free model (Ollama from GitHub, qwen2.5:3b, on the laptop, no tokens) only for what the rules miss, and it may only pick a numbered choice, checked before use.
+- 629.3 Guide learns its tasks from the ERP's `docs/guides` and `docs/kb` (1,949 sections) and the "How do I...?" rows: explain shows the steps; **Test these steps** runs guidecheck on that section.
+- 629.4 Bug hunts walk real screens (the atlas labels) or the suite the words name; known false alarms (`desk/false-alarms.txt`) are marked.
+- 629.5 Private backup `Vishalnayak226/erp-guide`; sign-ins, keys, reports and live-site data stay on the laptop.
+- 629.6 Guide README: "Without Claude: the desk" and 10 suites it never listed.
+- The ERP is unchanged; its own Guide button stays rule-only. New suites and ERP fixes still need a developer or a coding AI (`AGENTS.md`).
+- Verified: `node --test desk/` 14/14; a desk run of "Bug hunt POS screens" (walk, 16 steps, 2 findings, report summarised); guidecheck on 7A.1 from a test request; the model read two unclear requests in 13-24 s.
+
 ## 739. "Still asking after 100%" - line discounts ask why less, only above the limit (2026-12-21, ask 627; pos_quote.go, view-pos-extras.js)
 
 - The % beside a price at the till asked for a reason every time; *Discount needs a reason above* (Configuration > Point of Sale) covered only the bill discount. Now RecordPriceOverride measures a line's price change, up or down, against the same limit and refuses a missing reason above it with POSOFF-0877; the till sends first and asks only on that answer. At 100 it never asks.

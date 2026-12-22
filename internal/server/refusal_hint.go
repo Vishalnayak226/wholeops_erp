@@ -31,6 +31,15 @@ func refusalHint(code, text, catalogue string) string {
 	case strings.Contains(t, "is not connected to this app"):
 		// 376.1: a courier with no connection here.
 		return "Connect it under Credentials, or ship by hand: print the label and hand the parcel over."
+	case strings.Contains(t, "is read-only for now"):
+		// 628.12: read-only mode (423) refuses every change.
+		return "Wait until an administrator switches read-only mode off (Settings → Monitoring → Security Events)."
+	case strings.Contains(t, "where a reason is recorded"):
+		// 628.8: an emergency switch is set on its own screen.
+		return "Switch it on that screen, with a reason."
+	case strings.Contains(t, "ask whoever runs the server"):
+		// 628.12: a setting the server is not set up for (public image addresses).
+		return "Ask whoever runs the server to set it up, then try again."
 	case strings.Contains(t, "already exists") || strings.Contains(t, "already used") || strings.Contains(t, "already in use") || strings.Contains(t, "already registered"):
 		return "Open the existing record, or use a different value."
 	}

@@ -292,7 +292,7 @@ func handleLogin(w http.ResponseWriter, r *http.Request) {
 	// straight to "set your own password" instead of the app. apiMiddleware
 	// enforces the same thing on every other call; this just saves the user
 	// a failed screen load first.
-	if live, liveErr := engines.ResolveLiveUserState(tenantID, u.ID); liveErr == nil && live.MustChangePassword {
+	if mustSetOwnPassword(tenantID, u.ID) {
 		resp["password_change_required"] = "true"
 	}
 	// 49.1.5: still on the one-time provisioning credential. The session is
@@ -400,12 +400,27 @@ func handleMFAActivate(w http.ResponseWriter, r *http.Request) {
 		engines.LogAuditEventCtx(r.Context(), tenantID, username, "LOGIN", "MFA_RECOVERY_CODES_ISSUED",
 			fmt.Sprintf("%d single-use recovery codes issued at enrollment", len(recoveryCodes)))
 	}
-	_ = json.NewEncoder(w).Encode(map[string]interface{}{
+	resp := map[string]interface{}{
 		"token":          token,
 		"role":           engines.CanonicalRole(role),
 		"user":           username,
 		"recovery_codes": recoveryCodes,
-	})
+	}
+	if mustSetOwnPassword(tenantID, userID) {
+		resp["password_change_required"] = "true"
+	}
+	_ = json.NewEncoder(w).Encode(resp)
+}
+
+// mustSetOwnPassword (628.13) is whether the user still has a password an
+// administrator chose. Every reply that hands out a session says so - the
+// password sign-in, and both authenticator steps after it - so the shell
+// opens "Set your own password" first. Without it on the authenticator
+// replies, a new Admin went into the app, every call was refused (the
+// middleware enforces it), and the password screen came up a while later.
+func mustSetOwnPassword(tenantID, userID string) bool {
+	live, err := engines.ResolveLiveUserState(tenantID, userID)
+	return err == nil && live.MustChangePassword
 }
 
 // handleForgotPassword (24.28) is deliberately identical-response
@@ -535,6 +550,9 @@ func handleMFAVerify(w http.ResponseWriter, r *http.Request) {
 		"user":                     username,
 		"used_recovery_code":       usedRecoveryCode,
 		"recovery_codes_remaining": remaining,
+	}
+	if mustSetOwnPassword(tenantID, userID) {
+		resp["password_change_required"] = "true" // 628.13
 	}
 	// Stage 125.8: the browser keeps device_token and sends it with its next
 	// login. Best-effort - failing to remember must not fail the sign-in.

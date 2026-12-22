@@ -7,12 +7,14 @@
 // so this person's rights and the screen's confirmations stand.
 
 const V = new URL(import.meta.url).search;
-const [{ readJob, readPeriod, readFields, findField, fieldValue, findStore, isAction }, { knowledge, words }, act] = await Promise.all([
-  import('./guide-read.js' + V), import('./guide-know.js' + V), import('./guide-act.js' + V)]);
-
-// What people call a screen or a button that says it another way.
-const CALLED = { 'menu-branding': 'logo brand colours colors letterhead company name', 'menu-cycle-count': 'stock count physical count stocktake', 'menu-pos|Close Session': 'day end shift till counter', 'menu-pos': 'counter till billing', 'menu-pim-markdown': 'discount price cut sale',
-  'menu-finance-periods': 'close month year end lock', 'menu-journal-vouchers': 'journal entry jv', 'menu-finance-trial-balance': 'tb', 'menu-users': 'login password staff', 'menu-backup-history': 'backup', 'menu-transfers': 'stock transfer' };
+// CALLED: what people call a screen or a button that says it another way, { "menu-id" or
+// "menu-id|Button": "words" }. It is one small file with a fixed size (1 KB, item 631.4) that the
+// owner's Guide desk teaches from time to time; internal/webasset/guide_called_test.go holds its
+// size and shape. Loaded with the modules, so it costs no extra wait; missing, Guide just reads
+// without it.
+const [{ readJob, readPeriod, readFields, findField, fieldValue, findStore, isAction }, { knowledge, words }, act, CALLED] = await Promise.all([
+  import('./guide-read.js' + V), import('./guide-know.js' + V), import('./guide-act.js' + V),
+  fetch('/guide-called.json' + V).then(r => (r.ok ? r.json() : {})).catch(() => ({}))]);
 
 /** ui = what view-guide.js lends: names, cards and the page. */
 export function widerJobs(ui) {

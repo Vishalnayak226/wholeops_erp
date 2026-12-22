@@ -54,3 +54,38 @@ func TestSettingsSaveRefusesBadValueWithItsCode(t *testing.T) {
 		t.Errorf("the batch with a bad SLA value still saved %s=%s", escKey, got)
 	}
 }
+
+// 628.8: the emergency switches are kept by Security Events (a reason and the
+// password). Configuration lists them as set from there and a save of one is
+// refused, so read-only mode can never be switched on from a screen that then
+// cannot save anything to switch it off.
+func TestSettingsSaveRefusesTheEmergencySwitches(t *testing.T) {
+	db.InitDB(testConnStr())
+	mux := http.NewServeMux()
+	mux.HandleFunc("/api/v1/admin/settings", apiMiddleware(handleUpdateSettings))
+
+	admin, drop := seedContractUser(t, engines.RoleAdmin, "HO")
+	defer drop()
+	token := engines.SignToken(admin, admin, engines.RoleAdmin, "default", "HO", currentCredentialVersion(admin))
+
+	for _, key := range []string{engines.SettingReadOnly, engines.SettingFreezeExports, engines.SettingFreezeIntegrations} {
+		before := engines.GetSettingString("default", key)
+		rec := doRequest(t, mux.ServeHTTP, http.MethodPut, "/api/v1/admin/settings", token, map[string]string{key: "true"})
+		if rec.Code != http.StatusUnprocessableEntity || !strings.Contains(rec.Body.String(), "Security Events") {
+			t.Errorf("%s: %d %s, want 422 naming Security Events", key, rec.Code, rec.Body.String())
+		}
+		if got := engines.GetSettingString("default", key); got != before {
+			t.Errorf("%s changed from %q to %q through Configuration", key, before, got)
+			_ = engines.SetSetting("default", key, before, "test")
+		}
+		var listed bool
+		for _, s := range engines.ListSettingsWithValues("default") {
+			if s.Key == key {
+				listed = s.SetFrom != ""
+			}
+		}
+		if !listed {
+			t.Errorf("%s is not listed as set from Security Events", key)
+		}
+	}
+}

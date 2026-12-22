@@ -44,6 +44,9 @@ func TestStage140144HintFollowsTheKindOfRefusal(t *testing.T) {
 		{"exchange short", "exchange for R1: R2 has only 1 free to sell at HO; the exchange needs 2", "give in exchange"},
 		{"courier not connected", "GUIDE is not connected to this app - nothing was sent to it", "ship by hand"},
 		{"dispatch short (599.2)", "booking LOG-1: failed to dispatch fulfillment task TSK-1: cannot dispatch: only 0 of I00028 at HO for 1 to ship - mark the rest short first", "hand over again"},
+		{"read-only (628.12)", "This business is read-only for now. An administrator paused changes; you can still look things up.", "read-only mode off"},
+		{"set elsewhere (628.8)", "Read-only mode (emergency) is switched on and off from Settings → Monitoring → Security Events, where a reason is recorded.", "with a reason"},
+		{"server not set up (628.12)", "Public image addresses cannot be switched on: this server has no signing key. Ask whoever runs the server to set PUBLIC_MEDIA_SIGNING_KEY (at least 32 characters) and restart it", "runs the server"},
 	}
 	for _, k := range kinds {
 		for path, w := range map[string]func(http.ResponseWriter, *http.Request){"generic": generic(k.msg), "detail": detail(k.msg)} {

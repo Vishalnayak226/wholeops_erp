@@ -62,6 +62,12 @@ export async function renderSupplierPortalView(root) {
   const panel = document.createElement('div');
   panel.className = 'table-panel';
   root.replaceChildren(panel);
+  // 628.10: only a Supplier sign-in has a portal (the server's IsSupplierRole). Anyone else who
+  // follows a link here sees a plain line, not an error dialog from a refused call.
+  if ((localStorage.getItem('erp_role') || '').trim().toLowerCase() !== 'supplier') {
+    panel.innerHTML = '<div class="page-header"><h1 class="page-title">Supplier portal</h1></div><div class="sp-empty">For supplier sign-ins only.</div>';
+    return;
+  }
   const data = await spGet(`/api/v1/supplier-portal/${tab === 'new-asn' ? 'orders' : tab}`);
   const title = (data && data.vendor) || 'Supplier portal';
   let body;

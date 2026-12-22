@@ -2394,8 +2394,13 @@ function configFieldHtml(s) {
     const blank = s.optional ? 'placeholder="Blank: the rule described"' : '';
     control = `<input type="number" id="${id}" class="form-input s-e9d117" value="${cfgEsc(s.value)}" ${min} ${max} ${step} ${blank}>${unit}`;
   } else {
-    control = `<input type="text" id="${id}" class="form-input s-a1233e" value="${cfgEsc(s.value)}">${unit}`;
+    // 628.9: a setting is typed by its definition, never guessed from its key: the WhatsApp
+    // auto-reply message (crm.whatsapp_auto_reply) took the phone filter and lost its words.
+    control = `<input type="text" id="${id}" data-field-format="none" class="form-input s-a1233e" value="${cfgEsc(s.value)}">${unit}`;
   }
+  // 628.8: kept by its own screen (the emergency switches: Security Events,
+  // with a reason). Shown, not changed here.
+  if (s.set_from) control = control.replace(/<(input|select) /, '<$1 disabled ') + `<p class="text-muted s-4a2dc7">Set from ${cfgEsc(s.set_from)}</p>`;
   return `
     <div class="form-group s-d28718">
       <label class="form-label s-eed0f8" for="${id}">${cfgEsc(s.label)}${configSearch ? ` <span class="badge">${cfgEsc(s.module)}</span>` : ''}</label>

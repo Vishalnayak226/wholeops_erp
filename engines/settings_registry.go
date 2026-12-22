@@ -254,6 +254,9 @@ type SettingWithValue struct {
 	// never saved: the value is the default.
 	ChangedBy string `json:"changed_by,omitempty"`
 	ChangedAt string `json:"changed_at,omitempty"`
+	// 628.8: the screen that changes it, when not Configuration (the
+	// emergency switches: SettingSetElsewhere).
+	SetFrom string `json:"set_from,omitempty"`
 }
 
 // ListSettingsWithValues returns every registered setting with the tenant's
@@ -313,7 +316,7 @@ func ListSettingsWithValues(tenantID string) []SettingWithValue {
 		default:
 			val = rawSettingForSchema(schema, d.Key)
 		}
-		s := SettingWithValue{SettingDefinition: d, Value: val}
+		s := SettingWithValue{SettingDefinition: d, Value: val, SetFrom: SettingSetElsewhere(d.Key)}
 		if who, ok := saved[d.Key]; ok {
 			s.ChangedBy, s.ChangedAt = who[0], who[1]
 		}

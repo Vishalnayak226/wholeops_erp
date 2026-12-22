@@ -1197,6 +1197,10 @@ function printChoices(data, txn) {
   const doc = data.document;
   const list = (data.templates || []).map(t => ({ id: t.id, name: t.name, recommended: !!t.recommended, paper: paperOf(parseLayout(t.layout, txn, doc)) }));
   list.push({ id: '', name: 'Standard layout (built-in)', paper: paperOf(defaultLayout(txn, doc)) });
+  // 628.6: a print profile's sheet that no template is on (A5) gets the
+  // standard layout fitted to it, instead of the print starting on A4.
+  const want = doc?.fields?.print_profile?.paper;
+  if (sheetPaper(want) && !list.some(c => c.paper === want)) list.push({ id: '', name: 'Standard layout (built-in)', paper: want });
   if (offersRollBill(txn)) ROLL_PAPERS.forEach(paper => list.push({ id: ROLL_TEMPLATE_ID, name: 'Roll bill (built-in)', paper }));
   return list;
 }
@@ -1224,11 +1228,30 @@ export function defaultPrintChoice(data, txn, preferRoll = false) {
   return { templateId: c.id, paper: c.paper };
 }
 
-// choiceLayout is the layout a choice prints with.
+// choiceLayout is the layout a choice prints with. 628.6: the built-in
+// standard layout on another sheet (a print profile's A5) is fitted to it.
 function choiceLayout(data, txn, templateId, paper) {
   if (templateId === ROLL_TEMPLATE_ID) return rollBillLayout(txn, paper);
   const t = (data?.templates || []).find(x => x.id === templateId);
-  return parseLayout(t ? t.layout : '', txn, data?.document);
+  const layout = parseLayout(t ? t.layout : '', txn, data?.document);
+  return !t && sheetPaper(paper) && paper !== paperOf(layout) ? fitLayoutToPaper(layout, paper) : layout;
+}
+
+// sheetPaper: a cut sheet (A4, A5, Letter), not a roll.
+const sheetPaper = (paper) => !!PAGE_SIZES[paper] && !isRollPage({ size: paper });
+
+// fitLayoutToPaper (628.6) scales a layout to another sheet, every position,
+// size and font by the same factor, as a printer's "fit to page" does.
+export function fitLayoutToPaper(layout, paper) {
+  const from = PAGE_SIZES[layout?.page?.size] || PAGE_SIZES.A4, to = PAGE_SIZES[paper];
+  if (!to) return layout;
+  const k = Math.min(to[0] / from[0], to[1] / from[1]);
+  const sc = (v) => (typeof v === 'number' ? Math.round(v * k * 100) / 100 : v);
+  return {
+    ...layout,
+    page: { ...layout.page, size: paper, margin: sc(layout.page?.margin ?? 10) },
+    elements: (layout.elements || []).map(e => ({ ...e, x: sc(e.x), y: sc(e.y), w: sc(e.w), h: sc(e.h), fontSize: sc(e.fontSize), thickness: sc(e.thickness) }))
+  };
 }
 
 // extraPrints (213.5) is the extra prints a print profile asks for beyond the
@@ -1908,8 +1931,10 @@ export async function documentPDF(txn, id, store = '') {
   await tradeStylesReady;
   let data = await fetchPrintData(txn, id, store, false);
   if (!data) return null;
-  const t = (data.templates || []).find(x => x.recommended);
-  const layout = parseLayout(t ? t.layout : '', txn, data.document);
+  // 628.6: the sent PDF starts where a print does (the print profile's
+  // template and paper, then the recommended one), so both copies match.
+  const choice = defaultPrintChoice(data, txn);
+  const layout = choiceLayout(data, txn, choice.templateId, choice.paper);
   if (layoutUsesImages(layout)) data = (await fetchPrintData(txn, id, store, true)) || data;
   return { blob: await layoutPDF(layout, data.document), name: printFileName(data.document, 'pdf'), doc: data.document };
 }

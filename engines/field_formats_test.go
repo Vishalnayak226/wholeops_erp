@@ -218,3 +218,37 @@ func TestFieldFormatPrefixIsNotTheFullValue(t *testing.T) {
 		t.Error("pincode itself must still be checked")
 	}
 }
+
+// 628.9: a short token (pan, zip, url) is a format only as a whole word. The
+// Configuration box config-input-platform.company_name took the PAN filter, so
+// a company name lost its spaces and brackets on every key.
+func TestShortFormatTokensMatchWholeWordsOnly(t *testing.T) {
+	for _, name := range []string{"company_name", "config-input-platform.company_name", "expansion_notes", "companyName", "japanese_text"} {
+		if spec, ok := DetectFieldFormat(name); ok {
+			t.Errorf("%s was given the %s format", name, spec.Key)
+		}
+	}
+	for name, want := range map[string]string{"pan": "pan", "vendor_pan": "pan", "customerPan": "pan", "pan_no": "pan", "zip": "pincode",
+		"zip_code": "pincode", "media_url": "url", "item_url_template": "url", "customermobile": "phone", "vendorgstin": "gstin"} {
+		if spec, ok := DetectFieldFormat(name); !ok || spec.Key != want {
+			t.Errorf("%s: got %q (%v), want %s", name, spec.Key, ok, want)
+		}
+	}
+}
+
+// 628.9: a choice field holds one of its options, never a typed format. The vendor
+// onboarding ticks doc_gstin_checked and doc_pan_checked (Select ",Yes") carry a
+// format word in their names, and "Yes" is no GSTIN or PAN.
+func TestChoiceFieldsAreNotFormatChecked(t *testing.T) {
+	fields := []FieldMeta{
+		{Fieldname: "doc_gstin_checked", Label: "GSTIN checked", Fieldtype: "Select", Options: ",Yes"},
+		{Fieldname: "doc_pan_checked", Label: "PAN checked", Fieldtype: "Select", Options: ",Yes"},
+		{Fieldname: "gstin", Label: "GSTIN", Fieldtype: "Data"},
+	}
+	if err := ValidateDocumentFieldFormats(fields, map[string]interface{}{"doc_gstin_checked": "Yes", "doc_pan_checked": "Yes"}); err != nil {
+		t.Fatalf("the onboarding ticks were refused: %v", err)
+	}
+	if err := ValidateDocumentFieldFormats(fields, map[string]interface{}{"gstin": "Yes"}); err == nil {
+		t.Fatal("a GSTIN box took \"Yes\"")
+	}
+}

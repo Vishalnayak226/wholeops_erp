@@ -41,9 +41,9 @@ Owners: Shared contract across M01–M30. Live inspection: not recorded.
 | GET | `/api/v1/approval/pending` | `handleListPendingApprovals` |  | signed-in: approval.default | every signed-in role | `ListPendingApprovals`, `ScopeConstraints` +3 | `internal/server/hr_journeys_test.go` +13 |
 | POST | `/api/v1/auth/forgot-password` | `handleForgotPassword` |  | public: auth.default | anyone | `RequestPasswordReset` | `internal/server/timing_test.go` +1 |
 | POST | `/api/v1/auth/logout` | `handleLogout` |  | signed-in: auth.default | every signed-in role | `ParseToken`, `EndUserSession` +1 | `internal/server/auth_logout_test.go` +8 |
-| POST | `/api/v1/auth/mfa/activate` | `handleMFAActivate` |  | signed-in: auth.default | every signed-in role | `GetUserMFAStatus`, `VerifyTOTPCode` +9 | `internal/server/mfa_recovery_test.go` +12 |
+| POST | `/api/v1/auth/mfa/activate` | `handleMFAActivate` |  | signed-in: auth.default | every signed-in role | `GetUserMFAStatus`, `VerifyTOTPCode` +10 | `internal/server/mfa_recovery_test.go` +16 |
 | POST | `/api/v1/auth/mfa/enroll` | `handleMFAEnroll` |  | signed-in: auth.default | every signed-in role | `GenerateTOTPSecret`, `SetPendingMFASecret` +1 | `internal/server/mfa_recovery_test.go` +4 |
-| POST | `/api/v1/auth/mfa/verify` | `handleMFAVerify` |  | signed-in: auth.default | every signed-in role | `GetUserMFAStatus`, `VerifyTOTPCode` +8 | `internal/server/login_abuse_test.go` +13 |
+| POST | `/api/v1/auth/mfa/verify` | `handleMFAVerify` |  | signed-in: auth.default | every signed-in role | `GetUserMFAStatus`, `VerifyTOTPCode` +9 | `internal/server/login_abuse_test.go` +17 |
 | POST | `/api/v1/auth/reset-password` | `handleResetPassword` |  | public: auth.default | anyone | `CompletePasswordReset` | `engines/password_reset_test.go` |
 | GET | `/api/v1/availability` | `handleGetAvailability` |  | signed-in: availability.default | every signed-in role | `AvailableToSellMany`, `TillMayTake` +4 | `internal/server/handlers_item_search_test.go` +13 |
 | GET | `/api/v1/branding` | `handleBranding` |  | public: version.default | anyone | `GetBranding` | `internal/server/ratelimit_test.go` +2 |
@@ -83,7 +83,7 @@ Owners: Shared contract across M01–M30. Live inspection: not recorded.
 | ANY | `/api/v1/prefix` | `handlePrefix` |  | signed-in: prefix.default | every signed-in role | `ListNumberSeries`, `SaveNumberSeries` | `internal/server/task_tracking_test.go` +3 |
 | GET | `/api/v1/ready` | `handleReadiness` |  | public: health.default | anyone | - | `internal/server/task_tracking_test.go` |
 | GET | `/api/v1/reason-codes` | `handleListReasonCodes` |  | signed-in: doc.default | every signed-in role | `ListReasonCodes`, `ReasonCodesRequired` +1 | `internal/server/task_tracking_test.go` +13 |
-| GET | `/api/v1/reports/run/{id}` | `handleRunReport` | reports | signed-in: reports.default | every signed-in role | `WithReportPage`, `RunReportWithControlTotals` +5 | `internal/server/module_manifest_test.go` +17 |
+| GET | `/api/v1/reports/run/{id}` | `handleRunReport` | reports | signed-in: reports.default | every signed-in role | `WithReportPage`, `RunReportWithControlTotals` +5 | `internal/server/module_manifest_test.go` +18 |
 | POST | `/api/v1/reserve` | `handleCreateReservation` |  | signed-in: reserve.default | every signed-in role | `CreateReservation` | `internal/server/task_tracking_test.go` +13 |
 | POST | `/api/v1/returns` | `handleCreateReturnRequest` | oms | signed-in: oms.default | every signed-in role | `RoleMayUseRight`, `ValidateReturnReason` +2 | `internal/server/returns_test.go` +7 |
 | ANY | `/api/v1/sequence` | `handleSequence` |  | signed-in: sequence.default | every signed-in role | `GenerateSequence` | `internal/server/task_tracking_test.go` +8 |
@@ -176,11 +176,11 @@ Owners: not in the plan's table. Live inspection: not recorded.
 | Method | Route | Handler | Gate | Capability | Roles | Command | Tests |
 |---|---|---|---|---|---|---|---|
 | GET | `/api/v1/admin/settings` | `handleGetSettings` |  | admin: admin.settings | Super Admin, Admin, Setup Operator | `RoleMayUseRight`, `ListSettingsWithValues` +1 | `internal/server/security_read_only_test.go` +5 |
-| PUT | `/api/v1/admin/settings` | `handleUpdateSettings` |  | admin: admin.settings | Super Admin, Admin, Setup Operator | `RoleMayUseRight`, `SettingIsAdminOnly` +2 | `internal/server/security_read_only_test.go` +164 |
+| PUT | `/api/v1/admin/settings` | `handleUpdateSettings` |  | admin: admin.settings | Super Admin, Admin, Setup Operator | `RoleMayUseRight`, `SettingSetElsewhereRefusal` +3 | `internal/server/security_read_only_test.go` +164 |
 | GET | `/api/v1/doc-find` | `handleDocFind` |  | signed-in: doc.default | every signed-in role | - | `internal/server/doc_find_test.go` +2 |
 | GET | `/api/v1/doc/{doctype}/meta` | `handleGetDocTypeMeta` |  | signed-in: doc.default | every signed-in role | `GetDocTypeMeta`, `FilterFieldMetaForRole` +3 | `internal/server/action_only_status_test.go` +51 |
 | GET | `/api/v1/finance/receipts/open-items` | `handleCustomerOpenItems` |  | signed-in: finance.statements | Super Admin, Admin, Administrator, Store Supervisor, Accounts Payable, Accounts Receivable, Accountant, Auditor | `CustomerOpenItems` | `engines/guide_enhancement_till_close_test.go` |
-| GET | `/api/v1/reports/run/{id}` | `handleRunReport` | reports | signed-in: reports.default | every signed-in role | `WithReportPage`, `RunReportWithControlTotals` +5 | `internal/server/module_manifest_test.go` +17 |
+| GET | `/api/v1/reports/run/{id}` | `handleRunReport` | reports | signed-in: reports.default | every signed-in role | `WithReportPage`, `RunReportWithControlTotals` +5 | `internal/server/module_manifest_test.go` +18 |
 
 ### `public/like-last-time.js`
 
@@ -442,7 +442,7 @@ Owners: not in the plan's table. Live inspection: not recorded.
 |---|---|---|---|---|---|---|---|
 | POST | `/api/v1/approval/decide` | `handleDecideApproval` |  | signed-in: approval.default | every signed-in role | `DecideApproval`, `FinishApprovedDocument` +3 | `internal/server/admin_password_reset_test.go` +73 |
 | POST | `/api/v1/auth/logout` | `handleLogout` |  | signed-in: auth.default | every signed-in role | `ParseToken`, `EndUserSession` +1 | `internal/server/auth_logout_test.go` +8 |
-| POST | `/api/v1/auth/mfa/verify` | `handleMFAVerify` |  | signed-in: auth.default | every signed-in role | `GetUserMFAStatus`, `VerifyTOTPCode` +8 | `internal/server/login_abuse_test.go` +13 |
+| POST | `/api/v1/auth/mfa/verify` | `handleMFAVerify` |  | signed-in: auth.default | every signed-in role | `GetUserMFAStatus`, `VerifyTOTPCode` +9 | `internal/server/login_abuse_test.go` +17 |
 | GET | `/api/v1/doc/{doctype}/meta` | `handleGetDocTypeMeta` |  | signed-in: doc.default | every signed-in role | `GetDocTypeMeta`, `FilterFieldMetaForRole` +3 | `internal/server/action_only_status_test.go` +51 |
 | ANY | `/api/v1/doc/{doctype}/{id}` | `handleGenericDoc` |  | signed-in: doc.default | every signed-in role | `SupplierCodeForUser`, `ModuleForDoctype` +109 | `internal/server/action_only_status_test.go` +233 |
 | GET | `/api/v1/inbox` | `handleTaskInbox` |  | signed-in: approval.default | every signed-in role | `RequireModules`, `ListTaskInbox` | `internal/server/mfa_tiers_test.go` +14 |
@@ -546,7 +546,7 @@ Owners: M01, M30. Live inspection: not recorded.
 | GET | `/api/v1/admin/roles` | `handleListRoles` |  | admin: admin.roles | Super Admin, Admin | - | `internal/server/setup_operator_test.go` +1 |
 | POST | `/api/v1/admin/roles` | `handleCreateRole` |  | admin: admin.roles | Super Admin, Admin | `RoleTemplateFor`, `ApplyRoleTemplateMigration` | `internal/server/setup_operator_test.go` +6 |
 | GET | `/api/v1/admin/settings` | `handleGetSettings` |  | admin: admin.settings | Super Admin, Admin, Setup Operator | `RoleMayUseRight`, `ListSettingsWithValues` +1 | `internal/server/security_read_only_test.go` +5 |
-| PUT | `/api/v1/admin/settings` | `handleUpdateSettings` |  | admin: admin.settings | Super Admin, Admin, Setup Operator | `RoleMayUseRight`, `SettingIsAdminOnly` +2 | `internal/server/security_read_only_test.go` +164 |
+| PUT | `/api/v1/admin/settings` | `handleUpdateSettings` |  | admin: admin.settings | Super Admin, Admin, Setup Operator | `RoleMayUseRight`, `SettingSetElsewhereRefusal` +3 | `internal/server/security_read_only_test.go` +164 |
 | GET | `/api/v1/admin/tenant-usage` | `handleTenantUsage` |  | admin: admin.tenant-usage | Super Admin | `GetSettingInt`, `NotSupportUserSQL` | `internal/server/platform_lockdown_test.go` +7 |
 | POST | `/api/v1/admin/tenant/module-entitlement` | `handleSetModuleEntitlement` |  | admin: admin.tenant | Super Admin | `SetModuleEntitlement` | `internal/server/platform_lockdown_test.go` +12 |
 | GET | `/api/v1/admin/tenant/module-entitlements` | `handleGetModuleEntitlements` |  | admin: admin.tenant | Super Admin | `IsSuperAdmin`, `ListModuleEntitlements` | `internal/server/platform_lockdown_test.go` +4 |
@@ -939,7 +939,7 @@ Owners: M25, M26. Live inspection: not recorded.
 | GET | `/api/v1/admin/roles` | `handleListRoles` |  | admin: admin.roles | Super Admin, Admin | - | `internal/server/setup_operator_test.go` +1 |
 | POST | `/api/v1/admin/roles` | `handleCreateRole` |  | admin: admin.roles | Super Admin, Admin | `RoleTemplateFor`, `ApplyRoleTemplateMigration` | `internal/server/setup_operator_test.go` +6 |
 | GET | `/api/v1/admin/settings` | `handleGetSettings` |  | admin: admin.settings | Super Admin, Admin, Setup Operator | `RoleMayUseRight`, `ListSettingsWithValues` +1 | `internal/server/security_read_only_test.go` +5 |
-| PUT | `/api/v1/admin/settings` | `handleUpdateSettings` |  | admin: admin.settings | Super Admin, Admin, Setup Operator | `RoleMayUseRight`, `SettingIsAdminOnly` +2 | `internal/server/security_read_only_test.go` +164 |
+| PUT | `/api/v1/admin/settings` | `handleUpdateSettings` |  | admin: admin.settings | Super Admin, Admin, Setup Operator | `RoleMayUseRight`, `SettingSetElsewhereRefusal` +3 | `internal/server/security_read_only_test.go` +164 |
 | GET | `/api/v1/admin/users` | `handleListUsers` |  | admin: admin.users | Super Admin, Admin | `NotSupportUserSQL` | `internal/server/bld020_boundary_matrix_test.go` +3 |
 | POST | `/api/v1/admin/users` | `handleCreateUser` |  | admin: admin.users | Super Admin, Admin | `IsSuperAdmin`, `IsPlatformTenant` +8 | `internal/server/bld020_boundary_matrix_test.go` +16 |
 | POST | `/api/v1/dashboards/custom/{id}/copy` | `handleCopyCustomDashboard` | reports | signed-in: reports.default | every signed-in role | `CopyCustomDashboard` | `engines/dashboard_custom_test.go` |
@@ -955,7 +955,7 @@ Owners: M25, M26. Live inspection: not recorded.
 | ANY | `/api/v1/doc/{doctype}` | `handleGenericDoc` |  | signed-in: doc.default | every signed-in role | `SupplierCodeForUser`, `ModuleForDoctype` +109 | `internal/server/action_only_status_test.go` +235 |
 | GET | `/api/v1/grn-steps` | `handleGRNStepsInbox` | procurement | signed-in: procurement.default | every signed-in role | `GRNStepAllowed`, `ListGRNInbox` +1 | `internal/server/task_tracking_test.go` +12 |
 | GET | `/api/v1/me/stores` | `handleMyStores` |  | signed-in: me.default | every signed-in role | `ResolveLiveUserState`, `StoresFor` | `internal/server/screen_burst_test.go` +7 |
-| GET | `/api/v1/reports/run/{id}` | `handleRunReport` | reports | signed-in: reports.default | every signed-in role | `WithReportPage`, `RunReportWithControlTotals` +5 | `internal/server/module_manifest_test.go` +17 |
+| GET | `/api/v1/reports/run/{id}` | `handleRunReport` | reports | signed-in: reports.default | every signed-in role | `WithReportPage`, `RunReportWithControlTotals` +5 | `internal/server/module_manifest_test.go` +18 |
 | GET | `/api/v1/store-app/low-stock` | `handleStoreAppLowStock` | inventory | signed-in: availability.default | every signed-in role | `StoreAppLowStock` | **none** |
 | GET | `/api/v1/store-app/today` | `handleStoreAppToday` | sales | signed-in: store_app.default | every signed-in role | `StoreAppManagerRole`, `StoreAppTodayForUser` | `engines/store_app_phone_pin_test.go` |
 
@@ -1134,8 +1134,8 @@ Owners: M17, M18. Live inspection: not recorded.
 | POST | `/api/v1/finance/periods/{id}/hold` | `handleHoldAccountingPeriod` |  | signed-in: finance.post | Super Admin, Admin, Administrator, Accounts Payable, Accounts Receivable, Accountant | `CanManagePeriodClose`, `SetAccountingPeriodHold` | `engines/gstr1_lock_test.go` |
 | POST | `/api/v1/finance/periods/{id}/release` | `handleReleaseAccountingPeriod` |  | signed-in: finance.post | Super Admin, Admin, Administrator, Accounts Payable, Accounts Receivable, Accountant | `CanManagePeriodClose`, `SetAccountingPeriodHold` | `engines/gstr1_lock_test.go` |
 | POST | `/api/v1/finance/periods/{id}/reopen-request` | `handlePeriodReopenRequest` |  | signed-in: finance.post | Super Admin, Admin, Administrator, Accounts Payable, Accounts Receivable, Accountant | `RequestPeriodReopenArea` | `engines/finance_close_rules_test.go` |
-| GET | `/api/v1/finance/periods` | `handleAccountingPeriods` |  | signed-in: finance.default | every signed-in role | `ListAccountingPeriods`, `CanManagePeriodClose` +1 | `engines/accounting_periods_test.go` +10 |
-| POST | `/api/v1/finance/periods` | `handleAccountingPeriods` |  | signed-in: finance.post | Super Admin, Admin, Administrator, Accounts Payable, Accounts Receivable, Accountant | `ListAccountingPeriods`, `CanManagePeriodClose` +1 | `engines/accounting_periods_test.go` +10 |
+| GET | `/api/v1/finance/periods` | `handleAccountingPeriods` |  | signed-in: finance.default | every signed-in role | `ListAccountingPeriods`, `CanManagePeriodClose` +1 | `internal/server/shell_ui_contract_test.go` +11 |
+| POST | `/api/v1/finance/periods` | `handleAccountingPeriods` |  | signed-in: finance.post | Super Admin, Admin, Administrator, Accounts Payable, Accounts Receivable, Accountant | `ListAccountingPeriods`, `CanManagePeriodClose` +1 | `internal/server/shell_ui_contract_test.go` +11 |
 | POST | `/api/v1/finance/sales-invoice/{id}/cancel` | `handleCancelSalesInvoice` |  | signed-in: finance.post | Super Admin, Admin, Administrator, Accounts Payable, Accounts Receivable, Accountant | `CancelSalesInvoice` | `engines/atomicity_ledger_test.go` +7 |
 | POST | `/api/v1/finance/sales-invoice/{id}/payment-link` | `handleSalesInvoicePaymentLink` |  | signed-in: finance.post | Super Admin, Admin, Administrator, Accounts Payable, Accounts Receivable, Accountant | `CreateInvoicePaymentLink` | `engines/finance_payment_links_test.go` |
 | POST | `/api/v1/finance/sales-invoice/{id}/post` | `handlePostSalesInvoice` |  | signed-in: finance.post | Super Admin, Admin, Administrator, Accounts Payable, Accounts Receivable, Accountant | `PostSalesInvoice` | `engines/budgeting_test.go` +23 |
@@ -1187,7 +1187,7 @@ Owners: not in the plan's table. Live inspection: not recorded.
 | POST | `/api/v1/gstr2b/lines/{id}/decision` | `handleGSTR2BDecision` | reports | signed-in: finance.post | Super Admin, Admin, Administrator, Accounts Payable, Accounts Receivable, Accountant | `SetGSTR2BDecision` | `engines/gst_returns_files_test.go` |
 | POST | `/api/v1/gstr2b/reconcile` | `handleGSTR2BReconcile` | reports | signed-in: finance.post | Super Admin, Admin, Administrator, Accounts Payable, Accounts Receivable, Accountant | `ReconcileGSTR2B` | **none** |
 | GET | `/api/v1/reports/gstr1-json` | `handleGSTR1JSON` | reports | signed-in: finance.statements | Super Admin, Admin, Administrator, Store Supervisor, Accounts Payable, Accounts Receivable, Accountant, Auditor | `BuildGSTR1` | `engines/books_every_path_test.go` +1 |
-| GET | `/api/v1/reports/run/{id}` | `handleRunReport` | reports | signed-in: reports.default | every signed-in role | `WithReportPage`, `RunReportWithControlTotals` +5 | `internal/server/module_manifest_test.go` +17 |
+| GET | `/api/v1/reports/run/{id}` | `handleRunReport` | reports | signed-in: reports.default | every signed-in role | `WithReportPage`, `RunReportWithControlTotals` +5 | `internal/server/module_manifest_test.go` +18 |
 
 ### `public/view-gstr1-lock.js`
 
@@ -1457,13 +1457,13 @@ Owners: M07, M10, M20. Live inspection: not recorded.
 | POST | `/api/v1/inventory/challans/{id}/return` | `handleReturnDeliveryChallan` | inventory | signed-in: inventory.default | every signed-in role | `ReceiveChallanReturn` | `engines/gst_inclusive_grn_test.go` |
 | POST | `/api/v1/inventory/challans/{id}/write-off` | `handleRequestChallanWriteOff` | inventory | signed-in: inventory.default | every signed-in role | `RequestChallanWriteOff` | `engines/gst_inclusive_grn_test.go` |
 | POST | `/api/v1/inventory/challans` | `handleCreateDeliveryChallan` | inventory | signed-in: inventory.default | every signed-in role | `CreateDeliveryChallan`, `DocumentNumber` | `internal/server/locked_record_test.go` +3 |
-| GET | `/api/v1/inventory/dashboard` | `handleInventoryDashboard` | inventory | signed-in: inventory.default | every signed-in role | `InventoryDashboard`, `RoleMaySeeCost` | `internal/server/inventory_stock_test.go` +2 |
+| GET | `/api/v1/inventory/dashboard` | `handleInventoryDashboard` | inventory | signed-in: inventory.default | every signed-in role | `InventoryDashboard`, `RoleMaySeeCost` | `internal/server/inventory_stock_test.go` +3 |
 | POST | `/api/v1/inventory/material-requests/{id}/issue` | `handleIssueMaterial` | inventory | signed-in: inventory.default | every signed-in role | `IssueMaterial` | `internal/server/inventory_material_issue_access_test.go` +2 |
 | POST | `/api/v1/inventory/material-requests/{id}/return` | `handleReturnMaterial` | inventory | signed-in: inventory.default | every signed-in role | `ReturnMaterial`, `DocumentNumber` | `engines/customer_reference_test.go` +2 |
 | POST | `/api/v1/inventory/material-requests` | `handleCreateMaterialRequest` | inventory | signed-in: inventory.default | every signed-in role | `CreateMaterialRequest`, `DocumentNumber` | `engines/customer_reference_test.go` +2 |
 | POST | `/api/v1/inventory/mrp-changes/{id}/cancel` | `handleCancelMRPChange` | inventory | signed-in: inventory.default | every signed-in role | `CancelMRPChange` | `engines/inventory_test.go` |
 | POST | `/api/v1/inventory/mrp-changes` | `handleCreateMRPChange` | inventory | signed-in: inventory.default | every signed-in role | `CreateMRPChange`, `DocumentNumber` | `engines/customer_reference_test.go` +2 |
-| GET | `/api/v1/reports/run/{id}` | `handleRunReport` | reports | signed-in: reports.default | every signed-in role | `WithReportPage`, `RunReportWithControlTotals` +5 | `internal/server/module_manifest_test.go` +17 |
+| GET | `/api/v1/reports/run/{id}` | `handleRunReport` | reports | signed-in: reports.default | every signed-in role | `WithReportPage`, `RunReportWithControlTotals` +5 | `internal/server/module_manifest_test.go` +18 |
 
 ### `public/view-inventory-planning.js`
 
@@ -1496,7 +1496,7 @@ Owners: M02, M14. Live inspection: not recorded.
 | POST | `/api/v1/inventory/attribute-value` | `handleAddItemAttributeValue` |  | signed-in: doc.default | every signed-in role | `AddDesignAttributeValue`, `MapAttributeValueToItemName` | `engines/item_master_test.go` +1 |
 | POST | `/api/v1/inventory/challans` | `handleCreateDeliveryChallan` | inventory | signed-in: inventory.default | every signed-in role | `CreateDeliveryChallan`, `DocumentNumber` | `internal/server/locked_record_test.go` +3 |
 | POST | `/api/v1/inventory/consumption` | `handlePostConsumptionEntry` | inventory | signed-in: inventory.default | every signed-in role | `CanonicalRole`, `PostConsumptionEntry` | `engines/admin_role_test.go` +3 |
-| GET | `/api/v1/inventory/dashboard` | `handleInventoryDashboard` | inventory | signed-in: inventory.default | every signed-in role | `InventoryDashboard`, `RoleMaySeeCost` | `internal/server/inventory_stock_test.go` +2 |
+| GET | `/api/v1/inventory/dashboard` | `handleInventoryDashboard` | inventory | signed-in: inventory.default | every signed-in role | `InventoryDashboard`, `RoleMaySeeCost` | `internal/server/inventory_stock_test.go` +3 |
 | GET | `/api/v1/inventory/item-attributes` | `handleGetItemAttributes` |  | signed-in: doc.default | every signed-in role | `ItemAttributesFor` | `engines/item_master_test.go` |
 | POST | `/api/v1/inventory/item-setup/fields/list` | `handleCreateItemFieldList` |  | signed-in: doc.default | every signed-in role | `CreateAttributeListFromField` | `engines/item_master_test.go` |
 | PUT | `/api/v1/inventory/item-setup/fields` | `handleSaveItemFieldRules` |  | signed-in: doc.default | every signed-in role | `SaveItemFieldRules`, `ItemFieldRules` | `engines/item_master_test.go` |
@@ -1567,7 +1567,7 @@ Owners: M19, M24. Live inspection: not recorded.
 | ANY | `/api/v1/loyalty/transfers` | `handleLoyaltyTransfers` | crm_loyalty | signed-in: crm_loyalty.default | every signed-in role | `LoyaltyTransfersEnabled`, `ListLoyaltyPointsTransfers` +2 | `engines/admin_role_test.go` +1 |
 | GET | `/api/v1/loyalty/vouchers` | `handleLoyaltyVoucherOverview` | crm_loyalty | signed-in: crm_loyalty.default | every signed-in role | `ListVoucherOverview` | `engines/loyalty_overview_test.go` |
 | GET | `/api/v1/pos/customer-context` | `handlePOSCustomerContext` |  | signed-in: pos.default | every signed-in role | `TillCustomerContextFor` | `engines/loyalty_admin_test.go` +3 |
-| GET | `/api/v1/reports/run/{id}` | `handleRunReport` | reports | signed-in: reports.default | every signed-in role | `WithReportPage`, `RunReportWithControlTotals` +5 | `internal/server/module_manifest_test.go` +17 |
+| GET | `/api/v1/reports/run/{id}` | `handleRunReport` | reports | signed-in: reports.default | every signed-in role | `WithReportPage`, `RunReportWithControlTotals` +5 | `internal/server/module_manifest_test.go` +18 |
 
 ### `public/view-manufacturing-confirmations.js`
 
@@ -1704,8 +1704,8 @@ Owners: M12, M13, M28. Live inspection: not recorded.
 | POST | `/api/v1/oms/orders/process` | `handleOMSProcessOrders` | oms | signed-in: oms.default | every signed-in role | `StartOrderProcess` | **none** |
 | GET | `/api/v1/oms/orders/search` | `handleOMSOrderSearch` | oms | signed-in: oms.default | every signed-in role | `SearchOrdersGlobal` | `engines/oms_console_test.go` |
 | GET | `/api/v1/oms/orders/{id}` | `handleOMSOrderDetail` | oms | signed-in: oms.default | every signed-in role | `GetOrderConsoleDetail` | `engines/b2b_pricing_test.go` +2 |
-| GET | `/api/v1/oms/orders` | `handleOMSOrderList` | oms | signed-in: oms.default | every signed-in role | `ListOrdersForConsole` | `engines/oms_console_test.go` |
-| GET | `/api/v1/oms/pick-queue` | `handlePickQueue` | oms | signed-in: oms.default | every signed-in role | `PickTasksInPriorityOrder` | `internal/server/oms_pick_queue_store_test.go` |
+| GET | `/api/v1/oms/orders` | `handleOMSOrderList` | oms | signed-in: oms.default | every signed-in role | `ListOrdersForConsole` | `internal/server/shell_ui_contract_test.go` +1 |
+| GET | `/api/v1/oms/pick-queue` | `handlePickQueue` | oms | signed-in: oms.default | every signed-in role | `PickTasksInPriorityOrder` | `internal/server/oms_pick_queue_store_test.go` +1 |
 | POST | `/api/v1/oms/shipping-packages/{id}/invoice` | `handleInvoiceShippingPackage` | oms | signed-in: oms.default | every signed-in role | `GenerateOMSBillForPackage` | `internal/server/wms_store_scope_test.go` +6 |
 | POST | `/api/v1/oms/shipping-packages/{id}/update` | `handleUpdateShippingPackage` | oms | signed-in: oms.default | every signed-in role | `UpdateShippingPackage` | `engines/shipping_package_test.go` |
 | GET | `/api/v1/oms/shipping-packages` | `handleListShippingPackages` | oms | signed-in: oms.default | every signed-in role | `ListShippingPackages` | **none** |
@@ -1767,7 +1767,7 @@ Owners: M12, M13, M28. Live inspection: not recorded.
 | GET | `/api/v1/oms/orders/search` | `handleOMSOrderSearch` | oms | signed-in: oms.default | every signed-in role | `SearchOrdersGlobal` | `engines/oms_console_test.go` |
 | POST | `/api/v1/oms/orders/{id}/channel-change-done` | `handleChannelChangeDone` | oms | signed-in: oms.default | every signed-in role | `ClearChannelChange` | `engines/shopify_sync_test.go` |
 | GET | `/api/v1/oms/orders/{id}` | `handleOMSOrderDetail` | oms | signed-in: oms.default | every signed-in role | `GetOrderConsoleDetail` | `engines/b2b_pricing_test.go` +2 |
-| GET | `/api/v1/oms/orders` | `handleOMSOrderList` | oms | signed-in: oms.default | every signed-in role | `ListOrdersForConsole` | `engines/oms_console_test.go` |
+| GET | `/api/v1/oms/orders` | `handleOMSOrderList` | oms | signed-in: oms.default | every signed-in role | `ListOrdersForConsole` | `internal/server/shell_ui_contract_test.go` +1 |
 | GET | `/api/v1/oms/promise` | `handlePromisePreview` | oms | signed-in: oms.default | every signed-in role | `UserStoreAccess`, `ValidateUserMayWorkAt` +1 | `engines/oms_order_lifecycle_test.go` +2 |
 | GET | `/api/v1/oms/queues/{queue}` | `handleOMSExceptionQueues` | oms | signed-in: oms.default | every signed-in role | `OMSExceptionQueueCounts`, `OMSExceptionQueueCapped` | `engines/oms_exception_queues_test.go` +1 |
 | GET | `/api/v1/oms/queues` | `handleOMSExceptionQueues` | oms | signed-in: oms.default | every signed-in role | `OMSExceptionQueueCounts`, `OMSExceptionQueueCapped` | `engines/oms_exception_queues_test.go` +1 |
@@ -1791,7 +1791,7 @@ Owners: M12, M13, M28. Live inspection: not recorded.
 | POST | `/api/v1/orders/{id}/replacement` | `handleCreateReplacementOrder` | oms | signed-in: oms.default | every signed-in role | `CreateReplacementOrder` | `engines/order_changes_test.go` |
 | POST | `/api/v1/orders` | `handleCreateSalesOrder` | oms | signed-in: oms.default | every signed-in role | `FindSalesOrderByChannelRef`, `CreateSalesOrder` +1 | `internal/server/ai_access_stage148_37_test.go` +20 |
 | POST | `/api/v1/pricing/line` | `handlePricingLine` |  | signed-in: pos.default | every signed-in role | `ResolveCustomerLink`, `ResolveCustomerLinePrice` +2 | `engines/b2b_pricing_test.go` +1 |
-| GET | `/api/v1/reports/run/{id}` | `handleRunReport` | reports | signed-in: reports.default | every signed-in role | `WithReportPage`, `RunReportWithControlTotals` +5 | `internal/server/module_manifest_test.go` +17 |
+| GET | `/api/v1/reports/run/{id}` | `handleRunReport` | reports | signed-in: reports.default | every signed-in role | `WithReportPage`, `RunReportWithControlTotals` +5 | `internal/server/module_manifest_test.go` +18 |
 | POST | `/api/v1/returns` | `handleCreateReturnRequest` | oms | signed-in: oms.default | every signed-in role | `RoleMayUseRight`, `ValidateReturnReason` +2 | `internal/server/returns_test.go` +7 |
 | POST | `/api/v1/wms/bundles/{operation}` | `handleBundleAssembly` | wms | signed-in: wms.default | every signed-in role | `PostBundleAssembly` | `internal/server/wms_store_scope_test.go` +1 |
 
@@ -2027,7 +2027,7 @@ Owners: not in the plan's table. Live inspection: not recorded.
 | POST | `/api/v1/pim/media/{id}/metadata` | `handlePIMMediaUpdateMetadata` | pim | signed-in: pim.default | every signed-in role | `UpdateMediaMetadata` | `engines/pim_dam_test.go` |
 | GET | `/api/v1/pim/media/{id}/thumbnail` | `handlePIMMediaThumbnail` | pim | signed-in: pim.default | every signed-in role | `ReadMediaThumbnail` | `engines/image_drive_copy_test.go` +2 |
 | GET | `/api/v1/pim/media/{id}/transform/{preset}` | `handlePIMMediaTransform` | pim | signed-in: pim.default | every signed-in role | `ReadMediaTransform` | `engines/image_drive_test.go` +1 |
-| GET | `/api/v1/pim/media` | `handlePIMMediaList` | pim | signed-in: pim.default | every signed-in role | `ListMediaForItem` | `engines/pim_ai_photo_cutout_test.go` +1 |
+| GET | `/api/v1/pim/media` | `handlePIMMediaList` | pim | signed-in: pim.default | every signed-in role | `ListMediaForItem` | `internal/server/shell_ui_contract_test.go` +2 |
 | GET | `/api/v1/pim/product-groups/{id}/export.csv` | `handlePIMProductGroupExport` | pim | signed-in: pim.default | every signed-in role | `ExportPIMProductGroupCSV` | `engines/parity_foundations_test.go` |
 | GET | `/api/v1/pim/product-groups/{id}/members` | `handlePIMProductGroupMembers` | pim | signed-in: pim.default | every signed-in role | `ResolvePIMProductGroup` | `engines/parity_foundations_test.go` +1 |
 | POST | `/api/v1/pim/product-sheet/import` | `handleProductSheet` | pim | signed-in: pim.default | every signed-in role | `ImportProductSheet`, `NamedUpload` | `internal/server/product_sheet_fixa_test.go` +6 |
@@ -2131,7 +2131,7 @@ Owners: M14, M27. Live inspection: not recorded.
 | POST | `/api/v1/pim/media/{id}/metadata` | `handlePIMMediaUpdateMetadata` | pim | signed-in: pim.default | every signed-in role | `UpdateMediaMetadata` | `engines/pim_dam_test.go` |
 | GET | `/api/v1/pim/media/{id}/thumbnail` | `handlePIMMediaThumbnail` | pim | signed-in: pim.default | every signed-in role | `ReadMediaThumbnail` | `engines/image_drive_copy_test.go` +2 |
 | GET | `/api/v1/pim/media/{id}/transform/{preset}` | `handlePIMMediaTransform` | pim | signed-in: pim.default | every signed-in role | `ReadMediaTransform` | `engines/image_drive_test.go` +1 |
-| GET | `/api/v1/pim/media` | `handlePIMMediaList` | pim | signed-in: pim.default | every signed-in role | `ListMediaForItem` | `engines/pim_ai_photo_cutout_test.go` +1 |
+| GET | `/api/v1/pim/media` | `handlePIMMediaList` | pim | signed-in: pim.default | every signed-in role | `ListMediaForItem` | `internal/server/shell_ui_contract_test.go` +2 |
 | GET | `/api/v1/pim/products` | `handleListPIMProducts` | pim | signed-in: pim.default | every signed-in role | `ListPIMProducts` | `engines/pim_products_test.go` |
 | GET | `/api/v1/pim/property-map` | `handlePIMPropertyMap` | pim | signed-in: pim.default | every signed-in role | `PropertyMapDoctypes`, `ReadPropertyMap` | `engines/pim_template_formula_test.go` |
 | GET | `/api/v1/pim/publish-log` | `handlePIMPublishLog` | pim | signed-in: pim.default | every signed-in role | `ListPublishLogForItem` | **none** |
@@ -2327,7 +2327,7 @@ Owners: M03, M04. Live inspection: not recorded.
 | POST | `/api/v1/procurement/purchase-order/{id}/short-close` | `handlePOShortClose` | procurement | signed-in: procurement.default | every signed-in role | `ShortClosePurchaseOrder` | `engines/po_partial_receipt_test.go` +1 |
 | GET | `/api/v1/procurement/purchase-returns/context` | `handlePurchaseReturnContext` | procurement | signed-in: procurement.default | every signed-in role | `IsApprovalGated`, `GetPurchaseReturnable` | `engines/approval_sod_test.go` +2 |
 | POST | `/api/v1/procurement/purchase-returns/{id}/post` | `handlePostPurchaseReturn` | procurement | signed-in: procurement.default | every signed-in role | `GetPurchaseReturn`, `PostPurchaseReturn` | `engines/atomicity_ledger_test.go` +9 |
-| GET | `/api/v1/reports/run/{id}` | `handleRunReport` | reports | signed-in: reports.default | every signed-in role | `WithReportPage`, `RunReportWithControlTotals` +5 | `internal/server/module_manifest_test.go` +17 |
+| GET | `/api/v1/reports/run/{id}` | `handleRunReport` | reports | signed-in: reports.default | every signed-in role | `WithReportPage`, `RunReportWithControlTotals` +5 | `internal/server/module_manifest_test.go` +18 |
 
 ### `public/view-product-sheet.js`
 
@@ -2491,7 +2491,7 @@ Owners: M25, M26. Live inspection: not recorded.
 | GET | `/api/v1/reports/gst-return-summary` | `handleGSTReturnSummary` | reports | signed-in: finance.statements | Super Admin, Admin, Administrator, Store Supervisor, Accounts Payable, Accounts Receivable, Accountant, Auditor | `GetGSTReturnSummary` | `engines/gst_returns_files_test.go` +2 |
 | GET | `/api/v1/reports/payables-ageing` | `handlePayablesAgeingReport` | reports | signed-in: finance.statements | Super Admin, Admin, Administrator, Store Supervisor, Accounts Payable, Accounts Receivable, Accountant, Auditor | `GetPayablesAgeingReport` | **none** |
 | GET | `/api/v1/reports/receivables-ageing` | `handleReceivablesAgeingReport` | reports | signed-in: finance.statements | Super Admin, Admin, Administrator, Store Supervisor, Accounts Payable, Accounts Receivable, Accountant, Auditor | `GetReceivablesAgeingReport` | **none** |
-| GET | `/api/v1/reports/run/{id}` | `handleRunReport` | reports | signed-in: reports.default | every signed-in role | `WithReportPage`, `RunReportWithControlTotals` +5 | `internal/server/module_manifest_test.go` +17 |
+| GET | `/api/v1/reports/run/{id}` | `handleRunReport` | reports | signed-in: reports.default | every signed-in role | `WithReportPage`, `RunReportWithControlTotals` +5 | `internal/server/module_manifest_test.go` +18 |
 | GET | `/api/v1/reports/runs/{id}` | `handleRecentReportRuns` | reports | signed-in: reports.default | every signed-in role | `ListRecentReportRuns` | `engines/report_schedules_test.go` |
 | POST | `/api/v1/reports/schedules/{kind}/{id}/{action}` | `handleReportScheduleAction` | reports | signed-in: reports.default | every signed-in role | `SetReportSchedulePaused`, `ClaimReportScheduleRun` | `engines/report_schedules_test.go` +1 |
 | GET | `/api/v1/reports/schedules` | `handleListReportSchedules` | reports | signed-in: reports.default | every signed-in role | `ListReportSchedules` | `engines/report_schedules_test.go` |
@@ -2585,7 +2585,7 @@ Owners: M29. Live inspection: not recorded.
 | GET | `/api/v1/admin/roles` | `handleListRoles` |  | admin: admin.roles | Super Admin, Admin | - | `internal/server/setup_operator_test.go` +1 |
 | POST | `/api/v1/admin/roles` | `handleCreateRole` |  | admin: admin.roles | Super Admin, Admin | `RoleTemplateFor`, `ApplyRoleTemplateMigration` | `internal/server/setup_operator_test.go` +6 |
 | GET | `/api/v1/admin/settings` | `handleGetSettings` |  | admin: admin.settings | Super Admin, Admin, Setup Operator | `RoleMayUseRight`, `ListSettingsWithValues` +1 | `internal/server/security_read_only_test.go` +5 |
-| PUT | `/api/v1/admin/settings` | `handleUpdateSettings` |  | admin: admin.settings | Super Admin, Admin, Setup Operator | `RoleMayUseRight`, `SettingIsAdminOnly` +2 | `internal/server/security_read_only_test.go` +164 |
+| PUT | `/api/v1/admin/settings` | `handleUpdateSettings` |  | admin: admin.settings | Super Admin, Admin, Setup Operator | `RoleMayUseRight`, `SettingSetElsewhereRefusal` +3 | `internal/server/security_read_only_test.go` +164 |
 | GET | `/api/v1/admin/users` | `handleListUsers` |  | admin: admin.users | Super Admin, Admin | `NotSupportUserSQL` | `internal/server/bld020_boundary_matrix_test.go` +3 |
 | POST | `/api/v1/admin/users` | `handleCreateUser` |  | admin: admin.users | Super Admin, Admin | `IsSuperAdmin`, `IsPlatformTenant` +8 | `internal/server/bld020_boundary_matrix_test.go` +16 |
 
@@ -3109,7 +3109,7 @@ Settings → Configuration renders the settings registry by module, through the 
 | Method | Route | Handler | Gate | Capability | Roles | Command | Tests |
 |---|---|---|---|---|---|---|---|
 | GET | `/api/v1/admin/settings` | `handleGetSettings` |  | admin: admin.settings | Super Admin, Admin, Setup Operator | `RoleMayUseRight`, `ListSettingsWithValues` +1 | `internal/server/security_read_only_test.go` +5 |
-| PUT | `/api/v1/admin/settings` | `handleUpdateSettings` |  | admin: admin.settings | Super Admin, Admin, Setup Operator | `RoleMayUseRight`, `SettingIsAdminOnly` +2 | `internal/server/security_read_only_test.go` +164 |
+| PUT | `/api/v1/admin/settings` | `handleUpdateSettings` |  | admin: admin.settings | Super Admin, Admin, Setup Operator | `RoleMayUseRight`, `SettingSetElsewhereRefusal` +3 | `internal/server/security_read_only_test.go` +164 |
 | POST | `/api/v1/shopify/{channel}/settings` | `handleShopifySettings` |  | signed-in: oms.default | every signed-in role | `SaveShopifySettings` | `engines/channel_listings_test.go` +6 |
 
 | Module | Settings |

@@ -494,6 +494,7 @@ A supplier signs in with its own login (**Setup → Users**, role **Supplier**, 
 - **Orders**: approved and closed POs with the items still open. **Send notice** on an open order opens a form: change the quantity (never above what is open, counting earlier notices), add the expected date, carrier and tracking, and click **Send notice**. The notice is an ordinary ASN (status Expected) for the warehouse.
 - **ASNs**, **Bills** (match and payment status, amount paid and owed) and **Payments** (date, amount, reference).
 - A supplier never sees rates, MRP, discounts, totals, charges, internal notes or approvals. Another supplier's record answers "Not found".
+- Your own staff who open the portal's address see "For supplier sign-ins only." (628.10).
 
 ### 6.13 Re-order from the same vendor, by email (619.1, 619.2)
 

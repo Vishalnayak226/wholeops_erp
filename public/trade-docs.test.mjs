@@ -12,7 +12,7 @@ import assert from 'node:assert/strict';
 
 // The module hangs its print entry point on window when it loads.
 globalThis.window ??= {};
-const { flowRoll, rollLabelMM, printContext, rollBillLayout, elementHTML, cellHTML, billLines, addressLine, smartTable } = await import('./trade-docs.js');
+const { flowRoll, rollLabelMM, printContext, rollBillLayout, elementHTML, cellHTML, billLines, addressLine, smartTable, fitLayoutToPaper, defaultLayout, defaultPrintChoice, PAGE_SIZES } = await import('./trade-docs.js');
 
 const box = (key, y, h, natural = h, extra = {}) => ({ key, y, h, natural, ...extra });
 const at = (plan, key) => plan.get(key);
@@ -218,4 +218,25 @@ test('barcode, HSN and design share one line; a blank one drops out', () => {
   assert.equal(under({ barcode: '20002091' }), '20002091');
   assert.equal(under({ hsn_code: '7117' }), 'HSN 7117');
   assert.equal(under({}), undefined);
+});
+
+// 628.6: a print profile on A5 with no A5 template started on A4. The built-in
+// layout is now fitted to the sheet: everything inside it, in proportion.
+test('the built-in layout fits an A5 sheet and stays inside it', () => {
+  const a4 = defaultLayout('SalesInvoice', { fields: {} });
+  const a5 = fitLayoutToPaper(a4, 'A5');
+  const [w, h] = PAGE_SIZES.A5;
+  assert.equal(a5.page.size, 'A5');
+  for (const e of a5.elements) {
+    assert.ok(e.x + e.w <= w + 0.01 && e.y + (e.h || 0) <= h + 0.01, `${e.type} at ${e.x},${e.y} runs off A5`);
+  }
+  const t4 = a4.elements.find(e => e.type === 'table'), t5 = a5.elements.find(e => e.type === 'table');
+  assert.ok(Math.abs(t5.w / t4.w - 148 / 210) < 0.01 && t5.fontSize < t4.fontSize);
+});
+
+test('a profile on A5 with no A5 template starts on the standard layout on A5', () => {
+  const data = { document: { fields: { print_profile: { paper: 'A5' } } }, templates: [{ id: 't1', name: 'Mine', recommended: true, layout: '' }] };
+  assert.deepEqual(defaultPrintChoice(data, 'PurchaseOrder'), { templateId: '', paper: 'A5' });
+  const none = { document: { fields: {} }, templates: data.templates };
+  assert.equal(defaultPrintChoice(none, 'PurchaseOrder').templateId, 't1');
 });

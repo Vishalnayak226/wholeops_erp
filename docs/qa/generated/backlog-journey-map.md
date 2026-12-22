@@ -7,7 +7,7 @@
 > **Generated 2026-09-10.** This page is produced from `docs/micro_checklist.md` open items, `docs/product/erp-build-checklist.md` JRN table, for this source revision.
 > It is not release or tenant assurance. Hand edits are lost on the next run - change the source instead.
 
-BLD-002: the 168 open checklist items reconciled into the business journeys they serve. Acceptance environment for every journey: Chromium at three viewports, en-IN, tenant tiers Small / Mid / Large (BLD-002 §9). Reference configurations: REF-RETAIL-IN (PIM, OMS, CRM) and REF-WAREHOUSE-IN (WMS, procurement, OMS); a journey in neither is deferred until a customer needs it, which is its exclusion rationale. Item IDs are kept as they are in the checklist.
+BLD-002: the 182 open checklist items reconciled into the business journeys they serve. Acceptance environment for every journey: Chromium at three viewports, en-IN, tenant tiers Small / Mid / Large (BLD-002 §9). Reference configurations: REF-RETAIL-IN (PIM, OMS, CRM) and REF-WAREHOUSE-IN (WMS, procurement, OMS); a journey in neither is deferred until a customer needs it, which is its exclusion rationale. Item IDs are kept as they are in the checklist.
 
 | Journey | Reference configuration | Owner | Open | Needs decision | Blocked |
 |---|---|---|---:|---:|---:|
@@ -36,9 +36,9 @@ BLD-002: the 168 open checklist items reconciled into the business journeys they
 | JRN-23 knowledge/implementation | REF-RETAIL-IN, REF-WAREHOUSE-IN | Documentation/implementation; Stage 39/47.15/48.7 | 5 | 0 | 5 |
 | Cross-journey acceptance and audits | - | - | 30 | 1 | 25 |
 | Engineering housekeeping | - | - | 1 | 0 | 1 |
-| Unmapped - place these stages | - | - | 76 | 11 | 30 |
+| Unmapped - place these stages | - | - | 90 | 12 | 30 |
 
-**Unmapped:** Stage 143 (2), Stage 146 (2), Stage 154 (1), Stage 176 (1), Stage 184 (1), Stage 185 (1), Stage 194 (1), Stage 203 (2), Stage 213 (2), Stage 214 (1), Stage 251 (1), Stage 254 (1), Stage 258 (1), Stage 267 (4), Stage 269 (1), Stage 275 (2), Stage 286 (1), Stage 289 (1), Stage 290 (1), Stage 310 (1), Stage 313 (1), Stage 320 (1), Stage 323 (1), Stage 328 (1), Stage 332 (1), Stage 340 (1), Stage 348 (1), Stage 352 (1), Stage 370 (2), Stage 384 (1), Stage 390 (1), Stage 398 (1), Stage 402 (2), Stage 405 (1), Stage 409 (2), Stage 412 (1), Stage 415 (1), Stage 441 (2), Stage 442 (2), Stage 450 (1), Stage 453 (1), Stage 484 (1), Stage 489 (1), Stage 505 (1), Stage 509 (3), Stage 530 (1), Stage 537 (1), Stage 556 (1), Stage 573 (1), Stage 575 (1), Stage 586 (1), Stage 588 (1), Stage 604 (1), Stage 611 (1), Stage 615 (2), Stage 619 (1), Stage 620 (2), Stage 621 (1), Stage 623 (1) - add each to `stageJourney` in `cmd/gendocs/journeys.go`.
+**Unmapped:** Stage 143 (2), Stage 146 (2), Stage 154 (1), Stage 176 (1), Stage 184 (1), Stage 185 (1), Stage 194 (1), Stage 203 (2), Stage 213 (2), Stage 214 (1), Stage 251 (1), Stage 254 (1), Stage 258 (1), Stage 267 (4), Stage 269 (1), Stage 275 (2), Stage 286 (1), Stage 289 (1), Stage 290 (1), Stage 310 (1), Stage 313 (1), Stage 320 (1), Stage 323 (1), Stage 328 (1), Stage 332 (1), Stage 340 (1), Stage 348 (1), Stage 352 (1), Stage 370 (2), Stage 384 (1), Stage 390 (1), Stage 398 (1), Stage 402 (2), Stage 405 (1), Stage 409 (2), Stage 412 (1), Stage 415 (1), Stage 441 (2), Stage 442 (2), Stage 450 (1), Stage 453 (1), Stage 484 (1), Stage 489 (1), Stage 505 (1), Stage 509 (3), Stage 530 (1), Stage 537 (1), Stage 556 (1), Stage 573 (1), Stage 575 (1), Stage 586 (1), Stage 588 (1), Stage 604 (1), Stage 611 (1), Stage 615 (2), Stage 619 (1), Stage 620 (2), Stage 621 (1), Stage 623 (1), Stage 628 (13), Stage 631 (1) - add each to `stageJourney` in `cmd/gendocs/journeys.go`.
 
 ## JRN-01 POS/store
 
@@ -167,6 +167,7 @@ BLD-002: the 168 open checklist items reconciled into the business journeys they
 - **409.3** minn's items carry no colour, polish, size or weight, so the tag prints none *(blocked)*
 - **415.2** Set up on app, test, then disassociate
 - **320.2** After the upload, "Print stickers?" prints every received bill's stickers at once
+- **628.10** The supplier portal opened by staff says it is for suppliers
 - **573.9** Post all for an item bought for the first time *(decision)*
 - **323.30** Optimal allocator, only if measured *(blocked)*
 - **146.3.9** Weighing scale at pack *(blocked)*
@@ -206,6 +207,8 @@ BLD-002: the 168 open checklist items reconciled into the business journeys they
 - **586.1** The till bill fits its paper: no second label, no empty gaps
 - **620.3** A QR on the bill that opens its digital copy *(decision)*
 - **620.4** minn's own bill settings *(decision)*
+- **628.3** A print profile change: time until it shows, and the preview matches
+- **628.6** A print profile's A5 paper prints on A5, and a sent PDF follows the profile
 - **619.3** The server's mail account, so POs really go out *(blocked)*
 - **405.3** A big price change reaches Shopify in one job *(decision)*
 - **412.2** SHOPIFY-TEST is removed when testing ends *(blocked)*
@@ -216,10 +219,19 @@ BLD-002: the 168 open checklist items reconciled into the business journeys they
 - **185.3** Razorpay payment links *(blocked)*
 - **384.2** BharatPe live API (BharatPeX) *(blocked)*
 - **332.18** Hops reach the channel
+- **628.1** Every setting on and off on app, with its screen checked; report 1
+- **628.2** Every setup record and rule created, checked and deleted on app
+- **628.13** A new admin sets an own password before the app opens
+- **628.4** A new or changed role: time until it applies, and the user can do only what it gives
+- **628.7** A list just granted to a role opens on the first try
+- **628.11** A role sees an order step only when it can read that step's records
+- **628.8** Read-only mode can no longer be switched on from Configuration
 - **267.7** Keep speed while the 267 items land
 - **313.4** Grow the server only where the load test points *(blocked)*
 - **621.4** minn's traffic takes the short road to Bangalore *(decision)*
 - **370.6** Role Home lists assigned actions; Back restores where you were *(blocked)*
+- **628.9** A name with pan, zip or url inside a word keeps its own format
+- **628.12** A refusal says what to do, not 'Correct the field format'
 - **450.3** The release commit names a held ask as held
 - **489.7** After the deploy, minn works
 - **611.2** The ready check runs the ask's own tests on a fresh database too *(decision)*
@@ -238,5 +250,7 @@ BLD-002: the 168 open checklist items reconciled into the business journeys they
 - **214.1** Guide `journey`: the whole store journey, watched and recorded at human speed
 - **143.3** The same file on minn *(decision)*
 - **575.9** For the owner: what would prove the rest *(decision)*
+- **628.5** Fix what the runs find, release, deploy and rerun; report 2
+- **631.7** Delete the retired 3B model file from the laptop *(decision)*
 - **267.4** One organisation cycle through the screens, by real roles *(blocked)*
 - **390.1** ERP training for the owner, live in chat

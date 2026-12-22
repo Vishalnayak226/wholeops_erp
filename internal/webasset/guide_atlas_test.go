@@ -37,21 +37,7 @@ func TestGuideAtlasMatchesTheScreens(t *testing.T) {
 	if len(atlas.Screens) < 100 {
 		t.Fatalf("guide-atlas.json lists %d screens; the ERP has over 200", len(atlas.Screens))
 	}
-	files, _ := filepath.Glob(filepath.Join(public, "*"))
-	var code strings.Builder
-	for _, f := range files {
-		name := filepath.Base(f)
-		if strings.HasPrefix(name, "guide-") || strings.Contains(name, ".test.") || (filepath.Ext(f) != ".js" && filepath.Ext(f) != ".html") {
-			continue
-		}
-		b, err := os.ReadFile(f)
-		if err != nil {
-			t.Fatal(err)
-		}
-		code.Write(b)
-		code.WriteByte('\n')
-	}
-	source := strings.ReplaceAll(code.String(), "&amp;", "&")
+	source := appSource(t, public)
 	gone := func(words, where string) {
 		if words != "" && !strings.Contains(source, words) {
 			t.Errorf("%s: no screen says %q any more; %s", where, words, fix)

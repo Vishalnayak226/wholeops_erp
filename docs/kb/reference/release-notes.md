@@ -19,7 +19,19 @@ applies_to: source registries; not release acceptance
 
 # Release notes
 
-Generated from `docs/project_ledger.md`'s own Stage sections - the newest **222** of **576** entries as of this build. Each excerpt is that section's own opening paragraph, not a rewritten summary, so it reads like an engineering build log because that is what it is. Older entries, and the full detail behind any entry, including what was verified and how, are in the ledger itself.
+Generated from `docs/project_ledger.md`'s own Stage sections - the newest **221** of **581** entries as of this build. Each excerpt is that section's own opening paragraph, not a rewritten summary, so it reads like an engineering build log because that is what it is. Older entries, and the full detail behind any entry, including what was verified and how, are in the ledger itself.
+
+## 2026-12-22
+
+**"test all setting of erp" - every setting tested, 8 fixes: Admins set their password first, print paper kept, sidebar shows only pages a role opens** *(ask 628; engines/field_formats.go, security_emergency.go, settings_registry.go, internal/server/handlers_auth.go, handlers_settings.go, refusal_hint.go, setup_workbook.go, public/app.js, trade-docs.js, view-admin.js, view-hr.js, view-supplier-portal.js; docs/qa/settings-test-report-1-2026-12-22.md)*
+
+**"guide learn" - reads 72% right, by meaning; learns your picks and teaches the ERP Guide** *(ask 631; public/guide-called.json, public/guide-jobs.js, internal/webasset/guide_called_test.go, guide_atlas_test.go; ~/dev-tools/guide desk/, RULES.md)*
+
+**"clean c, all approved" - C: from 62.4 to 76.6 GB free** *(ask 632, outside the repo; 632.1 Done)*
+
+**"Steps in UI" - shown on screen, Guide captions each step and points at it** *(ask 630; ~/dev-tools/guide suites/guidecheck.js, guide.js, desk/)*
+
+**"without token" - Guide alone, from its own desk: explain an SOP, test it, hunt bugs** *(ask 629; ~/dev-tools/guide desk/, suites/task.js, private repo erp-guide)*
 
 ## 2026-12-21
 
@@ -522,18 +534,4 @@ The roadmap records the POS cancellation retry and legacy-bin Heal attribution f
 ## 2026-11-29
 
 **"All recommended approved & Builldall of above" - inventory planning built: one nightly network run with forecast, safety stock, redistribution and the planning pages** *(engines/ + internal/server/ + db/migrations/ + public/ + guides, ask 331 on ask 323's plan; 323.3-323.7, 323.10-323.29; not committed, held)*
-
-**"read and pln & Build all of above" - OMS hopping engine, phase 1: a store's reject moves the order through the allocation rules** *(engines/ + internal/server/ + public/ + guides, asks 325 and 332; 332.1-332.11, 325.1-325.2; shipped in 0.32.0, b50da58)*
-
-## 2026-11-28
-
-**"How can i get notification in mobile once relese done?" - Release and Deploy message the owner's phone on Telegram** *(release/, ask 334; 334.1; not committed)*
-
-**"Read all the logs see what error came in minn fix it all" - minn's logs read; System Status no longer says backups and drills are missing** *(engines/ + internal/server/ + public/ + deploy/ + guides, ask 330; 330.1; not committed)*
-
-**"Read the telegram folder and fix the template for minn" - minn's jewellery tag barcode ends before the fold** *(minn data through Guide, ask 328; 328.1; no code)*
-
-**"build next 20 untouched items to build" - 13 defects found with Guide on a local copy of HEAD; 11 fixed, 2 wait on the owner** *(engines/ + public/ + admin guide, ask 319; 319.1-319.13; not committed)*
-
-**"start building all of above" - import lookups read the key; an import survives a crash at every step and one real kill** *(engines/ + cmd/journeylab/ + guides, ask 317; 313.2, 313.3, 313.3.1; not committed)*
 

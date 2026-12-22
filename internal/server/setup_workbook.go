@@ -1167,6 +1167,11 @@ func (run *swRun) planSettings(t *swTable) []*swRow {
 			rows = append(rows, swErrRow(in.Num, shown, "only an administrator changes security and platform settings"))
 			continue
 		}
+		if msg := engines.SettingSetElsewhereRefusal(def.Key); msg != "" {
+			// 628.8: the settings handler refuses it; say so in the preview.
+			rows = append(rows, swErrRow(in.Num, shown, msg))
+			continue
+		}
 		k := def.Key
 		rows = append(rows, &swRow{Row: in.Num, Key: shown, Action: "change",
 			Changes: []swChange{{Field: def.Label, From: swSettingDisplay(def.SettingDefinition, def.Value), To: swSettingDisplay(def.SettingDefinition, v)}},

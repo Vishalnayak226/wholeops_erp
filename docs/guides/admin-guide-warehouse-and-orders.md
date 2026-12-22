@@ -52,7 +52,7 @@ Labour: `GET /api/v1/wms/labor/standard-preview?code=&qty=` (`engines/wms_labour
 
 #### B.3.18 OMS steps, the two bills, and the Inventory documents (Stage 88)
 
-**OMS settings.** **Setup → OMS → OMS settings** is OMS's configuration page: channel connectors, unmapped channel SKUs, bundles and every OMS list (USER_GUIDE §9A.13). The working pages are in the **OMS** menu: Orders, Pending Orders, Pick, Pack, Ship, Returns, Settlements. Old bookmarks to *Fulfillment* open Pick, and to *Marketplace* open Ship.
+**OMS settings.** **Setup → OMS → OMS settings** is OMS's configuration page: channel connectors, unmapped channel SKUs, bundles and every OMS list (USER_GUIDE §9A.13). The working pages are in the **OMS** menu: Orders, Pending Orders, Pick, Pack, Ship, Returns, Settlements. A role sees a step only with a tick on its records (628.11): Pack on *Fulfillment Task*; Ship and Make manifest on both *Fulfillment Task* and *Logistics Booking*; On the way on *Logistics Booking*; Store pickup on *Sales Order*. Old bookmarks to *Fulfillment* open Pick, and to *Marketplace* open Ship.
 
 **Channel listings and the product sheet (146.4.5, 146.5.4).** Pull, link and the per-listing **Stock sync** tick are for administrators; the stock push (channel SKU mapping and Shopify links) leaves out an item whose listing is switched off, and behaves as before for items with no pulled listing. Only Shopify can list; the other connectors are refused with INTEGR-4800. The Item list's **Product sheet** needs both create and update rights on Item, ProductAttributeValue and ProductContent, takes a file up to 16 MiB, shares the bulk-upload rate limit and row cap of the other imports, and is CSV only.
 

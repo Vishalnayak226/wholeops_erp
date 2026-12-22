@@ -61,6 +61,14 @@ func handleUpdateSettings(w http.ResponseWriter, r *http.Request) {
 		writeAPIErrorGeneric(w, r, http.StatusUnprocessableEntity, "No settings provided")
 		return
 	}
+	// 628.8: the emergency switches are kept by Security Events (a reason and
+	// the password); a save here would skip both.
+	for key := range updates {
+		if msg := engines.SettingSetElsewhereRefusal(key); msg != "" {
+			writeAPIErrorGeneric(w, r, http.StatusUnprocessableEntity, msg)
+			return
+		}
+	}
 	if !engines.HasFullAccess(role) {
 		var refused []string
 		for key := range updates {

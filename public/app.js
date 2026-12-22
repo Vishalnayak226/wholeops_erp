@@ -407,7 +407,7 @@ const loadedViewModules = new Map();
 const viewModuleLoadAttempts = new Map();
 // 53.17: VIEW_MODULE_VERSION busts lazy view modules' cache after a deploy (the release bumps it
 // with index.html's app.js?v=); viewModuleCacheBust is set by Reset so it re-fetches them too.
-const VIEW_MODULE_VERSION = '139';
+const VIEW_MODULE_VERSION = '140';
 let viewModuleCacheBust = '';
 function loadViewModule(src) {
   // 573.8: a screen that loads another passes its own query on (import.meta.url);
@@ -1518,7 +1518,16 @@ async function apiFetch(url, options = {}) {
     try { return await sent; } finally { apiWriteSeq++; }
   }
   if (options.body || options.signal) return apiFetchOnce(url, options);
-  const refused = refusedListRead(url);
+  let refused = refusedListRead(url);
+  // 628.7: a list refused here may have been granted a moment ago. When no reply
+  // has brought the access stamp for 5 s, the server's stamp is asked first (a few
+  // bytes); a moved stamp re-reads the access, so the grant works on this try,
+  // not at the next 30 s probe (37 s in ask 628's role test).
+  if (refused && Date.now() - accessSeenAt > 5000) {
+    await apiFetchOnce('/api/v1/me/permissions?since=' + encodeURIComponent(accessStamp)).catch(() => null);
+    for (let i = 0; accessBusy && i < 100; i++) await new Promise(r => setTimeout(r, 50));
+    refused = refusedListRead(url);
+  }
   if (refused) return refused;
   const key = url + '|' + JSON.stringify(options.headers || {});
   // ownFailure: the caller shows its own failure (a picker's list).
@@ -3351,9 +3360,19 @@ function isDerivedCompanionField(name) {
     // `_type` is a derived companion only when it still contains a format
     // token (e.g. phone_type). A domain attribute such as stone_type is a
     // real Item input and must remain editable.
-    if (suf === '_type' && !FIELD_FORMATS.some(spec => (spec.tokens || []).some(tok => tok && n.includes(tok)))) return false;
+    if (suf === '_type' && !FIELD_FORMATS.some(spec => (spec.tokens || []).some(tok => fieldNameHasToken(n, tok)))) return false;
     return true;
   });
+}
+
+// fieldNameHasToken mirrors the server's (628.9): a token of three letters or
+// fewer (pan, zip, url) must be a whole word of the name, so "company_name" is
+// not a PAN box; a longer token matches inside a word as before.
+function fieldNameHasToken(name, tok) {
+  if (!tok) return false;
+  const raw = String(name || '');
+  if (tok.length > 3) return raw.toLowerCase().includes(tok);
+  return raw.replace(/([a-z0-9])([A-Z])/g, '$1 $2').toLowerCase().split(/[^a-z0-9]+/).includes(tok);
 }
 
 // fieldSemantic mirrors the server's FieldSemantic: whole identifier first,
@@ -3404,7 +3423,7 @@ function detectFieldFormat(name) {
   if (semantic && semantic !== 'phone') return null;
   for (const spec of FIELD_FORMATS) {
     for (const tok of (spec.tokens || [])) {
-      if (n.includes(tok)) return spec;
+      if (fieldNameHasToken(name, tok)) return spec;
     }
   }
   return null;
@@ -4900,6 +4919,14 @@ const MENU_PERMISSION_MAP = {
   'menu-finance-exceptions': { doctypes: ['AccountingException'] }, // 340.14
 
 	'menu-oms': { modules: ['OMS'] },
+  // 628.11: on top of data-like OMS, the steps that list records themselves. An Accountant (who
+  // reads settlements, so sees OMS) was offered Pack, Ship and Store pickup, which opened on an error.
+  'menu-oms-pack': { doctypes: ['FulfillmentTask'] },
+  'menu-oms-ship': { doctypes: ['FulfillmentTask', 'LogisticsBooking'], all: true },
+  'menu-oms-manifest': { doctypes: ['FulfillmentTask', 'LogisticsBooking'], all: true },
+  'menu-oms-manifests': { doctypes: ['Manifest'] },
+  'menu-oms-tracking': { doctypes: ['LogisticsBooking'] },
+  'menu-oms-pickup': { doctypes: ['SalesOrder'] },
   'menu-customers': { doctypes: ['Customer'] },
   // Stage 57.17: these two had no rule at all, so every role saw them.
   // 455.2: the screen's own list, ReturnRequest. SalesReturn (never read there) hid it from the Store Manager who approves and refunds.
@@ -5684,7 +5711,7 @@ function isMenuRuleVisible(rule, p = state.permissions) {
   if (rule.devOnly) return p.isSuperAdmin; // 125.6
   if (rule.opOnly) return p.isOperator; // 132.10: the server's operator allowlist
   if (rule.update) return p.isAdmin || [].concat(rule.update).some(d => p.update.has(d));
-  if (rule.doctypes) return p.isAdmin || rule.doctypes.some(d => p.doctypes.has(d));
+  if (rule.doctypes) return p.isAdmin || (rule.all ? rule.doctypes.every(d => p.doctypes.has(d)) : rule.doctypes.some(d => p.doctypes.has(d))); // all: a page that needs every one (628.11)
   // 57.17: a module shows once the role can read anything in it.
   if (rule.modules) {
     return p.isAdmin || state.activeDoctypes.some(d => rule.modules.includes(d.module) && p.doctypes.has(d.name));

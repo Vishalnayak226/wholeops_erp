@@ -1,0 +1,13 @@
+{
+"menu-branding": "logo brand colours colors letterhead company name",
+"menu-cycle-count": "stock count physical count stocktake",
+"menu-pos|Close Session": "day end shift till counter",
+"menu-pos": "counter till billing",
+"menu-pim-markdown": "discount price cut sale",
+"menu-finance-periods": "close month year end lock",
+"menu-journal-vouchers": "journal entry jv",
+"menu-finance-trial-balance": "tb",
+"menu-users": "login password staff",
+"menu-backup-history": "backup",
+"menu-transfers": "stock transfer"
+}

@@ -164,6 +164,35 @@ func SetIntegrationFreeze(tenantID string, on bool, actor, reason string) error 
 // refused, with a banner).
 const SettingReadOnly = "security.read_only"
 
+// settingsSetElsewhere (628.8) are the settings their own screen keeps. The
+// emergency switches are turned on and off from Security Events, where a
+// reason and the password are recorded. Settings > Configuration shows them
+// but cannot change them: it skipped both, and once read-only mode was on it
+// could not save anything, so it could not turn the mode off again.
+var settingsSetElsewhere = map[string]string{
+	SettingReadOnly:           "Settings → Monitoring → Security Events",
+	SettingFreezeExports:      "Settings → Monitoring → Security Events",
+	SettingFreezeIntegrations: "Settings → Monitoring → Security Events",
+}
+
+// SettingSetElsewhere is the screen a setting is changed on; "" when it is
+// changed on Settings > Configuration.
+func SettingSetElsewhere(key string) string { return settingsSetElsewhere[key] }
+
+// SettingSetElsewhereRefusal is what a save of such a setting from
+// Configuration (or any PUT /admin/settings) answers; "" when it may be saved.
+func SettingSetElsewhereRefusal(key string) string {
+	where := settingsSetElsewhere[key]
+	if where == "" {
+		return ""
+	}
+	label := key
+	if d, ok := settingsRegistry[key]; ok && d.Label != "" {
+		label = d.Label
+	}
+	return label + " is switched on and off from " + where + ", where a reason is recorded."
+}
+
 // SetReadOnlyMode turns read-only mode on or off, with a reason. While on, the
 // one middleware gate (internal/server readOnlyRefuses) turns away every
 // change this client's people, API clients and webhook senders send. Jobs the

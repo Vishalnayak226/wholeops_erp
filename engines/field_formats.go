@@ -211,10 +211,68 @@ func IsDerivedCompanionField(fieldname string) bool {
 	return false
 }
 
+// notTypedText (628.9) are the field types a name's format word never applies to,
+// as the import column match already keeps formats to Data fields. The vendor
+// onboarding ticks doc_gstin_checked and doc_pan_checked (Select ",Yes") were
+// checked as a GSTIN and a PAN, so no vendor could be saved with them ticked.
+var notTypedText = map[string]bool{"Select": true, "Check": true, "Date": true, "Datetime": true, "Number": true, "Int": true, "Float": true, "Currency": true, "JSONMap": true}
+
+// fieldNameHasToken (628.9) is whether a field's name carries a format token.
+// A token of three letters or fewer (pan, zip, url) must be a whole word of
+// the name: inside another word it was a false match - "company_name" took
+// the PAN filter, so Configuration saved the company name "Minn (P) Ltd" as
+// "MINNPLTD". Longer tokens match inside a word as before (customermobile).
+func fieldNameHasToken(name, token string) bool {
+	if token == "" {
+		return false
+	}
+	if len(token) > 3 {
+		return strings.Contains(strings.ToLower(name), token)
+	}
+	for _, w := range fieldNameWords(name) {
+		if w == token {
+			return true
+		}
+	}
+	return false
+}
+
+// fieldNameWords splits a name into lower-case words at anything that is not a
+// letter or digit and at a camelCase step (customerPan -> customer, pan).
+func fieldNameWords(name string) []string {
+	var words []string
+	var cur []rune
+	prevLower := false
+	flush := func() {
+		if len(cur) > 0 {
+			words = append(words, strings.ToLower(string(cur)))
+			cur = cur[:0]
+		}
+	}
+	for _, r := range name {
+		switch {
+		case r >= 'A' && r <= 'Z':
+			if prevLower {
+				flush()
+			}
+			cur = append(cur, r)
+			prevLower = false
+		case (r >= 'a' && r <= 'z') || (r >= '0' && r <= '9'):
+			cur = append(cur, r)
+			prevLower = true
+		default:
+			flush()
+			prevLower = false
+		}
+	}
+	flush()
+	return words
+}
+
 func containsFieldFormatToken(fieldname string) bool {
 	for _, spec := range fieldFormats {
 		for _, token := range spec.Tokens {
-			if token != "" && strings.Contains(fieldname, token) {
+			if fieldNameHasToken(fieldname, token) {
 				return true
 			}
 		}
@@ -250,7 +308,7 @@ func DetectFieldFormat(fieldname string) (FieldFormat, bool) {
 	}
 	for _, spec := range fieldFormats {
 		for _, tok := range spec.Tokens {
-			if strings.Contains(f, tok) {
+			if fieldNameHasToken(fieldname, tok) {
 				return spec, true
 			}
 		}
@@ -386,6 +444,9 @@ func ValidateDocumentFieldFormatsFor(country string, fields []FieldMeta, docData
 		return nil
 	}
 	for _, f := range fields {
+		if notTypedText[f.Fieldtype] {
+			continue // 628.9: a choice, tick, date or number holds its own kind of value
+		}
 		spec, ok := DetectFieldFormat(f.Fieldname)
 		if !ok {
 			continue

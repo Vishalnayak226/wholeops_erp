@@ -1278,7 +1278,7 @@ ${employeePickerField('hr-onb-employee', '220px')}
         <div class="form-group s-ef0b7a"><label class="form-label" for="hr-onb-docname">Document</label>
         <input type="text" id="hr-onb-docname" class="form-input s-2acaf3" autocomplete="off"></div>
         <div class="form-group s-ef0b7a"><label class="form-label" for="hr-onb-docurl">Link (https://...)</label>
-        <input type="text" id="hr-onb-docurl" class="form-input s-981459" autocomplete="off"></div>
+        <input type="text" id="hr-onb-docurl" data-field-format="url" class="form-input s-981459" autocomplete="off"></div>
         <button class="btn btn-outline" id="hr-onb-doc-btn">Add document</button></div>` : ''}
       <div id="hr-onb-open-error" class="login-error hidden s-56f435"></div></div>`;
 

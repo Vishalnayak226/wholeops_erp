@@ -381,3 +381,47 @@ func TestAdminResetUserMFA(t *testing.T) {
 		t.Errorf("expected 0 recovery codes after an admin reset, got %d", n)
 	}
 }
+
+// TestMFARepliesSayTheOwnPasswordIsStillDue (628.13): a user an administrator
+// gave a password to is sent to "Set your own password" by every reply that
+// hands out a session. The authenticator replies left it out, so a new Admin
+// went from authenticator setup into an app that refused every call.
+func TestMFARepliesSayTheOwnPasswordIsStillDue(t *testing.T) {
+	db.InitDB(testConnStr())
+	ip := mfaTestIP()
+	const testUser = "__mfa_ownpassword_user__"
+	pw, cleanup := seedMFATestUser(t, testUser)
+	defer cleanup()
+	if _, err := db.DB.Exec(`UPDATE tenant_default.users SET must_change_password = TRUE WHERE id = $1`, testUser); err != nil {
+		t.Fatalf("could not flag the test user: %v", err)
+	}
+	decode := func(body []byte) map[string]interface{} {
+		var m map[string]interface{}
+		if err := json.Unmarshal(body, &m); err != nil {
+			t.Fatalf("bad reply %s: %v", body, err)
+		}
+		return m
+	}
+	login := decode(doRequestFromIP(t, apiMiddleware(handleLogin), "POST", "/api/v1/login", "", map[string]string{"username": testUser, "password": pw}, ip).Body.Bytes())
+	enrollToken, _ := login["enrollment_token"].(string)
+	if enrollToken == "" {
+		t.Fatalf("expected an enrollment token, got %v", login)
+	}
+	enroll := decode(doRequestFromIP(t, apiMiddleware(handleMFAEnroll), "POST", "/api/v1/auth/mfa/enroll", enrollToken, nil, ip).Body.Bytes())
+	code, err := engines.GenerateTOTPCode(enroll["secret"].(string))
+	if err != nil {
+		t.Fatalf("TOTP code: %v", err)
+	}
+	activate := decode(doRequestFromIP(t, apiMiddleware(handleMFAActivate), "POST", "/api/v1/auth/mfa/activate", enrollToken, map[string]string{"code": code}, ip).Body.Bytes())
+	if activate["token"] == nil || activate["password_change_required"] != "true" {
+		t.Fatalf("authenticator setup reply did not ask for an own password: %v", activate)
+	}
+	codes, _ := activate["recovery_codes"].([]interface{})
+	if len(codes) == 0 {
+		t.Fatalf("no recovery codes in %v", activate)
+	}
+	verify := decode(doRequest(t, apiMiddleware(handleMFAVerify), "POST", "/api/v1/auth/mfa/verify", challengeTokenFor(t, testUser, pw, ip), map[string]string{"code": codes[0].(string)}).Body.Bytes())
+	if verify["token"] == nil || verify["password_change_required"] != "true" {
+		t.Fatalf("authenticator sign-in reply did not ask for an own password: %v", verify)
+	}
+}
