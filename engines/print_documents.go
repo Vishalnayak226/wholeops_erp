@@ -870,7 +870,8 @@ func BuildPrintDocumentAs(tenantID, user, txn, id, store string, withImages bool
 		}
 		d.Fields["tenders"] = firstNonEmpty(strings.Join(tenderText, " · "), strField(data, "payment_mode"))
 		d.Fields["receipt_footer"] = strings.TrimSpace(GetSettingString(tenantID, SettingReceiptFooter)) // 620.2
-		d.Fields["return_policy"] = strings.TrimSpace(GetSettingString(tenantID, SettingReceiptReturnPolicy))
+		// 643.1: the store's terms, each | a new line.
+		d.Fields["return_policy"] = ReceiptLines(GetSettingString(tenantID, SettingReceiptReturnPolicy))
 		d.Fields["remarks"] = strField(data, "remarks")                     // ask 260.3: the cashier's remarks on the bill
 		d.Fields["next_coupon"] = issuedCouponFromCart(data).Line(tenantID) // 397.4: the coupon this bill earned
 		if _, _, at, errT := fetchPrintableDocument(tenantID, "POSCart", id); errT == nil && !at.IsZero() {

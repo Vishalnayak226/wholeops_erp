@@ -355,3 +355,66 @@ func asValidationError(err error, target **ValidationError) bool {
 	}
 	return ok
 }
+
+// 643.1: the store's terms and closing lines print on the receipt the server
+// builds, each | a new line, on an ESC-POS roll (a long line wraps, never cut)
+// and on the HTML receipt, where it used to print a fixed "Thank you".
+func TestReceiptPrintsTheStoresTermsAndClosingLines(t *testing.T) {
+	db.InitDB(testConnStr())
+	tenantID := "default"
+	schema, err := db.GetTenantSchema(tenantID)
+	if err != nil {
+		t.Fatalf("schema: %v", err)
+	}
+	const cart = "TEST-AGENT-RECEIPT-TERMS"
+	defer db.DB.Exec("DELETE FROM "+schema+".documents WHERE id = $1", cart)
+	seedPrintableDoc(t, schema, "POSCart", cart, map[string]interface{}{"location": "TEST-LOC", "payment_mode": "Cash",
+		"items": []map[string]interface{}{{"sku": "SKU-A", "qty": 1, "sale_price": 580}}}, "Paid")
+	oldTerms, oldClosing := GetSettingString(tenantID, SettingReceiptReturnPolicy), GetSettingString(tenantID, SettingReceiptFooter)
+	defer func() {
+		_ = SetSetting(tenantID, SettingReceiptReturnPolicy, oldTerms, "admin")
+		_ = SetSetting(tenantID, SettingReceiptFooter, oldClosing, "admin")
+	}()
+	if err := SetSetting(tenantID, SettingReceiptReturnPolicy, "Exchange within 7 days with this bill.| No cash refund. |", "admin"); err != nil {
+		t.Fatal(err)
+	}
+	if err := SetSetting(tenantID, SettingReceiptFooter, "Thank you for shopping at MINN!|Fashion like never before - Only at MINN|Shop online at www.minn.in", "admin"); err != nil {
+		t.Fatal(err)
+	}
+
+	p, err := BuildReceiptPayload(tenantID, cart, AgentPrinter{Language: "ESC-POS", WidthMM: "58"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	roll := p.Items[0].Data
+	for _, want := range []string{"Exchange within 7 days", "No cash refund.", "Thank you for shopping at MINN!", "Fashion like never before", "at MINN", "Shop online at www.minn.in"} {
+		if !strings.Contains(roll, want) {
+			t.Fatalf("the roll lacks %q:\n%s", want, roll)
+		}
+	}
+	if strings.Contains(roll, "|") || strings.Contains(roll, "Thank you\n") {
+		t.Fatalf("a | or the old fixed thanks reached the roll:\n%s", roll)
+	}
+
+	h, err := BuildReceiptPayload(tenantID, cart, AgentPrinter{Language: "PDF"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	page := h.Items[0].Data
+	for _, want := range []string{"<div>No cash refund.</div>", `<div class="c">Thank you for shopping at MINN!</div>`, `<div class="c">Shop online at www.minn.in</div>`} {
+		if !strings.Contains(page, want) {
+			t.Fatalf("the HTML receipt lacks %s:\n%s", want, page)
+		}
+	}
+	if got := ReceiptLines(" a | |b |"); got != "a\nb" {
+		t.Fatalf("ReceiptLines: %q", got)
+	}
+
+	// Blank closing lines print the template's own thanks.
+	if err := SetSetting(tenantID, SettingReceiptFooter, "", "admin"); err != nil {
+		t.Fatal(err)
+	}
+	if p, err = BuildReceiptPayload(tenantID, cart, AgentPrinter{Language: "PDF"}); err != nil || !strings.Contains(p.Items[0].Data, "Thank you for shopping with us") {
+		t.Fatalf("blank closing lines: %v", err)
+	}
+}

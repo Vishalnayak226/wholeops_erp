@@ -36,6 +36,24 @@ const (
 	PrintTemplateVersionDoctype  = "PrintTemplateVersion"
 )
 
+// ReceiptLines is a till bill setting's text with each | as a new line and
+// blank parts dropped (620.2, 643.1): the terms and the closing lines.
+func ReceiptLines(v string) string {
+	parts := []string{}
+	for _, p := range strings.Split(v, "|") {
+		if p = strings.TrimSpace(p); p != "" {
+			parts = append(parts, p)
+		}
+	}
+	return strings.Join(parts, "\n")
+}
+
+// receiptClosing is the closing lines every till bill ends with; blank
+// prints the same thanks as the bill's template (public/trade-docs.js).
+func receiptClosing(tenantID string) string {
+	return firstNonEmpty(ReceiptLines(GetSettingString(tenantID, SettingReceiptFooter)), "Thank you for shopping with us")
+}
+
 // taxDocumentTxns are the prints that are tax documents.
 var taxDocumentTxns = map[string]bool{PrintTxnSalesInvoice: true, PrintTxnOMSBill: true, PrintTxnPOSTaxInvoice: true,
 	PrintTxnCreditNote: true, PrintTxnDebitNote: true}
@@ -53,8 +71,8 @@ func init() {
 	})
 	RegisterSetting(SettingDefinition{
 		Key: SettingReceiptReturnPolicy, Module: "Point of Sale",
-		Label: "Return policy on the till receipt", Type: SettingTypeString, Default: "",
-		Description: "A line printed at the foot of every till receipt, e.g. \"Exchange within 7 days with this bill. No cash refund.\" Blank prints none.",
+		Label: "Terms on the till bill", Type: SettingTypeString, Default: "",
+		Description: "Your terms or return policy, printed above the closing lines of every till bill; | starts a new line, e.g. \"Exchange within 7 days with this bill.|No cash refund.\" Blank prints none.",
 	})
 	RegisterSetting(SettingDefinition{
 		Key: SettingReceiptFooter, Module: "Point of Sale",

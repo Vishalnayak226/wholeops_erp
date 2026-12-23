@@ -584,6 +584,23 @@ type receiptTotals struct {
 // either would be a receipt for nothing - it is refused with GLOBAL-0019
 // rather than printed with a caveat, because a printed receipt is what a
 // customer walks out with.
+// receiptHTMLLines is one <div> a line, escaped, for the HTML receipt's terms
+// and closing lines (643.1).
+func receiptHTMLLines(text, class string) string {
+	out := ""
+	for _, l := range strings.Split(text, "\n") {
+		if l = strings.TrimSpace(l); l == "" {
+			continue
+		}
+		if class != "" {
+			out += `<div class="` + class + `">` + html.EscapeString(l) + "</div>\n"
+		} else {
+			out += "<div>" + html.EscapeString(l) + "</div>\n"
+		}
+	}
+	return out
+}
+
 func BuildReceiptPayload(tenantID, cartNumber string, printer AgentPrinter) (*AgentPrintPayload, error) {
 	data, status, createdAt, err := fetchPrintableDocument(tenantID, "POSCart", cartNumber)
 	if err != nil {
@@ -624,6 +641,8 @@ func BuildReceiptPayload(tenantID, cartNumber string, printer AgentPrinter) (*Ag
 		return c
 	}, pimString(data["remarks"])))
 	nextCoupon := issuedCouponFromCart(data).Line(tenantID) // 397.4: the coupon this bill earned
+	// 643.1: the store's terms and closing lines, as the bill's template prints them.
+	terms, closing := ReceiptLines(GetSettingString(tenantID, SettingReceiptReturnPolicy)), receiptClosing(tenantID)
 
 	var totals receiptTotals
 	type receiptLine struct {
@@ -841,7 +860,16 @@ func BuildReceiptPayload(tenantID, cartNumber string, printer AgentPrinter) (*Ag
 		}
 		b.WriteString(strings.Repeat("-", cols) + "\n")
 		b.WriteString(escAlignCenter)
-		b.WriteString(escposCentered("Thank you", cols))
+		for _, l := range strings.Split(terms, "\n") {
+			if l != "" {
+				b.WriteString(escposWrap(l, cols))
+			}
+		}
+		for _, l := range strings.Split(closing, "\n") { // a long line wraps, never cut
+			for _, w := range strings.Split(strings.TrimRight(escposWrap(l, cols), "\n"), "\n") {
+				b.WriteString(escposCentered(w, cols))
+			}
+		}
 		b.WriteString("\n\n\n")
 		b.WriteString(escCut)
 
@@ -947,8 +975,7 @@ table{width:100%;border-collapse:collapse;} td{padding:1px 0;} td.r{text-align:r
 				}
 				return `<div><b>` + html.EscapeString(nextCoupon) + `</b></div>`
 			}() + `<hr>
-<div class="c">Thank you</div>
-</body></html>`,
+` + receiptHTMLLines(terms, "") + receiptHTMLLines(closing, "c") + `</body></html>`,
 		}},
 	}, nil
 }
