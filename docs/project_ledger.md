@@ -49,6 +49,12 @@ Started as a static, client-side HTML dashboard. Brand/Style data lived in a moc
 > semicolon or colon and at 32 characters, so that part is read whole: "the till bill flows to its paper",
 > not "a refused page never prints tags twice". The Release click stops on a heading that breaks this (576.2).
 
+## 755. "thank you and t&c part" - Bill terms and thank-you lines (2026-12-23, ask 643; 643.1, 643.2; engines/print_agent_payload.go, engines/print_profiles_rest.go)
+
+- Settings > Point of Sale: **Terms on the till bill** (was Return policy) and **Closing lines on the till receipt** take several lines each (| starts a new line); the terms print above the thank-you lines (643.1).
+- Every till bill path prints them: the 4x6 bill and the receipt the server builds for a receipt printer, which printed a fixed Thank you before.
+- minn's thank-you lines now read: Thank you for shopping at MINN! / Fashion like never before - Only at MINN / Shop online at www.minn.in (643.2). Released as 0.61.0.
+
 ## 754. "once all done, push and release" - 0.60.0 live on app and minn (2026-12-23, ask 642; 642.1; release/)
 
 - 0.60.0 (4893c48) shipped asks 637 (a store switch keeps an open till), 638 and 640 (an MRP change reprices the stock and its lot stickers), 639 (bulk MRP change, stickers store by store, resumable runs) and 641 (the till shows the whole bill).

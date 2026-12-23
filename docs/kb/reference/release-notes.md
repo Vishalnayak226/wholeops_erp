@@ -19,9 +19,11 @@ applies_to: source registries; not release acceptance
 
 # Release notes
 
-Generated from `docs/project_ledger.md`'s own Stage sections - the newest **225** of **591** entries as of this build. Each excerpt is that section's own opening paragraph, not a rewritten summary, so it reads like an engineering build log because that is what it is. Older entries, and the full detail behind any entry, including what was verified and how, are in the ledger itself.
+Generated from `docs/project_ledger.md`'s own Stage sections - the newest **226** of **592** entries as of this build. Each excerpt is that section's own opening paragraph, not a rewritten summary, so it reads like an engineering build log because that is what it is. Older entries, and the full detail behind any entry, including what was verified and how, are in the ledger itself.
 
 ## 2026-12-23
+
+**"thank you and t&c part" - Bill terms and thank-you lines** *(ask 643; 643.1, 643.2; engines/print_agent_payload.go, engines/print_profiles_rest.go)*
 
 **"once all done, push and release" - 0.60.0 live on app and minn** *(ask 642; 642.1; release/)*
 

@@ -658,7 +658,7 @@
     },
     {
       "path": "internal/kb/content/articles/release-notes.html",
-      "sha256": "4a80a68fe1d9b4602f95c1866eecff54a77d5e2468f6e4e7ea36b28a839de738",
+      "sha256": "f0acd40575ac3fc479658faf534ca1eaee71ac09363a55d528615fca921b0d99",
       "sources": [
         "docs/kb/**/*.md",
         "internal/kb/*.go",
