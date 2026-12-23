@@ -58,3 +58,5 @@
 .pm-links .link-btn { text-align: left; }
 .pm-find { display: flex; flex-wrap: wrap; gap: 8px; padding: 10px 16px; }
 .pm-find .form-input { flex: 1 1 180px; max-width: 320px; }
+/* 635.1: a column the file brought that nobody has chosen a place for yet. */
+.pt-pick .pt-name { border-color: var(--warning-color); box-shadow: 0 0 0 1px var(--warning-color); }

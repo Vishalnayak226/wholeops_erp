@@ -3,6 +3,7 @@ package engines
 import (
 	"encoding/json"
 	"errors"
+	"strings"
 	"testing"
 
 	"wholeops_erp/db"
@@ -93,5 +94,31 @@ func TestUPITenderQRPayee(t *testing.T) {
 	}
 	if p := s2["PhonePe"]; p.UPIID != "andheri.pp@ybl" || p.Payee != "Bandra Store" {
 		t.Errorf("PhonePe's own UPI ID at the second store: %+v", p)
+	}
+
+	// 633.1: Ask the UTR after the UPI QR. On (the default) a QR tender asks
+	// its UTR as before; off, a UPI tender that draws a QR asks none, and a
+	// card, or a UPI tender with no UPI ID, still asks when the tender says so.
+	put("T-AXIS", "POSTender", map[string]interface{}{"name": "Axis Card", "kind": "Card", "needs_reference": "Yes", "display_order": 4, "status": "Active"})
+	if p := byName("UPI-S1")["PhonePe"]; !p.NeedsReference || p.NoUTR {
+		t.Errorf("setting on: PhonePe should ask its UTR: %+v", p)
+	}
+	if err := SetSetting(tenantID, SettingUPIQRAskUTR, "false", "system"); err != nil {
+		t.Fatal(err)
+	}
+	got, s2 = byName("UPI-S1"), byName("UPI-S2")
+	for _, n := range []string{"BharatPe", "PhonePe"} {
+		if u := got[n]; u.NeedsReference || !u.NoUTR || u.UPIID == "" {
+			t.Errorf("setting off, %s with a QR: want the QR and no UTR, got %+v", n, u)
+		}
+	}
+	if raw, _ := json.Marshal(got["PhonePe"]); !strings.Contains(string(raw), `"no_utr":true`) {
+		t.Errorf("the till reads no_utr: %s", raw)
+	}
+	if c := got["Axis Card"]; !c.NeedsReference || c.NoUTR {
+		t.Errorf("setting off, a card still asks its reference: %+v", c)
+	}
+	if b := s2["BharatPe"]; !b.NeedsReference || b.NoUTR {
+		t.Errorf("setting off, a UPI tender with no QR still asks its reference: %+v", b)
 	}
 }

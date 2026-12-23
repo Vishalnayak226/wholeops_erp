@@ -6,7 +6,9 @@
 #   tracker   every item has a status past "Not started" (not Needs decision or Blocked)
 #   gofmt     the Go files are formatted
 #   build     go build of the touched packages and cmd/server; go vet of the touched packages
-#   tests     the tests defined in the touched _test.go files (go test -p 1)
+#   tests     the tests defined in the touched _test.go files (go test -p 1), then the same
+#             tests on a fresh database, as GitHub has it (611.2): a copy of HEAD's, or one
+#             migrated from empty when the ask changes the migrations
 #   readers   the tests in other _test.go files that name one of the ask's files (428.10)
 #   everywhere every other source file that reads a record type or stored field the ask's
 #             changed lines name, listed in the report; a warning when the ask writes stored
@@ -260,7 +262,7 @@ function Save-HeadGuards([string]$commit, $run) {
 # The guard tests on a database migrated by the server built from $dir (351.8): from empty,
 # or a copy of $from (HEAD's, 425.2) where only the migrations HEAD lacks run. -Ready: the
 # copy already is this code's database (plain HEAD), so nothing is built or migrated.
-function Invoke-FreshGuards([string]$dir, [string]$tag, [string]$from = '', [switch]$Ready) {
+function Invoke-FreshGuards([string]$dir, [string]$tag, [string]$from = '', [switch]$Ready, [hashtable]$Tests) {
     $db = "erp_ready_$($tag)_$PID"
     $exe = Join-Path ([IO.Path]::GetTempPath()) "erp-ready-$tag-$PID.exe"
     $keep = @($env:DATABASE_URL, $env:TEST_DATABASE_URL)
@@ -274,6 +276,17 @@ function Invoke-FreshGuards([string]$dir, [string]$tag, [string]$from = '', [swi
             if ($b.code -ne 0) { return @{ err = 'the server did not build'; out = $b.out } }
             $m = Invoke-Step ([IO.Path]::GetTempPath()) $exe @('-migrate')
             if ($m.code -ne 0) { return @{ err = "migrate $(if ($from) { "on a copy of HEAD's database" } else { 'from empty' }) failed"; out = @($m.out | Select-Object -Last 15) } }
+        }
+        if ($Tests) { # 611.2: the ask's own tests (dir -> names) instead of the guards
+            $out = @(); $failed = @()
+            foreach ($d in $Tests.Keys) {
+                $r = Invoke-Step $dir 'go' @('test', '-p', '1', '-count=1', '-timeout', '45m', '-run', "^($($Tests[$d] -join '|'))$", "./$d/")
+                $out += $r.out
+                if ($r.code -eq 0) { continue }
+                $f = @($r.out | Where-Object { $_ -match '^--- FAIL: (\w+)' } | ForEach-Object { "$d $(($_ -split '\s+')[2])" })
+                $failed += $(if ($f.Count) { $f } else { "$d exit $($r.code)" })
+            }
+            return @{ err = $null; out = $out; failed = $failed }
         }
         $g = Invoke-Step $dir 'pwsh' @('-NoProfile', '-File', (Join-Path $dir 'release/scripts/Invoke-GuardTests.ps1'), '-Root', $dir)
         return @{ err = $null; out = $g.out; summary = (@($g.out | Where-Object { $_ -like 'guard tests:*' }) | Select-Object -First 1)
@@ -394,6 +407,20 @@ try {
             $failed = @($r.out | Where-Object { $_ -match '^--- FAIL: (\w+)' } | ForEach-Object { ($_ -split '\s+')[2] })
             if ($r.code -ne 0) { Add-Step 'tests' 'fail' ("$d`: $(if ($failed.Count) { 'failed ' + ($failed -join ', ') } else { "exit $($r.code)" })") $r.out }
             else { Add-Step 'tests' 'pass' "$d`: $($names.Count) test(s)" }
+        }
+        # 611.2: the same tests on a fresh database, as GitHub has it. Ask 611's
+        # TestCompanyUsePO passed on the shared database, whose store HO has a State,
+        # and failed on GitHub's, where the seeded HO has none.
+        $ran = @{}
+        foreach ($d in $byDir.Keys) { $n = @($byDir[$d] | Sort-Object -Unique); if ($n.Count) { $ran[$d] = $n } }
+        if ($ran.Count -and -not @($steps | Where-Object { $_.name -eq 'tests' -and $_.result -eq 'fail' }).Count) {
+            $misfit = Get-TemplateMisfit $root $head
+            $t = if ($misfit) { @{ err = $misfit } } else { try { Get-ReadyTemplate $head } catch { @{ err = $_.Exception.Message } } }
+            $ft = if ($t.err) { Invoke-FreshGuards $root 'asktest' -Tests $ran } else { Invoke-FreshGuards $root 'asktest' $t.name -Ready -Tests $ran }
+            $where = if ($t.err) { "migrated from empty$(if ($misfit) { " ($misfit)" })" } else { "a copy of HEAD's database" }
+            if ($ft.err) { Add-Step 'tests' 'fail' "on a fresh database: $($ft.err)" $ft.out }
+            elseif ($ft.failed.Count) { Add-Step 'tests' 'fail' "pass on the shared database, fail on a fresh one ($where): $($ft.failed -join ', ')" $ft.out }
+            else { Add-Step 'tests' 'pass' "again on a fresh database ($where)" }
         }
     } elseif ($goFiles.Count) { Add-Step 'tests' 'warn' 'Go files changed but no _test.go among them' }
     else { Add-Step 'tests' 'skip' 'no Go files' }
@@ -578,7 +605,7 @@ try {
                 # and GitHub do: this ask's files on HEAD, and plain HEAD.
                 # 425: plain HEAD's result is kept per commit (425.1), and both databases start
                 # as copies of HEAD's, migrated from empty once per commit (425.2).
-                $stale = @((Invoke-Pg 'select datname from pg_database where datname ~ ''^erp_ready_(ask|base|tplnew)_[0-9]+$''').out)
+                $stale = @((Invoke-Pg 'select datname from pg_database where datname ~ ''^erp_ready_(ask|asktest|base|tplnew)_[0-9]+$''').out)
                 foreach ($s in $stale) {   # left by a killed run, whose process is gone
                     if (-not (Get-Process -Id ([int]($s -replace '^.*_', '')) -ErrorAction SilentlyContinue)) { Invoke-Pg "DROP DATABASE IF EXISTS $s" | Out-Null }
                 }

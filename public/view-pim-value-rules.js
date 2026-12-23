@@ -5,7 +5,7 @@
 // rule tried on real items before anything is saved.
 // Lazy: loaded by view-pim.js for the 'value-rules' page.
 const { txnPagedSection, txnRestorePane, txnDone } = await import('./txn-screen.js' + new URL(import.meta.url).search);
-const { formulaBoxes, nameChips, functionLines, holds } = await import('./formula-box.js' + new URL(import.meta.url).search);
+const { formulaBoxes, nameChips, functionLines, holds, howBox } = await import('./formula-box.js' + new URL(import.meta.url).search);
 await Promise.all([loadViewStyles('view-pim-value-rules.css'), loadViewStyles('formula-box.css')]);
 
 const ID = 'pim-vr';
@@ -177,6 +177,7 @@ function ruleEditor() {
   const q = s => el.querySelector(s);
   const formula = q('#vr-formula'), condition = q('#vr-condition');
   let help = null, rule = null, tab = 'fields', timer = 0, asked = 0;
+  const hows = [];
   const boxes = formulaBoxes(el, () => help, () => check());
 
   const draft = () => ({
@@ -195,6 +196,7 @@ function ruleEditor() {
     const order = ['Property', 'Website text', 'Item'];
     q('#vr-target').innerHTML = '<option value="">Choose</option>' + Object.keys(groups).sort((a, b) => order.indexOf(a) - order.indexOf(b)).map(g =>
       `<optgroup label="${esc(g)}">${groups[g].map(f => `<option value="${esc(f.target)}">${esc(f.label)}</option>`).join('')}</optgroup>`).join('');
+    hows.forEach(h => h.redraw()); // the properties to pick from have come
     drawHelp();
     return true;
   }
@@ -206,6 +208,7 @@ function ruleEditor() {
     q('#vr-target').value = r.target || '';
     formula.value = r.formula || '';
     condition.value = r.condition || '';
+    hows.forEach(h => h.sync());
     q('#vr-write').value = r.write_mode || KEEP;
     q('#vr-run').value = r.run_mode || AUTO;
     q('#vr-item').value = '';
@@ -279,6 +282,9 @@ function ruleEditor() {
 
   boxes.add(formula, q('#vr-suggest-formula'));
   boxes.add(condition, q('#vr-suggest-condition'));
+  // 635.2: plain choices over both boxes; the formula itself under Advanced.
+  const pickFrom = () => help?.fields || [];
+  hows.push(howBox(formula, pickFrom), howBox(condition, pickFrom, { when: true }));
   ['#vr-target', '#vr-write', '#vr-run'].forEach(s => q(s).addEventListener('change', () => check(0)));
   q('#vr-item').addEventListener('input', () => check());
   q('#vr-find').addEventListener('input', drawHelp);
@@ -293,6 +299,7 @@ function ruleEditor() {
       const x = help.examples[Number(b.dataset.vrExample)];
       formula.value = x.formula;
       condition.value = x.condition || '';
+      hows.forEach(h => h.sync());
       check(0);
     }
   });

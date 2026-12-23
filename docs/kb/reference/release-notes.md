@@ -19,9 +19,17 @@ applies_to: source registries; not release acceptance
 
 # Release notes
 
-Generated from `docs/project_ledger.md`'s own Stage sections - the newest **221** of **582** entries as of this build. Each excerpt is that section's own opening paragraph, not a rewritten summary, so it reads like an engineering build log because that is what it is. Older entries, and the full detail behind any entry, including what was verified and how, are in the ledger itself.
+Generated from `docs/project_ledger.md`'s own Stage sections - the newest **222** of **585** entries as of this build. Each excerpt is that section's own opening paragraph, not a rewritten summary, so it reads like an engineering build log because that is what it is. Older entries, and the full detail behind any entry, including what was verified and how, are in the ledger itself.
+
+## 2026-12-23
+
+**"make it dead easy": PIM import, export and value rules pick from plain lists, and logic can be written the Python way** *(ask 635, items 635.1-635.3, 573.9, 611.2)*
+
+**"keep the UPI QR - no UTR ask" - the UPI QR can skip the UTR** *(ask 633; 633.1; engines/pos_upi_qr.go, engines/pos_tender_master.go, public/view-pos-customer.js, public/view-pos-extras.js)*
 
 ## 2026-12-22
+
+**"set the box to 514 bytes" - Guide keeps only words it needs, in 514 bytes** *(ask 631; 631.7, 631.8; public/guide-called.json, public/guide-jobs.js, internal/webasset/guide_called_test.go)*
 
 **"test all setting of erp" - Raise claim shows again; Setup lists drop a New that always failed** *(ask 628; engines/currency.go, internal/server/handlers_core_doc_engine.go, error_catalog_extensions.go, public/view-oms.js, view-oms-freight.js, view-workflows.js, view-pim-value-rules.js)*
 
@@ -526,10 +534,4 @@ The roadmap records the POS cancellation retry and legacy-bin Heal attribution f
 **"Once all done push all relase all" / "Urgent release" / "push all & release" / "Its been 40 min why it is taking this long? How to prevent this" - 0.32.0, then 0.33.0, live on app and minn; guards before the push, budgets in parallel** *(release + .github + docs/qa + engines, asks 327, 333, 335; 327.1, 333.1-333.2, 335.1-335.4)*
 
 **QA findings pasted ("Cross-store action authorization ... Bin operations can affect another store") / "need to fix once release is done. wait untill done" - warehouse, shipping and count actions refuse another store's record; a bin code two stores share stays in its store** *(engines + internal/server + guides, ask 336; 336.1-336.4 Done; 319.8 needs the owner; not committed)*
-
-**"Prefix bill all changes store to store" / "It will change once I change store right in top" - OMS numbers follow the store: orders with no store take the top store, manifests and packages get series** *(engines + internal/server + db/migrations + public + guides, ask 337; 337.1-337.5 Done, 337.6 needs decision; shipped in 0.33.0, c1a25a9)*
-
-## 2026-11-28
-
-**"Do all in this laptop and same server" / "But test it out" - many tenants on one server tested on this laptop: 200 users pass, 480 and 2,000 fail on query planning** *(cmd/journeylab + engines + db/migrations + docs, ask 329; 329.1-329.8; shipped in 0.32.0, 77a4e23)*
 

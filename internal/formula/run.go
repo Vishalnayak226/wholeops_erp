@@ -118,7 +118,12 @@ func (n *pair) eval(get Lookup) (Value, error) {
 		return BoolValue(b.Truth()), nil
 	case "&":
 		return made(a.String() + b.String())
-	case "+", "-", "*", "/", "%":
+	case "+": // two numbers add; a word on either side joins, as Python's + does (635.3)
+		if a.words() || b.words() {
+			return made(a.String() + b.String())
+		}
+		return arithmetic(n.op, a, b)
+	case "-", "*", "/", "%":
 		return arithmetic(n.op, a, b)
 	case "CONTAINS":
 		return BoolValue(b.Kind != Empty && strings.Contains(fold(a), fold(b))), nil

@@ -927,7 +927,7 @@ export async function posLoadTillOptions(store) {
   const sel = document.getElementById('pos-payment-mode');
   if (sel && storeTenders.length) {
     const was = sel.selectedOptions[0] ? (sel.selectedOptions[0].dataset.tender || sel.value) : '';
-    sel.innerHTML = storeTenders.map(t => `<option value="${esc(t.kind)}" data-tender="${esc(t.name)}" data-ref="${t.needs_reference ? '1' : ''}" data-upi="${esc(t.upi_id || '')}" data-payee="${esc(t.payee || '')}">${esc(t.name)}</option>`).join('');
+    sel.innerHTML = storeTenders.map(t => `<option value="${esc(t.kind)}" data-tender="${esc(t.name)}" data-ref="${t.needs_reference ? '1' : ''}" data-upi="${esc(t.upi_id || '')}" data-payee="${esc(t.payee || '')}" data-noutr="${t.no_utr ? '1' : ''}">${esc(t.name)}</option>`).join('');
     const keep = [...sel.options].find(o => o.dataset.tender === was);
     if (keep) keep.selected = true;
     sel.dispatchEvent(new Event('change', { bubbles: true }));
@@ -985,7 +985,16 @@ export async function posTillPayment({ amount = 0, cart = '', reference = '' } =
     // Asked once per bill and tender - a re-try (a discount reason, a changed
     // price) does not ask again. A QR is for one amount, so a new amount asks.
     const key = `${cart}|${out.payment_tender}${upi ? '|' + amount.toFixed(2) : ''}`;
-    if (refCache.key !== key) {
+    if (refCache.key !== key && upi && opt.dataset.noutr) {
+      // 633.1 (Settings > Point of Sale, Ask the UTR after the UPI QR off):
+      // the QR alone, OK once the customer has paid - no UTR.
+      const qr = await upiPayQR(upi, opt.dataset.payee, amount, cart).catch(() => '');
+      const box = document.createElement('div');
+      box.append(`UPI ₹${amount.toFixed(2)} · scan, then OK when paid.`);
+      if (qr) box.insertAdjacentHTML('beforeend', qr);
+      if (!(await showCustomConfirm(box, 'UPI Payment'))) return null;
+      refCache = { key, ref: '' };
+    } else if (refCache.key !== key) {
       const qr = upi ? await upiPayQR(upi, opt.dataset.payee, amount, cart).catch(() => '') : '';
       const asked = qr
         ? showCustomPrompt(`UPI ₹${amount.toFixed(2)} · scan, then type the UTR.`, '', 'UPI Payment')

@@ -6,7 +6,7 @@
 // Lazy: loaded by view-pim.js for 'export-templates' and 'import-templates'.
 const v = new URL(import.meta.url).search;
 const { txnPagedSection, txnRestorePane, txnDone } = await import('./txn-screen.js' + v);
-const { formulaBoxes, nameChips, functionLines, written } = await import('./formula-box.js' + v);
+const { formulaBoxes, nameChips, functionLines, written, howBox } = await import('./formula-box.js' + v);
 await Promise.all([loadViewStyles('view-pim-templates.css'), loadViewStyles('formula-box.css')]);
 
 const BASE = '/api/v1/pim';
@@ -77,6 +77,21 @@ export async function renderTemplates(container, side) {
   const editor = templateEditor(side, all);
   const section = txnPagedSection({ id: s.id, title: s.title, page: 'Template', count: all.length, newLabel: 'New template', form: editor.el, list });
   const add = section.querySelector('.page-section-actions .btn-primary');
+  if (side === 'import' && add) { // 635.1: one press to bring a file in; the template that fits opens by itself
+    const go = Object.assign(document.createElement('button'), { type: 'button', className: 'btn btn-outline', textContent: 'Import a file' });
+    const pick = Object.assign(document.createElement('input'), { type: 'file', accept: '.csv,.xlsx', className: 'hidden' });
+    pick.setAttribute('aria-label', 'File');
+    add.before(go, pick);
+    go.addEventListener('click', () => pick.click());
+    pick.addEventListener('change', async () => {
+      const f = pick.files[0];
+      pick.value = '';
+      const got = f && await editor.inspect(f);
+      if (!got) return;
+      window.txnShowPane(`${s.id}:new`);
+      await editor.open(fitting(all, got.file.headers), false, { f, got });
+    });
+  }
   if (!canCreateDoctype(s.doctype)) add?.remove();
   section.dataset.keepsWork = ''; // the page keeps its own unsaved columns
   container.appendChild(section);
@@ -107,6 +122,18 @@ export async function renderTemplates(container, side) {
   window.pimOpenRecord = null;
   const wanted = want && want.view === s.view && all.find(t => t.id === want.id);
   if (wanted) await show(wanted);
+}
+
+// fitting is the saved template whose file columns are all in this file, the
+// one that reads the most of them; null makes a new one (635.1).
+function fitting(all, headers) {
+  const has = new Set(headers.map(h => String(h).trim().toLowerCase()));
+  let best = null, most = 0;
+  for (const t of all) {
+    const from = columnsOf(t).map(c => String(c.source_column || '').trim().toLowerCase()).filter(Boolean);
+    if (t.status !== 'Inactive' && from.length > most && from.every(c => has.has(c))) [best, most] = [t, from.length];
+  }
+  return best;
 }
 
 // saveTemplate writes a template through the record service every other record
@@ -208,7 +235,7 @@ function templateEditor(side, all) {
   }
   function lineHTML(l, i) {
     const act = (what, sign, title, off) => `<button type="button" class="action-btn" data-pt-do="${what}" title="${title}" aria-label="${title}: column ${i + 1}"${off ? ' disabled' : ''}>${sign}</button>`;
-    return `<tr data-i="${i}"><td>${out ? `<input class="form-input pt-name" value="${esc(l.head)}" maxlength="200" aria-label="Heading of column ${i + 1}">`
+    return `<tr data-i="${i}"${l.pick ? ' class="pt-pick"' : ''}><td>${out ? `<input class="form-input pt-name" value="${esc(l.head)}" maxlength="200" aria-label="Heading of column ${i + 1}">`
       : `<select class="form-input pt-name" aria-label="What column ${i + 1} fills">${targetOptions(l.target)}</select>`}</td>
       <td class="pt-cell"><textarea class="form-input fx-code pt-value" rows="1" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Value of column ${i + 1}">${esc(l.text)}</textarea>
         <div class="fx-suggest"></div><div class="fx-say" role="status" aria-live="polite"></div>
@@ -219,8 +246,12 @@ function templateEditor(side, all) {
   function draw() {
     el.querySelectorAll('#pt-lines .pt-value').forEach(b => boxes.remove(b));
     q('#pt-lines').innerHTML = lines.map(lineHTML).join('') || '<tr><td colspan="6" class="text-muted">None yet</td></tr>';
-    rowsOf().forEach(tr => boxes.add(tr.querySelector('.pt-value'), tr.querySelector('.fx-suggest')));
-    q('#pt-count').textContent = count(lines.length, 'column');
+    const pickFrom = () => names()?.fields || [];
+    rowsOf().forEach(tr => {
+      boxes.add(tr.querySelector('.pt-value'), tr.querySelector('.fx-suggest'));
+      howBox(tr.querySelector('.pt-value'), pickFrom); // 635.2: plain choices; the formula under Advanced
+    });
+    counted();
     heads();
     check(0);
   }
@@ -234,7 +265,14 @@ function templateEditor(side, all) {
       l.text = tr.querySelector('.pt-value').value;
       l[out ? 'head' : 'target'] = tr.querySelector('.pt-name').value;
       if (l.need && l.text !== was) { l.need = ''; tr.querySelector('.pt-need')?.remove(); }
+      if (l.pick && l.target) { l.pick = false; tr.classList.remove('pt-pick'); }
     });
+    counted();
+  }
+  // counted says how many columns there are, and how many a file left to choose.
+  function counted() {
+    const left = lines.filter(l => l.pick).length;
+    q('#pt-count').textContent = count(lines.length, 'column') + (left ? ` · ${left} to choose` : '');
   }
 
   // ---- what is not saved yet: kept in this browser, so a closed tab or a new
@@ -336,15 +374,21 @@ function templateEditor(side, all) {
     draw();
   }
   async function readFile(f) {
-    if (!f) return;
+    const got = f && await inspect(f);
+    if (got) useFile(f, got);
+  }
+  // inspect reads a file's headings and what each one seems to be.
+  async function inspect(f) {
     const form = new FormData();
     form.append('file', f);
     note('Reading...');
     const res = await apiUpload(`${BASE}/templates/inspect-file?side=${side}&channel=${encodeURIComponent(out ? q('#pt-channel').value : '')}`, form);
     note('');
-    if (!res) return;
-    if (!res.ok) { await showApiError(res, 'The file was not read.', 'Templates'); return; }
-    const got = await res.json();
+    if (!res) return null;
+    if (!res.ok) { await showApiError(res, 'The file was not read.', 'Templates'); return null; }
+    return res.json();
+  }
+  function useFile(f, got) {
     q('#pt-result').innerHTML = '';
     readBoxes();
     if (out) { // the file's headings in its order; a column already written keeps its value
@@ -353,7 +397,7 @@ function templateEditor(side, all) {
     } else {
       file = got.file;
       upload = f;
-      if (!lines.length) lines = got.columns.map(c => ({ target: c.target || '', text: named(c.header) }));
+      if (!lines.length) lines = got.columns.map(c => ({ target: c.target || '', text: named(c.header), pick: !c.target })); // 635.1: marked until chosen
       note(`${f.name}: ${count(file.headers.length, 'column')}`);
     }
     if (!q('#pt-name').value) q('#pt-name').value = f.name.replace(/\.[^.]+$/, '');
@@ -426,7 +470,7 @@ function templateEditor(side, all) {
   // ---- wiring
   q('#pt-ready').addEventListener('change', e => startFrom(e.target.value));
   q('#pt-site').addEventListener('change', () => startFrom(q('#pt-ready').value));
-  q('#pt-channel')?.addEventListener('change', async () => { readBoxes(); if (await loadHelp()) check(0); });
+  q('#pt-channel')?.addEventListener('change', async () => { readBoxes(); if (await loadHelp()) draw(); }); // its properties to pick from
   q('#pt-item')?.addEventListener('input', () => check());
   q('#pt-find').addEventListener('input', drawHelp);
   q('#pt-file').addEventListener('click', () => q('#pt-pick').click());
@@ -460,7 +504,7 @@ function templateEditor(side, all) {
   // A reload on this page has no one to open it: it starts a new template.
   setTimeout(() => { if (el.isConnected && !el.closest('.hidden') && !opened) open(all.find(t => t.id === globalThis.keptWork?.(keepName)?.id) || null); }, 0);
 
-  async function open(t, pick = false) {
+  async function open(t, pick = false, given = null) { // given: a file Import a file has read already
     opened = true;
     record = t;
     touched = false;
@@ -484,11 +528,12 @@ function templateEditor(side, all) {
       q('#pt-item').value = '';
     }
     if (!(await loadHelp())) return;
-    if (!pickUp()) lines = t ? columnsOf(t).map(lineOf) : [];
+    if (given || !pickUp()) lines = t ? columnsOf(t).map(lineOf) : []; // a file just chosen starts from that file
     else if (out && !(await loadHelp())) return; // its channel's own properties
     drawHelp();
     draw();
-    if (pick) q('#pt-pick').click();
+    if (given) useFile(given.f, given.got);
+    else if (pick) q('#pt-pick').click();
   }
-  return { el, open };
+  return { el, open, inspect };
 }

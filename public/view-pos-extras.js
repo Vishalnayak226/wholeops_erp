@@ -1427,7 +1427,7 @@ function posPayForm({ tenders, salesmen, salesmanMode, salesman, amounts, refs, 
   html += '<div class="pos-pay-rows">' + tenders.map((t, i) => `
       <label class="form-label" for="pos-pay-${i}">${cfgEsc(t.name)}</label>
       <input type="number" min="0" step="0.01" inputmode="decimal" id="pos-pay-${i}" class="form-input" data-pay="${i}" placeholder="0.00" autocomplete="off" value="${amounts[t.name] > 0 ? amounts[t.name].toFixed(2) : ''}">
-      ${t.needs_reference ? `<input id="pos-pay-ref-${i}" class="form-input" data-pay-ref="${i}" placeholder="Ref" aria-label="${cfgEsc(t.name)} reference" autocomplete="off" maxlength="40" value="${cfgEsc(refs[t.name] || '')}">` : '<span></span>'}`).join('') + '</div>';
+      ${t.needs_reference || refs[t.name] ? `<input id="pos-pay-ref-${i}" class="form-input" data-pay-ref="${i}" placeholder="Ref" aria-label="${cfgEsc(t.name)} reference" autocomplete="off" maxlength="40" value="${cfgEsc(refs[t.name] || '')}">` : '<span></span>'}`).join('') + '</div>';
   html += '<div id="pos-pay-balance" class="pos-pay-balance" role="status"></div>';
   if (cashReceived !== null) {
     html += `<div class="pos-pay-rows" id="pos-pay-cash-row"><label class="form-label" for="pos-pay-received">Cash received</label>

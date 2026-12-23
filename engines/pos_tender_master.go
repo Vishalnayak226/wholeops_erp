@@ -26,6 +26,9 @@ type TenderDef struct {
 	// the customer's app shows; the till draws a pay QR when there is one.
 	UPIID string `json:"upi_id,omitempty"`
 	Payee string `json:"payee,omitempty"`
+	// 633.1: the QR is shown but no UTR is asked (Settings > Point of Sale >
+	// Ask the UTR after the UPI QR, off); NeedsReference is then false too.
+	NoUTR bool `json:"no_utr,omitempty"`
 }
 
 func storeListed(list, store string) bool {
@@ -77,6 +80,7 @@ func StoreTenders(tenantID, store string) ([]TenderDef, error) {
 		out = []TenderDef{{Name: "Cash", Kind: "Cash", OpensDrawer: true, Order: 1}, {Name: "Card", Kind: "Card", NeedsReference: true, Order: 2}, {Name: "UPI", Kind: "UPI", NeedsReference: true, Order: 3}}
 	}
 	storeUPI, payee := storeUPIPayee(schema, store)
+	askUTR := GetSettingBool(tenantID, SettingUPIQRAskUTR)
 	for i := range out {
 		if out[i].Kind != "UPI" {
 			out[i].UPIID = ""
@@ -87,6 +91,9 @@ func StoreTenders(tenantID, store string) ([]TenderDef, error) {
 		}
 		if out[i].UPIID != "" {
 			out[i].Payee = payee
+			if !askUTR {
+				out[i].NeedsReference, out[i].NoUTR = false, true
+			}
 		}
 	}
 	sort.SliceStable(out, func(i, j int) bool { return out[i].Order < out[j].Order })

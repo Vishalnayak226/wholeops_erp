@@ -1862,7 +1862,8 @@ func roundUpToEnding(p float64, ending string) float64 {
 
 // grnQuickPathCheck: everything matches - received = invoice = open PO qty,
 // invoice price = PO price, the total agrees with the lines, every price is
-// Same and every MRP is there - so one Post all runs every step (94.10).
+// Same (or a first purchase, 573.9) and every MRP is there - so one Post all
+// runs every step (94.10).
 func grnQuickPathCheck(v *GRNStepView, samePriceTol float64) (bool, []string) {
 	if v.Step != GRNStepReceived && v.Step != GRNStepVerified && v.Step != GRNStepPriced {
 		return false, nil
@@ -1888,7 +1889,11 @@ func grnQuickPathCheck(v *GRNStepView, samePriceTol float64) (bool, []string) {
 			why = append(why, tag+" has no MRP yet")
 		}
 		if l.PrevPrice == nil {
-			why = append(why, tag+" is bought for the first time")
+			// 573.9: a first purchase goes too when it is on the PO at the PO's
+			// price and the item already has its MRP (the checks above).
+			if l.CurrentMRP <= 0 && !l.NeedsMRP {
+				why = append(why, tag+" is bought for the first time and has no MRP")
+			}
 		} else if math.Abs(l.GRNPrice-*l.PrevPrice) > samePriceTol {
 			why = append(why, tag+": the price differs from the last purchase")
 		}

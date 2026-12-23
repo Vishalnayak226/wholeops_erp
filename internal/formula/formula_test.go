@@ -92,6 +92,69 @@ func TestFormulas(t *testing.T) {
 }
 
 // A wrong formula cannot be saved; the message says what and where.
+// The owner's Unbxd habit (635.3): logic written the way Python reads gives
+// the same answers, with no Python behind it.
+func TestPythonSpellings(t *testing.T) {
+	for src, want := range map[string]string{
+		`colour.upper()`:                                 "ROSE GOLD",
+		`item_name.title().strip()`:                      "Solitaire Ss Ring",
+		`item_name.replace("SS", "Stainless Steel")`:     "solitaire Stainless Steel  ring",
+		`code.startswith("rng") and code.endswith("RG")`: "Yes",
+		`brand + " " + colour`:                           "AURUM Rose Gold",
+		`colour + size`:                                  "Rose Gold",
+		`mrp + 1`:                                        "1300",
+		`sale_price + 1`:                                 "1000",
+		`"Statement" if weight > 5 else "Everyday"`:      "Statement",
+		`"gold" in colour`:                               "Yes",
+		`"silver" not in colour`:                         "Yes",
+		`category in ("Chains", "Rings")`:                "Yes",
+		`len(code)`:                                      "10",
+		`str(weight) + " g"`:                             "5.5 g",
+		`int(weight)`:                                    "5",
+		`float(sale_price) * 2`:                          "1998",
+		`size is None`:                                   "Yes",
+		`colour is not None`:                             "Yes",
+		`return brand.title()`:                           "Aurum",
+		`if category == "Chains": return "C"`:            "",
+		"# what the tag says\nif category == \"Chains\":\n    return \"Chain\"\nelif weight > 5:\n    return \"Statement\"\nelse:\n    return \"Everyday\"": "Statement",
+		"if category == \"Chains\":\n    return \"Chain\"\nif colour.endswith(\"gold\"):\n    return colour.upper()\nreturn \"Other\"":                      "ROSE GOLD",
+		"if category != \"Rings\":\n    return \"x\"\nreturn \"Ring\" if weight > 9 else \"Small ring\"":                                                    "Small ring",
+	} {
+		f, err := Parse(src)
+		if err != nil {
+			t.Errorf("%s\n  was refused: %v", src, err)
+			continue
+		}
+		v, err := f.Run(get)
+		if err != nil || v.String() != want {
+			t.Errorf("%s\n  = %q, %v; want %q", src, v.String(), err, want)
+		}
+	}
+	for src, want := range map[string]struct {
+		says string
+		at   int
+	}{
+		`colour.shout()`:     {"After a dot write", 6},
+		`colour.upper`:       {"Write upper() with its brackets", 7},
+		`colour.upper(1)`:    {"upper is written name.upper()", 7},
+		`if size: "x"`:       {"", -1}, // a colon then a value is fine
+		`channel.key & "x"`:  {"in [brackets]", 7},
+		`category IN "Ring"`: {"IN needs (", 12},
+	} {
+		_, err := Parse(src)
+		if want.at < 0 {
+			if err != nil {
+				t.Errorf("%s was refused: %v", src, err)
+			}
+			continue
+		}
+		var e *Error
+		if !errors.As(err, &e) || !strings.Contains(e.Message, want.says) || e.Offset != want.at {
+			t.Errorf("%s\n  says %v, want %q at %d", src, err, want.says, want.at)
+		}
+	}
+}
+
 func TestWrongFormulasAreExplained(t *testing.T) {
 	for src, want := range map[string]struct {
 		says string

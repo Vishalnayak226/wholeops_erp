@@ -18,6 +18,21 @@ import (
 // app and the cashier keys the UTR the tender already asks for. The provider's
 // settlement statement is then matched by that UTR (185.2, acquirer_settlement.go).
 
+// SettingUPIQRAskUTR (633.1, ask 633: "keep the UPI QR, no UTR ask. in config",
+// "pos setting page"): off, a UPI tender that shows the QR asks no UTR - the QR
+// dialog is OK / Cancel and the Payment step shows no Ref box for it. On by
+// default, as before. StoreTenders marks such a tender no_utr with no reference,
+// so the till, Edit bill and bulk bills all follow. Card, and a UPI tender with
+// no UPI ID, still follow the tender's own Ask for a reference. The payout match (acquirer_settlement.go)
+// works on a day's totals, so it does not need the bill's UTR.
+const SettingUPIQRAskUTR = "pos.upi_qr_ask_utr"
+
+func init() {
+	RegisterSetting(SettingDefinition{Key: SettingUPIQRAskUTR, Module: "Point of Sale",
+		Label: "Ask the UTR after the UPI QR", Type: SettingTypeBool, Default: "true",
+		Description: "On: after the customer scans the till's UPI QR, the cashier types the UTR. Off: the QR shows with OK / Cancel and no UTR is asked, so the bill keeps no UTR to trace a payment by. Card and a UPI tender with no UPI ID still ask when the tender says so."})
+}
+
 // upiIDPattern is a UPI virtual payment address: handle@provider.
 var upiIDPattern = regexp.MustCompile(`^[A-Za-z0-9][A-Za-z0-9._-]{1,255}@[A-Za-z][A-Za-z0-9.-]{1,63}$`)
 

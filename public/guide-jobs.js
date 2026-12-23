@@ -8,8 +8,9 @@
 
 const V = new URL(import.meta.url).search;
 // CALLED: what people call a screen or a button that says it another way, { "menu-id" or
-// "menu-id|Button": "words" }. It is one small file with a fixed size (1 KB, item 631.4) that the
-// owner's Guide desk teaches from time to time; internal/webasset/guide_called_test.go holds its
+// "menu-id|Button": "words" }. It is one small file with a fixed size (514 bytes, item 631.4) that
+// the owner's Guide desk teaches from time to time, keeping only words that guide-know.js does not
+// already find (631.8); internal/webasset/guide_called_test.go holds its
 // size and shape. Loaded with the modules, so it costs no extra wait; missing, Guide just reads
 // without it.
 const [{ readJob, readPeriod, readFields, findField, fieldValue, findStore, isAction }, { knowledge, words }, act, CALLED] = await Promise.all([

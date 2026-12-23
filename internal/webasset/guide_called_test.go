@@ -10,9 +10,10 @@ import (
 )
 
 // guideCalledLimit is the fixed size of Guide's word box (item 631.4): the owner's rule is that the
-// ERP's own Guide does not grow, so the box may learn a new word only by having room for it or by
-// letting a less-used one go. The owner's Guide desk (outside this repo) keeps to the same number.
-const guideCalledLimit = 1024
+// ERP's own Guide does not grow, so the box stays at its size on 2026-12-22 (514 bytes) and may
+// learn a new word only by letting a less-used one go. The owner's Guide desk (outside this repo)
+// keeps to the same number.
+const guideCalledLimit = 514
 
 // public/guide-called.json is what people call a screen or a button ("stocktake" for Cycle Count),
 // which the in-app Guide reads beside each screen's own name. The owner's Guide desk teaches it from

@@ -140,6 +140,12 @@ func (v Value) number() (float64, bool) {
 	return 0, false
 }
 
+// words is a text that is not a number, which + joins instead of adding.
+func (v Value) words() bool {
+	_, isNumber := v.number()
+	return v.Kind == Text && !isNumber
+}
+
 // Lookup gives a formula a field's value. Names arrive as they were written.
 type Lookup func(name string) Value
 
@@ -245,7 +251,8 @@ func clip(s string, n int) string {
 func errorAt(t token, msg string) *Error { return &Error{Message: msg, Offset: t.at, Length: t.length} }
 
 var words = map[string]bool{"IF": true, "THEN": true, "ELSE": true, "AND": true, "OR": true, "NOT": true, "IN": true, "IS": true, "EMPTY": true,
-	"CONTAINS": true, "STARTS": true, "ENDS": true, "WITH": true, "BETWEEN": true, "LIKE": true, "TRUE": true, "FALSE": true, "CASE": true, "WHEN": true, "END": true, "NULL": true}
+	"CONTAINS": true, "STARTS": true, "ENDS": true, "WITH": true, "BETWEEN": true, "LIKE": true, "TRUE": true, "FALSE": true, "CASE": true, "WHEN": true, "END": true, "NULL": true,
+	"ELIF": true, "RETURN": true} // Python's if/elif/else and return (635.3)
 
 var closingQuote = map[rune]rune{'"': '"', '\'': '\'', '“': '”', '‘': '’'}
 
@@ -257,6 +264,10 @@ func scan(src []rune) ([]token, error) {
 		switch {
 		case unicode.IsSpace(c):
 			i++
+		case c == '#': // a note, as Python writes one, to the end of the line
+			for i < len(src) && src[i] != '\n' {
+				i++
+			}
 		case c >= '0' && c <= '9' || (c == '.' && i+1 < len(src) && src[i+1] >= '0' && src[i+1] <= '9'):
 			start := i
 			for i < len(src) && (src[i] >= '0' && src[i] <= '9' || src[i] == '.') {
@@ -327,7 +338,7 @@ func scan(src []rune) ([]token, error) {
 				i += 2
 				continue
 			}
-			if !strings.ContainsRune("=<>+-*/%&(),", c) {
+			if !strings.ContainsRune("=<>+-*/%&(),:", c) && (c != '.' || i+1 >= len(src) || !unicode.IsLetter(src[i+1])) {
 				return nil, &Error{Message: fmt.Sprintf("“%c” is not used in a formula.", c), Offset: i, Length: 1}
 			}
 			out = append(out, token{kind: tokenSign, text: string(c), at: i, length: 1})
@@ -431,7 +442,72 @@ func (p *parser) expression(above int) (node, error) {
 	if err != nil {
 		return nil, err
 	}
+	if left, err = p.methods(left); err != nil {
+		return nil, err
+	}
 	return p.after(left, above)
+}
+
+// Python's way of calling a function on a value (635.3): colour.upper() is
+// upper(colour). startswith and endswith are STARTS WITH and ENDS WITH.
+var pythonMethods = map[string]string{"upper": "upper", "lower": "lower", "title": "title", "strip": "trim", "replace": "replace", "startswith": "STARTS", "endswith": "ENDS"}
+
+func (p *parser) methods(left node) (node, error) {
+	for p.is(".") {
+		dot := p.next()
+		t := p.next()
+		if err := p.step(t); err != nil {
+			return nil, err
+		}
+		name := strings.ToLower(t.text)
+		does, ok := pythonMethods[name]
+		if t.kind != tokenName || !ok {
+			return nil, errorAt(dot, "After a dot write upper(), lower(), title(), strip(), replace(), startswith() or endswith(). A name with a dot is written in [brackets].")
+		}
+		if !p.is("(") {
+			return nil, errorAt(t, fmt.Sprintf("Write %s() with its brackets.", name))
+		}
+		p.next()
+		args, err := p.list(name)
+		if err != nil {
+			return nil, err
+		}
+		if does == "STARTS" || does == "ENDS" {
+			if len(args) != 1 {
+				return nil, errorAt(t, fmt.Sprintf("%s needs one value: what to look for.", name))
+			}
+			left = &pair{op: does, a: left, b: args[0]}
+			continue
+		}
+		fn := functions[does]
+		if args = append([]node{left}, args...); len(args) < fn.min || (fn.max >= 0 && len(args) > fn.max) {
+			example := "name." + name + "()"
+			if name == "replace" {
+				example = `name.replace("SS", "Stainless Steel")`
+			}
+			return nil, errorAt(t, fmt.Sprintf("%s is written %s.", name, example))
+		}
+		left = &call{name: does, fn: fn, args: args}
+	}
+	return left, nil
+}
+
+// ternary reads Python's "Ring" if category = "Rings" else "Other". An IF
+// that has no ELSE after its condition is the next line of an if block
+// instead, so the reading goes back to where it was.
+func (p *parser) ternary(yes node) (node, bool, error) {
+	at, steps, names := p.at, p.steps, len(p.names)
+	p.next()
+	cond, err := p.expression(0)
+	if err == nil && p.take("ELSE") {
+		no, err := p.expression(0)
+		if err != nil {
+			return nil, true, err
+		}
+		return &choose{cond: cond, yes: yes, no: no}, true, nil
+	}
+	p.at, p.steps, p.names = at, steps, p.names[:names]
+	return yes, false, nil
 }
 
 // after reads the operators that follow a value already read.
@@ -439,6 +515,14 @@ func (p *parser) after(left node, above int) (node, error) {
 	for {
 		t := p.peek()
 		level := levelOf(t)
+		if level == 0 && above == 0 && t.kind == tokenWord && t.text == "IF" {
+			n, took, err := p.ternary(left)
+			if err != nil || !took {
+				return n, err
+			}
+			left = n
+			continue
+		}
 		if level == 0 || level <= above {
 			return left, nil
 		}
@@ -477,11 +561,21 @@ func (p *parser) comparison(left node, t token) (node, error) {
 		if p.take("NOT") {
 			not = true
 		}
-		if !p.take("EMPTY") && !p.take("NULL") {
+		if none := p.peek(); none.kind == tokenName && strings.EqualFold(none.text, "none") { // Python's is None
+			p.next()
+		} else if !p.take("EMPTY") && !p.take("NULL") {
 			return nil, errorAt(p.peek(), "After IS write EMPTY or NOT EMPTY.")
 		}
 		out = &emptyTest{a: left}
 	case "IN":
+		if c, ok := left.(*constant); ok && c.v.Kind == Text && !p.is("(") { // Python's "gold" in colour
+			right, err := p.expression(levelCompare)
+			if err != nil {
+				return nil, err
+			}
+			out = &pair{op: "CONTAINS", a: right, b: left}
+			break
+		}
 		if err := p.need("(", "IN"); err != nil {
 			return nil, err
 		}
@@ -612,6 +706,8 @@ func (p *parser) start() (node, error) {
 			}
 		case "IF":
 			return p.choice(t)
+		case "RETURN": // Python's return gives the value that follows it
+			return p.expression(0)
 		case "CASE":
 			return p.cases(t)
 		}
@@ -653,18 +749,30 @@ func (p *parser) choice(t token) (node, error) {
 	if err != nil {
 		return nil, err
 	}
-	if err := p.need("THEN", "IF"); err != nil {
-		return nil, err
+	// Python writes the THEN as a colon, and the lines after it may follow
+	// with elif, else:, another if, or a last return (635.3).
+	python := p.take(":")
+	if !python {
+		if err := p.need("THEN", "IF"); err != nil {
+			return nil, err
+		}
 	}
 	yes, err := p.expression(0)
 	if err != nil {
 		return nil, err
 	}
 	n := &choose{cond: cond, yes: yes, no: &constant{}}
-	if p.take("ELSE") {
-		if n.no, err = p.expression(0); err != nil {
-			return nil, err
-		}
+	switch {
+	case p.take("ELIF"):
+		n.no, err = p.choice(t)
+	case p.take("ELSE"):
+		p.take(":")
+		n.no, err = p.expression(0)
+	case python && (p.is("IF") || p.is("RETURN")):
+		n.no, err = p.expression(0)
+	}
+	if err != nil {
+		return nil, err
 	}
 	return n, nil
 }
@@ -706,8 +814,24 @@ func (p *parser) cases(t token) (node, error) {
 	return last, nil
 }
 
+// Python's names for functions there already are (635.3). str(x) is x as text.
+var pythonFunctions = map[string]string{"len": "length", "float": "number", "int": "rounddown", "str": "str"}
+
 func (p *parser) call(t token) (node, error) {
 	name := strings.ToLower(t.text)
+	if as := pythonFunctions[name]; as == "str" {
+		p.next()
+		args, err := p.list(name)
+		if err != nil {
+			return nil, err
+		}
+		if len(args) != 1 {
+			return nil, errorAt(t, "str is written str(weight).")
+		}
+		return &pair{op: "&", a: args[0], b: &constant{}}, nil
+	} else if as != "" {
+		name = as
+	}
 	fn, ok := functions[name]
 	if !ok {
 		msg := fmt.Sprintf("There is no function “%s”.", clip(t.text, 30))

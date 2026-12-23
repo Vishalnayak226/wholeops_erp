@@ -49,6 +49,29 @@ Started as a static, client-side HTML dashboard. Brand/Style data lived in a moc
 > semicolon or colon and at 32 characters, so that part is read whole: "the till bill flows to its paper",
 > not "a refused page never prints tags twice". The Release click stops on a heading that breaks this (576.2).
 
+## 748. "make it dead easy": PIM import, export and value rules pick from plain lists, and logic can be written the Python way (2026-12-23, ask 635, items 635.1-635.3, 573.9, 611.2)
+
+- Owner: 'Pims transaformation is not easy. make it dead easy', 'import export logic', 'the cust logic also not easy to write in pims', 'in unbxd i hav seen python logic easy to write ... without any library'.
+- 635.1 Import Templates: Import a file above the list; the saved template that fits the file opens by itself, else a new one with unmatched columns marked.
+- 635.2 A How list over every template column and a value rule's Value and Only for (public/formula-box.js howBox); each choice writes the formula, Advanced shows it.
+- 635.3 internal/formula reads Python spellings: if/elif/else with colons and return, x if c else y, .upper() .title() .strip() .replace() .startswith() .endswith(), len/str/int/float, 'x' in y, is None, # notes; + joins text and still adds numbers. No library, no loops.
+- 573.9 (ask 634) Post all is offered on a first purchase that matches its PO when the item has its MRP.
+- 611.2 (ask 634) The ready check runs the ask's touched tests again on a fresh database.
+- No migration, no client data change. Ready check green except the tracker before these statuses.
+
+## 747. "keep the UPI QR - no UTR ask" - the UPI QR can skip the UTR (2026-12-23, ask 633; 633.1; engines/pos_upi_qr.go, engines/pos_tender_master.go, public/view-pos-customer.js, public/view-pos-extras.js)
+
+- New Point of Sale setting **Ask the UTR after the UPI QR** (Configuration › Point of Sale, on by default, so nothing changes until a client turns it off).
+- Off: a UPI tender that draws the till's QR asks no UTR - the QR shows with OK / Cancel, the Payment step has no Ref box for it, and bulk bills do not flag its missing reference. Card, and a UPI tender with no UPI ID, still follow the tender's own *Ask for a reference*.
+- Done at one point: StoreTenders marks such a tender no_utr with no reference, so every reader of the tender list follows. Edit bill now keeps a Ref box that already holds a reference, so an older bill's UTR is never blanked by a save.
+- Guides: user guide (UPI QR at the till) and admin guide (UPI QR at the till). Test: TestUPITenderQRPayee.
+
+## 746. "set the box to 514 bytes" - Guide keeps only words it needs, in 514 bytes (2026-12-22, ask 631; 631.7, 631.8; public/guide-called.json, public/guide-jobs.js, internal/webasset/guide_called_test.go)
+
+- **Never limits what people find** (631.8): the owner's Guide desk asks the in-app Guide's own reader (guide-know.js: same-meaning words, plurals, one slip) about every word in its box, and a word a screen's or button's own name already finds is not kept. Nine went (POS 'counter till billing', Cycle Count 'count stocktake', 'journal', 'login', 'stock'), so the box fell from 514 to 436 bytes and finds nothing less. A new word with no room is named on the Guide desk's Sync line.
+- **Fixed size** (631.4): TestGuideWordBoxStaysSmallAndTrue now holds the box at 514 bytes, its size on 2026-12-22, instead of 1 KB.
+- **Laptop** (631.7): the retired 3B model file deleted (1.9 GB); ~/dev-tools/llm is 64 MB. Guide commit 63db490 (private erp-guide repo).
+
 ## 745. "test all setting of erp" - Raise claim shows again; Setup lists drop a New that always failed (2026-12-22, ask 628; engines/currency.go, internal/server/handlers_core_doc_engine.go, error_catalog_extensions.go, public/view-oms.js, view-oms-freight.js, view-workflows.js, view-pim-value-rules.js)
 
 - App run 2 (0.57.0, report 2) found one more bug, item 628.14: Setup's plain list for Workflow, Workflow Task and PIM Value Rule offered New, and every save was refused as "not allowed for the current document status". They are made only on Settings → Workflows and PIM → Value rules (556.5, 556.6), so the plain list no longer offers New, and a save through the record API says where they are made (APPROV-0845, PIM-9411).

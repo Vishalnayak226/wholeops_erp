@@ -1,7 +1,8 @@
 // The help a formula box gives while it is typed (556.5, 556.6): names and
 // functions offered for the word being written, the place of a mistake marked,
 // and a name put where the cursor is. Used by Value Rules, Workflows and the
-// PIM templates.
+// PIM templates. howBox (635.2) puts plain choices over a box, so the usual
+// formulas are picked from lists instead of typed.
 // The language itself is the server's (internal/formula); nothing is worked
 // out here. Styles: formula-box.css.
 const esc = v => escapeHTMLText(v == null ? '' : String(v));
@@ -55,7 +56,7 @@ export function formulaBoxes(root, names, changed) {
   };
 
   function suggest(box) {
-    const { host, braces } = boxes.get(box), help = names();
+    const { host, braces } = boxes.get(box), help = !box.classList.contains('hidden') && names(); // hidden under a How choice
     const w = help && wordAt(box);
     const word = w ? w.word.replace('[', '').toLowerCase() : '';
     if (word.length < 2) { host.innerHTML = ''; return; }
@@ -130,5 +131,170 @@ export function formulaBoxes(root, names, changed) {
       }
       host.innerHTML = `<span>${esc(problem.message)}</span>${where}`;
     },
+  };
+}
+
+// ---- plain choices (635.2) ----------------------------------------------------
+// howBox puts a How list over one formula box. A choice writes its formula into
+// the box, so what is saved and checked is the formula it always was; a formula
+// none of the choices fits opens on Advanced, untouched. fields() gives the
+// names to pick from ({ name, label, group }). when: the box says which records
+// (Only for), not a value.
+const NAME = String.raw`(\[[^\]]+\]|[\p{L}_][\p{L}\p{N}_]*)`;
+const TEXT = String.raw`"((?:[^"]|"")*)"`;
+const said = s => `"${String(s).replace(/"/g, '""')}"`;
+const unsaid = s => s.slice(1, -1).replace(/""/g, '"');
+const bare = s => s.replace(/^\[|\]$/g, '');
+const isName = s => new RegExp(`^${NAME}$`, 'u').test(s);
+const isText = s => new RegExp(`^${TEXT}$`).test(s);
+const TESTS = [['=', 'is'], ['<>', 'is not'], ['CONTAINS', 'has'], ['STARTS WITH', 'starts with'], ['IS EMPTY', 'is empty'], ['IS NOT EMPTY', 'is filled'], ['>', 'over'], ['<', 'under']];
+const KINDS = {
+  value: [['copy', 'Copy'], ['text', 'Fixed text'], ['join', 'Join'], ['change', 'Change words'], ['case', 'Case'], ['round', 'Round'], ['first', 'First filled'], ['if', 'If'], ['advanced', 'Advanced']],
+  when: [['every', 'Every item'], ['test', 'When'], ['advanced', 'Advanced']],
+};
+
+function readTest(s) {
+  let m = s.match(new RegExp(`^${NAME}\\s+(IS NOT EMPTY|IS EMPTY)$`, 'iu'));
+  if (m) return { a: bare(m[1]), op: m[2].toUpperCase() };
+  m = s.match(new RegExp(`^${NAME}\\s*(=|<>|>|<|CONTAINS|STARTS WITH)\\s*(${TEXT}|-?\\d+(?:\\.\\d+)?)$`, 'iu'));
+  return m && { a: bare(m[1]), op: m[2].toUpperCase(), v: isText(m[3]) ? unsaid(m[3]) : m[3] };
+}
+function writeTest({ a, op = '=', v = '' }) {
+  if (!a) return '';
+  if (op.startsWith('IS')) return `${written(a)} ${op}`;
+  return `${written(a)} ${op} ${op === '>' || op === '<' ? Number(v) || 0 : said(v)}`;
+}
+// argsOf splits what is inside a call's brackets at its own commas.
+function argsOf(body) {
+  const out = [];
+  let depth = 0, quote = false, from = 0;
+  for (let i = 0; i < body.length; i++) {
+    const c = body[i];
+    if (c === '"') quote = !quote;
+    else if (quote) continue;
+    else if (c === '(' || c === '[') depth++;
+    else if (c === ')' || c === ']') depth--;
+    else if (c === ',' && !depth) { out.push(body.slice(from, i).trim()); from = i + 1; }
+  }
+  return out.concat(body.slice(from).trim());
+}
+
+export function readHow(text, when = false) {
+  const s = String(text || '').trim();
+  if (when) {
+    const t = s && readTest(s);
+    return !s ? { how: 'every' } : t ? { how: 'test', ...t } : { how: 'advanced' };
+  }
+  if (!s || isName(s)) return { how: 'copy', a: bare(s) };
+  if (isText(s)) return { how: 'text', t: unsaid(s) };
+  let m = s.match(new RegExp(`^IF\\s+(.+?)\\s+THEN\\s+${TEXT}\\s+ELSE\\s+${TEXT}$`, 'iu'));
+  const t = m && readTest(m[1]);
+  if (t) return { how: 'if', ...t, yes: m[2].replace(/""/g, '"'), no: m[3].replace(/""/g, '"') };
+  m = s.match(/^([a-z]+)\(([\s\S]*)\)$/i);
+  if (!m) return { how: 'advanced' };
+  const fn = m[1].toLowerCase(), args = argsOf(m[2]), [a = '', b = '', c = ''] = args;
+  if (fn === 'join' && args.length >= 2 && args.length <= 4 && isText(a) && args.slice(1).every(isName)) return { how: 'join', sep: unsaid(a), a: bare(b), b: bare(c), c: bare(args[3] || '') };
+  if (['title', 'upper', 'lower'].includes(fn) && args.length === 1 && isName(a)) return { how: 'case', a: bare(a), mode: fn };
+  if (fn === 'round' && args.length === 2 && isName(a) && /^-?\d$/.test(b)) return { how: 'round', a: bare(a), places: b };
+  if (fn === 'first' && isName(a) && args.length <= 3) {
+    const rest = args.slice(1), last = rest.length && isText(rest.at(-1)) ? rest.pop() : '';
+    if (rest.length <= 1 && rest.every(isName)) return { how: 'first', a: bare(a), b: bare(rest[0] || ''), t: last ? unsaid(last) : '' };
+  }
+  if (fn === 'switch' && args.length >= 4 && !(args.length % 2) && isName(a) && bare(args.at(-1)).toLowerCase() === bare(a).toLowerCase() && args.slice(1, -1).every(isText)) {
+    const words = [];
+    for (let i = 1; i < args.length - 1; i += 2) words.push(`${unsaid(args[i])} = ${unsaid(args[i + 1])}`);
+    return { how: 'change', a: bare(a), words: words.join('\n') };
+  }
+  return { how: 'advanced' };
+}
+
+// writeHow is the formula of a choice; null for Advanced (the box keeps its own).
+export function writeHow(h) {
+  const n = x => (x ? written(x) : '');
+  switch (h.how) {
+    case 'every': return '';
+    case 'test': return writeTest(h);
+    case 'copy': return n(h.a);
+    case 'text': return said(h.t || '');
+    case 'join': {
+      const list = [h.a, h.b, h.c].filter(Boolean).map(written);
+      return list.length ? `join(${said(h.sep ?? ' ')}, ${list.join(', ')})` : '';
+    }
+    case 'case': return h.a ? `${h.mode || 'title'}(${n(h.a)})` : '';
+    case 'round': return h.a ? `round(${n(h.a)}, ${h.places || 0})` : '';
+    case 'first': return h.a ? `first(${[h.a, h.b].filter(Boolean).map(written).join(', ')}${h.t ? `, ${said(h.t)}` : ''})` : '';
+    case 'change': {
+      const pairs = String(h.words || '').split('\n').map(l => l.split('=')).filter(p => p.length > 1 && p[0].trim())
+        .map(([from, ...to]) => `${said(from.trim())}, ${said(to.join('=').trim())}`);
+      return !h.a ? '' : pairs.length ? `switch(${n(h.a)}, ${pairs.join(', ')}, ${n(h.a)})` : n(h.a);
+    }
+    case 'if': {
+      const t = writeTest(h);
+      return t ? `IF ${t} THEN ${said(h.yes || '')} ELSE ${said(h.no || '')}` : '';
+    }
+  }
+  return null;
+}
+
+export function howBox(box, fields, { when = false } = {}) {
+  const el = document.createElement('div');
+  el.className = 'fx-how';
+  box.before(el);
+  let h = readHow(box.value, when);
+  const same = (x, y) => String(x).toLowerCase() === String(y).toLowerCase();
+  const pick = (key, aria) => {
+    const now = h[key] || '', list = fields() || [], groups = {};
+    list.forEach(f => (groups[f.group || ''] = groups[f.group || ''] || []).push(f));
+    const options = Object.entries(groups).map(([g, fs]) => {
+      const o = fs.map(f => `<option value="${esc(f.name)}"${now && same(f.name, now) ? ' selected' : ''}>${esc(f.label || f.name)}</option>`).join('');
+      return g ? `<optgroup label="${esc(g)}">${o}</optgroup>` : o;
+    }).join('');
+    const lost = now && !list.some(f => same(f.name, now)) ? `<option value="${esc(now)}" selected>${esc(now)}</option>` : '';
+    return `<select class="form-input" data-how="${key}" aria-label="${aria}"><option value="">${key === 'a' ? 'Choose' : 'None'}</option>${lost}${options}</select>`;
+  };
+  const type = (key, aria) => `<input class="form-input" data-how="${key}" value="${esc(h[key] ?? '')}" placeholder="${aria}" aria-label="${aria}" autocomplete="off">`;
+  const choose = (key, list, aria) => {
+    const now = h[key] ?? list[0][0];
+    const all = list.some(([v]) => v === now) ? list : list.concat([[now, now]]);
+    return `<select class="form-input" data-how="${key}" aria-label="${aria}">${all.map(([v, l]) => `<option value="${esc(v)}"${v === now ? ' selected' : ''}>${esc(l)}</option>`).join('')}</select>`;
+  };
+  const test = () => pick('a', 'Property') + choose('op', TESTS, 'Test') + (String(h.op || '').startsWith('IS') ? '' : type('v', 'Value'));
+  const parts = {
+    copy: () => pick('a', 'From'),
+    text: () => type('t', 'Text'),
+    join: () => pick('a', 'First') + pick('b', 'Second') + pick('c', 'Third') + choose('sep', [[' ', 'Space'], [', ', 'Comma'], [' - ', 'Dash'], [' | ', 'Bar'], ['', 'Nothing']], 'Between'),
+    change: () => pick('a', 'From') + `<textarea class="form-input" data-how="words" rows="3" placeholder="Gold = Yellow Gold" aria-label="Words">${esc(h.words || '')}</textarea>`,
+    case: () => pick('a', 'From') + choose('mode', [['title', 'Title Case'], ['upper', 'UPPER'], ['lower', 'lower']], 'Case'),
+    round: () => pick('a', 'From') + choose('places', [['0', 'Whole'], ['1', '1 decimal'], ['2', '2 decimals'], ['-1', 'Tens'], ['-2', 'Hundreds']], 'Round to'),
+    first: () => pick('a', 'First') + pick('b', 'Else') + type('t', 'Else text'),
+    if: () => test() + type('yes', 'Then') + type('no', 'Else'),
+    test,
+    every: () => '',
+    advanced: () => '',
+  };
+  function draw() {
+    el.innerHTML = `<select class="form-input fx-how-kind" data-how="how" aria-label="How">${KINDS[when ? 'when' : 'value'].map(([v, l]) =>
+      `<option value="${v}"${h.how === v ? ' selected' : ''}>${l}</option>`).join('')}</select>${parts[h.how]()}`;
+    box.classList.toggle('hidden', h.how !== 'advanced');
+  }
+  const read = () => el.querySelectorAll('[data-how]').forEach(x => { h[x.dataset.how] = x.value; });
+  function write() {
+    const text = writeHow(h);
+    if (text == null || text === box.value) return;
+    box.value = text;
+    box.dispatchEvent(new Event('input', { bubbles: true }));
+  }
+  el.addEventListener('change', e => {
+    if (!e.target.dataset.how) return;
+    const was = h.how, op = h.op;
+    read();
+    if (h.how !== was || h.op !== op) draw(); // a new choice keeps the property already picked
+    write();
+  });
+  el.addEventListener('input', e => { if (e.target.matches('input[data-how], textarea[data-how]')) { read(); write(); } });
+  draw();
+  return {
+    sync() { h = readHow(box.value, when); draw(); }, // after the page put a formula in the box
+    redraw() { read(); draw(); }, // the names to pick from changed
   };
 }
