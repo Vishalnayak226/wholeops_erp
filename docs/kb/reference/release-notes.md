@@ -19,9 +19,11 @@ applies_to: source registries; not release acceptance
 
 # Release notes
 
-Generated from `docs/project_ledger.md`'s own Stage sections - the newest **225** of **590** entries as of this build. Each excerpt is that section's own opening paragraph, not a rewritten summary, so it reads like an engineering build log because that is what it is. Older entries, and the full detail behind any entry, including what was verified and how, are in the ledger itself.
+Generated from `docs/project_ledger.md`'s own Stage sections - the newest **225** of **591** entries as of this build. Each excerpt is that section's own opening paragraph, not a rewritten summary, so it reads like an engineering build log because that is what it is. Older entries, and the full detail behind any entry, including what was verified and how, are in the ledger itself.
 
 ## 2026-12-23
+
+**"once all done, push and release" - 0.60.0 live on app and minn** *(ask 642; 642.1; release/)*
 
 **"revise pos screen" - The till shows the whole bill** *(ask 641; 641.1, 641.2; public/pos-bill-summary.js, public/view-pos.js, public/view-sales-history.js, engines/pos_bill_correct.go)*
 
@@ -538,6 +540,4 @@ The roadmap records the POS cancellation retry and legacy-bin Heal attribution f
 **"All recommended approved for 323.8 and 323.9" - stock that crosses legal entities books an intercompany sale and purchase at cost on each transfer receipt** *(engines + guides, ask 345; 323.8 Done, 323.9 closed with no build; not committed)*
 
 **"All recommended approved, build phase 2" - OMS hopping engine, phase 2: Best Score strategy, hop report, store scorecard** *(engines + guides, ask 343; 332.12-332.14 Done; not committed)*
-
-**"319.8 per business approved, build it" - a bin code names one bin in the business; a Heal renames the bins two stores share** *(engines + guides, ask 342; 319.8, 342.1-342.2 Done; 342.1 in 0.33.0 candidate 0d55c8f, the heal held with ask 346's data_healer.go)*
 

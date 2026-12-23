@@ -49,6 +49,11 @@ Started as a static, client-side HTML dashboard. Brand/Style data lived in a moc
 > semicolon or colon and at 32 characters, so that part is read whole: "the till bill flows to its paper",
 > not "a refused page never prints tags twice". The Release click stops on a heading that breaks this (576.2).
 
+## 754. "once all done, push and release" - 0.60.0 live on app and minn (2026-12-23, ask 642; 642.1; release/)
+
+- 0.60.0 (4893c48) shipped asks 637 (a store switch keeps an open till), 638 and 640 (an MRP change reprices the stock and its lot stickers), 639 (bulk MRP change, stickers store by store, resumable runs) and 641 (the till shows the whole bill).
+- One new table (sticker_print_runs); no client data changed. After the deploy, minn runs the Heal *MRP changes reach the stock* for its 3 older lots.
+
 ## 753. "revise pos screen" - The till shows the whole bill (2026-12-23, ask 641; 641.1, 641.2; public/pos-bill-summary.js, public/view-pos.js, public/view-sales-history.js, engines/pos_bill_correct.go)
 
 - While you bill, the line under the Total shows items at list price, item discount, bill discount, offers, charges, round off, points, gift card, exchange, advance and the GST inside (641.1).
