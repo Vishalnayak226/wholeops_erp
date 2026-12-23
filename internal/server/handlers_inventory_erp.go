@@ -119,6 +119,25 @@ func handleCreateMRPChange(w http.ResponseWriter, r *http.Request) {
 	_ = json.NewEncoder(w).Encode(out)
 }
 
+// handleDraftMRPChangeLines (639.1, 639.2) turns an uploaded file or a stock
+// document into a new MRP change's lines; it saves nothing.
+func handleDraftMRPChangeLines(w http.ResponseWriter, r *http.Request) {
+	if !requireCreate(w, r, engines.MRPChangeDoctype) {
+		return
+	}
+	var req engines.MRPChangeLinesInput
+	if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, 2<<20)).Decode(&req); err != nil {
+		writeAPIErrorGeneric(w, r, http.StatusUnprocessableEntity, "Invalid request payload")
+		return
+	}
+	out, err := engines.DraftMRPChangeLines(r.Header.Get("Resolved-Tenant-ID"), req)
+	if err != nil {
+		writeEngineError(w, r, err, http.StatusUnprocessableEntity)
+		return
+	}
+	_ = json.NewEncoder(w).Encode(out)
+}
+
 // handleCancelMRPChange withdraws a change that has not started yet.
 func handleCancelMRPChange(w http.ResponseWriter, r *http.Request) {
 	if !requireCreate(w, r, engines.MRPChangeDoctype) {

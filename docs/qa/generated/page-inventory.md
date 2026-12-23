@@ -13,8 +13,8 @@ Stage 135.5. Each front-end file, the screens the shell routes to it, and each A
 |---|---|
 | Front-end files with screens or API calls | 181 |
 | Screens in the shell registry | 100 |
-| File-to-route actions | 1682 |
-| Registered `/api` routes | 1324 |
+| File-to-route actions | 1686 |
+| Registered `/api` routes | 1328 |
 | Routes no front-end file calls | 248 |
 | Calls matching no route | 6 |
 | Routes no test reaches | 145 |
@@ -56,7 +56,7 @@ Owners: Shared contract across M01–M30. Live inspection: not recorded.
 | ANY | `/api/v1/doc/{doctype}/{id}` | `handleGenericDoc` |  | signed-in: doc.default | every signed-in role | `SupplierCodeForUser`, `ModuleForDoctype` +109 | `internal/server/action_only_status_test.go` +233 |
 | ANY | `/api/v1/doc/{doctype}` | `handleGenericDoc` |  | signed-in: doc.default | every signed-in role | `SupplierCodeForUser`, `ModuleForDoctype` +109 | `internal/server/action_only_status_test.go` +235 |
 | GET | `/api/v1/grn-steps` | `handleGRNStepsInbox` | procurement | signed-in: procurement.default | every signed-in role | `GRNStepAllowed`, `ListGRNInbox` +1 | `internal/server/task_tracking_test.go` +12 |
-| GET | `/api/v1/heals` | `handleListHeals` |  | signed-in: master.data-healer | every signed-in role | `ListHealsQuick`, `ListHeals` +1 | `internal/server/handlers_data_healer_test.go` +12 |
+| GET | `/api/v1/heals` | `handleListHeals` |  | signed-in: master.data-healer | every signed-in role | `ListHealsQuick`, `ListHeals` +1 | `internal/server/handlers_data_healer_test.go` +13 |
 | GET | `/api/v1/health` | `handleHealth` |  | public: health.default | anyone | - | `internal/server/pool_exhaustion_49105_test.go` +1 |
 | GET | `/api/v1/images` | `handleListOwnerImages` |  | signed-in: images.default | every signed-in role | `ImageOwnerDoctype`, `ItemImagesOrDesign` +1 | `internal/server/task_tracking_test.go` +2 |
 | POST | `/api/v1/images` | `handleUploadOwnerImage` |  | signed-in: images.default | every signed-in role | `ImageOwnerDoctype`, `SaveOwnerImage` | `internal/server/task_tracking_test.go` +3 |
@@ -78,7 +78,7 @@ Owners: Shared contract across M01–M30. Live inspection: not recorded.
 | POST | `/api/v1/meta/doctypes` | `handleSaveDocType` |  | signed-in: meta.default | every signed-in role | `SaveDocType` | `internal/server/admin_password_reset_test.go` +7 |
 | GET | `/api/v1/meta/field-formats` | `handleFieldFormats` |  | signed-in: meta.default | every signed-in role | `FieldFormatSpecsFor`, `TenantPhoneCountry` +1 | `internal/server/screen_burst_test.go` +4 |
 | POST | `/api/v1/orders` | `handleCreateSalesOrder` | oms | signed-in: oms.default | every signed-in role | `FindSalesOrderByChannelRef`, `CreateSalesOrder` +1 | `internal/server/ai_access_stage148_37_test.go` +20 |
-| POST | `/api/v1/pos/offline-heartbeat` | `handlePOSOfflineHeartbeat` |  | signed-in: pos.default | every signed-in role | `GetOpenSessionForCashier`, `RecordOfflineHeartbeat` | `engines/till_cash_test.go` |
+| POST | `/api/v1/pos/offline-heartbeat` | `handlePOSOfflineHeartbeat` |  | signed-in: pos.default | every signed-in role | `GetOpenSessionForCashier`, `RecordOfflineHeartbeat` | `engines/store_access_test.go` +1 |
 | POST | `/api/v1/pos/till-series` | `handlePOSTillSeries` |  | signed-in: pos.default | every signed-in role | `UserStoreAccess`, `ValidateUserMayWorkAt` +1 | `engines/pos_till_series_test.go` +1 |
 | ANY | `/api/v1/prefix` | `handlePrefix` |  | signed-in: prefix.default | every signed-in role | `ListNumberSeries`, `SaveNumberSeries` | `internal/server/task_tracking_test.go` +3 |
 | GET | `/api/v1/ready` | `handleReadiness` |  | public: health.default | anyone | - | `internal/server/task_tracking_test.go` |
@@ -253,7 +253,7 @@ Owners: not in the plan's table. Live inspection: not recorded.
 |---|---|---|---|---|---|---|---|
 | GET | `/api/v1/print/agent/log` | `handleAgentPrintLog` | stickers | signed-in: stickers.default | every signed-in role | `GetPrintJobLog`, `MarkStickerPrint` +1 | `engines/failure_modes_test.go` +2 |
 | POST | `/api/v1/print/agent/log` | `handleAgentPrintLog` | stickers | signed-in: stickers.default | every signed-in role | `GetPrintJobLog`, `MarkStickerPrint` +1 | `engines/failure_modes_test.go` +2 |
-| POST | `/api/v1/print/agent/payload` | `handleAgentPrintPayload` | stickers | signed-in: stickers.default | every signed-in role | `ListAgentPrinters`, `PrintKindForJob` +12 | `internal/server/request_envelope_test.go` +10 |
+| POST | `/api/v1/print/agent/payload` | `handleAgentPrintPayload` | stickers | signed-in: stickers.default | every signed-in role | `ListAgentPrinters`, `PrintKindForJob` +12 | `internal/server/request_envelope_test.go` +11 |
 
 ### `public/print-agent.js`
 
@@ -978,9 +978,9 @@ Owners: not in the plan's table. Live inspection: not recorded.
 |---|---|---|---|---|---|---|---|
 | POST | `/api/v1/heals/past-names/apply` | `handlePastRenameApply` |  | admin: master.data-healer | Super Admin, Admin | `PastRenameApply` | `internal/server/handlers_data_healer_test.go` +1 |
 | POST | `/api/v1/heals/past-names/preview` | `handlePastRenamePreview` |  | admin: master.data-healer | Super Admin, Admin | `PastRenamePreviewFor` | `internal/server/handlers_data_healer_test.go` +1 |
-| GET | `/api/v1/heals/{id}/records` | `handleHealRecords` |  | signed-in: master.data-healer | every signed-in role | `HealRecords` | `internal/server/handlers_data_healer_test.go` +10 |
-| POST | `/api/v1/heals/{id}/run` | `handleRunHeal` |  | signed-in: master.data-healer | every signed-in role | `RunHeal` | `internal/server/handlers_data_healer_test.go` +10 |
-| GET | `/api/v1/heals` | `handleListHeals` |  | signed-in: master.data-healer | every signed-in role | `ListHealsQuick`, `ListHeals` +1 | `internal/server/handlers_data_healer_test.go` +12 |
+| GET | `/api/v1/heals/{id}/records` | `handleHealRecords` |  | signed-in: master.data-healer | every signed-in role | `HealRecords` | `internal/server/handlers_data_healer_test.go` +11 |
+| POST | `/api/v1/heals/{id}/run` | `handleRunHeal` |  | signed-in: master.data-healer | every signed-in role | `RunHeal` | `internal/server/handlers_data_healer_test.go` +11 |
+| GET | `/api/v1/heals` | `handleListHeals` |  | signed-in: master.data-healer | every signed-in role | `ListHealsQuick`, `ListHeals` +1 | `internal/server/handlers_data_healer_test.go` +13 |
 
 ### `public/view-data-quality.js`
 
@@ -1377,7 +1377,7 @@ Owners: not in the plan's table. Live inspection: not recorded.
 | GET | `/api/v1/day-end` | `handleDayEnd` |  | signed-in: approval.default | every signed-in role | `UserStoreAccess`, `LoadDayEnd` | `internal/server/task_tracking_test.go` +2 |
 | GET | `/api/v1/doc-find` | `handleDocFind` |  | signed-in: doc.default | every signed-in role | - | `internal/server/doc_find_test.go` +2 |
 | GET | `/api/v1/grn-steps` | `handleGRNStepsInbox` | procurement | signed-in: procurement.default | every signed-in role | `GRNStepAllowed`, `ListGRNInbox` +1 | `internal/server/task_tracking_test.go` +12 |
-| GET | `/api/v1/heals` | `handleListHeals` |  | signed-in: master.data-healer | every signed-in role | `ListHealsQuick`, `ListHeals` +1 | `internal/server/handlers_data_healer_test.go` +12 |
+| GET | `/api/v1/heals` | `handleListHeals` |  | signed-in: master.data-healer | every signed-in role | `ListHealsQuick`, `ListHeals` +1 | `internal/server/handlers_data_healer_test.go` +13 |
 | GET | `/api/v1/health` | `handleHealth` |  | public: health.default | anyone | - | `internal/server/pool_exhaustion_49105_test.go` +1 |
 | GET | `/api/v1/images` | `handleListOwnerImages` |  | signed-in: images.default | every signed-in role | `ImageOwnerDoctype`, `ItemImagesOrDesign` +1 | `internal/server/task_tracking_test.go` +2 |
 | POST | `/api/v1/images` | `handleUploadOwnerImage` |  | signed-in: images.default | every signed-in role | `ImageOwnerDoctype`, `SaveOwnerImage` | `internal/server/task_tracking_test.go` +3 |
@@ -1461,8 +1461,9 @@ Owners: M07, M10, M20. Live inspection: not recorded.
 | POST | `/api/v1/inventory/material-requests/{id}/issue` | `handleIssueMaterial` | inventory | signed-in: inventory.default | every signed-in role | `IssueMaterial` | `internal/server/inventory_material_issue_access_test.go` +2 |
 | POST | `/api/v1/inventory/material-requests/{id}/return` | `handleReturnMaterial` | inventory | signed-in: inventory.default | every signed-in role | `ReturnMaterial`, `DocumentNumber` | `engines/customer_reference_test.go` +2 |
 | POST | `/api/v1/inventory/material-requests` | `handleCreateMaterialRequest` | inventory | signed-in: inventory.default | every signed-in role | `CreateMaterialRequest`, `DocumentNumber` | `engines/customer_reference_test.go` +2 |
+| POST | `/api/v1/inventory/mrp-changes/lines/resolve` | `handleDraftMRPChangeLines` | inventory | signed-in: inventory.default | every signed-in role | `DraftMRPChangeLines` | `engines/inventory_mrp_change_lines_test.go` |
 | POST | `/api/v1/inventory/mrp-changes/{id}/cancel` | `handleCancelMRPChange` | inventory | signed-in: inventory.default | every signed-in role | `CancelMRPChange` | `engines/inventory_test.go` |
-| POST | `/api/v1/inventory/mrp-changes` | `handleCreateMRPChange` | inventory | signed-in: inventory.default | every signed-in role | `CreateMRPChange`, `DocumentNumber` | `engines/customer_reference_test.go` +2 |
+| POST | `/api/v1/inventory/mrp-changes` | `handleCreateMRPChange` | inventory | signed-in: inventory.default | every signed-in role | `CreateMRPChange`, `DocumentNumber` | `engines/customer_reference_test.go` +4 |
 | GET | `/api/v1/reports/run/{id}` | `handleRunReport` | reports | signed-in: reports.default | every signed-in role | `WithReportPage`, `RunReportWithControlTotals` +5 | `internal/server/module_manifest_test.go` +18 |
 
 ### `public/view-inventory-planning.js`
@@ -1502,7 +1503,7 @@ Owners: M02, M14. Live inspection: not recorded.
 | PUT | `/api/v1/inventory/item-setup/fields` | `handleSaveItemFieldRules` |  | signed-in: doc.default | every signed-in role | `SaveItemFieldRules`, `ItemFieldRules` | `engines/item_master_test.go` |
 | GET | `/api/v1/inventory/item-setup` | `handleGetItemSetup` |  | signed-in: doc.default | every signed-in role | `PreviewItemName`, `PreviewItemAlias` +3 | `engines/item_alias_test.go` +1 |
 | POST | `/api/v1/inventory/material-requests` | `handleCreateMaterialRequest` | inventory | signed-in: inventory.default | every signed-in role | `CreateMaterialRequest`, `DocumentNumber` | `engines/customer_reference_test.go` +2 |
-| POST | `/api/v1/inventory/mrp-changes` | `handleCreateMRPChange` | inventory | signed-in: inventory.default | every signed-in role | `CreateMRPChange`, `DocumentNumber` | `engines/customer_reference_test.go` +2 |
+| POST | `/api/v1/inventory/mrp-changes` | `handleCreateMRPChange` | inventory | signed-in: inventory.default | every signed-in role | `CreateMRPChange`, `DocumentNumber` | `engines/customer_reference_test.go` +4 |
 | GET | `/api/v1/inventory/piece-holds` | `handleListPieceHolds` | inventory | signed-in: inventory.default | every signed-in role | `GetSettingBool`, `ListPieceHolds` | `engines/import_migration_test.go` +11 |
 | POST | `/api/v1/inventory/piece-holds` | `handlePlacePieceHold` | inventory | signed-in: inventory.default | every signed-in role | `GetSerial`, `PlacePieceHold` | `engines/piece_hold_stage148_41_test.go` +2 |
 | GET | `/api/v1/inventory/stock` | `handleInventoryStock` | inventory | signed-in: inventory.default | every signed-in role | `GetSettingInt`, `InventoryStockPage` | `internal/server/inventory_stock_test.go` +9 |
@@ -2277,10 +2278,13 @@ Owners: M27. Live inspection: not recorded.
 | ANY | `/api/v1/doc/{doctype}/{id}` | `handleGenericDoc` |  | signed-in: doc.default | every signed-in role | `SupplierCodeForUser`, `ModuleForDoctype` +109 | `internal/server/action_only_status_test.go` +233 |
 | ANY | `/api/v1/doc/{doctype}` | `handleGenericDoc` |  | signed-in: doc.default | every signed-in role | `SupplierCodeForUser`, `ModuleForDoctype` +109 | `internal/server/action_only_status_test.go` +235 |
 | GET | `/api/v1/print/agent/printers` | `handleAgentPrinters` | stickers | signed-in: stickers.default | every signed-in role | `ListAgentPrinters` | `engines/data_healer_printer_name_test.go` +2 |
-| GET | `/api/v1/stickers/documents` | `handleStickerSourceDocs` | stickers | signed-in: stickers.default | every signed-in role | `DoctypeIsTransaction`, `SearchStickerSourceDocs` | `engines/gate_entry_test.go` +3 |
+| GET | `/api/v1/stickers/documents` | `handleStickerSourceDocs` | stickers | signed-in: stickers.default | every signed-in role | `DoctypeIsTransaction`, `SearchStickerSourceDocs` | `engines/gate_entry_test.go` +4 |
 | GET | `/api/v1/stickers/history` | `handlePrintHistory` | stickers | signed-in: stickers.default | every signed-in role | `GetPrintHistory` | `engines/print_agent_version_test.go` +2 |
 | GET | `/api/v1/stickers/preview` | `handlePreviewStickers` | stickers | signed-in: stickers.default | every signed-in role | `PreviewDocumentStickerLines` | `engines/sticker_document_source_test.go` |
-| POST | `/api/v1/stickers/print` | `handlePrintStickers` | stickers | signed-in: stickers.default | every signed-in role | `PrintStickersForDocument`, `SKUSelections` +2 | `engines/print_agent_version_test.go` +4 |
+| POST | `/api/v1/stickers/print` | `handlePrintStickers` | stickers | signed-in: stickers.default | every signed-in role | `PrintStickersForDocument`, `SKUSelections` +2 | `engines/inventory_mrp_change_lines_test.go` +5 |
+| POST | `/api/v1/stickers/runs/{key}/discard` | `handleDiscardStickerRun` | stickers | signed-in: stickers.default | every signed-in role | `DiscardStickerRun` | `engines/sticker_print_runs_test.go` |
+| GET | `/api/v1/stickers/runs` | `handleOpenStickerRuns` | stickers | signed-in: stickers.default | every signed-in role | `OpenStickerRuns` | `engines/sticker_print_runs_test.go` |
+| POST | `/api/v1/stickers/runs` | `handleSaveStickerRun` | stickers | signed-in: stickers.default | every signed-in role | `SaveStickerRunProgress` | `engines/sticker_print_runs_test.go` |
 
 ### `public/view-privacy-requests.js`
 
@@ -3031,7 +3035,7 @@ Owners: not in the plan's table. Live inspection: not recorded.
 | GET | `/api/v1/workflows` | `handleWorkflows` |  | signed-in: approval.default | every signed-in role | `ListWorkflows` | `internal/server/task_tracking_test.go` +2 |
 | POST | `/api/v1/workflows` | `handleWorkflowSave` |  | signed-in: approval.default | every signed-in role | `SaveWorkflow` | `internal/server/task_tracking_test.go` +2 |
 
-No screen and no API call: `api-claim.js`, `api-docs-viewer.js`, `api-docs.js`, `api-key-once.js`, `caret-list.js`, `charts.js`, `client-bill-print.js`, `db.js`, `failed-reads.js`, `formula-box.js`, `guide-act.js`, `guide-answer.js`, `guide-know.js`, `guide-read.js`, `guide-spell.js`, `guide-type.js`, `guide-why.js`, `image-viewer.js`, `one-press.js`, `photo-lighten.js`, `print-align.js`, `print-pdf.js`, `row-actions.js`, `shell-nav.js`, `shell-quick.js`, `shell-steady.js`, `store/sw.js`, `templates-page.js`, `theme-boot.js`, `view-api-access-grid.js`, `view-crm-messaging.js`, `view-crm-sales.js`, `view-crm-service.js`, `view-document-links.js`, `view-help-steps.js`.
+No screen and no API call: `api-claim.js`, `api-docs-viewer.js`, `api-docs.js`, `api-key-once.js`, `caret-list.js`, `charts.js`, `client-bill-print.js`, `db.js`, `failed-reads.js`, `formula-box.js`, `guide-act.js`, `guide-answer.js`, `guide-know.js`, `guide-read.js`, `guide-spell.js`, `guide-type.js`, `guide-why.js`, `image-viewer.js`, `one-press.js`, `photo-lighten.js`, `pos-bill-summary.js`, `print-align.js`, `print-pdf.js`, `row-actions.js`, `shell-nav.js`, `shell-quick.js`, `shell-steady.js`, `sticker-run.js`, `store/sw.js`, `templates-page.js`, `theme-boot.js`, `view-api-access-grid.js`, `view-crm-messaging.js`, `view-crm-sales.js`, `view-crm-service.js`, `view-document-links.js`, `view-help-steps.js`.
 
 ## Screens missing an owner or a help article
 
@@ -3336,7 +3340,7 @@ Integration, device, webhook or customer-link routes, calls built in a way the s
 | GET | `/api/v1/print/qz/certificate` | `handleAgentCertificate` | stickers | signed-in: stickers.default | every signed-in role | `AgentCertificatePEM` | `engines/print_agent_test.go` |
 | GET | `/api/v1/print/qz/log` | `handleAgentPrintLog` | stickers | signed-in: stickers.default | every signed-in role | `GetPrintJobLog`, `MarkStickerPrint` +1 | `engines/failure_modes_test.go` +2 |
 | POST | `/api/v1/print/qz/log` | `handleAgentPrintLog` | stickers | signed-in: stickers.default | every signed-in role | `GetPrintJobLog`, `MarkStickerPrint` +1 | `engines/failure_modes_test.go` +2 |
-| POST | `/api/v1/print/qz/payload` | `handleAgentPrintPayload` | stickers | signed-in: stickers.default | every signed-in role | `ListAgentPrinters`, `PrintKindForJob` +12 | `engines/customer_reference_test.go` +9 |
+| POST | `/api/v1/print/qz/payload` | `handleAgentPrintPayload` | stickers | signed-in: stickers.default | every signed-in role | `ListAgentPrinters`, `PrintKindForJob` +12 | `engines/customer_reference_test.go` +10 |
 | GET | `/api/v1/print/qz/printers` | `handleAgentPrinters` | stickers | signed-in: stickers.default | every signed-in role | `ListAgentPrinters` | `engines/data_healer_printer_name_test.go` +2 |
 | POST | `/api/v1/print/qz/sign` | `handleAgentSign` | stickers | signed-in: stickers.default | every signed-in role | `AgentSignRequest` | `engines/print_agent_test.go` |
 | GET | `/api/v1/procurement/purchase-jobs/{id}` | `handleGetPurchaseJob` | procurement | signed-in: procurement.default | every signed-in role | `GetPurchaseJob` | `engines/procurement_purchase_to_store_test.go` +1 |

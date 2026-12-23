@@ -145,6 +145,7 @@ var tenantResetClear = map[string]string{
 	"reconciliation_results":            "reconciliation check results",             // Stage 130.16
 	"wave_pick_confirmations":           "wave pick confirmations",                  // Stage 130.13
 	"sticker_print_log":                 "sticker print history",
+	"sticker_print_runs":                "sticker runs left to resume (639.4)",
 	"pim_publish_log":                   "product publishing history",
 	"pim_publish_queue":                 "product publishing queue",
 	"product_content_versions":          "product content history",

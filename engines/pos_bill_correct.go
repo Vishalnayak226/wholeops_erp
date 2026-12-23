@@ -108,8 +108,25 @@ type BillCorrectionState struct {
 	Corrections int                  `json:"corrections"`
 	Can         bool                 `json:"can"`
 	Why         string               `json:"why,omitempty"`
+	// 641.2: the bill as it was settled, for the Sales History breakdown
+	// (public/pos-bill-summary.js storedBillParts).
+	Breakdown map[string]interface{} `json:"breakdown,omitempty"`
 	// 595.5 (pos_bill_replace.go): what Fix items or discount and Bill again need.
 	BillAgain
+}
+
+// billBreakdownFor is what a saved bill keeps of how its total was reached:
+// its lines at sale and list price (not_stocked marks a charge), the offers,
+// the GST split, the round off and what each kind of tender paid - points,
+// gift card, exchange, advance and store credit by name (cartTenderTotals).
+func billBreakdownFor(data map[string]interface{}) map[string]interface{} {
+	out := map[string]interface{}{"paid_by_kind": cartTenderTotals(data)}
+	for _, k := range []string{"items", "applied_offers", "gst_breakdown", "round_off", "redeem_points", "reference_subtotal", "item_discount", "bill_discount", "offer_discount"} {
+		if v, ok := data[k]; ok {
+			out[k] = v
+		}
+	}
+	return out
 }
 
 // BillCorrectionResult says what a correction changed.
@@ -305,6 +322,7 @@ func POSBillCorrectionStateFor(tenantID, role, user, id string) (*BillCorrection
 		return nil, err
 	}
 	st.Can, st.Why = why == "", why
+	st.Breakdown = billBreakdownFor(data)
 	st.BillAgain = billAgainFor(tenantID, role, id, data)
 	return st, nil
 }

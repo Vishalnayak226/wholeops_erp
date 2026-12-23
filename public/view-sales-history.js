@@ -236,6 +236,16 @@ async function openSalesHistoryRow(row, push = true) {
     const res = await window.apiFetch(`/api/v1/pos/${kind}/${encodeURIComponent(row.id)}/correction`);
     lines.edit = res && res.ok ? (await res.json()) || null : null;
   }
+  // 641.2: a store bill's breakdown, the rows the till showed while it was made.
+  const saved = lines && !lines.ret && lines.edit && lines.edit.breakdown;
+  if (saved) {
+    try {
+      const m = await import('./pos-bill-summary.js' + V);
+      const parts = lines.edit.parts || [];
+      lines.bill = m.billListHTML(m.billBreakdown(m.storedBillParts(saved)), esc,
+        { totalLabel: parts.length ? `Paid · ${parts.map(p => p.name || p.mode).join(' + ')}` : 'Paid', total: lines.edit.money_due });
+    } catch (e) { /* the page still shows the bill without it */ }
+  }
   if (slhOpen === row && document.getElementById('slh-bill')) document.getElementById('slh-bill').innerHTML = billHTML(row, lines);
 }
 
@@ -295,6 +305,7 @@ function billHTML(r, lines) {
       ${discTypes(r.discount_types).map(([label, v]) => fact(esc(label), disc(v))).join('')}
       ${fact(isReturn ? 'Return value' : 'Total', esc(money(r.total)))}
     </div>
+    ${lines && lines.bill ? `<div class="table-panel pos-bill-panel">${lines.bill}</div>` : ''}
     ${table}
     <div id="slh-error" class="hidden s-b9cceb" role="alert"></div>
     <div class="s-b9b7b5">

@@ -29,6 +29,7 @@ const POS_ICON_EDIT = '<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L
 
 // Stage 85.E6: the GST split of the last server quote, for the bar.
 let posGST = null;
+let posBillParts = null; // 641.1: what the till last drew its breakdown from
 // Stage 85.E7: the cashier's reason for a discount over the limit.
 let posDiscountReason = '';
 
@@ -80,10 +81,6 @@ function renderPOSView(container) {
       </div>
       <div class="txn-sum txn-main-only">
         <span id="pos-rule-row" class="hidden pos-rule-row"></span>
-        <span id="pos-tax-row" class="hidden"></span>
-        <span id="pos-loyalty-discount-row" class="hidden"></span>
-        <span id="pos-giftcard-row" class="hidden"></span>
-        <span id="pos-advance-row" class="hidden"></span>
         <span id="pos-change-due" class="hidden"></span>
         <span class="txn-total">Total <span id="pos-cart-total">0.00</span></span>
       </div>
@@ -91,6 +88,10 @@ function renderPOSView(container) {
         <button class="btn btn-primary" id="pos-checkout-btn">Complete Sale</button>
       </div>
     </div>
+    <!-- 641.1: the bill's breakdown while it is made, under the total - items
+         at list price, each discount, charges, round off, what pays part of it
+         and the GST inside (pos-bill-summary.js; the tax cell is #pos-tax-row). -->
+    <div id="pos-bill-sum" class="pos-bill-sum txn-main-only hidden"></div>
 
     <div id="pos-sale-pane" class="txn-pane" data-pane="sale">
     <!-- Stage 53.10: the frozen completed bill, in place of the till until it
@@ -904,61 +905,49 @@ function renderPOSCartTable(skipQuote) {
   });
   if (posCart.length || body.dataset.thumbZoom) posExtras().then(m => m.posLoadLineThumbs(body, posThumbs)).catch(() => {});
 
-  // Stage 30.2.5: a redemption on this cart is shown as its own line and
-  // subtracted from the total the cashier reads out. 73.1.5: what the points
-  // are worth, and the cap, come from the quote - never 1 point = Rs 1 here.
-  const redeemRow = document.getElementById('pos-loyalty-discount-row');
+  // Stage 30.2.5: a redemption on this cart comes off the total the cashier
+  // reads out. 73.1.5: what the points are worth, and the cap, come from the
+  // quote - never 1 point = Rs 1 here.
   const pointsValue = posRedeemPoints && posLoyalty ? Number(posLoyalty.value) || 0 : 0;
-  if (redeemRow) {
-    redeemRow.textContent = pointsValue ? `Loyalty: -${pointsValue.toFixed(2)} (${posRedeemPoints} pt)` : '';
-    redeemRow.classList.toggle('hidden', !pointsValue);
-  }
 
   // Stage 94.15: the bill is paid to the whole rupee, rounded exactly as the
   // server's quote rounds it.
   const bill = Math.max(0, Math.round((total - posOfferDiscount) * 100) / 100);
   const roundOff = Math.round((Math.round(bill) - bill) * 100) / 100;
 
-  // Stage 85.E6 (77.12): the bar carries the tax split of the server's quote
-  // and the round off, beside the total. 387.1: no discounts here - the
-  // Savings panel is the one place a discount shows.
-  const taxRow = document.getElementById('pos-tax-row');
   // The lines' own cuts below list price, for the Savings panel's Item discounts.
   const itemDisc = posCart.reduce((s, l) => s + Math.max(0, (Number(l.referencePrice) || 0) - (Number(l.salePrice) || 0)) * (Number(l.qty) || 0), 0);
-  if (taxRow) {
-    const g = posCart.length ? posGST : null;
-    const parts = [];
-    // 215.3: a B2B bill shipped to another state says where it is supplied.
-    if (g && g.interstate && g.igst) parts.push(`IGST ${Number(g.igst).toFixed(2)}${g.place_of_supply ? ` · to ${posStateName(g.place_of_supply)}` : ''}`);
-    if (g && !g.interstate && (g.cgst || g.sgst)) parts.push(`CGST ${Number(g.cgst).toFixed(2)} · SGST ${Number(g.sgst).toFixed(2)}`);
-    if (roundOff) parts.push(`Round off ${roundOff > 0 ? '+' : ''}${roundOff.toFixed(2)}`);
-    taxRow.textContent = parts.join(' · ');
-    taxRow.classList.toggle('hidden', !parts.length);
-  }
   // Stage 72.8: gift cards paying the bill come off what is still due.
   const giftPaid = posGiftCardTenders.reduce((s, g) => s + g.amount, 0);
-  const giftRow = document.getElementById('pos-giftcard-row');
-  if (giftRow) {
-    giftRow.textContent = giftPaid > 0 ? `Gift card: -${giftPaid.toFixed(2)} (${posGiftCardTenders.map(g => g.card).join(', ')})` : '';
-    giftRow.classList.toggle('hidden', !(giftPaid > 0));
-  }
   const due = bill + roundOff - pointsValue - giftPaid;
+  // 73.2.6: the breakdown shows the exchange credit; this says only what goes back.
   const exRow = document.getElementById('pos-exchange-row');
-  if (exRow && posExchange) exRow.textContent = `Exchange credit: -${posExchange.amount.toFixed(2)}${posExchange.amount > due ? ` (${(posExchange.amount - due).toFixed(2)} back to the customer)` : ''}`;
+  if (exRow && posExchange) exRow.textContent = posExchange.amount > due ? `${(posExchange.amount - due).toFixed(2)} back to the customer` : '';
   // Stage 85.D3: the customer's advance pays next; the bar keeps the bill's
   // value (for the high-value rules) and what is due before the advance.
   const totalEl = document.getElementById('pos-cart-total');
   const beforeAdvance = Math.max(0, due - (posExchange ? posExchange.amount : 0));
   const advances = posCustomerRef ? posCustomerRef.posAdvanceApplied(beforeAdvance) : [];
   const advanceUsed = advances.reduce((s, a) => s + a.amount, 0);
-  const advRow = document.getElementById('pos-advance-row');
-  if (advRow) {
-    advRow.textContent = advanceUsed > 0 ? `Advance / credit: -${advanceUsed.toFixed(2)}` : '';
-    advRow.classList.toggle('hidden', !(advanceUsed > 0));
-  }
   totalEl.dataset.gross = (bill + roundOff).toFixed(2);
   totalEl.dataset.beforeAdvance = beforeAdvance.toFixed(2);
   totalEl.textContent = Math.max(0, beforeAdvance - advanceUsed).toFixed(2);
+  // 641.1: the breakdown under the total, from the same figures. Stage 85.E6
+  // and 215.3: its tax cell is the quote's split, IGST naming where it goes.
+  const paid = [{ key: 'points', label: `Points (${posRedeemPoints})`, amount: pointsValue },
+    ...posGiftCardTenders.map(g => ({ key: 'gift', label: `Gift card ${g.card}`, amount: g.amount })),
+    { key: 'exchange', label: 'Exchange credit', amount: posExchange ? posExchange.amount : 0 },
+    { key: 'advance', label: 'Advance / credit', amount: advanceUsed }];
+  // Stage 72: a line kept off the customer's bill is kept out of it here too.
+  posBillParts = { lines: posCart.filter(l => !(l.billMode === 'HIDDEN_INTERNAL' && !(Number(l.salePrice) > 0)))
+    .map(l => ({ qty: l.qty, price: l.salePrice, ref: l.referencePrice, charge: !!l.notStocked })),
+    offers: posAppliedOffers, gst: posCart.length ? posGST : null, roundOff, paid };
+  const sumEl = document.getElementById('pos-bill-sum');
+  sumEl?.classList.toggle('hidden', !posCart.length);
+  if (sumEl && posCart.length) {
+    const parts = posBillParts;
+    posBillSummary().then(m => { if (parts === posBillParts) sumEl.innerHTML = m.billStripHTML(m.billBreakdown(parts), cfgEsc, { taxId: 'pos-tax-row', stateName: posStateName }); }).catch(() => {});
+  }
   // 358.2: the Savings panel, drawn by view-pos-extras.js from the quote.
   document.getElementById('pos-savings')?.classList.toggle('hidden', !posCart.length);
   if (posCart.length) posExtras().then(m => m.renderPOSSavings(posTill, { offers: posAppliedOffers, unmatched: posUnmatched, itemDisc, pointsValue, giftPaid, advanceUsed })).catch(() => {});
@@ -1489,6 +1478,7 @@ async function submitPOSCheckoutInner() {
         amountDue: offlineTotal,
         loyaltyDiscount: 0,
         offerDiscount: 0,
+        parts: posBillParts, // 641.2
         canPrint: false
       });
       showToast(`No connection - sale ${offlineBill || cartNumber} queued offline and will sync automatically once reconnected.`, { variant: 'warning', title: 'Offline' });
@@ -1577,6 +1567,7 @@ async function submitPOSCheckoutInner() {
         amountDue: Number(data.sale_total) || 0,
         loyaltyDiscount: 0,
         offerDiscount: 0,
+        parts: posBillParts, // 641.2
         canPrint: false
       });
       return;
@@ -1608,6 +1599,7 @@ async function submitPOSCheckoutInner() {
       loyaltyDiscount: Number(data.loyalty_discount) || 0,
       loyaltyPoints: Number(data.loyalty_points_redeemed) || 0,
       offerDiscount: Number(data.offer_discount) || 0,
+      parts: posSettledParts(data), // 641.2: the breakdown the panel shows
       discountTypes: data.discount_types || null, // 346.4: the receipt names each
       // Stage 72.8: read before freezePOSTill clears the tenders.
       giftCards: posGiftCardTenders.map(g => ({ card: g.card, amount: g.amount })),
@@ -1696,11 +1688,8 @@ function freezePOSTill(sale) {
     ${sale.nextCoupon ? `<div><b>${cfgEsc(sale.nextCoupon)}</b></div>` : ''}
     <div class="s-0fd874">
       ${lines}
-      ${sale.offerDiscount > 0 ? money('Discount (offers and bill)', -sale.offerDiscount) : ''}
-      ${sale.loyaltyDiscount > 0 ? money(`Loyalty points applied${sale.loyaltyPoints ? ` (${sale.loyaltyPoints} pt)` : ''}`, -sale.loyaltyDiscount) : ''}
-      ${(sale.giftCards || []).map(g => money(`Gift card ${g.card}`, -g.amount)).join('')}
-      ${sale.advanceUsed > 0 ? money('Advance / credit used', -sale.advanceUsed) : ''}
-      ${money(sale.status === 'paid' ? 'Collected' : 'Total', sale.amountDue, true)}
+      <!-- 641.2: the same breakdown the till showed (pos-bill-summary.js). -->
+      <div id="pos-done-bill">${money(sale.status === 'paid' ? 'Collected' : 'Total', sale.amountDue, true)}</div>
       <div id="pos-done-cash">
       ${sale.tendered !== null && sale.tendered !== undefined ? money('Cash tendered', sale.tendered) : ''}
       ${sale.changeDue !== null && sale.changeDue !== undefined ? money('Change due', sale.changeDue, true) : ''}
@@ -1714,6 +1703,11 @@ function freezePOSTill(sale) {
     </div>
   `;
   panel.classList.remove('hidden');
+  if (sale.parts) posBillSummary().then(m => {
+    const box = document.getElementById('pos-done-bill');
+    if (box && posCompletedSale === sale) box.innerHTML = m.billListHTML(m.billBreakdown(sale.parts), cfgEsc,
+      { totalLabel: sale.status === 'paid' ? 'Collected' : 'Total', total: sale.amountDue, stateName: posStateName });
+  }).catch(() => {});
 
   const newBtn = document.getElementById('pos-new-sale-btn');
   if (newBtn) { newBtn.addEventListener('click', startNewPOSSale); newBtn.focus(); }
@@ -1982,6 +1976,17 @@ function renderPOSPackagingRow() {
 // this module's state.
 const posExtras = () => import('./view-pos-extras.js' + new URL(import.meta.url).search)
   .catch(e => { showCustomAlert('Part of the till did not load. Check the connection, then reload the page.', 'POS'); throw e; });
+// 641.1: the bill breakdown the till, the completed bill and Sales History
+// share.
+const posBillSummary = () => import('./pos-bill-summary.js' + new URL(import.meta.url).search);
+// 641.2: the till's breakdown as checkout settled it - its offers, GST,
+// round off and points.
+function posSettledParts(data) {
+  const p = posBillParts || { lines: [], paid: [] };
+  const pts = Number(data.loyalty_points_redeemed) || 0;
+  return { ...p, offers: data.applied_offers || p.offers, gst: data.gst_breakdown || p.gst, roundOff: data.round_off ?? p.roundOff,
+    paid: p.paid.map(x => (x.key === 'points' ? { ...x, label: `Points (${pts})`, amount: Number(data.loyalty_discount) || 0 } : x)) };
+}
 // Stage 85.C: the phone-first customer (view-pos-customer.js); posCustomerRef
 // once loaded, for the synchronous one-line note.
 let posCustomerRef = null;

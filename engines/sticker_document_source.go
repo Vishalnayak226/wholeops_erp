@@ -10,6 +10,8 @@ import (
 	"sort"
 	"strings"
 	"wholeops_erp/db"
+
+	"github.com/lib/pq"
 )
 
 // Stage 52: printing a sticker run from an actual transaction (a GRN or a
@@ -35,6 +37,10 @@ type DocStickerLine struct {
 	ExpiryDate string
 	TemplateID string // chosen for this print (Stage 70), "" = the rules decide
 	PieceCode  string // Stage 146.3.2: one piece of a receipt; its code is the label barcode
+	// 639.3: an MRP change prints the stock on hand store by store; each line
+	// is one item at one store (code and name), so a selection names it.
+	Store     string
+	StoreName string
 }
 
 // ResolveDocumentStickerLines normalizes sourceDoctype's line-item shape into
@@ -47,6 +53,8 @@ func ResolveDocumentStickerLines(tenantID, sourceDoctype, sourceDocID string) ([
 		return resolveTransferOrderStickerLines(tenantID, sourceDocID)
 	case "SalesOrder":
 		return resolveSalesOrderStickerLines(tenantID, sourceDocID)
+	case MRPChangeDoctype:
+		return resolveMRPChangeStickerLines(tenantID, sourceDocID)
 	default:
 		// Stage 127.5 (user, 2026-10-21: "any new taxn should load properly
 		// in print"): any other transaction whose lines carry items.
@@ -293,6 +301,7 @@ type StickerLineSelection struct {
 	BatchNo    string `json:"batch_no"`
 	Copies     int    `json:"copies"`
 	TemplateID string `json:"template_id,omitempty"`
+	Store      string `json:"store,omitempty"` // 639.3: the store of an MRP change line
 }
 
 // SKUSelections adapts a plain SKU list to []StickerLineSelection, carrying
@@ -310,7 +319,7 @@ func SKUSelections(skus []string, copyOverrides map[string]int) []StickerLineSel
 // matchStickerLine reports whether sel addresses line, and how many copies it
 // asks for. A selection with no BatchNo matches every lot of its SKU.
 func matchStickerLine(sel StickerLineSelection, line DocStickerLine) bool {
-	return sel.SKU == line.SKU && (sel.BatchNo == "" || sel.BatchNo == line.BatchNo)
+	return sel.SKU == line.SKU && (sel.BatchNo == "" || sel.BatchNo == line.BatchNo) && (sel.Store == "" || sel.Store == line.Store)
 }
 
 // filterStickerLines keeps only the lines addressed by selections, and applies
@@ -383,13 +392,146 @@ func PrintStickersForDocument(tenantID, sourceDoctype, sourceDocID, printerCode,
 			return nil, err
 		}
 		label.Qty = copies
+		label.Store = line.Store
 		labels = append(labels, label)
 	}
 
+	// 639.3: an MRP change's run stays store by store, in the order its lines
+	// came; within a store, and on every other document, category stacks.
+	storeAt, names := map[string]int{}, map[string]string{}
+	for _, l := range lines {
+		if _, ok := storeAt[l.Store]; !ok {
+			storeAt[l.Store] = len(storeAt)
+		}
+		names[l.Store] = firstNonEmpty(l.StoreName, l.Store)
+	}
 	sort.SliceStable(labels, func(i, j int) bool {
+		if a, b := storeAt[labels[i].Store], storeAt[labels[j].Store]; a != b {
+			return a < b
+		}
 		return strings.ToLower(labels[i].Category) < strings.ToLower(labels[j].Category)
 	})
+	if stickerStoreSeparators(opts) {
+		labels = withStoreSeparators(labels, names)
+	}
 	return labels, nil
+}
+
+// withStoreSeparators puts before each store's stickers a label with the
+// store's name and then a blank label (639.3, owner: "next sticker will show
+// which store name it belongs to than space/empty and next stores 5
+// sticker"). Both take the size of the sticker that follows them.
+func withStoreSeparators(labels []StickerLabel, names map[string]string) []StickerLabel {
+	out := make([]StickerLabel, 0, len(labels)+2*len(names))
+	prev := ""
+	for i, l := range labels {
+		if l.Store != "" && (i == 0 || l.Store != prev) {
+			size := StickerLabel{Store: l.Store, Qty: 1, TemplateID: l.TemplateID, TemplateName: l.TemplateName,
+				TemplateElements: l.TemplateElements, LabelWidthMM: l.LabelWidthMM, LabelHeightMM: l.LabelHeightMM}
+			sep, blank := size, size
+			sep.Kind, sep.Name = "store", firstNonEmpty(names[l.Store], l.Store)
+			blank.Kind = "blank"
+			out = append(out, sep, blank)
+		}
+		prev = l.Store
+		out = append(out, l)
+	}
+	return out
+}
+
+// resolveMRPChangeStickerLines (639.3) is an applied MRP change's items as
+// they sit on the shelves: one line per item per store with stock on hand,
+// store after store (by name), the change's own item order within a store.
+func resolveMRPChangeStickerLines(tenantID, id string) ([]DocStickerLine, error) {
+	data, status, err := fetchDocData(tenantID, MRPChangeDoctype, id)
+	if err == sql.ErrNoRows {
+		return nil, fmt.Errorf("no MRP change is numbered %q - pick one from the list under the box", id)
+	}
+	if err != nil {
+		return nil, fmt.Errorf("could not load MRP change %s: %v", id, err)
+	}
+	if status != "Applied" {
+		return nil, fmt.Errorf("MRP change %s is %s - its stickers print once it applies", firstNonEmpty(strField(data, "code"), id), firstNonEmpty(status, "not applied"))
+	}
+	schema, err := db.GetTenantSchema(tenantID)
+	if err != nil {
+		return nil, err
+	}
+	// A stock row names its item by code or, on older stock, by id.
+	codeOf, rank, keys := map[string]string{}, map[string]int{}, []string{}
+	for _, l := range jsonLines(data["items"]) {
+		code := firstNonEmpty(strField(l, "sku"), strField(l, "item_id"))
+		if code == "" {
+			continue
+		}
+		if _, ok := rank[code]; !ok {
+			rank[code] = len(rank)
+		}
+		for _, k := range []string{code, strField(l, "item_id")} {
+			if k != "" {
+				codeOf[k] = code
+				keys = append(keys, k)
+			}
+		}
+	}
+	if len(keys) == 0 {
+		return nil, nil
+	}
+	rows, err := db.DB.Query(fmt.Sprintf(`
+		SELECT ia.location_code, COALESCE(MAX(NULLIF(l.data->>'name', '')), ia.location_code), ia.sku, SUM(ia.on_hand)::int
+		  FROM %[1]s.inventory_availability ia
+		  LEFT JOIN %[1]s.documents l ON l.doctype = 'Location' AND l.deleted_at IS NULL AND (l.id = ia.location_code OR l.data->>'code' = ia.location_code)
+		 WHERE ia.sku = ANY($1)
+		 GROUP BY ia.location_code, ia.sku
+		HAVING SUM(ia.on_hand) > 0`, schema), pq.Array(keys))
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	type stock struct {
+		store, name, code string
+		qty               int
+	}
+	var all []stock
+	for rows.Next() {
+		var s stock
+		var sku string
+		if err := rows.Scan(&s.store, &s.name, &sku, &s.qty); err != nil {
+			return nil, err
+		}
+		s.code = codeOf[sku]
+		all = append(all, s)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	// One line per item per store, even when its stock sits under its code and its id.
+	merged := map[string]*stock{}
+	var order []*stock
+	for i := range all {
+		k := all[i].store + "\x00" + all[i].code
+		if m, ok := merged[k]; ok {
+			m.qty += all[i].qty
+			continue
+		}
+		merged[k] = &all[i]
+		order = append(order, &all[i])
+	}
+	sort.SliceStable(order, func(i, j int) bool {
+		a, b := order[i], order[j]
+		if a.name != b.name {
+			return strings.ToLower(a.name) < strings.ToLower(b.name)
+		}
+		if a.store != b.store {
+			return a.store < b.store
+		}
+		return rank[a.code] < rank[b.code]
+	})
+	out := make([]DocStickerLine, 0, len(order))
+	for _, s := range order {
+		out = append(out, DocStickerLine{SKU: s.code, Qty: s.qty, Store: s.store, StoreName: s.name})
+	}
+	return out, nil
 }
 
 // StickerPreviewLine is one line of the pre-print review table - read-only,
@@ -413,6 +555,9 @@ type StickerPreviewLine struct {
 	// Ask 393.1: the MRP the sticker prints - the lot's own MRP from its
 	// receipt, else the item's (as resolveStickerLabel). 0 = none set.
 	MRP float64 `json:"mrp,omitempty"`
+	// 639.3: the store an MRP change line counts, its code and name.
+	Store     string `json:"store,omitempty"`
+	StoreName string `json:"store_name,omitempty"`
 }
 
 // PreviewDocumentStickerLines is ResolveDocumentStickerLines plus the Item
@@ -426,7 +571,7 @@ func PreviewDocumentStickerLines(tenantID, sourceDoctype, sourceDocID string) ([
 	}
 	preview := make([]StickerPreviewLine, 0, len(lines))
 	for _, line := range lines {
-		p := StickerPreviewLine{SKU: line.SKU, Qty: line.Qty, BatchNo: line.BatchNo, ExpiryDate: line.ExpiryDate, TemplateName: "Standard label"}
+		p := StickerPreviewLine{SKU: line.SKU, Qty: line.Qty, BatchNo: line.BatchNo, ExpiryDate: line.ExpiryDate, TemplateName: "Standard label", Store: line.Store, StoreName: line.StoreName}
 		var item map[string]interface{}
 		if resolved, err := ResolveItemBySKU(tenantID, line.SKU); err == nil {
 			item = resolved.Data
@@ -476,6 +621,7 @@ func PreviewDocumentStickerLines(tenantID, sourceDoctype, sourceDocID string) ([
 // not see.
 type StickerSourceDoc struct {
 	ID       string `json:"id"`
+	Number   string `json:"number,omitempty"` // 639.3: its printed number when the id is not (an MRP change)
 	Date     string `json:"posting_date,omitempty"`
 	Location string `json:"location,omitempty"`
 	Status   string `json:"status"`
@@ -512,7 +658,7 @@ func SearchStickerSourceDocs(tenantID, doctype, q string, limit int, session Ses
 	}
 	args = append(args, limit)
 	rows, err := db.DB.Query(fmt.Sprintf(`
-		SELECT id, COALESCE(data->>'posting_date', data->>'date', ''), COALESCE(data->>'location', data->>'location_code', ''), COALESCE(status, '')
+		SELECT id, COALESCE(data->>'code', ''), COALESCE(data->>'posting_date', data->>'date', data->>'effective_date', ''), COALESCE(data->>'location', data->>'location_code', ''), COALESCE(status, '')
 		  FROM %s.documents WHERE %s
 		 ORDER BY updated_at DESC NULLS LAST, id DESC LIMIT $%d`, schema, where, len(args)), args...)
 	if err != nil {
@@ -522,8 +668,11 @@ func SearchStickerSourceDocs(tenantID, doctype, q string, limit int, session Ses
 	out := []StickerSourceDoc{}
 	for rows.Next() {
 		var d StickerSourceDoc
-		if err := rows.Scan(&d.ID, &d.Date, &d.Location, &d.Status); err != nil {
+		if err := rows.Scan(&d.ID, &d.Number, &d.Date, &d.Location, &d.Status); err != nil {
 			return nil, err
+		}
+		if d.Number == d.ID {
+			d.Number = ""
 		}
 		out = append(out, d)
 	}

@@ -1415,8 +1415,32 @@ function splitCSVRow(line) {
 const csvNumber = v => String(v || '').replace(/[₹,\s]/g, '');
 const notPrice = v => v !== '' && !(Number(v) >= 0);
 
-function openLineUpload({ title = 'Upload lines', template = 'lines', design = false, prices = false, onRows }) {
-  const columns = `${design ? 'Design Number, Combination, Qty' : 'Barcode, Qty'}${prices ? ', Purchase Price, MRP' : ''}`;
+// 639.1: a file whose columns are found by their header names, in any order;
+// other columns are ignored. cols maps each wanted column to the names it may
+// go by, most specific first ("New MRP" before "MRP"). missing names the
+// columns the header lacks.
+function parseNamedCSV(text, cols) {
+  const lines = String(text || '').split(/\r?\n/).filter(l => l.trim());
+  const norm = s => String(s || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+  const head = lines.length ? splitCSVRow(lines[0]).map(norm) : [];
+  const at = {}, missing = [];
+  for (const [k, names] of Object.entries(cols)) {
+    const i = names.map(norm).map(n => head.indexOf(n)).find(x => x >= 0);
+    if (i === undefined) missing.push(k); else at[k] = i;
+  }
+  if (missing.length) return { rows: [], missing };
+  const rows = lines.slice(1).map(l => { const c = splitCSVRow(l); const r = {}; for (const k in at) r[k] = (c[at[k]] || '').trim(); return r; });
+  return { rows: rows.filter(r => Object.values(r).some(Boolean)), missing };
+}
+
+// 639.1: with keys ([{ by, label, column, names }]) and value ({ column,
+// names }) the dialog asks By which column the rows name their items, the
+// template is that column and the value's, and the columns are found by name
+// (parseNamedCSV). resolveKeyed(rows, by) - rows [{ key, value }] - resolves
+// { ready, missing, notes } on the server's terms; Add gives onRows the ready.
+function openLineUpload({ title = 'Upload lines', template = 'lines', design = false, prices = false, onRows, keys = null, value = null, resolveKeyed = null }) {
+  let by = keys ? keys[0] : null;
+  let columns = keys ? `${by.column}, ${value.column}` : `${design ? 'Design Number, Combination, Qty' : 'Barcode, Qty'}${prices ? ', Purchase Price, MRP' : ''}`;
   document.getElementById('line-upload-dialog')?.remove();
   const overlay = document.createElement('div');
   overlay.className = 'modal-overlay open';
@@ -1428,6 +1452,7 @@ function openLineUpload({ title = 'Upload lines', template = 'lines', design = f
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
         </button></div>
       <div class="modal-body s-63bcac">
+        ${keys ? `<label class="form-label">By <select class="form-input" data-lu-by aria-label="Rows name their items by">${keys.map((k, i) => `<option value="${i}">${escapeHTMLText(k.label)}</option>`).join('')}</select></label>` : ''}
         <div><button type="button" class="btn btn-outline btn-sm" data-lu-template>Download template</button></div>
         <input type="file" accept=".csv,text/csv,text/plain" class="form-input" data-lu-file aria-label="CSV file">
         <div data-lu-summary class="txn-hint"></div>
@@ -1443,18 +1468,38 @@ function openLineUpload({ title = 'Upload lines', template = 'lines', design = f
     const blob = new Blob([`${columns.replace(/, /g, ',')}\r\n`], { type: 'text/csv' });
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
-    a.download = `${template}-template.csv`;
+    a.download = keys ? `${template}-by-${by.by}-template.csv` : `${template}-template.csv`;
     a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 1000);
   });
   let ready = [];
   const summary = overlay.querySelector('[data-lu-summary]');
   const add = overlay.querySelector('[data-lu-add]');
+  // 639.1: the By choice sets the template; a file is read by its column names.
+  const fileBox = overlay.querySelector('[data-lu-file]');
+  overlay.querySelector('[data-lu-by]')?.addEventListener('change', e => {
+    by = keys[Number(e.target.value)];
+    columns = `${by.column}, ${value.column}`;
+    fileBox.value = ''; ready = []; add.disabled = true; summary.textContent = '';
+  });
+  const keyedRows = async (text) => {
+    const parsed = parseNamedCSV(text, { key: by.names, value: value.names });
+    if (parsed.missing.length) { summary.textContent = `No ${parsed.missing.map(m => m === 'key' ? by.column : value.column).join(' or ')} column - columns: ${columns}.`; return; }
+    if (!parsed.rows.length) { summary.textContent = `No lines found - columns: ${columns}.`; return; }
+    summary.textContent = 'Checking the codes...';
+    const out = await resolveKeyed(parsed.rows, by.by);
+    if (!out) { summary.textContent = ''; return; }
+    ready = out.ready || [];
+    const list = (label, xs) => xs && xs.length ? `<div class="s-25f4ca">${escapeHTMLText(label)} (${xs.length}): ${escapeHTMLText(xs.slice(0, 20).join(', '))}${xs.length > 20 ? ', ...' : ''}</div>` : '';
+    summary.innerHTML = `<b>${ready.length} line${ready.length === 1 ? '' : 's'} ready.</b>` + list(`No ${by.label} like this`, out.missing) + (out.notes || []).map(n => list(n.label, n.items)).join('');
+    add.disabled = !ready.length;
+  };
   overlay.querySelector('[data-lu-file]').addEventListener('change', async (e) => {
     const file = e.target.files && e.target.files[0];
     ready = [];
     add.disabled = true;
     if (!file) return;
+    if (keys) { await keyedRows(await file.text()); return; }
     const all = parseLineCSV(await file.text(), design, prices);
     if (!all.length) { summary.textContent = `No lines found - columns: ${columns}.`; return; }
     const noCombo = all.filter(r => !r.code).map(r => r.design);

@@ -19,9 +19,19 @@ applies_to: source registries; not release acceptance
 
 # Release notes
 
-Generated from `docs/project_ledger.md`'s own Stage sections - the newest **222** of **585** entries as of this build. Each excerpt is that section's own opening paragraph, not a rewritten summary, so it reads like an engineering build log because that is what it is. Older entries, and the full detail behind any entry, including what was verified and how, are in the ledger itself.
+Generated from `docs/project_ledger.md`'s own Stage sections - the newest **225** of **590** entries as of this build. Each excerpt is that section's own opening paragraph, not a rewritten summary, so it reads like an engineering build log because that is what it is. Older entries, and the full detail behind any entry, including what was verified and how, are in the ledger itself.
 
 ## 2026-12-23
+
+**"revise pos screen" - The till shows the whole bill** *(ask 641; 641.1, 641.2; public/pos-bill-summary.js, public/view-pos.js, public/view-sales-history.js, engines/pos_bill_correct.go)*
+
+**"sticker not printing correctly updated mrp" - Lot stickers print the new MRP** *(ask 640; 640.1; engines/inventory_mrp_change_batches_test.go)*
+
+**"mrp change can happen in bulk upload" - Bulk MRP change, stickers by store and runs that resume** *(ask 639; 639.1-639.4; engines/inventory_mrp_change_lines.go, engines/sticker_print_runs.go, public/sticker-run.js, public/view-printing.js)*
+
+**"mrp change is not happening" - MRP change reprices the stock** *(ask 638; 638.1, 638.2; engines/inventory_documents.go, engines/data_healer_mrp_batches.go)*
+
+**"why this error is coming in minn" - Switch store with a till open** *(ask 637; 637.1; engines/store_access.go)*
 
 **"make it dead easy": PIM import, export and value rules pick from plain lists, and logic can be written the Python way** *(ask 635, items 635.1-635.3, 573.9, 611.2)*
 
@@ -530,8 +540,4 @@ The roadmap records the POS cancellation retry and legacy-bin Heal attribution f
 **"All recommended approved, build phase 2" - OMS hopping engine, phase 2: Best Score strategy, hop report, store scorecard** *(engines + guides, ask 343; 332.12-332.14 Done; not committed)*
 
 **"319.8 per business approved, build it" - a bin code names one bin in the business; a Heal renames the bins two stores share** *(engines + guides, ask 342; 319.8, 342.1-342.2 Done; 342.1 in 0.33.0 candidate 0d55c8f, the heal held with ask 346's data_healer.go)*
-
-**"Once all done push all relase all" / "Urgent release" / "push all & release" / "Its been 40 min why it is taking this long? How to prevent this" - 0.32.0, then 0.33.0, live on app and minn; guards before the push, budgets in parallel** *(release + .github + docs/qa + engines, asks 327, 333, 335; 327.1, 333.1-333.2, 335.1-335.4)*
-
-**QA findings pasted ("Cross-store action authorization ... Bin operations can affect another store") / "need to fix once release is done. wait untill done" - warehouse, shipping and count actions refuse another store's record; a bin code two stores share stays in its store** *(engines + internal/server + guides, ask 336; 336.1-336.4 Done; 319.8 needs the owner; not committed)*
 

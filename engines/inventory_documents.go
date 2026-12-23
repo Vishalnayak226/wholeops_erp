@@ -550,8 +550,11 @@ func CreateMRPChange(tenantID string, in MRPChangeInput, userID string) (string,
 	return id, "Applied", nil
 }
 
-// ApplyMRPChange writes each line's new MRP onto its item. Idempotent; a
-// Cancelled change applies nothing.
+// ApplyMRPChange writes each line's new MRP onto its item and onto every
+// priced batch of it (ask 638.1): the till charges a batch's MRP (94.6) and a
+// lot's sticker prints it, so an item-only change left the stock on sale at
+// the old MRP. A batch received after the change sets its own, as before.
+// Idempotent; a Cancelled change applies nothing.
 func ApplyMRPChange(tenantID, id, userID string) error {
 	schema, err := db.GetTenantSchema(tenantID)
 	if err != nil {
@@ -569,11 +572,18 @@ func ApplyMRPChange(tenantID, id, userID string) error {
 		return err
 	}
 	defer tx.Rollback()
+	if err := SetAuditActorTx(tx, userID); err != nil {
+		return err
+	}
 	for _, l := range jsonLines(data["items"]) {
+		mrp := numFromInterface(l["new_mrp"])
 		if _, err := tx.Exec(fmt.Sprintf(
 			`UPDATE %s.documents SET data = jsonb_set(data, '{mrp}', to_jsonb($1::numeric)), updated_at = CURRENT_TIMESTAMP
 			  WHERE doctype = 'Item' AND id = $2 AND deleted_at IS NULL`, schema),
-			numFromInterface(l["new_mrp"]), strField(l, "item_id")); err != nil {
+			mrp, strField(l, "item_id")); err != nil {
+			return err
+		}
+		if _, err := setBatchMRPTx(tx, schema, mrp, strField(l, "item_id"), strField(l, "sku"), ""); err != nil {
 			return err
 		}
 	}
@@ -587,6 +597,27 @@ func ApplyMRPChange(tenantID, id, userID string) error {
 	}
 	LogAuditEvent(tenantID, userID, "APPLY_MRP_CHANGE", "SUCCESS", fmt.Sprintf("%s applied", id))
 	return nil
+}
+
+// setBatchMRPTx gives every priced batch of an item the MRP (ask 638.1). A
+// batch names its item by code or, on older stock, by id. before (RFC 3339,
+// optional) leaves out a batch received after it: the Heal's lots received
+// after a change printed their own MRP. A batch with no MRP sells at the
+// item's and is left alone.
+func setBatchMRPTx(tx *sql.Tx, schema string, mrp float64, itemID, code, before string) (int64, error) {
+	res, err := tx.Exec(fmt.Sprintf(
+		`UPDATE %s.documents SET data = jsonb_set(data, '{mrp}', to_jsonb($1::numeric)), updated_at = CURRENT_TIMESTAMP,
+		       updated_by = COALESCE(NULLIF(current_setting('erp.actor', true), ''), updated_by)
+		  WHERE doctype = 'Batch' AND deleted_at IS NULL AND data->>'item' IN ($2, $3)
+		    AND COALESCE(data->>'mrp', '') <> ''
+		    AND CASE WHEN data->>'mrp' ~ '^[0-9]+([.][0-9]+)?$' THEN (data->>'mrp')::numeric END IS DISTINCT FROM $1::numeric
+		    AND ($4 = '' OR created_at <= $4::timestamptz)`, schema),
+		round2(mrp), itemID, firstNonEmpty(code, itemID), before)
+	if err != nil {
+		return 0, err
+	}
+	n, _ := res.RowsAffected()
+	return n, nil
 }
 
 // CancelMRPChange withdraws a Scheduled change before its date; its queued

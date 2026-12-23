@@ -69,6 +69,10 @@ Both print paths build the same header: the server-side ESC-POS/HTML rebuild (`e
 
 **A till role needs no rights on Location or Legal Entity (610.2).** The till reads its store's name, GSTIN and whether it sells from the server, for any store the user may work at. A role such as Store Keeper, with neither record type ticked, still gets the full header and its offline bill numbers; before, its browser receipt showed only the store code.
 
+#### B.3.0.5a The bill's breakdown on the till, the finished bill and Sales History (641.1, 641.2)
+
+The till shows, under its **Total**, every part of the bill while it is made: items at list price, item discount, bill discount, offers, charges, round off, points, gift card, exchange credit, advance, and the GST inside. The finished bill and **POS → Sales History** show the same rows from `public/pos-bill-summary.js`, so the three never disagree. Sales History reads them from the saved bill (`breakdown` on `GET /api/v1/pos/bills/{id}/correction`): its lines at sale and list price, offers, GST split, round off and what each tender paid. **Charges** are lines whose item keeps no stock (a service such as alteration); bills saved from this release mark them (`not_stocked` on the line), and an older bill shows such a line under Items. Nothing to set up.
+
 #### B.3.0.6 Refresh and Reset — what each one actually clears (Stage 53.17)
 
 Support calls go wrong when these two are treated as the same button at two strengths. They are not. **Refresh** is the round-arrow icon at the top right of the shell. **Reset** is in the user menu at the bottom left, under **My Profile** (item 276.15 moved it there so it is not pressed by mistake).

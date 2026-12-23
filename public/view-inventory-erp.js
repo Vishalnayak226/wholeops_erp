@@ -209,6 +209,17 @@ async function renderMRPChanges(container) {
     <div class="s-ac2f58">
       <input class="form-input s-3521b3" data-mrp-add-input aria-label="Add an item" placeholder="Add by Design, Combination ID or barcode" autocomplete="off">
       <button type="button" class="btn btn-outline" data-mrp-add>Add item</button>
+      <button type="button" class="btn btn-outline" data-mrp-upload>Upload</button>
+      <button type="button" class="btn btn-outline" data-mrp-doc-toggle>From a document</button>
+    </div>
+    <div class="s-ac2f58" data-mrp-doc hidden>
+      <select class="form-input s-3521b3" data-mrp-doc-type aria-label="Document type"></select>
+      <input class="form-input s-3521b3" data-mrp-doc-no aria-label="Document number" placeholder="Number" autocomplete="off">
+      <button type="button" class="btn btn-outline" data-mrp-doc-load>Load</button>
+    </div>
+    <div class="s-ac2f58">
+      <input type="number" min="0" step="0.01" class="form-input s-3521b3" data-mrp-all aria-label="New MRP for every line" placeholder="New MRP for all">
+      <button type="button" class="btn btn-outline" data-mrp-all-apply>Set all</button>
     </div>
     <div class="login-error hidden s-56f435" data-mrp-error></div>
     <div class="s-1b0f49"><button type="button" class="btn btn-primary" data-mrp-save>Save MRP change</button></div>`;
@@ -227,7 +238,7 @@ async function renderMRPChanges(container) {
   }));
   list.querySelectorAll('[data-mrp-stickers]').forEach(b => b.addEventListener('click', () => {
     const d = docs.find(x => x.id === b.dataset.mrpStickers);
-    reprintStickers(d.code || d.id, lines(d));
+    reprintStickers(d.id, d.code || d.id);
   }));
 
   const input = form.querySelector('[data-mrp-add-input]');
@@ -267,6 +278,73 @@ async function renderMRPChanges(container) {
     addItem(item);
   };
   form.querySelector('[data-mrp-add]').addEventListener('click', add);
+
+  // 639.1 / 639.2: lines from a file or from a stock document, each item once;
+  // a later row of an item already here sets its new MRP.
+  const mergeLines = (ls) => {
+    errorEl.classList.add('hidden');
+    for (const l of ls) {
+      const nm = num(l.new_mrp) > 0 ? String(l.new_mrp) : '';
+      const at = mrpLines.findIndex(x => x.sku === l.sku);
+      if (at >= 0) { if (nm) mrpLines[at].new_mrp = nm; continue; }
+      mrpLines.push({ sku: l.sku, name: l.name || '', mrp: num(l.mrp), sale_price: num(l.sale_price), new_mrp: nm });
+    }
+    draw();
+  };
+  const draftLines = async (body) => {
+    const res = await apiFetch('/api/v1/inventory/mrp-changes/lines/resolve', { method: 'POST', body: JSON.stringify(body) });
+    if (!res) return null;
+    if (!res.ok) { await showApiError(res, 'The lines could not be read.'); return null; }
+    return res.json();
+  };
+  form.querySelector('[data-mrp-upload]').addEventListener('click', async () => {
+    const pickers = await loadViewModule('/view-pickers.js?v=1');
+    pickers.openLineUpload({
+      title: 'Upload MRP changes', template: 'mrp-change',
+      keys: [{ by: 'design', label: 'Design', column: 'Design No', names: ['Design No', 'Design Number', 'Design ID', 'Design'] },
+        { by: 'combination', label: 'Combination ID', column: 'Combination ID', names: ['Combination ID', 'Combination', 'SKU', 'Item Code', 'Code'] },
+        { by: 'barcode', label: 'Barcode', column: 'Barcode', names: ['Barcode', 'EAN'] }],
+      value: { column: 'New MRP', names: ['New MRP', 'MRP'] },
+      resolveKeyed: async (rows, by) => {
+        const out = await draftLines({ by, rows: rows.map(r => ({ code: r.key, new_mrp: Number(String(r.value || '').replace(/[₹,\s]/g, '')) || 0 })) });
+        if (!out) return null;
+        const noMRP = out.lines.filter(l => !(num(l.new_mrp) > 0)).map(l => l.sku);
+        return { ready: out.lines, missing: out.missing, notes: noMRP.length ? [{ label: 'No new MRP in the file', items: noMRP }] : [] };
+      },
+      onRows: mergeLines
+    });
+  });
+  const docBox = form.querySelector('[data-mrp-doc]');
+  const docType = form.querySelector('[data-mrp-doc-type]');
+  const docNo = form.querySelector('[data-mrp-doc-no]');
+  const fixedDocs = [['GRN', 'Goods Receipt (GRN)'], ['TransferOrder', 'Transfer / Stock Movement'], ['PurchaseOrder', 'Purchase Order'], ['SalesOrder', 'Sales Order']];
+  const moreDocs = ((typeof state !== 'undefined' && state.activeDoctypes) || [])
+    .filter(d => d.has_lines && d.document_type !== 'Master' && d.name !== 'MRPChange' && !fixedDocs.some(f => f[0] === d.name))
+    .map(d => [d.name, typeof getDoctypeLabel === 'function' ? getDoctypeLabel(d.name) : d.name])
+    .sort((a, b) => a[1].localeCompare(b[1]));
+  docType.innerHTML = [...fixedDocs, ...moreDocs].map(([v, l]) => `<option value="${esc(v)}">${esc(l)}</option>`).join('');
+  const pickDoc = () => attachLinkTypeahead(docNo, docType.value, { noSetupHint: true, noQuickCreate: true, keepCode: true, showAllOnFocus: true });
+  docType.addEventListener('change', () => { docNo.value = ''; pickDoc(); });
+  form.querySelector('[data-mrp-doc-toggle]').addEventListener('click', () => {
+    docBox.hidden = !docBox.hidden;
+    if (!docBox.hidden) { pickDoc(); docNo.focus(); }
+  });
+  form.querySelector('[data-mrp-doc-load]').addEventListener('click', async () => {
+    const no = docNo.value.trim();
+    if (!no) { fail('Enter the document number.'); return; }
+    const out = await draftLines({ source_doctype: docType.value, source_id: no });
+    if (!out) return;
+    if (!out.lines.length) { fail(`${no} has no items.`); return; }
+    mergeLines(out.lines);
+    showToast(`${out.lines.length} item${out.lines.length === 1 ? '' : 's'} from ${no}.`, { variant: 'success' });
+  });
+  form.querySelector('[data-mrp-all-apply]').addEventListener('click', () => {
+    const v = form.querySelector('[data-mrp-all]').value;
+    if (!(num(v) > 0)) { fail('Enter the new MRP for every line.'); return; }
+    if (!mrpLines.length) { fail('Add the items first.'); return; }
+    mrpLines.forEach(l => { l.new_mrp = v; });
+    draw();
+  });
   form.querySelector('[data-mrp-save]').addEventListener('click', async e => {
     const btn = e.currentTarget;
     errorEl.classList.add('hidden');
@@ -289,7 +367,7 @@ async function renderMRPChanges(container) {
       const doc = await getJSON(`/api/v1/doc/MRPChange/${encodeURIComponent(out.id)}`, null);
       const held = doc ? lines(doc).filter(l => num(l.on_hand) > 0) : [];
       if (held.length && await showCustomConfirm(`${held.map(l => `${l.sku}: ${fmtQty(l.on_hand)} on hand`).join(', ')}. Their stickers still show the old MRP - print new ones now?`, 'Reprint stickers')) {
-        return reprintStickers(out.number, lines(doc));
+        return reprintStickers(out.id, out.number);
       }
     }
     renderView('inventory:mrp');
@@ -471,9 +549,11 @@ function adjLinePayload(l) {
 }
 
 // Sticker Printing opens with these items added and the reprint reason filled.
-function reprintStickers(number, ls) {
+// 639.3: the change itself is the sticker source - its items' stock on hand,
+// store by store, with a store-name label between stores.
+function reprintStickers(id, number) {
   try {
-    sessionStorage.setItem('erp_sticker_prefill', JSON.stringify({ skus: ls.filter(l => num(l.on_hand) > 0).map(l => l.sku), reason: `MRP change ${number}`, reason_code: 'RPT-MRP' }));
+    sessionStorage.setItem('grn-child-stickers', JSON.stringify({ id, number, doctype: 'MRPChange', reason: `MRP change ${number}`, reason_code: 'RPT-MRP' }));
   } catch (_) { /* storage off */ }
   setActiveMenu('menu-stickers');
   renderView('stickers');

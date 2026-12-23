@@ -1223,6 +1223,7 @@ export function closeUpPlaces(elements, label) {
 // geometry, snap: whole-pixel geometry (print), mono: thermal look,
 // skipIds: elements not to draw }.
 export function drawLabel(ctx, t, label, opts) {
+  if (label && (label.kind === 'store' || label.kind === 'blank')) { drawSeparatorLabel(ctx, t, label, opts); return; }
   const scale = opts.scale;
   const dpm = (opts.dpi || t.settings.dpi || 203) / MM_PER_INCH;
   const snap = !!opts.snap;
@@ -1293,6 +1294,33 @@ function newCanvas(w, h) {
 // Stage 119.2/119.3: a label's cell on the roll - the design's own size, or
 // turned (its height wide) when the template prints vertical - and one print:
 // per_row cells across by per_col down, the gaps between them.
+// 639.3: in an MRP change's run, the label before each store's stickers
+// carries the store's name across it, as large as fits, and the label after
+// it is left blank. Neither uses the template's elements: only its size.
+function drawSeparatorLabel(ctx, t, label, opts) {
+  if (label.kind !== 'store') return;
+  const s = opts.scale, w = t.w * s, h = t.h * s;
+  const family = (t.settings && t.settings.font_family) || 'Arial, sans-serif';
+  const name = String(label.name || label.store || '');
+  const code = label.store && label.store !== name ? String(label.store) : '';
+  let size = Math.min(t.h * (code ? 0.4 : 0.5), 10) * s;
+  ctx.save();
+  ctx.fillStyle = '#000';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.font = `bold ${size}px ${family}`;
+  while (size > 4 * s / 3 && ctx.measureText(name).width > w - 2 * s) { size *= 0.92; ctx.font = `bold ${size}px ${family}`; }
+  if (code) {
+    const small = Math.max(size * 0.5, 1.8 * s);
+    ctx.fillText(name, w / 2, h / 2 - small * 0.6);
+    ctx.font = `${small}px ${family}`;
+    ctx.fillText(code, w / 2, h / 2 + size * 0.6);
+  } else {
+    ctx.fillText(name, w / 2, h / 2);
+  }
+  ctx.restore();
+}
+
 export function cellSize(t) {
   return t.settings.direction === 'vertical' ? { w: t.h, h: t.w } : { w: t.w, h: t.h };
 }
@@ -1648,7 +1676,7 @@ export const osPrinterName = (p) => (p && (p.os_printer_name || p.qz_printer_nam
 // (printer off, out of labels) asks Retry / browser print (134.1a) - Retry
 // resumes at the item that failed, so the labels already out are not repeated;
 // with ask false it throws instead, for printNoDialog to ask.
-async function printThermal(segments, printer, jobRef, { ask = true, told = historyOutcome() } = {}) {
+async function printThermal(segments, printer, jobRef, { ask = true, told = historyOutcome(), quiet = false, sheet = null } = {}) {
   const lang = String((printer && printer.printer_language) || '').toUpperCase();
   if (lang !== 'ZPL' && lang !== 'TSPL') return false;
   if (!osPrinterName(printer) || typeof window.agentTryConnect !== 'function' || !window.PrintAgent || !window.loadViewModule) return false;
@@ -1674,13 +1702,13 @@ async function printThermal(segments, printer, jobRef, { ask = true, told = hist
       told.failed(err.message || String(err));
       const choice = await r.explainFailure('Sticker', err.message || String(err), !!err.plain);
       if (choice === 'retry') continue;
-      if (choice === 'browser') { told.out(); await printSheet(segments, Number(printer.dpi) || 0); }
+      if (choice === 'browser') { told.out(); await (sheet ? sheet() : printSheet(segments, Number(printer.dpi) || 0)); }
       return true;
     }
   }
   told.out();
   if (window.agentLogJob) await window.agentLogJob(Object.assign({ status: 'Submitted', error_detail: '' }, entry));
-  if (window.showToast) window.showToast(`Sent to ${entry.os_printer_name}.`, { variant: 'success', action: fixAction(roll, jobRef)(printer) });
+  if (!quiet && window.showToast) window.showToast(`Sent to ${entry.os_printer_name}.`, { variant: 'success', action: fixAction(roll, jobRef)(printer) });
   sentTo = printer;
   return true;
 }
@@ -1700,6 +1728,7 @@ function historyOutcome(requestKey = '') {
   return {
     failed(reason) { failed = true; say('Failed', reason || ''); },
     out() { if (failed) { failed = false; say('Submitted', ''); } },
+    isFailed: () => failed,
     done: () => last
   };
 }
@@ -1947,13 +1976,13 @@ async function previewParts(parts, title) {
 // printStickersSilently (Stage 127.2) sends the print to this computer's
 // Sticker printer through PrintBridge: raw commands when it speaks ZPL or
 // TSPL, else the PDF. false with why.reason when it cannot.
-async function printStickersSilently(segments, formPrinter, jobRef, why) {
+async function printStickersSilently(segments, formPrinter, jobRef, why, quiet = false) {
   if (!window.PrintAgent || !window.agentTryPrint || !window.agentTryConnect || !await window.agentTryConnect()) { why.reason = 'PrintBridge is not reachable.'; return false; }
   const r = await window.loadViewModule('./print-routing.js');
   const location = (window.erpWorkingStore || {}).code || '';
   const printer = await r.chosenPrinter('Sticker', location) || await r.choosePrinter('Sticker', location);
   if (!printer) { Object.assign(why, { setup: true, reason: 'No sticker printer is chosen for this computer. Retry to choose one.' }); return false; }
-  if (await printThermal(segments, printer, jobRef, { ask: false })) return true;
+  if (await printThermal(segments, printer, jobRef, { ask: false, quiet })) return true;
   const dpi = Number(printer.dpi) || Number(formPrinter && formPrinter.dpi) || 0;
   const fixFor = fixAction(segments[0] && segments[0].t, jobRef);
   for (const dataBase64 of await stickerPDFs(tuned(segments, printer), dpi)) {
@@ -2027,26 +2056,76 @@ async function printStickersNoDialog(segments, printer, jobRef, requestKey) {
     import('./print-check.js' + new URL(import.meta.url).search).then(m => m.askAfterPrint(p, t)).catch(() => {});
   }
 }
-async function sendStickers(segments, printer, jobRef, told) {
-  if (await printThermal(segments, printer, jobRef, { told })) return;
+// sendStickers resolves true when the labels went out (to PrintBridge, or to
+// the browser's sheet) and false when they did not (639.4: a long run stops
+// there). quiet leaves out the "Sent to" note, which a run shows once; sheet
+// replaces the browser sheet (a long run prints all it has left in one).
+async function sendStickers(segments, printer, jobRef, told, { quiet = false, sheet = null } = {}) {
   const dpi = Number(printer && printer.dpi) || 0;
+  const toSheet = sheet || (() => printSheet(tuned(segments, printer), dpi));
+  if (await printThermal(segments, printer, jobRef, { told, quiet, sheet })) return !told.isFailed();
   const r = window.loadViewModule ? await window.loadViewModule('./print-routing.js') : null;
-  if (!r) { await printSheet(tuned(segments, printer), dpi); return; }
-  if (await r.printNoDialog('Sticker', (window.erpWorkingStore || {}).code || '',
-    (why) => printStickersSilently(segments, printer, jobRef, why), () => printSheet(tuned(segments, printer), dpi), told.failed)) told.out();
+  if (!r) { await toSheet(); return true; }
+  const ok = await r.printNoDialog('Sticker', (window.erpWorkingStore || {}).code || '',
+    (why) => printStickersSilently(segments, printer, jobRef, why, quiet), toSheet, told.failed);
+  if (ok) told.out();
+  return !!ok;
+}
+
+// printStickerRunInParts (639.4) sends a long run part by part from label
+// startAt, each part only once the one before it went out. onPart(done,
+// total) is awaited after each part; stopped() ends the run between parts.
+// A part that goes to the browser sheet takes the rest of the run with it.
+// Resolves { done, total, finished }.
+async function printStickerRunInParts(segments, printer, jobRef, requestKey, { startAt = 0, onPart = null, stopped = null } = {}) {
+  const run = await import('./sticker-run.js' + new URL(import.meta.url).search);
+  const total = run.labelCount(segments);
+  const dpi = Number(printer && printer.dpi) || 0;
+  let sheeted = false;
+  sentTo = null;
+  // The run is on record before its first part, so a crash in it can be resumed.
+  if (onPart) await onPart(Math.min(Math.max(0, startAt), total), total);
+  const out = await run.runInChunks({
+    total, startAt,
+    send: async (from, to) => {
+      const told = historyOutcome(requestKey);
+      const sheet = () => { sheeted = true; return printSheet(tuned(run.sliceSegments(segments, from, total), printer), dpi); };
+      const ok = await sendStickers(run.sliceSegments(segments, from, to), printer, jobRef, told, { quiet: true, sheet });
+      await told.done();
+      return ok;
+    },
+    onProgress: async (done) => { if (onPart) await onPart(sheeted ? total : done, total); },
+    stopped: () => sheeted || !!(stopped && stopped())
+  });
+  if (sheeted) return { done: total, total, finished: true };
+  if (out.finished && sentTo) {
+    if (window.showToast) window.showToast(`${total.toLocaleString('en-IN')} stickers sent to ${osPrinterName(sentTo) || sentTo.name || 'the printer'}.`, { variant: 'success' });
+    const t = segments[0] && segments[0].t;
+    if (t && t.settings.sheet.mode !== 'a4') {
+      const p = sentTo;
+      import('./print-check.js' + new URL(import.meta.url).search).then(m => m.askAfterPrint(p, t)).catch(() => {});
+    }
+  }
+  return { done: out.done, total, finished: out.finished };
 }
 
 // Entry point for every sticker print in the app. `labels` is what
 // POST /api/v1/stickers/print returned (already validated and written to the
 // sticker print log); this only decides how the ink reaches the paper.
 // requestKey is that request's own key, so the history can say it failed.
-export async function printStickerLabels(labels, { printer, copies = 1, apiFetch, jobRef = '', requestKey = '' } = {}) {
-  if (!labels || labels.length === 0) return;
+// 639.4: a run longer than one part (or a Resume) goes part by part and
+// resolves { done, total, finished }; a short run goes as one print, as before.
+export async function printStickerLabels(labels, { printer, copies = 1, apiFetch, jobRef = '', requestKey = '', startAt = 0, onPart = null, stopped = null } = {}) {
+  if (!labels || labels.length === 0) return null;
   defaultTemplate();
   const templates = await loadTemplates(labels, apiFetch || window.apiFetch);
-  if (!templates) return;
+  if (!templates) return null;
   const segments = expandRuns(labels, templates, copies);
+  const { RUN_PART, labelCount } = await import('./sticker-run.js' + new URL(import.meta.url).search);
+  const total = labelCount(segments);
+  if (total > RUN_PART || startAt > 0) return printStickerRunInParts(segments, printer, jobRef, requestKey, { startAt, onPart, stopped });
   await printStickersNoDialog(segments, printer, jobRef, requestKey);
+  return null;
 }
 
 // One design, one print - the studio's Test Print (no print-log row: nothing

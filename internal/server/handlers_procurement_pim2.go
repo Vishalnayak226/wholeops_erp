@@ -104,6 +104,8 @@ func handlePrintStickers(w http.ResponseWriter, r *http.Request) {
 		Preview bool `json:"preview"`
 		// 589.1: the PrintBridge release on this PC, kept on the history rows.
 		AgentVersion string `json:"agent_version"`
+		// 639.3: a store-name label and a blank before each store's stickers.
+		StoreSeparators bool `json:"store_separators"`
 	}
 	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
 		writeAPIErrorGeneric(w, r, http.StatusUnprocessableEntity, "Invalid request payload")
@@ -122,7 +124,7 @@ func handlePrintStickers(w http.ResponseWriter, r *http.Request) {
 		// Stage 52: the browser-print-fallback path for bulk printing from a
 		// GRN/Transfer Order - mirrors the silent-print branch in
 		// handleAgentPrintPayload so both paths accept the same request shape.
-		labels, err = engines.PrintStickersForDocument(tenantID, req.SourceDoctype, req.SourceDocID, req.PrinterCode, userID, req.ReprintReason, stickerSelections(req.Lines, req.Skus, req.CopiesOverride), engines.StickerPrintOptions{RequestKey: req.RequestKey, Preview: req.Preview, AgentVersion: req.AgentVersion})
+		labels, err = engines.PrintStickersForDocument(tenantID, req.SourceDoctype, req.SourceDocID, req.PrinterCode, userID, req.ReprintReason, stickerSelections(req.Lines, req.Skus, req.CopiesOverride), engines.StickerPrintOptions{RequestKey: req.RequestKey, Preview: req.Preview, AgentVersion: req.AgentVersion, StoreSeparators: req.StoreSeparators})
 	} else {
 		labels, err = engines.PrintStickers(tenantID, req.Skus, req.PrinterCode, userID, req.ReprintReason, req.Copies, engines.StickerPrintOptions{RequestKey: req.RequestKey, Preview: req.Preview, AgentVersion: req.AgentVersion})
 	}

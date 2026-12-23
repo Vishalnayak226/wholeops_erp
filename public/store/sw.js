@@ -7,8 +7,8 @@
 // Stage 102.1.3: it also shows push alerts (approvals, low stock) when the app
 // is closed, and opens the right screen when one is tapped. Stage 102.3.3: the
 // count screen's module is kept too, so a count can be done offline.
-const CACHE = 'store-app-v13';
-const SHELL = ['./', 'store.css?v=13', 'store.js?v=13', 'store-stock.js?v=13', 'manifest.json', 'icon.svg', 'icon-192.png', 'apple-touch-icon.png'];
+const CACHE = 'store-app-v14';
+const SHELL = ['./', 'store.css?v=14', 'store.js?v=14', 'store-stock.js?v=14', 'manifest.json', 'icon.svg', 'icon-192.png', 'apple-touch-icon.png'];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(SHELL)).then(() => self.skipWaiting()));

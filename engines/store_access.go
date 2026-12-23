@@ -433,17 +433,6 @@ func SetUserStoreAccess(tenantID, userID, mode string, stores []string, actor st
 	return nil
 }
 
-// openTillAt names the open POS session this cashier holds at store, if any.
-func openTillAt(schema, cashier, store string) string {
-	var id string
-	_ = db.DB.QueryRow(fmt.Sprintf(`
-		SELECT id FROM %s.documents
-		 WHERE doctype = 'POSSession' AND status = 'Open' AND deleted_at IS NULL
-		   AND data->>'cashier' = $1 AND data->>'location' = $2
-		 LIMIT 1`, schema), cashier, store).Scan(&id)
-	return id
-}
-
 // SwitchWorkingStore checks a switch from the current store to target and
 // returns the target's code. The caller mints the new session token.
 func SwitchWorkingStore(tenantID, userID, cashier, current, target string) (string, error) {
@@ -475,11 +464,10 @@ func SwitchWorkingStore(tenantID, userID, cashier, current, target string) (stri
 			return "", err
 		}
 	}
-	if target != current {
-		if till := openTillAt(schema, cashier, current); till != "" {
-			return "", &ValidationError{Code: "STORE-0854", Message: fmt.Sprintf("Session %s is open at %s.", till, current)}
-		}
-	}
+	// Ask 637.1: an open till no longer pins its cashier to the store. On minn
+	// one person bills all day and receives goods at the other stores; the
+	// till stays open at its store and is there again on switching back.
+	// OpenPOSSession still refuses the same cashier a second till elsewhere.
 	if target != current {
 		LogAuditEvent(tenantID, cashier, "USER_MANAGEMENT", "WORKING_STORE_SWITCHED", fmt.Sprintf("Switched working store from %s to %s", current, target))
 	}

@@ -965,6 +965,7 @@ var routeCapabilities = map[string]RouteClassification{
 	"GET /api/v1/inventory/dashboard":                               {LevelAuthenticated, "inventory.default"}, // Stage 88.5
 	"GET /api/v1/inventory/stock":                                   {LevelAuthenticated, "inventory.default"}, // Stage 145
 	"POST /api/v1/inventory/mrp-changes":                            {LevelAuthenticated, "inventory.default"}, // Stage 88.5
+	"POST /api/v1/inventory/mrp-changes/lines/resolve":              {LevelAuthenticated, "inventory.default"}, // 639.1
 	"POST /api/v1/inventory/mrp-changes/{id}/cancel":                {LevelAuthenticated, "inventory.default"}, // Stage 88.5
 	"POST /api/v1/inventory/adjustments":                            {LevelAuthenticated, "inventory.default"}, // Stage 88.5
 	"POST /api/v1/inventory/adjustments/{id}/post":                  {LevelAuthenticated, "inventory.default"}, // Stage 88.5
@@ -1248,6 +1249,9 @@ var routeCapabilities = map[string]RouteClassification{
 	"POST /api/v1/service/ticket/{id}/resolve":                         {LevelAuthenticated, "service.default"},
 	"POST /api/v1/service/ticket/{id}/start":                           {LevelAuthenticated, "service.default"},
 	"POST /api/v1/stickers/print":                                      {LevelAuthenticated, "stickers.default"},
+	"GET /api/v1/stickers/runs":                                        {LevelAuthenticated, "stickers.default"}, // 639.4
+	"POST /api/v1/stickers/runs":                                       {LevelAuthenticated, "stickers.default"}, // 639.4
+	"POST /api/v1/stickers/runs/{key}/discard":                         {LevelAuthenticated, "stickers.default"}, // 639.4
 	"POST /api/v1/transfer/allocation":                                 {LevelAuthenticated, "inventory.default"},
 	"POST /api/v1/transfer/allocation/decide":                          {LevelAuthenticated, "inventory.default"},
 	"POST /api/v1/transfer/approve-direct":                             {LevelAuthenticated, "inventory.default"},

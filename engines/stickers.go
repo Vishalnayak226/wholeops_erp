@@ -67,6 +67,12 @@ type StickerLabel struct {
 	// label carries the whole record rather than a hand-picked list. Read
 	// through StickerFieldText's default branch.
 	Fields map[string]string `json:"fields,omitempty"`
+
+	// 639.3: "store" is the label naming the store whose stickers follow in an
+	// MRP change's run and "blank" the empty label after it; neither is an
+	// item sticker or logged. Store is the store an MRP change line counts.
+	Kind  string `json:"kind,omitempty"`
+	Store string `json:"store,omitempty"`
 }
 
 // StickerTemplate is a tenant-configured label layout, mapped to one or more
@@ -524,6 +530,9 @@ type StickerPrintOptions struct {
 	// 589.1: the PrintBridge release on the PC that asked, kept on the
 	// history rows (blank when PrintBridge did not answer there).
 	AgentVersion string
+	// 639.3: an MRP change's run puts a store-name label and a blank label
+	// before each store's stickers.
+	StoreSeparators bool
 }
 
 func stickerRequestKey(opts []StickerPrintOptions) string {
@@ -542,6 +551,10 @@ func stickerAgentVersion(opts []StickerPrintOptions) string {
 
 func stickerPreview(opts []StickerPrintOptions) bool {
 	return len(opts) > 0 && opts[0].Preview
+}
+
+func stickerStoreSeparators(opts []StickerPrintOptions) bool {
+	return len(opts) > 0 && opts[0].StoreSeparators
 }
 
 // stickerLabel is one line's label for a print, logged unless it is a preview.

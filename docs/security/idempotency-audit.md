@@ -50,7 +50,7 @@ loyalty and voucher redemption - through `commandKeyed` in routes.go
 `idempotency_key` body field. The findings left are commands that move an
 existing record on, guarded by that record's status.
 
-Routes audited: **821**; keyed: **57**; findings (money / stock without a key): **167**.
+Routes audited: **824**; keyed: **57**; findings (money / stock without a key): **167**.
 
 ## Findings
 
@@ -588,6 +588,7 @@ A retry of any of these can repeat its effect. Each is either given a key throug
 | `POST /api/v1/inventory/material-requests/{id}/issue` | `handleIssueMaterial` | yes (command key `inventory.material.issue`) | 7 days (command claim) | stock |
 | `POST /api/v1/inventory/material-requests/{id}/return` | `handleReturnMaterial` | yes (command key `inventory.material.return`) | 7 days (command claim) | stock |
 | `POST /api/v1/inventory/mrp-changes` | `handleCreateMRPChange` | no | - | stock |
+| `POST /api/v1/inventory/mrp-changes/lines/resolve` | `handleDraftMRPChangeLines` | n.a. (a question, not a command) | - | stock |
 | `POST /api/v1/inventory/mrp-changes/{id}/cancel` | `handleCancelMRPChange` | no | - | stock |
 | `POST /api/v1/inventory/piece-holds` | `handlePlacePieceHold` | no | - | document |
 | `POST /api/v1/inventory/piece-holds/release` | `handleReleasePieceHold` | no | - | document |
@@ -923,6 +924,8 @@ A retry of any of these can repeat its effect. Each is either given a key throug
 | `POST /api/v1/shopify/{channel}/do/{action}` | `handleShopifyAction` | no | - | document |
 | `POST /api/v1/shopify/{channel}/settings` | `handleShopifySettings` | no | - | document |
 | `POST /api/v1/stickers/print` | `handlePrintStickers` | yes (command key) | per engine (see handler) | document |
+| `POST /api/v1/stickers/runs` | `handleSaveStickerRun` | no | - | document |
+| `POST /api/v1/stickers/runs/{key}/discard` | `handleDiscardStickerRun` | no | - | document |
 | `POST /api/v1/stock-age-inspections` | `handleStockAgeInspections` | no | - | stock |
 | `POST /api/v1/stock-locations` | `handleStockLocations` | no | - | stock |
 | `POST /api/v1/stock-locations/defaults` | `handleStockLocationDefault` | no | - | stock |

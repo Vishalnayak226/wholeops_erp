@@ -1031,7 +1031,7 @@ async function openPOSExchange() {
   if (!row) {
     row = document.createElement('span');
     row.id = 'pos-exchange-row';
-    document.getElementById('pos-giftcard-row').after(row);
+    document.getElementById('pos-rule-row').after(row); // 641.1: by the total
   }
   till.exchange = { id: credit.id, amount: Number(credit.amount) || 0 };
   infoEl.textContent = `Taken back against ${billNo.trim()}: ${Number(credit.amount).toFixed(2)} credit${credit.points_restored ? ` and ${credit.points_restored} points back to the customer` : ''}. Ring up what they take instead; they pay only the difference.`;

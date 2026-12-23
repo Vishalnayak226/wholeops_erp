@@ -49,6 +49,33 @@ Started as a static, client-side HTML dashboard. Brand/Style data lived in a moc
 > semicolon or colon and at 32 characters, so that part is read whole: "the till bill flows to its paper",
 > not "a refused page never prints tags twice". The Release click stops on a heading that breaks this (576.2).
 
+## 753. "revise pos screen" - The till shows the whole bill (2026-12-23, ask 641; 641.1, 641.2; public/pos-bill-summary.js, public/view-pos.js, public/view-sales-history.js, engines/pos_bill_correct.go)
+
+- While you bill, the line under the Total shows items at list price, item discount, bill discount, offers, charges, round off, points, gift card, exchange, advance and the GST inside (641.1).
+- The finished bill and POS > Sales History show the same rows, from one shared file, with what was paid and how (641.2).
+- Bills now mark service lines, so their charges show apart.
+
+## 752. "sticker not printing correctly updated mrp" - Lot stickers print the new MRP (2026-12-23, ask 640; 640.1; engines/inventory_mrp_change_batches_test.go)
+
+- A lot's sticker prints the lot's MRP. An MRP change now reprices the lots too (638.1), and the Heal *MRP changes reach the stock* (638.2) brings old lots in line, so a sticker printed after a change shows the new MRP (640.1).
+- A test prints a lot's sticker before and after a change and checks the new MRP.
+
+## 751. "mrp change can happen in bulk upload" - Bulk MRP change, stickers by store and runs that resume (2026-12-23, ask 639; 639.1-639.4; engines/inventory_mrp_change_lines.go, engines/sticker_print_runs.go, public/sticker-run.js, public/view-printing.js)
+
+- New MRP change: **Upload** a .csv by Design, Combination ID or Barcode (the template follows the choice; columns are found by name), **From a document** loads any stock document's items, **New MRP for all** sets every line (639.1, 639.2).
+- An applied change prints stickers for the stock on hand, store by store; with **Store separators** each store starts with a store-name label and a blank one (639.3).
+- A long sticker run goes 25 at a time with **Stop**; a stopped run waits under **Unfinished** with **Resume** (from the next label) and **Discard**. Only Print or Resume sends labels; tested at 10,000 labels (639.4).
+
+## 750. "mrp change is not happening" - MRP change reprices the stock (2026-12-23, ask 638; 638.1, 638.2; engines/inventory_documents.go, engines/data_healer_mrp_batches.go)
+
+- An applied MRP change now gives the item and every priced batch of it in stock the new MRP, so the till charges it at once and lot stickers print it (638.1). Before, only the item changed and the till kept charging the batch's old MRP.
+- Heal *MRP changes reach the stock* (Settings > Data Healer) reprices the batches of changes applied before this; on minn it lists 3 (I01101 1999 to 2399, I01105 1299 to 1499, I01087 1199 to 1899) (638.2).
+
+## 749. "why this error is coming in minn" - Switch store with a till open (2026-12-23, ask 637; 637.1; engines/store_access.go)
+
+- A cashier with a till open at one store can switch the working store; the switch no longer stops with STORE-0854. The till stays at its store and is there again on switching back; a second till still cannot open elsewhere until the first is closed (637.1).
+- Cause on minn: admin's till at BLR HSR had been open since 10 Dec, so every switch was refused.
+
 ## 748. "make it dead easy": PIM import, export and value rules pick from plain lists, and logic can be written the Python way (2026-12-23, ask 635, items 635.1-635.3, 573.9, 611.2)
 
 - Owner: 'Pims transaformation is not easy. make it dead easy', 'import export logic', 'the cust logic also not easy to write in pims', 'in unbxd i hav seen python logic easy to write ... without any library'.

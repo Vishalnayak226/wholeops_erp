@@ -144,7 +144,7 @@ func TestStoreAccessSettingsAndSwitch(t *testing.T) {
 		t.Errorf("Selected with no store: want STORE-0851, got %v", err)
 	}
 
-	// Switching: allowed, then refused while a till session is open here.
+	// Switching: allowed, and (ask 637.1) still allowed with the till open here.
 	if err := SetUserStoreAccess(tenantID, user, "Selected", []string{other}, "test"); err != nil {
 		t.Fatalf("user selected: %v", err)
 	}
@@ -158,8 +158,12 @@ func TestStoreAccessSettingsAndSwitch(t *testing.T) {
 	if _, err := db.DB.Exec("INSERT INTO "+schema+".documents (id, doctype, data, status, created_by) VALUES ('S85-SESSION', 'POSSession', $1, 'Open', $2)", raw, user); err != nil {
 		t.Fatalf("session: %v", err)
 	}
-	if _, err := SwitchWorkingStore(tenantID, user, user, other, home); !errors.As(err, &ve) || ve.Code != "STORE-0854" {
-		t.Errorf("switch with the till open: want STORE-0854, got %v", err)
+	if got, err := SwitchWorkingStore(tenantID, user, user, other, home); err != nil || got != home {
+		t.Errorf("switch with the till open: want %q, got %q, %v", home, got, err)
+	}
+	// The till stays open at its own store, ready on switching back.
+	if id, err := GetOpenSessionForCashier(tenantID, other, user); err != nil || id != "S85-SESSION" {
+		t.Errorf("till after the switch: want S85-SESSION still open at %s, got %q, %v", other, id, err)
 	}
 
 	stores, err := StoresFor(tenantID, access())

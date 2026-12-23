@@ -127,6 +127,10 @@ func TestPOSBillCorrectionPayment(t *testing.T) {
 	if err != nil || !st.Can || len(st.Parts) != 1 || st.Parts[0].Mode != "Cash" || RupeesToPaise(st.MoneyDue) != due {
 		t.Fatalf("state: %v %+v", err, st)
 	}
+	// 641.2: Sales History's breakdown is the bill as it was settled.
+	if paid, _ := st.Breakdown["paid_by_kind"].(map[string]float64); RupeesToPaise(paid["Cash"]) != due || st.Breakdown["items"] == nil {
+		t.Fatalf("breakdown: %+v", st.Breakdown)
+	}
 	split := POSBillCorrection{Tenders: []POSTender{{Mode: "Card", Name: "Card", Amount: 100, Reference: "SLIP-1"}}, PaymentMode: "Cash", Reason: "paid 100 by card"}
 	// Another cashier, and no reason, are refused.
 	if _, err := CorrectPOSBill(tenantID, RoleCashier, "cashier2", cart, split); code(err) != "GLOBAL-0011" {
@@ -288,5 +292,14 @@ func TestPOSBillCorrectionMovesIncentive(t *testing.T) {
 	move("", "cleared", map[string]int64{})
 	if _, err := CorrectPOSBill(f.tenantID, RoleCashier, "cashier1", cart, POSBillCorrection{PaymentMode: "Cash", SalesmanID: "SM-X", Reason: "x"}); err == nil {
 		t.Fatalf("a salesman not of the store was put on the bill")
+	}
+}
+
+// 641.2: a service line (an item that keeps no stock) is saved marked, so the
+// bill shows it under Charges; a stocked line is not.
+func TestPOSCartItemsMarkCharges(t *testing.T) {
+	items := POSCartItemsFromQuote(&QuoteResult{Lines: []QuoteLine{{Sku: "SHIRT", Qty: 1, UnitPrice: 999}, {Sku: "ALTER", Qty: 1, UnitPrice: 50, NotStocked: true}}})
+	if len(items) != 2 || items[0]["not_stocked"] != nil || items[1]["not_stocked"] != true {
+		t.Fatalf("items: %v", items)
 	}
 }

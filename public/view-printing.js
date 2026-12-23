@@ -236,7 +236,8 @@ const BULK_STICKER_SOURCE_DOCTYPES = [
   { doctype: 'GRN', label: 'Goods Receipt (GRN)' },
   { doctype: 'TransferOrder', label: 'Transfer Order' },
   { doctype: 'PurchaseOrder', label: 'Purchase Order' }, // 146.4.6c
-  { doctype: 'SalesOrder', label: 'Sales Order' } // 52.7: its lines are SalesOrderLine records
+  { doctype: 'SalesOrder', label: 'Sales Order' }, // 52.7: its lines are SalesOrderLine records
+  { doctype: 'MRPChange', label: 'MRP Change' } // 639.3: the stock on hand, store by store
 ];
 // stickerSourceDoctypes (Stage 127.5: "any new taxn should load properly in
 // print"): GRN and Transfer Order, then every other transaction the client's
@@ -251,6 +252,7 @@ function stickerSourceDoctypes() {
 }
 let stickerSourceDoctype = BULK_STICKER_SOURCE_DOCTYPES[0].doctype;
 let stickerSourceDocId = '';
+const stickerSourceNumbers = new Map(); // 639.3: document id -> its printed number, where they differ
 let stickerSourceChosen = '';   // 143.6: the document whose preview choosing it opened
 let stickerSourceOpening = '';  // 246.2: the document being loaded or previewed now
 let stickerSourceAwaiting = null; // 143.6: lines whose preview waits for a printer
@@ -261,6 +263,9 @@ let stickerSourceCopies = {};   // line index -> int, defaults to the line's own
 // Stage 70: a template picked for a line at print time beats the template
 // rules for that print only. '' = as per rules, 'standard' = the built-in label.
 let stickerSourceTemplates = {}; // line index -> template id
+// 639.3: an MRP change's run puts a store-name label and a blank label before
+// each store's stickers unless this is turned off.
+let stickerStoreSeparators = true;
 let stickerTemplateChoices = []; // Active StickerTemplates: [{ id, name }]
 const STICKER_RULE_TEXT = { 'Item': 'item', 'Item type': 'item type', 'Product type': 'product type', 'Category': 'category', 'Default': 'default' };
 let stickerPrinters = [];       // Printer records, for the engine's language/DPI/agent name
@@ -275,6 +280,9 @@ async function renderStickersView(container) {
     <button type="button" class="btn btn-outline" data-sticker-templates>Templates</button>
   `;
   container.appendChild(header);
+  // 639.4: a long run's progress, and the runs left Unfinished.
+  for (const id of ['sticker-run-now', 'sticker-runs-open']) { const box = document.createElement('div'); box.id = id; container.appendChild(box); }
+  renderOpenStickerRuns();
   // Stage 88.4: sticker and document templates and the template rules are on
   // Setup ▸ Printing ▸ Templates, with every other template.
   header.querySelector('[data-sticker-templates]').addEventListener('click', () => {
@@ -448,16 +456,6 @@ async function renderStickerPrintTab(container) {
   });
   document.getElementById('sticker-print-btn').addEventListener('click', previewStickers);
 
-  // Stage 88.5.5: an MRP change hands its items over for the sticker reprint.
-  let prefill = null;
-  try { prefill = JSON.parse(sessionStorage.getItem('erp_sticker_prefill') || 'null'); sessionStorage.removeItem('erp_sticker_prefill'); } catch (_) { /* storage off */ }
-  if (prefill && Array.isArray(prefill.skus) && prefill.skus.length) {
-    stickerSKUs = [...new Set(prefill.skus)];
-    document.getElementById('sticker-print-on-scan').checked = false;
-    document.getElementById('sticker-reprint-reason').value = prefill.reason || '';
-    stickerReprintCodeWanted = prefill.reason_code || '';
-    window.txnShowPane('sticker-print:new');
-  }
   renderStickerSKUList();
 }
 
@@ -558,7 +556,8 @@ function renderStickerSourcePanel(container, printers) {
       noSetupHint: true, noQuickCreate: true, keepCode: true, showAllOnFocus: true,
       source: async (q, { browse }) => {
         const res = await apiFetch(`/api/v1/stickers/documents?source_doctype=${encodeURIComponent(doctype)}&q=${encodeURIComponent(q || '')}&limit=${browse ? 25 : 10}`);
-        return res && res.ok ? res.json() : null;
+        // 639.3: a document whose id is not its number (an MRP change) is listed by its number.
+        return res && res.ok ? ((await res.json()) || []).map(d => { if (!d.number) return d; stickerSourceNumbers.set(d.id, d.number); return { ...d, name: d.number }; }) : null;
       },
       titleFn: d => [d.posting_date, d.location, d.status].filter(Boolean).join(' · ')
     });
@@ -593,8 +592,15 @@ function renderStickerSourcePanel(container, printers) {
     stickerSourceQueue = Array.isArray(pending.next) ? pending.next.filter(n => n && n.id) : [];
     // Stage 129: open the print page itself, not the history behind it.
     window.txnShowPane('sticker-print:new');
-    doctypeSelect.value = 'GRN';
-    stickerSourceDoctype = 'GRN';
+    // 639.3: an MRP change hands over its own number, a reprint with its reason.
+    stickerSourceDoctype = pending.doctype || 'GRN';
+    if (pending.number) stickerSourceNumbers.set(pending.id, pending.number);
+    doctypeSelect.value = stickerSourceDoctype;
+    if (pending.reason) {
+      const note = document.getElementById('sticker-reprint-reason');
+      if (note) note.value = pending.reason;
+      stickerReprintCodeWanted = pending.reason_code || '';
+    }
     attachSourcePicker();
     docInput.value = pending.id;
     stickerSourceChosen = pending.id;
@@ -931,10 +937,11 @@ async function resolveStickerSourceDoc(doctype, text) {
   if (!res || !res.ok) return { id: text };
   const rows = (await res.json()) || [];
   const lower = text.toLowerCase();
+  rows.forEach(d => { if (d.number) stickerSourceNumbers.set(d.id, d.number); });
   const idOf = d => String(d.id || d.code || '');
-  const exact = rows.find(d => idOf(d).toLowerCase() === lower || String(d.code || '').toLowerCase() === lower);
+  const exact = rows.find(d => idOf(d).toLowerCase() === lower || String(d.number || '').toLowerCase() === lower);
   if (exact) return { id: idOf(exact) };
-  const ends = rows.filter(d => idOf(d).toLowerCase().endsWith(lower));
+  const ends = rows.filter(d => idOf(d).toLowerCase().endsWith(lower) || String(d.number || '').toLowerCase().endsWith(lower));
   const pool = ends.length ? ends : rows;
   if (pool.length === 1) {
     document.getElementById('sticker-source-doc').value = idOf(pool[0]);
@@ -942,7 +949,7 @@ async function resolveStickerSourceDoc(doctype, text) {
   }
   const what = doctype === 'GRN' ? 'goods receipt' : 'document';
   if (pool.length === 0) return { error: `No ${what} has "${text}" in its number. Click the box to see the latest ones and pick one.` };
-  return { error: `${pool.length} ${what}s have "${text}" in their number (${pool.slice(0, 4).map(idOf).join(', ')}${pool.length > 4 ? ', ...' : ''}). Type more of the number or pick one from the list.` };
+  return { error: `${pool.length} ${what}s have "${text}" in their number (${pool.slice(0, 4).map(d => d.number || idOf(d)).join(', ')}${pool.length > 4 ? ', ...' : ''}). Type more of the number or pick one from the list.` };
 }
 
 // Lines are addressed by their index in stickerSourceLines, not by SKU: a SKU
@@ -958,6 +965,7 @@ function renderStickerSourceLines() {
     return;
   }
   const anyBatch = stickerSourceLines.some(l => l.batch_no);
+  const anyStore = stickerSourceLines.some(l => l.store);
   // Stage 137.2: with a roll set on the printer, only templates that fit it
   // are offered, and a line whose rule picks one that does not fit shows the
   // roll's template - what the server prints.
@@ -982,6 +990,7 @@ function renderStickerSourceLines() {
   const allTypes = [...new Set(stickerSourceLines.map(l => l.product_type).filter(Boolean))];
   const keepTitle = types => `Print every ${types} item with this template from now on (the Product type rule in Template rules)`;
   el.innerHTML = `
+    ${anyStore ? `<label class="form-label s-406c5f"><input type="checkbox" id="sticker-store-separators" ${stickerStoreSeparators ? 'checked' : ''}> Store separators</label>` : ''}
     <label class="form-label s-406c5f">
       Template for every line
       <select id="sticker-source-template-all" class="form-input s-7e375a">
@@ -992,11 +1001,12 @@ function renderStickerSourceLines() {
       ${keepable(runValue) && allTypes.length ? `<button type="button" class="action-btn" id="sticker-source-keep-all" title="${escapeHTMLText(keepTitle(allTypes.join(', ')))}">Keep for ${escapeHTMLText(allTypes.join(', '))}</button>` : ''}
     </label>
     <table class="s-6b1f0d">
-      <thead><tr><th><input type="checkbox" id="sticker-source-select-all" aria-label="Select all lines"></th><th>Design No</th><th>Combination ID</th><th>Name</th>${anyBatch ? '<th>Batch/Lot</th>' : ''}<th class="num">MRP</th><th>Category</th><th>Template</th>${split ? '<th>Printer</th>' : ''}<th>Copies</th><th></th></tr></thead>
+      <thead><tr><th><input type="checkbox" id="sticker-source-select-all" aria-label="Select all lines"></th>${anyStore ? '<th>Store</th>' : ''}<th>Design No</th><th>Combination ID</th><th>Name</th>${anyBatch ? '<th>Batch/Lot</th>' : ''}<th class="num">MRP</th><th>Category</th><th>Template</th>${split ? '<th>Printer</th>' : ''}<th>Copies</th><th></th></tr></thead>
       <tbody>
         ${stickerSourceLines.map((l, i) => `
           <tr>
             <td><input type="checkbox" data-source-select="${i}" ${stickerSourceSelected[i] ? 'checked' : ''} aria-label="Print ${escapeHTMLText(l.sku)}"></td>
+            ${anyStore ? `<td>${escapeHTMLText(l.store_name || l.store)}</td>` : ''}
             <td class="s-355794">${escapeHTMLText(l.design_no || '')}</td>
             <td class="s-355794">${escapeHTMLText(l.code || l.sku)}</td>
             <td>${escapeHTMLText(l.name || '')}</td>
@@ -1053,6 +1063,7 @@ function renderStickerSourceLines() {
       renderStickerSourceLines();
     });
   });
+  document.getElementById('sticker-store-separators')?.addEventListener('change', e => { stickerStoreSeparators = e.target.checked; });
   document.getElementById('sticker-source-template-all').addEventListener('change', async e => {
     if (e.target.value === '__mixed') return;
     e.target.disabled = true;
@@ -1148,12 +1159,14 @@ function stickerSourceRequest(indexes) {
       sku: l.sku,
       batch_no: l.batch_no || '',
       copies: stickerSourceCopies[i] || l.qty || 1,
-      template_id: stickerSourceTemplates[i] || ''
+      template_id: stickerSourceTemplates[i] || '',
+      store: l.store || ''
     };
   });
   return {
     lines, printer_code: printerCode, reprint_reason: stickerReprintReason(),
-    source_doctype: stickerSourceDoctype, source_doc_id: stickerSourceDocId
+    source_doctype: stickerSourceDoctype, source_doc_id: stickerSourceDocId,
+    store_separators: stickerStoreSeparators && stickerSourceLines.some(l => l.store)
   };
 }
 
@@ -1430,10 +1443,117 @@ function stickerReprintReason() {
 // engine draws them with the same renderer the studio shows - silently to a
 // TSC/Zebra printer through the print agent when it can, else the browser
 // print dialog (roll pages or an A4 sticker sheet).
-async function printStickerRun(labels, { printerCode, copies = 1, jobRef = '', requestKey = '' } = {}) {
+// 639.4: a run longer than one part reports each part as it goes out - to
+// this browser first, then the server - shows how far it is with Stop, and
+// if it stops short stays Unfinished above the print page with Resume. Only
+// the user's Print or Resume ever sends labels.
+let stickerRunStop = false;
+async function printStickerRun(labels, { printerCode, copies = 1, jobRef = '', requestKey = '', startAt = 0, title = '' } = {}) {
   const { printStickerLabels } = await loadStickerEngine();
   const printer = stickerPrinters.find(p => (p.code || p.id) === printerCode) || null;
-  await printStickerLabels(labels, { printer, copies, apiFetch, jobRef, requestKey });
+  const request = stickerRequestByKey.get(requestKey) || '{}';
+  const name = title || (jobRef ? `${(stickerSourceDoctypes().find(d => d.doctype === stickerSourceDoctype) || {}).label || stickerSourceDoctype} ${stickerSourceNumbers.get(jobRef) || jobRef}` : 'Stickers');
+  stickerRunStop = false;
+  const onPart = async (done, total) => {
+    showStickerRunProgress(name, done, total);
+    if (!requestKey) return;
+    const run = { request_key: requestKey, title: name, printer_code: printerCode, request: JSON.parse(request), copies, total, done };
+    try { localStorage.setItem(STICKER_RUN_LOCAL + requestKey, JSON.stringify(run)); } catch (_) { /* storage off: the server keeps it */ }
+    const res = await apiFetch('/api/v1/stickers/runs', { method: 'POST', body: JSON.stringify(run) }).catch(() => null);
+    if (res && res.ok && done >= total) { try { localStorage.removeItem(STICKER_RUN_LOCAL + requestKey); } catch (_) { /* gone anyway */ } }
+  };
+  const out = await printStickerLabels(labels, { printer, copies, apiFetch, jobRef, requestKey, startAt, onPart, stopped: () => stickerRunStop });
+  if (!out) return;
+  stickerRequestByKey.delete(requestKey);
+  showStickerRunProgress('', 0, 0);
+  if (!out.finished) showToast(`${out.done.toLocaleString('en-IN')} of ${out.total.toLocaleString('en-IN')} printed. Resume is on Sticker Printing.`, { variant: 'warning', title: 'Stickers stopped' });
+  renderOpenStickerRuns();
+}
+
+const STICKER_RUN_LOCAL = 'erp_sticker_run_';
+
+// showStickerRunProgress is the line above the print page while a long run
+// prints: how far it is, and Stop (after the part being sent). Empty name
+// clears it.
+function showStickerRunProgress(name, done, total) {
+  const box = document.getElementById('sticker-run-now');
+  if (!box) return;
+  if (!name) { box.innerHTML = ''; return; }
+  if (!box.firstChild) {
+    box.innerHTML = '<div class="table-panel s-8a0cfa"><span data-run-text></span> <button type="button" class="btn btn-outline btn-sm" data-run-stop>Stop</button></div>';
+    box.querySelector('[data-run-stop]').addEventListener('click', e => { stickerRunStop = true; e.currentTarget.disabled = true; e.currentTarget.textContent = 'Stopping...'; });
+  }
+  box.querySelector('[data-run-text]').textContent = `${name} · ${done.toLocaleString('en-IN')} of ${total.toLocaleString('en-IN')}`;
+}
+
+// The user's Unfinished runs: the server's, and any this browser kept that
+// the server did not hear about (the line dropped while PrintBridge printed),
+// the further count winning. A kept run the server does not list is sent to
+// it again: it answers Printing (still open), or Done or Discarded (forgotten here).
+async function loadOpenStickerRuns() {
+  const res = await apiFetch('/api/v1/stickers/runs').catch(() => null);
+  const runs = res && res.ok ? await res.json().catch(() => []) : [];
+  const byKey = new Map((runs || []).map(r => [r.request_key, r]));
+  const local = [];
+  try {
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (k && k.startsWith(STICKER_RUN_LOCAL)) local.push([k, JSON.parse(localStorage.getItem(k) || 'null')]);
+    }
+  } catch (_) { /* storage off */ }
+  for (const [k, run] of local) {
+    const forget = () => { try { localStorage.removeItem(k); } catch (_) { /* gone anyway */ } };
+    if (!run || !run.request_key || !(run.done < run.total)) { forget(); continue; }
+    const known = byKey.get(run.request_key);
+    if (!known && res && res.ok) {
+      const sync = await apiFetch('/api/v1/stickers/runs', { method: 'POST', body: JSON.stringify(run) }).catch(() => null);
+      const now = sync && sync.ok ? await sync.json().catch(() => null) : null;
+      if (now && now.status !== 'Printing') { forget(); continue; }
+      if (sync && !sync.ok && sync.status < 500) { forget(); continue; } // another user's key, or not a run
+    }
+    if (!known || run.done > known.done) byKey.set(run.request_key, Object.assign({}, known || {}, run));
+  }
+  return [...byKey.values()];
+}
+
+async function renderOpenStickerRuns() {
+  const box = document.getElementById('sticker-runs-open');
+  if (!box) return;
+  const runs = await loadOpenStickerRuns();
+  if (!box.isConnected) return;
+  box.innerHTML = runs.length ? `<div class="table-panel s-8a0cfa"><b>Unfinished</b>${runs.map((r, i) => `
+    <span class="s-355794">${escapeHTMLText(r.title || 'Stickers')} · ${Number(r.done).toLocaleString('en-IN')} of ${Number(r.total).toLocaleString('en-IN')}
+      <button type="button" class="btn btn-primary btn-sm" data-run-resume="${i}">Resume</button>
+      <button type="button" class="btn btn-outline btn-sm" data-run-discard="${i}">Discard</button></span>`).join('')}</div>` : '';
+  box.querySelectorAll('[data-run-resume]').forEach(b => b.addEventListener('click', () => resumeStickerRun(runs[Number(b.dataset.runResume)])));
+  box.querySelectorAll('[data-run-discard]').forEach(b => b.addEventListener('click', async () => {
+    const r = runs[Number(b.dataset.runDiscard)];
+    if (!await showCustomConfirm(`Discard ${r.title || 'this run'}? The ${Number(r.total - r.done).toLocaleString('en-IN')} stickers left are not printed.`, 'Discard')) return;
+    const res = await apiFetch(`/api/v1/stickers/runs/${encodeURIComponent(r.request_key)}/discard`, { method: 'POST' });
+    if (res && !res.ok && res.status !== 422) { await showApiError(res, 'Could not discard the run.'); return; }
+    try { localStorage.removeItem(STICKER_RUN_LOCAL + r.request_key); } catch (_) { /* gone anyway */ }
+    renderOpenStickerRuns();
+  }));
+}
+
+// resumeStickerRun asks the server for the same labels under the same key (the
+// history is written once) and prints from the label the user confirms - the
+// next one after the last part that went out.
+async function resumeStickerRun(r) {
+  if (!r || !r.request_key) return;
+  const next = Number(r.done) + 1;
+  const typed = await showCustomPrompt(`Resume ${r.title || 'stickers'} at label (${Number(r.total).toLocaleString('en-IN')} in all)`, String(next), 'Resume', 'number');
+  if (typed === null || typed === undefined) return;
+  const start = Math.floor(Number(typed));
+  if (!(start >= 1 && start <= Number(r.total))) { showToast(`Enter a label from 1 to ${r.total}.`, { variant: 'warning' }); return; }
+  const agentVersion = window.PrintAgent?.release ? window.PrintAgent.release() : '';
+  const res = await apiFetch('/api/v1/stickers/print', { method: 'POST', body: JSON.stringify({ ...(r.request || {}), request_key: r.request_key, agent_version: agentVersion }) });
+  if (!res) return;
+  if (!res.ok) { await showApiError(res, 'The run could not be resumed.'); return; }
+  const labels = await res.json();
+  stickerRequestByKey.set(r.request_key, JSON.stringify(r.request || {}));
+  await printStickerRun(labels, { printerCode: r.printer_code || (r.request || {}).printer_code, copies: Number(r.copies) || Number((r.request || {}).copies) || 1,
+    jobRef: (r.request || {}).source_doc_id || '', requestKey: r.request_key, startAt: start - 1, title: r.title });
 }
 
 // HR Foundation (Stage 13.13a, MB 16.3) - Employee is a Master-type doctype
@@ -1451,12 +1571,15 @@ export { renderAgentSetupPanel, agentRefreshStatus, agentDetectPrinters, agentTe
 // (a print split by roll sends one per printer), so it returns { body, key };
 // requestKey is the key sent, for the history's outcome (572.1).
 const stickerPendingPrint = new Map(); // request JSON -> its key
+// 639.4: the request each key was sent with, so a long run can be resumed.
+const stickerRequestByKey = new Map(); // request key -> request JSON
 function stickerPrintBody(payload) {
   const json = JSON.stringify(payload);
   if (!stickerPendingPrint.has(json)) {
     stickerPendingPrint.set(json, crypto.randomUUID ? crypto.randomUUID() : `${Date.now()}-${Math.random()}`);
   }
   const requestKey = stickerPendingPrint.get(json);
+  stickerRequestByKey.set(requestKey, json);
   // 589.1: the PrintBridge release on this PC, for the print history; not
   // part of the key, so a retry after PrintBridge updates is the same print.
   const agentVersion = window.PrintAgent?.release ? window.PrintAgent.release() : '';

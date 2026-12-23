@@ -199,6 +199,9 @@ func POSCartItemsFromQuote(quote *QuoteResult) []map[string]interface{} {
 		if l.NoPoints {
 			item["no_points"] = true
 		}
+		if l.NotStocked { // 641.2: a service line, shown under Charges on the bill
+			item["not_stocked"] = true
+		}
 		if l.BillShare != 0 { // 215.5: the bill discount's part of offer_share
 			item["bill_share"] = l.BillShare
 		}

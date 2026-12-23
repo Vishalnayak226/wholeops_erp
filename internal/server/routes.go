@@ -469,6 +469,7 @@ func registerRoutes() {
 	http.HandleFunc("GET /api/v1/inventory/dashboard", apiMiddleware(moduleGate("inventory", handleInventoryDashboard)))
 	http.HandleFunc("GET /api/v1/inventory/stock", apiMiddleware(moduleGate("inventory", handleInventoryStock))) // Stage 145
 	http.HandleFunc("POST /api/v1/inventory/mrp-changes", apiMiddleware(moduleGate("inventory", handleCreateMRPChange)))
+	http.HandleFunc("POST /api/v1/inventory/mrp-changes/lines/resolve", apiMiddleware(moduleGate("inventory", handleDraftMRPChangeLines))) // 639.1
 	http.HandleFunc("POST /api/v1/inventory/mrp-changes/{id}/cancel", apiMiddleware(moduleGate("inventory", handleCancelMRPChange)))
 	http.HandleFunc("POST /api/v1/inventory/adjustments", apiMiddleware(moduleGate("inventory", commandKeyed("inventory.adjustment.create", handleCreateInventoryAdjustment))))
 	http.HandleFunc("POST /api/v1/inventory/adjustments/{id}/post", apiMiddleware(moduleGate("inventory", handlePostInventoryAdjustment)))
@@ -1239,6 +1240,9 @@ func registerRoutes() {
 	// Sticker / Barcode Printing (Stage 14.1: module-gated - "stickers")
 	http.HandleFunc("POST /api/v1/stickers/print", apiMiddleware(moduleGate("stickers", handlePrintStickers)))
 	http.HandleFunc("GET /api/v1/stickers/history", apiMiddleware(moduleGate("stickers", handlePrintHistory)))
+	http.HandleFunc("GET /api/v1/stickers/runs", apiMiddleware(moduleGate("stickers", handleOpenStickerRuns)))                  // 639.4
+	http.HandleFunc("POST /api/v1/stickers/runs", apiMiddleware(moduleGate("stickers", handleSaveStickerRun)))                  // 639.4
+	http.HandleFunc("POST /api/v1/stickers/runs/{key}/discard", apiMiddleware(moduleGate("stickers", handleDiscardStickerRun))) // 639.4
 	// Stage 52: read-only preview of a GRN/Transfer Order's sticker lines
 	// (category + resolved template per line) before a bulk print is run.
 	http.HandleFunc("GET /api/v1/stickers/preview", apiMiddleware(moduleGate("stickers", handlePreviewStickers)))

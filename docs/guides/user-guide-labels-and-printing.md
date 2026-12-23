@@ -269,6 +269,13 @@ No photo handy? **Line up** in the same box prints the **A** to **E** rows (§7A
 
 **Fix after every print.** The *Sent to ...* note after a print through PrintBridge has a small **Fix**. It opens **Fix from photo** for that printer, for stickers and documents alike.
 
+### 7A.8 New MRP stickers, store by store, and long runs
+
+**After an MRP change (639.3).** Pick **MRP Change** in the **Module** dropdown and the change's number under **Document** (or press **Reprint stickers** on the change's row in **Inventory → MRP Change**). Only an applied change prints. There is a line for each item at each store that has it in stock, with that store's quantity as the copies, store after store by name. A **Store** column shows each line's store; untick a store's lines to leave it out. With **Store separators** ticked (the default), each store's stickers start with a label showing the store's name and then a blank label, so the strip tears into one stack per store. Untick it for the stickers alone.
+
+**A long run stops and resumes (639.4).** A run of more than 25 stickers goes to the printer 25 at a time, and the line above the page shows how far it is (*MRP change MRP-00012 · 2,500 of 10,000*). **Stop** stops it after the 25 being sent. If the run stops (you pressed Stop, the printer or the line failed, or the page closed), it shows under **Unfinished** with **Resume** and **Discard**. **Resume** asks for the label to start at: the next label after the last 25 that went out. Change it if the printer lost a few. It prints from there to the end, and the print history keeps one entry for the run. **Discard** takes the run off the list, and the rest is not printed. Stickers are only ever sent by your own **Print** or **Resume**. Opening the page, a reload or a dropped line never sends a run again. **Unfinished** lists your own runs from the last 14 days.
+
+
 ## 7B. Printing POs, GRNs, Transfers and Notes — and Designing Their Layout
 
 ### 7B.1 Printing a document
