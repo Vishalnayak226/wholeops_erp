@@ -49,6 +49,13 @@ Started as a static, client-side HTML dashboard. Brand/Style data lived in a moc
 > semicolon or colon and at 32 characters, so that part is read whole: "the till bill flows to its paper",
 > not "a refused page never prints tags twice". The Release click stops on a heading that breaks this (576.2).
 
+## 759. "Push and release" - 0.62.0 live on app and minn (2026-12-24, ask 649; 649.1, 649.2; cmd/releasebudget/main.go)
+
+- 0.62.0 (fc973fb) shipped asks 644 (till bill panel), 645 (bill QR, own Design No) and 648 (Guide on the screen).
+- Security: one new page without a login, the digital bill copy (620.3), approved by the owner; off until Configuration › Point of Sale switches it on. The five new Guide routes need a login.
+- Data: three additive migrations (stage604_3, stage648_5, stage648_9); no client record changed.
+- The release budget check gives a cold database 60 seconds to report its size, was 5 (649.2).
+
 ## 758. "Make bot smarter" - Guide helps on the screen (2026-12-24, ask 648; 648.1-648.9; public/guide-panel.js, public/guide-steps.js, engines/guide_reasons.go, engines/guide_learning.go)
 
 - Guide now opens beside the screen, says why a record is stuck, and walks a person through a task on the real buttons, step by step (648.1-648.4).

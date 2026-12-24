@@ -19,9 +19,11 @@ applies_to: source registries; not release acceptance
 
 # Release notes
 
-Generated from `docs/project_ledger.md`'s own Stage sections - the newest **227** of **595** entries as of this build. Each excerpt is that section's own opening paragraph, not a rewritten summary, so it reads like an engineering build log because that is what it is. Older entries, and the full detail behind any entry, including what was verified and how, are in the ledger itself.
+Generated from `docs/project_ledger.md`'s own Stage sections - the newest **227** of **596** entries as of this build. Each excerpt is that section's own opening paragraph, not a rewritten summary, so it reads like an engineering build log because that is what it is. Older entries, and the full detail behind any entry, including what was verified and how, are in the ledger itself.
 
 ## 2026-12-24
+
+**"Push and release" - 0.62.0 live on app and minn** *(ask 649; 649.1, 649.2; cmd/releasebudget/main.go)*
 
 **"Make bot smarter" - Guide helps on the screen** *(ask 648; 648.1-648.9; public/guide-panel.js, public/guide-steps.js, engines/guide_reasons.go, engines/guide_learning.go)*
 
@@ -544,6 +546,4 @@ The roadmap records the POS cancellation retry and legacy-bin Heal attribution f
 **"I need suggestion everywhere for example in scheduled report" - every box that names a record, a report or a user lists the matches as you type** *(engines + server + screens + guides, ask 350; 350.1-350.3 Done and archived; held in release/hold.txt)*
 
 **"Read last telegram message ... its not smooth all. Make it mobile browser comparible as well" - the ERP in a phone's browser: no zoom on tap on an iPhone, screens fit between Safari's bars, swipes stay in the page** *(frontend + guides, ask 353; 353.1-353.3 Built, not verified; not committed)*
-
-**"build next 10 open items" - the tier check reads one running total; OMS and WMS actions refuse another store's record; two built items closed** *(engines + server + guides, ask 344; 297.4.1, 319.3, 73.B.7, 332.17 Done; held in release/hold.txt)*
 

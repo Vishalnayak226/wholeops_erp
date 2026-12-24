@@ -41,6 +41,7 @@ substitute for checking the current source and worktree.
   long-form handoff; follow the live sources above where it is stale.
 
 ## 6. Version Control
+- **2026-12-24 ask 649 (Deferred push and release session): Done** (ledger). 0.62.0 = fc973fb live on app and minn 19:10 IST (GitHub run 51592216984 green, 3 migrations, no client record changed). Shipped 644, 645, 648. Open: bill QR is off until a client turns it on; 604.3 Heal for own Design No runs per client from Data Healer; 646 and 647 go in a later release.
 - **2026-12-24 ask 648 (Guide assistant add-on): Done, not released** (ledger). Ready check green. Its lines in app.js, guide-type.js, guide-jobs.js, routes.go, route_capabilities.go and brain.map.json sit beside ask 645's; the release regenerates attack_surface.json and idempotency-audit.md. Two new migrations.
 - **2026-12-24 ask 644 (till bill panel): Done** (ledger). view-pos.js, view-pos-extras.js, view-pos-customer.js, pos-bill-summary.js, txn-screen.js/.css and the guides; not committed, ships with ask 649. Guide suite ask644 checks the layout.
 - **2026-12-24 ask 645 ("Is all feature built. if not comeplete checklist"): Done, not committed** (newest ledger section). Built 604.3 and 620.3; ready check green. Lines in routes.go, route_capabilities.go, app.js, guide-jobs.js and guide-type.js share those files with ask 648. Both wait for the next release; bill QR ships off.
