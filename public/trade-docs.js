@@ -1230,8 +1230,19 @@ export function defaultPrintChoice(data, txn, preferRoll = false) {
 
 // choiceLayout is the layout a choice prints with. 628.6: the built-in
 // standard layout on another sheet (a print profile's A5) is fitted to it.
+// withBillQR (620.3) ends a roll bill with the QR to its digital copy, only
+// when the server put a link on it (Settings › QR on the bill, off by default).
+export function withBillQR(layout, doc) {
+  if (!doc?.fields?.bill_link) return layout;
+  const [pw] = PAGE_SIZES[layout.page.size], side = Math.min(24, pw - 10);
+  const y = Math.max(...layout.elements.map(el => el.y + el.h)) + 1;
+  return { ...layout, elements: [...layout.elements,
+    { id: 'bill-qr', type: 'qr', key: 'fields.bill_link', x: (pw - side) / 2, y, w: side, h: side, pages: 'last' },
+    { id: 'bill-qr-text', type: 'text', text: 'Scan for your bill', x: (pw - 48) / 2, y: y + side + 0.5, w: 48, h: 4, fontSize: 7, align: 'center', pages: 'last' }] };
+}
+
 function choiceLayout(data, txn, templateId, paper) {
-  if (templateId === ROLL_TEMPLATE_ID) return rollBillLayout(txn, paper);
+  if (templateId === ROLL_TEMPLATE_ID) return withBillQR(rollBillLayout(txn, paper), data?.document);
   const t = (data?.templates || []).find(x => x.id === templateId);
   const layout = parseLayout(t ? t.layout : '', txn, data?.document);
   return !t && sheetPaper(paper) && paper !== paperOf(layout) ? fitLayoutToPaper(layout, paper) : layout;

@@ -77,6 +77,10 @@ passwords in a row the account locks for 15 minutes.
 5. Press **Do it**, and Guide fills the real screen and saves it. Press **Check
    first** if you want to look before you save it yourself.
 
+Guide stays beside your screen while you work. Type *guide me to return a sale* and
+it shows each step on the real screen. If something will not save or post, type *why
+can't I post this*.
+
 You can also ask it *how do I return goods?* or *stock of SKU-1*. If Guide cannot
 do a job, it tells you why and what to do next.
 

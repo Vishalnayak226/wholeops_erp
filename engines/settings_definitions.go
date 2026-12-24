@@ -984,6 +984,30 @@ func registerStage282Settings() {
 		Min: settingBound(0), Max: settingBound(3650),
 		Description: "How long system error log rows (the Activity Log's errors) are kept before the hourly sweep deletes them (Stage 49.18.2). 0 keeps everything (a hold). A client under legal hold keeps every log whatever this says.",
 	})
+	// 648.5: what Guide learns (engines/guide_learning.go).
+	RegisterSetting(SettingDefinition{
+		Key: "platform.guide_learning", Module: "Platform",
+		Label: "Guide learns from use", Type: SettingTypeBool, Default: "true",
+		Description: "Guide puts what worked before first, for each person and role. It keeps what was chosen, never what was typed.",
+	})
+	RegisterSetting(SettingDefinition{
+		Key: "platform.guide_signal_days", Module: "Platform",
+		Label: "Guide learning kept for", Type: SettingTypeInt, Default: "90", Unit: "days",
+		Min: settingBound(0), Max: settingBound(3650),
+		Description: "Older outcomes are deleted every hour. 0 keeps everything (a hold).",
+	})
+	RegisterSetting(SettingDefinition{
+		Key: "platform.guide_shared_uses", Module: "Platform",
+		Label: "Guide: successes before a role shares it", Type: SettingTypeInt, Default: "20",
+		Min: settingBound(1), Max: settingBound(1000),
+		Description: "How many times people in a role must finish something before Guide puts it higher for that whole role.",
+	})
+	RegisterSetting(SettingDefinition{
+		Key: "platform.guide_shared_users", Module: "Platform",
+		Label: "Guide: people before a role shares it", Type: SettingTypeInt, Default: "5",
+		Min: settingBound(1), Max: settingBound(1000),
+		Description: "How many different people those successes must come from.",
+	})
 	// Stage 49.8.7a: the client's own switch for calls to other systems
 	// (engines/outside_calls.go).
 	RegisterSetting(SettingDefinition{

@@ -164,6 +164,8 @@ var longTasks = map[string]longTask{
 	"POST /api/v1/heals/{id}/run":                         {Name: "Heal"},
 	"POST /api/v1/heals/past-names/apply":                 {Name: "Heal · past names"},
 	"POST /api/v1/heals/past-names/preview":               {Name: "Check · past names", Slow: true},
+	"POST /api/v1/heals/own-design/apply":                 {Name: "Heal · own design no"},
+	"POST /api/v1/heals/own-design/preview":               {Name: "Check · own design no", Slow: true},
 	"POST /api/v1/admin/audit-logs/archive":               {Name: "Archive activity log"},
 	"POST /api/v1/admin/audit-logs/checkpoint":            {Name: "Seal activity log"},
 	"POST /api/v1/admin/audit-logs/archives/{id}/restore": {Name: "Restore activity archive"},

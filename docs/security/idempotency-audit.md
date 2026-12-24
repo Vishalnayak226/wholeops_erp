@@ -50,7 +50,7 @@ loyalty and voucher redemption - through `commandKeyed` in routes.go
 `idempotency_key` body field. The findings left are commands that move an
 existing record on, guarded by that record's status.
 
-Routes audited: **824**; keyed: **57**; findings (money / stock without a key): **167**.
+Routes audited: **829**; keyed: **57**; findings (money / stock without a key): **167**.
 
 ## Findings
 
@@ -295,6 +295,7 @@ A retry of any of these can repeat its effect. Each is either given a key throug
 | `ANY /api/v1/logs/system` | `handleSystemLogs` | no | - | document |
 | `ANY /api/v1/loyalty/adjustments` | `handleLoyaltyAdjustments` | no | - | stock |
 | `ANY /api/v1/loyalty/transfers` | `handleLoyaltyTransfers` | no | - | stock |
+| `ANY /api/v1/pos/bill-copy/public` | `handleBillCopyPublic` | no | - | document |
 | `ANY /api/v1/prefix` | `handlePrefix` | no | - | document |
 | `ANY /api/v1/procurement/vendor-link/public` | `handleVendorLinkPublic` | no | - | document |
 | `ANY /api/v1/procurement/vendor-link/public/invoice` | `handleVendorLinkPublicInvoice` | no | - | money |
@@ -310,6 +311,7 @@ A retry of any of these can repeat its effect. Each is either given a key throug
 | `DELETE /api/v1/attachments/file/{attachmentID}` | `handleRemoveAttachment` | no | - | document |
 | `DELETE /api/v1/dashboards/custom/{id}` | `handleCustomDashboard` | no | - | document |
 | `DELETE /api/v1/dashboards/layouts/{id}` | `handleDeleteDashboardLayout` | no | - | document |
+| `DELETE /api/v1/guide/me` | `handleGuideMeForget` | no | - | document |
 | `DELETE /api/v1/me/passkeys/{id}` | `handleDeleteMyPasskey` | no | - | document |
 | `DELETE /api/v1/meta/{doctype}/fields/{id}` | `handleDeleteFieldDefinition` | no | - | document |
 | `DELETE /api/v1/oms/views/{id}` | `handleOMSDeleteSavedView` | no | - | document |
@@ -530,6 +532,9 @@ A retry of any of these can repeat its effect. Each is either given a key throug
 | `POST /api/v1/gstr2b/import` | `handleGSTR2BImport` | no | - | document |
 | `POST /api/v1/gstr2b/lines/{id}/decision` | `handleGSTR2BDecision` | no | - | document |
 | `POST /api/v1/gstr2b/reconcile` | `handleGSTR2BReconcile` | no | - | document |
+| `POST /api/v1/guide/me` | `handleGuideMeSave` | no | - | document |
+| `POST /api/v1/heals/own-design/apply` | `handleOwnDesignApply` | no | - | document |
+| `POST /api/v1/heals/own-design/preview` | `handleOwnDesignPreview` | n.a. (a question, not a command) | - | document |
 | `POST /api/v1/heals/past-names/apply` | `handlePastRenameApply` | no | - | document |
 | `POST /api/v1/heals/past-names/preview` | `handlePastRenamePreview` | n.a. (a question, not a command) | - | document |
 | `POST /api/v1/heals/{id}/run` | `handleRunHeal` | no | - | document |

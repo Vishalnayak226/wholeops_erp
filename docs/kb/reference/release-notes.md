@@ -19,7 +19,15 @@ applies_to: source registries; not release acceptance
 
 # Release notes
 
-Generated from `docs/project_ledger.md`'s own Stage sections - the newest **226** of **592** entries as of this build. Each excerpt is that section's own opening paragraph, not a rewritten summary, so it reads like an engineering build log because that is what it is. Older entries, and the full detail behind any entry, including what was verified and how, are in the ledger itself.
+Generated from `docs/project_ledger.md`'s own Stage sections - the newest **227** of **595** entries as of this build. Each excerpt is that section's own opening paragraph, not a rewritten summary, so it reads like an engineering build log because that is what it is. Older entries, and the full detail behind any entry, including what was verified and how, are in the ledger itself.
+
+## 2026-12-24
+
+**"Make bot smarter" - Guide helps on the screen** *(ask 648; 648.1-648.9; public/guide-panel.js, public/guide-steps.js, engines/guide_reasons.go, engines/guide_learning.go)*
+
+**"I gave a mock" - The till has a bill panel** *(ask 644; 644.1; public/view-pos.js, public/pos-bill-summary.js, public/txn-screen.css)*
+
+**"complete checklist" - Bill QR and own design numbers** *(ask 645; 604.3, 620.3; engines/pos_bill_link.go, engines/data_healer_own_design.go, public/p/bill.html)*
 
 ## 2026-12-23
 
@@ -538,8 +546,4 @@ The roadmap records the POS cancellation retry and legacy-bin Heal attribution f
 **"Read last telegram message ... its not smooth all. Make it mobile browser comparible as well" - the ERP in a phone's browser: no zoom on tap on an iPhone, screens fit between Safari's bars, swipes stay in the page** *(frontend + guides, ask 353; 353.1-353.3 Built, not verified; not committed)*
 
 **"build next 10 open items" - the tier check reads one running total; OMS and WMS actions refuse another store's record; two built items closed** *(engines + server + guides, ask 344; 297.4.1, 319.3, 73.B.7, 332.17 Done; held in release/hold.txt)*
-
-**"All recommended approved for 323.8 and 323.9" - stock that crosses legal entities books an intercompany sale and purchase at cost on each transfer receipt** *(engines + guides, ask 345; 323.8 Done, 323.9 closed with no build; not committed)*
-
-**"All recommended approved, build phase 2" - OMS hopping engine, phase 2: Best Score strategy, hop report, store scorecard** *(engines + guides, ask 343; 332.12-332.14 Done; not committed)*
 

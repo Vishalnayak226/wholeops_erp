@@ -20,7 +20,7 @@ screens: [reports]
 
 # Report catalog
 
-**494** reports across **28** categories, all reachable from
+**496** reports across **28** categories, all reachable from
 **Sales & Marketplace » Reports**.
 
 Pick one from the catalog list on that screen, fill in any parameter marked
@@ -43,7 +43,7 @@ open the right page.
 ## Contents
 
 - [Accounting](#accounting) - 26 reports
-- [Admin](#admin) - 9 reports
+- [Admin](#admin) - 11 reports
 - [Assets](#assets) - 1 reports
 - [BI](#bi) - 2 reports
 - [CRM](#crm) - 39 reports
@@ -477,6 +477,31 @@ open the right page.
 - **To** (`to`) - date, optional
 
 **Columns:** When · Print · Document · Printer · Outcome · Detail · By
+
+**Drill-down:** no.
+
+### R9067 Guide: Coverage By Module
+
+**Report id:** `guide-coverage`
+
+**Parameters:**
+
+- **Role** (`role`) - text, optional
+
+**Columns:** Module · Records · With Reasons · Live Guides · With Practice · Finished · Left · No Guide Yet
+
+**Drill-down:** no.
+
+### R9066 Guide: What To Improve
+
+**Report id:** `guide-to-improve`
+
+**Parameters:**
+
+- **From** (`from`) - date, optional
+- **To** (`to`) - date, optional
+
+**Columns:** What · Where · Module · Owner · Times · People · Last
 
 **Drill-down:** no.
 

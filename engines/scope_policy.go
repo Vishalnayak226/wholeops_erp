@@ -137,6 +137,7 @@ func locScope(field string, mandatory bool) DoctypeScope {
 // instead of silently losing its location filter.
 var doctypeScopes = map[string]DoctypeScope{
 	"TradeChargeEntry": locScope("location", false), // Stage 148.8
+	"GuideWord":        locScope("location", false), // 648.9: a word with no store is every store's
 	// --- location mandatory: a missing value is an anomaly, deny --------
 	"ASN":                    locScope("location", true),
 	"Asset":                  locScope("location", true),

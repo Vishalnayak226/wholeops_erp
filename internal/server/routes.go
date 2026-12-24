@@ -578,6 +578,11 @@ func registerRoutes() {
 	http.HandleFunc("POST /api/v1/unusual-values/check", apiMiddleware(handleDocUnusualCheck))
 	// Stage 139.3: which record type holds a document number (Ctrl+K, a scan).
 	http.HandleFunc("GET /api/v1/doc-find", apiMiddleware(handleDocFind))
+	http.HandleFunc("GET /api/v1/guide/why", apiMiddleware(handleGuideWhy)) // ask 648
+	http.HandleFunc("GET /api/v1/guide/catalog", apiMiddleware(handleGuideCatalog))
+	http.HandleFunc("GET /api/v1/guide/me", apiMiddleware(handleGuideMeGet))
+	http.HandleFunc("POST /api/v1/guide/me", apiMiddleware(handleGuideMeSave))
+	http.HandleFunc("DELETE /api/v1/guide/me", apiMiddleware(handleGuideMeForget))
 
 	// Availability & Reservation APIs
 	http.HandleFunc("GET /api/v1/availability", apiMiddleware(handleGetAvailability))
@@ -1777,6 +1782,7 @@ func registerRoutes() {
 	http.HandleFunc("POST /api/v1/procurement/purchase-order/{id}/line/{n}/control", apiMiddleware(moduleGate("procurement", handlePOLineControl)))
 	http.HandleFunc("POST /api/v1/procurement/purchase-order/{id}/line/{n}/stop", apiMiddleware(moduleGate("procurement", handlePOLineStop)))
 	http.HandleFunc("POST /api/v1/procurement/purchase-order/{id}/line/{n}/close-rest", apiMiddleware(moduleGate("procurement", handlePOLineCloseRest)))
+	http.HandleFunc("/api/v1/pos/bill-copy/public", apiMiddleware(handleBillCopyPublic)) // 620.3
 	http.HandleFunc("/api/v1/procurement/vendor-link/public", apiMiddleware(moduleGate("procurement", handleVendorLinkPublic)))
 	http.HandleFunc("/api/v1/procurement/vendor-link/public/proposal", apiMiddleware(moduleGate("procurement", handleVendorLinkPublicProposal)))
 	http.HandleFunc("/api/v1/procurement/vendor-link/public/invoice", apiMiddleware(moduleGate("procurement", handleVendorLinkPublicInvoice)))
@@ -2176,6 +2182,8 @@ func registerRoutes() {
 	http.HandleFunc("POST /api/v1/heals/{id}/run", apiMiddleware(handleRunHeal))
 	http.HandleFunc("POST /api/v1/heals/past-names/preview", apiMiddleware(handlePastRenamePreview))
 	http.HandleFunc("POST /api/v1/heals/past-names/apply", apiMiddleware(handlePastRenameApply))
+	http.HandleFunc("POST /api/v1/heals/own-design/preview", apiMiddleware(handleOwnDesignPreview))
+	http.HandleFunc("POST /api/v1/heals/own-design/apply", apiMiddleware(handleOwnDesignApply))
 
 	// Industry Configuration & Preset Profiler
 	http.HandleFunc("GET /api/v1/admin/industries", apiMiddleware(handleGetIndustries))

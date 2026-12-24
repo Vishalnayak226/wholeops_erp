@@ -137,6 +137,8 @@
         "public/shell-quick.js",
         "public/view-guide.css",
         "public/guide-*",
+        "engines/guide_*",
+        "internal/server/handlers_guide*",
         "public/caret-list.js",
         "public/task-progress.*",
         "public/row-actions.js",
@@ -841,6 +843,8 @@
       "match": [
         "engines/pos_offline_backdate.go",
         "engines/pos_checkout.go",
+        "engines/pos_bill_link.go",
+        "internal/server/handlers_pos_bill_copy.go",
         "engines/pos_offline_sales.go",
         "engines/pos_session.go",
         "engines/day_end.go",

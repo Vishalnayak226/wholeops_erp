@@ -544,6 +544,9 @@ func rateLimitCategory(path, method string) (category string, limit int) {
 	case strings.HasPrefix(path, "/api/v1/procurement/vendor-link/public"):
 		// Stage 148.18: the vendor's signed PO link has no session, so it is keyed by address and kept tight.
 		return "vendor-link", 20
+	case path == "/api/v1/pos/bill-copy/public":
+		// 620.3: a till bill's QR has no session either; customers on one shop Wi-Fi share an address.
+		return "bill-copy", 60
 	case path == "/api/v1/security/csp-report":
 		// Stage 57: a browser posts one report per violation - ~28 per page
 		// load today (report-only style-src-attr) - with no Authorization
@@ -808,6 +811,7 @@ var publicRoutes = map[string]bool{
 	"/api/v1/crm/public/preferences":                  true,
 	"/api/v1/crm/public/unsubscribe":                  true,
 	"/api/v1/crm/public/feedback":                     true,
+	"/api/v1/pos/bill-copy/public":                    true, // 620.3: a till bill's digital copy, by its signed link
 	"/api/v1/procurement/vendor-link/public":          true,
 	"/api/v1/procurement/vendor-link/public/proposal": true,
 	"/api/v1/procurement/vendor-link/public/invoice":  true,

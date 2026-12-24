@@ -407,7 +407,7 @@ const loadedViewModules = new Map();
 const viewModuleLoadAttempts = new Map();
 // 53.17: VIEW_MODULE_VERSION busts lazy view modules' cache after a deploy (the release bumps it
 // with index.html's app.js?v=); viewModuleCacheBust is set by Reset so it re-fetches them too.
-const VIEW_MODULE_VERSION = '143';
+const VIEW_MODULE_VERSION = '144';
 let viewModuleCacheBust = '';
 function loadViewModule(src) {
   // 573.8: a screen that loads another passes its own query on (import.meta.url);
@@ -1425,7 +1425,7 @@ document.addEventListener('visibilitychange', () => {
   hiddenSince = 0;
 });
 document.addEventListener('click', (e) => {
-  if (!e.target.closest?.('#menu-guide, #app-sidebar .menu-item:not(.menu-item-group):not(.submenu-parent)')) return;
+  if (!e.target.closest?.('#app-sidebar .menu-item:not(.menu-item-group):not(.submenu-parent)')) return;
   navUpdateArmedAt = Date.now();
   viewQuery = { route: '', query: '', push: false }; // 431.2: a menu entry opens its screen plain
 }, true);
@@ -1723,7 +1723,7 @@ async function apiFetchOnce(url, options = {}, limitTry = 0, netTry = 0) {
   if (readOnly) setReadOnlyBanner(readOnly === '1');
   else if (response.headers.get('X-Refused') === 'READ_ONLY') setReadOnlyBanner(true);
   // Stage 139: a saved write, for shortcuts.js's after-save bar.
-  if (!isRead && response.ok) dispatchEvent(new CustomEvent('erp:write', { detail: { url, method: options.method, response } }));
+  if (!isRead && response.ok) dispatchEvent(new CustomEvent('erp:write', { detail: { url, method: options.method, response, body: options.body } }));
 
   return response;
 }
@@ -1998,9 +1998,9 @@ function attachTypeahead(inputEl, doctype, opts = {}) {
     // once; its own Design No replaces it when /items/describe answers.
     const itemMenu = doctype === 'Item' && typeof opts.source !== 'function';
     const designOf = d => (itemMenu ? String(d.design_no || d.family || d.parent_product_code || '') : '');
-    const rowText = (doc, design) => {
+    const rowText = (doc, design, own) => {
       const l = labelFn(doc);
-      const named = design && !l.includes(design) ? `${l} · ${design}` : l;
+      const named = (design && !l.includes(design) ? `${l} · ${design}` : l) + (own ? ` · Own ${own}` : ''); // 604.3
       return seen[l] > 1 && (doc.code || doc.id) !== l && (doc.code || doc.id) !== design ? `${named} — ${doc.code || doc.id}` : named;
     };
     const rowEls = [];
@@ -2053,10 +2053,10 @@ function attachTypeahead(inputEl, doctype, opts = {}) {
         if (menu !== shown) return; // a newer search redrew the list
         let matched = false;
         items.forEach((doc, i) => {
-          const design = (ids.get(doc.code || doc.id) || {}).design_no;
+          const { design_no: design, own_design_no: own } = ids.get(doc.code || doc.id) || {};
           if (!design || !rowEls[i]) return;
-          rowEls[i].textContent = rowText(doc, design);
-          matched = matched || isTyped(design);
+          rowEls[i].textContent = rowText(doc, design, own);
+          matched = matched || isTyped(design) || isTyped(own);
         });
         if (matched && createRow) {
           createRow.remove();
@@ -2741,6 +2741,7 @@ function itemDetailLines(it, heads = [], beside = new Set()) {
   const headed = name => heads.some(h => h.replace('colour', 'color') === String(name || '').toLowerCase().replace('colour', 'color'));
   const ids = [
     !has(/\bdesign\b/) && it.design_no && ['Design No', it.design_no],
+    it.own_design_no && !headed('Own Design No') && ['Own Design No', it.own_design_no], // 604.3
     !has(/\bcombination\b/) && it.code && ['Combination ID', it.code],
     !has(/\bbarcode\b/) && it.barcode && it.barcode !== it.code && ['Barcode', it.barcode]
   ].filter(p => p && !beside.has(String(p[1])));
@@ -4386,6 +4387,7 @@ function logout(message) {
   localStorage.removeItem('erp_role');
   sessionStorage.removeItem('erp_shell');
   state.profile = null;
+  window.dispatchEvent(new Event('erp:signout'));
   setTimeout(() => {
     if (overlay) overlay.classList.add('hidden');
     showLoginScreen();
@@ -6300,9 +6302,7 @@ function setupEventListeners() {
 
   // 580.1: Guide is a top bar button.
   document.getElementById('menu-guide').addEventListener('click', () => {
-    setActiveMenu('menu-guide');
-    closeSubmenus();
-    renderView('guide');
+    loadViewModule('/view-guide.js?v=1').then(m => m.toggleGuide()); // 648.1: beside the screen
   });
 
   document.getElementById('menu-knowledge-center').addEventListener('click', (e) => {

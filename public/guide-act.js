@@ -46,6 +46,21 @@ export function buttonsIn(part) {
 // What people say for a button that says it another way.
 const VERBS = { send: 'email whatsapp share', cancel: 'void', void: 'cancel', edit: 'amend change', change: 'edit amend', amend: 'edit', copy: 'duplicate', duplicate: 'copy', remove: 'delete',
   dispatch: 'ship', ship: 'dispatch', pay: 'settle', settle: 'pay', complete: 'finish done close', finish: 'complete', close: 'complete', hold: 'block', block: 'hold', open: 'view', view: 'open', submit: 'approval' };
+// 604.3: an action inside a dialog that a row button opens. Guide opens it and
+// brings the person to the action; the reason and the press stay theirs. The
+// row's Close or Cancel is never taken for it: Cancel ends the whole order.
+const INSIDE = { PurchaseOrder: { 'short close': { opens: 'Balance', dialog: '#po-balance-dialog', button: '#po-sc-btn', first: '#po-sc-reason' } } };
+const insideOf = (doctype, verb) => INSIDE[doctype]?.[same(verb).replace(/^short[ -]?close$/, 'short close')] || null;
+async function openInside(step, b) {
+  b.el.click();
+  const box = await until(() => document.querySelector(step.dialog), 8000);
+  if (!box) return { ok: true, inside: 'missing' };
+  const go = box.querySelector(step.button);
+  if (!go) return { ok: true, inside: 'missing' };
+  (box.querySelector(step.first) || go).focus();
+  go.scrollIntoView?.({ block: 'center' });
+  return { ok: true, inside: 'ready' };
+}
 /** The button a verb means, among these; null when none does. */
 export function pickButton(list, verb) {
   const exact = list.find(b => same(b.label) === same(verb));
@@ -120,6 +135,7 @@ export async function findRow(names) {
  */
 export async function actOn({ doctype, menu, names, verb }) {
   let has = [], opened = false;
+  const step = insideOf(doctype, verb);
   for (const where of menu ? ['own', 'list'] : ['list']) {
     const there = where === 'own' ? await openScreen(menu)
       : await window.navigateToDeepLink({ kind: 'setup', doctype, search: names.find(Boolean) });
@@ -129,8 +145,8 @@ export async function actOn({ doctype, menu, names, verb }) {
     if (!row) continue;
     opened = true;
     let list = buttonsIn(row);
-    let b = pickButton(list, verb);
-    if (!b) {
+    let b = step ? list.find(x => same(x.label) === same(step.opens)) : pickButton(list, verb);
+    if (!b && !step) {
       // Some actions sit on the record's own page: open it and look there.
       const before = new Set(buttonsIn(document.body).map(x => x.el));
       const link = [...row.querySelectorAll('a, button.link, [data-open]')].find(x => shown(x) && names.some(n => n && x.textContent.includes(n)));
@@ -143,6 +159,7 @@ export async function actOn({ doctype, menu, names, verb }) {
         list = list.concat(fresh);
       }
     }
+    if (b && !b.off && step) return openInside(step, b);
     if (b && !b.off) { b.el.click(); return { ok: true }; }
     if (b) return { off: b.label, why: b.el.title || '', has: [], opened };
     has = has.concat(list.filter(x => !x.off && !has.some(y => same(y.label) === same(x.label))));

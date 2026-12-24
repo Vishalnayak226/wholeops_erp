@@ -146,7 +146,7 @@ the browser, computes what was **expected** and shows it against what was
 2. Type the customer's **Mobile** and press Enter, or click **Walk-in**. A
    customer is needed for loyalty points and for any offer restricted to a
    customer tier.
-3. Offers appear automatically in the Savings panel under the items — see
+3. Offers appear automatically under Savings in the bill panel — see
    **Discounts and offers** below. Type a **Coupon code** or a **Bill
    discount** there.
 4. Click **Complete Sale**. In the **Payment** step put in what the customer

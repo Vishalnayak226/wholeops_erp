@@ -29,6 +29,7 @@ var integrationLogTables = []struct{ table, column, keep, setting string }{
 	{"clevertap_event_log", "created_at", "status = 'Pending'", "platform.integration_log_retention_days"},
 	{"pim_publish_log", "created_at", "", "platform.integration_log_retention_days"},
 	{"system_error_logs", "created_at", "", "platform.error_log_retention_days"},
+	{"guide_signals", "created_at", "", "platform.guide_signal_days"}, // 648.5
 }
 
 // SweepIntegrationLogRetention deletes rows older than each table's retention

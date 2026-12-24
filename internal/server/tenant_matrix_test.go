@@ -114,6 +114,7 @@ func TestStage4934TwoClientNegativeMatrix(t *testing.T) {
 	probes := []struct{ name, other, absent string }{
 		{"read by id", "/api/v1/doc/" + doctype + "/" + onlyA, "/api/v1/doc/" + doctype + "/" + missing},
 		{"number lookup", "/api/v1/doc-find?id=" + onlyA, "/api/v1/doc-find?id=" + missing},
+		{"Guide's why", "/api/v1/guide/why?doctype=" + doctype + "&id=" + onlyA, "/api/v1/guide/why?doctype=" + doctype + "&id=" + missing},
 		{"attachment list", "/api/v1/attachments/" + doctype + "/" + onlyA, "/api/v1/attachments/" + doctype + "/" + missing},
 		{"attachment counts", "/api/v1/attachments/" + doctype + "?ids=" + onlyA, "/api/v1/attachments/" + doctype + "?ids=" + missing},
 		{"file download", "/api/v1/attachments/file/" + att.ID, "/api/v1/attachments/file/00000000-0000-4000-8000-000000000000"},

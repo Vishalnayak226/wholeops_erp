@@ -71,7 +71,7 @@ const ORDER = /^(?:(?:(?:make|create|new|raise|do|add|prepare|place)(?: an?| the
 const MOVE = /^(?:(?:make|create|new|raise|do|add)(?: an?)? )?(?:stock )?(?:transfer(?: order)?|move|shift|send|dispatch)\s+(?:stock\s+)?/i;
 const NEW = /^(?:new|add|create|make|raise|register|enter|start)\s+(?:an?\s+|the\s+)?(?:new\s+)?/i;
 const CHANGE = /^(?:change|set|update|edit|correct|modify|fix|increase|decrease|raise|reduce)\s+(?:the\s+)?/i;
-const ACT = /^(?:submit|cancel|void|close|reopen|post|unpost|reverse|release|hold|delete|remove|copy|duplicate|amend|pay|settle|match|ship|pack|pick|complete|finish|block|unblock|email|whatsapp|share|convert|accept|allocate|short close|approve|reject|reprint|status of)\s+/i;
+const ACT = /^(?:submit|cancel|void|close|reopen|post|unpost|reverse|release|hold|delete|remove|copy|duplicate|amend|pay|settle|match|ship|pack|pick|complete|finish|block|unblock|email|whatsapp|share|convert|accept|allocate|short[ -]?close|approve|reject|reprint|status of)\s+/i;
 const OPEN = /^(?:open|show(?: me)?|find|search(?: for)?|go to|goto|view|see|where is|check)\s+/i;
 
 // The items and places of an order or a move.
@@ -263,6 +263,7 @@ export function complete(text, known, src) {
     out.push(...ranked(rows.map(r => ({ g: 9, at: lastAt, ...r })), last).filter(r => r.r === 0 && (last || /\s$/.test(text))));
   }
   if (want.has('start')) {
+    if (!slot.words) add(-1, src.here?.(bare) || []); // 648.2: what fits the open screen
     if (slot.words) add(0, slot.words.map(w => ({ label: w, insert: `${w} `, hint: 'a setting', more: true })), lastAt, last);
     add(0, (src.starts ? src.starts() : STARTS).map(([w, hint]) => ({ label: w, insert: `${w} `, hint, more: true })));
     if (bare.length > 1) {

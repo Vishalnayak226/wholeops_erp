@@ -9,7 +9,9 @@
 // A question goes to Ask, a "how do I" to Help. Opened from the menu and from
 // the top search box (shortcuts.js). While a job is typed guide-box.js offers
 // the next word and puts slips right (557.1-557.3); when a job cannot be done
-// guide-why.js gives the reason in plain words (557.4).
+// guide-why.js gives the reason in plain words (557.4). guide-assist.js knows the
+// open screen and record: offers for them, live guides, why not (648), and
+// guide-panel.js shows Guide beside the screen.
 
 const V = new URL(import.meta.url).search;
 const [{ readJob, readSteps, pickAll }, { sessionStore }, { widerJobs }, { typingHelp }, why] = await Promise.all([import('./guide-read.js' + V), import('./txn-screen.js' + V),
@@ -22,6 +24,7 @@ let waiting = null; // { text, more }: handed over by the search box, done when 
 let last = null;    // { text, job } so Back shows the same card again
 let stores = null;  // this person's stores, [{code, name}]
 let seq = 0;        // a newer job drops a slower older answer
+let assist = null;  // guide-assist.js, loaded when Guide first opens (648)
 
 const getJSON = async url => {
   const res = await apiFetch(url);
@@ -93,9 +96,9 @@ async function findDocs(doctype, ref) {
   const rows = await mustGet(`/api/v1/doc/${encodeURIComponent(doctype)}?q=${encodeURIComponent(ref)}&limit=50&sort=recent`) || [];
   const n = /^\d+$/.test(ref) ? Number(ref) : NaN;
   const tail = id => { const m = String(id).match(/(\d+)\D*$/); return m ? Number(m[1]) : NaN; };
-  return rows.filter(r => [r.id, r.code, r.po_number, r.grn_number, r.transfer_number, r.invoice_number, r.bill_number].some(v => v && (low(v) === low(ref) || tail(v) === n)));
+  return rows.filter(r => [r.id, r.code, r.po_number, r.grn_number, r.transfer_number, r.invoice_number, r.bill_number, r.voucher_number].some(v => v && (low(v) === low(ref) || tail(v) === n)));
 }
-const docName = r => r.po_number || r.grn_number || r.transfer_number || r.invoice_number || r.bill_number || r.code || r.id;
+const docName = r => r.po_number || r.grn_number || r.transfer_number || r.invoice_number || r.bill_number || r.voucher_number || r.code || r.id;
 
 // --- The jobs it knows ----------------------------------------------------------
 
@@ -543,6 +546,7 @@ async function helpJob(box, q, orAsk = 0) {
   }
   const hits = m.searchHelp(index, asked).slice(0, 6);
   if (!hits.length && orAsk) return await askJob(box, q, orAsk); // "what is HSN": the business's own answer, if any
+  if (!hits.length) assist?.gap(q);
   if (!hits.length) { say(box, 'The help pages do not cover that.', [webSearch(q), { label: 'Open Help', run: () => renderView('help') }]); return; }
   const open = (h, at) => window.openHelpArticle(h.slug, at || '');
   const more = hits.slice(1, 4).map(h => ({ label: h.title || h.slug, run: () => open(h) }));
@@ -605,7 +609,15 @@ async function askJob(box, q, mine) {
 let root = null;
 const jobs = widerJobs({ getJSON, mustGet, why, role, webSearch, strange: t => typing.strange(t), findOne, findDocs, docName, nameOf, codeOf, label, esc, low, seen, can, say, card, wire, val, pickBox, withDoc, openDestination, chips,
   stores: () => stores, current: () => seq, run: guideDo });
-const typing = typingHelp({ getJSON, label, codeOf, nameOf, docName, can, seen, stores: () => stores, knows: jobs.knows, metaOf: jobs.metaOf });
+const typing = typingHelp({ getJSON, label, codeOf, nameOf, docName, can, seen, stores: () => stores, knows: jobs.knows, metaOf: jobs.metaOf, here: q => assist?.here(q) || [] });
+const nearest = jobs.nearest; // nothing fits: said to who looks after that part, without names or numbers (648.6)
+jobs.nearest = (box, q, ...rest) => { assist?.gap(q); return nearest(box, q, ...rest); };
+const types = () => (state.activeDoctypes || []).map(d => ({ name: d.name, label: label(d.name) }));
+const targetOf = job => `job:${job.job}${job.doctype ? `:${job.doctype}` : ''}`;
+let assisting = null;
+const assistant = () => (assisting = assisting || import('./guide-assist.js' + V).then(m => m.assistant({ getJSON, esc, say, seen, can, label, jobs, start, findOne, codeOf, docName, role, why,
+  stale: mine => mine !== seq, settle: () => { seq++; }, box: () => root.querySelector('#guide-out'), help: (box, q) => helpJob(box, q), dock: () => panel(true), chips: drawChips }))
+  .then(async a => { assist = a; await a.load(); await a.refresh(); return a; }).catch(() => { assisting = null; return null; }));
 let reader = null; // the page's box, reading along
 /** The search box on every screen: what Guide makes of a job being typed there (shortcuts.js). */
 export async function guideOffers(text) {
@@ -615,12 +627,14 @@ export async function guideOffers(text) {
 function chips() {
   const el = document.createElement('div');
   el.className = 'ask-chips guide-jobs';
-  el.innerHTML = examples().map(x => `<button type="button" class="ask-chip" data-g-job="${esc(x.text)}"${x.go ? ' data-go="1"' : ''}>${esc(x.name)}</button>`).join('');
+  const own = assist?.chips() || [], more = assist ? assist.order(examples(), x => targetOf(readJob(x.text, { stores: stores || [], types: types() }))) : examples();
+  el.innerHTML = [...own, ...more].map(x => `<button type="button" class="ask-chip" data-g-job="${esc(x.text)}"${x.go ? ' data-go="1"' : ''}>${esc(x.name)}</button>`).join('');
   return el;
 }
 
 // more = the jobs still to come when this one is a step of several.
 async function start(text, more = null) {
+  if (assist?.running()) assist.stop(); // paused, to go on with later
   const box = root.querySelector('#guide-out'), input = root.querySelector('#guide-q');
   const steps = more ? [text.trim(), ...more] : readSteps(text), t = steps[0] || '';
   if (!t) { input.focus(); return; }
@@ -631,15 +645,18 @@ async function start(text, more = null) {
   last = { text: input.value };
   box.onclick = null;
   box.innerHTML = '<p class="ask-wait">Reading&hellip;</p>';
-  const job = readJob(t, { stores: await myStores(), types: (state.activeDoctypes || []).map(d => ({ name: d.name, label: label(d.name) })) });
-  if (mine !== seq) return;
   let no = '';
   try {
+    await assistant();
+    if (await assist?.tryJob(box, assist.words(t), mine)) return;
+    const job = readJob(assist ? await assist.plain(t) : t, { stores: await myStores(), types: types() });
+    if (mine !== seq) return;
+    assist?.used(targetOf(job));
     if (job.job === 'po') return (no = blocked('menu-purchase-orders', 'PurchaseOrder', 'make a purchase order')) ? say(box, no) : await orderCard(box, job, mine);
     if (job.job === 'transfer') return (no = blocked('menu-transfers', 'TransferOrder', 'make a stock transfer')) ? say(box, no) : await moveCard(box, job, mine);
     if (job.job === 'new') { box.innerHTML = ''; return await recordCard(box, job); }
     if (job.job === 'approve') return await approveJob(box, job);
-    if (job.job === 'help') return await helpJob(box, job.q, job.or ? mine : 0);
+    if (job.job === 'help') { await helpJob(box, job.q, job.or ? mine : 0); if (mine === seq) assist?.withGuide(box, job.q); return; }
     if (job.job === 'hello') { say(box, 'Hello. What should I do?'); box.append(chips()); return; }
     if (job.job === 'thanks') return say(box, 'Glad to help.');
     if (job.job === 'whose') return say(box, 'Whose bills?', [{ label: 'Customers owe us', run: () => start('customer outstanding') }, { label: 'We owe suppliers', run: () => start('vendor outstanding') }]);
@@ -682,10 +699,11 @@ async function start(text, more = null) {
     box.append(chips());
   } catch (e) {
     if (mine !== seq) return;
+    assist?.signal('failed', 'job:stopped');
     say(box, reasonOf(e), e instanceof why.Stopped ? [] : [{ label: 'Try again', run: () => start(text, more) }]);
   } finally {
     // 581.2: never left on "Reading…" ("receive all transfers" stayed there).
-    if (mine === seq && root.isConnected && box.firstElementChild?.classList.contains('ask-wait')) { say(box, why.notRead(t)); box.append(chips()); }
+    if (mine === seq && root.isConnected && box.firstElementChild?.classList.contains('ask-wait')) { assist?.gap(t); say(box, why.notRead(t)); box.append(chips()); }
   }
 }
 
@@ -733,14 +751,49 @@ async function stickersFor(box, job, mine) {
   document.getElementById('sticker-add-btn')?.click();
 }
 
-/** The search box hands a typed job over; the page opens and does it. */
-export function guideDo(text, more = null) {
+/** Guide's own page. */
+function openPage() { setActiveMenu('menu-guide'); closeSubmenus(); return renderView('guide'); }
+let dock = null; // guide-panel.js, once used
+let kept = null; // the panel's answer, on its way to the full page
+/** The panel's arrow: the same answer on Guide's own page. A half-made document starts there again. */
+async function fullPage() {
+  const { askOf } = await import('./guide-assist.js' + V), out = root?.querySelector('#guide-out'), a = last && askOf(last.text);
+  kept = out?.firstElementChild && a && !['tour', 'resume'].includes(a.ask) ? out : null;
+  return openPage();
+}
+async function panel(open) {
+  dock = dock || await import('./guide-panel.js' + V).then(m => m.guidePanel({ draw: el => renderGuideView(el, true), page: fullPage, closed: () => { seq++; assist?.stop(); }, moved: () => { if (assist?.moved()) assist.refresh().then(drawChips); } }));
+  if (!open) { dock.close(); return; }
+  if (dock.isOpen()) return;
+  if (currentView === 'guide') root?.remove(); // one Guide at a time; a guide opens its screen next
+  await dock.open();
+}
+/** The top bar button: beside the screen, or away again. On Guide's own page it goes to the box. */
+export async function toggleGuide() {
+  closeSubmenus();
+  if (currentView === 'guide' && root?.isConnected) { root.querySelector('#guide-q').focus(); return; }
+  await panel(!dock?.isOpen());
+}
+window.addEventListener('erp:signout', () => { dock?.close({ focus: false }); assist?.forget(); typing.forget(); waiting = last = stores = null; });
+
+/**
+ * The search box hands a typed job over. What is about the open screen, or a
+ * guide on it, is done beside it; the rest on Guide's page, unless the panel is open.
+ */
+export async function guideDo(text, more = null) {
+  const { askOf } = await import('./guide-assist.js' + V);
+  if (dock?.isOpen()) return start(text, more);
   waiting = { text, more };
-  const el = document.getElementById('menu-guide');
-  if (el) el.click(); else renderView('guide');
+  if (askOf(text) || /\bthis\b/i.test(text)) return panel(true);
+  return openPage();
+}
+function drawChips() {
+  const el = root?.querySelector('#guide-chips');
+  if (el && !el.contains(document.activeElement)) el.replaceChildren(chips());
 }
 
-export async function renderGuideView(container) {
+export async function renderGuideView(container, docked = false) {
+  if (!docked) dock?.close({ focus: false });
   await Promise.all([loadViewStyles('view-ask.css'), loadViewStyles('view-guide.css'), myStores()]);
   const el = document.createElement('div');
   el.className = 'ask-panel guide-panel';
@@ -752,6 +805,8 @@ export async function renderGuideView(container) {
     <div id="guide-line" class="guide-line" aria-live="polite"></div>
     <div id="guide-chips"></div><div id="guide-out" class="guide-out" aria-live="polite"></div>`;
   el.querySelector('#guide-chips').append(chips());
+  if (kept && !docked) el.querySelector('#guide-out').replaceWith(kept);
+  kept = null;
   container.appendChild(el);
   root = el;
   const input = el.querySelector('#guide-q');
@@ -766,5 +821,6 @@ export async function renderGuideView(container) {
   const job = waiting;
   waiting = null;
   if (job) setTimeout(() => start(job.text, job.more), 0);
-  else { if (last) { input.value = last.text; reader.show(); } input.focus(); }
+  else { if (last && !docked) { input.value = last.text; reader.show(); } input.focus(); }
+  assistant().then(drawChips);
 }

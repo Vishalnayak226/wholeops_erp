@@ -7,7 +7,7 @@
 > **Generated 2026-09-10.** This page is produced from `engines`' report registry (`report_definitions.go`), for this source revision.
 > It is not release or tenant assurance. Hand edits are lost on the next run - change the source instead.
 
-Every report reachable from **Sales & Marketplace -> Reports**. There are **494**
+Every report reachable from **Sales & Marketplace -> Reports**. There are **496**
 across **28** categories.
 
 Pick one from the catalog list on that screen, fill in any parameter marked
@@ -22,7 +22,7 @@ table has the same shape whoever runs it.
 ## Contents
 
 - [Accounting](#accounting) - 26 reports
-- [Admin](#admin) - 9 reports
+- [Admin](#admin) - 11 reports
 - [Assets](#assets) - 1 reports
 - [BI](#bi) - 2 reports
 - [CRM](#crm) - 39 reports
@@ -459,6 +459,31 @@ table has the same shape whoever runs it.
 - **To** (`to`) - date, optional
 
 **Columns:** When · Print · Document · Printer · Outcome · Detail · By
+
+**Drill-down:** no.
+
+### Guide: Coverage By Module
+
+**Report id:** `guide-coverage`
+
+**Parameters:**
+
+- **Role** (`role`) - text, optional
+
+**Columns:** Module · Records · With Reasons · Live Guides · With Practice · Finished · Left · No Guide Yet
+
+**Drill-down:** no.
+
+### Guide: What To Improve
+
+**Report id:** `guide-to-improve`
+
+**Parameters:**
+
+- **From** (`from`) - date, optional
+- **To** (`to`) - date, optional
+
+**Columns:** What · Where · Module · Owner · Times · People · Last
 
 **Drill-down:** no.
 

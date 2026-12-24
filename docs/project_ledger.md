@@ -49,6 +49,26 @@ Started as a static, client-side HTML dashboard. Brand/Style data lived in a moc
 > semicolon or colon and at 32 characters, so that part is read whole: "the till bill flows to its paper",
 > not "a refused page never prints tags twice". The Release click stops on a heading that breaks this (576.2).
 
+## 758. "Make bot smarter" - Guide helps on the screen (2026-12-24, ask 648; 648.1-648.9; public/guide-panel.js, public/guide-steps.js, engines/guide_reasons.go, engines/guide_learning.go)
+
+- Guide now opens beside the screen, says why a record is stuck, and walks a person through a task on the real buttons, step by step (648.1-648.4).
+- It learns each person's habits within limits, lists what it could not answer, and has first-week tasks, practice and a client's own words (648.5, 648.6, 648.8, 648.9). No AI model is called.
+- Tests hold every guide's screens and buttons, findability and download size at each release (648.7).
+- Two additive migrations: stage648_5 (guide_signals, guide_progress) and stage648_9 (Guide Word). No client data is changed.
+
+## 757. "I gave a mock" - The till has a bill panel (2026-12-24, ask 644; 644.1; public/view-pos.js, public/pos-bill-summary.js, public/txn-screen.css)
+
+- Scan row, customer and cart on the left; the bill panel on the right holds list price, savings, coupon, bill discount, points, gift card, charges, GST, Total and Complete Sale. On a narrow window it sits under the cart and the Total stays in view (644.1).
+- Sale / Return / Advance and the session actions fold into chips in the title bar; the customer row folds and the till remembers it. The store name left the bar: the top bar has it.
+- No control was removed. Browser screens only: no server, database or client data change.
+
+## 756. "complete checklist" - Bill QR and own design numbers (2026-12-24, ask 645; 604.3, 620.3; engines/pos_bill_link.go, engines/data_healer_own_design.go, public/p/bill.html)
+
+- **Bill QR (620.3):** the built-in roll bill can end with a QR that opens that one bill without a login. Off until Configuration › Point of Sale switches it on; it needs the public link address.
+- **Own Design No (604.3):** a client's own design numbers are filled from Excel in Settings › Data Healer and found by the item search. ERP Design No is unchanged.
+- **Guide (604.3):** short-close PO opens the PO Balance at the reason.
+- **Database:** one additive migration, stage604_3; no client data changes at release.
+
 ## 755. "thank you and t&c part" - Bill terms and thank-you lines (2026-12-23, ask 643; 643.1, 643.2; engines/print_agent_payload.go, engines/print_profiles_rest.go)
 
 - Settings > Point of Sale: **Terms on the till bill** (was Return policy) and **Closing lines on the till receipt** take several lines each (| starts a new line); the terms print above the thank-you lines (643.1).

@@ -4,7 +4,7 @@ section: Getting Started
 order: 4
 summary: Type any job in plain words. Guide suggests the next word, puts slips right, and does the job when you press Do it.
 audience: everyone
-last_verified: 2026-12-15
+last_verified: 2026-12-24
 screens: [guide]
 doc_id: DOC-15115F4BD8
 type: procedure
@@ -31,6 +31,8 @@ words. On a phone it is the compass icon. It reads the words by fixed rules: no 
 nothing you type leaves the ERP unless you press **Search the web**.
 
 1. Click **Guide**, or press **Ctrl+K** on any screen and type the job there.
+   Guide opens beside your screen. **Esc** closes it, and the arrow at its top
+   opens it as a full page.
 2. Start typing, such as *order 10 SKU-1 from Acme*. A list offers what can come
    next: the job, the record, your own suppliers, items, stores and document
    numbers. Press **Tab** to take the first one, or click one. Press **Enter**
@@ -43,6 +45,34 @@ nothing you type leaves the ERP unless you press **Search the web**.
 
 If something is missing, Guide stops on the form with the reason, and nothing is
 saved.
+
+## Ask why
+
+Open the record and type *why can't I post this voucher*, or name it: *why can't
+I receive PO 42*. Guide reads the record and lists each reason, what to do about
+it and who can do it. It explains vouchers, sales and returns, online orders and
+returns, products, purchase orders, goods receipts, transfers, supplier bills
+and leave.
+
+## Be shown how
+
+Type *guide me to return a sale*. The live guide gives one step at a time and
+outlines the button or box on the real screen. You press the buttons; the step
+moves on when the ERP shows it is done.
+
+- **Show me** goes to the control.
+- **Next** or **Skip** passes a step.
+- **Pause** keeps your place. Type *continue* to go back to it.
+
+Type *practice* for a short exercise on sample data, *my first week* for the
+tasks to learn first, and *show all features* for every screen you can open.
+*Explain this field* says what the box you last clicked is for.
+
+## What Guide learns
+
+Jobs that worked for you come first. Guide keeps which job was chosen, never the
+words you typed. Type *guide learning* to turn it off or clear it. If an answer
+missed, press **Not what I meant**.
 
 ## While you type
 

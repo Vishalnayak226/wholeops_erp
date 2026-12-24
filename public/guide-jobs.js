@@ -233,6 +233,8 @@ export function widerJobs(ui) {
       wire(form, async () => {
         const done = await act.actOn({ doctype: d, menu: await window.menuOf(d), names: [docName(r), r.id, codeOf(r)], verb: job.verb });
         if (!done.ok && !done.opened) act.strip(`${label(d)} ${title} is not in the list you can see. It may belong to another store.`);
+        else if (done.inside === 'ready') act.strip('Choose a reason, then Short-close.');
+        else if (done.inside) act.strip(`${label(d)} ${title} cannot be short-closed now. The Balance says why.`);
         else if (!done.ok) notOffered(job.verb, `${label(d)} ${title}`, r.status, done);
         return '';
       });
@@ -526,7 +528,7 @@ export function widerJobs(ui) {
     }).catch(() => {});
   });
 
-  return { knows, metaOf, change, import: bulk, action, setting, report, screen, command, also, about, nearest, steps, typedFields, nameField, newOnItsScreen, unfilled, record, party, tell,
+  return { saved: () => saved, knows, metaOf, change, import: bulk, action, setting, report, screen, command, also, about, nearest, steps, typedFields, nameField, newOnItsScreen, unfilled, record, party, tell,
     // What was typed for the name, phone, GSTIN... once the labelled fields are out.
     plain: (d, rest) => readJob(`new ${d === 'Item' ? 'item' : 'customer'} ${rest}`).fields || {} };
 }

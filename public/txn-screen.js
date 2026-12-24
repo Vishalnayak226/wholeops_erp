@@ -22,13 +22,14 @@ export function sessionStore() {
 // store overrides the session's store where the screen is bound to its own
 // (the POS till). Stage 83 (user, 2026-10-18): "No need to show superadmin in
 // top. As it will be shown in profile." - the role is in the profile menu and
-// this chip's hover text, not on the chip.
+// this chip's hover text, not on the chip. store false leaves the store out
+// (644.1: the till, where the top bar's store button already names it).
 export function txnContext(store) {
   const user = localStorage.getItem('erp_username') || '';
   const role = localStorage.getItem('erp_role') || '';
   // Stage 85.A5: the working store's name once view-store.js has it.
   const code = sessionStore(), w = window.erpWorkingStore;
-  const where = store || (w && w.code === code && w.name) || code;
+  const where = store === false ? '' : store || (w && w.code === code && w.name) || code;
   return `<span class="txn-ctx" title="Signed in as ${esc(user)}${role ? ` (${esc(role)})` : ''}"><b>${esc(user)}</b>${where ? ` · <span class="txn-ctx-store">${esc(where)}</span>` : ''}</span>`;
 }
 

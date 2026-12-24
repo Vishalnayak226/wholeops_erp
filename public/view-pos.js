@@ -49,6 +49,41 @@ let posSearchTimer = null;   // the pause-in-typing suggestion lookup
 let posSearchGen = 0;        // 214.5: bumped by every clear, so a late suggestion is dropped
 let posScanInFlight = '';    // 214.5: the text one Enter is adding; a repeat Enter waits for it
 
+// wirePOSFolds (644.1): the three parts of the till that open in place - the
+// page switch (Sale / Return / Advance shows the page you are on until it is
+// pressed), the session's actions and the customer row. Only the cashier's own
+// press on the customer button is remembered (isTrusted): a check that needs a
+// customer box opens the row for that bill only (view-pos-customer.js).
+function wirePOSFolds(panel) {
+  const tabs = panel.querySelector('.txn-tabs');
+  const open = (el, on) => {
+    el.classList.toggle('pos-open', on);
+    el.querySelectorAll('.txn-tab, .pos-session-chip').forEach(b => b.setAttribute('aria-expanded', String(on)));
+  };
+  tabs.classList.add('pos-mode');
+  open(tabs, false);
+  tabs.addEventListener('click', e => {
+    const t = e.target.closest('.txn-tab');
+    if (t) open(tabs, t.classList.contains('active') && !tabs.classList.contains('pos-open'));
+  });
+  tabs.addEventListener('focusout', e => { if (e.relatedTarget && !tabs.contains(e.relatedTarget)) open(tabs, false); });
+  tabs.addEventListener('keydown', e => { if (e.key === 'Escape') open(tabs, false); });
+
+  const session = document.getElementById('pos-session-bar');
+  document.getElementById('pos-session-status').addEventListener('click', () => open(session, !session.classList.contains('pos-open')));
+
+  const body = document.getElementById('pos-till-body'), btn = document.getElementById('pos-cust-toggle');
+  const fold = on => { body.classList.toggle('pos-cust-folded', on); btn.setAttribute('aria-expanded', String(!on)); };
+  let folded = false;
+  try { folded = localStorage.getItem('erp_till_customer_row') === 'folded'; } catch { /* private window */ }
+  fold(folded);
+  btn.addEventListener('click', e => {
+    const on = !body.classList.contains('pos-cust-folded');
+    fold(on);
+    if (e.isTrusted) try { localStorage.setItem('erp_till_customer_row', on ? 'folded' : 'open'); } catch { /* private window */ }
+  });
+}
+
 function renderPOSView(container) {
   // Stage 85.A5: the store is the session's working store. A cart built at
   // another store does not follow the till here.
@@ -67,31 +102,19 @@ function renderPOSView(container) {
     <div class="txn-bar">
       <h1 class="page-title txn-title">POS / Billing</h1>
       ${txnTabs('txnShowPane', 'pos-screen:sale', [['pos-screen:sale', 'Sale'], ['pos-screen:return', 'Return'], ['pos-screen:advance', 'Advance']])}
-      ${txnContext()}${txnStockFromTo('POS Sale', 'txn-main-only')}
-      <!-- 595.6 ("Not requied reset can go up"): the session line sits in the
-           bar - a few words, Open / Close Session and Reset Terminal. Stage
-           53.9: Reset Terminal is always present, never hidden - a cashier who
-           has bound the till to the wrong store must be able to see the fix. -->
+      ${txnContext(false)}${txnStockFromTo('POS Sale', 'txn-main-only')}
+      <!-- 595.6: the session line sits in the bar. 644.1: its words are the
+           button that shows Close Session and Reset Terminal; both show by
+           themselves when the session needs something (Stage 53.9: a cashier
+           on the wrong store must see the fix). Open Session always shows. -->
       <div id="pos-session-bar" class="pos-session">
-        <span id="pos-session-status">Checking&hellip;</span>
+        <button type="button" id="pos-session-status" class="pos-session-chip" aria-expanded="false">Checking&hellip;</button>
         <span id="pos-offline-queue-badge" class="badge badge-secondary hidden s-74fa97" title="Click to try syncing now" ${actionAttrs('trySyncOfflineQueue')}></span>
-        <button class="btn btn-outline btn-sm s-7fd7ef" id="pos-session-open-btn" type="button">Open Session</button>
-        <button class="btn btn-outline btn-sm hidden" id="pos-session-close-btn" type="button">Close Session</button>
-        <button class="btn btn-outline btn-sm" id="pos-reset-terminal-btn" type="button" title="Unbind this till from its store and clear the cart">Reset Terminal</button>
-      </div>
-      <div class="txn-sum txn-main-only">
-        <span id="pos-rule-row" class="hidden pos-rule-row"></span>
-        <span id="pos-change-due" class="hidden"></span>
-        <span class="txn-total">Total <span id="pos-cart-total">0.00</span></span>
-      </div>
-      <div class="txn-actions txn-main-only">
-        <button class="btn btn-primary" id="pos-checkout-btn">Complete Sale</button>
+        <button class="btn btn-outline btn-sm" id="pos-session-open-btn" type="button">Open Session</button>
+        <button class="btn btn-outline btn-sm pos-session-more hidden" id="pos-session-close-btn" type="button">Close Session</button>
+        <button class="btn btn-outline btn-sm pos-session-more" id="pos-reset-terminal-btn" type="button" title="Unbind this till from its store and clear the cart">Reset Terminal</button>
       </div>
     </div>
-    <!-- 641.1: the bill's breakdown while it is made, under the total - items
-         at list price, each discount, charges, round off, what pays part of it
-         and the GST inside (pos-bill-summary.js; the tax cell is #pos-tax-row). -->
-    <div id="pos-bill-sum" class="pos-bill-sum txn-main-only hidden"></div>
 
     <div id="pos-sale-pane" class="txn-pane" data-pane="sale">
     <!-- Stage 53.10: the frozen completed bill, in place of the till until it
@@ -99,77 +122,11 @@ function renderPOSView(container) {
     <div id="pos-completed-sale" class="hidden pos-completed"></div>
 
     <div id="pos-till-body" class="txn-pane">
-      <!-- 595.1/595.2 (the owner's layout, 2026-12-20): the customer and the
-           bill's own boxes on one row - Mobile, Name with Walk-in and New /
-           Edit customer as icons, Customer details, GSTIN, Remarks, then
-           Coupon code, Redeem Points, Bill discount, Gift Card and the points
-           line. A box's note sits on its label line, so no box is taller than
-           label + input. The row wraps only when the window cannot hold it. -->
-      <div class="txn-head pos-head">
-        <!-- Stage 85.A5: the store is picked at the top of the screen. Every
-             downstream call (session, availability, cart number, receipt)
-             still reads its code from here. -->
-        <input type="hidden" id="pos-location" value="${escapeHTMLText(posLocation)}">
-        <!-- Ask 215.1: mobile and name in their own boxes. Enter in Mobile
-             looks the number up; Name searches (Stage 53.4's split-value
-             control) and #pos-customer still carries the code. -->
-        <div class="form-group pos-head-mobile">
-          <label class="form-label" for="pos-customer-phone">Mobile</label>
-          <input type="tel" id="pos-customer-phone" class="form-input" placeholder="Mobile (Enter)" autocomplete="off" inputmode="tel" maxlength="20" data-phone-hint="off">
-        </div>
-        <div class="form-group pos-head-name">
-          <div class="pos-label-row"><label class="form-label" for="pos-customer-display">Name</label><span id="pos-customer-note" class="txn-hint">No customer</span></div>
-          <div class="pos-name-box">
-            <input type="text" id="pos-customer-display" class="form-input" placeholder="Search" autocomplete="off">
-            <button class="btn btn-outline btn-sm pos-icon-btn" id="pos-customer-walkin-btn" type="button" title="Walk-in: the customer will not give a number" aria-label="Walk-in"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${POS_ICON_WALKIN}</svg></button>
-            <button class="btn btn-outline btn-sm pos-icon-btn" id="pos-customer-new-btn" type="button" title="New customer" aria-label="New customer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${POS_ICON_NEW}</svg></button>
-          </div>
-          <input type="hidden" id="pos-customer" value="">
-        </div>
-        <button class="btn btn-outline btn-sm pos-head-btn" id="pos-loyalty-check-btn" type="button" data-compact="Details">Customer details</button>
-        <!-- Ask 215.2: a buyer GSTIN makes it a B2B bill (view-pos-customer.js). -->
-        <div class="form-group" data-compact="Details">
-          <div class="pos-label-row"><label class="form-label" for="pos-gstin">GSTIN</label><button type="button" id="pos-gstin-note" class="txn-hint pos-gstin-note hidden"></button></div>
-          <input type="text" id="pos-gstin" class="form-input pos-gstin" placeholder="B2B only" autocomplete="off" maxlength="15" spellcheck="false">
-        </div>
-        <div class="form-group" data-compact="Details">
-          <label class="form-label" for="pos-remarks">Remarks</label>
-          <input id="pos-remarks" class="form-input" maxlength="200" placeholder="Optional" autocomplete="off">
-        </div>
-        <!-- Ask 358.2/358.3 moved up by 595.1: the coupon and the bill
-             discount; what each offer took off stays under the cart. -->
-        <div class="form-group">
-          <label class="form-label" for="pos-coupon-code">Coupon code</label>
-          <input type="text" id="pos-coupon-code" class="form-input" placeholder="Optional" autocomplete="off">
-        </div>
-        <button class="btn btn-outline btn-sm pos-head-btn" id="pos-loyalty-redeem-btn" type="button" data-compact="Details">Redeem Points</button>
-        <button class="btn btn-outline btn-sm pos-head-btn hidden" id="pos-advance-use-btn" type="button" title="Pay this bill from the customer's advance first" data-compact="Details">Use advance</button>
-        <div class="form-group pos-head-discount">
-          <!-- Stage 85.E7: a % or an amount, off the price on the server. -->
-          <label class="form-label" for="pos-discount-pct">Bill discount</label>
-          <div class="s-4c8197">
-            <input type="number" min="0" step="0.01" value="0" id="pos-discount-pct" class="form-input">
-            <select id="pos-discount-mode" class="form-input s-38ac3b" aria-label="Discount as"><option value="pct">%</option><option value="amt">Rs</option></select>
-          </div>
-        </div>
-        <!-- Stage 72.8: pay with a gift card, issue one, check a balance. -->
-        <button class="btn btn-outline btn-sm pos-head-btn" id="pos-giftcard-btn" type="button" data-compact="Details">Gift Card</button>
-        <span id="pos-loyalty-info" class="pos-head-info"></span>
-        <!-- Ask 476.1: Payment Mode (85.E2), the salesman (85.E3) and cash
-             tendered (53.11) are asked in the Payment step at Complete Sale
-             (view-pos-extras.js); they stay here, hidden, as the till's state. -->
-        <div hidden>
-          <select id="pos-payment-mode" class="form-input">
-            <option value="Cash">Cash</option>
-            <option value="Card">Card</option>
-            <option value="UPI">UPI</option>
-          </select>
-          <div class="hidden" id="pos-salesman-group"><label for="pos-salesman">Salesman</label><select id="pos-salesman"></select></div>
-          <div id="pos-tender-group"><input type="number" min="0" step="0.01" id="pos-cash-tendered"></div>
-        </div>
-      </div>
-      <!-- 370.5: on a small window GSTIN, Remarks, the head's buttons and
-           Search by open from one Details button (txnCompact). -->
+      <!-- 644.1 (ask 644): scan, customer and cart on the left, the bill on
+           the right; a narrow window puts the bill under the cart. -->
+      <div class="pos-left">
+      <!-- 370.5: on a small window Search by, Customer details, GSTIN and
+           Remarks open from one Details button (txnCompact). -->
       <div class="txn-entry">
         <!-- Ask 363.4: every word in every field (All), or one field or attribute. -->
         <div class="form-group txn-entry-wide" data-compact="Details">
@@ -188,6 +145,53 @@ function renderPOSView(container) {
         <button class="btn btn-outline hidden" id="pos-packaging-btn" type="button" title="Change the box or packaging used">Packaging</button>
         <!-- 595.1: More (the function pad, 395.1) sits with the scan row. -->
         <button class="btn btn-outline" id="pos-more-btn" type="button">More&hellip;</button>
+        <button class="pos-cust-toggle" id="pos-cust-toggle" type="button" aria-expanded="true" aria-controls="pos-customer-row"><span id="pos-customer-note">No customer</span></button>
+      </div>
+      <!-- 595.1/595.2: the customer's boxes on one row. 644.1: the button at
+           the end of the scan row names the customer and folds this row. -->
+      <div class="txn-head pos-head" id="pos-customer-row">
+        <!-- Stage 85.A5: the store is picked at the top of the screen. Every
+             downstream call (session, availability, cart number, receipt)
+             still reads its code from here. -->
+        <input type="hidden" id="pos-location" value="${escapeHTMLText(posLocation)}">
+        <!-- Ask 215.1: mobile and name in their own boxes. Enter in Mobile
+             looks the number up; Name searches (Stage 53.4's split-value
+             control) and #pos-customer still carries the code. -->
+        <div class="form-group pos-head-mobile">
+          <label class="form-label" for="pos-customer-phone">Mobile</label>
+          <input type="tel" id="pos-customer-phone" class="form-input" placeholder="Mobile (Enter)" autocomplete="off" inputmode="tel" maxlength="20" data-phone-hint="off">
+        </div>
+        <div class="form-group pos-head-name">
+          <label class="form-label" for="pos-customer-display">Name</label>
+          <div class="pos-name-box">
+            <input type="text" id="pos-customer-display" class="form-input" placeholder="Search" autocomplete="off">
+            <button class="btn btn-outline btn-sm pos-icon-btn" id="pos-customer-walkin-btn" type="button" title="Walk-in: the customer will not give a number" aria-label="Walk-in"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${POS_ICON_WALKIN}</svg></button>
+            <button class="btn btn-outline btn-sm pos-icon-btn" id="pos-customer-new-btn" type="button" title="New customer" aria-label="New customer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${POS_ICON_NEW}</svg></button>
+          </div>
+          <input type="hidden" id="pos-customer" value="">
+        </div>
+        <button class="btn btn-outline btn-sm pos-head-btn" id="pos-loyalty-check-btn" type="button" data-compact="Details">Customer details</button>
+        <!-- Ask 215.2: a buyer GSTIN makes it a B2B bill (view-pos-customer.js). -->
+        <div class="form-group" data-compact="Details">
+          <div class="pos-label-row"><label class="form-label" for="pos-gstin">GSTIN</label><button type="button" id="pos-gstin-note" class="txn-hint pos-gstin-note hidden"></button></div>
+          <input type="text" id="pos-gstin" class="form-input pos-gstin" placeholder="B2B only" autocomplete="off" maxlength="15" spellcheck="false">
+        </div>
+        <div class="form-group" data-compact="Details">
+          <label class="form-label" for="pos-remarks">Remarks</label>
+          <input id="pos-remarks" class="form-input" maxlength="200" placeholder="Optional" autocomplete="off">
+        </div>
+        <!-- Ask 476.1: Payment Mode (85.E2), the salesman (85.E3) and cash
+             tendered (53.11) are asked in the Payment step at Complete Sale
+             (view-pos-extras.js); they stay here, hidden, as the till's state. -->
+        <div hidden>
+          <select id="pos-payment-mode" class="form-input">
+            <option value="Cash">Cash</option>
+            <option value="Card">Card</option>
+            <option value="UPI">UPI</option>
+          </select>
+          <div class="hidden" id="pos-salesman-group"><label for="pos-salesman">Salesman</label><select id="pos-salesman"></select></div>
+          <div id="pos-tender-group"><input type="number" min="0" step="0.01" id="pos-cash-tendered"></div>
+        </div>
       </div>
       <!-- Stage 53.6: what matched, when the typed text was not an exact code
            or barcode. Empty and hidden the rest of the time, which is every
@@ -201,32 +205,71 @@ function renderPOSView(container) {
             <tr>
               <th>Item</th>
               <th>Available</th>
-              <th>Qty</th>
+              <th class="pos-num">Qty</th>
               <!-- Stage 47.2: Sale Price is what the SERVER says, read-only
                    with its source; a cashier never sees cost or margin. -->
-              <th>Sale Price</th>
-              <th>Line Total</th>
+              <th class="pos-num">Sale Price</th>
+              <th class="pos-num">Line Total</th>
               <th></th>
             </tr>
           </thead>
           <tbody id="pos-cart-body"></tbody>
         </table>
-        <!-- Ask 358.2/358.3: the Savings panel - every discount on the quote
-             (view-pos-extras.js). The coupon and bill discount boxes moved up
-             to the head (595.1); with nothing saved the panel is not drawn. -->
-        <div id="pos-savings" class="hidden pos-offers pos-savings">
-          <div id="pos-offers-row"></div>
-        </div>
         <!-- Stage 72.4 / 72.7: gifts this bill has earned, and the packaging
              it will use up (never printed on the bill). -->
         <div id="pos-packaging-row" class="hidden pos-offers"></div>
       </div>
+      </div>
+      <aside class="pos-rail" aria-label="Bill">
+        <div class="pos-rail-body">
+          <!-- 641.1: the bill as it is made (pos-bill-summary.js): items at
+               list price, every discount, then charges, round off, what pays
+               part of it and the GST inside (#pos-tax-row). -->
+          <div id="pos-bill-sum" class="pos-bill-sum"></div>
+          <!-- Ask 358.2: every discount on the quote (view-pos-extras.js);
+               with nothing saved it is not drawn. -->
+          <div id="pos-savings" class="hidden pos-savings">
+            <div id="pos-offers-row"></div>
+          </div>
+          <div class="pos-rail-boxes">
+            <div class="form-group">
+              <label class="form-label" for="pos-coupon-code">Coupon code</label>
+              <input type="text" id="pos-coupon-code" class="form-input" placeholder="Optional" autocomplete="off">
+            </div>
+            <div class="form-group pos-rail-discount">
+              <!-- Stage 85.E7: a % or an amount, off the price on the server. -->
+              <label class="form-label" for="pos-discount-pct">Bill discount</label>
+              <div class="s-4c8197">
+                <input type="number" min="0" step="0.01" value="0" id="pos-discount-pct" class="form-input">
+                <select id="pos-discount-mode" class="form-input s-38ac3b" aria-label="Discount as"><option value="pct">%</option><option value="amt">Rs</option></select>
+              </div>
+            </div>
+          </div>
+          <!-- Stage 72.8: Gift Card pays with one, issues one, checks one. -->
+          <div class="pos-rail-btns">
+            <button class="btn btn-outline btn-sm" id="pos-loyalty-redeem-btn" type="button">Redeem Points</button>
+            <button class="btn btn-outline btn-sm hidden" id="pos-advance-use-btn" type="button" title="Pay this bill from the customer's advance first">Use advance</button>
+            <button class="btn btn-outline btn-sm" id="pos-giftcard-btn" type="button">Gift Card</button>
+          </div>
+          <span id="pos-loyalty-info" class="pos-rail-info"></span>
+        </div>
+        <div class="pos-rail-foot">
+          <div id="pos-bill-tail" class="pos-bill-sum"></div>
+          <div class="pos-rail-pay">
+            <span id="pos-rule-row" class="hidden pos-rule-row"></span>
+            <span id="pos-change-due" class="hidden"></span>
+            <div class="txn-total pos-rail-total">Total <span id="pos-cart-total">0.00</span></div>
+            <button class="btn btn-primary" id="pos-checkout-btn">Complete Sale</button>
+          </div>
+        </div>
+      </aside>
     </div>
     </div>
   `;
   container.appendChild(panel);
   mountStockFromTo(panel);
   txnCompact(panel);
+  wirePOSFolds(panel);
 
   // Stage 85.C6: the box's "+ Create" opens the phone-first form, never the
   // generic quick-create (name + status, no mobile). The form attaches the
@@ -429,8 +472,8 @@ function renderPOSCustomerNote() {
     newBtn.setAttribute('aria-label', want);
     newBtn.querySelector('svg').innerHTML = code ? POS_ICON_EDIT : POS_ICON_NEW;
   }
-  // Stage 85.C5: one line - who, their number, GST bill when it is one. 595.1:
-  // it sits on the Name label's line, cut short there; the whole line is its tip.
+  // Stage 85.C5: one line - who, their number, GST bill when it is one. 644.1:
+  // it is the customer button beside the scan box; the whole line is its tip.
   note.textContent = posCustomerRef ? posCustomerRef.posCustomerSummary(code, shown)
     : (code ? shown || code : 'No customer');
   note.title = note.textContent;
@@ -472,6 +515,10 @@ async function refreshPOSSessionStatus() {
     statusEl.textContent = text;
     statusEl.title = tip;
     statusEl.classList.toggle('pos-session-warn', warn);
+    statusEl.classList.toggle('pos-session-on', !warn && !!posOpenSessionId);
+    // 644.1: something to fix shows its actions; a session that opens folds them.
+    statusEl.parentNode.classList.toggle('pos-open', warn);
+    statusEl.setAttribute('aria-expanded', String(warn));
   };
   const notSelling = posStoreProfile && posStoreProfile.code === posLocation && !posStoreProfile.sellable;
   if (!posLocation || notSelling) {
@@ -895,8 +942,8 @@ function renderPOSCartTable(skipQuote) {
         <input type="number" min="1" value="${line.qty}" class="form-input s-c7a4d8" ${actionAttrs('updatePOSCartLine', [line.sku, 'qty', ACTION_ARG_VALUE], { on: 'change' })}>
         <button class="action-btn" type="button" title="One more" ${actionAttrs('stepPOSCartLine', [line.sku, 1])}>+</button>
       </td>
-      <td>${posPriceCell(line)}${posLineChips(line)}</td>
-      <td>${lineTotal.toFixed(2)}</td>
+      <td class="pos-num">${posPriceCell(line)}${posLineChips(line)}</td>
+      <td class="pos-num">${lineTotal.toFixed(2)}</td>
       <td>
         <button class="action-btn action-btn-danger" ${actionAttrs('removeSKUFromPOSCart', [line.sku])}>Remove</button>
       </td>
@@ -932,7 +979,7 @@ function renderPOSCartTable(skipQuote) {
   totalEl.dataset.gross = (bill + roundOff).toFixed(2);
   totalEl.dataset.beforeAdvance = beforeAdvance.toFixed(2);
   totalEl.textContent = Math.max(0, beforeAdvance - advanceUsed).toFixed(2);
-  // 641.1: the breakdown under the total, from the same figures. Stage 85.E6
+  // 641.1: the bill panel's rows, from the same figures. Stage 85.E6
   // and 215.3: its tax cell is the quote's split, IGST naming where it goes.
   const paid = [{ key: 'points', label: `Points (${posRedeemPoints})`, amount: pointsValue },
     ...posGiftCardTenders.map(g => ({ key: 'gift', label: `Gift card ${g.card}`, amount: g.amount })),
@@ -942,15 +989,20 @@ function renderPOSCartTable(skipQuote) {
   posBillParts = { lines: posCart.filter(l => !(l.billMode === 'HIDDEN_INTERNAL' && !(Number(l.salePrice) > 0)))
     .map(l => ({ qty: l.qty, price: l.salePrice, ref: l.referencePrice, charge: !!l.notStocked })),
     offers: posAppliedOffers, gst: posCart.length ? posGST : null, roundOff, paid };
-  const sumEl = document.getElementById('pos-bill-sum');
-  sumEl?.classList.toggle('hidden', !posCart.length);
-  if (sumEl && posCart.length) {
+  const sumEl = document.getElementById('pos-bill-sum'), tailEl = document.getElementById('pos-bill-tail');
+  if (!posCart.length) sumEl.innerHTML = tailEl.innerHTML = '';
+  else {
     const parts = posBillParts;
-    posBillSummary().then(m => { if (parts === posBillParts) sumEl.innerHTML = m.billStripHTML(m.billBreakdown(parts), cfgEsc, { taxId: 'pos-tax-row', stateName: posStateName }); }).catch(() => {});
+    posBillSummary().then(m => {
+      if (parts !== posBillParts) return;
+      const r = m.billRailHTML(m.billBreakdown(parts), cfgEsc, { taxId: 'pos-tax-row', stateName: posStateName });
+      sumEl.innerHTML = r.top;
+      tailEl.innerHTML = r.tail;
+    }).catch(() => {});
   }
   // 358.2: the Savings panel, drawn by view-pos-extras.js from the quote.
   document.getElementById('pos-savings')?.classList.toggle('hidden', !posCart.length);
-  if (posCart.length) posExtras().then(m => m.renderPOSSavings(posTill, { offers: posAppliedOffers, unmatched: posUnmatched, itemDisc, pointsValue, giftPaid, advanceUsed })).catch(() => {});
+  if (posCart.length) posExtras().then(m => m.renderPOSSavings(posTill, { offers: posAppliedOffers, unmatched: posUnmatched, itemDisc, pointsValue })).catch(() => {});
   renderPOSTender();
   if (!skipQuote) refreshPOSQuote();
 }

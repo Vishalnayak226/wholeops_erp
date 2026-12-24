@@ -15,6 +15,7 @@ const num = (n) => formatNumber(n || 0);
 let cache = null;
 let openHealID = '';
 const PAST = '#past-names';
+const OWN = '#own-design'; // 604.3
 
 // 497.2: the strip sits below the page, held at the bottom of the window, so
 // arriving after the page moves nothing on it; it fades in, so a late answer
@@ -172,15 +173,18 @@ export async function renderDataHealerView(container) {
   renderStrip(c);
   const h = openHealID && c.heals.find(x => x.id === openHealID && x.status !== 'Done');
   const past = openHealID === PAST && c.can_rename;
+  const own = openHealID === OWN && c.can_run;
   openHealID = '';
   if (past) { renderPastNames(container); return; }
+  if (own) { renderOwnDesign(container); return; }
   if (h) { await renderHealDetail(container, h, c); return; }
   const list = document.createElement('div');
   const draw = () => {
   // 277.1: Item is the checklist item (207.4), not an Item code - data-link-swept
   // keeps the shared name sweep from looking it up (two 404s per draw).
-  list.innerHTML = `<div class="page-section-bar"><h1 class="page-title">Data Healer</h1>${c.can_rename
-    ? '<span class="page-section-actions"><button type="button" class="btn btn-secondary" data-heal-past>Past names</button></span>' : ''}</div>
+  list.innerHTML = `<div class="page-section-bar"><h1 class="page-title">Data Healer</h1><span class="page-section-actions">${c.can_run
+    ? '<button type="button" class="btn btn-secondary" data-heal-own>Own Design No</button>' : ''}${c.can_rename
+    ? '<button type="button" class="btn btn-secondary" data-heal-past>Past names</button>' : ''}</span></div>
     <div class="table-panel">` + (c.heals.length === 0 ? '<p class="text-muted heal-empty">Nothing to heal.</p>' : `
     <div class="table-wrapper"><table><thead><tr><th>Heal</th><th>Item</th><th>Status</th><th>Records</th><th>Done</th><th></th></tr></thead>
       <tbody>${c.heals.map((x, i) => `<tr>
@@ -192,6 +196,7 @@ export async function renderDataHealerView(container) {
   draw();
   list.addEventListener('click', (e) => {
     if (e.target.closest('[data-heal-past]')) { openHealer(PAST); return; }
+    if (e.target.closest('[data-heal-own]')) { openHealer(OWN); return; }
     const b = e.target.closest('[data-heal-i]');
     if (b) openHealer(c.heals[Number(b.dataset.healI)].id);
   });
@@ -306,6 +311,68 @@ function renderPastNames(container) {
     b.disabled = false;
     if (!r) return;
     showToast(`${num(r.documents)} documents changed${r.filed ? ` · ${num(r.filed)} filed, not changed` : ''}`);
+    form.requestSubmit();
+  });
+  container.appendChild(page);
+}
+
+function ownPreviewHTML(pv) {
+  const ch = pv.changes || [], bad = pv.problems || [];
+  return `<p class="heal-sum">${num(ch.length)} to fill · ${num(pv.same)} already filled${bad.length ? ` · ${num(bad.length)} unclear, not changed` : ''}</p>
+    ${ch.length ? `<div class="heal-form"><button type="button" class="btn btn-primary" data-od-apply>Apply</button></div>
+    <div class="table-wrapper"><table><thead><tr><th>Design No</th><th>Name</th><th>Now</th><th>Own Design No</th></tr></thead>
+      <tbody>${ch.slice(0, 500).map(d => `<tr><td>${esc(d.design_no)}</td><td>${esc(d.name)}</td><td>${esc(d.current)}</td><td>${esc(d.proposed)}</td></tr>`).join('')}</tbody></table></div>
+    ${ch.length > 500 ? `<p class="text-muted heal-sum">First 500 of ${num(ch.length)} shown</p>` : ''}` : ''}
+    ${bad.length ? `<div class="table-wrapper"><table><thead><tr><th>Row</th><th>Own Design No</th><th>Unclear</th></tr></thead>
+      <tbody>${bad.map(p => `<tr><td>${num(p.row)}</td><td>${esc(p.own_no)}</td><td>${esc(p.reason)}</td></tr>`).join('')}</tbody></table></div>` : ''}`;
+}
+
+// renderOwnDesign (604.3) fills the client's own Design No from its Excel map.
+// A new file clears the preview, so Apply always sends what was previewed.
+function renderOwnDesign(container) {
+  const page = document.createElement('div');
+  page.innerHTML = `<div class="page-section-bar"><h1 class="page-title">Own Design No</h1>
+      <span class="page-section-actions"><button type="button" class="btn btn-secondary" data-heal-back>Back</button></span></div>
+    <div class="table-panel"><form class="heal-form" data-od-form>
+      <div class="form-group"><label class="form-label" for="od-file">Excel file</label><input type="file" id="od-file" class="form-input" accept=".xlsx" required></div>
+      <button type="submit" class="btn btn-primary">Preview</button></form>
+    <div data-od-out></div></div>`;
+  const form = page.querySelector('[data-od-form]');
+  const out = page.querySelector('[data-od-out]');
+  const input = page.querySelector('#od-file');
+  let shown = null;
+  const send = async (kind, file) => {
+    const fd = new FormData();
+    fd.append('file', file, file.name);
+    const res = await apiUpload('/api/v1/heals/own-design/' + kind, fd);
+    if (!res) return null;
+    if (!res.ok) { await showApiError(res, kind === 'apply' ? 'Nothing was changed.' : 'The preview did not load.'); return null; }
+    return res.json();
+  };
+  input.addEventListener('change', () => { shown = null; out.innerHTML = ''; });
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const file = input.files[0];
+    if (!file) return;
+    const b = form.querySelector('[type=submit]');
+    b.disabled = true;
+    const pv = await send('preview', file);
+    b.disabled = false;
+    if (!pv || input.files[0] !== file) return;
+    shown = { file, pv };
+    out.innerHTML = ownPreviewHTML(pv);
+  });
+  page.addEventListener('click', async (e) => {
+    if (e.target.closest('[data-heal-back]')) { openHealer(''); return; }
+    const b = e.target.closest('[data-od-apply]');
+    if (!b || !shown) return;
+    const { file, pv } = shown;
+    if (!await showCustomConfirm(`Fill ${num(pv.changes.length)} design${pv.changes.length === 1 ? '' : 's'}?`, 'Own Design No')) return;
+    b.disabled = true;
+    const r = await send('apply', file);
+    b.disabled = false;
+    if (!r) return;
+    showToast(`${num((r.changes || []).length)} filled`);
     form.requestSubmit();
   });
   container.appendChild(page);

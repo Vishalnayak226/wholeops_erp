@@ -364,7 +364,7 @@ function readChange(text, known) {
 }
 
 // Anything done to one record: "cancel PO 42", "delete customer Ravi Kumar".
-const ACT = /^(?:submit|cancel|void|close|reopen|re-open|post|unpost|reverse|release|hold|unhold|delete|remove|copy|duplicate|amend|edit|change|pay|settle|match|dispatch|send|ship|pack|pick|complete|finish|start|block|unblock|email|whatsapp|share|convert|refund|return|accept|allocate|execute|generate|merge|lock|unlock|reset|recall|assign|issue|upload|export|download|view|process|collect|write off|short close|apply|schedule|publish|unpublish|archive|restore|confirm|record|add|use|redeem|calculate|run)\b/i;
+const ACT = /^(?:submit|cancel|void|close|reopen|re-open|post|unpost|reverse|release|hold|unhold|delete|remove|copy|duplicate|amend|edit|change|pay|settle|match|dispatch|send|ship|pack|pick|complete|finish|start|block|unblock|email|whatsapp|share|convert|refund|return|accept|allocate|execute|generate|merge|lock|unlock|reset|recall|assign|issue|upload|export|download|view|process|collect|write off|short[ -]?close|apply|schedule|publish|unpublish|archive|restore|confirm|record|add|use|redeem|calculate|run)\b/i;
 /** Starts like something to do, not something to ask. */
 export const isAction = text => {
   const t = clean(squash(text).replace(POLITE, ''));

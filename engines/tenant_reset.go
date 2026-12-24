@@ -146,6 +146,8 @@ var tenantResetClear = map[string]string{
 	"wave_pick_confirmations":           "wave pick confirmations",                  // Stage 130.13
 	"sticker_print_log":                 "sticker print history",
 	"sticker_print_runs":                "sticker runs left to resume (639.4)",
+	"guide_signals":                     "what Guide learned from use (648.5)",
+	"guide_progress":                    "places in live guides (648.4)",
 	"pim_publish_log":                   "product publishing history",
 	"pim_publish_queue":                 "product publishing queue",
 	"product_content_versions":          "product content history",

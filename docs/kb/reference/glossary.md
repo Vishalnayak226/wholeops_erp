@@ -161,6 +161,9 @@ what was invoiced. Where they disagree is the only part worth a human's time.
 booked at and what the money was actually worth when it arrived. Recorded
 automatically.
 
+**Net Sales.** What customers paid for the goods: after every discount, less
+returns, with GST in it. **Taxable Amount** is the same money without GST.
+
 ## When things go wrong
 
 **Error code.** The identifier on every refusal, such as `GLOBAL-0001`. It names

@@ -505,23 +505,86 @@ details.txn-pop > .txn-pop-body {
    completed bill still on screen. */
 #pos-screen:has(#pos-completed-sale:not(.hidden)) .txn-main-only { display: none; }
 
-/* 595.6: the session line sits in the bar - a few words, then Open / Close
-   Session and Reset Terminal. */
-.pos-session {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 6px;
-  font-size: 12px;
-  color: var(--text-muted);
+/* 644.1 (ask 644): the bar is who and where only - the page switch, the user,
+   the stock location and the session; the money sits in the bill panel. */
+#pos-screen .txn-tabs { margin-right: auto; }
+/* The page switch shows the page you are on; pressed, it slides the others out. */
+.pos-mode:not(.pos-open) .txn-tab:not(.active) { display: none; }
+.pos-mode .txn-tab.active::after,
+.pos-session-chip::after,
+.pos-cust-toggle::before { content: ''; display: inline-block; flex: none; width: 5px; height: 5px; margin: 0 1px 3px 7px; border: solid currentColor; border-width: 0 1.5px 1.5px 0; transform: rotate(45deg); }
+.pos-mode.pos-open .txn-tab.active::after,
+.pos-open > .pos-session-chip::after { margin-bottom: 1px; transform: rotate(-45deg); }
+
+.pos-session { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; font-size: 12px; color: var(--text-muted); }
+.pos-session:not(.pos-open) > .pos-session-more { display: none; }
+.pos-session-chip { display: inline-flex; align-items: center; padding: 3px 10px; border: 1px solid var(--border-color); border-radius: 999px; background: var(--surface-subtle); color: var(--text-main); font: inherit; font-weight: 600; white-space: nowrap; cursor: pointer; }
+.pos-session-chip::before { content: ''; width: 8px; height: 8px; margin-right: 6px; border-radius: 50%; background: var(--text-muted); }
+.pos-session-chip.pos-session-on::before { background: var(--success-color); }
+.pos-session-chip.pos-session-warn { border-color: var(--warning-soft-border); background: var(--warning-soft-bg); color: var(--warning-strong); }
+.pos-session-chip.pos-session-warn::before { background: var(--warning-color); }
+
+/* The till: scan, customer and cart on the left, the bill on the right. The
+   panel's top scrolls when it is long; the total and Complete Sale stay put. */
+#pos-till-body:not(.hidden) { flex-direction: row; gap: 0; }
+.pos-left { flex: 1 1 0; min-width: 0; min-height: 0; display: flex; flex-direction: column; gap: 8px; }
+.pos-left > * { flex-shrink: 0; }
+.pos-left > :not(.txn-grid) { margin-right: 14px; }
+.pos-left > .txn-grid { flex-shrink: 1; min-height: 120px; margin-right: 0; }
+.pos-num { text-align: right; }
+td.pos-num { font-variant-numeric: tabular-nums; }
+.pos-num .pos-line-chips { justify-content: flex-end; }
+.pos-rail { flex: 0 0 clamp(270px, 25%, 340px); min-height: 0; display: flex; flex-direction: column; margin: -2px -14px 0 0; border-left: 1px solid var(--border-color); background: var(--surface-subtle); }
+.pos-rail-body { flex: 1 1 0; min-height: 0; overflow: auto; display: flex; flex-direction: column; gap: 10px; padding: 10px 14px; }
+.pos-rail-body > * { flex-shrink: 0; }
+.pos-rail-boxes { display: grid; grid-template-columns: 1fr 1.3fr; gap: 8px; }
+.pos-rail-boxes .form-group { min-width: 0; }
+.pos-rail-boxes :is(.form-input, .form-select) { box-sizing: border-box; height: 32px; min-width: 0; }
+.pos-rail-boxes #pos-discount-mode { flex: none; width: 58px; padding: 0 2px 0 8px; }
+.pos-rail-btns { display: flex; flex-wrap: wrap; gap: 6px; }
+.pos-rail-btns .btn { flex: 1 1 auto; justify-content: center; text-align: center; }
+.pos-rail-info { font-size: 12px; color: var(--text-muted); }
+.pos-rail-info:empty { display: none; }
+.pos-rail-foot { flex: none; display: flex; flex-direction: column; gap: 6px; padding: 10px 14px 12px; border-top: 1px solid var(--border-color); background: var(--panel-bg); font-size: 13.5px; }
+.pos-rail-pay { display: flex; flex-direction: column; gap: 6px; }
+.pos-rail-total { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; font-size: 14px; font-weight: 600; }
+.pos-rail-total > span { font-size: 28px; line-height: 1.15; font-weight: 700; font-variant-numeric: tabular-nums; }
+#pos-checkout-btn { justify-content: center; text-align: center; padding-block: 11px; font-size: 14px; }
+
+/* The customer button: who the bill is for; it folds the customer row. */
+.pos-cust-toggle { flex: 1 1 120px; max-width: 240px; min-width: 0; display: inline-flex; align-items: center; min-height: 34px; margin-left: auto; padding: 0 6px 0 0; border: 0; background: none; color: var(--accent-text); font: inherit; font-size: 13.5px; font-weight: 600; cursor: pointer; }
+.pos-cust-toggle::before { margin: 0 8px 3px 4px; }
+.pos-cust-toggle[aria-expanded="false"]::before { margin-bottom: 0; transform: rotate(-45deg); }
+.pos-cust-toggle > span { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.pos-cust-folded > .pos-left > .pos-head { display: none; }
+
+/* A narrow or very short window: the bill goes under the cart, the page
+   scrolls as one and the total with Complete Sale stays at the foot. */
+@media (max-width: 1060px), (max-height: 520px) {
+  #pos-screen { flex: none; overflow: visible; }
+  #pos-till-body:not(.hidden) { flex-direction: column; gap: 8px; }
+  .pos-left { flex: none; }
+  .pos-left > :not(.txn-grid) { margin-right: 0; }
+  .pos-left > .txn-grid { flex: none; margin-right: -14px; overflow: auto hidden; min-height: 96px; isolation: isolate; }
+  .pos-rail, .pos-rail-foot { display: contents; }
+  .pos-rail-body { flex: none; overflow: visible; margin: 0 -14px; border-top: 1px solid var(--border-color); background: var(--surface-subtle); }
+  #pos-bill-tail { font-size: 13.5px; }
+  /* Total and the button share one line, so little of a small window is taken. */
+  .pos-rail-pay { position: sticky; bottom: 0; z-index: 5; flex-flow: row wrap; align-items: center; justify-content: flex-end; gap: 6px 16px; margin: 0 -14px; padding: 8px 14px; border-top: 1px solid var(--border-color); border-radius: 0 0 8px 8px; background: var(--panel-bg); }
+  .pos-rail-pay > #pos-checkout-btn { flex: 1 1 150px; max-width: 320px; }
+  .pos-rail-pay > .pos-rail-total { flex: 1 0 auto; justify-content: flex-start; }
 }
-#pos-session-status { white-space: nowrap; }
-#pos-session-status.pos-session-warn { color: var(--warning-color, #9a6700); font-weight: 600; }
-/* 162.5 (ask 233): on a phone the status gets its own row, so the session
-   check's answer replacing "Checking..." never reflows the buttons and pushes
-   the till down (CLS 0.10 on its own). */
+/* Very short: the whole page is one scroll (styles.css), so the pay line must
+   stick to that and not to the view's own box. */
+@media (max-height: 520px) {
+  #view-root:has(> #pos-screen) { flex: none; overflow: visible; }
+  /* The Data Healer's strip lies over the page's foot at this height. */
+  body:has(#heal-strip) .pos-rail-pay { bottom: 44px; }
+}
+/* 162.5 (ask 233): on a phone the session gets its own row, so its answer
+   replacing "Checking..." never pushes the till down. */
 @media (max-width: 560px) {
-  #pos-session-status { flex: 1 0 100%; min-height: 1lh; }
+  .pos-session { flex: 1 0 100%; }
 }
 
 /* Stage 94.6: the one-tap MRP choice on a till line. */
@@ -554,21 +617,18 @@ details.txn-pop > .txn-pop-body {
   background: var(--bg-color);
 }
 
-/* 595.1/595.2: the till's customer and bill boxes on one row (the owner's
-   layout, 2026-12-20). The boxes share the line and wrap only when the window
-   cannot hold them; a box's note sits on its label line, so no box is taller
-   than label + input. Walk-in and New / Edit customer are icons at the end of
-   the Name box, as tall as the box. The starting widths add up to about 990 px,
-   so a 1366 px laptop beside the sidebar still holds the whole row. */
+/* 595.1/595.2: the till's customer boxes on one row (the coupon, discount and
+   card buttons moved to the bill panel, 644.1). The boxes share the line and
+   wrap only when the window cannot hold them. Walk-in and New / Edit customer
+   are icons at the end of the Name box, as tall as the box. */
 .txn-head.pos-head { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 6px; }
 .pos-head > .form-group { flex: 1 1 84px; min-width: 0; }
 .pos-head > .pos-head-mobile { flex-basis: 108px; }
 .pos-head > .pos-head-name { flex: 2 1 176px; }
-.pos-head > .pos-head-discount { flex-basis: 120px; max-width: 180px; } /* on a wrapped row it stays a small box */
 .pos-head > .pos-head-btn { flex: 0 0 auto; }
 .pos-head .form-label { white-space: nowrap; }
-/* One height for every box, so the labels line up: GSTIN's number font and
-   the discount's select drew 29 and 34 px beside 32. */
+/* One height for every box, so the labels line up: GSTIN's number font drew
+   29 px beside 32. */
 .pos-head :is(.form-input, .form-select) { box-sizing: border-box; height: 32px; }
 .pos-label-row { display: flex; align-items: baseline; gap: 6px; min-width: 0; }
 .pos-label-row > .form-label { flex: 0 0 auto; }
@@ -577,8 +637,6 @@ details.txn-pop > .txn-pop-body {
 .pos-name-box > .form-input { flex: 1 1 auto; min-width: 0; }
 .pos-name-box > .pos-icon-btn { flex: 0 0 auto; padding: 0 6px; }
 .pos-icon-btn svg { width: 16px; height: 16px; }
-.pos-head-info { flex: 1 1 140px; min-width: 0; align-self: center; font-size: 12px; color: var(--text-muted); }
-.pos-head-info:empty { display: none; }
 
 .txn-screen .pos-scan-input {
   padding: 8px 12px;
@@ -671,24 +729,28 @@ details.txn-pop > .txn-pop-body {
   background: var(--bg-color);
 }
 
-/* 358.2/358.3: the Savings panel under the cart; 358.4: a cart line's chips;
+/* 358.2/358.3: the Savings rows in the bill panel; 358.4: a cart line's chips;
    358.1: the More panel's buttons. */
+.pos-savings { padding: 8px 10px; border: 1px solid var(--success-color); border-radius: 8px; background: var(--success-soft-bg); }
+.pos-savings li > span:first-child { min-width: 0; overflow-wrap: anywhere; }
 .pos-savings ul { list-style: none; margin: 0; padding: 0; }
 .pos-savings li { display: grid; grid-template-columns: 1fr auto minmax(2.2em, auto); gap: 8px; align-items: center; font-size: 13.5px; padding: 2px 0; }
 .pos-savings-amt { font-variant-numeric: tabular-nums; text-align: right; }
 .pos-points-used.form-input { display: inline-block; width: 90px; margin-left: 6px; padding: 4px 8px; }
 .pos-savings-total { font-weight: 600; border-top: 1px solid var(--border-color); margin-top: 4px; padding-top: 4px; }
 .pos-savings-warn { color: var(--warning-color, #b26a00); font-size: 12px; }
-/* 595.1: the coupon and bill discount moved up, so with nothing saved the
-   panel has nothing to show. */
+/* With nothing saved the panel has nothing to show (595.1). */
 .pos-savings:has(> #pos-offers-row:empty) { display: none; }
-/* 641.1: the bill's breakdown under the total while it is made - one line of
-   parts that wraps on a narrow window; the GST inside it last.
-   641.2: the same rows as a list on the completed bill and in Sales History. */
-.pos-bill-sum { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 2px 16px; margin-top: -4px; font-size: 13.5px; color: var(--text-muted); font-variant-numeric: tabular-nums; }
-.pos-bill-sum b { color: var(--text-main); font-weight: 600; }
-.pos-bill-cell { white-space: nowrap; }
-.pos-bill-gst { padding-left: 14px; border-left: 1px solid var(--border-color); }
+/* 641.1/644.1: the bill panel's rows and its bar - the list value split into
+   saved, already paid and to pay. 641.2: the same rows as a list on the
+   completed bill and in Sales History. */
+.pos-bill-sum { color: var(--text-muted); }
+.pos-bill-sum:empty { display: none; }
+.pos-bill-sum b { color: var(--text-main); font-weight: 600; text-align: right; font-variant-numeric: tabular-nums; }
+.pos-share { display: block; width: 100%; height: 6px; margin: 6px 0 2px; border-radius: 3px; }
+.pos-share-saved { fill: var(--success-color); }
+.pos-share-paid { fill: var(--warning-color); }
+.pos-share-due { fill: var(--primary-color); }
 .pos-bill-list { max-width: 420px; }
 .pos-bill-row { display: flex; justify-content: space-between; gap: 12px; padding: 3px 0; font-size: 13.5px; }
 .pos-bill-row > span:last-child { font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap; }

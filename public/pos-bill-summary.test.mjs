@@ -4,7 +4,7 @@
 // Run: node --test public/pos-bill-summary.test.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { billBreakdown, storedBillParts, billRows, billStripHTML, billListHTML, gstText } from './pos-bill-summary.js';
+import { billBreakdown, storedBillParts, billRows, billRailHTML, billListHTML, gstText } from './pos-bill-summary.js';
 
 const esc = (s) => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
@@ -70,14 +70,28 @@ test('a price above the list price is no negative discount', () => {
   assert.equal(b.itemDisc, 0);
 });
 
-test('the till strip: zero parts hidden, the GST cell keeps the bar tax id and words', () => {
+test('the till panel: zero parts hidden, the GST row keeps the tax id and words', () => {
   const b = billBreakdown({ lines: [{ qty: 1, price: 999, ref: 999 }], gst: { igst: 107.04, interstate: true, place_of_supply: '29', taxable_amount: 891.96 }, roundOff: 0.01 });
-  const html = billStripHTML(b, esc, { taxId: 'pos-tax-row', stateName: c => (c === '29' ? 'Karnataka' : c) });
-  assert.match(html, /Items \(1\) <b>999\.00<\/b>/);
-  assert.match(html, /id="pos-tax-row"[^>]*>GST incl\. <b>IGST 107\.04 · to Karnataka<\/b>/);
-  assert.doesNotMatch(html, /Item disc|Bill disc|Offer|Charges/);
+  const { top, tail } = billRailHTML(b, esc, { taxId: 'pos-tax-row', stateName: c => (c === '29' ? 'Karnataka' : c) });
+  assert.match(top, /Items \(1\)<\/span><b>999\.00<\/b>/);
+  assert.match(tail, /id="pos-tax-row"[^>]*><span>GST incl\.<\/span><b>IGST 107\.04 · to Karnataka<\/b>/);
+  assert.match(tail, /Round off<\/span><b>\+0\.01/);
+  assert.doesNotMatch(top + tail, /[Dd]iscount|Offer|Charges|pos-share/);
   // The bar's tax cell never names a discount (Guide offerdemo, 387.1).
   assert.doesNotMatch(gstText(b.gst), /offer|discount|saved/i);
+});
+
+test('the till panel: points stay with the savings, a gift card is a paid row, the bar adds up', () => {
+  const b = billBreakdown({ lines: [{ qty: 2, price: 450, ref: 500 }, { qty: 1, price: 50, ref: 50, charge: true }], roundOff: 0,
+    paid: [{ key: 'points', label: 'Points (30)', amount: 30 }, { key: 'gift', label: 'Gift card **1', amount: 200 }] });
+  const { top, tail } = billRailHTML(b, esc);
+  assert.match(top, /1000\.00/);
+  assert.match(tail, /Charges<\/span><b>\+50\.00/);
+  assert.match(tail, /Gift card \*\*1<\/span><b>-200\.00/);
+  assert.doesNotMatch(tail, /Points/);
+  const w = [...tail.matchAll(/pos-share-(\w+)" x="[\d.]+" width="([\d.]+)"/g)].map(m => [m[1], Number(m[2])]);
+  assert.deepEqual(w.map(x => x[0]), ['saved', 'paid', 'due']); // 130 + 200 + 720 = 1050
+  assert.ok(Math.abs(w.reduce((t, x) => t + x[1], 0) - 100) < 0.05);
 });
 
 test('the list for the completed bill and Sales History', () => {

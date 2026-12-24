@@ -46,6 +46,8 @@ export function typingHelp(ui) {
     }
     return typeCache.list;
   }
+  // Signed out: the next person on this machine finds none of it (648.5).
+  const forget = () => { told.clear(); metas.clear(); places = null; typeCache.from = null; };
   const known = () => ({ stores: ui.stores() || [], types: types(), today: todayISO(), fields, words: places ? places.vocabulary : [], fieldWords: [] });
 
   // --- The business's own records --------------------------------------------------------
@@ -126,7 +128,7 @@ export function typingHelp(ui) {
 
   function placesFor(q, kinds) {
     if (!places) { loadPlaces(); return []; }
-    return places.search(q, { limit: 8, min: 0.3, kinds }).map(({ entry: e }, i) => ({ i, label: e.label, insert: `${e.label} `, hint: e.kind === 'Button' ? e.where : e.kind === 'Setting' ? e.context : e.kind.toLowerCase(), r: Math.max(0, Math.min(2, type.rank(e.label, q) < 0 ? 2 : type.rank(e.label, q))) }));
+    return places.search(q, { limit: 8, min: 0.3, kinds }).map(({ entry: e }, i) => ({ i, label: e.label, insert: `${e.label} `, hint: e.kind === 'Button' ? e.where : e.kind === 'Setting' ? e.context : (e.kind === 'Screen' && e.context) || e.kind.toLowerCase(), r: Math.max(0, Math.min(2, type.rank(e.label, q) < 0 ? 2 : type.rank(e.label, q))) }));
   }
   function settingValues(q) {
     const s = places && places.search(q, { limit: 1, min: 0.6, kinds: ['Setting'] })[0]?.entry.setting;
@@ -153,7 +155,7 @@ export function typingHelp(ui) {
     return types().filter(t => (kind === 'new' || kind === 'import' ? can(t.name) : kind === 'master' ? t.master : kind === 'doc' ? !t.master : kind === 'receive' ? t.name === 'PurchaseOrder' : true))
       .map(t => ({ word: low(t.label), master: t.master }));
   }
-  const src = { starts, types: typeWords, names, docs, values, places: placesFor, settingValues, helps, asks: questions };
+  const src = { starts, types: typeWords, names, docs, values, places: placesFor, settingValues, helps, asks: questions, here: q => ui.here?.(q) || [] }; // here: what fits the open screen (648.1)
 
   const correct = (text, o) => type.correct(text, known(), o);
   const reading = text => type.reading(text, known());
@@ -278,5 +280,5 @@ export function typingHelp(ui) {
     return { text: whole, says: [says, needs.length ? `needs ${needs.join(', ')}` : ''].filter(Boolean).join(' · '), rows };
   }
 
-  return { attach, offersFor, nearest, strange: text => type.strange(text, known()) };
+  return { attach, offersFor, nearest, forget, strange: text => type.strange(text, known()) };
 }

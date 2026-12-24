@@ -293,6 +293,16 @@ A release never changes a client's data. When existing records must catch up to 
 - **API.** `GET /api/v1/heals` (with `?quick=1` the repeatable heals come back as *Checking*, not counted, because their count can read every table; `&doctype=` narrows it to the heals that cover one record type: the strip and a form's save use these), `GET /api/v1/heals/{id}/records` (the first 500) and `POST /api/v1/heals/{id}/run` with `{"typed": {"Item/<id>": "Short name"}}`. Errors: `MASTER-1703` (no such heal), `MASTER-1704` (a Data Heal record created or changed by hand). Extension tokens are refused.
 - **Adding a heal (developers).** Add one `healDef` to `dataHeals()` in `engines/data_healer.go`, with its count, records, check and apply functions in its own `engines/data_healer_<what>.go` and a test. Its `Doctypes` are the record types whose lists show the panel and whose forms wait.
 
+#### C.2.4 Own Design No: the client's own numbers from Excel (item 604.3)
+
+The client's own numbers can look like the ERP's (`D#####`) and mean another design, so they are kept in their own field, **Own Design No** on the design (`own_design_no`). **Design Number** and everything that prints or reads it stay as they are.
+
+1. **Settings → Data Healer → Own Design No**, for the roles that can run a heal. Choose an .xlsx file with **Your Design No** and one of **ERP Design No**, **ERP Combination ID** or the barcode column, headings in the first rows.
+2. **Preview** shows each design with its number now and the new one, and the rows left out with the reason. Nothing is written yet.
+3. **Apply** and confirm. Each changed design gets a new version and an Activity Log row. The same file can be run again; it then changes nothing.
+
+`MASTER-1710`: the file is not Excel. `MASTER-1711`: the columns, or the numbers, are missing. A purchase upload does not fill this field.
+
 #### C.2.3 Past names: changing an item's name on documents already made (item 201.4)
 
 Renaming an item in the Item master changes every screen and every new print, because most lines keep only the SKU and read today's name. Two places keep the old name: lines that copy it (Delivery Challan, Material Issue and Return, stock adjustment: *item name*; RFQ and Vendor Quote: *description*; Consumption: *name*) and the frozen first print of each document (item 130.16). **Settings → Data Healer → Past names** changes both, for a Super Admin, without SQL.

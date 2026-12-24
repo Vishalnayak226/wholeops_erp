@@ -119,21 +119,32 @@ export function billRows(b, opts) {
   return rows;
 }
 
-// billStripHTML is the till's one-line breakdown (641.1): every part that is
-// not zero, then the GST inside it. The total itself stays in the bar.
-export function billStripHTML(b, esc, opts) {
+// billRailHTML is the till's bill panel (641.1, 644.1): top is the items at
+// list price; tail is what follows the discounts - charges, round off, what
+// pays part of the bill, the GST inside - then a bar that splits the list
+// value into saved, already paid and still to pay. The discounts between them
+// are the Savings rows (view-pos-extras.js), points included, so nothing is
+// listed twice. Zero parts are left out; the total itself is the screen's.
+export function billRailHTML(b, esc, opts) {
   const o = opts || {};
-  const cell = (label, value, cls, title) => `<span class="pos-bill-cell${cls ? ' ' + cls : ''}"${title ? ` title="${esc(title)}"` : ''}>${esc(label)} <b>${esc(value)}</b></span>`;
-  const cells = [];
-  if (nz(b.gross)) cells.push(cell(`Items (${b.qty})`, fmt(b.gross)));
-  if (nz(b.itemDisc)) cells.push(cell('Item disc', minus(b.itemDisc)));
-  if (nz(b.billDisc)) cells.push(cell('Bill disc', minus(b.billDisc)));
-  if (b.offers.length) cells.push(cell(b.offers.length === 1 ? 'Offer' : 'Offers', minus(b.offerDisc), '', b.offers.map(f => `${f.name}${f.code ? ` (${f.code})` : ''} ${minus(f.amount)}`).join(' · ')));
-  if (nz(b.charges)) cells.push(cell('Charges', signed(b.charges)));
-  if (nz(b.roundOff)) cells.push(cell('Round off', signed(b.roundOff)));
-  b.paid.forEach(p => cells.push(cell(p.label, minus(p.amount))));
-  if (b.gst) cells.push(`<span class="pos-bill-cell pos-bill-gst" id="${o.taxId || 'pos-bill-gst'}" title="${esc(`Taxable ${fmt(b.gst.taxable)}`)}">GST incl. <b>${esc(gstText(b.gst, o.stateName))}</b></span>`);
-  return cells.join('');
+  const row = (label, value, attrs) => `<div class="pos-bill-row"${attrs || ''}><span>${esc(label)}</span><b>${esc(value)}</b></div>`;
+  const paid = b.paid.filter(p => p.key !== 'points');
+  const tail = [];
+  if (nz(b.charges)) tail.push(row('Charges', signed(b.charges)));
+  if (nz(b.roundOff)) tail.push(row('Round off', signed(b.roundOff)));
+  paid.forEach(p => tail.push(row(p.label, minus(p.amount))));
+  if (b.gst) tail.push(row('GST incl.', gstText(b.gst, o.stateName), ` id="${o.taxId || 'pos-bill-gst'}" title="${esc(`Taxable ${fmt(b.gst.taxable)}`)}"`));
+  const parts = [['saved', b.saved], ['paid', paid.reduce((t, p) => t + p.amount, 0)], ['due', b.toPay]].filter(p => p[1] > 0);
+  const all = parts.reduce((t, p) => t + p[1], 0);
+  if (parts.length > 1) {
+    let x = 0;
+    tail.push(`<svg class="pos-share" viewBox="0 0 100 4" preserveAspectRatio="none" aria-hidden="true">${parts.map(([k, v]) => {
+      const w = v * 100 / all, at = x;
+      x += w;
+      return `<rect class="pos-share-${k}" x="${at.toFixed(2)}" width="${w.toFixed(2)}" height="4"/>`;
+    }).join('')}</svg>`);
+  }
+  return { top: nz(b.gross) ? row(`Items (${b.qty})`, fmt(b.gross)) : '', tail: tail.join('') };
 }
 
 // billListHTML is the breakdown as a list, for the completed bill and Sales

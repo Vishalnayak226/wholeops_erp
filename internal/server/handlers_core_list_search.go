@@ -111,8 +111,8 @@ func itemDesignNumberClause(schema string, fields []string, hidden map[string]bo
 		return ""
 	}
 	rows, err := db.DB.Query(fmt.Sprintf(`SELECT id, COALESCE(data->>'code', '') FROM %s.documents
-		WHERE doctype = 'ProductFamily' AND deleted_at IS NULL AND data->>'design_number' ILIKE $1
-		ORDER BY lower(data->>'design_number') = lower($2) DESC, id LIMIT %d`, schema, maxDesignNumberMatches), "%"+term+"%", term)
+		WHERE doctype = 'ProductFamily' AND deleted_at IS NULL AND (data->>'design_number' ILIKE $1 OR data->>'own_design_no' ILIKE $1)
+		ORDER BY lower(coalesce(data->>'design_number', '')) = lower($2) DESC, lower(coalesce(data->>'own_design_no', '')) = lower($2) DESC, id LIMIT %d`, schema, maxDesignNumberMatches), "%"+term+"%", term)
 	if err != nil {
 		return "" // the search still runs on the item's own fields
 	}

@@ -42,3 +42,63 @@
 .guide-needs { color: var(--danger-color, #b42318); }
 .guide-undo { border: 0; background: none; padding: 2px 4px; color: var(--accent-text); font: inherit; text-decoration: underline; cursor: pointer; }
 .guide-answer { max-width: 78ch; }
+/* 648.1: Guide beside the screen. A wide window makes room; a narrow one shows
+   it over the bottom corner; a phone as a sheet at the foot. */
+:root { --guide-w: 380px; }
+.guide-dock { flex: 0 0 var(--guide-w); width: var(--guide-w); height: 100%; min-height: 0; overflow: auto; position: relative; z-index: 2200; background: var(--panel-bg); color: var(--text-main); border-left: 1px solid var(--border-color); padding: 12px 16px 16px; }
+.guide-dock-top { float: right; display: flex; gap: 4px; }
+.guide-dock-btn { border: 0; background: none; color: var(--text-muted); font-size: 18px; line-height: 1; padding: 6px 8px; border-radius: 6px; cursor: pointer; }
+.guide-dock-btn:hover { background: var(--surface-subtle); color: var(--text-main); }
+.guide-dock .page-header { margin: 0 0 10px; padding: 0; min-height: 0; border: 0; }
+.guide-dock .page-title { font-size: 18px; margin: 0; }
+.guide-dock .guide-panel { max-width: none; padding: 0; margin: 0; }
+.guide-dock .guide-card { padding: 12px; }
+.guide-dock .guide-lines tr { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 8px 0; }
+.guide-dock .guide-lines td { display: block; border: 0; padding: 0 4px; }
+.guide-dock .guide-lines td:first-child { grid-column: 1 / -1; width: auto; min-width: 0; }
+.guide-dock .guide-lines .action-btn { margin-top: 0; }
+#menu-guide[aria-expanded=true] { background: var(--primary-light); color: var(--accent-text); border-color: var(--primary-color); }
+@media (min-width: 1200px) { body.guide-docked .modal-overlay { right: var(--guide-w); } }
+@media (max-width: 1199px) {
+  .guide-dock { position: fixed; right: 12px; bottom: 12px; width: min(var(--guide-w), calc(100vw - 24px)); height: auto; max-height: min(70vh, 560px); border: 1px solid var(--border-color); border-radius: 12px; box-shadow: 0 8px 28px rgba(0, 0, 0, .22); }
+}
+@media (max-width: 620px) {
+  .guide-dock { left: 0; right: 0; bottom: 0; width: 100%; max-height: 60vh; border-radius: 12px 12px 0 0; }
+  body.guide-docked #view-root { padding-bottom: 45vh; }
+}
+/* The job chips give their room to the answer; clearing the box brings them back. */
+.guide-panel:has(#guide-q:not(:placeholder-shown)):has(#guide-out:not(:empty)) #guide-chips { display: none; }
+/* A live guide: only its step shows, so the form keeps the room. */
+.guide-panel:has(.guide-steps) #guide-chips, .guide-dock .guide-panel:has(.guide-steps) :is(#guide-form, #guide-line) { display: none; }
+.guide-here { outline: 3px solid var(--primary-color) !important; outline-offset: 3px; border-radius: 6px; }
+.guide-steps, .guide-practice { display: flex; flex-direction: column; gap: 10px; min-width: 0; max-width: 640px; }
+.guide-steps-top { display: flex; justify-content: space-between; gap: 12px; font-size: 13.5px; }
+.guide-steps-top span { color: var(--text-muted); white-space: nowrap; }
+.guide-steps progress { width: 100%; height: 4px; accent-color: var(--primary-color); }
+.guide-steps p, .guide-practice p { margin: 0; overflow-wrap: anywhere; }
+.guide-steps-do { font-size: 18px; line-height: 1.35; }
+.guide-steps-rec, .guide-steps-why, .guide-steps-note { font-size: 13.5px; color: var(--text-muted); }
+.guide-steps-note:empty { display: none; }
+.guide-sample { padding: 2px 8px; border: 1px solid var(--border-color); border-radius: 999px; font-size: 12px; }
+.guide-practice dl { margin: 0; padding: 10px 12px; background: var(--surface-subtle); border-radius: 8px; display: grid; gap: 4px; }
+.guide-practice dl div { display: flex; justify-content: space-between; gap: 12px; }
+.guide-practice dt { color: var(--text-muted); }
+.guide-practice dd { margin: 0; text-align: right; }
+.guide-choices { display: flex; flex-direction: column; align-items: stretch; gap: 8px; }
+.guide-choices .btn { justify-content: flex-start; text-align: left; white-space: normal; height: auto; }
+.guide-title { font-size: 18px; margin: 0; overflow-wrap: anywhere; }
+.guide-why { margin: 0; padding: 0; list-style: none; display: grid; gap: 10px; }
+.guide-why li { display: grid; gap: 2px; padding-left: 12px; border-left: 3px solid var(--danger-color, #b42318); }
+.guide-why strong { font-weight: 600; }
+.guide-why span { color: var(--text-muted); }
+.guide-week { margin: 0; padding: 0; list-style: none; display: grid; gap: 8px; }
+.guide-week li { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.guide-week li > span { flex: 1 1 160px; }
+.guide-week small, .guide-features small { display: block; font-size: 12px; color: var(--text-muted); }
+.guide-week .is-done > span { color: var(--text-muted); }
+.guide-features { display: grid; gap: 4px; max-width: 640px; }
+.guide-features summary { cursor: pointer; padding: 8px 4px; font-weight: 600; }
+.guide-features button { display: block; width: 100%; padding: 8px 12px; border: 0; background: none; color: inherit; font: inherit; text-align: left; border-radius: 6px; cursor: pointer; }
+.guide-features button[hidden], .guide-features details[hidden] { display: none; }
+.guide-features button:hover, .guide-features button:focus-visible { background: var(--surface-subtle); }
+.guide-field-line { margin: 0; }

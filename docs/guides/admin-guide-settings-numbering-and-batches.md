@@ -296,6 +296,12 @@ Type `turn off short codes` or `set account lockout duration to 20` in **Guide**
 
 Guide's message names the reason, so ask for its words. *Your role (Cashier) cannot…*: allow it in **Settings › Roles**. *… is not switched on for your company*: **Settings › Subscription** shows what is on. *No … is called*: the record does not exist, is closed, or belongs to a store they cannot see. Guide has the same rights as the person using it, never more. Their typed words stay in the ERP unless they press **Search the web**.
 
+#### Your own words in Guide (648.9)
+
+**Setup → Core → Guide Word → New.** **Words** is what your people say (*maal aaya*); **Means** is what they would type in Guide (*receive goods*). Fill **Role**, **Store**, **From** or **To** only when the words mean this for that role, that store or those dates. When two fit, the store's word wins, then the role's, then everyone's; two active entries for the same words, role and store with overlapping dates are refused. A word can never open a screen the person has no right to. Whoever may change **Locations** may change these.
+
+Learning and reports: [D.8a](admin-guide-developer-and-glossary.md#d8a-what-guide-learns-and-how-to-improve-it-6485-6486).
+
 #### Ask before saving a value far from the usual (496.6)
 
 **Configuration → Platform → Ask before saving a value far from its own history** (`platform.unusual_value_warnings`, on as shipped) and **Far from the usual means more than this many times it** (`platform.unusual_value_band`, default 3, from 1.5 to 100). Just before a purchase order, goods receipt, transfer, B2B sales invoice, vendor bill, expense claim, journal voucher or a till bill with a discount is saved, the screen asks `POST /api/v1/unusual-values/check` and shows any warning as **Save anyway?** (user guide §3A.7). It only warns: the save never calls it, so the API and imports are unchanged, and a check that fails or takes over 2.5 seconds lets the save go on. It answers a role that may read, create or change that kind of document, never an extension token. History is the last year of issued documents (the last 10 lines per item), bills and claims of the last 90 days dated within 7 days of each other, the cashier's paid bills of the last 30 days, and the user's own journals. Nothing is stored.

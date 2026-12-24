@@ -138,6 +138,9 @@ func handlePrintDocument(w http.ResponseWriter, r *http.Request) {
 		writeAPIErrorGeneric(w, r, http.StatusInternalServerError, "Failed to prepare the print")
 		return
 	}
+	if format == "" {
+		engines.AddBillLink(tenantID, &doc) // 620.3: the QR to the bill's digital copy
+	}
 	// Stage 98.1: ?format=csv|xlsx downloads the lines instead.
 	if format != "" {
 		body, name, contentType, err := engines.BuildPrintExport(doc, format)

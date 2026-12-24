@@ -39,10 +39,29 @@ func TestStage139DocFindAnswersOnlyWhatTheSessionCanOpen(t *testing.T) {
 		t.Errorf("an unknown number: %d, want 404", code)
 	}
 
+	// A voucher keeps an internal id: its printed number finds it (648.3).
+	const jv = "JV-T648-1"
+	db.DB.Exec(`DELETE FROM tenant_default.documents WHERE id = $1`, jv)
+	defer db.DB.Exec(`DELETE FROM tenant_default.documents WHERE id = $1`, jv)
+	if _, err := db.DB.Exec(`INSERT INTO tenant_default.documents (id, doctype, data, status, created_by) VALUES ($1, 'JournalVoucher', $2, 'Draft', 'admin')`,
+		jv, `{"code":"JV/T648/000042","voucher_number":"JV/T648/000042","location":"HO"}`); err != nil {
+		t.Fatalf("seed voucher: %v", err)
+	}
+	for _, typed := range []string{jv, "JV/T648/000042", "jv/t648/000042"} {
+		if code, body := find(admin, typed); code != http.StatusOK || body["doctype"] != "JournalVoucher" || body["id"] != jv {
+			t.Errorf("finding voucher by %s: %d %v, want 200 with its id %s", typed, code, body, jv)
+		}
+	}
+
 	here, cleanHere := seedStage47User(t, engines.RoleStoreManager, "HO")
 	defer cleanHere()
 	if code, body := find(stage47Token(here, engines.RoleStoreManager, "HO"), id); code != http.StatusOK || body["doctype"] != "SalesInvoice" {
 		t.Errorf("a Store Manager at the invoice's own store: %d %v, want 200", code, body)
+	}
+	till, cleanTill := seedStage47User(t, engines.RoleCashier, "HO")
+	defer cleanTill()
+	if code, _ := find(stage47Token(till, engines.RoleCashier, "HO"), "JV/T648/000042"); code != http.StatusNotFound {
+		t.Errorf("a Cashier finding a voucher by its printed number: %d, want 404", code)
 	}
 	there, cleanThere := seedStage47User(t, engines.RoleStoreManager, "T139X")
 	defer cleanThere()

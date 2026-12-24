@@ -20,7 +20,7 @@ import (
 func TestItemSearchByAndDescribe(t *testing.T) {
 	db.InitDB(testConnStr())
 	docs := map[string][2]string{ // id -> doctype, data
-		"T363-FAM":    {"ProductFamily", `{"code":"T363-FAM","name":"Ring","design_number":"T363DN-5521","design_attributes":"POLISH:Gold;METAL_TYPE:Brass"}`},
+		"T363-FAM":    {"ProductFamily", `{"code":"T363-FAM","name":"Ring","design_number":"T363DN-5521","own_design_no":"T363OWN-77","design_attributes":"POLISH:Gold;METAL_TYPE:Brass"}`},
 		"T363-C1":     {"Item", `{"code":"T363-C1","name":"Ring Red 7","family":"T363-FAM","parent_product_code":"T363-FAM","barcode":"T363BC-1","variant_option_values":"COLOR:Red;SIZE:7"}`},
 		"T363-C2-ID":  {"Item", `{"code":"T363-C2","name":"Ring Blue 8","family":"T363-FAM","parent_product_code":"T363-FAM","barcode":"T363BC-2","variant_option_values":"COLOR:Blue;SIZE:8"}`},
 		"T363-LONE":   {"Item", `{"code":"T363-LONE","name":"Chain Red","barcode":"T363BC-3","variant_option_values":"SHADE:Red"}`},
@@ -79,6 +79,8 @@ func TestItemSearchByAndDescribe(t *testing.T) {
 		{"all", "red T363", "T363-C1,T363-LONE,T363-OLDATT", false}, // every word must match
 		{"all", "T363 purple", "", false},                           // a word matching nothing matches no item
 		{"design", "T363DN-5521", "T363-C1,T363-C2", false},         // the design's number
+		{"design", "T363OWN-77", "T363-C1,T363-C2", false},          // 604.3: the client's own number for it
+		{"all", "t363own-77 red", "T363-C1", false},                 // with a colour, any case
 		{"design", "Ring", "", false},                               // not its name
 		{"combination", "T363-C", "T363-C1,T363-C2", false},         // the code
 		{"barcode", "T363BC", "T363-C1,T363-C2,T363-LONE", false},   // the barcode
@@ -183,8 +185,8 @@ func TestItemSearchByAndDescribe(t *testing.T) {
 	var got map[string]engines.ItemIdentity
 	_ = json.Unmarshal(body, &got)
 	want := map[string]engines.ItemIdentity{
-		"T363-C1":    {Code: "T363-C1", DesignNo: "T363DN-5521", Barcode: "T363BC-1", Name: "Ring Red 7"},
-		"T363-C2-ID": {Code: "T363-C2", DesignNo: "T363DN-5521", Barcode: "T363BC-2", Name: "Ring Blue 8"},
+		"T363-C1":    {Code: "T363-C1", DesignNo: "T363DN-5521", OwnDesignNo: "T363OWN-77", Barcode: "T363BC-1", Name: "Ring Red 7"},
+		"T363-C2-ID": {Code: "T363-C2", DesignNo: "T363DN-5521", OwnDesignNo: "T363OWN-77", Barcode: "T363BC-2", Name: "Ring Blue 8"},
 		"T363-LONE":  {Code: "T363-LONE", Barcode: "T363BC-3", Name: "Chain Red"},
 	}
 	if len(got) != len(want) {
@@ -192,7 +194,7 @@ func TestItemSearchByAndDescribe(t *testing.T) {
 	}
 	for k, w := range want {
 		g := got[k]
-		if g.Code != w.Code || g.DesignNo != w.DesignNo || g.Barcode != w.Barcode || g.Name != w.Name {
+		if g.Code != w.Code || g.DesignNo != w.DesignNo || g.OwnDesignNo != w.OwnDesignNo || g.Barcode != w.Barcode || g.Name != w.Name {
 			t.Errorf("describe %s: got %+v, want %+v", k, g, w)
 		}
 	}

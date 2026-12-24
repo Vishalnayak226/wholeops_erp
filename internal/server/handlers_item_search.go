@@ -74,13 +74,14 @@ func (b sqlBinder) bind(v interface{}) string {
 }
 
 // designTextAll is what q_by=all finds a design by; designTextNumber what
-// q_by=design does. f is the design's row.
+// q_by=design does. f is the design's row. 604.3: the client's own number for
+// the design (own_design_no) finds it too, after the design's own Design No.
 var (
 	designTextAll = "(coalesce(f.id, '') || " + searchFieldSepSQL + " || coalesce(f.data->>'design_number', '') || " + searchFieldSepSQL +
 		" || coalesce(f.data->>'code', '') || " + searchFieldSepSQL + " || coalesce(f.data->>'name', '') || " + searchFieldSepSQL +
-		" || coalesce(f.data->>'design_attributes', ''))"
+		" || coalesce(f.data->>'design_attributes', '') || " + searchFieldSepSQL + " || coalesce(f.data->>'own_design_no', ''))"
 	designTextNumber = "(coalesce(f.id, '') || " + searchFieldSepSQL + " || coalesce(f.data->>'design_number', '') || " + searchFieldSepSQL +
-		" || coalesce(f.data->>'code', ''))"
+		" || coalesce(f.data->>'code', '') || " + searchFieldSepSQL + " || coalesce(f.data->>'own_design_no', ''))"
 )
 
 // attrPairMatch matches a "K:V;K:V" text column whose pair for the attribute
@@ -229,7 +230,9 @@ func itemSearchByClause(tenantID, schema, mode, term string, termArg int, hidden
 		design := itemDesignArm(schema, hidden, big, pattern, termPH, func(_ func(interface{}) string, pat string) string {
 			return designTextNumber + " ILIKE " + pat
 		}, func(bind func(interface{}) string) string {
-			return fmt.Sprintf("lower(f.data->>'design_number') = lower(%s) DESC", bind(term)) // the number typed in full first
+			// The number typed in full first: the design's, then the client's own.
+			p := bind(term)
+			return fmt.Sprintf("lower(coalesce(f.data->>'design_number', '')) = lower(%s) DESC, lower(coalesce(f.data->>'own_design_no', '')) = lower(%s) DESC", p, p)
 		}, b)
 		if design != "" {
 			pre = "" // the design arm reaches rows the pre-filter does not
@@ -432,7 +435,7 @@ func handleDescribeItems(w http.ResponseWriter, r *http.Request) {
 			it.Name = ""
 		}
 		if hidden["family"] && hidden["parent_product_code"] {
-			it.DesignNo = ""
+			it.DesignNo, it.OwnDesignNo = "", ""
 		}
 		// 375.1: an attribute goes when the role may not see the combination's
 		// values, or that attribute's own field (an older item's "color").

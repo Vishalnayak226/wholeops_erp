@@ -350,6 +350,19 @@ What leaves the ERP: the question as typed and, for a question the model rewrote
 
 **Ask words (474.7).** **Reports → Ask words** is for administrators only. **New** teaches Ask a word or short phrase (up to 4 words) and what it means: *topp* → *top selling product*. Ask puts the meaning in place of the word before reading the question, and the answer's **Read as** tag shows it. A word that is part of a store's code or name is refused, so a store is never read as something else; so is a word already taught. **Remove** stops Ask reading it. Under the words, **Not understood · last 30 days** lists the questions Ask could not read, newest first, with how often each was asked. Only the question is kept: no user, with long numbers shown as `######` and email addresses as `[email]`. **Teach** opens New with the question filled in. Once a taught word makes a question readable, it leaves the list. Questions older than 30 days are removed. Adding and removing a word is in the audit log (`ASK_WORD_ADDED`, `ASK_WORD_REMOVED`).
 
+### D.8a What Guide learns, and how to improve it (648.5, 648.6)
+
+Guide keeps outcomes for each company: which job or guide was chosen, finished, left or marked **Not what I meant**, by role. It never keeps the words typed or a value from a record. It changes only the order of what it offers: never a right, a rule or a posting. Four settings are under **Configuration → Platform**:
+
+| Setting | As shipped | What it does |
+|---|---|---|
+| **Guide learns from use** | On | Off stops it for everyone |
+| **Guide learning kept for** | 90 days | Older outcomes are deleted every hour; 0 keeps everything |
+| **Guide: successes before a role shares it** | 20 | How many finished jobs before the whole role sees it higher |
+| **Guide: people before a role shares it** | 5 | How many different people they must come from |
+
+Two reports under **Reports** show where to improve it. **R9066 Guide: What To Improve** lists guides people leave, with the step they left at, questions with no answer and answers marked wrong, most frequent first, with the team that owns each. Read it once a week and add a **Guide Word** where people use their own term. **R9067 Guide: Coverage By Module** shows, for each module and role, which records Guide can explain, the guides, how many were finished, and what has no guide yet.
+
 ### D.9 Allocator gap: when to build a better allocator (323.30)
 
 The planning run (Network planning, in the items and stock admin guide) fills needs from spare stock one need at a time, so an early need can take the only donor a later one could use, and that piece is bought. Each run's **Details** shows the **Allocator gap**: the most any choice of donors could have moved under the same rules, less what the run moved. 0 is normal. If it stays above 0 run after run on a client's runs, report the figures: that is the measurement a best-possible allocator (item 323.30) waits on. Until then the one-need-at-a-time allocator stays.

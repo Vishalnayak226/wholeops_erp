@@ -80,6 +80,19 @@ The whole name must match; case does not matter. A document filed with GST
 gets a new version and an Activity Log row `PAST_NAME_CHANGE`. To undo, run it
 again with the names swapped.
 
+## Own Design No: your own numbers from Excel
+
+Your own design number sits beside the ERP's, in **Own Design No**. The roles that can run a heal can fill it.
+
+1. Open **Settings > Data Healer** and click **Own Design No**.
+2. Choose the .xlsx file. It needs **Your Design No** and one of **ERP Design No**,
+   **ERP Combination ID** or the barcode.
+3. Click **Preview** and check the list. Rows left out show why.
+4. Click **Apply** and confirm.
+
+The item search then finds an item by either number. Running the same file again
+changes nothing.
+
 ## When something looks wrong
 
 - *Ask your admin*: only a Super Admin can run a heal. A Store Manager can open

@@ -121,6 +121,7 @@ test('an action on a document or a record', () => {
   assert.deepEqual(read('cancel po 42'), { job: 'act', verb: 'cancel', doctype: 'PurchaseOrder', ref: '42' });
   assert.deepEqual(read('send PO 42 to vendor'), { job: 'act', verb: 'send', doctype: 'PurchaseOrder', ref: '42' });
   assert.deepEqual(read('short close po 42'), { job: 'act', verb: 'short close', doctype: 'PurchaseOrder', ref: '42' });
+  assert.deepEqual(read('short-close PO 42'), { job: 'act', verb: 'short-close', doctype: 'PurchaseOrder', ref: '42' });
   assert.deepEqual(read('generate e-way bill for sales invoice 12'), { job: 'act', verb: 'generate e-way bill', doctype: 'SalesInvoice', ref: '12' });
   assert.deepEqual(read('delete customer Ravi Kumar'), { job: 'act', verb: 'delete', doctype: 'Customer', name: 'Ravi Kumar' });
   assert.deepEqual(read('status of po 42'), { job: 'open', doctype: 'PurchaseOrder', ref: '42' });

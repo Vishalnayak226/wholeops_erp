@@ -534,3 +534,5 @@ R6081	crm-lead-funnel	Lead to Customer Funnel	CRM
 R6082	meta-campaign-sales	Meta Campaigns to Sales	CRM
 R1037	store-sales-vs-usual	Store sales vs the usual weekday	Sales & POS
 R9065	needs-attention-today	Needs attention today	MIS & Management
+R9066	guide-to-improve	Guide: What To Improve	Admin
+R9067	guide-coverage	Guide: Coverage By Module	Admin

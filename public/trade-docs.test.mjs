@@ -12,7 +12,7 @@ import assert from 'node:assert/strict';
 
 // The module hangs its print entry point on window when it loads.
 globalThis.window ??= {};
-const { flowRoll, rollLabelMM, printContext, rollBillLayout, elementHTML, cellHTML, billLines, addressLine, smartTable, fitLayoutToPaper, defaultLayout, defaultPrintChoice, PAGE_SIZES } = await import('./trade-docs.js');
+const { withBillQR, flowRoll, rollLabelMM, printContext, rollBillLayout, elementHTML, cellHTML, billLines, addressLine, smartTable, fitLayoutToPaper, defaultLayout, defaultPrintChoice, PAGE_SIZES } = await import('./trade-docs.js');
 
 const box = (key, y, h, natural = h, extra = {}) => ({ key, y, h, natural, ...extra });
 const at = (plan, key) => plan.get(key);
@@ -239,4 +239,20 @@ test('a profile on A5 with no A5 template starts on the standard layout on A5', 
   assert.deepEqual(defaultPrintChoice(data, 'PurchaseOrder'), { templateId: '', paper: 'A5' });
   const none = { document: { fields: {} }, templates: data.templates };
   assert.equal(defaultPrintChoice(none, 'PurchaseOrder').templateId, 't1');
+});
+
+// 620.3: the QR to the bill's digital copy.
+test('a roll bill ends with its QR only when the server gave it a link', () => {
+  for (const paper of ['', '58 mm roll (2 inch)', '4 inch roll (4x6 label)']) {
+    const plain = rollBillLayout('POSTaxInvoice', paper);
+    assert.equal(withBillQR(plain, { fields: {} }), plain);
+    const [pw] = PAGE_SIZES[plain.page.size];
+    const out = withBillQR(plain, { fields: { bill_link: 'https://erp.example.com/p/bill.html?t=x' } });
+    const qr = out.elements.find(e => e.type === 'qr'), text = out.elements.at(-1);
+    assert.equal(out.elements.length, plain.elements.length + 2);
+    assert.ok(plain.elements.every(e => e.y + e.h <= qr.y), paper);
+    assert.equal(qr.w, qr.h);
+    assert.ok(Math.abs(qr.x + qr.w / 2 - pw / 2) < 0.01 && qr.x >= 3 && text.x >= 3, paper);
+    assert.ok(text.y >= qr.y + qr.h);
+  }
 });

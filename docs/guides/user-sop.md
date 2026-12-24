@@ -73,7 +73,7 @@ Reached via the **POS** flyout → **POS / Billing**.
 ### 3.1 Open a cashier session (required before any sale)
 
 1. In the **Location Code** box near the top, type the store/location code you're selling from (e.g. `HO`).
-2. The bar above it shows whether a session is already open at that location. If it says *"No open session at [location] - open one before selling,"* click **Open Session**.
+2. The till's title bar shows whether a session is already open at that location. If it says *No session*, click **Open Session**.
 3. You'll be asked for the **opening cash float** — type the cash amount physically in the till at the start of the shift and confirm. The bar now shows *"Session open at [location]"* and a **Close Session** button appears.
 4. At the end of the shift, click **Close Session**, enter the **counted cash** actually in the till, and confirm. The system tells you the Expected cash, Counted cash, and the Variance between them (if any) — write this down for your manager if it's non-zero.
 

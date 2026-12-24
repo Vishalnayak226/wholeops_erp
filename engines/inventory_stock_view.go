@@ -19,14 +19,15 @@ import (
 
 // StockItem is what the inventory screens show for one stocked SKU.
 type StockItem struct {
-	Design   string // the design's id, or the SKU for an item with none - what "Designs" counts
-	DesignNo string // the design's number or code
-	Code     string // the Combination ID: the item's code, else its id; empty when no Item record matched (ask 363.1)
-	Name     string // short: the Item Name master (Category + Product Type), else the design's name, else the item's own
-	FullName string
-	Barcode  string
-	Category string
-	Attrs    map[string]string // attribute code -> value: the design's, overlaid by the combination's
+	Design      string // the design's id, or the SKU for an item with none - what "Designs" counts
+	DesignNo    string // the design's number or code
+	OwnDesignNo string // the client's own number for the design (604.3)
+	Code        string // the Combination ID: the item's code, else its id; empty when no Item record matched (ask 363.1)
+	Name        string // short: the Item Name master (Category + Product Type), else the design's name, else the item's own
+	FullName    string
+	Barcode     string
+	Category    string
+	Attrs       map[string]string // attribute code -> value: the design's, overlaid by the combination's
 }
 
 // loadStockItems describes each SKU in three reads - the items, their designs,
@@ -152,6 +153,7 @@ func loadStockItems(tenantID, schema string, skus []string) (map[string]*StockIt
 		if ref != "" {
 			st.Design = firstNonEmpty(famID[ref], ref)
 			st.DesignNo = firstNonEmpty(strField(fam, "design_number"), strField(fam, "code"), ref)
+			st.OwnDesignNo = strField(fam, "own_design_no")
 		}
 		st.Attrs = ItemAttributeValues(tenantID, d, designAttrs)
 	}
@@ -186,11 +188,12 @@ const MaxDescribeItems = 200
 // Design No, its Combination ID and its barcode, beside its name - and each
 // of its attributes, labelled, in the client's attribute order (375.1).
 type ItemIdentity struct {
-	Code     string     `json:"code"`
-	DesignNo string     `json:"design_no,omitempty"`
-	Barcode  string     `json:"barcode,omitempty"`
-	Name     string     `json:"name"`
-	Attrs    []ItemFact `json:"attrs,omitempty"`
+	Code        string     `json:"code"`
+	DesignNo    string     `json:"design_no,omitempty"`
+	OwnDesignNo string     `json:"own_design_no,omitempty"` // 604.3
+	Barcode     string     `json:"barcode,omitempty"`
+	Name        string     `json:"name"`
+	Attrs       []ItemFact `json:"attrs,omitempty"`
 }
 
 // ItemFact is one attribute of an item, as a screen shows it: "Colour Red".
@@ -226,7 +229,7 @@ func DescribeItems(tenantID string, skus []string) (map[string]ItemIdentity, err
 	out := make(map[string]ItemIdentity, len(keys))
 	for i, sku := range keys {
 		it := info[sku]
-		id := ItemIdentity{Code: it.Code, DesignNo: it.DesignNo, Barcode: it.Barcode, Name: it.FullName}
+		id := ItemIdentity{Code: it.Code, DesignNo: it.DesignNo, OwnDesignNo: it.OwnDesignNo, Barcode: it.Barcode, Name: it.FullName}
 		for _, c := range cols {
 			if v := lines[i][c.Code]; v != "" {
 				id.Attrs = append(id.Attrs, ItemFact{Code: c.Code, Label: c.Label, Value: v})

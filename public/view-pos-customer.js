@@ -27,6 +27,9 @@ let policy = null;
 let b2b = null; // ask 215.2: the bill's B2B buyer block, or null for a B2C bill
 
 const hiddenEl = () => document.getElementById('pos-customer');
+// 644.1: the customer row may be folded away; a check that sends the cashier to
+// one of its boxes opens it first.
+const openCustomerRow = () => { const b = document.getElementById('pos-cust-toggle'); if (b?.getAttribute('aria-expanded') === 'false') b.click(); };
 const displayEl = () => document.getElementById('pos-customer-display');
 const phoneEl = () => document.getElementById('pos-customer-phone'); // 215.1
 const gstinEl = () => document.getElementById('pos-gstin'); // 215.2
@@ -284,6 +287,7 @@ export async function posEnsureCustomer({ total = 0 } = {}) {
   if (!needAddress && !needPAN) return { form97: false };
   if (!c || c.walk_in) {
     await showCustomAlert(`A bill of ${total.toFixed(2)} needs the buyer's details. Take the customer's mobile number instead of Walk-in.`, 'Customer Details Needed');
+    openCustomerRow();
     displayEl()?.focus();
     return null;
   }
@@ -474,6 +478,7 @@ async function gstinEntered() {
   if (v.length !== 15 || !p.fieldChecksumOK('gstin', v) || (regions().length && !stateOfGSTIN(v))) {
     if (b2b) { b2b = null; afterB2BChange(); }
     showToast('Not a valid GSTIN.', { variant: 'warning' });
+    openCustomerRow();
     box.focus();
     return;
   }
@@ -510,6 +515,7 @@ export function openPOSB2BPanel(need = '') {
 async function b2bPanel(need) {
   if (!b2b) {
     showToast("Enter the buyer's GSTIN.", { variant: 'warning' });
+    openCustomerRow();
     gstinEl()?.focus();
     return false;
   }

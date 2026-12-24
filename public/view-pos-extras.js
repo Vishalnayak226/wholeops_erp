@@ -1352,7 +1352,8 @@ export async function openPOSMore(t) {
 
 // renderPOSSavings (358.2): every discount on the quote, one row each, with x
 // to take off a coupon, the bill discount, points or (D2) an automatic offer.
-// The till computes no amount here; each comes from the quote.
+// The till computes no amount here; each comes from the quote. A gift card or
+// advance is not a discount: the bill panel lists it by the total (644.1).
 export function renderPOSSavings(t, f) {
   till = t;
   const row = document.getElementById('pos-offers-row');
@@ -1371,12 +1372,9 @@ export function renderPOSSavings(t, f) {
   const used = t.loyalty || {};
   if (f.pointsValue > 0.004) rows.push([`Points <input type="number" class="form-input pos-points-used" min="1" max="${used.max_points || used.points}" step="1" value="${used.points}" data-savings-points aria-label="Points to use">`, `-${money(f.pointsValue)}`, x('points', '', 'points')]);
   const saved = f.offers.reduce((s, o) => s + (Number(o.discount) || 0), 0) + (f.itemDisc > 0.004 ? f.itemDisc : 0) + (f.pointsValue || 0);
-  const paid = [];
-  if (f.giftPaid > 0.004) paid.push(['Gift card', `-${money(f.giftPaid)}`, '']);
-  if (f.advanceUsed > 0.004) paid.push(['Advance / credit', `-${money(f.advanceUsed)}`, '']);
   const li = ([a, b, c]) => `<li><span>${a}</span><span class="pos-savings-amt">${b}</span><span>${c}</span></li>`;
-  row.innerHTML = rows.length || paid.length ? `<div class="s-2c237e">Savings</div><ul>${rows.map(li).join('')}${
-    saved > 0.004 ? `<li class="pos-savings-total"><span>Saved</span><span class="pos-savings-amt">-${money(saved)}</span><span></span></li>` : ''}${paid.map(li).join('')}</ul>` : '';
+  row.innerHTML = rows.length ? `<div class="s-2c237e">Savings</div><ul>${rows.map(li).join('')}${
+    saved > 0.004 ? `<li class="pos-savings-total"><span>Saved</span><span class="pos-savings-amt">-${money(saved)}</span><span></span></li>` : ''}</ul>` : '';
   row.onchange = (e) => {
     if (!e.target.matches('[data-savings-points]')) return;
     const n = parseInt(e.target.value, 10);

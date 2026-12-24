@@ -1120,4 +1120,6 @@ var reportNumbers = map[string]string{
 	"meta-campaign-sales":                                      "R6082",
 	"store-sales-vs-usual":                                     "R1037",
 	"needs-attention-today":                                    "R9065",
+	"guide-to-improve":                                         "R9066",
+	"guide-coverage":                                           "R9067",
 }

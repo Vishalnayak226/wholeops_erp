@@ -55,3 +55,5 @@ internal/server TestLongRoutesAreTracked - a new route that reads like long work
 internal/server TestMenuModuleEntriesGateOnTheirOwnRecords - a sidebar entry that borrows a module's rule with no rule of its own, so a role that reads one record of the module is offered pages it cannot open (ask 628, item 628.11)
 internal/server TestOwnScreenPagesDoNotHideTheirOwnNew - a page that makes an own-screen record type but asks canCreateDoctype for it, so its New or Raise button is hidden from everyone (ask 628, item 628.14: OMS Raise claim)
 internal/server TestRecordTypesSavedOnlyOnTheirPageAreMadeOnOwnScreen - a record type saved only on its own page but missing from madeOnOwnScreen, so Setup's list offers a New that always fails (ask 628, item 628.14)
+internal/webasset TestGuideToursPointAtRealControls - a renamed menu, button, box or route still named by a live guide in engines/guide_tours.json, which would then point at nothing (ask 648)
+internal/webasset TestGuideStaysSmallAndAsksNoModel - Guide's own files past 100 KB compressed, or one that calls an AI model (ask 648)

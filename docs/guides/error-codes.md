@@ -9,7 +9,7 @@
 
 Every error dialog in the app shows a code like `GLOBAL-0001`. Look it up here.
 
-There are **1090** codes. Each row says what the user is shown, what to do about
+There are **1093** codes. Each row says what the user is shown, what to do about
 it, and how serious it is.
 
 **How to read an error dialog** - it has up to three lines: the *headline* (the
@@ -70,7 +70,7 @@ fix. See the [user guide, §12](user-guide-store-app-and-help.md#12-if-you-get-l
 - [Item Master](#item-master) - 4 codes
 - [Manufacturing](#manufacturing) - 7 codes
 - [Manufacturing / Production](#manufacturing--production) - 16 codes
-- [Master Data](#master-data) - 53 codes
+- [Master Data](#master-data) - 55 codes
 - [Mobile App / Device](#mobile-app--device) - 7 codes
 - [Notifications](#notifications) - 6 codes
 - [Observability / Incident](#observability--incident) - 3 codes
@@ -78,7 +78,7 @@ fix. See the [user guide, §12](user-guide-store-app-and-help.md#12-if-you-get-l
 - [Order Management](#order-management) - 12 codes
 - [PIM](#pim) - 68 codes
 - [PIM / Product Publishing](#pim--product-publishing) - 8 codes
-- [POS / Billing](#pos--billing) - 53 codes
+- [POS / Billing](#pos--billing) - 54 codes
 - [POS / Offline & Cash Drawer](#pos--offline--cash-drawer) - 8 codes
 - [Patch / Bug Governance](#patch--bug-governance) - 3 codes
 - [Payments](#payments) - 7 codes
@@ -980,6 +980,8 @@ fix. See the [user guide, §12](user-guide-store-app-and-help.md#12-if-you-get-l
 | `MASTER-1707` | Past-document name change applied without YES | Type YES to change past documents. | Type YES in the box, then Apply. | Medium | 422 |
 | `MASTER-1708` | Past-document name change over 20,000 documents | Too many documents at once. | Narrow the dates and apply in parts. | Medium | 422 |
 | `MASTER-1709` | A category, brand, product type or location is given a name another live record of the same type already has, ignoring letter case and extra spaces | This name is already used. | Use that record, or pick another name. | Medium | 422 |
+| `MASTER-1710` | Own Design No file is not Excel (604.3) | The file is not an Excel (.xlsx) file. | Save it as .xlsx and choose it again. | Medium | 422 |
+| `MASTER-1711` | Own Design No file lacks the columns or the numbers (604.3) | The file needs Your Design No and one of ERP Design No, ERP Combination ID or Barcode. | Add the columns and choose the file again. | Medium | 422 |
 
 ## Mobile App / Device
 
@@ -1170,6 +1172,7 @@ fix. See the [user guide, §12](user-guide-store-app-and-help.md#12-if-you-get-l
 | `POSOFF-0882` | Offer saved without what its type needs, or with days, times, slabs or limits that do not read | This offer is not complete. | Fill the field the message names. Slabs read 2000=200; 5000=10%, days Mon-Fri or Weekend, times 18:30. | Medium | 422 |
 | `POSOFF-0883` | Sales History or the till's bill search given a date, kind or source that does not read | This search could not be read. | Pick the dates from the calendar and search again. | Low | 422 |
 | `POSOFF-0884` | Sales History or the till's bill search ran past its time limit | This search is too wide to finish. | Pick fewer days or one store, or type the full bill number or mobile. | Low | 422 |
+| `POSOFF-0885` | A bill's digital copy link is wrong, over, or the QR is switched off (620.3) | This link is not valid or has expired. | Ask the store for the bill. | Low | 422 |
 | `POSOFF-1301` | Bill cannot be cancelled (not found, not today's, partly returned, nothing left, or no reason) | This bill can't be cancelled. | Only today's bill, with nothing returned yet, can be cancelled - give the reason. For an older bill, or one already partly returned, take a return instead. | Medium | 422 |
 | `POSOFF-1303` | Item not yet released (Draft, Pending Approval or Blocked) scanned at the till | This item can't be sold yet. | It is waiting for its release approval - ask a manager to approve it under Approvals, or sell another item. | Medium | 422 |
 | `POSOFF-1304` | Item listed under the store's Items not sold here | This store does not sell this item. | The store's record lists it under Items not sold here - sell it from another store, or ask an administrator to change the list. | Medium | 422 |

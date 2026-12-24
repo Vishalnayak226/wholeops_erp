@@ -202,6 +202,8 @@ var routeCapabilities = map[string]RouteClassification{
 	"POST /api/v1/heals/{id}/run":                                      {LevelAuthenticated, "master.data-healer"},
 	"POST /api/v1/heals/past-names/preview":                            {LevelAdmin, "master.data-healer"},
 	"POST /api/v1/heals/past-names/apply":                              {LevelAdmin, "master.data-healer"},
+	"POST /api/v1/heals/own-design/preview":                            {LevelAuthenticated, "master.data-healer"},
+	"POST /api/v1/heals/own-design/apply":                              {LevelAuthenticated, "master.data-healer"},
 	"GET /api/v1/import/{doctype}/load-order":                          {LevelAuthenticated, "import.default"},
 	"GET /api/v1/admin/extension/hooks":                                {LevelAdmin, "admin.extension"},
 	"GET /api/v1/admin/extension/hooks/{id}/log":                       {LevelAdmin, "admin.extension"},
@@ -323,7 +325,12 @@ var routeCapabilities = map[string]RouteClassification{
 	"GET /api/v1/hr/form-24q":                                          {LevelAuthenticated, "hr.payroll"},
 	"GET /api/v1/hr/salary-revisions/{id}/arrears":                     {LevelAuthenticated, "hr.payroll"},
 	"GET /api/v1/import/{doctype}/template":                            {LevelAuthenticated, "import.default"},
-	"GET /api/v1/doc-find":                                             {LevelAuthenticated, "doc.default"},      // Stage 139.3
+	"GET /api/v1/doc-find":                                             {LevelAuthenticated, "doc.default"}, // Stage 139.3
+	"GET /api/v1/guide/why":                                            {LevelAuthenticated, "doc.default"}, // ask 648: the record's own read decides
+	"GET /api/v1/guide/catalog":                                        {LevelAuthenticated, "doc.default"},
+	"GET /api/v1/guide/me":                                             {LevelAuthenticated, "doc.default"},      // own rows only
+	"POST /api/v1/guide/me":                                            {LevelAuthenticated, "doc.default"},      // own rows only
+	"DELETE /api/v1/guide/me":                                          {LevelAuthenticated, "doc.default"},      // own rows only
 	"GET /api/v1/day-end":                                              {LevelAuthenticated, "approval.default"}, // 556.8
 	"GET /api/v1/inbox":                                                {LevelAuthenticated, "approval.default"}, // Stage 73.3.3
 	"GET /api/v1/workflows":                                            {LevelAuthenticated, "approval.default"}, // 556.6
@@ -1265,6 +1272,7 @@ var routeCapabilities = map[string]RouteClassification{
 	"POST /api/v1/procurement/purchase-order/{id}/line/{n}/control":    {LevelAuthenticated, "procurement.default"},
 	"POST /api/v1/procurement/purchase-order/{id}/line/{n}/stop":       {LevelAuthenticated, "procurement.default"},
 	"POST /api/v1/procurement/purchase-order/{id}/line/{n}/close-rest": {LevelAuthenticated, "procurement.default"},
+	"/api/v1/pos/bill-copy/public":                                     {LevelPublic, "pos.default"},
 	"/api/v1/procurement/vendor-link/public":                           {LevelPublic, "procurement.default"},
 	"/api/v1/procurement/vendor-link/public/proposal":                  {LevelPublic, "procurement.default"},
 	"/api/v1/procurement/vendor-link/public/invoice":                   {LevelPublic, "procurement.default"},

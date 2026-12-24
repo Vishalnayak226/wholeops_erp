@@ -3,7 +3,10 @@
 package engines
 
 import (
+	"context"
+	"encoding/json"
 	"fmt"
+	"sort"
 	"strings"
 	"time"
 	"wholeops_erp/db"
@@ -144,6 +147,94 @@ func DocumentNumber(tenantID, doctype, id string) string {
 		return id
 	}
 	return n
+}
+
+// printedNumber (648.3) is the number on the paper of a record kept under an
+// internal id, or "" when the id is the number. FindDocumentsByNumber is the way back.
+func printedNumber(doctype, id string, data map[string]interface{}) string {
+	fields := documentNumberSeriesByDoctype[doctype].NumberFields
+	if doctype == "POSCart" {
+		fields = []string{"bill_number"}
+	}
+	for _, f := range fields {
+		if n, _ := data[f].(string); n != "" && n != id {
+			return n
+		}
+	}
+	return ""
+}
+
+// FoundDocument is one record a printed number leads to.
+type FoundDocument struct{ Doctype, ID string }
+
+// FindDocumentsByNumber (648.3) gives the records a person means by a number:
+// the one with that id, or, for a document kept under an internal id (a
+// voucher, a return, a till bill), the ones printed with it. A number typed in
+// small letters counts. The caller decides who may see them.
+func FindDocumentsByNumber(ctx context.Context, tenantID, number string) ([]FoundDocument, error) {
+	schema, err := db.GetTenantSchema(tenantID)
+	if err != nil {
+		return nil, err
+	}
+	forms := []string{number}
+	if up := strings.ToUpper(number); up != number {
+		forms = append(forms, up)
+	}
+	for _, form := range forms {
+		found, err := scanFoundDocuments(ctx, fmt.Sprintf(`SELECT doctype, id FROM %s.documents WHERE id = $1 AND deleted_at IS NULL`, schema), form)
+		if err != nil || len(found) > 0 {
+			return found, err
+		}
+	}
+	doctypes, fields := []string{"POSCart"}, map[string]bool{"bill_number": true}
+	for doctype, series := range documentNumberSeriesByDoctype {
+		if series.KeepID {
+			doctypes = append(doctypes, doctype)
+			for _, f := range series.NumberFields {
+				fields[f] = true
+			}
+		}
+	}
+	names := make([]string, 0, len(fields))
+	for f := range fields {
+		names = append(names, f)
+	}
+	sort.Strings(names)
+	for _, form := range forms {
+		// Containment, so the GIN index on data answers it.
+		args, tests := []interface{}{"{" + strings.Join(doctypes, ",") + "}"}, []string{}
+		for _, f := range names {
+			want, err := json.Marshal(map[string]string{f: form})
+			if err != nil {
+				return nil, err
+			}
+			args = append(args, string(want))
+			tests = append(tests, fmt.Sprintf("data @> $%d::jsonb", len(args)))
+		}
+		found, err := scanFoundDocuments(ctx, fmt.Sprintf(`SELECT doctype, id FROM %s.documents WHERE deleted_at IS NULL AND doctype = ANY($1::text[]) AND (%s) ORDER BY created_at DESC LIMIT 5`,
+			schema, strings.Join(tests, " OR ")), args...)
+		if err != nil || len(found) > 0 {
+			return found, err
+		}
+	}
+	return nil, nil
+}
+
+func scanFoundDocuments(ctx context.Context, query string, args ...interface{}) ([]FoundDocument, error) {
+	rows, err := db.DB.QueryContext(ctx, query, args...)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var out []FoundDocument
+	for rows.Next() {
+		var f FoundDocument
+		if err := rows.Scan(&f.Doctype, &f.ID); err != nil {
+			return nil, err
+		}
+		out = append(out, f)
+	}
+	return out, rows.Err()
 }
 
 // issueNumberInto (Stage 76.11) writes IssueDocumentNumber's result into

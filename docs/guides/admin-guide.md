@@ -117,6 +117,7 @@ This guide is split into 6 parts so each one opens quickly. The sections of each
       - [D.6 Extending the System](admin-guide-developer-and-glossary.md#d6-extending-the-system)
       - [D.7 Governance Model](admin-guide-developer-and-glossary.md#d7-governance-model)
       - [D.8 Ask's own model (348.3)](admin-guide-developer-and-glossary.md#d8-asks-own-model-3483)
+      - [D.8a What Guide learns, and how to improve it (648.5, 648.6)](admin-guide-developer-and-glossary.md#d8a-what-guide-learns-and-how-to-improve-it-6485-6486)
       - [D.9 Allocator gap: when to build a better allocator (323.30)](admin-guide-developer-and-glossary.md#d9-allocator-gap-when-to-build-a-better-allocator-32330)
    - [Glossary (technical → plain language, both directions)](admin-guide-developer-and-glossary.md#glossary-technical--plain-language-both-directions)
    - [Two-factor for sensitive actions (Stage 49.2.3)](admin-guide-developer-and-glossary.md#two-factor-for-sensitive-actions-stage-4923)

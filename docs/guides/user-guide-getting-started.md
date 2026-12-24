@@ -222,7 +222,7 @@ From your second visit onward you land back on whichever screen you were last us
 
 The **Guide** button in the top bar, on every screen, does a job you type in plain words. On a phone it is the compass icon. It reads the words by fixed rules: no AI service runs, it uses no tokens, and nothing you type leaves the ERP unless you press **Search the web**.
 
-1. Click **Guide**, or press **Ctrl+K** anywhere and type the job there.
+1. Click **Guide**, or press **Ctrl+K** anywhere and type the job there. Guide opens beside your screen, so you can go on working in it. **Esc** closes it; the arrow at its top opens it as a full page.
 2. Start typing. A list offers what can come next: the job, the record, your own suppliers, items, stores and document numbers. **Tab** takes the first one; the arrows or a click take another. Press **Enter** or **Go** when the job is complete. The buttons under the box give you each job to fill in.
 3. For an order or a transfer, Guide shows a card with the supplier or stores, the items, the quantities and the prices it read. Change anything that is not right. Where several records fit a name, click the one you mean. An order line typed without a price takes the supplier's agreed price, or the last price paid, and says which.
 4. Press **Do it**. Guide fills the real screen and presses its **Save** for you. **Check first** fills the screen and leaves the saving to you.
@@ -260,6 +260,25 @@ The **Guide** button in the top bar, on every screen, does a job you type in pla
 A purchase order is made as a **Draft**, and goes for approval as any other. If something is missing, Guide stops on the form with the reason, and nothing is saved. Guide can do only what your role can do on the screens.
 
 Guide knows every screen, button, record type, report and setting you can see, and words that mean the same (*supplier* or *vendor*, *bill* or *invoice*). If a document does not have the action you typed, Guide says so and shows the actions it has. If it is not sure what you mean, it shows the nearest things it can do; press one. In a job of several steps, *it* means the record you saved last, and **Do it** at the foot of the screen starts the next step. A confirmation the screen asks for is still asked.
+
+#### Guide beside your screen: reasons, live guides and practice (648.1-648.9)
+
+Guide knows the screen, the record and the box you are on, so you can say *this*.
+
+| You type | What Guide does |
+|---|---|
+| `why can't I post this voucher`, `why can't I receive PO 42` | Reads the record and lists every reason it is waiting, what to do about each, and who can do it. It works for vouchers, sales and returns, online orders and returns, products, purchase orders, goods receipts, transfers, supplier bills and leave |
+| `guide me to post a voucher`, `guide me to return a sale` | Starts a live guide: one step at a time, with the button or box outlined on the real screen |
+| `practice` | A short exercise on sample data. Nothing is saved |
+| `my first week` | The tasks to learn first in your role. Ticks show what you have finished |
+| `show all features` | Every screen you can open, by module, and the live guides |
+| `explain this field` | Says what the box you last clicked is for |
+
+**A live guide never presses a button for you.** You fill the form; the step moves on when the ERP shows it is done: a box filled, a save accepted, or the record's new status. **Show me** goes to the control, and **Next** (or **Skip**) passes a step. **Pause** keeps your place, and *continue* takes you back to it, also after you sign out. If someone else must do the step, such as an approval, Guide says so and waits. There are eleven: post a voucher, return a sale, ship an online order, publish a product, order from a supplier, receive goods, move stock, pay a supplier's bill, apply for leave, print stickers and add a customer.
+
+**Guide learns what you use.** Jobs that worked for you come first in the list, and after enough people in your role have finished a job it comes higher for that role. It keeps which job was chosen, never the words you typed. Type `guide learning` to turn it off or clear it. **Not what I meant** under an answer puts that answer lower.
+
+Guide shows only what your role can open, and the ERP checks your rights again on every step.
 
 **Two search boxes, and they do different things:**
 
@@ -312,7 +331,7 @@ Press **?** on any screen (when you are not typing in a box) to see every key an
 | A code and `+`, e.g. `PO+` | A new record on that screen |
 | A code and a number, e.g. `PO 42` | Document number 42 of that kind; if several stores have a 42, you pick one |
 | A report number, e.g. `R1001` | That report (§3A.4) |
-| A full document number, e.g. `PO/HO/26-27/00103` | That document, shown in its record list |
+| A full document number, e.g. `PO/HO/26-27/00103`, or the number printed on a voucher or bill | That document, shown in its record list |
 | A job in words, e.g. `order 10 SKU-1 from Acme` | **Guide**, with the next words to pick (**Tab** takes the first) and the job ready to do (§3) |
 | Nothing (just Ctrl+K) | Your **Favourites**, your **My work** counts and your **Recent** screens |
 

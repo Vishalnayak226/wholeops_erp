@@ -138,3 +138,33 @@ func handlePastRenameApply(w http.ResponseWriter, r *http.Request) {
 	}
 	_ = json.NewEncoder(w).Encode(res)
 }
+
+// Item 604.3: fill each design's own Design No from the client's Excel map
+// (engines/data_healer_own_design.go). Follows the right to run a heal.
+func ownDesignRun(run func(tenantID string, file []byte, actor string) (engines.OwnDesignPreview, error)) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		if !dataHealAllowed(w, r, "update") {
+			return
+		}
+		file, ok := channelUploadedFile(w, r)
+		if !ok {
+			return
+		}
+		out, err := run(r.Header.Get("Resolved-Tenant-ID"), file, r.Header.Get("Resolved-Username"))
+		if err != nil {
+			writeEngineError(w, r, err, http.StatusUnprocessableEntity)
+			return
+		}
+		_ = json.NewEncoder(w).Encode(out)
+	}
+}
+
+func handleOwnDesignPreview(w http.ResponseWriter, r *http.Request) {
+	ownDesignRun(func(tenantID string, file []byte, _ string) (engines.OwnDesignPreview, error) {
+		return engines.OwnDesignPreviewFor(tenantID, file)
+	})(w, r)
+}
+
+func handleOwnDesignApply(w http.ResponseWriter, r *http.Request) {
+	ownDesignRun(engines.OwnDesignApply)(w, r)
+}

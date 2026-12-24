@@ -22759,6 +22759,125 @@
       "number": "R5170"
     },
     {
+      "id": "guide-to-improve",
+      "label": "Guide: What To Improve",
+      "category": "Admin",
+      "module_key": "reports",
+      "columns": [
+        {
+          "key": "kind",
+          "label": "What",
+          "sensitive": false
+        },
+        {
+          "key": "subject",
+          "label": "Where",
+          "sensitive": false
+        },
+        {
+          "key": "module",
+          "label": "Module",
+          "sensitive": false
+        },
+        {
+          "key": "owner",
+          "label": "Owner",
+          "sensitive": false
+        },
+        {
+          "key": "times",
+          "label": "Times",
+          "sensitive": false
+        },
+        {
+          "key": "people",
+          "label": "People",
+          "sensitive": false
+        },
+        {
+          "key": "last_seen",
+          "label": "Last",
+          "sensitive": false
+        }
+      ],
+      "params": [
+        {
+          "key": "from",
+          "label": "From",
+          "type": "date",
+          "required": false
+        },
+        {
+          "key": "to",
+          "label": "To",
+          "type": "date",
+          "required": false
+        }
+      ],
+      "has_drill_down": false,
+      "has_control_totals": false,
+      "number": "R9066"
+    },
+    {
+      "id": "guide-coverage",
+      "label": "Guide: Coverage By Module",
+      "category": "Admin",
+      "module_key": "reports",
+      "columns": [
+        {
+          "key": "module",
+          "label": "Module",
+          "sensitive": false
+        },
+        {
+          "key": "records",
+          "label": "Records",
+          "sensitive": false
+        },
+        {
+          "key": "explained",
+          "label": "With Reasons",
+          "sensitive": false
+        },
+        {
+          "key": "guides",
+          "label": "Live Guides",
+          "sensitive": false
+        },
+        {
+          "key": "practice",
+          "label": "With Practice",
+          "sensitive": false
+        },
+        {
+          "key": "finished",
+          "label": "Finished",
+          "sensitive": false
+        },
+        {
+          "key": "left",
+          "label": "Left",
+          "sensitive": false
+        },
+        {
+          "key": "still_needed",
+          "label": "No Guide Yet",
+          "sensitive": false
+        }
+      ],
+      "params": [
+        {
+          "key": "role",
+          "label": "Role",
+          "type": "text",
+          "required": false
+        }
+      ],
+      "has_drill_down": false,
+      "has_control_totals": false,
+      "number": "R9067"
+    },
+    {
       "id": "help-article-feedback",
       "label": "Knowledge Center Feedback",
       "category": "Admin",
