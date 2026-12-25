@@ -49,14 +49,6 @@ Started as a static, client-side HTML dashboard. Brand/Style data lived in a moc
 > semicolon or colon and at 32 characters, so that part is read whole: "the till bill flows to its paper",
 > not "a refused page never prints tags twice". The Release click stops on a heading that breaks this (576.2).
 
-## 772. "Build all open items" - asset counts, tags and smarter checks; one bill over many receipts (2026-12-25, ask 658, items 646.10-646.15, 646.17 and 647.1-647.6; engines/vendor_bill_group.go, asset_count.go, asset_tags.go, procurement_approval_impact.go, public/view-asset-count.js)
-
-- One vendor bill can cover several receipts, trading and company ones together. Stock can move to company use, and people ask for material on a form (646.10, 646.11).
-- Assets get their own tag numbers, an Asset Lookup and Asset Counts: scan blind, count again, settle each difference; nothing is written off by itself (646.12, 646.13).
-- New asset reports: control reports, blocked GST and an income-tax book that posts nothing (646.14, 646.15, 646.17).
-- Smarter checks: why sales changed, goods sold before the supplier is due, what an approval does, till patterns, repeated corrections and how often advice was right (647.1-647.6).
-- Also fixed: receipts saved as Approved were missing from the not-billed report, the bill list and the day limits; Tally Opening kept the old form on screen after Send. A test now finds a screen that uses a shared helper without importing it.
-
 ## 771. "oNCE ALL DONE PUSH & RELEASE" - 0.65.0 live on app and minn (2026-12-25, ask 662; 662.1, engines/capability_maturity.go, release/guard-tests.txt)
 
 - Asked to push and release once all work was done. Waited until no session was still building: ask 658 cut at 646.4-646.9 (646.10 onward and 647 go in a later release), 659, 660 (660.1-660.13) and 661; 646.1-646.3 shipped with them.
