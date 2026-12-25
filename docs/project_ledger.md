@@ -49,6 +49,14 @@ Started as a static, client-side HTML dashboard. Brand/Style data lived in a moc
 > semicolon or colon and at 32 characters, so that part is read whole: "the till bill flows to its paper",
 > not "a refused page never prints tags twice". The Release click stops on a heading that breaks this (576.2).
 
+## 765. "Once all done push and release" - 0.64.0 live on app and minn (2026-12-25, ask 657; 657.1)
+
+- Asked to push and release once all current work was done. Waited until no session was still building (654 with 646.18, 655 and 656), with ask 646 phase 1 (646.3's files) held in release/hold.txt for the next release.
+- 0.64.0 (5725a57) passed every gate and GitHub run 51735400460 on the first try; main moved to it.
+- Deployed to app and minn: both answer 0.64.0. One migration (655_2) added an empty users.signin_unlocked_at column; no client data changed. Rollback copy /opt/erp/rollback_20261225_114521.
+- Security: 0 high-risk changes; one new route, POST /api/v1/admin/users/unlock, admin level with the admin.users right. The host-side -unlock-user option needs shell access to the server.
+- Items 657.1; ships 654.1, 654.2, 646.18, 655.2-655.5, 656.1 (ledger 762-764).
+
 ## 764. "open them in seconds" - Unlock on the Users screen (2026-12-25, ask 655; engines/user_unlock.go, internal/server/user_unlock.go, public/view-users.js, scripts/unlock-user.ps1)
 
 - **Users > Unlock** opens the account lock, the wait after wrong passwords, the staff PIN lock and the coupon-code lock at once; a locked person shows a **Locked** badge (655.2). **Reset Password** left the account lock standing for up to 15 minutes; it now opens every lock, and **Forgot password?** says so when the server has no e-mail (655.3).
