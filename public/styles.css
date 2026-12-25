@@ -3105,7 +3105,7 @@ td.num {
   top: 100%;
   left: 0;
   right: 0;
-  z-index: 60;
+  z-index: 35; /* 653.2: under .sidebar (40), so an open menu covers it */
   margin-top: 2px;
   padding: 6px 10px;
   background-color: var(--panel-bg);

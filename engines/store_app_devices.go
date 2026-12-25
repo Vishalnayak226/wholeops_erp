@@ -44,6 +44,7 @@ import (
 
 const (
 	SettingStoreAppPinIdle  = "store_app.pin_idle_minutes"
+	SettingTillIdleLock     = "pos.till_idle_lock" // 652.1
 	storeAppPinMaxFails     = 5
 	storeAppPinLockMinutes  = 15
 	storeAppPinSessionHours = 12
@@ -55,6 +56,12 @@ func init() {
 		Label: "Shared phone: lock after", Type: SettingTypeInt, Default: "5", Unit: "minutes",
 		Min: settingBound(1), Max: settingBound(60),
 		Description: "On a phone registered to a store, the store app signs the person out after this many minutes without use, so the next person signs in with their own PIN. A person's own shorter Auto Logout still applies.",
+	})
+	// Ask 652 (owner: "Its difficult if i forget. keep in setting"): off by default.
+	RegisterSetting(SettingDefinition{
+		Key: SettingTillIdleLock, Module: "Point of Sale",
+		Label: "Lock an idle till", Type: SettingTypeBool, Default: "false",
+		Description: "On: a registered till locks when nobody uses it for the minutes set in \"Shared phone: lock after\", until someone enters their name and PIN or signs in with their password. Off: the till never locks by itself; staff can still switch with a PIN.",
 	})
 }
 

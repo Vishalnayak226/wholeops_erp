@@ -407,7 +407,7 @@ const loadedViewModules = new Map();
 const viewModuleLoadAttempts = new Map();
 // 53.17: VIEW_MODULE_VERSION busts lazy view modules' cache after a deploy (the release bumps it
 // with index.html's app.js?v=); viewModuleCacheBust is set by Reset so it re-fetches them too.
-const VIEW_MODULE_VERSION = '144';
+const VIEW_MODULE_VERSION = '145';
 let viewModuleCacheBust = '';
 function loadViewModule(src) {
   // 573.8: a screen that loads another passes its own query on (import.meta.url);
@@ -1921,6 +1921,7 @@ function attachTypeahead(inputEl, doctype, opts = {}) {
       closeMenu();
       opts.onPick(doc, val);
       inputEl.focus();
+      inputEl.dispatchEvent(new Event('linkpick')); // 653.1: the setup hint goes
       return;
     }
     // Stage 57.1: a name-display field shows the record's name and keeps the
@@ -2544,7 +2545,8 @@ function installNameDisplay(inputEl, doctype) {
 
   inputEl._nameDisplay = {
     commit(doc, code) { ++seq; rememberLinkDoc(doctype, doc); show(code || linkCodeOf(doc), doc); },
-    typedText: nativeGet
+    typedText: nativeGet,
+    picked: () => committed !== null
   };
   // A field filled before this was attached (an edit form, a restored
   // screen) resolves its name too.
@@ -2703,14 +2705,32 @@ async function sweepLinkNames(root, now) {
   items.forEach(t => {
     const it = ids.get(t.ref);
     if (!it || !t.el.isConnected || t.el.querySelector('.item-identity')) return;
-    t.el.append(...itemDetailLines(it, tableHeadings(t.el.closest('table')), rowTexts(t.el)));
+    t.el.append(...itemDetailFor(t.el, it));
   });
   // An entry line's grey code line becomes the same detail.
   lines.forEach(t => {
     const it = ids.get(t.ref);
-    const detail = it && t.el.isConnected ? itemDetailLines(it, tableHeadings(t.el.closest('table')), rowTexts(t.el)) : [];
+    const detail = it && t.el.isConnected ? itemDetailFor(t.el, it) : [];
     if (detail.length) t.el.replaceChildren(...detail);
   });
+}
+
+// 651.1: inside data-item-brief (the till's lists) an item gets one short run
+// - design no, combination ID and barcode with short labels, then colour, polish
+// and size as bare values. The other attributes are on hover.
+function itemDetailFor(el, it) {
+  const heads = tableHeadings(el.closest('table')), beside = rowTexts(el);
+  const full = itemDetailLines(it, heads, beside);
+  if (!full.length || !el.closest('[data-item-brief]')) return full;
+  const attrs = (it.attrs || []).filter(a => a.value);
+  const main = attrs.filter(a => [a.label, a.code].some(n => /^(colou?r|polish|size)$/i.test(n || '')));
+  const [line, more] = itemDetailLines({ ...it, attrs: main.length ? main : attrs.slice(0, 3) }, heads, beside);
+  if (!line) return full;
+  line.title = full.map(l => l.textContent).join('\n');
+  const values = more ? [...more.querySelectorAll('b')] : [];
+  if (values.length) line.append(' \u00b7 ', ...values.flatMap((b, i) => (i ? [' \u00b7 ', b] : [b])));
+  line.childNodes.forEach(n => { if (n.nodeType === 3) n.data = n.data.replace('Design No', 'Design').replace('Combination ID', 'Comb.'); });
+  return [line];
 }
 
 function tableHeadings(table) {
@@ -3923,6 +3943,14 @@ function attachSetupHint(inputEl, doctype, onCreate) {
     inputEl.insertAdjacentElement('afterend', hint);
   }
 
+  // 653.1 (the user: "after selecting store still showing add location"): a box
+  // that holds a picked record is answered, so "Not listed?" shows only while it
+  // is empty or holds typed text. A name-display box knows which it is; any other
+  // box counts as typed from the first keystroke until a pick or a blur.
+  let typing = false;
+  const holdsRecord = () => !!typedTextOf(inputEl).trim() &&
+    (inputEl._nameDisplay ? inputEl._nameDisplay.picked() : !typing);
+
   const paint = (focused) => {
     // Only Master record types are in setupStatus. A picker whose target is a
     // transaction (a GRN picking its Purchase Order) gets no hint at all -
@@ -3933,7 +3961,7 @@ function attachSetupHint(inputEl, doctype, onCreate) {
     // Missing is always shown - the user cannot proceed and needs to know.
     // Present is shown only on focus, so a form with eight pickers isn't
     // eight permanent lines of advice nobody asked for.
-    if (!missing && !focused) { hint.innerHTML = ''; hint.classList.remove('visible'); return; }
+    if (!missing && (!focused || holdsRecord())) { hint.innerHTML = ''; hint.classList.remove('visible'); return; }
     const html = setupHintHTML(doctype, missing ? 'missing' : 'addMore');
     hint.innerHTML = html;
     hint.classList.toggle('visible', !!html);
@@ -3952,10 +3980,15 @@ function attachSetupHint(inputEl, doctype, onCreate) {
   };
 
   paint(false);
+  const repaint = () => paint(document.activeElement === inputEl);
   inputEl.addEventListener('focus', () => paint(true));
+  inputEl.addEventListener('input', () => { typing = true; repaint(); });
+  inputEl.addEventListener('linkpick', () => { typing = false; repaint(); });
+  // A pick or a quick create fires change from script; Enter on typed text does not.
+  inputEl.addEventListener('change', (e) => { if (!e.isTrusted) typing = false; repaint(); });
   // A click inside the hint (the link) must not tear it down before the click
   // lands, so the blur repaint is deferred a tick.
-  inputEl.addEventListener('blur', () => setTimeout(() => paint(false), 150));
+  inputEl.addEventListener('blur', () => { typing = false; setTimeout(repaint, 150); });
 }
 
 // --- module-level banner --------------------------------------------------

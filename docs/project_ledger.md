@@ -49,6 +49,16 @@ Started as a static, client-side HTML dashboard. Brand/Style data lived in a moc
 > semicolon or colon and at 32 characters, so that part is read whole: "the till bill flows to its paper",
 > not "a refused page never prints tags twice". The Release click stops on a heading that breaks this (576.2).
 
+## 761. "still showing add location" - Picked boxes stay clean (2026-12-24, ask 653; public/app.js, public/styles.css, user guide)
+
+- Items 653.1, 653.2. The Not listed? line shows only while a box is empty or holds typed text, fixed once in attachSetupHint for every picker, and an open sidebar menu covers it.
+
+## 760. "Nothing will move" - Sale, Return and Advance look alike (2026-12-24, asks 650-652; public/view-pos.js, public/view-pos-extras.js, public/view-pos-customer.js, public/txn-screen.css, public/app.js, engines/store_app_devices.go)
+
+- Items 650.1, 650.2, 651.1, 652.1. The three till pages share one frame, so only the content changes on a switch. The scan box has a barcode icon and a stronger border.
+- Cart lines show Design, Comb., Barcode, colour, polish and size in small text, with an X to remove a line.
+- An idle till no longer locks unless Settings > Point of Sale > Lock an idle till is on; the lock has Use password for a forgotten PIN.
+
 ## 759. "Push and release" - 0.62.0 live on app and minn (2026-12-24, ask 649; 649.1, 649.2; cmd/releasebudget/main.go)
 
 - 0.62.0 (fc973fb) shipped asks 644 (till bill panel), 645 (bill QR, own Design No) and 648 (Guide on the screen).

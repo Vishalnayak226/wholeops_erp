@@ -3163,7 +3163,7 @@ Settings → Configuration renders the settings registry by module, through the 
 | PIM / PIMS | 2 |
 | Platform | 38 |
 | Platform billing | 1 |
-| Point of Sale | 26 |
+| Point of Sale | 27 |
 | Printing | 6 |
 | Procurement | 25 |
 | Procurement & GRN | 16 |

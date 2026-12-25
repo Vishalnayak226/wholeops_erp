@@ -102,7 +102,9 @@ Support calls go wrong when these two are treated as the same button at two stre
 
 #### B.3.0.6a POS, Goods Receipt and Returns on a phone or at 200% zoom (370.5)
 
-Nothing to set up. Below 760 px wide or 520 px tall (a phone, or a 1366x768 screen at 200% zoom), the POS, its Return tab, Goods Receipt and Returns move the boxes used less into one **Details** button and keep each item row to one line, so the items start on the first screen (User Guide, getting started, *Any window size, any zoom*). Fields keep their names, so nothing a till saves or prints changes. On every size, Goods Receipt's **ASN**, **Rejected / damaged** and **Weight & size** open as popups; a catch-weight item turns **Weight & size** amber. When staff say a box is "missing" on a phone, it is under **Details**.
+Nothing to set up. Below 760 px wide or 520 px tall (a phone, or a 1366x768 screen at 200% zoom), the POS sale page, Goods Receipt and Returns move the boxes used less into one **Details** button and keep each item row to one line, so the items start on the first screen (User Guide, getting started, *Any window size, any zoom*). Fields keep their names, so nothing a till saves or prints changes. On every size, Goods Receipt's **ASN**, **Rejected / damaged** and **Weight & size** open as popups; a catch-weight item turns **Weight & size** amber. When staff say a box is "missing" on a phone, it is under **Details**.
+
+**Lock an idle till** (Settings > Point of Sale, `pos.till_idle_lock`, off; item 652.1). Off: a registered till never locks by itself, and one already locked opens on the next load. On: it locks after the minutes in **Shared phone: lock after**, until someone enters their name and PIN. **Use password** on the lock signs out to the normal sign-in, for a forgotten PIN and for administrators, who have none.
 
 #### B.3.0.7 Stock locations — what sells, store by store (Stage 85.B)
 

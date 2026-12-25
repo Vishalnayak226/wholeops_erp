@@ -19,9 +19,13 @@ applies_to: source registries; not release acceptance
 
 # Release notes
 
-Generated from `docs/project_ledger.md`'s own Stage sections - the newest **227** of **596** entries as of this build. Each excerpt is that section's own opening paragraph, not a rewritten summary, so it reads like an engineering build log because that is what it is. Older entries, and the full detail behind any entry, including what was verified and how, are in the ledger itself.
+Generated from `docs/project_ledger.md`'s own Stage sections - the newest **228** of **598** entries as of this build. Each excerpt is that section's own opening paragraph, not a rewritten summary, so it reads like an engineering build log because that is what it is. Older entries, and the full detail behind any entry, including what was verified and how, are in the ledger itself.
 
 ## 2026-12-24
+
+**"still showing add location" - Picked boxes stay clean** *(ask 653; public/app.js, public/styles.css, user guide)*
+
+**"Nothing will move" - Sale, Return and Advance look alike** *(asks 650-652; public/view-pos.js, public/view-pos-extras.js, public/view-pos-customer.js, public/txn-screen.css, public/app.js, engines/store_app_devices.go)*
 
 **"Push and release" - 0.62.0 live on app and minn** *(ask 649; 649.1, 649.2; cmd/releasebudget/main.go)*
 
@@ -544,6 +548,4 @@ The roadmap records the POS cancellation retry and legacy-bin Heal attribution f
 **"centralised controlled for asking progress/time. controll stop ... How to resume in 1 click or instruction" - a ready check per piece of work, one board of every session, one stop switch, one resume** *(release scripts + hooks + commands, ask 352; 352.1-352.2 Done, 352.3-352.5 Built, not verified; not committed)*
 
 **"I need suggestion everywhere for example in scheduled report" - every box that names a record, a report or a user lists the matches as you type** *(engines + server + screens + guides, ask 350; 350.1-350.3 Done and archived; held in release/hold.txt)*
-
-**"Read last telegram message ... its not smooth all. Make it mobile browser comparible as well" - the ERP in a phone's browser: no zoom on tap on an iPhone, screens fit between Safari's bars, swipes stay in the page** *(frontend + guides, ask 353; 353.1-353.3 Built, not verified; not committed)*
 

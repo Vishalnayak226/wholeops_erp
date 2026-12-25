@@ -85,6 +85,8 @@ func handleGetProfile(w http.ResponseWriter, r *http.Request) {
 		"pos_suggest": engines.GetSettingBool(tenantID, engines.SettingPOSSuggest),
 		// 621.3: a paid bill prints by itself.
 		"pos_print_after_payment": engines.GetSettingBool(tenantID, engines.SettingPrintAfterPayment),
+		// 652.1: an idle registered till locks only when the client turned it on.
+		"pos_till_idle_lock": engines.GetSettingBool(tenantID, engines.SettingTillIdleLock),
 		// 507.1: the transfer screen shows one Send and one Receive when on.
 		"simple_transfers": engines.SimpleTransfersOn(tenantID),
 	})

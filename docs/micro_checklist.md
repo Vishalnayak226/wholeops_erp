@@ -42,7 +42,7 @@ Every checkbox counts, sub-items included. Built = done here plus archived.
 | [INV — Inventory & Planning](#inv--inventory--planning) | 2 | 155 | Replenishment & planning 2 |
 | [WMS — Warehouse Management](#wms--warehouse-management) | 2 | 74 | Picking, packing & loading 1 · RF / handheld & traceability 1 |
 | [OMS — Order Management](#oms--order-management) | 1 | 178 | Order capture & order screens 1 |
-| [POS — POS & Store Operations](#pos--pos--store-operations) | 6 | 215 | Shifts, cash & day close 1 · Store app (phone / tablet) 5 |
+| [POS — POS & Store Operations](#pos--pos--store-operations) | 6 | 219 | Shifts, cash & day close 1 · Store app (phone / tablet) 5 |
 | [CRM — Customers, CRM & Loyalty](#crm--customers-crm--loyalty) | 1 | 126 | Segments, campaigns & messaging 1 |
 | [FIN — Finance & Accounting](#fin--finance--accounting) | 5 | 145 | General ledger, journals & periods 1 · Receivables & collections 1 · Bank, cash & reconciliation 1 · Cost centers & dimensions 2 |
 | [TAX — Tax & Statutory](#tax--tax--statutory) | 14 | 47 | E-invoice (IRP) 10 · E-way bill 1 · GST returns & filings 3 |
@@ -58,11 +58,11 @@ Every checkbox counts, sub-items included. Built = done here plus archived.
 | [TEN — Clients & Control Panel (SaaS)](#ten--clients--control-panel-saas) | 0 | 72 | — |
 | [SEC — Identity, Access & Security](#sec--identity-access--security) | 43 | 281 | Sign-in, sessions & MFA 2 · Roles, permissions & store access 3 · Security hardening & findings 14 · Security program & compliance evidence 24 |
 | [PLAT — Platform & Workflow](#plat--platform--workflow) | 11 | 226 | Approvals & workflow 2 · Performance & scale 9 |
-| [UI — UI Shell & Usability](#ui--ui-shell--usability) | 3 | 269 | Navigation, menus & shortcuts 1 · Wording, dialogs & help text 1 · Accessibility & theming 1 |
+| [UI — UI Shell & Usability](#ui--ui-shell--usability) | 3 | 271 | Navigation, menus & shortcuts 1 · Wording, dialogs & help text 1 · Accessibility & theming 1 |
 | [OPS — Release, Hosting & Operations](#ops--release-hosting--operations) | 18 | 295 | Release pipeline & gates 4 · Deploy & servers 1 · Backups & disaster recovery 5 · Monitoring, logs & alerts 1 · Repository & developer tooling 7 |
 | [QA — Testing & QA](#qa--testing--qa) | 18 | 128 | Automated tests 2 · Guide bug inspector & live walks 5 · Audits, reviews & QA sweeps 11 |
 | [DOC — Documentation & Help](#doc--documentation--help) | 11 | 304 | User & admin guides 4 · Docs governance & generated docs 5 · Engineering docs & trackers 2 |
-| **All modules** | **218** | **3672** | |
+| **All modules** | **218** | **3678** | |
 <!-- module-map:end -->
 
 ## PIM — Products & Item Master
@@ -242,6 +242,9 @@ Every checkbox counts, sub-items included. Built = done here plus archived.
 
 - [x] **641.1 The till shows the bill's breakdown while billing.** For ask 641. Item total, item discounts, bill discount, charges, loyalty and other reductions, GST and amount to pay, laid out as standard retail POS does, kept short. Verified on a scratch server: the line under the Total read Items (2) 1998.00, Bill disc -99.90, Round off -0.10, GST incl. CGST 45.20 SGST 45.18, Total 1898.00; wraps at 800px. node tests 7/7. Verified in a browser on a scratch server and by its tests; 0.60.0 = 4893c48 live on app and minn 2026-12-23 21:51 IST. Verified in a browser on a scratch server and by its tests; 0.60.0 = 4893c48 live on app and minn 2026-12-23 21:51 IST. *Status: Done*
 - [x] **641.2 Bill history shows each bill's full breakdown.** For ask 641. The same breakdown as the till, on every bill in the bill history. Verified: the finished bill uses the same rows; Sales History showed Items, Paid UPI 899.00 and GST incl. on a saved bill; TestPOSBillCorrectionPayment and TestPOSCartItemsMarkCharges pass. Verified in a browser on a scratch server and by its tests; 0.60.0 = 4893c48 live on app and minn 2026-12-23 21:51 IST. Verified in a browser on a scratch server and by its tests; 0.60.0 = 4893c48 live on app and minn 2026-12-23 21:51 IST. *Status: Done*
+- [x] **650.1 Sale, Return and Advance share one frame.** For ask 650. Return and Advance use the Sale page's frame: entry row, detail row and list on the left, totals and the main button in the right panel. Switching moves nothing; only the content changes. Every control stays. Started. Verified 2026-12-24: Guide suites ask650, ask644 and ask652, ready check. Ten window sizes and the folded row: nothing moves between Sale, Return and Advance. *Status: Done*
+- [x] **650.2 The scan box stands out.** For ask 650. Owner, 2026-12-24: "Where is item scan?", then "yes, add the barcode icon and stronger border". The main box on Sale and Return shows a barcode icon and a thicker coloured border; Advance's mobile box has the same border with a phone icon. Started. Verified 2026-12-24: Guide suites ask650, ask644 and ask652, ready check. *Status: Done*
+- [x] **651.1 Short cart lines on the till.** For ask 651. Each line on Sale and Return shows the name, then small text: design no, combination ID, barcode, colour, polish, size; the other attributes are on hover. Owner, same day: "Design , comb & barcode will be there FYI, I didnot ask to delete that". MRP and % sit beside the price, Available is the number alone and Remove is an X icon. Started. Verified 2026-12-24: Guide suites ask650, ask644 and ask652, ready check. Design, Comb., Barcode, then colour, polish and size; a line is 58 px. *Status: Done*
 
 ### POS › Customer at the till & sale rules
 
@@ -262,6 +265,7 @@ Every checkbox counts, sub-items included. Built = done here plus archived.
 ### POS › Shifts, cash & day close
 
 - [ ] **647.4 Till patterns against the same store's other cashiers.** For ask 647. For ask 647. Cancelled bills, returns, manual discounts, price changes and drawer differences per cashier, rated against peers over weeks, with the bills behind each. The security rules (49.5.4) catch bursts only. Wording is "look at these bills", never an accusation; managers and owner only. [needs decision: build in the order of ask 647's plan (recommended: yes, 647.1 first)] *Status: Not started*
+- [x] **652.1 The till locks when idle only if the client turns it on.** For ask 652. Settings > Point of Sale > Lock an idle till (`pos.till_idle_lock`), off by default, also frees a till already locked. The lock gains Use password (signs out to the normal sign-in), so a forgotten PIN or an administrator, who has none, is never stuck. The live unlock before the release: remove the till under Store app > Settings > Store phones. Verified 2026-12-24: Guide suites ask650, ask644 and ask652, ready check. Off by default, frees a locked till; on, Cancel and reload keep the lock and Use password signs out. *Status: Done*
 
 ### POS › Discounts, promotions & salesmen
 
@@ -1026,6 +1030,8 @@ Every checkbox counts, sub-items included. Built = done here plus archived.
 ### UI › Forms, inputs & pickers
 
 - [x] **628.9 A name with pan, zip or url inside a word keeps its own format.** For ask 628. Found by the settings run: Configuration saved the company name '(GUIDE 628)' as 'GUIDE628' because 'company' holds the PAN token 'pan'. A token of three letters or fewer now matches only a whole word of the field name, in the server (DetectFieldFormat: record checks, import column match, import dictionary) and the browser (detectFieldFormat). The onboarding document link box keeps its URL check by data-field-format. Test TestShortFormatTokensMatchWholeWordsOnly. Server and browser match short tokens as whole words; 29 field format tests pass. Also: record checks skip choice, tick, date and number fields (vendor onboarding ticks doc_gstin_checked and doc_pan_checked = Yes were refused as a bad GSTIN/PAN, so onboarding approval could never be met), and Configuration text boxes take no format from their key (crm.whatsapp_auto_reply took the phone filter). TestChoiceFieldsAreNotFormatChecked; field format and onboarding tests pass. Verified on app 0.57.0: the company name kept "(GUIDE 628)" and the WhatsApp auto-reply its words as typed. *Status: Done*
+- [x] **653.1 A picked box drops the Not listed? line.** For ask 653. On every screen, a picker holding a picked record no longer shows Not listed? Add a ...; it stays for an empty box and for typed text. Shared fix in attachSetupHint (public/app.js). Verified: Guide suite ask653 in Edge on New RFQ (Location, Item) and a code/name box, 17 checks; ready check. *Status: Done*
+- [x] **653.2 The Not listed? line stays under the sidebar menus.** For ask 653. Owner, same day, with a screenshot: 'See this bug? Hovering is still showing location'. The line floated over an open sidebar menu. Verified: the line's layer (35) is under the sidebar's (40), Guide suite ask653. *Status: Done*
 
 ### UI › Lists, tables & search
 
@@ -2364,3 +2370,11 @@ Run headers, oldest first; a new one goes at the end. Entries before 2026-11-10 
 **2026-12-24 - "Build this. Make bot smarter"** (ask 648). Taken as: Build the owner's Adaptive ERP Assistant Add-on PDF into Guide, with no AI calls: it knows the open screen and record, says why a step is blocked, walks a person through a task on the real screen, learns each person's habits, and records what it could not answer. Items: 648.1 (UI › Navigation, menus & shortcuts), 648.2 (UI › Navigation, menus & shortcuts), 648.3 (UI › Navigation, menus & shortcuts), 648.4 (UI › Navigation, menus & shortcuts), 648.5 (UI › Navigation, menus & shortcuts), 648.6 (UI › Navigation, menus & shortcuts), 648.7 (UI › Navigation, menus & shortcuts), 648.8 (UI › Navigation, menus & shortcuts), 648.9 (UI › Navigation, menus & shortcuts). All nine items built and verified; not released yet. *Status: Done*
 
 **2026-12-24 - "Once all current dev done. Push and release. Make all 0 aval. But wait untill all dev done."** (ask 649). Taken as: Wait until every session has finished building (644, 645, 648), then release everything in the tree through the release clicks: Invoke-Release (gates, commit, push), then Invoke-Deploy to app and minn, leaving no finished work unshipped. Items: 649.1 (OPS › Release pipeline & gates), 649.2 (OPS › Release pipeline & gates). *Status: Done*
+
+**2026-12-24 - "No, Sales & SR & advance all UI is same. It is changing all. Keep other 2 like Sale only, having all detail in right side. All look similar. Nothing will move, only options of the Sale/Return & advance will move"** (ask 650). Taken as: Return and Advance use the Sale page's frame: same scan row, list and right panel, with their totals and main button in the panel; only the content changes when switching. Items: 650.1 (POS › Billing & till), 650.2 (POS › Billing & till). Not released. *Status: Done*
+
+**2026-12-24 - "Item detail, is so much keep it minimum. Keep Color polis size no after than stoene & style. make those text more compact small, Remove the remove make delete icon or X icon to remove. Optimize space think & do"** (ask 651). Taken as: On the till's cart line show only Colour, Polish and Size, in smaller text on fewer lines; the Remove word becomes an icon; the row gets shorter so more items fit. Items: 651.1 (POS › Billing & till). Not released. *Status: Done*
+
+**2026-12-24 - "I don't know the pin. & remove it. Its difficult if i forget. keep in setting / & off for app/remove / remove it. help me"** (ask 652). Taken as: the till's idle PIN lock is off unless a client turns it on in Settings; a forgotten PIN never traps the bill. Items: 652.1 (POS › Shifts, cash & day close). Not released. *Status: Done*
+
+**2026-12-24 - "All p screen after selecting store still showing add location & other field as well"** (ask 653). Taken as: on every screen, a picker that already holds a picked record stops showing the Not listed? Add a ... line; it stays for an empty box and for typed text. Items: 653.1 (UI › Forms, inputs & pickers), 653.2 (UI › Forms, inputs & pickers). Built and verified; not released. *Status: Done*

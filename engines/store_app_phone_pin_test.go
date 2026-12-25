@@ -451,3 +451,11 @@ func TestWebPushAlertWorker(t *testing.T) {
 		t.Fatalf("a second look pushed again: %v", again)
 	}
 }
+
+// 652.1: a till locks when idle only for a client that turned it on.
+func TestTillIdleLockIsOffUntilTurnedOn(t *testing.T) {
+	def, ok := settingsRegistry[SettingTillIdleLock]
+	if !ok || def.Type != SettingTypeBool || def.Default != "false" {
+		t.Fatalf("%s = %+v, want a yes/no setting that is off", SettingTillIdleLock, def)
+	}
+}

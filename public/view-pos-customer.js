@@ -800,30 +800,65 @@ function printAdvanceRefund(a, voucher, amount, reason) {
 
 let advanceCustomer = null;
 
-// renderPOSAdvancePanel fills the till's Advance tab.
+// advanceSummary (650.1) writes the Advance tab's right panel: what the
+// customer (or the store) already holds and the amount to take.
+function advanceSummary(pane, list) {
+  const at = id => pane.querySelector(id);
+  at('#adv-customer').textContent = at('#adv-customer').title = advanceCustomer
+    ? `${advanceCustomer.name}${advanceCustomer.phone ? ' · ' + advanceCustomer.phone : ''}` : 'No customer';
+  at('#adv-total').textContent = money2(parseFloat(at('#adv-amount').value));
+  if (!list) return;
+  const open = list.filter(a => a.balance > 0);
+  at('#adv-sum').innerHTML = [['Open advances', open.length], ['Balance held', money2(open.reduce((t, a) => t + Number(a.balance), 0))]]
+    .map(([label, v]) => `<div class="pos-bill-row"><span>${label}</span><b>${v}</b></div>`).join('');
+}
+
+// renderPOSAdvancePanel fills the till's Advance tab. 650.1: the sale's own
+// frame - the customer where the item is scanned, the money on the right.
 export function renderPOSAdvancePanel(pane) {
+  const folded = !!pane.closest('.pos-cust-folded');
   pane.innerHTML = `
-    <div class="txn-head s-9c1366">
-      <div class="form-group"><label class="form-label" for="adv-phone">Customer mobile</label>
-        <input id="adv-phone" class="form-input" type="tel" inputmode="tel" placeholder="Mobile number (Enter)" autocomplete="off">
-        <div id="adv-customer" class="txn-hint">The advance belongs to this customer.</div></div>
-      <div class="form-group"><label class="form-label" for="adv-amount">Amount</label>
-        <input id="adv-amount" class="form-input" type="number" min="0" step="0.01" placeholder="0.00"></div>
-      <div class="form-group"><label class="form-label" for="adv-mode">Paid by</label>
-        <select id="adv-mode" class="form-input"><option>Cash</option><option>Card</option><option>UPI</option></select></div>
-      <div class="form-group"><label class="form-label" for="adv-purpose">For</label>
-        <input id="adv-purpose" class="form-input" placeholder="e.g. custom order, item on hold" autocomplete="off"></div>
-      <div class="form-group"><label class="form-label" for="adv-expected">Expected on</label>
-        <input id="adv-expected" class="form-input" type="date"></div>
-      <div class="form-group"><label class="form-label" for="adv-supply">Supply</label>
-        <select id="adv-supply" class="form-input"><option value="Goods">Goods (no GST now)</option><option value="Services">Services (GST now)</option></select></div>
-      <div class="form-group hidden" id="adv-rate-group"><label class="form-label" for="adv-rate">GST %</label>
-        <input id="adv-rate" class="form-input" type="number" min="0" max="28" step="0.01" value="18"></div>
+    <div class="pos-left">
+      <div class="txn-entry">
+        <div class="form-group txn-entry-wide" data-compact="Details"><label class="form-label" for="adv-expected">Expected on</label>
+          <input id="adv-expected" class="form-input" type="date"></div>
+        <div class="form-group txn-entry-main"><label class="form-label" for="adv-phone">Customer mobile</label>
+          <input id="adv-phone" class="form-input pos-scan-input" type="tel" inputmode="tel" placeholder="Mobile number (Enter)" autocomplete="off"></div>
+        <button class="btn btn-primary" id="adv-find-btn" type="button">Find Customer</button>
+        <button class="pos-cust-toggle" type="button" aria-expanded="${!folded}" aria-controls="adv-row"><span id="adv-customer">No customer</span></button>
+      </div>
+      <div class="txn-head pos-head" id="adv-row">
+        <div class="form-group pos-head-name"><label class="form-label" for="adv-purpose">For</label>
+          <input id="adv-purpose" class="form-input" placeholder="e.g. custom order, item on hold" autocomplete="off"></div>
+        <div class="form-group pos-head-supply"><label class="form-label" for="adv-supply">Supply</label>
+          <select id="adv-supply" class="form-input"><option value="Goods">Goods (no GST now)</option><option value="Services">Services (GST now)</option></select></div>
+        <div class="form-group hidden" id="adv-rate-group"><label class="form-label" for="adv-rate">GST %</label>
+          <input id="adv-rate" class="form-input" type="number" min="0" max="28" step="0.01" value="18"></div>
+      </div>
+      <div id="adv-error" class="login-error hidden"></div>
+      <div class="txn-grid adv-lines"><table><thead><tr><th>Voucher</th><th>Date</th><th>Customer</th><th>For</th><th>Taken</th><th>Used</th><th>Refunded</th><th>Balance</th><th>Status</th><th></th></tr></thead>
+        <tbody id="adv-list"></tbody></table></div>
     </div>
-    <div class="txn-entry"><button type="button" class="btn btn-primary" id="adv-take-btn">Take Advance</button></div>
-    <div id="adv-error" class="login-error hidden"></div>
-    <div class="txn-grid"><table><thead><tr><th>Voucher</th><th>Date</th><th>Customer</th><th>For</th><th>Taken</th><th>Used</th><th>Refunded</th><th>Balance</th><th>Status</th><th></th></tr></thead>
-      <tbody id="adv-list"></tbody></table></div>`;
+    <aside class="pos-rail" aria-label="Advance">
+      <div class="pos-rail-body">
+        <div id="adv-sum" class="pos-bill-sum"></div>
+        <div class="pos-rail-boxes">
+          <div class="form-group"><label class="form-label" for="adv-mode">Paid by</label>
+            <select id="adv-mode" class="form-input"><option>Cash</option><option>Card</option><option>UPI</option></select></div>
+          <div class="form-group"><label class="form-label" for="adv-amount">Amount</label>
+            <input id="adv-amount" class="form-input" type="number" min="0" step="0.01" placeholder="0.00"></div>
+        </div>
+      </div>
+      <div class="pos-rail-foot">
+        <div class="pos-rail-pay">
+          <div class="txn-total pos-rail-total">Advance <span id="adv-total">0.00</span></div>
+          <button type="button" class="btn btn-primary" id="adv-take-btn">Take Advance</button>
+        </div>
+      </div>
+    </aside>`;
+  advanceSummary(pane);
+  pane.querySelector('#adv-amount').addEventListener('input', () => advanceSummary(pane));
+  pane.querySelector('#adv-find-btn').addEventListener('click', () => findAdvanceCustomer(pane));
   const supply = pane.querySelector('#adv-supply');
   supply.addEventListener('change', () => pane.querySelector('#adv-rate-group').classList.toggle('hidden', supply.value !== 'Services'));
   pane.querySelector('#adv-phone').addEventListener('keydown', async (e) => {
@@ -837,8 +872,9 @@ export function renderPOSAdvancePanel(pane) {
 
 async function findAdvanceCustomer(pane) {
   const num = digits(pane.querySelector('#adv-phone').value);
-  const note = pane.querySelector('#adv-customer');
-  if (num.replace('+', '').length < 8) { note.textContent = 'Type the mobile number, then Enter.'; return; }
+  const err = pane.querySelector('#adv-error');
+  err.classList.toggle('hidden', num.replace('+', '').length >= 8);
+  if (num.replace('+', '').length < 8) { err.textContent = 'Type the customer\'s mobile number.'; return; }
   const res = await apiFetch(`/api/v1/pos/customer-lookup?phone=${encodeURIComponent(num)}`);
   if (!res) return;
   if (!res.ok) { await showApiError(res, 'That number could not be looked up.'); return; }
@@ -850,7 +886,6 @@ async function findAdvanceCustomer(pane) {
   } else {
     advanceCustomer = data.customer;
   }
-  note.textContent = advanceCustomer ? `${advanceCustomer.name}${advanceCustomer.phone ? ' · ' + advanceCustomer.phone : ''}` : '';
   loadAdvanceList(pane);
 }
 
@@ -860,6 +895,7 @@ async function loadAdvanceList(pane) {
   const qs = advanceCustomer ? `customer_id=${encodeURIComponent(advanceCustomer.id)}` : `store=${encodeURIComponent(posLocation)}&open=1`;
   const res = await apiFetch(`/api/v1/pos/advances?${qs}`).catch(() => null);
   const list = res && res.ok ? (await res.json().catch(() => [])) || [] : [];
+  advanceSummary(pane, list);
   body.innerHTML = list.length ? list.map(a => `<tr>
       <td>${copyableCell(a.number, a.number)}</td><td>${esc(formatDateTime(a.taken_at))}</td><td>${esc(a.customer_name)}</td><td>${esc(a.purpose)}${a.expected_date ? `<div class="txn-hint">by ${esc(a.expected_date)}</div>` : ''}</td>
       <td>${money2(a.amount)}<div class="txn-hint">${esc(a.payment_mode)}${a.tax ? ` · GST ${money2(a.tax)}` : ''}</div></td>

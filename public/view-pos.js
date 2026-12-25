@@ -72,13 +72,14 @@ function wirePOSFolds(panel) {
   const session = document.getElementById('pos-session-bar');
   document.getElementById('pos-session-status').addEventListener('click', () => open(session, !session.classList.contains('pos-open')));
 
-  const body = document.getElementById('pos-till-body'), btn = document.getElementById('pos-cust-toggle');
-  const fold = on => { body.classList.toggle('pos-cust-folded', on); btn.setAttribute('aria-expanded', String(!on)); };
+  // 650.1: one fold for the three pages, so the list never jumps between them.
+  const fold = on => { panel.classList.toggle('pos-cust-folded', on); panel.querySelectorAll('.pos-cust-toggle').forEach(b => b.setAttribute('aria-expanded', String(!on))); };
   let folded = false;
   try { folded = localStorage.getItem('erp_till_customer_row') === 'folded'; } catch { /* private window */ }
   fold(folded);
-  btn.addEventListener('click', e => {
-    const on = !body.classList.contains('pos-cust-folded');
+  panel.addEventListener('click', e => {
+    if (!e.target.closest('.pos-cust-toggle')) return;
+    const on = !panel.classList.contains('pos-cust-folded');
     fold(on);
     if (e.isTrusted) try { localStorage.setItem('erp_till_customer_row', on ? 'folded' : 'open'); } catch { /* private window */ }
   });
@@ -121,7 +122,7 @@ function renderPOSView(container) {
          is dismissed. -->
     <div id="pos-completed-sale" class="hidden pos-completed"></div>
 
-    <div id="pos-till-body" class="txn-pane">
+    <div id="pos-till-body" class="txn-pane pos-frame">
       <!-- 644.1 (ask 644): scan, customer and cart on the left, the bill on
            the right; a narrow window puts the bill under the cart. -->
       <div class="pos-left">
@@ -199,7 +200,7 @@ function renderPOSView(container) {
       <div id="pos-search-results" class="hidden pos-search-results"></div>
       <div id="pos-scan-error" class="login-error hidden"></div>
 
-      <div class="txn-grid">
+      <div class="txn-grid pos-lines" data-item-brief>
         <table>
           <thead>
             <tr>
@@ -365,20 +366,21 @@ function renderPOSView(container) {
   const work = window.takeViewQuery('pos')?.get?.('open'); // 578.5: Day End's Held bills, Tills to close
   loadPOSStoreProfile().then(refreshPOSSessionStatus, refreshPOSSessionStatus)
     .then(() => { if (work && panel.isConnected) return posExtras().then(m => m.openPOSWork(posTill, work)); }).catch(() => {});
-  // Stage 68: the Return tab's pane, filled by view-pos-extras.js.
+  // Stage 68: the Return tab's pane, filled by view-pos-extras.js. 650.1: both
+  // panes draw the sale's frame (.pos-frame), so only the content changes.
   const returnPane = document.createElement('div');
-  returnPane.className = 'txn-pane hidden';
+  returnPane.className = 'txn-pane pos-frame hidden';
   returnPane.id = 'pos-return-pane';
   returnPane.dataset.pane = 'return';
   panel.appendChild(returnPane);
   posExtras().then(m => { if (returnPane.isConnected) { m.renderPOSReturnPanel(returnPane); txnCompact(returnPane); } }, () => {});
   // Stage 85.D3: the Advance tab (view-pos-customer.js).
   const advancePane = document.createElement('div');
-  advancePane.className = 'txn-pane hidden';
+  advancePane.className = 'txn-pane pos-frame hidden';
   advancePane.id = 'pos-advance-pane';
   advancePane.dataset.pane = 'advance';
   panel.appendChild(advancePane);
-  posCustomerMod().then(m => { if (advancePane.isConnected) { m.renderPOSAdvancePanel(advancePane); m.posLoadTillOptions(posLocation); } }, () => {});
+  posCustomerMod().then(m => { if (advancePane.isConnected) { m.renderPOSAdvancePanel(advancePane); txnCompact(advancePane); m.posLoadTillOptions(posLocation); } }, () => {});
   txnRestorePane('pos-screen');
   renderOfflineQueueBadge();
   trySyncOfflineQueue();
@@ -929,7 +931,7 @@ function renderPOSCartTable(skipQuote) {
       <td><div class="pos-line-item">${posLineThumb(line.sku)}<div>
         <div class="s-eed0f8">${cfgEsc(line.name || line.sku)}</div>
         <div class="s-40ab95" data-item-detail="${cfgEsc(line.sku)}">${(line.name && line.name !== line.sku) || line.designNo ? cfgEsc([line.designNo, line.sku].filter(Boolean).join(' · ')) : ''}</div>
-        <!-- 375.4: the line above becomes Design No, Combination ID, barcode and each attribute -->
+        <!-- 375.4, 651.1: the line above becomes design no, combination ID, barcode, colour, polish, size -->
 
         ${line.namedCell?.() || ''}
         ${posMRPCell(line)}
@@ -942,10 +944,10 @@ function renderPOSCartTable(skipQuote) {
         <input type="number" min="1" value="${line.qty}" class="form-input s-c7a4d8" ${actionAttrs('updatePOSCartLine', [line.sku, 'qty', ACTION_ARG_VALUE], { on: 'change' })}>
         <button class="action-btn" type="button" title="One more" ${actionAttrs('stepPOSCartLine', [line.sku, 1])}>+</button>
       </td>
-      <td class="pos-num">${posPriceCell(line)}${posLineChips(line)}</td>
+      <td class="pos-num"><div class="pos-price">${posPriceCell(line)}${posLineChips(line)}</div></td>
       <td class="pos-num">${lineTotal.toFixed(2)}</td>
       <td>
-        <button class="action-btn action-btn-danger" ${actionAttrs('removeSKUFromPOSCart', [line.sku])}>Remove</button>
+        <button class="action-btn action-btn-danger pos-line-remove" type="button" title="Remove" aria-label="Remove ${cfgEsc(line.name || line.sku)}" ${actionAttrs('removeSKUFromPOSCart', [line.sku])}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
       </td>
     `;
     body.appendChild(tr);
@@ -1054,7 +1056,7 @@ function posAvailabilityCell(line) {
   // entered, rather than discovered by the server at checkout with a customer
   // already waiting.
   const over = line.qty > sellable;
-  const main = `<div data-css="font-weight:600; ${over ? 'color: var(--danger-color, #b3261e);' : ''}">${sellable} sellable</div>`;
+  const main = `<div data-css="font-weight:600; ${over ? 'color: var(--danger-color, #b3261e);' : ''}">${sellable}</div>`;
   const held = line.heldText || withheld > 0
     ? `<div class="s-40ab95">${line.heldText ? `Not sellable here: ${escapeHTMLText(line.heldText)}` : `${withheld} not sellable (QC hold / damaged / blocked)`}</div>`
     : '';

@@ -34,55 +34,67 @@ globalThis.holdUpdateWhile?.('pos-return', () => posReturnCart.length > 0);
 let posReturnEligibility = null;
 
 export function renderPOSReturnPanel(panel) {
-  // Stage 68: the Return tab of the POS screen - same frozen layout, the
-  // refund and Raise Return at the top, the bill's lines as the scroller.
-  // panel is the empty #pos-return-pane renderPOSView made.
+  // Stage 68: the Return tab of the POS screen; panel is the empty
+  // #pos-return-pane renderPOSView made. 650.1: the sale's own frame - the
+  // bill where the item is scanned, its lines where the cart is, and the
+  // refund with Raise Return in the right panel.
+  const folded = !!panel.closest('.pos-cust-folded');
   panel.innerHTML = `
-    <div class="txn-head pos-return-head">
+    <div class="pos-left">
       <!-- Stage 85.E4 (77.8): find the bill by its number, the customer's
            mobile or name, or the day - at this store, or any of yours.
            Ask 215 (215.13): an online order's bill too, by the order no.
            (ours or the channel's), the AWB or the OMS bill no., at any store. -->
-      <div class="form-group">
-        <label class="form-label" for="pos-return-order-id">Bill, order, AWB or mobile</label>
-        <input type="text" id="pos-return-order-id" class="form-input" placeholder="Scan the bill or AWB, or type the order no. / mobile" autocomplete="off">
+      <div class="txn-entry">
+        <div class="form-group txn-entry-wide" data-compact="Details">
+          <label class="form-label" for="pos-return-date">Bill date</label>
+          <input type="date" id="pos-return-date" class="form-input">
+        </div>
+        <div class="form-group txn-entry-main">
+          <label class="form-label" for="pos-return-order-id">Bill, order, AWB or mobile</label>
+          <input type="text" id="pos-return-order-id" class="form-input pos-scan-input" placeholder="Scan the bill or AWB, or type the order no. / mobile" autocomplete="off">
+        </div>
+        <button class="btn btn-primary" id="pos-return-lookup-btn" type="button">Find Bill</button>
+        <button class="pos-cust-toggle" type="button" aria-expanded="${!folded}" aria-controls="pos-return-row"><span id="pos-return-note">No bill</span></button>
       </div>
-      <!-- 370.5: on a small window the bill date, the return location and
-           Upload open from one Details button (txnCompact in view-pos.js). -->
-      <div class="form-group" data-compact="Details">
-        <label class="form-label" for="pos-return-date">Bill date</label>
-        <input type="date" id="pos-return-date" class="form-input">
+      <div class="txn-head pos-head" id="pos-return-row">
+        <div class="form-group pos-head-name">
+          <label class="form-label" for="pos-return-location-display">Return Location</label>
+          <input type="text" id="pos-return-location-display" class="form-input" placeholder="Search by store name or code" autocomplete="off">
+          <input type="hidden" id="pos-return-location" value="${cfgEsc(posLocation)}">
+        </div>
+        <label class="pos-head-check"><input type="checkbox" id="pos-return-all-stores"> All my stores</label>
       </div>
-      <div class="form-group pos-return-lookup">
-        <label class="s-90ffdf"><input type="checkbox" id="pos-return-all-stores"> All my stores</label>
-        <button class="btn btn-outline" id="pos-return-lookup-btn" type="button">Find Bill</button>
-      </div>
-      <div class="form-group" data-compact="Details">
-        <label class="form-label" for="pos-return-location-display">Return Location</label>
-        <input type="text" id="pos-return-location-display" class="form-input" placeholder="Search by store name or code" autocomplete="off">
-        <input type="hidden" id="pos-return-location" value="${cfgEsc(posLocation)}">
-      </div>
-      <div class="pos-return-total">
-        <span>Refund if all accepted <b id="pos-return-total">0.00</b></span>
-        <button class="btn btn-outline" id="pos-return-all-btn" type="button" disabled>Return all</button>
-        <button class="btn btn-outline" id="pos-return-upload-btn" type="button" data-compact="Details" title="Return quantities from a CSV (Barcode, Qty) for this bill's items">Upload</button>
-        <button class="btn btn-primary" id="pos-return-submit-btn" type="button" disabled>Raise Return</button>
+      <div id="pos-return-results" class="hidden pos-search-results"></div>
+      <div id="pos-return-error" class="login-error hidden"></div>
+      <div class="txn-grid pos-lines" data-item-brief>
+        <table>
+          <thead>
+            <tr>
+              <th>SKU</th><th>Sold</th><th>Already Returned</th><th>Still Returnable</th>
+              <th>Return Qty</th><th>Price (from the bill)</th><th>Refund</th>
+            </tr>
+          </thead>
+          <tbody id="pos-return-body"></tbody>
+        </table>
       </div>
     </div>
-    <div id="pos-return-results" class="hidden pos-search-results"></div>
-    <div id="pos-return-eligibility" class="txn-hint"></div>
-    <div id="pos-return-error" class="login-error hidden"></div>
-    <div class="txn-grid">
-      <table>
-        <thead>
-          <tr>
-            <th>SKU</th><th>Sold</th><th>Already Returned</th><th>Still Returnable</th>
-            <th>Return Qty</th><th>Price (from the bill)</th><th>Refund</th>
-          </tr>
-        </thead>
-        <tbody id="pos-return-body"></tbody>
-      </table>
-    </div>
+    <aside class="pos-rail" aria-label="Refund">
+      <div class="pos-rail-body">
+        <div id="pos-return-sum" class="pos-bill-sum"></div>
+        <div id="pos-return-eligibility" class="pos-rail-note"></div>
+        <div class="pos-rail-btns">
+          <button class="btn btn-outline btn-sm" id="pos-return-all-btn" type="button" disabled>Return all</button>
+          <button class="btn btn-outline btn-sm" id="pos-return-upload-btn" type="button" title="Return quantities from a CSV (Barcode, Qty) for this bill's items">Upload</button>
+        </div>
+      </div>
+      <div class="pos-rail-foot">
+        <div class="pos-rail-pay">
+          <div class="txn-total pos-rail-total" title="If every item is accepted">Refund if accepted <span id="pos-return-total">0.00</span></div>
+          <button class="btn btn-primary" id="pos-return-submit-btn" type="button" disabled>Raise Return</button>
+        </div>
+      </div>
+    </aside>
   `;
   attachCodeNamePicker(
     document.getElementById('pos-return-location-display'),
@@ -154,12 +166,14 @@ export function openPOSReturnFor(billID, store = '') {
   window.txnShowPane('pos-screen:return');
   box.value = billID;
   posReturnBillStore = store || '';
+  posReturnBillLabel = '';
   lookUpPOSReturnBill();
 }
 
 // findPOSReturnBill (Stage 85.E4) searches the store's paid bills; one match
 // is looked up at once, several are listed to pick from.
 let posReturnBillStore = '';
+let posReturnBillLabel = ''; // 650.1: the bill and its customer, on the fold button
 async function findPOSReturnBill() {
   const errorEl = document.getElementById('pos-return-error');
   const list = document.getElementById('pos-return-results');
@@ -210,6 +224,7 @@ function posAttachBillSuggest(box, extraQS, onPick) {
 function pickPOSReturnBill(b) {
   document.getElementById('pos-return-order-id').value = b.cart_number;
   posReturnBillStore = b.store || '';
+  posReturnBillLabel = `${b.bill_number || b.cart_number} · ${b.customer || 'Walk-in'}`;
   return lookUpPOSReturnBill();
 }
 
@@ -264,7 +279,7 @@ function renderPOSReturnTable() {
   const explain = document.getElementById('pos-return-eligibility');
   if (explain) {
     if (!posReturnEligibility) {
-      explain.innerHTML = '<span class="s-d59bb5">No bill looked up yet.</span>';
+      explain.innerHTML = '';
     } else {
       const ok = posReturnEligibility.found && posReturnEligibility.within_window;
       explain.innerHTML = `
@@ -277,6 +292,20 @@ function renderPOSReturnTable() {
         </div>`;
     }
   }
+
+  const note = document.getElementById('pos-return-note');
+  if (note) {
+    note.textContent = posReturnEligibility ? posReturnBillLabel || posReturnEligibility.original_order_id || document.getElementById('pos-return-order-id').value : 'No bill';
+    note.title = note.textContent;
+  }
+  const sum = document.getElementById('pos-return-sum');
+  if (sum) {
+    const add = key => (posReturnEligibility?.lines || []).reduce((t, l) => t + (Number(l[key]) || 0), 0);
+    const rows = !posReturnEligibility ? [] : [['Items sold', add('sold_qty')], ['Already returned', add('already_returned')],
+      ['Can come back', add('remaining_qty')], ['Coming back', posReturnCart.reduce((t, l) => t + l.qty, 0)]];
+    sum.innerHTML = rows.map(([label, n]) => `<div class="pos-bill-row"><span>${label}</span><b>${n}</b></div>`).join('');
+  }
+  if (!posReturnCart.length) body.innerHTML = `<tr><td colspan="7" class="s-306094">${posReturnEligibility ? 'Nothing on this bill can come back.' : 'Find a bill to see its items.'}</td></tr>`;
 
   let refund = 0;
   posReturnCart.forEach(line => {
@@ -320,6 +349,8 @@ async function submitPOSReturnInner() {
 
   if (!orderID || !returnLocation) {
     errorEl.textContent = 'Original bill number and return location are required.';
+    const row = document.querySelector('#pos-return-pane .pos-cust-toggle');
+    if (!returnLocation && row?.getAttribute('aria-expanded') === 'false') row.click(); // 650.1: the box may be folded away
     errorEl.classList.remove('hidden');
     return;
   }
@@ -876,7 +907,8 @@ const POS_MORE_ACTIONS = [
 // own name and PIN (/api/v1/store-app/pin/login) - no shared password, and a
 // supervisor's override is made under the supervisor's own PIN, then the
 // cashier switches back. The bill on screen stays: only the session changes.
-// After a few idle minutes the till locks until someone enters their PIN.
+// 652.1: it locks when idle only if the client turned that on (Settings), and
+// a forgotten PIN is never a dead end: the lock also takes a password sign-in.
 const TILL_DEVICE_KEY = 'erp_till_device_token';
 const tillDeviceToken = () => { try { return localStorage.getItem(TILL_DEVICE_KEY) || ''; } catch (_) { return ''; } };
 let posIdleMinutes = 5;
@@ -890,7 +922,7 @@ async function registerPOSTillForPINs() {
   if (!res.ok) { await showApiError(res, 'The till was not registered.', 'Staff PINs'); return; }
   const r = await res.json();
   try { localStorage.setItem(TILL_DEVICE_KEY, r.device_token); } catch (_) { /* storage blocked: nothing to keep it in */ }
-  await showCustomAlert('This till is registered. Each person sets their PIN once (More… → Set my PIN), then switches in with it (More… → Switch staff). The till locks after a few idle minutes.', 'Staff PINs');
+  await showCustomAlert('This till is registered. Each person sets their PIN once (More… → Set my PIN), then switches in with it (More… → Switch staff).', 'Staff PINs');
   startPOSIdleLock();
 }
 
@@ -911,11 +943,20 @@ async function switchPOSStaff(locked) {
   const device = tillDeviceToken();
   if (!device) { await showCustomAlert('A store manager first registers this till for staff PINs (More… → Register till).', 'Switch staff'); return false; }
   const title = locked ? 'Till locked' : 'Switch staff';
+  let usePassword = false;
   const picked = await posFormDialog(title, 'The bill on screen is kept.',
     `<input class="form-input s-d2c171" data-sw="user" placeholder="Username" autocomplete="off">
-     <input class="form-input s-8a77e5" data-sw="pin" type="password" inputmode="numeric" placeholder="PIN" autocomplete="off">`,
+     <input class="form-input s-8a77e5" data-sw="pin" type="password" inputmode="numeric" placeholder="PIN" autocomplete="off">
+     ${locked ? '<button type="button" class="btn" data-sw="password">Use password</button>' : ''}`,
     extra => ({ user: extra.querySelector('[data-sw="user"]').value.trim(), pin: extra.querySelector('[data-sw="pin"]').value.trim() }),
-    extra => extra.querySelector('[data-sw="user"]')?.focus());
+    extra => {
+      extra.querySelector('[data-sw="user"]')?.focus();
+      extra.querySelector('[data-sw="password"]')?.addEventListener('click', () => {
+        usePassword = true;
+        document.getElementById('custom-dialog-cancel-btn').click();
+      });
+    });
+  if (usePassword) return 'password';
   if (!picked || !picked.user || !picked.pin) return false;
   // A plain fetch: a wrong PIN is a 401, which apiFetch would treat as a lost session.
   const res = await fetch('/api/v1/store-app/pin/login', { method: 'POST',
@@ -946,7 +987,7 @@ function bumpPOSIdle() {
 }
 
 async function lockPOSTill() {
-  if (posLocked || !tillDeviceToken() || !document.getElementById('pos-checkout-btn')) return;
+  if (posLocked || !state.profile?.pos_till_idle_lock || !tillDeviceToken() || !document.getElementById('pos-checkout-btn')) return;
   posLocked = true;
   // Kept across a reload, so reloading the page does not get past the lock.
   try { localStorage.setItem('erp_till_locked', '1'); } catch (_) {}
@@ -957,12 +998,20 @@ async function lockPOSTill() {
   }
   posLocked = false;
   try { localStorage.removeItem('erp_till_locked'); } catch (_) {}
+  if (ok === 'password') { logout(); return; }
   bumpPOSIdle();
 }
 
 // startPOSIdleLock arms the idle lock on a registered till.
-export function startPOSIdleLock() {
+export async function startPOSIdleLock() {
   if (!tillDeviceToken()) return;
+  if (!state.profile) await window.fetchAndApplyProfile?.();
+  if (!state.profile) return; // signed out or offline: keep any lock for the next start
+  if (!state.profile.pos_till_idle_lock) { // off: also frees a till locked before it was
+    clearTimeout(posIdleTimer);
+    try { localStorage.removeItem('erp_till_locked'); } catch (_) {}
+    return;
+  }
   if (!window.__posIdleWired) {
     window.__posIdleWired = true;
     ['pointerdown', 'keydown'].forEach(ev => document.addEventListener(ev, bumpPOSIdle, { passive: true }));
