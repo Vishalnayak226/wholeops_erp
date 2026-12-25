@@ -60,7 +60,9 @@ func handleCRMSenderTest(w http.ResponseWriter, r *http.Request) {
 	var body struct {
 		To string `json:"to"`
 	}
-	_ = json.NewDecoder(r.Body).Decode(&body)
+	if !decodeOptionalBody(w, r, r.Body, &body) {
+		return
+	}
 	res, err := engines.TestCRMSender(r.Context(), r.Header.Get("Resolved-Tenant-ID"), r.PathValue("id"), body.To)
 	if err != nil {
 		writeEngineError(w, r, err, http.StatusUnprocessableEntity)

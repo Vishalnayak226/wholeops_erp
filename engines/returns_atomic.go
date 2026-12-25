@@ -6,6 +6,7 @@ import (
 	"database/sql"
 	"encoding/json"
 	"fmt"
+	"math"
 	"sort"
 	"strings"
 	"time"
@@ -358,18 +359,29 @@ func accumulateReturnedQty(rows *sql.Rows, totals map[string]int) error {
 		if !raw.Valid || raw.String == "" {
 			continue
 		}
-		var lines []struct {
-			SKU string `json:"sku"`
-			Qty int    `json:"qty"`
-		}
-		if err := json.Unmarshal([]byte(raw.String), &lines); err != nil {
-			continue
-		}
-		for _, l := range lines {
-			totals[l.SKU] += l.Qty
-		}
+		addReturnedLines(raw.String, totals)
 	}
 	return rows.Err()
+}
+
+// addReturnedLines adds one earlier return's lines to totals. 660.8: a quantity
+// kept as text ("2") or as 2.0 used to drop that whole return from the count, so
+// its units could be returned a second time, and a negative one gave units back.
+// Each line now counts by itself, a part unit as a whole one.
+func addReturnedLines(raw string, totals map[string]int) {
+	var lines []map[string]interface{}
+	if json.Unmarshal([]byte(raw), &lines) != nil {
+		var text string // the list kept as JSON text, as some documents store it
+		if json.Unmarshal([]byte(raw), &text) != nil || json.Unmarshal([]byte(text), &lines) != nil {
+			return
+		}
+	}
+	for _, l := range lines {
+		sku, _ := l["sku"].(string)
+		if qty := math.Ceil(numFromInterface(l["qty"])); sku != "" && qty > 0 && qty < math.MaxInt32 {
+			totals[sku] += int(qty)
+		}
+	}
 }
 
 // ReturnEligibilityLine is one original sale line and what is still returnable

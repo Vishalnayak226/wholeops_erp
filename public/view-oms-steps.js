@@ -5,6 +5,7 @@
 // manifests and gate passes. Replaces the combined Fulfillment and Marketplace
 // screens, which now redirect to Pick and Ship.
 const Q = new URL(import.meta.url).search;
+const { rowActions } = await import('./row-actions.js' + Q);
 const esc = (s) => escapeHTMLText(String(s ?? ''));
 const again = (step) => renderView(`oms:${step}`);
 const num = (v) => Number(v) || 0;
@@ -175,7 +176,7 @@ async function renderPending(container) {
     <div data-process-result></div>
     <div class="table-wrapper"><table>
       <thead><tr><th class="s-82b9d8"><input type="checkbox" data-pending-all aria-label="Select every pending order"></th>
-        <th>Order</th><th>Source</th><th>Customer</th><th class="num">Lines</th><th>Location</th><th>Waiting</th><th class="num">Value</th><th>Actions</th></tr></thead>
+        <th>Order</th><th>Source</th><th>Customer</th><th class="num">Lines</th><th>Location</th><th>Waiting</th><th class="num">Value</th><th class="row-actions-cell">Actions</th></tr></thead>
       <tbody>${rows.length === 0 ? emptyRow(9, 'No order is waiting.') : rows.map(o => `<tr>
         <td><input type="checkbox" data-pending-pick="${esc(o.order_id)}" aria-label="Select order ${esc(o.order_number || o.order_id)}"${pendingSelected.has(o.order_id) ? ' checked' : ''}></td>
         <td class="oms-mono">${copyableCell(o.order_number || o.order_id, o.order_number || o.order_id)}${o.priority === 'Expedite' ? '<div class="badge badge-warning">Expedite</div>' : ''}${o.acceptance_status === 'Accepted' ? '<div class="badge badge-secondary" title="Accepted before, then changed - accepting it again re-releases it without telling the channel twice">Changed after acceptance</div>' : ''}</td>
@@ -185,13 +186,13 @@ async function renderPending(container) {
         <td>${esc(o.locations || '—')}</td>
         <td title="${esc(o.created_at)}">${esc(ageText(o.created_at))}</td>
         <td class="num">${formatMoney(o.total_amount)}</td>
-        <td class="oms-step-actions">
-          <button type="button" class="btn btn-primary btn-sm" data-pending-act="process" data-id="${esc(o.order_id)}" title="Pick, pack, bill, courier and label">Process</button>
-          <button type="button" class="btn btn-outline btn-sm" data-pending-act="accept" data-id="${esc(o.order_id)}">Accept</button>
-          <button type="button" class="btn btn-outline btn-sm" data-pending-act="reject" data-id="${esc(o.order_id)}">Reject</button>
-          ${owner ? `<button type="button" class="action-btn" data-pending-act="owner" data-id="${esc(o.order_id)}" title="The 3PL client whose stock this order is picked from">Owner</button>` : ''}
-          <button type="button" class="action-btn" data-pending-act="open" data-id="${esc(o.order_id)}">Open</button>
-        </td></tr>`).join('')}</tbody>
+        <td class="po-row-actions row-actions-cell">${rowActions([
+          { label: 'Process', cls: 'btn btn-primary btn-sm', title: 'Pick, pack, bill, courier and label', attrs: `data-pending-act="process" data-id="${esc(o.order_id)}"` },
+          { label: 'Open', attrs: `data-pending-act="open" data-id="${esc(o.order_id)}"` },
+          { label: 'Accept', attrs: `data-pending-act="accept" data-id="${esc(o.order_id)}"` },
+          owner && { label: 'Owner', title: 'The 3PL client whose stock this order is picked from', attrs: `data-pending-act="owner" data-id="${esc(o.order_id)}"` },
+          { label: 'Reject', danger: true, attrs: `data-pending-act="reject" data-id="${esc(o.order_id)}"` },
+        ])}</td></tr>`).join('')}</tbody>
     </table></div>
     ${result.total > rows.length ? `<p class="text-muted oms-step-note">Showing the oldest ${rows.length} of ${result.total}; accept or reject these to see the rest.</p>` : ''}`;
 
@@ -529,19 +530,21 @@ async function renderPick(container) {
     <div data-process-result></div>
     <div class="oms-facets">${locationFilter(open, stepLocation)}</div>
     <div class="table-wrapper"><table>
-      <thead><tr><th class="s-82b9d8"><input type="checkbox" data-pick-all aria-label="Select every order"></th><th>Order</th><th>Items</th><th>Location</th><th class="num">To pick</th><th>Status</th><th>Waiting</th><th>Actions</th></tr></thead>
+      <thead><tr><th class="s-82b9d8"><input type="checkbox" data-pick-all aria-label="Select every order"></th><th>Order</th><th>Items</th><th>Location</th><th class="num">To pick</th><th>Status</th><th>Waiting</th><th class="row-actions-cell">Actions</th></tr></thead>
       <tbody>${shown.length === 0 ? emptyRow(8, 'Nothing to pick.') : shown.map(t => {
         const left = taskItems(t).reduce((n, it) => n + lineLeft(it), 0);
         const total = taskItems(t).reduce((n, it) => n + num(it.qty), 0);
         const actions = t.wave_id
           ? `<span class="text-muted">In wave ${esc(t.wave_id)}</span>${wmsOn() ? ' <button type="button" class="action-btn" data-pick-act="mobile">Mobile Picking</button>' : ''}`
-          : `<button type="button" class="btn btn-primary btn-sm" data-pick-act="scan" data-id="${esc(t.code)}">Pick</button>
-             <button type="button" class="action-btn" data-pick-act="print" data-id="${esc(t.code)}">Pick list</button>
-             <button type="button" class="action-btn action-btn-danger" data-pick-act="reject" data-id="${esc(t.code)}">Reject</button>`;
+          : rowActions([
+            { label: 'Pick', cls: 'btn btn-primary btn-sm', attrs: `data-pick-act="scan" data-id="${esc(t.code)}"` },
+            { label: 'Pick list', attrs: `data-pick-act="print" data-id="${esc(t.code)}"` },
+            { label: 'Reject', danger: true, attrs: `data-pick-act="reject" data-id="${esc(t.code)}"` },
+          ]);
         const tick = t.wave_id ? '' : `<input type="checkbox" data-pick-tick="${esc(t.order_id)}" aria-label="Select order ${esc(orders[t.order_id]?.code || t.order_id)}"${pickSelected.has(t.order_id) ? ' checked' : ''}>`;
         return `<tr><td>${tick}</td><td>${t.priority === 'Expedite' ? '<div class="badge badge-warning">Expedite</div>' : ''}${num(t.hop_no) > 0 ? `<div class="badge badge-secondary">Hop ${num(t.hop_no)}</div>` : ''}${t.routed_by === 'move' ? '<div class="badge badge-secondary">Moved</div>' : ''}${orderCell(t.order_id, orders[t.order_id], t.code)}</td><td>${taskItemsCell(t, it => num(it.qty))}</td><td>${esc(t.location_code || '—')}</td>
           <td class="num">${left} / ${total}</td><td><span class="badge ${t.status === 'Picking' ? 'badge-warning' : 'badge-secondary'}">${esc(t.status)}</span></td>
-          <td>${esc(ageText(t.created_at))}</td><td class="oms-step-actions">${actions}</td></tr>`;
+          <td>${esc(ageText(t.created_at))}</td><td class="po-row-actions row-actions-cell">${actions}</td></tr>`;
       }).join('')}</tbody>
     </table></div>`;
   wireLocationFilter(host, 'pick');

@@ -460,8 +460,8 @@ Each of the following now has its own section in this checklist. Work through th
 - [ ] **+ New Vendor Invoice** opens the create form; it starts as **Draft**.
 - [ ] **Match** on a Draft invoice, given the PO and GRN it should match, moves it to **Matched** when the amounts agree.
 - [ ] Deliberately mismatched amounts move it to **MismatchHold** instead, with the reason shown.
-- [ ] A **Matched** invoice shows **Pay** and **Pay w/ TDS**; paying posts to the GL.
-- [ ] A **MismatchHold** invoice shows **Override & Pay**. It **demands a written reason** (cancelling or submitting a blank reason does nothing) and reports *"Override submitted - routed for approval"* — it must **not** pay immediately.
+- [ ] A **Matched** invoice shows **Pay**, with **Pay w/ TDS** under **⋯**; paying posts to the GL.
+- [ ] A **MismatchHold** invoice has **Override & Pay** under **⋯**. It **demands a written reason** (cancelling or submitting a blank reason does nothing) and reports *"Override submitted - routed for approval"* — it must **not** pay immediately.
 - [ ] The override then appears on the **Approvals** screen for Super Admin.
 - [ ] A `Draft` invoice cannot jump straight to `Paid` (this would skip the 3-way match; it is refused with GLOBAL-0019).
 

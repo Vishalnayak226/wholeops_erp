@@ -46,7 +46,9 @@ func handleHeldPOSBillAction(w http.ResponseWriter, r *http.Request) {
 		Location string `json:"location"`
 		Reason   string `json:"reason"`
 	}
-	_ = json.NewDecoder(r.Body).Decode(&req)
+	if !decodeOptionalBody(w, r, r.Body, &req) {
+		return
+	}
 	tenantID, cashier, id := r.Header.Get("Resolved-Tenant-ID"), r.Header.Get("Resolved-Username"), r.PathValue("id")
 	switch r.PathValue("action") {
 	case "resume":

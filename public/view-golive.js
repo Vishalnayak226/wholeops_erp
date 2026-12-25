@@ -3,6 +3,7 @@
 // the go-live gate. Server: internal/server/handlers_golive.go. It is a record
 // and a sign-off; nothing else in the ERP reads it.
 
+const { rowActions } = await import('./row-actions.js' + new URL(import.meta.url).search);
 const GL = '/api/v1/golive';
 const gEsc = s => escapeHTMLText(String(s == null ? '' : s));
 const STATE_BADGE = {
@@ -183,12 +184,12 @@ export async function renderGoLivePack(host, pack) {
         <div class="text-muted s-6cb285">${gEsc(l.source)}${l.evidence ? ` · ${gEsc(l.evidence.by)} ${gEsc(l.evidence.at)}` : ''}${l.waiver ? ` · waived by ${gEsc(l.waiver.by)} until ${gEsc(l.waiver.expires_on)}: ${gEsc(l.waiver.reason)}${l.waiver.active ? '' : ' (expired)'}` : ''}</div>
         <div data-gl-form="${gEsc(l.id)}"></div></td>
       <td>${badge(l.state)}</td>
-      <td class="s-86abda">
-        ${l.fix ? `<button type="button" class="action-btn" data-gl-fix="${gEsc(l.fix)}">Open</button>` : ''}
-        ${l.manual && l.state !== 'Not applicable' ? `<button type="button" class="action-btn" data-gl-ev="${gEsc(l.id)}">Evidence</button>` : ''}
-        ${(l.state === 'Fail' || l.state === 'Not evidenced') ? `<button type="button" class="action-btn" data-gl-wv="${gEsc(l.id)}">Waive</button>` : ''}
-        ${l.state === 'Waived' ? `<button type="button" class="action-btn" data-gl-end="${gEsc(l.id)}">End waiver</button>` : ''}
-      </td>
+      <td class="po-row-actions row-actions-cell">${rowActions([
+        l.fix && { label: 'Open', attrs: `data-gl-fix="${gEsc(l.fix)}"` },
+        l.manual && l.state !== 'Not applicable' && { label: 'Evidence', attrs: `data-gl-ev="${gEsc(l.id)}"` },
+        (l.state === 'Fail' || l.state === 'Not evidenced') && { label: 'Waive', attrs: `data-gl-wv="${gEsc(l.id)}"` },
+        l.state === 'Waived' && { label: 'End waiver', attrs: `data-gl-end="${gEsc(l.id)}"` },
+      ])}</td>
     </tr>`).join('');
   host.innerHTML = gTitle(p.title) + `
     <div class="s-761d3a">${counts}</div>

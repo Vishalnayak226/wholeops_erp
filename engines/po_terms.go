@@ -253,7 +253,7 @@ func poDeliveryAndTerms(tenantID string, p map[string]string) ([]map[string]inte
 	today := todayDate()
 	var out []map[string]interface{}
 	for _, d := range docs {
-		if d.status == "Cancelled" {
+		if d.status == "Cancelled" || !buyingTypeShows(d.data, p) { // 646.5: trading or Company use
 			continue
 		}
 		late := 0
@@ -285,7 +285,7 @@ func grnDiscrepancyByVendor(tenantID string, p map[string]string) ([]map[string]
 	}
 	by := map[string]*agg{}
 	for _, d := range docs {
-		if d.status == "Cancelled" {
+		if d.status == "Cancelled" || !buyingTypeShows(d.data, p) { // 646.5: trading or Company use
 			continue
 		}
 		v := strField(d.data, "vendor")
@@ -341,6 +341,9 @@ func vendorDocumentTransportRegister(tenantID string, p map[string]string) ([]ma
 	}
 	var out []map[string]interface{}
 	for _, d := range docs {
+		if !buyingTypeShows(d.data, p) { // 646.5
+			continue
+		}
 		row := map[string]interface{}{"grn": firstNonEmpty(strField(d.data, "code"), d.id), "received_at": firstNonEmpty(strField(d.data, "received_at"), d.at.Format(time.RFC3339)),
 			"vendor": strField(d.data, "vendor"), "location": strField(d.data, "location"), "package_count": numFromInterface(d.data["package_count"])}
 		for _, k := range []string{"vendor_invoice_no", "vendor_invoice_date", "vendor_challan_no", "vendor_challan_date", "lr_awb_no", "vehicle_no", "transporter"} {

@@ -554,7 +554,7 @@ func init() {
 		if c := strField(data, "contract"); c != "" {
 			return "purchase-contract:" + c
 		}
-		return ""
+		return departmentBudgetLock(data) // 646.8
 	})
 	RegisterApprovalSubmitCheck("PurchaseOrder", func(tenantID, docID string, data map[string]interface{}) error {
 		if c := strField(data, "contract"); c != "" {

@@ -145,8 +145,20 @@ func poItemCategories(tenantID string, data map[string]interface{}) map[string]b
 
 // requiredApproverRoleFor is the one place the approver of a document is
 // chosen: a PO takes a matching routing rule, anything else (and a PO no rule
-// matches) the amount bands, as before.
+// matches) the amount bands, as before. Then a department's head, where the
+// rule or a Company use requisition names one (646.2, departmentApprover).
 func requiredApproverRoleFor(tenantID, doctype string, data map[string]interface{}, amount float64) (string, error) {
+	role, err := ruleApproverRoleFor(tenantID, doctype, data, amount)
+	if err != nil {
+		return role, err
+	}
+	if r := overBudgetApprover(tenantID, data); r != "" && role != "" { // 646.8: over its department's budget
+		return r, nil
+	}
+	return departmentApprover(tenantID, doctype, data, role), nil
+}
+
+func ruleApproverRoleFor(tenantID, doctype string, data map[string]interface{}, amount float64) (string, error) {
 	if doctype == "PurchaseOrder" {
 		if r := matchPORoutingRule(tenantID, data, amount); r != nil {
 			return r.Role, nil
@@ -210,6 +222,11 @@ func mayAlsoDecideWith(tenantID, doctype, docID string, data map[string]interfac
 	}
 	if actorUserID == "" || actorUserID == createdBy || requiredRole == "" {
 		return false
+	}
+	// 646.2: the head of the document's department decides what waits for
+	// the department head - never their own, as the line above says.
+	if requiredRole == DepartmentHeadApprover && isDocumentDepartmentHead(tenantID, data, actorUserID) {
+		return true
 	}
 	covers := map[string]bool(nil)
 	if facts != nil {

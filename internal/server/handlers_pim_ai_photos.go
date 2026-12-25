@@ -32,7 +32,7 @@ func handleGetAIPhotos(w http.ResponseWriter, r *http.Request) {
 
 func decodeAIPhotos(w http.ResponseWriter, r *http.Request) (engines.AIPhotoSettings, bool) {
 	var in engines.AIPhotoSettings
-	if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, 1<<20)).Decode(&in); err != nil {
+	if err := decodeFilledBody(http.MaxBytesReader(w, r.Body, 1<<20), &in); err != nil {
 		writeAPIErrorGeneric(w, r, http.StatusUnprocessableEntity, "Invalid AI photo settings")
 		return in, false
 	}

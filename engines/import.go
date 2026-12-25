@@ -348,6 +348,13 @@ func runDocDataImportOn(ctx context.Context, shared *sql.Tx, tenantID, doctype, 
 	// role) have no store to hold them to.
 	if role != "" {
 		lk.session = &SessionScope{Role: role, UserID: userID, LocationCode: SessionStoreFromContext(ctx)}
+		if doctype == "PurchaseRequisition" { // 646.1: and its department
+			resolved, err := ResolveSessionScope(tenantID, doctype, *lk.session)
+			if err != nil {
+				return nil, err
+			}
+			lk.session = &resolved
+		}
 	}
 	// Stage 47.13.3: the file's Number columns, read before validation
 	// touches a row.
@@ -448,6 +455,12 @@ type importWriteRules struct {
 }
 
 func newImportLookups(tenantID, schema, doctype, role string) (*importLookups, error) {
+	if SystemWritten(doctype) { // 660.6: every import path starts here
+		return nil, &ValidationError{Message: "The app writes this record itself; it cannot be imported."}
+	}
+	if OwnScreenRecord(doctype) { // 660.7
+		return nil, &ValidationError{Message: "This record is made on its own screen; it cannot be imported."}
+	}
 	fields, err := GetDocTypeMeta(tenantID, doctype)
 	if err != nil {
 		return nil, err
@@ -637,7 +650,11 @@ func screenImportWrites(tx *sql.Tx, tenantID, doctype string, rules importWriteR
 			recordImportError(result, w.rowNumber, fmt.Sprintf("%q is Approved - change it on screen, where it goes back for approval", w.id))
 		default:
 			if w.status != "" {
-				if verr := decidedStatusWriteError(rules.gated, prior, w.status); verr != nil {
+				verr := decidedStatusWriteError(rules.gated, prior, w.status)
+				if verr == nil {
+					verr = handWrittenStatusError(doctype, prior, w.status) // 660.7
+				}
+				if verr != nil {
 					recordImportError(result, w.rowNumber, verr.Error())
 					continue
 				}
@@ -902,6 +919,12 @@ func importBatch(shared *sql.Tx, tenantID, schema, doctype, userID, role string,
 				recordImportError(result, rowNumber, LocationOutOfScopeMessage(named, lk.session.LocationCode))
 				continue
 			}
+			if doctype == "PurchaseRequisition" { // 646.1: as on screen
+				if err := PrepareRequisitionDepartment(tenantID, *lk.session, docData); err != nil {
+					recordImportError(result, rowNumber, err.Error())
+					continue
+				}
+			}
 		}
 
 		// Stage 51.8: an imported Item under a parent design gets its variant
@@ -1050,6 +1073,7 @@ func importBatch(shared *sql.Tx, tenantID, schema, doctype, userID, role string,
 			seriesKey := doctype
 			seriesYear := time.Now().Format("2006")
 			if _, ok := DocumentNumberSeriesKey(doctype); ok {
+				inheritPOKind(tenantID, doctype, docData)                          // 646.3: a Company use receipt or return draws CGRN / CPRT
 				seriesKey = documentNumberSeriesByDoctype[doctype].keyFor(docData) // 618.1: a Company use PO draws CPO
 				seriesYear = documentFinancialYear(time.Now())
 			}

@@ -103,7 +103,9 @@ function renderStrip(c) {
     root.parentNode.insertBefore(strip, root.nextSibling); // 497.2: below the page
     strip.addEventListener('click', (e) => { if (e.target.closest('[data-heal-open]')) openHealer(w.length === 1 ? w[0].id : ''); });
   }
-  const html = w.map(h => `<span><strong>${esc(h.title)}</strong> · ${num(h.count)} to heal</span>`).join('') +
+  // 659.2: one short line, however many heals wait; Fix now lists them.
+  const count = w.reduce((n, h) => n + (Number(h.count) || 0), 0);
+  const html = `<span>${w.length === 1 ? `<strong>${esc(w[0].title)}</strong> · ` : ''}${num(count)} to heal</span>` +
     (c.can_run ? '<button type="button" class="btn btn-primary" data-heal-open>Fix now</button>' : '<span>Ask your admin</span>');
   if (strip._html !== html) { strip.innerHTML = html; strip._html = html; } // 234.1: unchanged, left alone
 }

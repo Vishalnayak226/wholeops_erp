@@ -96,6 +96,7 @@ func ConvertRequisitionToOrder(tenantID, requisitionID, target, storeCode, finan
 			"status": "Draft", "source_requisition_id": requisitionID,
 		}
 		stampPOKind(newData, kind)
+		stampPODepartment(tenantID, newData, kind, strField(prData, "department")) // 646.4
 	}
 	newDataBytes, _ := json.Marshal(newData)
 	if _, err := tx.Exec(fmt.Sprintf(

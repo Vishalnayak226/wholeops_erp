@@ -26,7 +26,9 @@ func handleProvisionSandboxTenant(w http.ResponseWriter, r *http.Request) {
 	var req struct {
 		TTLDays int `json:"ttl_days"`
 	}
-	_ = json.NewDecoder(r.Body).Decode(&req) // an empty/absent body is fine - falls back to the default TTL
+	if !decodeOptionalBody(w, r, r.Body, &req) { // an empty/absent body is fine - falls back to the default TTL
+		return
+	}
 
 	tenantID, schemaName, adminPassword, err := engines.ProvisionSandboxTenant(currentAppVersion(), req.TTLDays)
 	if err != nil {
@@ -65,7 +67,9 @@ func handleResetSandboxTenant(w http.ResponseWriter, r *http.Request) {
 	var req struct {
 		TTLDays int `json:"ttl_days"`
 	}
-	_ = json.NewDecoder(r.Body).Decode(&req)
+	if !decodeOptionalBody(w, r, r.Body, &req) {
+		return
+	}
 	if err := engines.ResetSandboxTenant(r.PathValue("id"), req.TTLDays); err != nil {
 		writeAPIErrorGeneric(w, r, http.StatusUnprocessableEntity, err.Error())
 		return

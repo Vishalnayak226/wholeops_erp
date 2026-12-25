@@ -371,7 +371,7 @@ func swModuleRank(module string) int {
 // ---------------------------------------------------------------- number series
 
 func swSeriesRank(key string) int {
-	for i, k := range []string{"PO", "CPO", "GRN", "PRT", "DN", "VCN", "PR", "RFQ", "QTN", "ASN", "LCV", "GRNBatchSeq"} { // CPO: Company use POs (618.1)
+	for i, k := range []string{"PO", "CPO", "GRN", "CGRN", "PRT", "CPRT", "DN", "VCN", "PR", "CPR", "RFQ", "QTN", "ASN", "LCV", "GRNBatchSeq"} { // C*: Company use series (618.1, 646.3)
 		if k == key {
 			return i
 		}
@@ -590,7 +590,7 @@ func (run *swRun) approvalSheet(filled bool) (engines.XLSXSheet, error) {
 		{Head: "Record type", Hint: "Purchase Order, Purchase Requisition, GRN Excess Approval...", Width: 30},
 		{Head: "From amount", Hint: "a number"},
 		{Head: "To amount", Hint: "blank = no upper limit"},
-		{Head: "Approved by", Hint: "a role", Width: 22},
+		{Head: "Approved by", Hint: "a role, or Department head", Width: 22}, // 646.2
 	}
 	var data [][]engines.XLSXCell
 	if filled {

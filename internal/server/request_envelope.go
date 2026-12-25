@@ -13,10 +13,12 @@ import (
 	"mime"
 	"net/http"
 	"net/url"
+	"reflect"
 	"slices"
 	"strconv"
 	"strings"
 	"time"
+	"unicode/utf8"
 )
 
 // Stage 49.4.4 - the shared request envelope.
@@ -243,6 +245,10 @@ func enforceRequestEnvelope(w http.ResponseWriter, r *http.Request) (_ *http.Req
 		writeAPIErrorDetail(w, r, "GLOBAL-0307", "", "A query parameter is repeated, so it is ambiguous which value applies.")
 		return r, nil, false
 	}
+	if unreadableText(r.URL.Path) || unreadableQuery(r.URL.Query()) {
+		writeAPIErrorDetail(w, r, "GLOBAL-0307", "", "The address holds characters that cannot be read.")
+		return r, nil, false
+	}
 	if r.ContentLength > policy.maxBody {
 		writeAPIErrorDetail(w, r, "GLOBAL-0305", "", envelopeBodyLimitDetail(policy.maxBody))
 		return r, nil, false
@@ -289,12 +295,39 @@ func enforceRequestEnvelope(w http.ResponseWriter, r *http.Request) (_ *http.Req
 					return r, nil, false
 				}
 			}
+			// 660.1: a bare null is no body at all. Decoded into a map it left
+			// that map nil, and the first write to it crashed the request.
+			if bytes.Equal(bytes.TrimSpace(raw), []byte("null")) {
+				raw = nil
+				r.ContentLength = 0
+			}
 			r.Body = io.NopCloser(bytes.NewReader(raw))
 		}
 	}
 
 	ctx, cancel := context.WithTimeout(r.Context(), envelopeDeadline)
 	return r.WithContext(ctx), cancel, true
+}
+
+// unreadableText (660.1) reports text PostgreSQL cannot store or compare: a NUL
+// character or broken UTF-8. Refused here, it is a bad request; passed on, it
+// failed inside whichever query met it and read as a server error.
+func unreadableText(s string) bool {
+	return strings.IndexByte(s, 0) >= 0 || !utf8.ValidString(s)
+}
+
+func unreadableQuery(q url.Values) bool {
+	for name, values := range q {
+		if unreadableText(name) {
+			return true
+		}
+		for _, v := range values {
+			if unreadableText(v) {
+				return true
+			}
+		}
+	}
+	return false
 }
 
 // repeatedQueryParam reports whether a query string names the same parameter
@@ -423,6 +456,9 @@ func validateJSONEnvelope(raw []byte, maxString int) string {
 			if len(v) > maxString {
 				return fmt.Sprintf("A text value in this request is longer than %d characters.", maxString)
 			}
+			if unreadableText(v) { // 660.1: names and values alike
+				return "A text value in this request holds a character that cannot be stored."
+			}
 			if len(stack) > 0 && stack[len(stack)-1].object && stack[len(stack)-1].expectKey {
 				top := stack[len(stack)-1]
 				if _, dup := top.keys[v]; dup {
@@ -462,4 +498,58 @@ func validateJSONEnvelope(raw []byte, maxString int) string {
 			return "The request body holds more than one JSON value."
 		}
 	}
+}
+
+// decodeFilledBody (660.1) reads the body of a save that replaces everything
+// it holds. An object with nothing in it would blank the saved settings, so it
+// is refused like a body that cannot be read.
+func decodeFilledBody(body io.Reader, v interface{}) error {
+	var raw json.RawMessage
+	if err := json.NewDecoder(body).Decode(&raw); err != nil {
+		return err
+	}
+	var parts map[string]json.RawMessage
+	if err := json.Unmarshal(raw, &parts); err != nil {
+		return err
+	}
+	if len(parts) == 0 {
+		return errors.New("the request is empty")
+	}
+	return json.Unmarshal(raw, v)
+}
+
+// decodeOptionalBody reads a body the caller may leave out. No body is fine; a
+// body that is there but does not fit is refused. Item 660.10: these handlers
+// ignored the error, so an invoice settled with "amount": "500" (text, not a
+// number) read as 0, and 0 means the whole balance. False: already answered.
+func decodeOptionalBody(w http.ResponseWriter, r *http.Request, body io.Reader, v interface{}) bool {
+	if r.Body == nil {
+		return true
+	}
+	err := json.NewDecoder(body).Decode(v)
+	if err == nil || errors.Is(err, io.EOF) {
+		return true
+	}
+	detail := "The request could not be read, so nothing was changed."
+	var wrong *json.UnmarshalTypeError
+	if errors.As(err, &wrong) && wrong.Field != "" {
+		detail = fmt.Sprintf("The value of %q is not the right type (%s expected), so nothing was changed.", wrong.Field, jsonTypeWord(wrong.Type))
+	}
+	writeAPIErrorDetail(w, r, "GLOBAL-0307", "", detail)
+	return false
+}
+
+// jsonTypeWord names a Go type the way an API caller knows it.
+func jsonTypeWord(t reflect.Type) string {
+	switch t.Kind() {
+	case reflect.String:
+		return "text"
+	case reflect.Bool:
+		return "true or false"
+	case reflect.Slice, reflect.Array:
+		return "a list"
+	case reflect.Struct, reflect.Map:
+		return "an object"
+	}
+	return "a number"
 }

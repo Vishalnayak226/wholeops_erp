@@ -88,8 +88,9 @@ type scGRN struct {
 }
 
 // VendorScorecards computes the scorecard of every vendor that had an order in
-// the period, or of one vendor when vendor is given.
-func VendorScorecards(tenantID, vendor, from, to string) ([]VendorScorecard, error) {
+// the period, or of one vendor when vendor is given. buying is the reports'
+// Type filter (646.5): blank measures trading orders only.
+func VendorScorecards(tenantID, vendor, from, to, buying string) ([]VendorScorecard, error) {
 	schema, err := db.GetTenantSchema(tenantID)
 	if err != nil {
 		return nil, err
@@ -104,8 +105,8 @@ func VendorScorecards(tenantID, vendor, from, to string) ([]VendorScorecard, err
 		FROM %s.documents WHERE doctype = 'PurchaseOrder' AND deleted_at IS NULL
 		AND COALESCE(status, '') NOT IN ('Draft', 'Cancelled', 'Rejected')
 		AND public.erp_local_date(created_at) BETWEEN $1::date AND $2::date
-		AND ($3 = '' OR COALESCE(NULLIF(data->>'vendor_id',''), data->>'vendor', '') = $3)
-		LIMIT 20001`, schema), from, to, vendor)
+		AND ($3 = '' OR COALESCE(NULLIF(data->>'vendor_id',''), data->>'vendor', '') = $3)%s
+		LIMIT 20001`, schema, buyingTypeSQL("data", map[string]string{buyingTypeKey: buying})), from, to, vendor)
 	if err != nil {
 		return nil, err
 	}
@@ -321,7 +322,7 @@ func VendorScorecards(tenantID, vendor, from, to string) ([]VendorScorecard, err
 // VendorScorecardFor is one vendor's scorecard; a vendor with no orders in the
 // period gets an empty card (every measure "No data").
 func VendorScorecardFor(tenantID, vendor, from, to string) (VendorScorecard, error) {
-	list, err := VendorScorecards(tenantID, vendor, from, to)
+	list, err := VendorScorecards(tenantID, vendor, from, to, "")
 	if err != nil {
 		return VendorScorecard{}, err
 	}
@@ -352,7 +353,7 @@ func init() {
 			{Key: "vendor", Label: "Vendor", Type: "link", Options: "Vendor"},
 		},
 		Run: func(tenantID string, params map[string]string) ([]map[string]interface{}, error) {
-			list, err := VendorScorecards(tenantID, params["vendor"], params["from"], params["to"])
+			list, err := VendorScorecards(tenantID, params["vendor"], params["from"], params["to"], params[buyingTypeKey])
 			if err != nil {
 				return nil, err
 			}

@@ -105,7 +105,7 @@ func loadOTBBook(schema string, skus []string) (*otbBook, error) {
 		       COALESCE(data->>'items', '')
 		  FROM %s.documents
 		 WHERE doctype = 'PurchaseOrder' AND deleted_at IS NULL AND COALESCE(status, '') NOT IN ('Cancelled', 'Rejected')
-		   AND public.erp_local_date(created_at) BETWEEN $1::date AND $2::date`, schema), from, to)
+		   AND public.erp_local_date(created_at) BETWEEN $1::date AND $2::date%s`, schema, buyingTypeSQL("data", nil)), from, to) // 646.5: a buying budget is for stock
 	if err != nil {
 		return nil, err
 	}

@@ -26,8 +26,9 @@ import (
 // ResolveDepartmentReference and GetDocTypeMeta marks them pick_from =
 // Department - the same shape as LocationReferenceFields.
 var DepartmentReferenceFields = map[string][]string{
-	"Employee":     {"department"},
-	"ExpenseClaim": {"department"},
+	"Employee":            {"department"},
+	"ExpenseClaim":        {"department"},
+	"PurchaseRequisition": {"department"}, // 646.1: departments raise requisitions
 }
 
 // ResolveDepartmentReference returns the Active Department a reference names

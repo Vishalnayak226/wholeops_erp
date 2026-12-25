@@ -85,9 +85,11 @@ type assetReceiptLine struct {
 func createAssetsFromReceipt(tenantID, schema, grnID, locationCode, userID string, lines []assetReceiptLine) ([]string, error) {
 	poID := grnPurchaseOrderID(schema, grnID)
 	vendor := grnVendor(schema, grnID)
-	if vendor == "" && poID != "" {
+	department := "" // 646.4: the asset belongs to the department the PO bought it for
+	if poID != "" {
 		if po, _, err := fetchDocData(tenantID, "PurchaseOrder", poID); err == nil {
-			vendor = strField(po, "vendor")
+			vendor = firstNonEmpty(vendor, strField(po, "vendor"))
+			department = strField(po, "department")
 		}
 	}
 	today := BusinessToday()
@@ -113,6 +115,9 @@ func createAssetsFromReceipt(tenantID, schema, grnID, locationCode, userID strin
 				"code": id, "category": category, "vendor": vendor, "acquisition_date": today,
 				"cost": math.Round(cost*100) / 100, "location": locationCode,
 				"item_code": l.SKU, "source_grn": grnID, "source_po": poID,
+			}
+			if department != "" {
+				data["department"] = department
 			}
 			if i < len(l.Serials) {
 				data["serial_number"] = l.Serials[i]

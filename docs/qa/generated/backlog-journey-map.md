@@ -7,7 +7,7 @@
 > **Generated 2026-09-10.** This page is produced from `docs/micro_checklist.md` open items, `docs/product/erp-build-checklist.md` JRN table, for this source revision.
 > It is not release or tenant assurance. Hand edits are lost on the next run - change the source instead.
 
-BLD-002: the 191 open checklist items reconciled into the business journeys they serve. Acceptance environment for every journey: Chromium at three viewports, en-IN, tenant tiers Small / Mid / Large (BLD-002 §9). Reference configurations: REF-RETAIL-IN (PIM, OMS, CRM) and REF-WAREHOUSE-IN (WMS, procurement, OMS); a journey in neither is deferred until a customer needs it, which is its exclusion rationale. Item IDs are kept as they are in the checklist.
+BLD-002: the 179 open checklist items reconciled into the business journeys they serve. Acceptance environment for every journey: Chromium at three viewports, en-IN, tenant tiers Small / Mid / Large (BLD-002 §9). Reference configurations: REF-RETAIL-IN (PIM, OMS, CRM) and REF-WAREHOUSE-IN (WMS, procurement, OMS); a journey in neither is deferred until a customer needs it, which is its exclusion rationale. Item IDs are kept as they are in the checklist.
 
 | Journey | Reference configuration | Owner | Open | Needs decision | Blocked |
 |---|---|---|---:|---:|---:|
@@ -36,9 +36,9 @@ BLD-002: the 191 open checklist items reconciled into the business journeys they
 | JRN-23 knowledge/implementation | REF-RETAIL-IN, REF-WAREHOUSE-IN | Documentation/implementation; Stage 39/47.15/48.7 | 5 | 0 | 5 |
 | Cross-journey acceptance and audits | - | - | 30 | 1 | 25 |
 | Engineering housekeeping | - | - | 1 | 0 | 1 |
-| Unmapped - place these stages | - | - | 99 | 20 | 31 |
+| Unmapped - place these stages | - | - | 87 | 14 | 31 |
 
-**Unmapped:** Stage 143 (2), Stage 146 (2), Stage 154 (1), Stage 176 (1), Stage 184 (1), Stage 185 (1), Stage 194 (1), Stage 203 (2), Stage 213 (2), Stage 214 (1), Stage 251 (1), Stage 254 (1), Stage 258 (1), Stage 267 (4), Stage 269 (1), Stage 275 (2), Stage 286 (1), Stage 289 (1), Stage 290 (1), Stage 310 (1), Stage 313 (1), Stage 320 (1), Stage 323 (1), Stage 328 (1), Stage 332 (1), Stage 340 (1), Stage 348 (1), Stage 352 (1), Stage 370 (2), Stage 384 (1), Stage 390 (1), Stage 398 (1), Stage 402 (2), Stage 405 (1), Stage 409 (2), Stage 412 (1), Stage 415 (1), Stage 441 (2), Stage 442 (2), Stage 450 (1), Stage 453 (1), Stage 484 (1), Stage 489 (1), Stage 505 (1), Stage 509 (3), Stage 530 (1), Stage 537 (1), Stage 556 (1), Stage 573 (1), Stage 575 (1), Stage 586 (1), Stage 588 (1), Stage 615 (2), Stage 619 (1), Stage 620 (1), Stage 621 (1), Stage 623 (1), Stage 638 (1), Stage 640 (1), Stage 646 (17), Stage 647 (6), Stage 657 (1) - add each to `stageJourney` in `cmd/gendocs/journeys.go`.
+**Unmapped:** Stage 143 (2), Stage 146 (2), Stage 154 (1), Stage 176 (1), Stage 184 (1), Stage 185 (1), Stage 194 (1), Stage 203 (2), Stage 213 (2), Stage 214 (1), Stage 251 (1), Stage 254 (1), Stage 258 (1), Stage 267 (4), Stage 269 (1), Stage 275 (2), Stage 286 (1), Stage 289 (1), Stage 290 (1), Stage 310 (1), Stage 313 (1), Stage 320 (1), Stage 323 (1), Stage 328 (1), Stage 332 (1), Stage 340 (1), Stage 348 (1), Stage 352 (1), Stage 370 (2), Stage 384 (1), Stage 390 (1), Stage 398 (1), Stage 402 (2), Stage 405 (1), Stage 409 (2), Stage 412 (1), Stage 415 (1), Stage 441 (2), Stage 442 (2), Stage 450 (1), Stage 453 (1), Stage 489 (1), Stage 505 (1), Stage 509 (3), Stage 530 (1), Stage 537 (1), Stage 556 (1), Stage 573 (1), Stage 575 (1), Stage 586 (1), Stage 615 (2), Stage 619 (1), Stage 620 (1), Stage 621 (1), Stage 638 (1), Stage 640 (1), Stage 646 (8), Stage 647 (6), Stage 662 (1) - add each to `stageJourney` in `cmd/gendocs/journeys.go`.
 
 ## JRN-01 POS/store
 
@@ -168,11 +168,8 @@ BLD-002: the 191 open checklist items reconciled into the business journeys they
 - **415.2** Set up on app, test, then disassociate
 - **638.2** Heal: MRP changes applied before the fix reach their stock's batches
 - **647.2** Did the goods sell before the bill fell due? *(decision)*
-- **646.1** Departments raise company requisitions *(decision)*
 - **320.2** After the upload, "Print stickers?" prints every received bill's stickers at once
-- **646.9** A Company buying section in the sidebar *(decision)*
 - **573.9** Post all for an item bought for the first time *(decision)*
-- **646.3** Own number series for every Company use document *(decision)*
 - **646.10** One vendor bill covers several POs and receipts
 - **646.11** Change of use: a stock unit moves to store use or Fixed Assets
 - **323.30** Optimal allocator, only if measured *(blocked)*
@@ -180,8 +177,6 @@ BLD-002: the 191 open checklist items reconciled into the business journeys they
 - **146.3.9** Weighing scale at pack *(blocked)*
 - **647.4** Till patterns against the same store's other cashiers *(decision)*
 - **398.2** Owner: webhook in Razorpay, then one test payment *(blocked)*
-- **646.4** Company use postings carry the department's cost centre
-- **646.8** Department budget check *(decision)*
 - **646.15** GST on assets
 - **556.15** Past GSTR-1 files are compared with the corrected one *(blocked)*
 - **340.9** File GSTR-1 and GSTR-3B through a GSP, and fetch GSTR-2B *(blocked)*
@@ -190,20 +185,15 @@ BLD-002: the 191 open checklist items reconciled into the business journeys they
 - **646.13** Asset count and employee exit
 - **646.16** Mixed POs: a use on each line *(decision)*
 - **646.17** Income-tax depreciation book *(decision)*
-- **646.5** Trading reports and dashboards leave Company use out
-- **646.6** Company purchases reports
 - **646.14** Asset control reports
 - **348.3** Optional open-source AI brain *(blocked)*
 - **647.1** Why sales changed *(decision)*
-- **646.7** Company purchases dashboard
 - **143.6** Barcode print sorted: select the GRN and print *(blocked)*
 - **286.1** Premium print on the LD0801: darker, crisper strokes *(blocked)*
 - **441.1** A sticker print never needs a second read of its template
-- **484.1** minn: stickers fail with "StretchDIBits failed: The segment is already unlocked" *(decision)*
 - **640.1** Stickers print the changed MRP after an MRP change
 - **328.1** minn's jewellery tag: barcode must end before the fold line
 - **409.2** minn's tag: standard upright text, D: and C: labels
-- **588.1** minn: tags print twice and off their die-cut after the DP27 refuses a page
 - **505.2** minn: the till bill prints cut on the left on the Y468BT
 - **509.1** A 4x6 label paper for the till bill
 - **509.2** A bill on a TSPL label printer prints as whole labels
@@ -222,7 +212,6 @@ BLD-002: the 191 open checklist items reconciled into the business journeys they
 - **289.3** Release, then close the LD0801 round *(blocked)*
 - **310.1** minn: stickers print on the store PC's DP27
 - **441.2** PrintBridge is ready before the first sticker Print
-- **623.1** minn's DP27 prints a run its driver refuses, without Retry
 - **213.1** Change the print for this one document before it prints
 - **213.5** One switch maps the rest *(decision)*
 - **586.1** The till bill fits its paper: no second label, no empty gaps
@@ -239,14 +228,13 @@ BLD-002: the 191 open checklist items reconciled into the business journeys they
 - **332.18** Hops reach the channel
 - **647.5** The ERP notices a repeated correction and offers the fix once *(decision)*
 - **647.3** What this approval does, shown before Approve *(decision)*
-- **646.2** Department head as an approver *(decision)*
 - **267.7** Keep speed while the 267 items land
 - **313.4** Grow the server only where the load test points *(blocked)*
 - **621.4** minn's traffic takes the short road to Bangalore *(decision)*
 - **370.6** Role Home lists assigned actions; Back restores where you were *(blocked)*
 - **450.3** The release commit names a held ask as held
 - **489.7** After the deploy, minn works
-- **657.1** Everything built since 0.63.0 live on app and minn
+- **662.1** Everything built since 0.64.0 live on app and minn
 - **267.6** One evidence pack for what runs where *(blocked)*
 - **290.2** Point-in-time recovery: archive the write-ahead log *(blocked)*
 - **370.15** System health page an admin can act on

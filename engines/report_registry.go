@@ -267,6 +267,9 @@ func RegisterReport(def ReportDefinition) {
 		panic(fmt.Sprintf("report %q already registered", def.ID))
 	}
 	def.HasDrillDown = def.DrillDown != nil
+	if buyingTypeReports[def.ID] { // 646.5
+		def.Params = append(append([]ReportParam{}, def.Params...), buyingTypeParam)
+	}
 	if def.ModuleKey == "" {
 		def.ModuleKey = ModuleForReportCategory(def.Category)
 	}
@@ -307,7 +310,7 @@ func ListReportDefinitions() []ReportDefinition {
 // right a report carries; callers ask ReportAccess.Allows, which adds the
 // record types behind the report.
 func reportRightAllows(tenantID string, def ReportDefinition, role string) bool {
-	if def.ID == AuditTrailReportID {
+	if reportNeedsAuditRight(def) {
 		return HasFullAccess(role) || RoleOwnsRight(tenantID, role, "audit.logs")
 	}
 	if def.ModuleKey != "finance" {
@@ -316,9 +319,15 @@ func reportRightAllows(tenantID string, def ReportDefinition, role string) bool 
 	return HasFullAccess(role) || RoleOwnsRight(tenantID, role, "finance.statements")
 }
 
+// reportNeedsAuditRight: the reports that read across every module's records -
+// the Audit trail (406.1) and Where work waits (661.1).
+func reportNeedsAuditRight(def ReportDefinition) bool {
+	return def.ID == AuditTrailReportID || def.ID == WhereWorkWaitsReportID
+}
+
 func reportRefused(tenantID string, def ReportDefinition, role string) error {
 	if !reportRightAllows(tenantID, def, role) {
-		if def.ID == AuditTrailReportID {
+		if reportNeedsAuditRight(def) {
 			return &ValidationError{Code: "GLOBAL-0011", Message: fmt.Sprintf("%s needs the audit log right", def.Label)}
 		}
 		return &ValidationError{Code: "GLOBAL-0011", Message: fmt.Sprintf("%s is a finance report - it needs a finance role", def.Label)}

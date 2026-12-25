@@ -144,7 +144,10 @@ func TestCompanyUsePO(t *testing.T) {
 				t.Errorf("poSeriesKey(%q) = %s, want %s", kind, got, want)
 			}
 		}
-		if got := documentNumberSeriesByDoctype["GRN"].keyFor(po(poKindCompanyUse)); got != "GRN" {
+		if got := documentNumberSeriesByDoctype["GRN"].keyFor(po(poKindCompanyUse)); got != "CGRN" { // 646.3
+			t.Errorf("a Company use receipt draws %s, want CGRN", got)
+		}
+		if got := documentNumberSeriesByDoctype["RFQ"].keyFor(po(poKindCompanyUse)); got != "RFQ" {
 			t.Errorf("a doctype with no kind series keeps its own, got %s", got)
 		}
 	})

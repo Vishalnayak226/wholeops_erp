@@ -214,12 +214,12 @@ func handleSaveChannelCredential(w http.ResponseWriter, r *http.Request) {
 	}
 	channelCode := r.PathValue("code")
 	var fields map[string]string
-	if err := json.NewDecoder(r.Body).Decode(&fields); err != nil {
+	if err := decodeFilledBody(r.Body, &fields); err != nil {
 		writeAPIErrorGeneric(w, r, http.StatusUnprocessableEntity, "invalid request body")
 		return
 	}
 	if err := engines.SaveChannelCredential(tenantID, channelCode, fields); err != nil {
-		writeAPIErrorGeneric(w, r, http.StatusInternalServerError, err.Error())
+		writeEngineError(w, r, err, http.StatusInternalServerError)
 		return
 	}
 	_ = json.NewEncoder(w).Encode(map[string]string{"status": "saved", "channel": channelCode})
@@ -2133,7 +2133,11 @@ func handleSubmitApproval(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	engines.PublishDocumentEvent(tenantID, req.Doctype, req.DocumentID, "submitted", "Pending Approval") // 205.16
-	_ = json.NewEncoder(w).Encode(map[string]string{"status": "submitted"})
+	out := map[string]string{"status": "submitted"}
+	if note := engines.SubmittedBudgetNote(tenantID, req.Doctype, req.DocumentID); note != "" { // 646.8
+		out["warning"] = note
+	}
+	_ = json.NewEncoder(w).Encode(out)
 }
 
 // handleDecideApproval approves or rejects a Pending Approval document.

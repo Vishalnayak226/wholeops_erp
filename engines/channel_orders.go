@@ -35,32 +35,58 @@ func channelOrderLockKey(schema, channel, channelOrderID string) int64 {
 // pg_try_advisory_lock (not the blocking form) with a bounded retry means a
 // caller that loses the race waits briefly rather than risking an indefinite
 // hang if a prior holder's connection ever wedged - it fails with a clear
-// "try again" error instead.
-func acquireChannelOrderLock(schema, channel, channelOrderID string) (release func(), err error) {
+// "try again" error instead. A caller that waits holds no connection, and
+// returns the order (found) as soon as the first delivery has made it: twenty
+// redeliveries used to queue for the lock one by one, and the last ran out of
+// time and was refused although the order was in (660.13).
+func acquireChannelOrderLock(schema, channel, channelOrderID string) (release func(), found string, err error) {
+	ctx := context.Background()
 	key := channelOrderLockKey(schema, channel, channelOrderID)
-	conn, err := db.DB.Conn(context.Background())
-	if err != nil {
-		return nil, err
-	}
-	deadline := time.Now().Add(5 * time.Second)
-	for {
+	for deadline := time.Now().Add(5 * time.Second); ; time.Sleep(25 * time.Millisecond) {
+		if found, err = mappedChannelOrder(schema, channel, channelOrderID); err != nil || found != "" {
+			return nil, found, err
+		}
+		conn, err := db.DB.Conn(ctx)
+		if err != nil {
+			return nil, "", err
+		}
 		var acquired bool
-		if err := conn.QueryRowContext(context.Background(), "SELECT pg_try_advisory_lock($1)", key).Scan(&acquired); err != nil {
+		if err := conn.QueryRowContext(ctx, "SELECT pg_try_advisory_lock($1)", key).Scan(&acquired); err != nil {
 			conn.Close()
-			return nil, err
+			return nil, "", err
 		}
 		if acquired {
 			return func() {
-				_, _ = conn.ExecContext(context.Background(), "SELECT pg_advisory_unlock($1)", key)
+				_, _ = conn.ExecContext(ctx, "SELECT pg_advisory_unlock($1)", key)
 				conn.Close()
-			}, nil
+			}, "", nil
 		}
+		conn.Close()
 		if time.Now().After(deadline) {
-			conn.Close()
-			return nil, fmt.Errorf("channel order %s/%s is being imported by another request - please retry", channel, channelOrderID)
+			return nil, "", fmt.Errorf("channel order %s/%s is being imported by another request - please retry", channel, channelOrderID)
 		}
-		time.Sleep(25 * time.Millisecond)
 	}
+}
+
+// mappedChannelOrder is the order this channel order already became, or "".
+//
+// The mapping row is only honoured when the order it names still exists
+// (Stage 35.1.3). The retired importers wrote a mapping row pointing at a
+// synthetic "ORD-<channel>-<id>" that was never created as a document, so
+// an unqualified lookup here returned that phantom id and silently skipped
+// the import - which made every legacy channel order permanently
+// un-importable. A dangling row is treated as absent and overwritten.
+func mappedChannelOrder(schema, channel, channelOrderID string) (string, error) {
+	var id string
+	err := db.DB.QueryRow(fmt.Sprintf(`
+		SELECT m.order_id FROM %s.channel_order_mapping m
+		WHERE m.channel = $1 AND m.channel_order_id = $2
+		  AND EXISTS (SELECT 1 FROM %s.documents d WHERE d.id = m.order_id AND d.deleted_at IS NULL)`, schema, schema),
+		channel, channelOrderID).Scan(&id)
+	if err == sql.ErrNoRows {
+		return "", nil
+	}
+	return id, err
 }
 
 // ChannelOrderInput is the normalized, transport-independent order shape
@@ -95,9 +121,9 @@ func ImportChannelSalesOrder(tenantID string, input ChannelOrderInput) (string, 
 		return "", err
 	}
 
-	release, err := acquireChannelOrderLock(schema, input.Channel, input.ChannelOrderID)
-	if err != nil {
-		return "", err
+	release, mappedID, err := acquireChannelOrderLock(schema, input.Channel, input.ChannelOrderID)
+	if err != nil || mappedID != "" {
+		return mappedID, err
 	}
 	defer release()
 
@@ -106,23 +132,9 @@ func ImportChannelSalesOrder(tenantID string, input ChannelOrderInput) (string, 
 	// a connector already sending store codes keeps working.
 	input.PreferredLocation = ResolveFacilityCode(schema, input.PreferredLocation)
 
-	// The mapping row is only honoured when the order it names still exists
-	// (Stage 35.1.3). The retired importers wrote a mapping row pointing at a
-	// synthetic "ORD-<channel>-<id>" that was never created as a document, so
-	// an unqualified lookup here returned that phantom id and silently skipped
-	// the import - which made every legacy channel order permanently
-	// un-importable. A dangling row is treated as absent and overwritten below.
-	var mappedID string
-	err = db.DB.QueryRow(fmt.Sprintf(`
-		SELECT m.order_id FROM %s.channel_order_mapping m
-		WHERE m.channel = $1 AND m.channel_order_id = $2
-		  AND EXISTS (SELECT 1 FROM %s.documents d WHERE d.id = m.order_id AND d.deleted_at IS NULL)`, schema, schema),
-		input.Channel, input.ChannelOrderID).Scan(&mappedID)
-	if err == nil {
-		return mappedID, nil
-	}
-	if err != sql.ErrNoRows {
-		return "", err
+	// Again under the lock: the first delivery may have finished in between.
+	if mappedID, err = mappedChannelOrder(schema, input.Channel, input.ChannelOrderID); err != nil || mappedID != "" {
+		return mappedID, err
 	}
 
 	for i := range input.Lines {

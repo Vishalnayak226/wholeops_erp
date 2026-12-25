@@ -143,6 +143,9 @@ func handlePieceCodeMint(w http.ResponseWriter, r *http.Request) {
 		_ = json.NewEncoder(w).Encode(map[string]interface{}{"on": engines.PieceCodesSwitchedOn(tenantID)})
 		return
 	}
+	if !requireCreate(w, r, "SerialNumber") { // 660.11: after the probe, which every phone asks
+		return
+	}
 	if !engines.PieceCodesSwitchedOn(tenantID) {
 		writeAPIErrorGeneric(w, r, http.StatusUnprocessableEntity, "Codes per piece are off")
 		return

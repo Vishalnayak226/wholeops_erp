@@ -272,6 +272,7 @@ func CombineRequisitionLines(tenantID, userID, vendor, storeFilter string) (*Com
 	byStore := map[string][]pick{} // 618.2: keyed by store and type, so a PO is one type
 	storeOf := map[string]string{}
 	kindOf := map[string]string{}
+	deptOf := map[string]string{} // 646.4
 	var storeOrder []string
 	poLive := map[string]bool{}
 	live := func(po string) bool {
@@ -311,10 +312,14 @@ func CombineRequisitionLines(tenantID, userID, vendor, storeFilter string) (*Com
 				continue
 			}
 			kind := POKindOf(d)
-			key := store + "\x00" + kind
+			dept := ""
+			if kind == poKindCompanyUse { // 646.4: each department's request is charged to it, on a PO of its own
+				dept = strField(d, "department")
+			}
+			key := store + "\x00" + kind + "\x00" + dept
 			if _, ok := byStore[key]; !ok {
 				storeOrder = append(storeOrder, key)
-				storeOf[key], kindOf[key] = store, kind
+				storeOf[key], kindOf[key], deptOf[key] = store, kind, dept
 			}
 			byStore[key] = append(byStore[key], pick{r, i})
 		}
@@ -370,6 +375,7 @@ func CombineRequisitionLines(tenantID, userID, vendor, storeFilter string) (*Com
 			"source_requisition_ids": strings.Join(reqIDs, ","), "status": "Draft",
 		}
 		stampPOKind(po, kind)
+		stampPODepartment(tenantID, po, kind, deptOf[key])
 		if err := RequirePOStoreState(tenantID, po); err != nil {
 			return nil, err
 		}

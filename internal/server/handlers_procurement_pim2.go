@@ -433,7 +433,7 @@ func handlePIMMediaUpdateMetadata(w http.ResponseWriter, r *http.Request) {
 		ExpiryDate string  `json:"expiry_date"`
 		Tags       *string `json:"tags"` // omitted entirely -> existing tags left untouched; see engines.UpdateMediaMetadata
 	}
-	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+	if err := decodeFilledBody(r.Body, &req); err != nil {
 		writeAPIErrorGeneric(w, r, http.StatusUnprocessableEntity, "invalid request body")
 		return
 	}

@@ -2,6 +2,8 @@ package server
 
 import (
 	"io/fs"
+	"net/http"
+	"net/http/httptest"
 	"os"
 	"path/filepath"
 	"regexp"
@@ -86,5 +88,60 @@ func TestOwnScreenPagesDoNotHideTheirOwnNew(t *testing.T) {
 				t.Errorf("%s asks canCreateDoctype('%s'), which is always false for a type made on its own screen: use canDo('create', '%s')", filepath.ToSlash(f), d, d)
 			}
 		}
+	}
+}
+
+// 660.7: a return or a refund typed by hand - a refund already Approved could be
+// paid out with no return behind it - is refused for everyone, reads are not.
+func TestReturnsAndRefundsCannotBeTyped(t *testing.T) {
+	db.InitDB(testConnStr())
+	for _, d := range []string{"ReturnRequest", "RefundRequest"} {
+		for method, want := range map[string]int{http.MethodPost: http.StatusForbidden, http.MethodDelete: http.StatusForbidden, http.MethodGet: http.StatusNotFound} {
+			req := httptest.NewRequest(method, "/api/v1/doc/"+d+"/S6607-NONE", strings.NewReader(`{"status":"Approved","amount":500}`))
+			req.SetPathValue("doctype", d)
+			req.SetPathValue("id", "S6607-NONE")
+			req.Header.Set("Resolved-Tenant-ID", "default")
+			req.Header.Set("Resolved-Role", "Super Admin")
+			req.Header.Set("Resolved-User-ID", "admin")
+			rec := httptest.NewRecorder()
+			handleGenericDoc(rec, req)
+			if rec.Code != want {
+				t.Errorf("%s %s: %d %s, want %d", method, d, rec.Code, rec.Body.String(), want)
+			}
+		}
+		if !engines.OwnScreenRecord(d) {
+			t.Errorf("%s can still be imported", d)
+		}
+	}
+}
+
+// 660.6: a log the app writes about itself cannot be typed, changed, deleted or
+// imported by anyone, a Super Admin included, and no list offers New for it.
+func TestSystemLogsCannotBeWrittenByHand(t *testing.T) {
+	db.InitDB(testConnStr())
+	own := map[string]bool{}
+	for _, d := range madeOnOwnScreen {
+		own[d] = true
+	}
+	for _, d := range []string{"DocumentEditHistory", "StockLedgerEntry", "ReportRunLog", "NotificationLog", "TaskCompletionLog",
+		"StorageBalanceSnapshot", "CourierTrackingEvent", "ContentAssistLog", "ReportExportJob", "ChannelSyncRun"} {
+		if !engines.SystemWritten(d) || !own[d] {
+			t.Errorf("%s: SystemWritten %v, madeOnOwnScreen %v; both must hold", d, engines.SystemWritten(d), own[d])
+		}
+		for _, method := range []string{http.MethodPost, http.MethodDelete} {
+			req := httptest.NewRequest(method, "/api/v1/doc/"+d+"/X1", strings.NewReader(`{"reason":"forged"}`))
+			req.SetPathValue("doctype", d)
+			req.SetPathValue("id", "X1")
+			req.Header.Set("Resolved-Tenant-ID", "default")
+			req.Header.Set("Resolved-Role", "Super Admin")
+			rec := httptest.NewRecorder()
+			handleGenericDocInner(rec, req)
+			if rec.Code != http.StatusForbidden {
+				t.Errorf("%s %s answered %d, want 403", method, d, rec.Code)
+			}
+		}
+	}
+	if _, err := engines.BulkImportCSV("default", "DocumentEditHistory", strings.NewReader("document_type,document_id,edited_by,reason,edited_at\nPOSCart,B1,x,y,2026-12-01\n"), "system", "", true); err == nil || !strings.Contains(err.Error(), "writes this record itself") {
+		t.Errorf("an import of the edit history was not refused: %v", err)
 	}
 }

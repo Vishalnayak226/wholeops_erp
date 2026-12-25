@@ -445,7 +445,7 @@ var countRows = DatasetMeasure{Agg: "count"}
 
 // ReadyMadeDashboards are the shipped ones: All sales, Store sales, Online
 // sales and B2B sales (dashboard_sales.go, 298.2), then Stock, Buying,
-// Customers, Money and Owner's day (496.11). Each opens as it is and copies into an editable one
+// Company buying (646.7), Customers, Money and Owner's day (496.11). Each opens as it is and copies into an editable one
 // of your own; an admin may narrow who sees each (readyMadeVisibleTo).
 func ReadyMadeDashboards() []CustomDashboard {
 	mk := func(key, name string, f DashboardFilters, widgets ...DashboardWidget) CustomDashboard {
@@ -475,6 +475,7 @@ func ReadyMadeDashboards() []CustomDashboard {
 			dsW("Orders by status", "donut", 6, 1, 6, 2, DatasetQuery{Dataset: "purchase_orders", GroupBy: []string{"status"}, Measures: []DatasetMeasure{countRows}, Limit: 8}),
 			dsW("Ordered and received by vendor (fill)", "table", 0, 3, 12, 2, DatasetQuery{Dataset: "goods_receipts", GroupBy: []string{"vendor"}, Measures: []DatasetMeasure{countRows, dsSum("value")}, Limit: 20}),
 		),
+		companyBuyingDashboard(mk),
 		mk("customers", "Customers", mtd,
 			dsW("New customers", "number", 0, 0, 4, 1, DatasetQuery{Dataset: "customers", Measures: []DatasetMeasure{countRows}, Compare: true}),
 			dsW("Bills by new and repeat customers", "donut", 4, 0, 4, 2, DatasetQuery{Dataset: "pos_bills", GroupBy: []string{"customer_type"}, Measures: []DatasetMeasure{countRows}}),
@@ -504,6 +505,29 @@ func ReadyMadeDashboards() []CustomDashboard {
 			rpW("Needs attention today", 0, 2, 12, 2, "needs-attention-today"),
 		),
 	}...)
+}
+
+// companyBuyingDashboard is the Home of Company buying (646.7): what is waiting,
+// what is coming, and each department's spend, budget and assets.
+func companyBuyingDashboard(mk func(key, name string, f DashboardFilters, widgets ...DashboardWidget) CustomDashboard) CustomDashboard {
+	orders := func(status string, m DatasetMeasure) DatasetQuery {
+		return DatasetQuery{Dataset: "purchase_orders", Measures: []DatasetMeasure{m}, Filters: []DatasetFilter{
+			{Field: buyingTypeKey, Op: "eq", Value: poKindCompanyUse}, {Field: "status", Op: "in", Value: status}}}
+	}
+	with := func(w DashboardWidget, key, value string) DashboardWidget {
+		w.ReportParams[key] = value
+		return w
+	}
+	const toReceive = "Approved,Partially Received"
+	return mk("company-buying", "Company buying", DashboardFilters{Range: "all"},
+		dsW("POs to approve", "number", 0, 0, 4, 1, orders("Pending Approval", countRows)),
+		dsW("POs to receive", "number", 4, 0, 4, 1, orders(toReceive, countRows)),
+		dsW("Value to receive", "number", 8, 0, 4, 1, orders(toReceive, dsSum("value"))),
+		with(rpW("Requisitions waiting", 0, 1, 6, 2, "company-requisitions"), "status", "Pending Approval"),
+		with(rpW("Spent this month", 6, 1, 6, 2, "company-spend"), "period", companyThisMonth),
+		rpW("Budget used", 0, 3, 12, 2, "company-budget"),
+		rpW("Assets by department", 0, 5, 12, 2, "company-assets"),
+	)
 }
 
 // rpW is a ready-made widget that shows a registered report as a table.

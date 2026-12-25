@@ -53,7 +53,7 @@ func handleChannelConnectorCredentials(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if err := engines.SaveChannelCredentialBy(tenant, channel, fields, credentialActor(r), expiresAt); err != nil {
-		writeAPIErrorGeneric(w, r, http.StatusInternalServerError, err.Error())
+		writeEngineError(w, r, err, http.StatusInternalServerError)
 		return
 	}
 	_ = json.NewEncoder(w).Encode(map[string]string{"status": "saved", "channel": channel, "platform": cfg.Platform})

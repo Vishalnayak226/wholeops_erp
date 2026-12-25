@@ -7,6 +7,6 @@
 "menu-journal-vouchers": "entry jv",
 "menu-finance-trial-balance": "tb",
 "menu-users": "password staff",
-"menu-backup-history": "backup",
-"menu-transfers": "transfer"
+"menu-transfers": "transfer",
+"menu-prefix-configs": "transaction sequnces sales"
 }

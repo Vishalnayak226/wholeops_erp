@@ -187,7 +187,7 @@ func (a ReportAccess) readsType(t string) bool {
 
 // reportCarriesRight: the reports reportRightAllows gates by a right.
 func reportCarriesRight(def ReportDefinition) bool {
-	return def.ID == AuditTrailReportID || def.ModuleKey == "finance"
+	return reportNeedsAuditRight(def) || def.ModuleKey == "finance"
 }
 
 // reportAllowed is ReportAccessFor and Allows for a path that checks one report.

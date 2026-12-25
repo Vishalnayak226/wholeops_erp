@@ -77,3 +77,40 @@ func TestReencryptChannelCredentialsMigratesLegacyFormatToVersioned(t *testing.T
 		t.Errorf("plaintext changed across migration: %+v", after)
 	}
 }
+
+// TestReencryptLeavesASwitchedOffOrBlankCredentialAsItIs (660.1): a key
+// rotation re-seals every row and changes nothing else. It used to save each
+// one again, which switched a switched-off connector back on, and one row with
+// no keys on file must not stop the rotation for the rest.
+func TestReencryptLeavesASwitchedOffOrBlankCredentialAsItIs(t *testing.T) {
+	db.InitDB(testConnStr())
+	schema, err := db.GetTenantSchema("default")
+	if err != nil {
+		t.Fatal(err)
+	}
+	rows := map[string]string{"test_660_off": `{"access_token":"tok"}`, "test_660_blank": `{"access_token":""}`}
+	for code, plain := range rows {
+		sealed, err := sealGCM(channelCredSigningKey.key, []byte(plain))
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer db.DB.Exec(fmt.Sprintf(`DELETE FROM %s.channel_credentials WHERE channel_code = $1`, schema), code)
+		if _, err := db.DB.Exec(fmt.Sprintf(`INSERT INTO %s.channel_credentials (channel_code, encrypted_payload, active) VALUES ($1, $2, FALSE)
+			ON CONFLICT (channel_code) DO UPDATE SET encrypted_payload = EXCLUDED.encrypted_payload, active = FALSE`, schema), code, sealed); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if _, err := ReencryptChannelCredentials("default"); err != nil {
+		t.Fatalf("rotation stopped: %v", err)
+	}
+	for code := range rows {
+		var raw []byte
+		var active bool
+		if err := db.DB.QueryRow(fmt.Sprintf(`SELECT encrypted_payload, active FROM %s.channel_credentials WHERE channel_code = $1`, schema), code).Scan(&raw, &active); err != nil {
+			t.Fatal(err)
+		}
+		if active || !bytes.HasPrefix(raw, []byte(versionedCiphertextPrefix)) {
+			t.Errorf("%s after the rotation: active=%v, re-sealed=%v; want off and re-sealed", code, active, bytes.HasPrefix(raw, []byte(versionedCiphertextPrefix)))
+		}
+	}
+}

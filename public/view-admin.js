@@ -163,7 +163,7 @@ const SERIES_DISPLAY_NAMES = {
 // Stage 76.11/76.12: the transaction each document series numbers. Names
 // only - unlike SERIES_DISPLAY_NAMES, these series keep the 16-character rule.
 const SERIES_TRANSACTION_NAMES = {
-  PR: 'Purchase requisition', PO: 'Purchase order', CPO: 'Company use PO', GRN: 'Goods receipt', ASN: 'Advance shipping notice', RFQ: 'Request for quotation',
+  PR: 'Purchase requisition', PO: 'Purchase order', CPO: 'Company use PO', CPR: 'Company use requisition', CGRN: 'Company use receipt', CPRT: 'Company use return', GRN: 'Goods receipt', ASN: 'Advance shipping notice', RFQ: 'Request for quotation',
   QTN: 'Vendor quote', PRT: 'Purchase return', TO: 'Transfer order', TI: 'Transfer in', SI: 'Sales invoice', CN: 'Credit note',
   DN: 'Debit note', VCN: 'Vendor credit note', SO: 'Sales order', SR: 'Sales return', RF: 'Refund', JV: 'Journal voucher',
   PI: 'Physical inventory', GP: 'Gate pass', CE: 'Consumption entry', KIT: 'Kit / de-kit', LCV: 'Landed cost voucher',
@@ -189,7 +189,7 @@ function seriesDisplayName(docType) {
 // the same module names as the setup lists; a record type not named here
 // takes its own module.
 const SERIES_GROUPS = {
-  Procurement: ['PR', 'PO', 'CPO', 'GRN', 'ASN', 'RFQ', 'QTN', 'PRT', 'VCN', 'DN', 'LCV', 'GRNBatchSeq', 'Vendor'],
+  Procurement: ['PR', 'CPR', 'PO', 'CPO', 'GRN', 'CGRN', 'ASN', 'RFQ', 'QTN', 'PRT', 'CPRT', 'VCN', 'DN', 'LCV', 'GRNBatchSeq', 'Vendor'],
   Sales: ['SI', 'SR', 'CN', 'RF', 'CA', 'AVR', 'CV', 'DC', 'TKT', 'Customer'],
   OMS: ['SO', 'OB', 'PK', 'MAN'], // 337
   POS: ['POSBILL'],
@@ -801,9 +801,11 @@ function renderApprovalRoutingPanel(container, rules) {
 // values that could contain quotes).
 window.openApprovalRuleModal = function(ruleId) {
   const rule = ruleId != null ? state.approvalRules.find(r => r.id === ruleId) : null;
-  const roleOptions = (state.approvalRuleRoles || []).length > 0
+  const roleOptions = ((state.approvalRuleRoles || []).length > 0
     ? state.approvalRuleRoles.map(role => `<option value="${escapeHTMLText(role)}" ${rule && rule.required_role === role ? 'selected' : ''}>${escapeHTMLText(role)}</option>`).join('')
-    : `<option value="Store Manager">Store Manager</option><option value="Super Admin">Super Admin</option>`;
+    : `<option value="Store Manager">Store Manager</option><option value="Super Admin">Super Admin</option>`)
+    // 646.2: the head of the document's own department (Setup → Department), in place of a role
+    + `<option value="Department head" ${rule && rule.required_role === 'Department head' ? 'selected' : ''}>Department head</option>`;
 
   document.getElementById('approval-rule-modal')?.remove();
   const overlay = document.createElement('div');

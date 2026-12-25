@@ -2,7 +2,7 @@
   "schema_version": 1,
   "generator": "cmd/gendocs",
   "generator_version": "stage48-v1",
-  "release": "0.64.0",
+  "release": "0.65.0",
   "scope": "repository registries; not deployed-release or tenant assurance",
   "schema": "source registries",
   "tenant": "none",
@@ -23,7 +23,7 @@
     },
     {
       "path": "docs/data/generated/dictionary.json",
-      "sha256": "58d5940b530a2ffe9e6c8fe6e7c6ead3a62cf80449e584c9097db2051cc8d091",
+      "sha256": "85039a3b0612152846660f5999b834260739375bbed978f41e2e2e521e4c2112",
       "sources": [
         "cmd/gendocs/*.go",
         "engines/*.go",
@@ -49,7 +49,7 @@
     },
     {
       "path": "docs/guides/error-codes.md",
-      "sha256": "cfd9d3b6a9a84f4b92709326562813c012c2a14cd5d28bcbdad25b62cefecd6d",
+      "sha256": "56dc8f3e0ed9b5e01b41425cf77d9352b88063f8aee32ba591407048b8eef2a9",
       "sources": [
         "cmd/gendocs/*.go",
         "engines/*.go",
@@ -62,7 +62,7 @@
     },
     {
       "path": "docs/guides/report-catalog.md",
-      "sha256": "f1dd60a768df85a13062c19c45961e86cd2ca6a4b77531150d76f53e3da7e33d",
+      "sha256": "f98c81ddd2c4697a5016334fd1eed1ff4feebef87a494262db1c3138f70b4b33",
       "sources": [
         "cmd/gendocs/*.go",
         "engines/*.go",
@@ -88,7 +88,7 @@
     },
     {
       "path": "docs/kb/reference/release-notes.md",
-      "sha256": "b45a700b1cbf9a387b8f57e45f04d0d2f2477806a11242fe9a0d4c4e23694a3d",
+      "sha256": "542cd415de8d1d5eae4d24dd8a0d7eaf66b286eee57192eaa19deda19d4e6dd7",
       "sources": [
         "cmd/gendocs/*.go",
         "engines/*.go",
@@ -127,7 +127,7 @@
     },
     {
       "path": "docs/kb/reference/report-catalog-4.md",
-      "sha256": "2f7b98ddfcc5c757d04ae549259af920e77559c941622015efbe31b6cd0de3ae",
+      "sha256": "50e0b6e6a7a8a048d3d587ea6bbe0272df4df1b1af7aeeddd9e883556fd86022",
       "sources": [
         "cmd/gendocs/*.go",
         "engines/*.go",
@@ -140,7 +140,20 @@
     },
     {
       "path": "docs/kb/reference/report-catalog-5.md",
-      "sha256": "6cb5491954233bfc37fdcdd36ae3e1894b3b2499aba4c0ca87da049b0fb07392",
+      "sha256": "2220d99cb5bfb36defd3aef52d2cf919dcc4e025b9fc8c72006751dea3da1f21",
+      "sources": [
+        "cmd/gendocs/*.go",
+        "engines/*.go",
+        "internal/server/*.go",
+        "docs/project_ledger.md",
+        "docs/governance/generation.json",
+        "docs/data/registry-snapshot.json",
+        "docs/data/business-definitions.json"
+      ]
+    },
+    {
+      "path": "docs/kb/reference/report-catalog-6.md",
+      "sha256": "b0c2f330311c1c7a399311f293148e1c37f18e60d9d37b7bd75f61fa0ccf0128",
       "sources": [
         "cmd/gendocs/*.go",
         "engines/*.go",
@@ -153,7 +166,7 @@
     },
     {
       "path": "docs/kb/reference/report-catalog.md",
-      "sha256": "5c879269fe634f3125293f80abde8d00949bd15995d284a4b7b5d542682d2e34",
+      "sha256": "be04f12cf25a31bd597594823df2defeb6f54f8f0dca96eb6c15f68d1a064c4d",
       "sources": [
         "cmd/gendocs/*.go",
         "engines/*.go",
@@ -179,7 +192,7 @@
     },
     {
       "path": "docs/kb/troubleshooting/error-code-reference-3.md",
-      "sha256": "3c7a016cda82ce41dac3addc9d6b1af0b7ca6de964eb286e086234ac7a6d6f46",
+      "sha256": "2fadeceab014e69108f0a7f8bd590939f460f1c543c24b5c9f0ef7170f690117",
       "sources": [
         "cmd/gendocs/*.go",
         "engines/*.go",
@@ -192,7 +205,7 @@
     },
     {
       "path": "docs/kb/troubleshooting/error-code-reference-4.md",
-      "sha256": "cee07b919452c6679ed86c18a5eeae85348d22ae46dfcb2ff0f41030530f9b37",
+      "sha256": "007041aa78a6145fb90e9037215ee126f76e4d5b475ac89125c1ae15e7a39750",
       "sources": [
         "cmd/gendocs/*.go",
         "engines/*.go",
@@ -205,7 +218,7 @@
     },
     {
       "path": "docs/kb/troubleshooting/error-code-reference.md",
-      "sha256": "0b75a1ab04274bf4dc7ea4a5819d68a63934df3274b6c89baa958035c5978681",
+      "sha256": "d91cb8a8c21ff40db05a4711c3de00dc4c7e01774a715f5b2954b5d455d9defe",
       "sources": [
         "cmd/gendocs/*.go",
         "engines/*.go",
@@ -231,7 +244,7 @@
     },
     {
       "path": "docs/qa/generated/backlog-journey-map.md",
-      "sha256": "fc51b9b280fb7007df153fa793697ee18c569760d07b5bfaf3f270266c13589b",
+      "sha256": "b792d7b5ef0f26d11f07e2f41185069079eb4cab367b57bb99c7ea0b70c0d48c",
       "sources": [
         "cmd/gendocs/*.go",
         "engines/*.go",
@@ -244,7 +257,7 @@
     },
     {
       "path": "docs/qa/generated/page-inventory.md",
-      "sha256": "a54182ab6ec6951b36db72e4c2dc00233468ed655bcb707872f748e56f0d164b",
+      "sha256": "7a217dd91facb3f0c29f1f31975df56cb74c1cc9e390914173a9c13ec9e28cb4",
       "sources": [
         "cmd/gendocs/*.go",
         "engines/*.go",
@@ -257,7 +270,7 @@
     },
     {
       "path": "docs/qa/generated/security-assurance-statement.md",
-      "sha256": "5a70ecff0ee80b4141c9470c2a7d4e4c381826b458e645e65392e12e6c100cbc",
+      "sha256": "3935af48482a4ac83724f9fb14cb5033f4cd591245c9bc08c6043013a001d5e1",
       "sources": [
         "cmd/gendocs/*.go",
         "engines/*.go",

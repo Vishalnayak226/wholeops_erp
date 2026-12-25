@@ -1,6 +1,7 @@
 // BLD-041: native ES module, loaded on first authorized view visit.
 // Shared app services resolve from the classic shell; these named exports
 // are published by the loader for legacy cross-view calls.
+const { rowActions } = await import('./row-actions.js' + new URL(import.meta.url).search);
 const { onePageTitle } = await import('./txn-screen.js' + new URL(import.meta.url).search);
 
 // 560.3: each page's own name, as the menu has it.
@@ -696,18 +697,18 @@ function renderPIMTaskTable(result) {
       <td>${due}</td>
       <td>${escapeHTMLText(task.priority || 'Normal')}</td>
       <td>${pimTaskStatusBadge(task)}</td>
-      <td class="s-86abda">
-        ${canProgress && task.status !== 'In Progress' ? `<button class="action-btn" data-task-act="start" data-task="${escapeHTMLText(task.id)}">Start</button>` : ''}
-        ${canProgress ? `<button class="action-btn" data-task-act="done" data-task="${escapeHTMLText(task.id)}">Done</button>` : ''}
-        <button class="action-btn" data-task-act="open" data-task="${escapeHTMLText(task.id)}">Details</button>
-      </td>
+      <td class="po-row-actions row-actions-cell">${rowActions([
+        canProgress && task.status !== 'In Progress' && { label: 'Start', attrs: `data-task-act="start" data-task="${escapeHTMLText(task.id)}"` },
+        canProgress && { label: 'Done', attrs: `data-task-act="done" data-task="${escapeHTMLText(task.id)}"` },
+        { label: 'Details', attrs: `data-task-act="open" data-task="${escapeHTMLText(task.id)}"` },
+      ])}</td>
     </tr>`;
   }).join('');
 
   host.innerHTML = `<table>
     <thead><tr>
       <th class="s-82b9d8"><input type="checkbox" id="pim-task-select-all" aria-label="Select the tasks on this page"></th>
-      <th>Task</th><th>Product</th><th>Assignee</th><th>Due</th><th>Priority</th><th>Status</th><th>Actions</th>
+      <th>Task</th><th>Product</th><th>Assignee</th><th>Due</th><th>Priority</th><th>Status</th><th class="row-actions-cell">Actions</th>
     </tr></thead>
     <tbody>${rows}</tbody>
   </table>
@@ -937,7 +938,7 @@ async function loadPIMWorkflowRuns() {
   }
   const mayChange = canDo('update', 'PIMWorkflowRun'); // 319.1: the server's right for Advance/Pause/Resume/Cancel
   host.innerHTML = `<table>
-    <thead><tr><th>Product</th><th>Workflow</th><th>Stage</th><th>Status</th><th>Waiting on</th><th>Tasks</th><th>Actions</th></tr></thead>
+    <thead><tr><th>Product</th><th>Workflow</th><th>Stage</th><th>Status</th><th>Waiting on</th><th>Tasks</th><th class="row-actions-cell">Actions</th></tr></thead>
     <tbody>${runs.map(run => `<tr>
       <td>${escapeHTMLText(run.item_code)}${run.item_name ? `<div class="text-muted s-6cb285">${escapeHTMLText(run.item_name)}</div>` : ''}</td>
       <td>${escapeHTMLText(run.workflow_name || run.workflow)}</td>
@@ -945,13 +946,13 @@ async function loadPIMWorkflowRuns() {
       <td><span class="badge ${run.status === 'Completed' ? 'badge-success' : run.status === 'Cancelled' ? 'badge-secondary' : run.status === 'Paused' ? 'badge-warning' : 'badge-secondary'}">${escapeHTMLText(run.status)}</span></td>
       <td class="s-6cb285">${escapeHTMLText(run.blocked_reason || '—')}</td>
       <td>${run.open_tasks} open / ${run.total_tasks}</td>
-      <td class="s-86abda">
-        ${mayChange && run.status === 'Running' ? `<button class="action-btn" data-run-act="advance" data-run="${escapeHTMLText(run.id)}">Advance</button>
-        <button class="action-btn" data-run-act="pause" data-run="${escapeHTMLText(run.id)}">Pause</button>` : ''}
-        ${mayChange && run.status === 'Paused' ? `<button class="action-btn" data-run-act="resume" data-run="${escapeHTMLText(run.id)}">Resume</button>` : ''}
-        ${mayChange && (run.status === 'Running' || run.status === 'Paused') ? `<button class="action-btn" data-run-act="cancel" data-run="${escapeHTMLText(run.id)}">Cancel</button>` : ''}
-        <button class="action-btn" data-run-act="log" data-run="${escapeHTMLText(run.id)}">Activity</button>
-      </td></tr>`).join('')}</tbody></table>`;
+      <td class="po-row-actions row-actions-cell">${rowActions([
+        mayChange && run.status === 'Running' && { label: 'Advance', attrs: `data-run-act="advance" data-run="${escapeHTMLText(run.id)}"` },
+        mayChange && run.status === 'Paused' && { label: 'Resume', attrs: `data-run-act="resume" data-run="${escapeHTMLText(run.id)}"` },
+        { label: 'Activity', attrs: `data-run-act="log" data-run="${escapeHTMLText(run.id)}"` },
+        mayChange && run.status === 'Running' && { label: 'Pause', attrs: `data-run-act="pause" data-run="${escapeHTMLText(run.id)}"` },
+        mayChange && (run.status === 'Running' || run.status === 'Paused') && { label: 'Cancel', danger: true, attrs: `data-run-act="cancel" data-run="${escapeHTMLText(run.id)}"` },
+      ])}</td></tr>`).join('')}</tbody></table>`;
 
   host.querySelectorAll('[data-run-act]').forEach(btn => {
     btn.addEventListener('click', async () => {

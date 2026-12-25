@@ -9,7 +9,7 @@
   <!-- Absolute, not relative (Stage 39.4): the SPA is served for multi-segment
        URLs like /help/<article>, where a relative "styles.css" would resolve to
        /help/styles.css and be answered with the SPA shell itself. -->
-  <link rel="stylesheet" href="/styles.css?v=68">
+  <link rel="stylesheet" href="/styles.css?v=69">
   <!-- Stage 28.2/47.8: external same-origin theme bootstrap avoids an inline
        script exception in the strict CSP candidate. -->
   <script src="/theme-boot.js?v=7"></script>
@@ -382,10 +382,18 @@
             </ul></li>
             <li class="has-subflyout"><a class="menu-item submenu-parent">Orders</a><ul class="menu-subflyout">
               <li><a class="menu-item" id="menu-purchase-orders"><span>Purchase Order</span></a></li>
-              <li><a class="menu-item" id="menu-company-purchase-orders" data-go="company-purchase-orders" data-like="menu-purchase-orders"><span>Company use POs</span></a></li>
               <li><a class="menu-item" id="menu-purchase-jobs" data-go="purchase-jobs" data-like="menu-purchase-orders"><span>Purchase to Store</span></a></li>
               <li><a class="menu-item" id="menu-service-entry" data-go="service-entry" data-like="menu-purchase-orders"><span>Service Entry</span></a></li>
               <li><a class="menu-item" id="menu-product-photos" data-go="product-photos" data-like="menu-purchase-orders"><span>Product Photos</span></a></li>
+            </ul></li>
+            <!-- 646.9: what the business buys for itself, apart from goods to sell. -->
+            <li class="has-subflyout"><a class="menu-item submenu-parent">Company buying</a><ul class="menu-subflyout">
+              <li><a class="menu-item" id="menu-company-buying" data-go="company-buying:home" data-like="menu-purchase-orders"><span>Company buying Home</span></a></li>
+              <li><a class="menu-item" id="menu-company-requisitions" data-go="company-buying:requisitions" data-like="menu-purchase-requisitions"><span>Company requisitions</span></a></li>
+              <li><a class="menu-item" id="menu-company-purchase-orders" data-go="company-purchase-orders" data-like="menu-purchase-orders"><span>Company use POs</span></a></li>
+              <li><a class="menu-item" id="menu-company-receipts" data-go="company-buying:receipts" data-like="menu-grn"><span>Company receipts</span></a></li>
+              <li><a class="menu-item" id="menu-company-reorder" data-go="company-buying:reorder" data-like="menu-purchase-orders"><span>Company re-order</span></a></li>
+              <li><a class="menu-item" id="menu-company-reports" data-go="company-buying:reports" data-like="menu-purchase-orders"><span>Company reports</span></a></li>
             </ul></li>
             <li class="has-subflyout"><a class="menu-item submenu-parent">Receiving</a><ul class="menu-subflyout">
               <li><a class="menu-item" id="menu-asn"><span>ASN (Advance Shipment)</span></a></li>
@@ -1060,11 +1068,11 @@
   <div id="bol-print-area"></div>
 
   <!-- 297.1: db.js carries the view-module version, bumped with app.js?v= at release (G4). -->
-  <script src="/db.js?v=146"></script>
+  <script src="/db.js?v=147"></script>
   <!-- 21.14: this app's first Web Component - plain <script>, no build
        step, registers <erp-typeahead> globally before app.js runs. -->
   <script src="/components/erp-typeahead.js?v=2"></script>
-  <script src="/app.js?v=146"></script>
+  <script src="/app.js?v=147"></script>
   <!-- 234.5: print-agent.js loads from app.js -->
 </body>
 </html>

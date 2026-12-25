@@ -21,7 +21,7 @@ topic_type: tutorial
 module: procurement
 task: Buy and receive goods
 prerequisites: None
-screens: [purchase-orders, company-purchase-orders, reorder, purchase-requisitions, rfq, grn, gate-entry, asn, purchase-returns, purchase-contracts, service-entry, purchase-jobs, product-photos, approvals, module:procurement, module:inbound]
+screens: [purchase-orders, company-purchase-orders, company-buying, reorder, purchase-requisitions, rfq, grn, gate-entry, asn, purchase-returns, purchase-contracts, service-entry, purchase-jobs, product-photos, approvals, module:procurement, module:inbound]
 ---
 
 # Buy and receive
@@ -136,7 +136,12 @@ The stock goes down, and you owe the vendor less.
 | **Contracts** | A price a vendor promised for a time |
 | **Purchase to Store** | Start from a file and follow the goods up to the shop |
 | **Service Entry** | Work a vendor did for you, like a repair |
+| **Company buying Home** | What is waiting, and what each department spent |
+| **Company requisitions** | Ask for something the business will use |
 | **Company use POs** | Buy things the business uses, like a laptop or a chair |
+| **Company receipts** | What came in for the business |
+| **Company re-order** | Buy the same company things again |
+| **Company reports** | Spending, budgets and assets by department |
 | **Product Photos** | Add photos to what you ordered |
 | **ASN (Advance Shipment)** | The vendor says: your goods are on the way |
 | **Goods Receipt** | Count what came and put it in stock |

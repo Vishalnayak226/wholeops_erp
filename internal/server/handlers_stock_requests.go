@@ -150,7 +150,9 @@ func handleAutoRunStockRequests(w http.ResponseWriter, r *http.Request) {
 	var req struct {
 		Location string `json:"location"`
 	}
-	_ = json.NewDecoder(r.Body).Decode(&req)
+	if !decodeOptionalBody(w, r, r.Body, &req) {
+		return
+	}
 	if req.Location == "" {
 		req.Location = r.Header.Get("Resolved-Location")
 	}

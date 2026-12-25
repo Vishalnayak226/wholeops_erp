@@ -69,6 +69,11 @@ const (
 	ScopeSelf     ScopeDimension = "self"
 	ScopeOwner    ScopeDimension = "owner"
 	ScopeEntity   ScopeDimension = "entity"
+	// ScopeDepartment (646.1): a requisition belongs to the department that
+	// raised it. Department staff see their own department's and the ones they
+	// head; a role that may read purchase orders (buying, finance) and a
+	// full-access role see every department's (departmentScopeGlobal).
+	ScopeDepartment ScopeDimension = "department"
 )
 
 // Global-scope capabilities. A role holding one sees every row of that
@@ -106,6 +111,10 @@ type DoctypeScope struct {
 	// booked and where it was taken (77.8). The row is in scope when ANY of
 	// LocationFields holds the session's store, not just the first one set.
 	LocationAnyOf bool
+	// DepartmentField (646.1) holds the Department id a row belongs to;
+	// DepartmentMandatory as the seed marks it.
+	DepartmentField     string
+	DepartmentMandatory bool
 }
 
 // eitherStore is a two-store document's scope (370.22). The first field is the
@@ -116,7 +125,7 @@ func eitherStore(fields ...string) DoctypeScope {
 
 // Scoped reports whether any dimension applies.
 func (s DoctypeScope) Scoped() bool {
-	return len(s.LocationFields) > 0 || s.SelfField != "" || s.OwnerField != ""
+	return len(s.LocationFields) > 0 || s.SelfField != "" || s.OwnerField != "" || s.DepartmentField != ""
 }
 
 func locScope(field string, mandatory bool) DoctypeScope {
@@ -136,6 +145,8 @@ func locScope(field string, mandatory bool) DoctypeScope {
 // at runtime through the Doctype Builder keeps exactly today's behavior
 // instead of silently losing its location filter.
 var doctypeScopes = map[string]DoctypeScope{
+	"PurchaseRequisition": {DepartmentField: "department", DepartmentMandatory: true}, // 646.1
+
 	"TradeChargeEntry": locScope("location", false), // Stage 148.8
 	"GuideWord":        locScope("location", false), // 648.9: a word with no store is every store's
 	// --- location mandatory: a missing value is an anomaly, deny --------
@@ -389,6 +400,12 @@ type SessionScope struct {
 	// hr.manager_team_scope setting is on.
 	TeamMode  bool
 	TeamCodes []string
+	// 646.1: the session's department and the ones it heads, and whether it
+	// sees every department's rows. Resolved by ResolveSessionScope only for
+	// a department-scoped doctype; unresolved fails CLOSED, as EmployeeCode.
+	Department       string
+	HeadOf           []string
+	DepartmentGlobal bool
 }
 
 // HasGlobalScope reports whether the role sees every row of a dimension.
@@ -416,6 +433,8 @@ func (s SessionScope) HasGlobalScope(dimension ScopeDimension, doctype string) b
 		return roleHasGlobalGrant(CapabilityGlobalOwner, s.Role)
 	case ScopeEntity:
 		return roleHasGlobalGrant(CapabilityGlobalEntity, s.Role)
+	case ScopeDepartment:
+		return s.DepartmentGlobal
 	}
 	return false
 }
@@ -480,6 +499,16 @@ func ScopeConstraints(doctype string, session SessionScope) ([]ScopeConstraint, 
 		// capability - deny-by-default, which is the intended direction.
 		out = append(out, ScopeConstraint{
 			Dimension: ScopeOwner, Fields: []string{scope.OwnerField},
+		})
+	}
+	if scope.DepartmentField != "" && !session.HasGlobalScope(ScopeDepartment, doctype) {
+		value, alt := session.Department, session.HeadOf
+		if value == "" && len(alt) > 0 {
+			value, alt = alt[0], alt[1:] // a head with no department of their own
+		}
+		out = append(out, ScopeConstraint{
+			Dimension: ScopeDepartment, Fields: []string{scope.DepartmentField},
+			Value: value, Alt: alt, AllowMissing: !scope.DepartmentMandatory,
 		})
 	}
 	return out, true
@@ -666,6 +695,12 @@ func SessionStoreFromContext(ctx context.Context) string {
 // it, so an ordinary request pays nothing.
 func ResolveSessionScope(tenantID, doctype string, session SessionScope) (SessionScope, error) {
 	scope, known := ScopeForDoctype(doctype)
+	if known && scope.DepartmentField != "" {
+		var err error
+		if session, err = resolveDepartmentScope(tenantID, session); err != nil {
+			return session, err
+		}
+	}
 	if known && scope.SelfField != "" && teamModeApplies(tenantID, doctype, session) {
 		session.TeamMode = true // 170.26
 	}

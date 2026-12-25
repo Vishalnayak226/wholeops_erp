@@ -536,3 +536,11 @@ R1037	store-sales-vs-usual	Store sales vs the usual weekday	Sales & POS
 R9065	needs-attention-today	Needs attention today	MIS & Management
 R9066	guide-to-improve	Guide: What To Improve	Admin
 R9067	guide-coverage	Guide: Coverage By Module	Admin
+R9068	where-work-waits	Where work waits	Admin
+R2063	company-requisitions	Company requisitions by department	Procurement
+R2064	company-po-register	Company use PO register	Procurement
+R2065	company-receipts	Company receipts	Procurement
+R2066	company-spend	Company spend by department and account	Procurement
+R2067	company-budget	Department budget against actual	Procurement
+R2068	company-assets	Assets by department and custodian	Procurement
+R2069	company-depreciation	Depreciation by department	Procurement

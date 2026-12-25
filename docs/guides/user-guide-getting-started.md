@@ -157,7 +157,7 @@ It also keeps the screen itself, the way an app on a phone does (item 513). The 
 | **OMS** | Home (§9A) · Orders (§9A) · Pending Orders · On hold · Unsent answers (§9A.8) · Channels · Online selling (§9A.17) · Returns, then two groups that each open beside it: **Fulfilment** (Pick (§9A.9) · Pack (§9A.10) · Ship · Make manifest · Manifests · On the way (§9A.11) · Store pickup (§9A.11a)) · **Settlements & freight** (Settlements · Settlement reconciliation (§9A.12) · Carrier claims · Freight invoices (§9A.12a)). OMS's own configuration — channel connectors, SKU mapping, bundles and its lists — is **Setup → OMS → OMS settings** (§9A.13). |
 | **CRM** | Home · Customers · Worklist · Pipeline · Inbox, then three groups: **Marketing** (Segments · Templates · Campaigns · Journeys · Messages · Ready to send) · **Service** (Tickets · Feedback · Service desk · Service Tickets) · **Loyalty** (Customer Points · Tiers · Points Movement · Coupon use · Campaign results · Generate coupons · Coupons · Referrals), then Settings |
 | **Reports** | **Home** (live figures), then one entry per area — Sales, Procurement, Inventory, WMS, OMS, CRM, Finance, Manufacturing, PIM, HR and the rest. Point at an area and its reports open beside it (§9). **Schedules** is last. |
-| **Procurement** | Three groups, one per buying stage: **Plan & source** (Purchase Requisitions · Re-order · RFQ / Quotes · Contracts) · **Orders** (Purchase Order (§6) · Company use POs · Purchase to Store · Service Entry · Product Photos) · **Receiving** (ASN · Gate Entry · **Goods Receipt** · **Purchase Return** (§6.5)), then Vendors · Progress (654.1) |
+| **Procurement** | Four groups. One per buying stage: **Plan & source** (Purchase Requisitions · Re-order · RFQ / Quotes · Contracts) · **Orders** (Purchase Order (§6) · Purchase to Store · Service Entry · Product Photos) · **Receiving** (ASN · Gate Entry · **Goods Receipt** · **Purchase Return** (§6.5)); and **Company buying** (Company buying Home · Company requisitions · Company use POs · Company receipts · Company re-order · Company reports) (§6.7, 646.9). Then Vendors · Progress (654.1) |
 | **Inventory** | Home (§5.3) · Stock on Hand (§5) · Inventory Ledger (§5.4), then four groups: **Transfers** (Stock Movement (§7) · Allocation · Stock Requests · Requests to Fulfil) (654.2) · **Planning** (Planning · Planning Proposals · Planning Runs · Planning Readiness · Planning Policies · Planning Events · Forecast Overrides) · **Adjust & issue** (Stock Adjustment (§5.5) · MRP Change (§5.6) · Material Issue · Delivery Challans) · **Locations** (Move Stock · Stock Locations · Locations by Store · Locations by Transaction), then Sticker Printing (§7A) |
 | **WMS** | Home · Labour plan · Labour standards · Warehouse Billing, then three groups that each open beside it: **Inbound** (Appointment Calendar · Dock Doors · Yard Board · Trailers · RF Receiving · Putaway · Cross-Dock Plans) · **Storage & Control** (Bin · Bin Conditions · Bin Generator · LPN / Cartons / Pallets · Look up an LPN · Bin Replenishment · Location Movement · Cycle Count · ABC count plan · Count lines · RF Lot & Serial · Holds · Place Hold · Hold Release Requests) · **Outbound** (Waves · Wave / Batch Picking · Mobile Picking · Sortation / Put-Wall · Loading) |
 | **HRM** | Home (expense claim counts) · My Requests · Attendance · Leave · Shift Roster, then three groups: **Payroll** (Payroll · Payroll Export · Tax & Benefits · PF ECR · Form 24Q · Salary arrears · Loans/Advances) · **Onboarding** (New joiner · Onboarding/Offboarding · Accept offer · Login from onboarding) · **Performance** (Appraisals · Calibration · Rating spread · Training), then Grievances · People analytics · Certificates expiring · Expenses |
@@ -449,7 +449,12 @@ Your administrator can switch codes off for the company (**Configuration ▸ Nav
 | Buying | `PCON` | Purchase Contracts |
 | Buying | `PST` | Purchase to Store |
 | Buying | `SES` | Service Entry |
+| Buying | `CBH` | Company buying Home |
+| Buying | `CRQ` | Company requisitions |
 | Buying | `CPO` | Company use POs |
+| Buying | `CGR` | Company receipts |
+| Buying | `CRO` | Company re-order |
+| Buying | `CBR` | Company reports |
 | Buying | `PHO` | Product Photos |
 | Buying | `ASN` | Advance Shipment Notice |
 | Buying | `GE` | Gate Entry |

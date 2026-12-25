@@ -14,19 +14,25 @@ func TestPurchaseRequisitionAutoNumberAndDescriptionCatalogue(t *testing.T) {
 	db.InitDB(testConnStr())
 	const description = "__test_pr_handler_catalogue__ toner cartridge"
 	const location = "__TEST_PR_HANDLER_LOCATION__"
+	// 646.1: a requisition's department must be on the Department list.
+	const department = "__TEST_PR_HANDLER_DEPT__"
 	cleanup := func() {
 		_, _ = db.DB.Exec("DELETE FROM tenant_default.documents WHERE doctype = 'PurchaseRequisition' AND data->>'description' = $1", description)
 		_, _ = db.DB.Exec("DELETE FROM tenant_default.documents WHERE doctype = 'PurchaseRequisitionDescription' AND data->>'description' = $1", description)
 		_, _ = db.DB.Exec("DELETE FROM tenant_default.sequence_counters WHERE doc_type = 'PR' AND store_code = $1", location)
+		_, _ = db.DB.Exec("DELETE FROM tenant_default.documents WHERE id = $1", department)
 	}
 	cleanup()
 	defer cleanup()
+	if _, err := db.DB.Exec(`INSERT INTO tenant_default.documents (id, doctype, data, status, created_by) VALUES ($1, 'Department', '{"code":"__TEST_PR_HANDLER_DEPT__","name":"Test PR handler department","status":"Active"}', 'Active', 'admin')`, department); err != nil {
+		t.Fatalf("seed department: %v", err)
+	}
 
 	payload, _ := json.Marshal(map[string]interface{}{
 		"code":         "requester-supplied-number-must-not-win",
 		"description":  description,
 		"quantity":     2,
-		"department":   "Admin",
+		"department":   department,
 		"total_amount": 2500,
 		"status":       "Draft",
 	})

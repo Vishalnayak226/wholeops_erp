@@ -6,6 +6,7 @@
 // the job worker's bill. Each line shows Sent | Accepted | Rejected | Loss |
 // Still out, in qty and weight.
 const Q = new URL(import.meta.url).search;
+const { rowActions } = await import('./row-actions.js' + Q);
 const esc = (s) => escapeHTMLText(String(s ?? ''));
 const num = (v) => Number(v) || 0;
 const fmt = (v) => formatNumber(num(v));
@@ -56,7 +57,7 @@ export async function renderJobWorkTab(container) {
         · <strong>still out ${fmt(open(b))}</strong>${(b.out_w || []).some(Boolean) ? ` · net / fine wt out ${openW(b, 1)} / ${openW(b, 2)}` : ''}</div></div>`).join('');
   };
   list.innerHTML = `${txn.txnListBar(jwList, page, [['all', 'All orders'], ['send', 'To send'], ['out', 'With job workers'], ['exceptions', 'Exceptions']])}
-    <div class="table-wrapper"><table><thead><tr><th>Order</th><th>Job worker</th><th>Lines</th><th>Due back</th><th>Status</th><th></th></tr></thead>
+    <div class="table-wrapper"><table><thead><tr><th>Order</th><th>Job worker</th><th>Lines</th><th>Due back</th><th>Status</th><th class="row-actions-cell"></th></tr></thead>
     <tbody>${shown.length ? shown.map(d => {
       const late = isOut(d) && d.due_date && d.due_date < today;
       const statSoon = isOut(d) && d.statutory_due && d.statutory_due <= soon;
@@ -66,11 +67,13 @@ export async function renderJobWorkTab(container) {
         <td>${lineRows(d)}</td>
         <td>${esc(d.due_date || '')}${late ? ' <span class="badge badge-danger">overdue</span>' : ''}${d.statutory_due ? `<div class="text-muted s-6cb285" title="ITC-04: inputs back within a year, capital goods within three">Statutory: ${esc(d.statutory_due)}${statSoon ? ' ⚠' : ''}</div>` : ''}</td>
         <td><span class="badge ${badge[d.status] || 'badge-secondary'}">${esc(d.status)}</span>${num(d.processing_charges) ? `<div class="text-muted s-6cb285">Charges ${formatMoney(d.processing_charges)}</div>` : ''}</td>
-        <td class="s-86abda">${d.status === 'Draft' || d.status === 'Challan Pending' ? `<button type="button" class="action-btn" data-jw-act="send" data-id="${esc(d.id)}">Send</button> ` : ''}
-          ${isOut(d) && bal.length ? `<button type="button" class="action-btn" data-jw-act="receive" data-id="${esc(d.id)}">Receive</button> ` : ''}
-          ${d.status === 'Sent' && !d.challan_id ? `<button type="button" class="action-btn" data-jw-act="legacy" data-id="${esc(d.id)}" title="Sent before job work lines: receive the output in one go">Receive</button> ` : ''}
-          ${bal.some(b => b.accepted > 0) ? `<button type="button" class="action-btn" data-jw-act="charge" data-id="${esc(d.id)}">Book bill</button> ` : ''}
-          ${d.challan_id ? `<button type="button" class="action-btn" data-jw-act="print" data-id="${esc(d.id)}">Print challan</button>` : ''}</td></tr>`;
+        <td class="po-row-actions row-actions-cell">${rowActions([
+          (d.status === 'Draft' || d.status === 'Challan Pending') && { label: 'Send', attrs: `data-jw-act="send" data-id="${esc(d.id)}"` },
+          isOut(d) && bal.length > 0 && { label: 'Receive', attrs: `data-jw-act="receive" data-id="${esc(d.id)}"` },
+          d.status === 'Sent' && !d.challan_id && { label: 'Receive', title: 'Sent before job work lines: receive the output in one go', attrs: `data-jw-act="legacy" data-id="${esc(d.id)}"` },
+          bal.some(b => b.accepted > 0) && { label: 'Book bill', attrs: `data-jw-act="charge" data-id="${esc(d.id)}"` },
+          d.challan_id && { label: 'Print challan', attrs: `data-jw-act="print" data-id="${esc(d.id)}"` },
+        ])}</td></tr>`;
     }).join('') : `<tr><td colspan="6" class="s-b4fdf8">${jwList.view !== 'all' || jwList.q ? 'Nothing here in this view.' : 'No job work yet.'}</td></tr>`}</tbody></table></div>
     <div data-jw-pane class="s-d6f2af"></div>`;
 

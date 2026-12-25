@@ -51,7 +51,9 @@ func handleRefundVendorAdvance(w http.ResponseWriter, r *http.Request) {
 		Reference string  `json:"reference"`
 		Date      string  `json:"date"`
 	}
-	_ = json.NewDecoder(r.Body).Decode(&req)
+	if !decodeOptionalBody(w, r, r.Body, &req) {
+		return
+	}
 	res, err := engines.RefundVendorAdvance(r.Header.Get("Resolved-Tenant-ID"), r.Header.Get("Resolved-User-ID"), r.PathValue("id"), req.Amount, req.Reference, strings.TrimSpace(req.Date))
 	if err != nil {
 		writeEngineError(w, r, err, http.StatusUnprocessableEntity)

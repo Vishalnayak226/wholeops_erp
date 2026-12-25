@@ -73,6 +73,8 @@ adoptCss('view-pickers-css', `
 .hsn-rate-note { flex-basis: 100%; color: var(--warning-strong); }
 /* Stage 80.1: the record form's named sections (Item). */
 #dynamic-modal-body .form-section { grid-column: 1 / -1; border-top: 1px solid var(--border-color); padding-top: 12px; }
+/* 659.3: a group whose every box is hidden (an offer type's) goes too. */
+.form-section[data-fields]:not(:has(> .form-section-grid > .form-group:not([hidden]):not(.hidden))) { display: none; }
 #dynamic-modal-body .form-section:first-of-type { border-top: 0; padding-top: 0; }
 .form-section > summary { display: flex; align-items: center; gap: 8px; cursor: pointer; list-style: none; font-size: 13.5px; font-weight: 700; color: var(--text-main); margin-bottom: 12px; }
 .form-section > summary::-webkit-details-marker { display: none; }
@@ -1176,8 +1178,75 @@ const FORM_SECTIONS = {
     { title: 'Barcode and label', closed: true, fields: ['barcode_generate_at', 'barcode_per_receipt_date', 'gtin', 'sticker_template'] },
     { title: 'Handling and storage', closed: true, fields: ['weight', 'volume', 'is_catch_weight', 'temperature_class', 'hazmat_class', 'country_of_origin', 'skip_cycle_count'] },
     { title: 'Selling and accounting', closed: true, fields: ['commercial_class', 'free_with', 'sellability', 'bill_mode', 'capture_method', 'consumption_method', 'stock_tracking', 'valuation', 'accounting_treatment', 'expense_account'] }
+  ],
+  // 659.3: the other long forms, asked in the order the person filling them thinks.
+  Customer: [
+    { title: 'Contact', fields: ['code', 'name', 'phone', 'phone_country', 'email', 'status'] },
+    { title: 'Address', fields: ['address', 'address_line2', 'city', 'state', 'state_code', 'pincode'] },
+    { title: 'Tax', fields: ['gstin', 'pan'] },
+    { title: 'Selling terms', fields: ['customer_group', 'price_list_code', 'payment_term', 'credit_limit', 'credit_stop', 'bill_to_customer', 'one_time'] },
+    { title: 'Personal', closed: true, fields: ['date_of_birth', 'date_of_anniversary', 'gender', 'sizes', 'preferred_store', 'preferred_salesman', 'tags'] },
+    { title: 'Agrees to offers', closed: true, fields: ['consent_sms', 'consent_whatsapp', 'consent_email', 'consent_updated_at', 'consent_source'] },
+    { title: 'Loyalty', closed: true, fields: ['loyalty_tier', 'loyalty_points', 'loyalty_blocked', 'loyalty_block_reason', 'loyalty_blocked_by', 'loyalty_blocked_at'] },
+    { title: 'Brands and invoices', closed: true, fields: ['allowed_brands', 'brand_restriction', 'brand_restriction_from', 'brand_restriction_to', 'summary_invoice', 'group_by_place_of_supply', 'group_by_customer_po'] },
+    { title: 'Walk-in and links', closed: true, fields: ['walk_in', 'walk_in_store', 'merged_into', 'clevertap_segments'] }
+  ],
+  Vendor: [
+    { title: 'Contact', fields: ['code', 'name', 'contact_phone', 'contact_email', 'vendor_group', 'status', 'hold'] },
+    { title: 'Address', fields: ['address', 'address_line2', 'city', 'state', 'state_code', 'pincode'] },
+    { title: 'Tax', fields: ['gstin', 'pan', 'msme', 'tds_section', 'itc'] },
+    { title: 'Bank and terms', fields: ['bank_account_number', 'bank_ifsc', 'payment_term', 'credit_limit', 'freight_terms'] },
+    { title: 'Document checks', closed: true, fields: ['onboarding_status', 'doc_gstin_checked', 'doc_pan_checked', 'doc_bank_proof_checked', 'vendor_link_trusted'] },
+    { title: 'Receiving', closed: true, fields: ['bill_weight_tolerance_g'] }
+  ],
+  Location: [
+    { title: 'Basics', fields: ['code', 'name', 'type', 'legal_entity', 'status', 'sellable', 'short_code', 'cost_center', 'parent', 'level', 'facility_code', 'store_cluster'] },
+    { title: 'Address and contact', fields: ['address', 'address_line2', 'city', 'state', 'region', 'state_code', 'pincode', 'contact_phone', 'email', 'manager'] },
+    { title: 'Selling', closed: true, fields: ['salesman_mode', 'upi_id', 'items_not_sold_here', 'items_not_stocked_here', 'lost_sales_capture'] },
+    { title: 'Online orders', closed: true, fields: ['ship_online', 'ship_channels', 'ship_daily_cap', 'ship_priority'] },
+    { title: 'Stock transfers', closed: true, fields: ['auto_request_stock', 'transfer_fill_policy', 'transfer_min_fill_pct'] }
+  ],
+  Offer: [
+    { title: 'Offer', fields: ['name', 'offer_type', 'scope', 'scope_value', 'status'] },
+    { title: 'What they get', fields: ['discount_pct', 'discount_amount', 'offer_price', 'buy_qty', 'get_qty', 'get_discount_pct', 'get_list', 'bundle_qty', 'bundle_price', 'slabs', 'combo_lists', 'gift_item', 'gift_qty', 'bonus_basis', 'bonus_points', 'bonus_spend_step', 'max_discount_amount'] },
+    { title: 'When', fields: ['valid_from', 'valid_to', 'days', 'hour_from', 'hour_to'] },
+    { title: 'Where and who', closed: true, fields: ['stores', 'customer_tier', 'customer_tag', 'coupon_code'] },
+    { title: 'Limits', closed: true, fields: ['min_bill_amount', 'min_qty', 'exclude_list', 'max_uses', 'max_uses_per_customer', 'priority', 'stackable'] }
+  ],
+  Employee: [
+    { title: 'Basics', fields: ['code', 'name', 'department', 'designation', 'position', 'location', 'reporting_manager', 'manager', 'user_id', 'status'] },
+    { title: 'Job', fields: ['date_of_joining', 'date_of_exit', 'grade', 'cost_rate', 'work_state'] },
+    { title: 'Bank and tax', fields: ['bank_account_no', 'bank_ifsc', 'pan', 'uan', 'tax_regime', 'tax_declared_deductions'] }
+  ],
+  LegalEntity: [
+    { title: 'Company', fields: ['code', 'name', 'trade_name', 'gstin', 'status'] },
+    { title: 'Address and contact', fields: ['address', 'address_line2', 'city', 'state', 'state_code', 'pincode', 'contact_phone', 'email'] },
+    { title: 'Bank', fields: ['bank_name', 'bank_account', 'bank_ifsc'] },
+    { title: 'Print', fields: ['logo', 'print_terms'] }
+  ],
+  ServiceTicket: [
+    { title: 'Problem', fields: ['code', 'customer', 'description', 'priority', 'status'] },
+    { title: 'Who and when', fields: ['assigned_to', 'respond_by_date', 'resolve_by_date', 'store', 'channel'] },
+    { title: 'Bill, asset and contract', closed: true, fields: ['bill_id', 'asset', 'service_contract_id'] },
+    { title: 'Progress', closed: true, fields: ['waiting_on', 'kb_article', 'resolution_notes', 'cancellation_reason', 'first_response_due', 'first_response_at', 'resolve_due', 'resolved_at', 'sla_escalated_at', 'escalated_to'] }
+  ],
+  Voucher: [
+    { title: 'Coupon', fields: ['code', 'discount_type', 'discount_value', 'max_discount', 'min_bill', 'status'] },
+    { title: 'When and where', fields: ['valid_from', 'expiry_date', 'channel'] },
+    { title: 'Limits', closed: true, fields: ['max_uses', 'uses_per_customer', 'customer_id', 'not_with_offers', 'stores', 'cities', 'brands', 'categories'] }
   ]
 };
+
+// 659.3: boxes only the server writes (a merge, a consent stamp, a loyalty
+// block, a synced segment). A new record has none yet, so New does not ask.
+const SYSTEM_FILLED_FIELDS = {
+  Customer: ['merged_into', 'clevertap_segments', 'consent_updated_at', 'consent_source', 'loyalty_blocked_by', 'loyalty_blocked_at'],
+  Item: ['merged_into'],
+  ServiceTicket: ['cancellation_reason', 'first_response_due', 'first_response_at', 'resolve_due', 'resolved_at', 'sla_escalated_at', 'escalated_to']
+};
+function isSystemFilledField(doctype, name) {
+  return (SYSTEM_FILLED_FIELDS[doctype] || []).includes(name) || isDerivedCompanionField(name) || isStateCodeFieldName(name);
+}
 
 // A closed section still opens on its own when it holds something to see:
 // a required box, or (editing) a value other than blank / the item type's.
@@ -1190,9 +1259,10 @@ function groupFormSections(body, doctype, record) {
     if (!groups.length) return null;
     const section = document.createElement('details');
     section.className = 'form-section';
+    section.dataset.fields = '';
     const set = groups.some(g => [...g.querySelectorAll('[name]')].some(el => {
       const v = record ? record[el.name] : undefined;
-      return el.required || (v !== undefined && v !== null && v !== '' && v !== false && v !== 'Item type default');
+      return el.required || (v !== undefined && v !== null && v !== '' && v !== false && v !== 'No' && v !== 'Item type default');
     }));
     section.open = !closed || set;
     section.innerHTML = `<summary>${escapeHTMLText(title)}</summary><div class="form-section-grid"></div>`;
@@ -1200,9 +1270,12 @@ function groupFormSections(body, doctype, record) {
     return section;
   };
   const sections = plan.map(s => make(s.title, s.fields.map(groupOf).filter(Boolean), s.closed));
-  const rest = [...body.querySelectorAll(':scope > .form-group')].filter(g => !placed.has(g) && !g.classList.contains('form-group-wide'));
-  sections.splice(4, 0, make('More details', rest, false));
+  const reason = body.querySelector('#doc-edit-reason')?.closest('.form-group'); // asked last, under every group
+  const rest = [...body.querySelectorAll(':scope > .form-group')].filter(g => !placed.has(g) && g !== reason && !g.classList.contains('form-group-wide'));
+  const firstClosed = plan.findIndex(s => s.closed);
+  sections.splice(firstClosed < 0 ? plan.length : firstClosed, 0, make('More details', rest, false));
   sections.filter(Boolean).forEach(s => body.appendChild(s));
+  if (reason) body.appendChild(reason);
   // Browser validation cannot point at a box inside a closed section.
   if (!body.dataset.sectionHook) {
     body.dataset.sectionHook = '1';
@@ -1811,5 +1884,5 @@ export function linkMissIn(form) {
 
 export { openDatePicker, closeDatePicker, openQuickCreateDialog, openCustomerForm, attachSmartHSNPicker, wireAttributeDefForm, attachFieldSuggestList,
   isStateFieldName, isStateCodeFieldName, buildStateSelect, fieldChecksumOK, fillStateFromTaxId, taxIdLabel,
-  loadMasterCodeSeries, masterCodeSetupRow, readMasterCodeFormat, groupFormSections, attachVariantOptionsEditor, openLineUpload, parseLineCSV,
+  loadMasterCodeSeries, masterCodeSetupRow, readMasterCodeFormat, groupFormSections, isSystemFilledField, attachVariantOptionsEditor, openLineUpload, parseLineCSV,
   wireLocationCostCenter, wireLocationRegion, wireNewLocationDefaults, wireLocationCodeEdit, changeLocationCodeBeforeSave };

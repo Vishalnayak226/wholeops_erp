@@ -5,6 +5,7 @@ import (
 	"errors"
 	"strings"
 	"testing"
+	"time"
 	"wholeops_erp/db"
 )
 
@@ -263,7 +264,56 @@ func TestStage89ItemMasterAskedOnce(t *testing.T) {
 		t.Errorf("code not typed right: %q", c)
 	}
 	req.Confirm = "box89"
-	res, err := ApplyTreatmentCorrection(tenantID, "system", "admin", RoleSuperAdmin, req)
+	// 660.9: a sale commits while the correction waits for the stock row; the
+	// reviewed value is no longer true, so nothing posts.
+	type applied struct {
+		res *TreatmentApplyResult
+		err error
+	}
+	apply := func(out chan<- applied) {
+		r, e := ApplyTreatmentCorrection(tenantID, "system", "admin", RoleSuperAdmin, req)
+		out <- applied{r, e}
+	}
+	sale, err := db.DB.Begin()
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer sale.Rollback()
+	if _, err := sale.Exec("UPDATE "+schemaName+".inventory_availability SET on_hand = on_hand - 1 WHERE sku = 'BOX89' AND location_code = $1", loc); err != nil {
+		t.Fatal(err)
+	}
+	waiting := make(chan applied, 1)
+	go apply(waiting)
+	time.Sleep(1500 * time.Millisecond)
+	if err := sale.Commit(); err != nil {
+		t.Fatal(err)
+	}
+	if got := <-waiting; code(got.err) != "MASTER-0895" {
+		t.Errorf("a sale during the correction: %+v %v, want MASTER-0895", got.res, got.err)
+	}
+	if _, err := db.DB.Exec("UPDATE "+schemaName+".inventory_availability SET on_hand = on_hand + 1 WHERE sku = 'BOX89' AND location_code = $1", loc); err != nil {
+		t.Fatal(err)
+	}
+	// Four clicks at once: one applies, the others are refused.
+	clicks := make(chan applied, 4)
+	for i := 0; i < 4; i++ {
+		go apply(clicks)
+	}
+	var res *TreatmentApplyResult
+	for i := 0; i < 4; i++ {
+		got := <-clicks
+		if got.err == nil {
+			if res != nil {
+				t.Errorf("the correction applied twice: %s and %s", res.ID, got.res.ID)
+			}
+			res = got.res
+		} else if c := code(got.err); c != "MASTER-0893" && c != "MASTER-0895" {
+			t.Errorf("a repeat click: %v", got.err)
+		}
+	}
+	if res == nil {
+		t.Fatal("none of the four clicks applied")
+	}
 	if err != nil || res.Status != "Applied" {
 		t.Fatalf("apply a: %+v %v", res, err)
 	}

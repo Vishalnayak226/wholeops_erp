@@ -68,12 +68,69 @@ func poSeriesKey(kind string) string {
 }
 
 // validateKindDocument is the ValidateDocument hook: a PurchaseOrder is checked
-// by the status it is being saved with.
+// by the status it is being saved with; a receipt, return or bill takes its
+// PO's type (646.3).
 func validateKindDocument(tenantID, doctype string, doc map[string]interface{}) error {
+	if err := keepBudgetStampHonest(tenantID, doctype, doc); err != nil { // 646.8
+		return err
+	}
 	if doctype != "PurchaseOrder" {
+		inheritPOKind(tenantID, doctype, doc)
 		return nil
 	}
+	if err := preparePODepartment(tenantID, doc); err != nil { // 646.4
+		return err
+	}
 	return validatePOKindLines(tenantID, strField(doc, "status"), doc)
+}
+
+// Item 646.3 (ask 646, "seuqnce of po grn and to everything"): a Company use
+// purchase is numbered in its own series end to end - requisition CPR, PO CPO
+// (618.1), receipt CGRN and return CPRT - and its receipts, returns and bills
+// carry the PO's type, so reports can keep company buying apart from trading.
+// The type is read from the PO every time, never typed, so it cannot drift.
+
+// companyUseSeries maps a purchase series to its Company use twin.
+var companyUseSeries = map[string]string{"PR": "CPR", "PO": "CPO", "GRN": "CGRN", "PRT": "CPRT"}
+
+// companyUseSeriesKey is the series a document of this type draws from.
+func companyUseSeriesKey(base, kind string) string {
+	if normalPOKind(kind) == poKindCompanyUse {
+		if twin, ok := companyUseSeries[base]; ok {
+			return twin
+		}
+	}
+	return base
+}
+
+// poKindTakers are the documents that take their PO's type.
+var poKindTakers = map[string]bool{"GRN": true, "PurchaseReturn": true, "VendorInvoice": true}
+
+// inheritPOKind writes the PO's type on a receipt, return or bill: Company use
+// is stamped, anything else clears a stale stamp. A document with no PO (goods
+// before a PO, a hand-made bill) is left as it is.
+func inheritPOKind(tenantID, doctype string, doc map[string]interface{}) {
+	if !poKindTakers[doctype] || doc == nil {
+		return
+	}
+	poRef := strings.TrimSpace(strField(doc, "po_id"))
+	if poRef == "" {
+		if grnRef := strings.TrimSpace(strField(doc, "grn_id")); grnRef != "" && doctype != "GRN" {
+			poRef = strings.TrimSpace(sourceDocumentStore(tenantID, "GRN", grnRef, "po_id"))
+		}
+	}
+	if poRef == "" {
+		return
+	}
+	if normalPOKind(sourceDocumentStore(tenantID, "PurchaseOrder", poRef, "po_kind")) == poKindCompanyUse {
+		doc["po_kind"] = poKindCompanyUse
+		if dept := sourceDocumentStore(tenantID, "PurchaseOrder", poRef, "department"); dept != "" { // 646.4
+			doc["department"] = dept
+		}
+	} else if _, stamped := doc["po_kind"]; stamped {
+		delete(doc, "po_kind")
+		delete(doc, "department")
+	}
 }
 
 // validatePOKindLines refuses a line that does not fit the PO's type, on a new

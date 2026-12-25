@@ -3,6 +3,7 @@
 // (renderInventoryView hands over here). Stock on Hand stays the plain
 // inventory view; Stock Movement is the transfer screen.
 const Q = new URL(import.meta.url).search;
+const { rowActions } = await import('./row-actions.js' + Q);
 const esc = (s) => escapeHTMLText(String(s ?? ''));
 const num = (v) => Number(v) || 0;
 const fmtQty = (v) => formatNumber(num(v));
@@ -759,7 +760,7 @@ async function renderChallans(container) {
   list.className = 'table-panel';
   list.style.padding = '16px 20px';
   list.innerHTML = `${txn.txnListBar(dcList, page, [['all', 'All challans'], ['open', 'Open returns'], ['soon', 'Due back in 7 days'], ['exceptions', 'Exceptions'], ['ewb', 'E-way bill needed']])}
-    <div class="table-wrapper"><table><thead><tr><th>Challan</th><th>Purpose / party</th><th>Store</th><th>Items</th><th class="num">Value</th><th>Expected back</th><th>Status</th><th></th></tr></thead>
+    <div class="table-wrapper"><table><thead><tr><th>Challan</th><th>Purpose / party</th><th>Store</th><th>Items</th><th class="num">Value</th><th>Expected back</th><th>Status</th><th class="row-actions-cell"></th></tr></thead>
     <tbody>${shown.length ? shown.map(d => {
       const ls = parse(d.items);
       const o = open(d);
@@ -771,10 +772,13 @@ async function renderChallans(container) {
         <td class="num">${formatMoney(d.amount)}</td>
         <td>${esc(due(d))}${late ? ' <span class="badge badge-danger">overdue</span>' : ''}</td>
         <td><span class="badge ${badge[d.status] || 'badge-secondary'}">${esc(d.status)}</span>${d.ewb_required === 'Yes' ? ' <span class="badge badge-warning" title="E-way bill needed">EWB</span>' : ''}</td>
-        <td class="s-86abda">${d.status === 'Approved' ? `<button type="button" class="action-btn" data-dc-act="dispatch" data-id="${esc(d.id)}">Dispatch</button> ` : ''}
-          ${out(d) && d.returnable !== false && o > 0 ? `<button type="button" class="action-btn" data-dc-act="return" data-id="${esc(d.id)}">Receive return</button> <button type="button" class="action-btn" data-dc-act="writeoff" data-id="${esc(d.id)}">Write off</button> ` : ''}
-          ${['Draft', 'Pending Approval', 'Approved'].includes(d.status) ? `<button type="button" class="action-btn action-btn-danger" data-dc-act="cancel" data-id="${esc(d.id)}">Cancel</button> ` : ''}
-          ${d.status !== 'Draft' && d.status !== 'Cancelled' ? `<button type="button" class="action-btn" data-dc-act="print" data-id="${esc(d.id)}">Print</button>` : ''}</td></tr>`;
+        <td class="po-row-actions row-actions-cell">${rowActions([
+          d.status === 'Approved' && { label: 'Dispatch', attrs: `data-dc-act="dispatch" data-id="${esc(d.id)}"` },
+          out(d) && d.returnable !== false && o > 0 && { label: 'Receive return', attrs: `data-dc-act="return" data-id="${esc(d.id)}"` },
+          d.status !== 'Draft' && d.status !== 'Cancelled' && { label: 'Print', attrs: `data-dc-act="print" data-id="${esc(d.id)}"` },
+          out(d) && d.returnable !== false && o > 0 && { label: 'Write off', danger: true, attrs: `data-dc-act="writeoff" data-id="${esc(d.id)}"` },
+          ['Draft', 'Pending Approval', 'Approved'].includes(d.status) && { label: 'Cancel', danger: true, attrs: `data-dc-act="cancel" data-id="${esc(d.id)}"` },
+        ])}</td></tr>`;
     }).join('') : `<tr><td colspan="8" class="s-b4fdf8">${dcList.view !== 'all' || dcList.q ? 'Nothing here in this view.' : 'No delivery challans yet.'}</td></tr>`}</tbody></table></div>
     <div data-dc-pane class="s-d6f2af"></div>`;
 

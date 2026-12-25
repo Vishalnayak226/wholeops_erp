@@ -19,9 +19,11 @@
 // attributes>'}, with optional danger, title and effect. effect is the
 // few words that say what a click that changes records does (370.8: Post,
 // Cancel, Refund, Delete): a second line in the menu, the tooltip on a plain
-// button. A falsy item is skipped; a menu of one item is drawn as a plain
-// button. Styles: shell-steady.css
-// (.row-menu) and styles.css (.account-popover-item, the user menu's rows).
+// button. cls is a plain button's class when it is not action-btn. A falsy
+// item is skipped; a menu of one item is drawn as a plain button, unless the
+// item says more: true (a rare or long action on a list with many columns,
+// which stays behind "⋯"). Styles:
+// shell-steady.css (.row-menu) and styles.css (.account-popover-item, the user menu's rows).
 
 const esc = s => window.escapeHTMLText(String(s ?? ''));
 const POPOVER = typeof HTMLElement !== 'undefined' && Object.prototype.hasOwnProperty.call(HTMLElement.prototype, 'popover');
@@ -36,17 +38,24 @@ function itemAttrs(item) {
 }
 
 function plainButton(item) {
-  return `<button type="button" class="action-btn${item.danger ? ' action-btn-danger' : ''}"${item.title || item.effect ? ` title="${esc(item.title || item.effect)}"` : ''} ${itemAttrs(item)}>${esc(item.label)}</button>`;
+  return `<button type="button" class="${item.cls || 'action-btn'}${item.danger ? ' action-btn-danger' : ''}"${item.title || item.effect ? ` title="${esc(item.title || item.effect)}"` : ''} ${itemAttrs(item)}>${esc(item.label)}</button>`;
 }
 
 export function rowMenu(items) {
   const list = (items || []).filter(Boolean);
   if (!list.length) return '';
-  if (list.length === 1 || !POPOVER) return list.map(plainButton).join('');
+  if ((list.length === 1 && !list[0].more) || !POPOVER) return list.map(plainButton).join('');
   const id = `${prefix}-${++seq}`;
   return `<button type="button" class="action-btn row-menu-btn" popovertarget="${id}" aria-haspopup="menu" aria-label="More actions" title="More actions">⋯</button>`
     + `<div id="${id}" popover="auto" class="row-menu" role="menu">${list.map(item =>
       `<button type="button" role="menuitem" class="account-popover-item row-menu-item${item.danger ? ' account-popover-item-danger' : ''}"${item.title ? ` title="${esc(item.title)}"` : ''} ${itemAttrs(item)}>${esc(item.label)}${item.effect ? `<span class="row-menu-effect">${esc(item.effect)}</span>` : ''}</button>`).join('')}</div>`;
+}
+
+// 659.1: a row's whole set of actions - the next step (the first `shown`)
+// as buttons, the rest behind "⋯". Put it in a td.po-row-actions.row-actions-cell.
+export function rowActions(items, shown = 1) {
+  const list = (items || []).filter(Boolean);
+  return [...list.slice(0, shown).map(plainButton), rowMenu(list.slice(shown))].filter(Boolean).join(' ');
 }
 
 // Place an open menu under its "⋯" button, right edges lined up; above it

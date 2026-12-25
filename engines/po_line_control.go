@@ -672,7 +672,7 @@ func init() {
 			{Key: "due_qty", Label: "Due qty"}, {Key: "pending", Label: "Still to come"}, {Key: "confirmation_no", Label: "Vendor confirmation"},
 			{Key: "confirmation_date", Label: "Confirmed on"}},
 		Run: func(tenantID string, p map[string]string) ([]map[string]interface{}, error) {
-			return POOverdueLines(tenantID, p["as_of"])
+			return poOverdueLines(tenantID, p["as_of"], buyingTypeSQL("data", p)) // 646.5
 		}, StoreKey: "-"})
 }
 
@@ -680,6 +680,11 @@ func init() {
 // expected delivery date) due before asOf (blank = today) that have not come in.
 // What was accepted fills the earliest instalments first.
 func POOverdueLines(tenantID, asOf string) ([]map[string]interface{}, error) {
+	return poOverdueLines(tenantID, asOf, "")
+}
+
+// poOverdueLines is the same over the POs andSQL keeps ("AND ..." on data).
+func poOverdueLines(tenantID, asOf, andSQL string) ([]map[string]interface{}, error) {
 	if strings.TrimSpace(asOf) == "" {
 		asOf = BusinessToday()
 	}
@@ -692,7 +697,7 @@ func POOverdueLines(tenantID, asOf string) ([]map[string]interface{}, error) {
 		return nil, err
 	}
 	rows, err := db.DB.Query(fmt.Sprintf(`SELECT id, data FROM %s.documents
-		WHERE doctype = 'PurchaseOrder' AND status = 'Approved' AND deleted_at IS NULL ORDER BY created_at, id`, schema))
+		WHERE doctype = 'PurchaseOrder' AND status = 'Approved' AND deleted_at IS NULL%s ORDER BY created_at, id`, schema, andSQL))
 	if err != nil {
 		return nil, err
 	}

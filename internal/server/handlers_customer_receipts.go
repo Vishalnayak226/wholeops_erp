@@ -47,7 +47,9 @@ func handleCancelSalesInvoice(w http.ResponseWriter, r *http.Request) {
 	var body struct {
 		Reason string `json:"reason"`
 	}
-	_ = json.NewDecoder(r.Body).Decode(&body)
+	if !decodeOptionalBody(w, r, r.Body, &body) {
+		return
+	}
 	id := r.PathValue("id")
 	if err := engines.CancelSalesInvoice(r.Header.Get("Resolved-Tenant-ID"), id, r.Header.Get("Resolved-User-ID"), body.Reason); err != nil {
 		writeEngineError(w, r, err, http.StatusUnprocessableEntity)

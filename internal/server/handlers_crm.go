@@ -108,6 +108,10 @@ func handleVerifySecureLoyaltyRedemption(w http.ResponseWriter, r *http.Request)
 }
 
 func handleLoyaltyTierRules(w http.ResponseWriter, r *http.Request) {
+	// 660.11: every signed-in user reads the tiers; a manager changes them.
+	if r.Method != http.MethodGet && !requireStoreManager(w, r) {
+		return
+	}
 	tenantID := r.Header.Get("Resolved-Tenant-ID")
 	switch r.Method {
 	case http.MethodGet:

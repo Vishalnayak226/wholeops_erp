@@ -55,6 +55,7 @@ var suggestFieldSources = map[string]string{
 	"owner":                "user",
 	"assigned_to":          "user",
 	"user_id":              "user",
+	"head_user":            "user", // 646.1: a department's head
 	"account_code":         "account",
 	"gl_account":           "account",
 	"gl_account_code":      "account",

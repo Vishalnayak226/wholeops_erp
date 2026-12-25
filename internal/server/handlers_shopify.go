@@ -128,7 +128,7 @@ func handleShopifySettings(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	var s engines.ShopifySettings
-	if err := json.NewDecoder(r.Body).Decode(&s); err != nil {
+	if err := decodeFilledBody(r.Body, &s); err != nil {
 		writeAPIErrorGeneric(w, r, http.StatusUnprocessableEntity, "Invalid request payload")
 		return
 	}
@@ -156,7 +156,9 @@ func handleShopifyAction(w http.ResponseWriter, r *http.Request) {
 		SyncCodes bool     `json:"sync_codes"`
 		Segments  []string `json:"segments"`
 	}
-	_ = json.NewDecoder(r.Body).Decode(&req)
+	if !decodeOptionalBody(w, r, r.Body, &req) {
+		return
+	}
 	ctx, cancel := shopifyCtx(r)
 	defer cancel()
 	var out interface{}

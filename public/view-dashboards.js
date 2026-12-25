@@ -814,8 +814,8 @@ const tileRead = async url => {
   if (r && !r.ok && r.status < 500) throw DENIED;
   return r && r.ok ? r : null;
 };
-const docCount = (doctype, field) => async v => {
-  const r = await tileRead(`/api/v1/doc/${doctype}?${field}=${encodeURIComponent(v)}&limit=1&count=true`);
+const docCount = (doctype, field, also = '') => async v => {
+  const r = await tileRead(`/api/v1/doc/${doctype}?${field}=${encodeURIComponent(v)}&limit=1&count=true${also}`);
   return r && (Number(r.headers.get('X-Total-Count')) || 0);
 };
 const HOME_TODAY = [
@@ -826,7 +826,7 @@ const HOME_TODAY = [
     return { val: formatMoney(t.sales || 0), note: `${formatNumber(t.bills || 0)} bill${t.bills === 1 ? '' : 's'}` };
   } },
   { menu: 'menu-purchase-orders', label: 'POs to receive', link: 'purchase-orders?show=receive', get: async () => {
-    const n = await Promise.all(['Approved', 'Partially Received'].map(docCount('PurchaseOrder', 'status')));
+    const n = await Promise.all(['Approved', 'Partially Received'].map(docCount('PurchaseOrder', 'status', '&po_kind__not=Company%20use'))); // 646.5: as the list it opens
     return n.includes(null) ? null : { val: formatNumber(n[0] + n[1]) };
   } },
   { menu: 'menu-grn', label: 'GRNs to price', link: 'grn?tab=price', get: async () => {
@@ -913,14 +913,18 @@ export async function mountHomeExtras(host) {
   }
   const res = await apiFetch('/api/v1/dashboards/home').catch(() => null);
   const data = res && res.ok ? await res.json() : null;
-  if (!data || !data.dashboard) return;
+  if (data && data.dashboard) await mountDashboard(host, data.dashboard, true);
+}
+
+// mountDashboard draws one dashboard inside another page: a role's home on
+// Home, or the ready-made one a module opens on (Company buying, 646.7).
+export async function mountDashboard(host, cd, titled = false) {
   await loadMeta();
-  const cd = data.dashboard;
   const f = { range: 'mtd', ...(cd.filters || {}) };
   const slot = host.appendChild(document.createElement('div'));
   slot.className = 'table-panel';
   slot.style.cssText = 'padding:16px 20px;margin-bottom:20px;';
-  slot.innerHTML = `<div class="dash-bar"><h2 class="card-title s-116966">${esc(cd.name)}</h2>
+  slot.innerHTML = `<div class="dash-bar">${titled ? `<h2 class="card-title s-116966">${esc(cd.name)}</h2>` : ''}
     <div class="dash-actions"><button type="button" class="btn btn-outline btn-sm" id="home-dash-open">Open in Dashboards</button></div></div>
     <div class="dash-grid">${cd.widgets.map((w, i) => widgetBox(w, i, false).replace(/<button[^>]*data-dash-(csv|xlsx)[^>]*>[^<]*<\/button>/g, '')).join('')}</div>`;
   slot.querySelector('#home-dash-open').addEventListener('click', () => { sessionStorage.setItem('erp_open_dashboard', cd.id); setActiveMenu('menu-reports'); renderView('reports:dashboards'); });

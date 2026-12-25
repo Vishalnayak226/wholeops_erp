@@ -108,8 +108,13 @@ func loadInboxApprovalFacts(schema, userID string, pending []map[string]interfac
 }
 
 // requiredRole is requiredApproverRoleFor with the slab read from the batch:
-// a PO takes a matching routing rule, anything else the amount bands.
+// a PO takes a matching routing rule, anything else the amount bands; then a
+// department's head where the rule or a Company use request names one (646.2).
 func (b *inboxApprovalBatch) requiredRole(tenantID, doctype string, data map[string]interface{}, amount float64) string {
+	return departmentApprover(tenantID, doctype, data, b.ruleRole(tenantID, doctype, data, amount))
+}
+
+func (b *inboxApprovalBatch) ruleRole(tenantID, doctype string, data map[string]interface{}, amount float64) string {
 	if doctype == "PurchaseOrder" {
 		if r := matchPORoutingRule(tenantID, data, amount); r != nil {
 			return r.Role

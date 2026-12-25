@@ -12,6 +12,7 @@
 // checklist, parts, hours and notes.
 //
 // BLD-041: native ES module loaded with import() by the Manufacturing view.
+const { rowActions } = await import('./row-actions.js' + new URL(import.meta.url).search);
 const { txnPagedSection, txnRestorePane, txnDone } = await import('./txn-screen.js' + new URL(import.meta.url).search);
 
 const scarMod = await import('./view-quality-scar.js' + new URL(import.meta.url).search);
@@ -291,12 +292,14 @@ async function renderCertificates(container) {
   const list = document.createElement('div');
   list.className = 'table-panel';
   list.innerHTML = coas.length === 0 ? '<p class="s-a63e81">No certificates yet.</p>' : `<div class="s-987eb2"><table>
-    <thead><tr><th>Certificate</th><th>Item</th><th>Lot</th><th>Plan</th><th>Result</th><th>Status</th><th></th></tr></thead>
+    <thead><tr><th>Certificate</th><th>Item</th><th>Lot</th><th>Plan</th><th>Result</th><th>Status</th><th class="row-actions-cell"></th></tr></thead>
     <tbody>${coas.map(c => `<tr><td class="s-355794">${copyableCell(c.code || c.id, c.code || c.id)}</td><td>${esc(c.item)}</td><td>${esc(c.batch_no)}</td><td>${esc(c.inspection_plan || '')}</td>
       <td>${resultBadge(c.overall_result)}</td><td><span class="badge ${c.status === 'Released' ? 'badge-success' : c.status === 'Rejected' ? 'badge-danger' : 'badge-secondary'}">${esc(c.status)}</span></td>
-      <td><button class="action-btn" data-coa-act="results" data-id="${esc(c.id)}">Results</button>
-        ${c.status === 'Draft' && c.overall_result === 'Pass' ? `<button class="action-btn" data-coa-act="release" data-id="${esc(c.id)}">Release</button>` : ''}
-        ${c.status === 'Draft' ? `<button class="action-btn" data-coa-act="reject" data-id="${esc(c.id)}">Reject</button>` : ''}</td></tr>
+      <td class="po-row-actions row-actions-cell">${rowActions([
+        c.status === 'Draft' && c.overall_result === 'Pass' && { label: 'Release', attrs: `data-coa-act="release" data-id="${esc(c.id)}"` },
+        { label: 'Results', attrs: `data-coa-act="results" data-id="${esc(c.id)}"` },
+        c.status === 'Draft' && { label: 'Reject', danger: true, attrs: `data-coa-act="reject" data-id="${esc(c.id)}"` },
+      ])}</td></tr>
       <tr class="hidden" id="coa-detail-${esc(c.id)}"><td colspan="7"></td></tr>`).join('')}</tbody></table></div>`;
 
   const form = document.createElement('div');

@@ -347,7 +347,10 @@ func ExplainAccess(tenantID, role, doctype string) (AccessExplanation, error) {
 	if doctype != "" {
 		out.StoredLevel = stored[doctype].String()
 		out.Fields = ExplainSensitiveFields(tenantID, role, doctype)
-		constraints, known := ScopeConstraints(doctype, SessionScope{Role: role})
+		// 646.1: resolved, so a role that reads purchase orders is shown seeing
+		// every department's requisitions, as it does.
+		session, _ := ResolveSessionScope(tenantID, doctype, SessionScope{Role: role})
+		constraints, known := ScopeConstraints(doctype, session)
 		if !known {
 			out.ScopeReasons = append(out.ScopeReasons,
 				"not in the scope registry - the legacy location filter applies")

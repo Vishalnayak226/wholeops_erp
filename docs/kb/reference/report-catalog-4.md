@@ -2,7 +2,7 @@
 title: Report catalog (part 4)
 section: Reference
 order: 23
-summary: Reports in OMS to Quality, continued from the report catalog.
+summary: Reports in OMS to Procurement, continued from the report catalog.
 audience: store manager, finance, category manager, admin
 last_verified: 2026-09-10
 owner: documentation-maintainer
@@ -21,17 +21,15 @@ screens: [reports]
 # Report catalog (part 4)
 
 This page continues the [report catalog](report-catalog.md), which lists
-every category and explains how to run a report. It holds **112** reports, from
-OMS to Quality.
+every category and explains how to run a report. It holds **88** reports, from
+OMS to Procurement.
 
 ## Contents
 
 - [OMS](#oms) - 27 reports
 - [PIM](#pim) - 9 reports
 - [PIM / PIMS](#pim-pims) - 16 reports
-- [Procurement](#procurement) - 29 reports
-- [Procurement & GRN](#procurement-grn) - 27 reports
-- [Quality](#quality) - 4 reports
+- [Procurement](#procurement) - 36 reports
 
 ## OMS
 
@@ -660,6 +658,18 @@ OMS to Quality.
 
 ## Procurement
 
+### R2068 Assets by department and custodian
+
+**Report id:** `company-assets`
+
+**Parameters:**
+
+- **Department** (`department`) - link, optional, one of: Department
+
+**Columns:** Department · Custodian · Assets · Cost *(sensitive)* · Depreciation *(sensitive)* · Net block *(sensitive)*
+
+**Drill-down:** yes - a row's **View Details** opens the transactions behind it.
+
 ### R2060 Back orders
 
 **Report id:** `backorder-list`
@@ -669,6 +679,91 @@ OMS to Quality.
 - **Location** (`location_code`) - text, optional
 
 **Columns:** SKU · Item · Location · Waiting · Orders · Oldest · In stock · Inward · On PO · In transit · To buy
+
+**Drill-down:** no.
+
+### R2065 Company receipts
+
+**Report id:** `company-receipts`
+
+**Parameters:**
+
+- **From** (`from`) - date, optional
+- **To** (`to`) - date, optional
+- **Department** (`department`) - link, optional, one of: Department
+
+**Columns:** Receipt · Date · PO · Department · Vendor · Store · Status · Accepted · Value *(sensitive)*
+
+**Drill-down:** no.
+
+### R2063 Company requisitions by department
+
+**Report id:** `company-requisitions`
+
+**Parameters:**
+
+- **From** (`from`) - date, optional
+- **To** (`to`) - date, optional
+- **Department** (`department`) - link, optional, one of: Department
+- **Status (optional)** (`status`) - select, optional, one of: Draft,Pending Approval,Approved,Converted,Rejected
+
+**Columns:** Department · Status · Requests · Amount *(sensitive)* · Oldest · Days
+
+**Drill-down:** yes - a row's **View Details** opens the transactions behind it.
+
+### R2066 Company spend by department and account
+
+**Report id:** `company-spend`
+
+**Parameters:**
+
+- **Period (optional)** (`period`) - select, optional, one of: This month
+- **From** (`from`) - date, optional
+- **To** (`to`) - date, optional
+- **Department** (`department`) - link, optional, one of: Department
+
+**Columns:** Department · Account · Account name · Documents · Spent *(sensitive)*
+
+**Drill-down:** yes - a row's **View Details** opens the transactions behind it.
+
+### R2064 Company use PO register
+
+**Report id:** `company-po-register`
+
+**Parameters:**
+
+- **From** (`from`) - date, optional
+- **To** (`to`) - date, optional
+- **Department** (`department`) - link, optional, one of: Department
+
+**Columns:** PO · Date · Department · Vendor · Store · Status · Qty · Received · To come · Amount *(sensitive)* · Still to come *(sensitive)*
+
+**Drill-down:** no.
+
+### R2067 Department budget against actual
+
+**Report id:** `company-budget`
+
+**Parameters:**
+
+- **As on** (`as_on`) - date, optional
+- **Department** (`department`) - link, optional, one of: Department
+
+**Columns:** Department · Cost centre · Account · Account name · Period · Budget *(sensitive)* · Spent *(sensitive)* · On order *(sensitive)* · Left *(sensitive)* · Used %
+
+**Drill-down:** no.
+
+### R2069 Depreciation by department
+
+**Report id:** `company-depreciation`
+
+**Parameters:**
+
+- **From** (`from`) - date, optional
+- **To** (`to`) - date, optional
+- **Department** (`department`) - link, optional, one of: Department
+
+**Columns:** Department · Month · Assets · Depreciation *(sensitive)*
 
 **Drill-down:** no.
 
@@ -702,6 +797,7 @@ OMS to Quality.
 
 - **From** (`from`) - date, optional
 - **To** (`to`) - date, optional
+- **Type** (`po_kind`) - select, optional, one of: Trading,Company use,All
 
 **Columns:** When · GRN · Line · SKU · Step · Field · Was · Now · Why · By
 
@@ -724,7 +820,9 @@ OMS to Quality.
 
 **Report id:** `grn-register`
 
-**Parameters:** none - it runs as soon as you pick it.
+**Parameters:**
+
+- **Type** (`po_kind`) - select, optional, one of: Trading,Company use,All
 
 **Columns:** GRN ID · PO Reference · Item Lines · Status · Date
 
@@ -739,6 +837,7 @@ OMS to Quality.
 - **From** (`from`) - date, optional
 - **To** (`to`) - date, optional
 - **Vendor (blank = all)** (`vendor`) - text, optional
+- **Type** (`po_kind`) - select, optional, one of: Trading,Company use,All
 
 **Columns:** GRN · Child · Store · Vendor · Invoice No · PO · SKU · PO Qty · Received · Invoice Qty · GRN Qty · Rejected · Damaged · PO Price *(sensitive)* · Invoice Price *(sensitive)* · GRN Price *(sensitive)* · GST % · Old MRP · MRP · Batch · Step · Received · Posted
 
@@ -774,6 +873,7 @@ OMS to Quality.
 
 - **From** (`from`) - date, optional
 - **To** (`to`) - date, optional
+- **Type** (`po_kind`) - select, optional, one of: Trading,Company use,All
 
 **Columns:** Vendor · Receipts · Received · Accepted · Rejected · Damaged · Short of the invoice · Invoice difference · Rejected %
 
@@ -821,6 +921,7 @@ OMS to Quality.
 - **From** (`from`) - date, optional
 - **To** (`to`) - date, optional
 - **Vendor (blank = all)** (`vendor`) - text, optional
+- **Type** (`po_kind`) - select, optional, one of: Trading,Company use,All
 
 **Columns:** Month · Vendor · Receipts · Invoiced *(sensitive)* · Received and verified *(sensitive)* · Difference *(sensitive)* · Debit notes *(sensitive)* · Credit notes *(sensitive)* · Notes
 
@@ -830,7 +931,9 @@ OMS to Quality.
 
 **Report id:** `grn-receipt-timing`
 
-**Parameters:** none - it runs as soon as you pick it.
+**Parameters:**
+
+- **Type** (`po_kind`) - select, optional, one of: Trading,Company use,All
 
 **Columns:** Goods receipt · PO · Vendor · Expected · Received · Timing
 
@@ -873,6 +976,7 @@ OMS to Quality.
 **Parameters:**
 
 - **As of** (`as_of`) - date, optional
+- **Type** (`po_kind`) - select, optional, one of: Trading,Company use,All
 
 **Columns:** PO · PO id · Line · Vendor · Item · Name · Due · Days late · Due qty · Still to come · Vendor confirmation · Confirmed on
 
@@ -886,6 +990,7 @@ OMS to Quality.
 
 - **From** (`from`) - date, optional
 - **To** (`to`) - date, optional
+- **Type** (`po_kind`) - select, optional, one of: Trading,Company use,All
 
 **Columns:** PO · Vendor · Store · Status · Expected delivery · Days late · Payment term · Delivery terms · Freight paid by · Quote valid until · Amendments · Value
 
@@ -900,6 +1005,7 @@ OMS to Quality.
 - **From** (`from`) - date, optional
 - **To** (`to`) - date, optional
 - **Vendor (blank = all)** (`vendor`) - text, optional
+- **Type** (`po_kind`) - select, optional, one of: Trading,Company use,All
 
 **Columns:** Received · Vendor · PO · GRN · SKU · Qty · PO Price *(sensitive)* · GRN Price *(sensitive)* · Variance / unit *(sensitive)* · Variance % · Variance value *(sensitive)*
 
@@ -914,6 +1020,7 @@ OMS to Quality.
 - **From** (`from`) - date, optional
 - **To** (`to`) - date, optional
 - **Vendor (blank = all)** (`vendor`) - text, optional
+- **Type** (`po_kind`) - select, optional, one of: Trading,Company use,All
 
 **Columns:** Received · SKU · Vendor · GRN · Previous Price *(sensitive)* · Previous Vendor · New Price *(sensitive)* · Change % · Old MRP · New MRP
 
@@ -940,6 +1047,7 @@ OMS to Quality.
 - **From** (`from`) - date, optional
 - **To** (`to`) - date, optional
 - **Vendor (blank = all)** (`vendor`) - text, optional
+- **Type** (`po_kind`) - select, optional, one of: Trading,Company use,All
 
 **Columns:** What · Reason code · Reason · Vendor · Documents · Qty
 
@@ -965,6 +1073,7 @@ OMS to Quality.
 
 - **From** (`from`) - date, optional
 - **To** (`to`) - date, optional
+- **Type** (`po_kind`) - select, optional, one of: Trading,Company use,All
 
 **Columns:** Goods receipt · Received · Vendor · Store · Invoice no · Invoice date · Challan no · Challan date · LR / AWB · Vehicle · Transporter · Packages
 
@@ -1002,451 +1111,9 @@ OMS to Quality.
 - **From** (`from`) - date, optional
 - **To** (`to`) - date, optional
 - **Vendor** (`vendor`) - link, optional, one of: Vendor
+- **Type** (`po_kind`) - select, optional, one of: Trading,Company use,All
 
 **Columns:** Vendor · Orders · Receipts · On time · Fill rate · QC reject · Defects per million · Open SCARs · Price variance · Bills · Bill mismatches
-
-**Drill-down:** no.
-
-## Procurement & GRN
-
-### R2010 Cancelled PO Register
-
-**Report id:** `cat-cancelled-po-register`
-
-**Parameters:**
-
-- **From** (`from`) - date, optional
-- **To** (`to`) - date, optional
-- **Store** (`location`) - text, optional
-- **Status (optional)** (`status`) - select, optional, one of: ,Draft,Pending Approval,Approved,Partially Received,Received,Closed,Rejected,Cancelled
-
-**Columns:** PO Date · PO No · Vendor Name · PO Gross Value · Cancelled Qty · Reason · User Name · Approved By · Status
-
-**Drill-down:** no.
-
-### R2011 Expired PO Report
-
-**Report id:** `cat-expired-po-report`
-
-**Parameters:**
-
-- **From** (`from`) - date, optional
-- **To** (`to`) - date, optional
-- **Store** (`location`) - text, optional
-- **Status (optional)** (`status`) - select, optional, one of: ,Draft,Pending Approval,Approved,Partially Received,Received,Closed,Rejected,Cancelled
-
-**Columns:** PO Date · PO No · Vendor Name · Store Name · PO Qty · Received Qty · Pending Qty · PO Status · Remarks
-
-**Drill-down:** no.
-
-### R2024 GRN Barcode Generation Register
-
-**Report id:** `cat-grn-barcode-generation-register`
-
-**Parameters:**
-
-- **From** (`from`) - date, optional
-- **To** (`to`) - date, optional
-- **Store** (`location`) - text, optional
-
-**Columns:** GRN Date · GRN No · PO No · Vendor Name · Barcode · SKU · Design No · Combination ID · MRP · Purchase Price *(sensitive)* · Created By
-
-**Drill-down:** no.
-
-### R2023 GRN Cancelled Register
-
-**Report id:** `cat-grn-cancelled-register`
-
-**Parameters:**
-
-- **From** (`from`) - date, optional
-- **To** (`to`) - date, optional
-- **Store** (`location`) - text, optional
-- **Status (optional)** (`status`) - select, optional, one of: ,Draft,Pending Approval,Received,Approved,Posted,Cancelled
-
-**Columns:** GRN Date · GRN No · PO No · Vendor Name · Received Qty · Reason · User ID · User Name · Approved By · Status
-
-**Drill-down:** no.
-
-### R2021 GRN Itemwise Detail
-
-**Report id:** `cat-grn-itemwise-detail`
-
-**Parameters:**
-
-- **From** (`from`) - date, optional
-- **To** (`to`) - date, optional
-- **Store** (`location`) - text, optional
-- **Status (optional)** (`status`) - select, optional, one of: ,Draft,Pending Approval,Received,Approved,Posted,Cancelled
-
-**Columns:** GRN Date · GRN No · PO No · Vendor Code · Vendor Name · Vendor Invoice No · Item Code · Item Name · SKU · Barcode · Design No · Combination ID · Category Name · Received Qty · Accepted Qty · Rejected Qty · PO Rate · Invoice Rate · Silver Rate / Gram *(sensitive)* · Making Charge / Gram *(sensitive)* · Silver + Making Cost / Gram *(sensitive)* · Purchase Price *(sensitive)* · MRP · User Name · GRN Status
-
-**Drill-down:** no.
-
-### R2022 GRN PO / Invoice Variance
-
-**Report id:** `cat-grn-po-invoice-variance`
-
-**Parameters:**
-
-- **From** (`from`) - date, optional
-- **To** (`to`) - date, optional
-- **Store** (`location`) - text, optional
-- **Status (optional)** (`status`) - select, optional, one of: ,Draft,Pending Approval,Received,Approved,Posted,Cancelled
-
-**Columns:** GRN Date · GRN No · PO No · Vendor Invoice No · Vendor Name · Item Code · Item Name · PO Qty · Received Qty · Invoice Qty · PO Rate · Invoice Rate · Rate Variance · Amount Variance · Debit Note No · Credit Note No (Vendor)
-
-**Drill-down:** no.
-
-### R2025 GRN QC / Rejection Exception
-
-**Report id:** `cat-grn-qc-rejection-exception`
-
-**Parameters:**
-
-- **From** (`from`) - date, optional
-- **To** (`to`) - date, optional
-- **Store** (`location`) - text, optional
-- **Status (optional)** (`status`) - select, optional, one of: ,Draft,Pending Approval,Received,Approved,Posted,Cancelled
-
-**Columns:** GRN Date · GRN No · PO No · Vendor Name · Item Code · Item Name · SKU · Barcode · Design No · Combination ID · Category Name · Received Qty · Accepted Qty · Rejected Qty · Reason Code · Reason · Status · Created By
-
-**Drill-down:** no.
-
-### R2020 GRN Register
-
-**Report id:** `cat-grn-register`
-
-**Parameters:**
-
-- **From** (`from`) - date, optional
-- **To** (`to`) - date, optional
-- **Store** (`location`) - text, optional
-- **Status (optional)** (`status`) - select, optional, one of: ,Draft,Pending Approval,Received,Approved,Posted,Cancelled
-
-**Columns:** GRN Date · GRN No · PO No · Vendor Code · Vendor Name · Vendor Invoice No · Store Code · Store Name · Received Qty · Accepted Qty · Rejected Qty · GRN Status · Created By
-
-**Drill-down:** no.
-
-### R2027 GRN vs Vendor Invoice Reconciliation
-
-**Report id:** `cat-grn-vs-vendor-invoice-reconciliation`
-
-**Parameters:**
-
-- **From** (`from`) - date, optional
-- **To** (`to`) - date, optional
-- **Store** (`location`) - text, optional
-- **Status (optional)** (`status`) - select, optional, one of: ,Draft,Pending Approval,Received,Approved,Posted,Cancelled
-
-**Columns:** GRN Date · GRN No · PO No · Vendor Invoice No · Vendor Name · Item Code · Item Name · Received Qty · Invoice Qty · Purchase Price *(sensitive)* · Invoice Rate · Amount Variance · Status
-
-**Drill-down:** no.
-
-### R2009 PO Amendment History
-
-**Report id:** `cat-po-amendment-history`
-
-**Parameters:**
-
-- **From** (`from`) - date, optional
-- **To** (`to`) - date, optional
-
-**Columns:** PO No · PO Date · Amendment No · Amendment Reason · Field Changed · Old Value · New Value · User Name · Edited At · Approved By
-
-**Drill-down:** no.
-
-### R2008 PO Approval Pending Report
-
-**Report id:** `cat-po-approval-pending-report`
-
-**Parameters:**
-
-- **From** (`from`) - date, optional
-- **To** (`to`) - date, optional
-- **Store** (`location`) - text, optional
-- **Status (optional)** (`status`) - select, optional, one of: ,Draft,Pending Approval,Approved,Partially Received,Received,Closed,Rejected,Cancelled
-
-**Columns:** PO Date · PO No · Vendor Name · PO Gross Value · Approval Status · Created By · Approved By · Remarks
-
-**Drill-down:** no.
-
-### R2012 PO vs GRN Status
-
-**Report id:** `cat-po-vs-grn-status`
-
-**Parameters:**
-
-- **From** (`from`) - date, optional
-- **To** (`to`) - date, optional
-- **Store** (`location`) - text, optional
-- **Status (optional)** (`status`) - select, optional, one of: ,Draft,Pending Approval,Approved,Partially Received,Received,Closed,Rejected,Cancelled
-
-**Columns:** PO No · PO Date · Vendor Name · Item Code · Item Name · Design No · Combination ID · PO Qty · Received Qty · Pending Qty · GRN No · GRN Date · PO Status
-
-**Drill-down:** no.
-
-### R2005 Pending / Open PO Report
-
-**Report id:** `cat-pending-open-po-report`
-
-**Parameters:**
-
-- **From** (`from`) - date, optional
-- **To** (`to`) - date, optional
-- **Store** (`location`) - text, optional
-- **Status (optional)** (`status`) - select, optional, one of: ,Draft,Pending Approval,Approved,Partially Received,Received,Closed,Rejected,Cancelled
-
-**Columns:** PO Date · PO No · Vendor Code · Vendor Name · Store Code · Store Name · Item Code · Item Name · Design No · Combination ID · PO Qty · Received Qty · Pending Qty · PO Status
-
-**Drill-down:** no.
-
-### R2026 Pending GRN / Open Receipt
-
-**Report id:** `cat-pending-grn-open-receipt`
-
-**Parameters:**
-
-- **From** (`from`) - date, optional
-- **To** (`to`) - date, optional
-- **Store** (`location`) - text, optional
-- **Status (optional)** (`status`) - select, optional, one of: ,Draft,Pending Approval,Approved,Partially Received,Received,Closed,Rejected,Cancelled
-
-**Columns:** Receipt Note Date · Receipt Note No · PO No · Vendor Name · Item Code · Item Name · PO Qty · Received Qty · Pending Qty · Status
-
-**Drill-down:** no.
-
-### R2006 Pending PO with Image
-
-**Report id:** `cat-pending-po-with-image`
-
-**Parameters:**
-
-- **From** (`from`) - date, optional
-- **To** (`to`) - date, optional
-- **Store** (`location`) - text, optional
-- **Status (optional)** (`status`) - select, optional, one of: ,Draft,Pending Approval,Approved,Partially Received,Received,Closed,Rejected,Cancelled
-
-**Columns:** PO Date · PO No · Vendor Name · Design No · Item Name · Category Name · PO Qty · Received Qty · Pending Qty · Image URL · PO Status
-
-**Drill-down:** no.
-
-### R2007 Pending PO with Variant Image
-
-**Report id:** `cat-pending-po-with-variant-image`
-
-**Parameters:**
-
-- **From** (`from`) - date, optional
-- **To** (`to`) - date, optional
-- **Store** (`location`) - text, optional
-- **Status (optional)** (`status`) - select, optional, one of: ,Draft,Pending Approval,Approved,Partially Received,Received,Closed,Rejected,Cancelled
-
-**Columns:** PO Date · PO No · Vendor Name · Design No · Combination ID · SKU · Item Name · PO Qty · Received Qty · Pending Qty · Image URL · PO Status
-
-**Drill-down:** no.
-
-### R2015 Purchase Itemwise Detail
-
-**Report id:** `cat-purchase-itemwise-detail`
-
-**Parameters:**
-
-- **From** (`from`) - date, optional
-- **To** (`to`) - date, optional
-- **Store** (`location`) - text, optional
-- **Status (optional)** (`status`) - select, optional, one of: ,Draft,Pending Approval,Received,Approved,Posted,Cancelled
-
-**Columns:** GRN Date · GRN No · Vendor Code · Vendor Name · Vendor Invoice No · Item Code · Item Name · SKU · Barcode · Design No · Combination ID · Category Name · Received Qty · Accepted Qty · Rejected Qty · Purchase Price *(sensitive)* · Taxable Amount · GST % · GST Amount · Net Amount
-
-**Drill-down:** no.
-
-### R2004 Purchase Order Itemwise Detail
-
-**Report id:** `cat-purchase-order-itemwise-detail`
-
-**Parameters:**
-
-- **From** (`from`) - date, optional
-- **To** (`to`) - date, optional
-- **Store** (`location`) - text, optional
-- **Status (optional)** (`status`) - select, optional, one of: ,Draft,Pending Approval,Approved,Partially Received,Received,Closed,Rejected,Cancelled
-
-**Columns:** PO Date · PO No · Vendor Code · Vendor Name · Vendor GSTIN · Store Code · Store Name · Item Code · Item Name · SKU · Barcode · Design No · Combination ID · Category Name · HSN Code · PO Qty · PO Rate · PO Basic Value · GST % · PO GST Amount · PO Gross Value · Received Qty · Pending Qty · PO Status
-
-**Drill-down:** no.
-
-### R2003 Purchase Order Register
-
-**Report id:** `cat-purchase-order-register`
-
-**Parameters:**
-
-- **From** (`from`) - date, optional
-- **To** (`to`) - date, optional
-- **Store** (`location`) - text, optional
-- **Status (optional)** (`status`) - select, optional, one of: ,Draft,Pending Approval,Approved,Partially Received,Received,Closed,Rejected,Cancelled
-
-**Columns:** PO Date · PO No · Vendor Code · Vendor Name · Vendor GSTIN · Store Code · Store Name · PO Status · PO Qty · PO Basic Value · PO GST Amount · PO Gross Value · Received Qty · Pending Qty · Created By · Approved By
-
-**Drill-down:** no.
-
-### R2014 Purchase Register
-
-**Report id:** `cat-purchase-register`
-
-**Parameters:**
-
-- **From** (`from`) - date, optional
-- **To** (`to`) - date, optional
-- **Store** (`location`) - text, optional
-- **Status (optional)** (`status`) - select, optional, one of: ,Draft,Pending Approval,Received,Approved,Posted,Cancelled
-
-**Columns:** GRN Date · GRN No · Vendor Code · Vendor Name · Vendor GSTIN · Vendor Invoice No · Vendor Invoice Date · Taxable Amount · CGST Amount · SGST Amount · IGST Amount · Net Amount · Status
-
-**Drill-down:** no.
-
-### R2001 Purchase Requisition Register
-
-**Report id:** `cat-purchase-requisition-register`
-
-**Parameters:**
-
-- **From** (`from`) - date, optional
-- **To** (`to`) - date, optional
-
-**Columns:** Purchase Requisition No · Document Date · Store Code · Store Name · Item Code · Item Name · Category Name · Qty · Reason · Approval Status · Created By · Approved By
-
-**Drill-down:** no.
-
-### R2017 Purchase Return Itemwise Detail
-
-**Report id:** `cat-purchase-return-itemwise-detail`
-
-**Parameters:**
-
-- **From** (`from`) - date, optional
-- **To** (`to`) - date, optional
-- **Store** (`location`) - text, optional
-
-**Columns:** Document Date · Document No · Return From Outlet · Transaction Source Location · Transaction Destination Location · Vendor Code · Vendor Name · Item Code · Item Name · SKU · Barcode · Design No · Combination ID · Category Name · Qty · GRN No · Purchase Price *(sensitive)* · Taxable Amount · GST Amount · Net Amount · Reason
-
-**Drill-down:** no.
-
-### R2016 Purchase Return Register
-
-**Report id:** `cat-purchase-return-register`
-
-**Parameters:**
-
-- **From** (`from`) - date, optional
-- **To** (`to`) - date, optional
-- **Store** (`location`) - text, optional
-
-**Columns:** Document Date · Document No · Return From Outlet · Transaction Source Location · Transaction Destination Location · Vendor Code · Vendor Name · Qty · Taxable Amount · GST Amount · Net Amount · Debit Note No · Status
-
-**Drill-down:** no.
-
-### R2002 RFQ / Quotation Comparison
-
-**Report id:** `cat-rfq-quotation-comparison`
-
-**Parameters:**
-
-- **From** (`from`) - date, optional
-- **To** (`to`) - date, optional
-
-**Columns:** RFQ No · Document Date · Item Code · Item Name · Vendor Code · Vendor Name · Quotation No · PO Qty · PO Rate · Landed Cost *(sensitive)* · GST % · PO Gross Value · Status
-
-**Drill-down:** no.
-
-### R2019 Vendor Credit Note Register
-
-**Report id:** `cat-vendor-credit-note-register`
-
-**Parameters:**
-
-- **From** (`from`) - date, optional
-- **To** (`to`) - date, optional
-- **Store** (`location`) - text, optional
-
-**Columns:** Document Date · Credit Note No (Vendor) · Vendor Code · Vendor Name · GRN No · Vendor Invoice No · Taxable Amount · GST Amount · Net Amount · Reason · Status
-
-**Drill-down:** no.
-
-### R2018 Vendor Debit Note Register
-
-**Report id:** `cat-vendor-debit-note-register`
-
-**Parameters:**
-
-- **From** (`from`) - date, optional
-- **To** (`to`) - date, optional
-- **Store** (`location`) - text, optional
-
-**Columns:** Document Date · Debit Note No · Vendor Code · Vendor Name · GRN No · Vendor Invoice No · Taxable Amount · GST Amount · Net Amount · Reason · Status
-
-**Drill-down:** no.
-
-### R2013 Vendor Performance Summary
-
-**Report id:** `cat-vendor-performance-summary`
-
-**Parameters:**
-
-- **From** (`from`) - date, optional
-- **To** (`to`) - date, optional
-- **Store** (`location`) - text, optional
-- **Status (optional)** (`status`) - select, optional, one of: ,Draft,Pending Approval,Approved,Partially Received,Received,Closed,Rejected,Cancelled
-
-**Columns:** From Date · To Date · Vendor Code · Vendor Name · PO Qty · Received Qty · Rejected Qty · Pending Qty · Amount Variance · Status
-
-**Drill-down:** no.
-
-## Quality
-
-### R7970 AQL Sample Plan
-
-**Report id:** `aql-sample-plan`
-
-**Parameters:**
-
-- **Lot size** (`lot_size`) - text, **required**
-- **AQL** (`aql`) - select, optional, one of: 0.065,0.10,0.15,0.25,0.40,0.65,1.0,1.5,2.5,4.0,6.5
-
-**Columns:** Lot size · AQL · Code letter · Sample · Accept at · Reject at · Whole lot
-
-**Drill-down:** no.
-
-### R9060 Inspection lots
-
-**Report id:** `inspection-lots`
-
-**Parameters:** none - it runs as soon as you pick it.
-
-**Columns:** Lot · Receipt · Vendor · Item · Store · Qty · Sample · Asked by · Passed · Failed · Status
-
-**Drill-down:** no.
-
-### R9061 Inspections due by stock age
-
-**Report id:** `stock-age-inspections-due`
-
-**Parameters:** none - it runs as soon as you pick it.
-
-**Columns:** Inspection · Store · Rule · Age · Age from · Outcome · Markdown · Due · Days left · Status
-
-**Drill-down:** no.
-
-### R7971 Instruments due for calibration
-
-**Report id:** `calibration-due`
-
-**Parameters:**
-
-- **Show** (`show`) - select, optional, one of: Due and overdue,All
-
-**Columns:** Instrument · Name · Kept at · Last calibrated · Result · Next due · Days overdue · State
 
 **Drill-down:** no.
 

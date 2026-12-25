@@ -56,7 +56,9 @@ func handleChannelListingsLink(w http.ResponseWriter, r *http.Request) {
 	var req struct {
 		Refs []string `json:"refs"`
 	}
-	_ = json.NewDecoder(r.Body).Decode(&req)
+	if !decodeOptionalBody(w, r, r.Body, &req) {
+		return
+	}
 	linked, left, err := engines.CommitListingLinks(r.Header.Get("Resolved-Tenant-ID"), r.PathValue("channel"), r.Header.Get("Resolved-Username"), req.Refs)
 	if err != nil {
 		writeEngineError(w, r, err, http.StatusUnprocessableEntity)

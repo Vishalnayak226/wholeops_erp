@@ -72,12 +72,13 @@ func handleTransferAsset(w http.ResponseWriter, r *http.Request) {
 		AssetID      string `json:"asset_id"`
 		NewLocation  string `json:"new_location"`
 		NewCustodian string `json:"new_custodian"`
+		Department   string `json:"new_department"` // 646.4: blank keeps the asset's department
 	}
 	if err := json.NewDecoder(r.Body).Decode(&req); err != nil || req.AssetID == "" || req.NewLocation == "" {
 		writeAPIErrorGeneric(w, r, http.StatusUnprocessableEntity, "Fields 'asset_id' and 'new_location' are required")
 		return
 	}
-	if err := engines.TransferAsset(tenantID, req.AssetID, req.NewLocation, req.NewCustodian, username); err != nil {
+	if err := engines.TransferAssetTo(tenantID, req.AssetID, req.NewLocation, req.NewCustodian, req.Department, username); err != nil {
 		writeEngineError(w, r, err, http.StatusUnprocessableEntity)
 		return
 	}

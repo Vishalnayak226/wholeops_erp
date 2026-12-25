@@ -48,7 +48,7 @@ func birthdayCampaignMatches(schema, channel string, consentOnly bool) ([]campai
 	rows, err := db.DB.Query(fmt.Sprintf(`
 		SELECT cu.id, COALESCE(cu.data->>'name', '') FROM %s.documents cu
 		WHERE cu.doctype = 'Customer' AND cu.status = 'Active' AND cu.deleted_at IS NULL AND cu.data->>'date_of_birth' IS NOT NULL
-		  AND to_char((cu.data->>'date_of_birth')::date, 'MM-DD') = to_char(public.erp_today(), 'MM-DD')
+		  AND to_char(NULLIF(cu.data->>'date_of_birth', '')::date, 'MM-DD') = to_char(public.erp_today(), 'MM-DD')
 		  AND `+consent, schema))
 	if err != nil {
 		return nil, err

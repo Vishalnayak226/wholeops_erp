@@ -62,20 +62,21 @@ async function storeStock(store, skus) {
   return out;
 }
 
-async function renderReorderView(container) {
+// kindFixed is Company buying's own Re-order page (646.9): the type is not a choice there.
+async function renderReorderView(container, kindFixed = '') {
   let preset = null;
   try { preset = JSON.parse(sessionStorage.getItem('erp-reorder-preset') || 'null'); sessionStorage.removeItem('erp-reorder-preset'); } catch (_) { /* storage can be disabled */ }
   const store0 = (preset && preset.store) || (window.erpWorkingStore || {}).code || '';
 
   const screen = document.createElement('div');
   screen.id = 'reorder-screen';
-  screen.innerHTML = `<div class="txn-bar"><div class="txn-titlebox"><h1 class="page-title txn-title">Re-order</h1></div></div>
+  screen.innerHTML = `<div class="txn-bar"><div class="txn-titlebox"><h1 class="page-title txn-title">${kindFixed ? 'Company re-order' : 'Re-order'}</h1></div></div>
     <div class="table-panel">
       <div class="ro-head">
         <div class="form-group"><label class="form-label" for="ro-vendor">Vendor</label><input id="ro-vendor" class="form-input" autocomplete="off" value="${escapeHTMLText((preset && preset.vendor) || '')}"></div>
         <div class="form-group"><label class="form-label" for="ro-store">Store</label><input id="ro-store" class="form-input" autocomplete="off" value="${escapeHTMLText(store0)}"></div>
-        <div class="form-group"><label class="form-label" for="ro-kind">Type</label><select id="ro-kind" class="form-input">
-          <option value="">Goods</option><option value="${PO_COMPANY_USE}"${preset && preset.kind === PO_COMPANY_USE ? ' selected' : ''}>Company use</option></select></div>
+        <div class="form-group${kindFixed ? ' hidden' : ''}"><label class="form-label" for="ro-kind">Type</label><select id="ro-kind" class="form-input">
+          <option value="">Goods</option><option value="${PO_COMPANY_USE}"${(kindFixed || (preset && preset.kind)) === PO_COMPANY_USE ? ' selected' : ''}>Company use</option></select></div>
       </div>
       <div class="table-wrapper"><table><thead><tr><th><input type="checkbox" id="ro-all" aria-label="Tick all"></th><th>Item</th><th class="num">Available</th>
         <th class="num">Reorder at</th><th>Last PO</th><th class="num">Last qty</th><th class="num">Last rate</th><th class="num">Order qty</th></tr></thead>
@@ -153,4 +154,6 @@ async function renderReorderView(container) {
   if (vendorEl.value.trim()) load();
 }
 
-export { renderReorderView };
+const renderCompanyReorder = container => renderReorderView(container, PO_COMPANY_USE);
+
+export { renderReorderView, renderCompanyReorder };

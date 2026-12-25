@@ -153,6 +153,8 @@ Tax treatment needs no setting: a new item is **Taxable** unless someone chooses
 2. Give the reason and type the item code — the two confirmations. If the stock or cost moved since the review, you are asked to review again (`MASTER-0895`).
 3. It applies in one go: valuated stock leaving Inventory is Dr expense (or 1400 Fixed Assets) / Cr 1200 Inventory at moving-average cost; stock coming into Inventory is Dr 1200 / Cr the account it was expensed to, at the value per unit shown; an item that will keep no stock has its on-hand written off store by store. The moving-average cost is reset to match, and an **ItemTreatmentCorrection** record keeps who, why, the review as confirmed and the entries. Bills and receipts already posted are not changed.
 
+If the stock or its cost changed after the review (a sale in between, or a second click), nothing is posted and the screen asks you to review it again (`MASTER-0895`, `MASTER-0893`; item 660.9).
+
 With **A second admin approves item treatment corrections** on, step 3 sends it to **Approvals** instead; another admin approves it (the one who asked cannot — maker-checker) and it is applied then, on the stock of that moment.
 
 **Changing an item's UOM, price or tax later** does not rewrite its history: each Stock Ledger line keeps the UOM it was posted in and the unit cost it moved at. Till sales and sales invoices also keep the unit price. Sales invoices, goods receipts, purchase returns and invoiced customer returns also keep the tax rate (item 49.5.5b). **Reports → Inventory → Stock Ledger** shows them. Nothing to set up.

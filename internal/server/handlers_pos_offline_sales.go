@@ -290,7 +290,9 @@ func decideOfflineSale(w http.ResponseWriter, r *http.Request, validate bool) {
 		Reason string `json:"reason"`
 	}
 	if r.Body != nil {
-		_ = json.NewDecoder(r.Body).Decode(&req)
+		if !decodeOptionalBody(w, r, r.Body, &req) {
+			return
+		}
 	}
 	sale := loadOfflineSale(w, r)
 	if sale == nil {

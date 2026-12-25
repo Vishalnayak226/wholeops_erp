@@ -61,6 +61,9 @@ type DashboardDataset struct {
 	List  string `json:"list,omitempty"`
 	from  string // %[1]s is the client's schema
 	where string
+	// unless (646.5) narrows the rows until a widget filters or groups by the
+	// field it names: purchase tiles count trading only by default.
+	unless *datasetDefault
 	// stores are the expressions carrying the row's store code: a row is the
 	// viewer's when any of them is one of their stores.
 	stores []string
@@ -69,6 +72,16 @@ type DashboardDataset struct {
 	// their role may read, so one dataset serves every channel without
 	// showing a channel the viewer could not open.
 	parts []datasetPart
+}
+
+// datasetDefault is a dataset's standing filter and the field that lifts it.
+type datasetDefault struct{ field, where string }
+
+// buyingTypeDefault and buyingTypeField (646.5) are the purchase datasets'.
+var buyingTypeDefault = &datasetDefault{field: buyingTypeKey, where: `NOT (` + companyUseSQL("d.data") + `)`}
+
+func buyingTypeField() DatasetField {
+	return dsF(buyingTypeKey, "Type", "category", `CASE WHEN `+companyUseSQL("d.data")+` THEN '`+poKindCompanyUse+`' ELSE '`+buyingTypeTrading+`' END`)
 }
 
 // datasetPart is one source of a dataset made of parts: its SQL and the
@@ -233,12 +246,14 @@ var dashboardDatasets = []DashboardDataset{
 		from: `%[1]s.documents d` + dsLocationJoin("lo", `d.data->>'location'`) +
 			` LEFT JOIN %[1]s.documents ve ON ve.doctype = 'Vendor' AND ve.id = COALESCE(NULLIF(d.data->>'vendor_id', ''), d.data->>'vendor')`,
 		where:  `d.doctype = 'PurchaseOrder' AND d.deleted_at IS NULL`,
+		unless: buyingTypeDefault,
 		stores: []string{`d.data->>'location'`, `d.data->>'target_warehouse'`},
 		Fields: []DatasetField{
 			dsF("date", "Date", "date", `d.created_at`),
 			dsF("store", "Billing store", "category", dsStoreName("lo", `d.data->>'location'`)),
 			dsF("vendor", "Vendor", "category", `COALESCE(NULLIF(ve.data->>'name', ''), NULLIF(d.data->>'vendor', ''), '(none)')`),
 			dsF("status", "Status", "category", `COALESCE(NULLIF(d.status, ''), '(none)')`),
+			buyingTypeField(),
 			dsF("po_id", "Purchase order", "category", `d.id`),
 			dsMoney("value", "Order value", `COALESCE(NULLIF(d.data->>'grand_total', '')::numeric, `+dsNum(`d.data->>'total_amount'`)+`)`),
 		},
@@ -249,12 +264,14 @@ var dashboardDatasets = []DashboardDataset{
 		from: `%[1]s.documents d` + dsLocationJoin("lo", `d.data->>'location'`) +
 			` LEFT JOIN %[1]s.documents ve ON ve.doctype = 'Vendor' AND ve.id = d.data->>'vendor'`,
 		where:  `d.doctype = 'GRN' AND d.deleted_at IS NULL`,
+		unless: buyingTypeDefault,
 		stores: []string{`d.data->>'location'`},
 		Fields: []DatasetField{
 			dsF("date", "Date", "date", `d.created_at`),
 			dsF("store", "Store", "category", dsStoreName("lo", `d.data->>'location'`)),
 			dsF("vendor", "Vendor", "category", `COALESCE(NULLIF(ve.data->>'name', ''), NULLIF(d.data->>'vendor', ''), '(none)')`),
 			dsF("step", "Step", "category", `COALESCE(NULLIF(d.data->>'grn_step', ''), NULLIF(d.status, ''), '(none)')`),
+			buyingTypeField(),
 			dsF("grn_id", "Goods receipt", "category", `d.id`),
 			dsMoney("value", "Invoice value", dsNum(`d.data->>'vendor_invoice_amount'`)),
 		},
@@ -765,6 +782,18 @@ func runDatasetQuery(tenantID string, ds DashboardDataset, q DatasetQuery, limit
 	}
 
 	where := []string{expr(ds.where)}
+	if ds.unless != nil {
+		named := false
+		for _, g := range q.GroupBy {
+			named = named || g == ds.unless.field
+		}
+		for _, fi := range q.Filters {
+			named = named || fi.Field == ds.unless.field
+		}
+		if !named {
+			where = append(where, expr(ds.unless.where))
+		}
+	}
 	if limited {
 		if len(ds.stores) == 0 {
 			return res, datasetError(ds.Label + " has no store, so it shows for users of every store only")

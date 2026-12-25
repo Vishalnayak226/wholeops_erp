@@ -7,6 +7,7 @@
 // works out every amount and the GST; the total here is only a preview.
 
 const Q = new URL(import.meta.url).search;
+const { rowActions } = await import('./row-actions.js' + Q);
 const BASE = '/api/v1/platform/billing';
 const SCREEN = 'client-bills';
 const esc = (s) => escapeHTMLText(String(s ?? ''));
@@ -293,8 +294,11 @@ function drawBill(ctx, b) {
     </div>
     ${b.payments.length ? `<div class="table-wrapper"><table><thead><tr><th>Receipt no.</th><th>Date</th><th>Payment</th><th>Reference</th><th class="num">Amount</th><th></th></tr></thead><tbody>${b.payments.map(p => `<tr>
       <td class="nowrap">${esc(p.receipt_no)}</td><td>${esc(formatDay(p.paid_on))}</td><td>${esc(p.mode)}</td><td>${esc(p.reference || '—')}</td><td class="num">${formatMoney(p.amount)}</td>
-      <td class="nowrap"><button type="button" class="btn btn-outline btn-sm" data-cb="rprint" data-id="${p.id}">Print</button> <button type="button" class="btn btn-outline btn-sm" data-cb="rpdf" data-id="${p.id}">PDF</button>
-        ${p.status === 'received' ? `<button type="button" class="btn btn-ghost btn-sm" data-cb="rcancel" data-id="${p.id}">Cancel</button>` : `<span class="badge badge-secondary" title="${esc(p.cancel_reason)}">Cancelled</span>`}</td></tr>`).join('')}</tbody></table></div>` : ''}
+      <td class="po-row-actions row-actions-cell">${p.status === 'received' ? '' : `<span class="badge badge-secondary" title="${esc(p.cancel_reason)}">Cancelled</span> `}${rowActions([
+        { label: 'Print', attrs: `data-cb="rprint" data-id="${p.id}"` },
+        { label: 'PDF', attrs: `data-cb="rpdf" data-id="${p.id}"` },
+        p.status === 'received' && { label: 'Cancel', attrs: `data-cb="rcancel" data-id="${p.id}"`, danger: true },
+      ])}</td></tr>`).join('')}</tbody></table></div>` : ''}
     <div class="cb-preview" aria-label="Preview"></div></div>`;
   const q = (sel) => billPane.querySelector(sel);
   const changed = (bill, said) => { if (bill) { ctx.refreshList(); showToast(said, { variant: 'success' }); ctx.openBill(bill); } };

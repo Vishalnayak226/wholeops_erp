@@ -2184,6 +2184,8 @@ func (run *swRun) planApproval(t *swTable) []*swRow {
 		role := t.get(in, "Approved by")
 		if r, ok := known[swNorm(role)]; ok {
 			role = r
+		} else if swNorm(role) == swNorm(engines.DepartmentHeadApprover) {
+			role = engines.DepartmentHeadApprover // 646.2: the document's department head
 		} else if kept := swRuleRole(existing, doctype, role); kept != "" {
 			// A rule the release seeded may name a role the client has not
 			// made yet (346.9 POS Bill Cancel → Area Manager): keeping it is fine.

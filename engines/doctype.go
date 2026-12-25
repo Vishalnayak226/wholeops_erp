@@ -71,6 +71,10 @@ type FieldMeta struct {
 	// (engines/doctype_field_suggest.go, filled by the meta route only, so a
 	// save's ValidateDocument does not pay for it). The box stays free text.
 	SuggestFrom string `json:"suggest_from,omitempty"`
+	// Default (646.1) is what a new record's box starts with for this user -
+	// a requisition's department starts as the requester's own
+	// (OfferFieldDefaults, filled by the meta route only).
+	Default string `json:"default,omitempty"`
 	// ApprovalOnly lists status options only the approval flow may set; the
 	// meta handler fills it for an approval-gated doctype's status field.
 	ApprovalOnly []string `json:"approval_only,omitempty"`
@@ -201,7 +205,10 @@ func validateJSONTableValue(f FieldMeta, valStr string) error {
 		for _, c := range cols {
 			// A number column holds a JSON number, or a string that is one; a
 			// blank cell is left to the required check below.
-			if s, isStr := row[c.Key].(string); c.Type == "number" && isStr && strings.TrimSpace(s) != "" && !isPlainNumber(s) {
+			s, isStr := row[c.Key].(string)
+			_, isNum := row[c.Key].(float64)
+			// 660.2: a list, an object or true/false is no number either
+			if c.Type == "number" && row[c.Key] != nil && !isNum && (!isStr || (strings.TrimSpace(s) != "" && !isPlainNumber(s))) {
 				return &ValidationError{
 					Code:    "GLOBAL-0002",
 					SubFor:  f.Label,
@@ -227,6 +234,9 @@ func validateJSONTableValue(f FieldMeta, valStr string) error {
 // isPlainNumber reports whether s, trimmed, is one finite number and nothing
 // else - what every Number field and number line column must hold.
 func isPlainNumber(s string) bool {
+	if strings.ContainsAny(s, "xXpP_") { // 660.2: Go reads "0x1p4"; a report's ::numeric does not
+		return false
+	}
 	n, err := strconv.ParseFloat(strings.TrimSpace(s), 64)
 	return err == nil && !math.IsNaN(n) && !math.IsInf(n, 0)
 }
@@ -411,6 +421,10 @@ func GetDocTypes(tenantID string) ([]map[string]interface{}, error) {
 
 // SaveDocType registers a new doctype definition in doctype_meta
 func SaveDocType(tenantID string, name string, module string, docType string) error {
+	// 660.1: a blank name made a nameless record type in every list.
+	if strings.TrimSpace(name) == "" {
+		return &ValidationError{Code: "GLOBAL-0001", SubFor: "Name", Message: "Name is required"}
+	}
 	schema, err := db.GetTenantSchema(tenantID)
 	if err != nil {
 		return err
@@ -614,6 +628,9 @@ func validateDocumentWith(tenantID string, doctype string, docData map[string]in
 		applyDocumentCities(documentCountry(lk.country, docData), fields, docData)
 	}
 
+	if err := guardStoredShapes(doctype, fields, docData); err != nil { // 660.2
+		return err
+	}
 	for _, f := range fields {
 		val, exists := docData[f.Fieldname]
 		valStr := ""
@@ -695,7 +712,7 @@ func validateDocumentWith(tenantID string, doctype string, docData map[string]in
 		// 2. Type/Format check
 		if valStr != "" {
 			switch f.Fieldtype {
-			case "Number":
+			case "Number", "Currency": // 660.2: money took any text
 				// The whole value must be a number: Sscanf("%f") stopped at the
 				// first non-digit, so "12abc" used to pass.
 				if !isPlainNumber(valStr) {
@@ -1079,7 +1096,7 @@ func applyMasterIDCodeInvariant(isCreate bool, payload map[string]interface{}, i
 	if !hasCode {
 		return "", nil
 	}
-	code := strings.TrimSpace(fmt.Sprintf("%v", codeVal))
+	code := strings.TrimSpace(fmt.Sprintf("%v", plainIdentifier(codeVal)))
 	if code == "" {
 		return "", nil
 	}

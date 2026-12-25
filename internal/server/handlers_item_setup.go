@@ -71,7 +71,7 @@ func handleSaveItemFieldRules(w http.ResponseWriter, r *http.Request) {
 	var body struct {
 		Fields []engines.ItemFieldRule `json:"fields"`
 	}
-	if err := json.NewDecoder(r.Body).Decode(&body); err != nil {
+	if err := decodeFilledBody(r.Body, &body); err != nil {
 		writeAPIErrorGeneric(w, r, http.StatusBadRequest, "Invalid request body")
 		return
 	}

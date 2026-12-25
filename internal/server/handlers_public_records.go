@@ -149,7 +149,9 @@ func handlePublicRecordAction(action string) http.HandlerFunc {
 			var in struct {
 				Comment string `json:"comment"`
 			}
-			_ = json.NewDecoder(r.Body).Decode(&in)
+			if !decodeOptionalBody(w, r, r.Body, &in) {
+				return
+			}
 			decision := "Approved"
 			if action == "reject" {
 				decision = "Rejected"

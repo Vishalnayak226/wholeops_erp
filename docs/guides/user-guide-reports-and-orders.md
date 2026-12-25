@@ -100,6 +100,29 @@ Your company's own report catalog — the two report spreadsheets the ERP was se
 
 **Always complete.** Each row is written in the same step as the change: a change that fails leaves no row, and a change that is saved always has one. Rows cannot be edited, and are kept at least 8 years. The system's own bookkeeping (report runs, a notification's delivery, stock ledger lines) is not listed; the documents it belongs to are.
 
+### 9.1c Where work waits (661.1)
+
+**Reports → Admin → Where work waits** shows, for every module, how long records stay in each step and what is stuck there now. The step with the most waiting is on top.
+
+| Column | Shows |
+|---|---|
+| **Step** | Record type and status, for example *Purchase Order · Pending Approval* |
+| **Waiting now** | Records in that step at this moment, whatever dates you chose |
+| **Late** | Of those, how many have waited longer than **Slow days** |
+| **Longest wait (days)** | The oldest one's wait |
+| **Passed** | Times a record left the step in your dates |
+| **Usual days** / **Slow days** | Half left within the usual time; nine in ten within the slow time |
+| **Sent back** | Times it was rejected or returned to an earlier step |
+
+1. Open the report. With no dates it measures the last 90 days.
+2. Narrow it with **Module** or **Record type** if you want one area.
+3. On the top line, click **View Details**: the waiting records are listed, longest wait first (up to 500).
+4. Open those records and move them on.
+
+A step with blank **Usual days** and **Late** has no timed record in your dates to compare with. Finished statuses (*Closed*, *Paid*, *Rejected*, *Active* and the like) are not listed. A record older than the change history counts from its last save, so its real wait may be longer.
+
+**Who can run it:** the same roles as the Audit trail (§9.1b).
+
 ### 9.2 Custom dashboards — your own charts and numbers
 
 **Reports → Custom dashboards** lists the dashboards you made (**Yours**), the ones others shared with you (**Shared with you**) and nine **Ready-made** ones. Four are about sales: **All sales** (every channel together: net sales, bills and orders, average bill, units, returns, returns %, margin %, units per bill, by day and channel, by store, category and sub-channel, top items, brand by channel), **Store sales** (till bills: the same numbers plus top salesmen, sales by hour, walk-in and known customers, margin % by category), **Online sales** (online orders: by marketplace, returns % by marketplace, the store each order ships from) and **B2B sales** (invoices raised straight to a business: top customers, customers by store). The other four are **Stock** (stock value, units, items low or out, by store and category, slowest stock, units sold by category), **Buying** (purchase orders, ordered and received value, open orders by vendor, orders by status), **Customers** (new customers, new and repeat bills, points earned and used, customers by tier) and **Money** (cash and bank, owed by customers, owed to vendors, postings by account type, expenses by category). **Owner's day** (496.11) has two tables: **Store sales vs the usual weekday** (yesterday's sales, bills and average bill at each store against the same weekday of the last four weeks; a store 30% below or above its usual, or with no sales, is flagged and listed first) and **Needs attention today** (the task inbox's Today queues counted per store, with the oldest and a few examples). To get it every morning, **Copy** it, then **Email me this** → **Daily**. Click one to open it. You see a ready-made dashboard unless your administrator has kept it for some roles.

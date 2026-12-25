@@ -133,7 +133,9 @@ func handlePIMGenerateBarcode(w http.ResponseWriter, r *http.Request) {
 		ProductType string `json:"product_type"`
 	}
 	if r.Body != nil {
-		_ = json.NewDecoder(http.MaxBytesReader(w, r.Body, 4096)).Decode(&body) // empty or no body: the client's length
+		if !decodeOptionalBody(w, r, http.MaxBytesReader(w, r.Body, 4096), &body) { // empty or no body: the client's length
+			return
+		}
 	}
 	barcode, err := engines.GenerateItemBarcode(tenantID, body.Category, body.ProductType)
 	if err != nil {

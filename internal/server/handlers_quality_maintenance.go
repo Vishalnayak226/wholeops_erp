@@ -156,7 +156,9 @@ func handleCloseNonConformanceReport(w http.ResponseWriter, r *http.Request) {
 	var req struct {
 		ClosureEvidence string `json:"closure_evidence"`
 	}
-	_ = json.NewDecoder(r.Body).Decode(&req)
+	if !decodeOptionalBody(w, r, r.Body, &req) {
+		return
+	}
 	id := r.PathValue("id")
 	if !rfqAllowed(w, r, "NonConformanceReport", "update") {
 		return

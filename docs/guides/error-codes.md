@@ -9,7 +9,7 @@
 
 Every error dialog in the app shows a code like `GLOBAL-0001`. Look it up here.
 
-There are **1093** codes. Each row says what the user is shown, what to do about
+There are **1095** codes. Each row says what the user is shown, what to do about
 it, and how serious it is.
 
 **How to read an error dialog** - it has up to three lines: the *headline* (the
@@ -85,8 +85,8 @@ fix. See the [user guide, §12](user-guide-store-app-and-help.md#12-if-you-get-l
 - [Planning](#planning) - 1 codes
 - [Procurement](#procurement) - 1 codes
 - [Procurement / RFQ](#procurement--rfq) - 6 codes
-- [Purchase Order](#purchase-order) - 85 codes
-- [Purchase Requisition](#purchase-requisition) - 6 codes
+- [Purchase Order](#purchase-order) - 86 codes
+- [Purchase Requisition](#purchase-requisition) - 7 codes
 - [Purchase Return](#purchase-return) - 1 codes
 - [Purchase Return / RTV](#purchase-return--rtv) - 5 codes
 - [Quality](#quality) - 8 codes
@@ -962,7 +962,7 @@ fix. See the [user guide, §12](user-guide-store-app-and-help.md#12-if-you-get-l
 | `MASTER-0894` | Item treatment correction cannot be made as it stands | This correction cannot be made yet. | Do what the message lists first - release reserved or held stock, enter a value per unit, add the account, or create a new item where the change is not possible. | Medium | 422 |
 | `MASTER-0895` | Stock or cost changed between the impact preview and the confirmation | The stock or cost changed since you reviewed the impact. | Review the impact again and confirm the new figures. | Low | 409 |
 | `MASTER-0896` | MRP rule that cannot suggest an MRP | That MRP rule cannot be saved. | Choose its method and fill what it needs: a multiplier above 0; price bands written as 500=3, 2000=2.5, above=2; or a rate per gram above 0. | Low | 422 |
-| `MASTER-0931` | Department missing, not on the Department list, or Inactive | Pick the person's department from the list. | Choose an Active department. If it is not there yet, add it under Setup > Department first. | Low | 422 |
+| `MASTER-0931` | Department missing, not on the Department list, or Inactive | Pick the department from the list. | Choose an Active department. If it is not there yet, add it under Setup > Department first. | Low | 422 |
 | `MASTER-0932` | Department changed on a user who is linked to an employee | This user's department comes from their employee record. | Change the department on the employee (HR > Employees); the user follows it. | Low | 422 |
 | `MASTER-0975` | A reason code missing, inactive, of another action or outside its dates | Choose a reason from the list. | Pick one of the reasons offered. If none fits, ask an administrator to add one under Setup > Reason Codes for this action. | Low | 422 |
 | `MASTER-0990` | Old master codes renumbered without a backup from the last 24 hours | Renumbering old codes needs a backup from the last 24 hours. | Wait for the nightly backup (02:00) or ask the operator to run one now, then renumber again. Nothing was changed. | Medium | 422 |
@@ -1329,6 +1329,7 @@ fix. See the [user guide, §12](user-guide-store-app-and-help.md#12-if-you-get-l
 | `PURCHA-6122` | Service entry sheet accepted twice, past the open quantity, or by a role that cannot approve its value | This sheet can't be accepted. | Ask the person who approves purchase orders of this value; check the sheet is Draft and within the order. | Medium | 422 |
 | `PURCHA-6123` | Bill for a service order without a service entry sheet | A service bill needs its service entry sheet. | Pick the accepted service entry sheet on the bill, then match it. | Medium | 422 |
 | `PURCHA-6180` | Company use PO with a stock item, or a Goods PO with a Fixed Asset item (618.1) | This item does not fit this PO type. | Buy laptops, furniture and office items on a Company use PO, and stock on a Goods PO. | Medium | 422 |
+| `PURCHA-6181` | Requisition or Company use PO over its department's budget, with the check set to refuse (646.8) | This is over the department's budget. | Buy less, or ask Finance to raise the budget, then send it again. | Medium | 422 |
 | `PURCHA-9364` | Purchase order lines changed after a goods receipt was raised against it (399.1) | Goods are already received on this PO. | Short-close the balance or raise a new PO. Fix the receipt in Goods receipt. | Medium | 409 |
 | `PURCHA-9365` | Purchase order cancelled with no reason, from Closed or Cancelled, or while a receipt or approval was saved (484.3) | This purchase order can't be cancelled. | Give a reason. A PO with goods received is short-closed from its Balance. | Medium | 409 |
 
@@ -1342,6 +1343,7 @@ fix. See the [user guide, §12](user-guide-store-app-and-help.md#12-if-you-get-l
 | `PURCHA-5013` | Combine with no open request line for the vendor | No open request lines for this vendor. | Check the vendor on the lines, or whether another person already combined them. | Low | 422 |
 | `PURCHA-5014` | Combine with no vendor, or an unknown or unusable vendor or store | Choose a vendor to combine for. | Choose an active vendor, and a store that exists if you limit it to one. | Low | 422 |
 | `PURCHA-5016` | One-shot purchase order conversion of a requisition that has item lines | This request has item lines. | Use Combine open requests for the vendor. | Low | 422 |
+| `PURCHA-6461` | Requisition raised for another department by someone who sees only their own department's (646.1) | You raise requisitions for your own department. | Pick your own department, or one you head. To buy for another department, ask its staff or Purchase. | Medium | 422 |
 
 ## Purchase Return
 

@@ -1658,13 +1658,18 @@ func apiMiddleware(next http.HandlerFunc) http.HandlerFunc {
 		// once every Resolved-* header above is set. Skipped only for
 		// extension tokens (purpose == "extension") - those carry no user/role
 		// at all (see the "Extension tokens... carry no user" comment above),
-		// and every route they can reach already checks Resolved-Scope-Doctype
-		// explicitly (handleGenericDoc) - a role-capability check would have
-		// nothing to compare against and must not silently deny a legitimate
-		// extension call. matchedRoutePattern recovers the exact pattern
+		// so a role-capability check would have nothing to compare against.
+		// 660.12: they reach only the record routes, whose handler
+		// (handleGenericDoc) holds them to Resolved-Scope-Doctype; everywhere
+		// else nothing did. matchedRoutePattern recovers the exact pattern
 		// string routes.go registered for this request (see its own comment
 		// for why it is a dedicated lookup mux, not http.DefaultServeMux).
-		if purpose != "extension" {
+		if purpose == "extension" {
+			if pattern := matchedRoutePattern(r); pattern != "/api/v1/doc/{doctype}" && pattern != "/api/v1/doc/{doctype}/{id}" {
+				writeAPIErrorGeneric(w, r, http.StatusForbidden, fmt.Sprintf("This token is scoped to read-only access on '%s'", scopeDoctype))
+				return
+			}
+		} else {
 			pattern := matchedRoutePattern(r)
 			allowed, classification, _ := routeAllowed(tenantID, pattern, role)
 			// Stage 49.11.2: the capability this request needed and the policy
@@ -1674,6 +1679,14 @@ func apiMiddleware(next http.HandlerFunc) http.HandlerFunc {
 			if !allowed {
 				// GLOBAL-0011 "Permission denied" - exact scenario match,
 				// audited (AuditRequired: true in the catalog entry).
+				writeAPIError(w, r, "GLOBAL-0011", "")
+				return
+			}
+			// 660.11: and the right on the record this step changes.
+			if may, err := roleMayRunRoute(tenantID, pattern, role); err != nil {
+				writeAPIErrorGeneric(w, r, http.StatusInternalServerError, "Failed to check permissions")
+				return
+			} else if !may {
 				writeAPIError(w, r, "GLOBAL-0011", "")
 				return
 			}

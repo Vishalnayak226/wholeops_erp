@@ -33,7 +33,7 @@ func rejectionsByReasonReport(tenantID string, params map[string]string) ([]map[
 		return nil, err
 	}
 	var args []interface{}
-	where := grnDateFilter("created_at", params, &args) + grnVendorFilter("data->>'vendor'", params, &args)
+	where := grnDateFilter("created_at", params, &args) + grnVendorFilter("data->>'vendor'", params, &args) + buyingTypeSQL("data", params)
 	type key struct{ kind, code, reason, vendor string }
 	type agg struct {
 		docs map[string]bool
@@ -85,7 +85,7 @@ func rejectionsByReasonReport(tenantID string, params map[string]string) ([]map[
 		return nil, reportReadStopped(read) // 157.4b: this folds, so a cut read is a wrong total
 	}
 	args = nil
-	where = grnDateFilter("created_at", params, &args)
+	where = grnDateFilter("created_at", params, &args) + buyingTypeSQL("data", params)
 	rows, err = db.DB.Query(fmt.Sprintf(`SELECT id, data FROM %s.documents WHERE doctype = 'PurchaseReturn' AND deleted_at IS NULL AND status <> 'Cancelled' %s LIMIT 20000`, schema, where), args...)
 	if err != nil {
 		return nil, err

@@ -95,10 +95,13 @@ func scopeValueExpr(fields []string) string {
 // takes New off the Setup list, whose raw form had no time or end.
 // 439.1: an add-on install request is sent from Settings ▸ Add-ons; it has
 // no form fields, so its generic save always failed (META-0196).
-var madeOnOwnScreen = []string{"ScheduledReport", "StockMove", "OMSBill", "MRPChange", "InventoryAdjustment", "TradeChargeEntry", "VendorAdvance", "VendorRebateClaim", "CustomOrderQuote", "CarrierClaim",
+var madeOnOwnScreen = []string{"ScheduledReport", "StockMove", "OMSBill", "MRPChange", "InventoryAdjustment", "TradeChargeEntry", "VendorAdvance", "VendorRebateClaim", "CustomOrderQuote", "CarrierClaim", "ReturnRequest", "RefundRequest", // 660.7
 	"AccessChangeRequest", "ClientDataRemoval", engines.DocumentReprintDoctype, "LogisticsBooking", engines.AddonInstallDoctype,
 	// 628.14: saved only by their own pages (556.5, 556.6), so the plain Setup list's New always failed.
-	engines.WorkflowDoctype, engines.WorkflowTaskDoctype, engines.PIMValueRuleDoctype}
+	engines.WorkflowDoctype, engines.WorkflowTaskDoctype, engines.PIMValueRuleDoctype,
+	// 660.6: written by the app itself (engines.SystemWritten).
+	"ReportRunLog", "NotificationLog", "TaskCompletionLog", "StorageBalanceSnapshot", "StockLedgerEntry", "DocumentEditHistory",
+	"CourierTrackingEvent", "ContentAssistLog", "ReportExportJob", "ChannelSyncRun"}
 
 // journalVoucherSaveAllowed is 57.26(c)'s rule: a journal voucher is a
 // finance posting, saved only by a full-access role or one holding
@@ -128,6 +131,10 @@ func handleGenericDocInner(w http.ResponseWriter, r *http.Request) {
 		writeAPIError(w, r, "GLOBAL-0011", "")
 		return
 	}
+	if engines.SystemWritten(doctype) && r.Method != http.MethodGet { // 660.6
+		writeAPIErrorGeneric(w, r, http.StatusForbidden, "The app writes this record itself; it cannot be added, changed or deleted.")
+		return
+	}
 	// Stage 85.B: a StockMove is written only by Move Stock, which moves the
 	// stock in the same transaction; a record made here would move nothing.
 	if doctype == "StockMove" && r.Method != http.MethodGet {
@@ -144,6 +151,11 @@ func handleGenericDocInner(w http.ResponseWriter, r *http.Request) {
 	// check and could be set Settled for any amount.
 	if doctype == "CarrierClaim" && r.Method != http.MethodGet {
 		writeAPIErrorGeneric(w, r, http.StatusForbidden, "A carrier claim is raised and moved on OMS ▸ Freight.")
+		return
+	}
+	// 660.7: a refund typed here as Approved could be paid with no return behind it.
+	if (doctype == "ReturnRequest" || doctype == "RefundRequest") && r.Method != http.MethodGet {
+		writeAPIErrorGeneric(w, r, http.StatusForbidden, "Returns and refunds are made and moved on the Returns screen.")
 		return
 	}
 	// Stage 88.5: an MRP change or stock adjustment written here would never
@@ -1192,6 +1204,14 @@ func handleGenericDocInner(w http.ResponseWriter, r *http.Request) {
 		if err := engines.CheckActionOnlyFields(tenantID, doctype, writeTarget, payload); err != nil {
 			writeEngineError(w, r, err, http.StatusUnprocessableEntity)
 			return
+		}
+		// 646.1: a requisition is filed under a department - the requester's
+		// own when left blank - and department staff file only for theirs.
+		if doctype == "PurchaseRequisition" {
+			if err := engines.PrepareRequisitionDepartment(tenantID, docScope, payload); err != nil {
+				writeEngineError(w, r, err, http.StatusUnprocessableEntity)
+				return
+			}
 		}
 		// Stage 49.3.8a: a record is filed under the session's own store - a
 		// new one naming another store is refused, as an update of another
@@ -2480,6 +2500,9 @@ func handleGetDocTypeMeta(w http.ResponseWriter, r *http.Request) {
 	}
 	engines.OfferRoleChoices(tenantID, doctype, fields)      // Stage 148.47
 	engines.OfferFieldSuggestions(tenantID, doctype, fields) // 350.1, 350.2: boxes that name a record suggest its list
+
+	// 646.1: what a new record's boxes start with for this user.
+	engines.OfferFieldDefaults(tenantID, r.Header.Get("Resolved-User-ID"), doctype, fields)
 	_ = json.NewEncoder(w).Encode(fields)
 }
 
@@ -2501,46 +2524,11 @@ func recordIsOfType(schema, id, doctype string) bool {
 	return err == nil && existing == doctype
 }
 
-// actionOnlyStatuses (Stage 132.17) are set only by the document's own action
-// endpoint - the one that moves the stock or money the status stands for -
-// never by a plain save.
-var actionOnlyStatuses = map[string][]string{
-	"TransferOrder":    {"Packed", "Dispatched", "Partially Received", "Received", "Returned"}, // /transfer/pack, dispatch, receive, return
-	"ExpenseClaim":     {"Verified", "Paid"},                                                   // /expenses/verify, pay
-	"StaffAdvance":     {"Paid", "Settled"},                                                    // /expenses/advance/pay (170.30)
-	"ProjectMilestone": {"Completed", "Invoiced"},                                              // /projects/milestone/complete (170.32)
-	"VendorInvoice":    {"Matched", "MismatchHold", "Paid"},                                    // /procurement/vendor-invoice/match, pay
-	"ProductionOrder":  {"Material Issued", "In Process", "Completed"},                         // /manufacturing/issue-material, confirm-operation, complete
-	"PriceListVersion": {"Superseded"},                                                         // set when a newer version is approved (135.12)
-	// Stage 47.16.4: a till bill is Paid only by checkout, which takes the
-	// stock, posts the sale and issues the bill number; a save as Paid made
-	// a bill in the sales and GST figures with none of them.
-	"POSCart": {"Paid"}, // /checkout
-	// Stage 148.23: only the voucher's Reverse action reverses it.
-	"SetOffVoucher": {"Reversed"}, // /finance/set-off/{id}/reverse
-	// Stage 168: only Activate / Close and Accept set these.
-	"PurchaseContract":  {"Active", "Closed"}, // /procurement/contract/{id}/activate, close
-	"ServiceEntrySheet": {"Accepted"},         // /procurement/service-entry/{id}/accept
-	// Ask 170.5: a lease is Active only once its opening entry is booked.
-	"Lease": {"Active", "Closed"}, // /assets/leases/{id}/activate; Closed by the lease worker
-	// 57.26(a): a ticket saved as Closed skipped its contract's visit count,
-	// a maintenance order saved as Completed skipped its parts and cost, a
-	// challan saved as Dispatched or Returned skipped its stock, and a rebate
-	// saved as Settled had no debit note.
-	"ServiceTicket":     {"Assigned", "InProgress", "Resolved", "Closed", "Cancelled"}, // /service/ticket/{id}/assign, start, resolve, close, cancel
-	"MaintenanceOrder":  {"InProgress", "Completed"},                                   // /quality/maintenance-order/{id}/start, complete
-	"DeliveryChallan":   {"Dispatched", "Partly Returned", "Returned", "Closed"},       // /inventory/challans/{id}/dispatch, return
-	"VendorRebateClaim": {"Settled"},                                                   // /procurement/vendor-rebates/{id}/settle
-}
+// actionOnlyStatuses (Stage 132.17) moved to engines in 660.7, so the import
+// and the bulk edit refuse the same ones.
+var actionOnlyStatuses = engines.ActionOnlyStatuses
 
-func isActionOnlyStatus(doctype, s string) bool {
-	for _, a := range actionOnlyStatuses[doctype] {
-		if s == a {
-			return true
-		}
-	}
-	return false
-}
+func isActionOnlyStatus(doctype, s string) bool { return engines.IsActionOnlyStatus(doctype, s) }
 
 // postedDocumentStatuses (Stage 74.1.5) are the statuses after which a
 // transactional document has moved stock or money: the generic API refuses to
@@ -2596,14 +2584,14 @@ func handleSaveDocType(w http.ResponseWriter, r *http.Request) {
 		Module       string `json:"module"`
 		DocumentType string `json:"document_type"`
 	}
-	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+	if err := decodeFilledBody(r.Body, &req); err != nil {
 		writeAPIErrorGeneric(w, r, http.StatusUnprocessableEntity, "Invalid payload")
 		return
 	}
 
 	err := engines.SaveDocType(tenantID, req.Name, req.Module, req.DocumentType)
 	if err != nil {
-		writeAPIErrorGeneric(w, r, http.StatusInternalServerError, err.Error())
+		writeEngineError(w, r, err, http.StatusInternalServerError)
 		return
 	}
 	_ = json.NewEncoder(w).Encode(map[string]string{"status": "saved"})

@@ -16,7 +16,7 @@ const { txnContext, txnMoney, txnRestorePane, txnPageTitle, txnNewButton, txnDon
   txnStockFromTo, mountStockFromTo, readStockFromTo, sessionStore, txnPopGroups, txnCompact,
   txnListState, txnListLink, txnLoadList, txnListCount, txnListBar, txnWireListBar } = await import('./txn-screen.js' + TRADE_DOCS_QUERY);
 // 276.5: a row's main action plus a "⋯" menu for the rest.
-const { rowMenu } = await import('./row-actions.js' + TRADE_DOCS_QUERY);
+const { rowMenu, rowActions } = await import('./row-actions.js' + TRADE_DOCS_QUERY);
 // 276.2: each user chooses the list's columns.
 const { columnsButtonHTML, wireColumns } = await import('./list-columns.js' + TRADE_DOCS_QUERY);
 // Stage 94: goods receipt in steps - the page a receipt is worked on, loaded
@@ -363,6 +363,7 @@ function newPODraft() {
     order_discount_pct: '', order_discount_amt: '', // Stage 148.7
     charges: '', // Stage 148.8
     po_kind: '', contract: '', // 168.1 / 168.2
+    department: '', // 646.4: who a Company use PO is charged to
     retro_grn_id: '', // Stage 148.38
     lines: [],
     // Stage 65.1: the entry row at the top of the composer; Add moves it into lines.
@@ -975,6 +976,10 @@ function renderPOComposer(panel) {
           <option value="Company use"${d.po_kind === 'Company use' ? ' selected' : ''}>Company use</option>
         </select>
       </div>
+      <div class="form-group${d.po_kind === 'Company use' ? '' : ' hidden'}" id="po-department-box">
+        <label class="form-label" for="po-department">Department</label>
+        <input type="text" id="po-department" class="form-input" autocomplete="off" value="${escapeHTMLText(d.department || '')}">
+      </div>
       <div class="form-group">
         <label class="form-label" for="po-contract">Contract</label>
         <input type="text" id="po-contract" class="form-input" autocomplete="off" value="${escapeHTMLText(d.contract || '')}">
@@ -1113,7 +1118,15 @@ function renderPOComposer(panel) {
     document.getElementById(id)?.addEventListener('change', (e) => { d[k] = e.target.value.trim(); schedulePOPreview(); });
   });
   // Stage 130.10 (78.3 a): the date reminders and late receipts are judged by.
-  document.getElementById('po-kind')?.addEventListener('change', (e) => { d.po_kind = e.target.value; });
+  document.getElementById('po-kind')?.addEventListener('change', (e) => {
+    d.po_kind = e.target.value;
+    document.getElementById('po-department-box')?.classList.toggle('hidden', d.po_kind !== PO_COMPANY_USE);
+  });
+  const deptEl = document.getElementById('po-department'); // 646.4
+  if (deptEl) {
+    attachLinkTypeahead(deptEl, 'Department');
+    deptEl.addEventListener('change', () => { d.department = deptEl.value.trim(); });
+  }
   const contractEl = document.getElementById('po-contract');
   if (contractEl) {
     attachLinkTypeahead(contractEl, 'PurchaseContract');
@@ -2489,6 +2502,7 @@ function poDraftPayload(d) {
     expected_delivery_date: d.expected_delivery_date || '',
     ...((d.po_kind || d.id) ? { po_kind: d.po_kind || 'Goods' } : {}),
     ...((d.contract || d.id) ? { contract: d.contract || '' } : {}),
+    ...((d.department || d.id) ? { department: d.po_kind === PO_COMPANY_USE ? d.department || '' : '' } : {}), // 646.4
     ...(d.retro_grn_id ? { retro_grn_id: d.retro_grn_id } : {}), // Stage 148.38
     // Stage 130.16 (74.3.2): the commercial terms.
     // 49.5.6b: no interstate / override - the server derives the supply type.
@@ -2919,7 +2933,7 @@ window.amendPurchaseOrder = async function(poId, { copy = false } = {}) {
     location: record.location || '',
     gst_mode: record.gst_mode || '',
     expected_delivery_date: record.expected_delivery_date || '',
-    po_kind: record.po_kind || '', contract: record.contract || '',
+    po_kind: record.po_kind || '', contract: record.contract || '', department: record.department || '',
     retro_grn_id: copy ? '' : (record.retro_grn_id || ''), // Stage 148.38
     ...Object.fromEntries(PO_TERM_KEYS.map(k => [k, record[k] || ''])),
     lines: lines.length ? lines.map(l => ({
@@ -3039,7 +3053,7 @@ async function sendPOForApproval(documentId) {
   }
   // BLD-035: this used to re-render with no confirmation at all - a maker had
   // no way to tell a submit actually queued the PO for a manager's decision.
-  showToast(`${getDoctypeLabel('PurchaseOrder')} submitted for approval.`, { variant: 'info' });
+  await toastSubmitted(res, getDoctypeLabel('PurchaseOrder'));
   return true;
 }
 
@@ -3521,12 +3535,12 @@ async function renderGRNWorkbenchView(container) {
   let html = `
     <table>
       <thead>
-        <tr><th>GRN #</th><th>PO</th><th>Location</th><th>Lines</th><th>Received / Rejected / Damaged</th><th>Vendor Invoice</th><th>Price Notes</th><th>Status</th></tr>
+        <tr><th>GRN #</th><th>PO</th><th>Location</th><th>Vendor Invoice</th><th>Status</th><th>Lines</th><th>Received / Rejected / Damaged</th><th>Price Notes</th><th class="row-actions-cell">Actions</th></tr>
       </thead>
       <tbody>
   `;
   if (grns.length === 0) {
-    html += `<tr><td colspan="8" class="s-306094">No goods receipts yet.</td></tr>`;
+    html += `<tr><td colspan="9" class="s-306094">No goods receipts yet.</td></tr>`;
   }
   // Newest first (the list API returns creation order), so a receipt just
   // posted - and the notes it raised - is the row at the top.
@@ -3542,13 +3556,17 @@ async function renderGRNWorkbenchView(container) {
         <td class="s-355794">${copyableCell(g.code || g.id, g.code || g.id)}</td>
         <td>${(g.po_ids ? String(g.po_ids).split(',') : [g.po_id]).filter(Boolean).map(p => documentSearchLink('PurchaseOrder', p)).join('<br>')}</td>
         <td>${escapeHTMLText(g.location || '')}</td>
+        <td>${g.vendor_invoice_no ? copyableCell(g.vendor_invoice_no, g.vendor_invoice_no) : '<span class="text-muted">&mdash;</span>'}${(g.flow === 'steps' ? g.vendor_invoice_amount : g.invoice_total) ? `<div class="text-muted s-6cb285">${formatMoney(g.flow === 'steps' ? g.vendor_invoice_amount : g.invoice_total)}</div>` : ''}</td>
+        <td><span class="badge ${statusBadge}">${escapeHTMLText(g.flow === 'steps' && g.grn_step !== 'Posted' ? (g.grn_step || g.status || '') : (g.status || ''))}</span></td>
         <td>${lines.length}</td>
         <td>${receivedTotal} / ${rejectedTotal} / ${damagedTotal}</td>
-        <td>${g.vendor_invoice_no ? copyableCell(g.vendor_invoice_no, g.vendor_invoice_no) : '<span class="text-muted">&mdash;</span>'}${(g.flow === 'steps' ? g.vendor_invoice_amount : g.invoice_total) ? `<div class="text-muted s-6cb285">${formatMoney(g.flow === 'steps' ? g.vendor_invoice_amount : g.invoice_total)}</div>` : ''}</td>
         <td>${grnNotesCell(g)}</td>
-        <td><span class="badge ${statusBadge}">${escapeHTMLText(g.flow === 'steps' && g.grn_step !== 'Posted' ? (g.grn_step || g.status || '') : (g.status || ''))}</span><div>${g.flow === 'steps'
-          ? `<button class="action-btn" type="button" data-grn-steps-open="${escapeHTMLText(g.id)}">${g.grn_step === 'Posted' ? 'Open' : 'Edit'}</button>`
-          : `<button class="action-btn" ${actionAttrs('startVendorInvoiceFromGRN', [g.id, g.po_id])}>Record vendor invoice</button>`} <button class="action-btn" ${actionAttrs('printTransactionDocument', ['GRN', g.id])}>Print</button> <button class="action-btn" hidden data-grn-charges ${actionAttrs('showChargeLinesRow', [g.id])}>Charges</button></div></td>
+        <td class="po-row-actions row-actions-cell">${rowActions([
+          g.flow === 'steps'
+            ? { label: g.grn_step === 'Posted' ? 'Open' : 'Edit', attrs: `data-grn-steps-open="${escapeHTMLText(g.id)}"` }
+            : { label: 'Record vendor invoice', act: ['startVendorInvoiceFromGRN', [g.id, g.po_id]] },
+          { label: 'Print', act: ['printTransactionDocument', ['GRN', g.id]], more: true },
+        ])} <button type="button" class="action-btn" hidden data-grn-charges ${actionAttrs('showChargeLinesRow', [g.id])}>Charges</button></td>
       </tr>
     `;
   });

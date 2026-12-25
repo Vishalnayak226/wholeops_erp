@@ -205,7 +205,9 @@ func handleApproveReturnRequest(w http.ResponseWriter, r *http.Request) {
 	var req struct {
 		ApprovedBy string `json:"approved_by"`
 	}
-	_ = json.NewDecoder(r.Body).Decode(&req)
+	if !decodeOptionalBody(w, r, r.Body, &req) {
+		return
+	}
 
 	// Stage 55.5a: the approver is the signed-in user, as the requester is in
 	// handleCreateReturnRequest - a typed name could not be held to the
@@ -258,7 +260,9 @@ func handleReceiveReturnRequest(w http.ResponseWriter, r *http.Request) {
 	var req struct {
 		ReceivedBy string `json:"received_by"`
 	}
-	_ = json.NewDecoder(r.Body).Decode(&req)
+	if !decodeOptionalBody(w, r, r.Body, &req) {
+		return
+	}
 
 	if err := engines.ReceiveReturnRequest(tenantID, returnID, returnStepActor(r, req.ReceivedBy)); err != nil {
 		writeAPIErrorGeneric(w, r, http.StatusUnprocessableEntity, err.Error())
@@ -375,7 +379,9 @@ func handleApproveRefundRequest(w http.ResponseWriter, r *http.Request) {
 	var req struct {
 		ApprovedBy string `json:"approved_by"`
 	}
-	_ = json.NewDecoder(r.Body).Decode(&req)
+	if !decodeOptionalBody(w, r, r.Body, &req) {
+		return
+	}
 
 	if err := engines.ApproveRefundRequest(tenantID, refundID, returnStepActor(r, req.ApprovedBy)); err != nil { // Stage 55.5a
 		writeEngineError(w, r, err, http.StatusUnprocessableEntity)
@@ -429,7 +435,9 @@ func handleProcessRefundRequest(w http.ResponseWriter, r *http.Request) {
 		ProcessedBy  string `json:"processed_by"`
 		RefundMethod string `json:"refund_method"`
 	}
-	_ = json.NewDecoder(r.Body).Decode(&req)
+	if !decodeOptionalBody(w, r, r.Body, &req) {
+		return
+	}
 
 	if err := engines.ProcessRefundRequest(tenantID, refundID, returnStepActor(r, req.ProcessedBy), req.RefundMethod); err != nil {
 		writeAPIErrorGeneric(w, r, http.StatusUnprocessableEntity, err.Error())

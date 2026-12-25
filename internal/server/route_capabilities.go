@@ -148,7 +148,7 @@ var routeCapabilities = map[string]RouteClassification{
 	"DELETE /api/v1/admin/extension/hooks/{id}":                        {LevelAdmin, "admin.extension"},
 	"DELETE /api/v1/admin/sandbox-tenants/{id}":                        {LevelAdmin, "admin.sandbox-tenants"},
 	"DELETE /api/v1/dashboards/layouts/{id}":                           {LevelAuthenticated, "reports.default"},
-	"DELETE /api/v1/meta/{doctype}/fields/{id}":                        {LevelAuthenticated, "meta.default"},
+	"DELETE /api/v1/meta/{doctype}/fields/{id}":                        {LevelAdmin, "admin.record_types"},
 	"DELETE /api/v1/oms/views/{id}":                                    {LevelAuthenticated, "oms.default"},
 	"GET /api/v1/admin/api-credentials":                                {LevelAdmin, "admin.api-credentials"},
 	"GET /api/v1/admin/api-credentials/{id}/traffic":                   {LevelAdmin, "admin.api-credentials"},
@@ -1000,8 +1000,8 @@ var routeCapabilities = map[string]RouteClassification{
 	"POST /api/v1/pos/store-credit/otp/verify":                      {LevelAuthenticated, "pos.default"}, // 403.11
 	"POST /api/v1/pos/lost-sales":                                   {LevelAuthenticated, "pos.default"}, // 323.17
 	"POST /api/v1/stock-locations/stores":                           {LevelAdmin, "admin.stock_locations"},
-	"POST /api/v1/meta/doctypes":                                    {LevelAuthenticated, "meta.default"},
-	"POST /api/v1/meta/{doctype}/fields":                            {LevelAuthenticated, "meta.default"},
+	"POST /api/v1/meta/doctypes":                                    {LevelAdmin, "admin.record_types"},
+	"POST /api/v1/meta/{doctype}/fields":                            {LevelAdmin, "admin.record_types"},
 	"POST /api/v1/oms/gate-passes":                                  {LevelAuthenticated, "oms.default"},
 	"POST /api/v1/oms/gate-passes/{id}/complete":                    {LevelAuthenticated, "oms.default"},
 	"POST /api/v1/oms/gate-passes/{id}/discard":                     {LevelAuthenticated, "oms.default"},
@@ -1377,7 +1377,7 @@ var routeCapabilities = map[string]RouteClassification{
 	"POST /api/v1/admin/branding/logo":                                 {LevelAdmin, "admin.settings"},
 	"DELETE /api/v1/admin/branding/logo":                               {LevelAdmin, "admin.settings"},
 	"PUT /api/v1/me":                                                   {LevelAuthenticated, "me.default"},
-	"PUT /api/v1/meta/{doctype}/fields/{id}":                           {LevelAuthenticated, "meta.default"},
+	"PUT /api/v1/meta/{doctype}/fields/{id}":                           {LevelAdmin, "admin.record_types"},
 
 	// Stage 60.6 platform data console: LevelAdmin here, narrowed to the
 	// ERP_PLATFORM_OPERATORS allowlist inside each handler.

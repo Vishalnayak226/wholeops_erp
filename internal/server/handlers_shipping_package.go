@@ -144,7 +144,9 @@ func handleInvoiceShippingPackage(w http.ResponseWriter, r *http.Request) {
 	}
 	// An empty body is the normal case here (derive everything), so a decode
 	// failure on no content must not be an error.
-	_ = json.NewDecoder(r.Body).Decode(&req)
+	if !decodeOptionalBody(w, r, r.Body, &req) {
+		return
+	}
 
 	// Stage 88.3.2: Pack now makes the OMS bill (its own series, the GST
 	// invoice); the ERP Sales Invoice follows at manifest handover. A package
@@ -224,7 +226,9 @@ func handleGatePassTransition(action string) http.HandlerFunc {
 		var req struct {
 			ReasonCode string `json:"reason_code"`
 		}
-		_ = json.NewDecoder(r.Body).Decode(&req)
+		if !decodeOptionalBody(w, r, r.Body, &req) {
+			return
+		}
 
 		gatePassID := r.PathValue("id")
 		if !requireRecordInScope(w, r, "GatePass", gatePassID, action) { // 336

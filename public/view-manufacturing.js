@@ -11,6 +11,7 @@
 // Stage 69: the Orders tab is a list with + New, each form a page of its own
 // (txn-screen.js, the standard ERP shape).
 const { txnPagedSection, txnRestorePane, txnDone, onePageTitle } = await import('./txn-screen.js' + new URL(import.meta.url).search);
+const { rowActions } = await import('./row-actions.js' + new URL(import.meta.url).search);
 
 adoptCss('mfg-bill-css', `
 .mfg-bill { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 8px 16px; padding: 10px 4px; }
@@ -175,7 +176,7 @@ async function renderManufacturingOrdersTab(container) {
   listPanel.className = 'table-panel';
   let html = `
     <table>
-      <thead><tr><th>Order #</th><th>BOM / output</th><th class="num">Made / ordered</th><th>Location</th><th>Status</th><th>Next step</th><th></th></tr></thead>
+      <thead><tr><th>Order #</th><th>BOM / output</th><th class="num">Made / ordered</th><th>Location</th><th>Status</th><th>Next step</th><th class="row-actions-cell"></th></tr></thead>
       <tbody>
   `;
   // Stage 55.12: what each BOM makes, and where each order stands.
@@ -191,7 +192,7 @@ async function renderManufacturingOrdersTab(container) {
           <td>${escapeHTMLText(o.location || '')}</td>
           <td><span class="badge ${o.status === 'Completed' ? 'badge-success' : 'badge-secondary'}">${escapeHTMLText(o.status)}</span></td>
           <td class="s-11fcdc">${productionNextStep(o)}</td>
-          <td>${renderProductionOrderActions(o)}</td>
+          <td class="po-row-actions row-actions-cell">${renderProductionOrderActions(o)}</td>
         </tr>
         <tr class="hidden" id="mfg-mat-${escapeHTMLText(o.id)}"><td colspan="7"></td></tr>
         <tr class="hidden" id="mfg-conf-${escapeHTMLText(o.id)}"><td colspan="7"></td></tr>
@@ -352,30 +353,25 @@ async function toggleMakeAndBill(orderId) {
 }
 
 function renderProductionOrderActions(order) {
-  const make = order.status === 'Completed' && order.sales_invoice ? ''
-    : `<button class="action-btn" ${actionAttrs('toggleMakeAndBill', [order.id])}>${makeLabel(order)}</button>`;
+  const step = (fn, label) => ({ label, act: [fn, [order.id]] });
+  const make = !(order.status === 'Completed' && order.sales_invoice) && step('toggleMakeAndBill', makeLabel(order));
   if (order.status === 'Draft') {
-    return `${make} <button class="action-btn" ${actionAttrs('toggleProductionMaterials', [order.id])}>Materials</button>
-      <button class="action-btn" ${actionAttrs('issueProductionMaterial', [order.id])}>Issue Material</button>`;
+    return rowActions([make, step('issueProductionMaterial', 'Issue Material'), step('toggleProductionMaterials', 'Materials')]);
   }
   if (order.status === 'Material Issued' || order.status === 'In Process') {
     // Stage 26.9.3/26.9.4/26.9.6: WIP actions alongside the original
     // one-shot Complete - Confirm Operation/Report Partial/Scrap/Rework are
     // all additive, an order that never uses any of them behaves exactly
     // as it did before this Stage.
-    return `${make}
-      <button class="action-btn" ${actionAttrs('completeProductionOrder', [order.id])}>Complete (Receive FG)</button>
-      <button class="action-btn" ${actionAttrs('reportPartialProductionCompletion', [order.id])}>Report Partial</button>
-      <button class="action-btn" ${actionAttrs('confirmProductionOperation', [order.id])}>Confirm Operation</button>
-      <button class="action-btn" ${actionAttrs('toggleProductionConfirmations', [order.id])}>Confirmations</button>
-      <button class="action-btn" ${actionAttrs('postProductionScrap', [order.id])}>Scrap</button>
-      <button class="action-btn" ${actionAttrs('sendProductionToRework', [order.id])}>Rework</button>
-    `;
+    return rowActions([make, step('completeProductionOrder', 'Complete (Receive FG)'),
+      step('reportPartialProductionCompletion', 'Report Partial'),
+      step('confirmProductionOperation', 'Confirm Operation'),
+      step('toggleProductionConfirmations', 'Confirmations'),
+      step('postProductionScrap', 'Scrap'),
+      step('sendProductionToRework', 'Rework')]);
   }
-  if (order.status === 'Completed' && (order.actual_cost === undefined || order.actual_cost === null)) {
-    return `${make} <button class="action-btn" ${actionAttrs('recordProductionActualCost', [order.id])}>Record Actual Cost</button>`;
-  }
-  return make;
+  const cost = order.status === 'Completed' && (order.actual_cost === undefined || order.actual_cost === null);
+  return rowActions([make, cost && { ...step('recordProductionActualCost', 'Record Actual Cost'), more: true }]);
 }
 
 // Stage 148.1: the codes and lot of what this batch made, so each carries its own

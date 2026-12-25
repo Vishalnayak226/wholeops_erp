@@ -216,11 +216,6 @@ var catPOLines = &catSource{Label: "Purchase Order", Doctype: "PurchaseOrder", L
 	Statuses: []string{"Draft", "Pending Approval", "Approved", "Partially Received", "Received", "Closed", "Rejected", "Cancelled"},
 	Cols:     poCols}
 
-// poRowCompanyUse (618.1): a Company use PO buys laptops and office items, not
-// designs, so the design-image reports leave it out. Every other PO report
-// keeps it: it is still approved, received and billed like any PO.
-func poRowCompanyUse(r *catRow) bool { return normalPOKind(r.hs("po_kind")) == poKindCompanyUse }
-
 func poOpen(r *catRow) bool {
 	switch r.Status {
 	case "Approved", "Partially Received", "Pending Approval", "Open":
@@ -543,7 +538,7 @@ var catRequisitions = &catSource{Label: "Purchase Requisition", Doctype: "Purcha
 		"Purchase Requisition No": func(r *catRow) interface{} { return r.number() },
 		"Item Code":               func(r *catRow) interface{} { return r.hs("sku") },
 		"Item Name":               func(r *catRow) interface{} { return firstNonEmpty(r.nameOf("Item", r.hs("sku")), r.hs("description")) },
-		"Category Name":           func(r *catRow) interface{} { return r.hs("department") },
+		"Category Name":           func(r *catRow) interface{} { return r.nameOf("Department", r.hs("department")) }, // 646.1: stored as the Department's id
 		"Reason":                  catH("description"),
 	}}
 
@@ -576,6 +571,7 @@ var catQuoteLines = &catSource{Label: "Vendor Quote", Doctype: "VendorQuote", Li
 	}}
 
 var catPOAmendments = &catSource{Label: "PO amendment", Rows: auditChangeRows([]string{"PurchaseOrder"}, nil), StoreField: "-",
+	TypeOf: func(r *catRow) map[string]interface{} { return r.master("PurchaseOrder", r.hs("doc_id")) },
 	Cols: map[string]catFn{
 		"PO No": func(r *catRow) interface{} {
 			if po := r.master("PurchaseOrder", r.hs("doc_id")); po != nil {
@@ -611,13 +607,13 @@ var _ = catWire("cat-pending-open-po-report", &catReport{Src: catPOLines,
 	Keep: func(r *catRow) bool { return poOpen(r) && r.ln("qty")-r.poReceipt().accepted > 0 }})
 var _ = catWire("cat-pending-po-with-image", &catReport{Src: catPOLines,
 	Keep: func(r *catRow) bool {
-		return poOpen(r) && !poRowCompanyUse(r) && r.ln("qty")-r.poReceipt().accepted > 0
+		return poOpen(r) && r.ln("qty")-r.poReceipt().accepted > 0
 	},
 	Group: []string{"PO Date", "PO No", "Vendor Name", "Design No"},
 	Cols:  map[string]catFn{"Image URL": func(r *catRow) interface{} { return catItemImage(r) }}})
 var _ = catWire("cat-pending-po-with-variant-image", &catReport{Src: catPOLines,
 	Keep: func(r *catRow) bool {
-		return poOpen(r) && !poRowCompanyUse(r) && r.ln("qty")-r.poReceipt().accepted > 0
+		return poOpen(r) && r.ln("qty")-r.poReceipt().accepted > 0
 	},
 	Cols: map[string]catFn{"Image URL": func(r *catRow) interface{} { return catItemImage(r) }}})
 var _ = catWire("cat-po-approval-pending-report", &catReport{Src: catPOs,

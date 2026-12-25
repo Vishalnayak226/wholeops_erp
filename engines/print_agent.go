@@ -246,7 +246,8 @@ func AgentSignRequest(hashHex string) (string, error) {
 	hashHex = strings.TrimSpace(strings.ToLower(hashHex))
 	if !agentHashPattern.MatchString(hashHex) {
 		return "", &ValidationError{
-			Code:    "DEVICE-0299",
+			Code:    "GLOBAL-0002", // 660.4: the request is wrong, not the printer (DEVICE-0299 answers 503)
+			SubFor:  "hash",
 			Message: "print signing request must be a single SHA-256 hex digest",
 		}
 	}

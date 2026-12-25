@@ -43,7 +43,9 @@ func handlePOSWalkInCustomer(w http.ResponseWriter, r *http.Request) {
 	var req struct {
 		Store string `json:"store"`
 	}
-	_ = json.NewDecoder(r.Body).Decode(&req)
+	if !decodeOptionalBody(w, r, r.Body, &req) {
+		return
+	}
 	if strings.TrimSpace(req.Store) == "" {
 		req.Store = r.Header.Get("Resolved-Location")
 	}

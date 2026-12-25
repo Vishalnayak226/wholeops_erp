@@ -109,7 +109,8 @@ func dataHeals() []healDef {
 		cashierCustomersHeal(), // 472.6, back with 497.2 (its strip no longer moves the page)
 		pimProductsHeal(),      // 500.3: designs received before the Products list
 		masterIDsHeal(),        // 517.1: old Master ids move to their codes, by choice
-		mrpBatchesHeal()},      // 638.2: MRP changes applied before they reached the stock's batches
+		mrpBatchesHeal(),       // 638.2: MRP changes applied before they reached the stock's batches
+		buyingTypeHeal()},      // 646.5: Company use receipts and bills made before they carried the type
 		masterNameCaseHeals()...) // 380.3
 }
 

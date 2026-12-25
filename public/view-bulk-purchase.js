@@ -9,6 +9,7 @@
 // Design No or Combination ID); after Apply, "Rows to fix" downloads the rows
 // that did not load, each with its reason, ready to upload again.
 
+const { rowActions } = await import('./row-actions.js' + new URL(import.meta.url).search);
 const BP_API = '/api/v1/procurement/bulk-upload';
 const bpEsc = s => escapeHTMLText(String(s == null ? '' : s));
 const bpMoney = n => `₹${formatNumber(n || 0)}`;
@@ -453,11 +454,11 @@ async function bpRenderRuns(screen) {
             <td>${bpEsc(when)}</td><td>${bpEsc(r.file_name || '')}</td><td>${bpEsc(r.created_by || '')}</td>
             <td><span class="badge ${bad ? 'badge-warning' : r.status === 'Running' ? 'badge-secondary' : 'badge-success'}">${bpEsc(r.status || '')}</span></td>
             <td>${bpEsc(t.new_pos || 0)}</td><td>${bpEsc(t.bills || 0)}</td>
-            <td class="s-86abda">
-              <button type="button" class="btn btn-outline btn-sm" data-bp-run="${bpEsc(r.id)}">Details</button>
-              <button type="button" class="btn btn-outline btn-sm" data-bp-file="${bpEsc(r.id)}">Download file</button>
-              ${t.rows_to_fix ? `<button type="button" class="btn btn-outline btn-sm" data-bp-fix="${bpEsc(r.id)}">Rows to fix</button>` : ''}
-            </td></tr>`;
+            <td class="po-row-actions row-actions-cell">${rowActions([
+              t.rows_to_fix && { label: 'Rows to fix', attrs: `data-bp-fix="${bpEsc(r.id)}"` },
+              { label: 'Details', attrs: `data-bp-run="${bpEsc(r.id)}"` },
+              { label: 'Download file', attrs: `data-bp-file="${bpEsc(r.id)}"` },
+            ])}</td></tr>`;
         }).join('')}</tbody>
       </table>
     </div>`;

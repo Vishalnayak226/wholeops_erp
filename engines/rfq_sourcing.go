@@ -833,6 +833,7 @@ func AwardRFQ(tenantID, rfqID, quoteID, userID, storeCode string, opts AwardOpti
 		"source_requisition_id": str(rfq, "source_requisition_id"), "status": "Draft",
 	}
 	stampPOKind(po, poKind)
+	stampPODepartment(tenantID, po, poKind, requisitionDepartment(tenantID, str(rfq, "source_requisition_id"))) // 646.4
 	// 49.5.6b / 49.5.6e: not for a vendor or a store with no state; the
 	// supply type is derived.
 	if err := RequirePOStates(tenantID, po); err != nil {

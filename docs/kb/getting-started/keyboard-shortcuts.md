@@ -170,7 +170,12 @@ Your administrator can switch codes off for the company (**Configuration ▸ Nav
 | Buying | `PCON` | Purchase Contracts |
 | Buying | `PST` | Purchase to Store |
 | Buying | `SES` | Service Entry |
+| Buying | `CBH` | Company buying Home |
+| Buying | `CRQ` | Company requisitions |
 | Buying | `CPO` | Company use POs |
+| Buying | `CGR` | Company receipts |
+| Buying | `CRO` | Company re-order |
+| Buying | `CBR` | Company reports |
 | Buying | `PHO` | Product Photos |
 | Buying | `ASN` | Advance Shipment Notice |
 | Buying | `GE` | Gate Entry |

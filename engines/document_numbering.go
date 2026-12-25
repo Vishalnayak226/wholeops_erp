@@ -35,7 +35,8 @@ import (
 // these documents keep theirs (routes, links and replay keys use the id).
 //
 // KindField / KindSeries (618.1) give one type of the document its own series:
-// a PurchaseOrder whose po_kind is Company use draws from CPO, not PO. A series
+// a PurchaseOrder whose po_kind is Company use draws from CPO, not PO, and its
+// receipt and return from CGRN and CPRT (646.3). A series
 // with no Prefix Configs row of its own still issues (numbering.go's fallback).
 type documentNumberSeries struct {
 	SeriesKey    string
@@ -70,7 +71,7 @@ func (s documentNumberSeries) keyFor(doc map[string]interface{}) string {
 // every ASN from its purchase order.
 var documentNumberSeriesByDoctype = map[string]documentNumberSeries{
 	"PurchaseOrder":     {SeriesKey: "PO", NumberFields: []string{"po_number", "code"}, StoreFields: []string{"location", "target_warehouse"}, KindField: "po_kind", KindSeries: map[string]string{"company use": "CPO"}},
-	"GRN":               {SeriesKey: "GRN", NumberFields: []string{"code"}, StoreFields: []string{"location"}},
+	"GRN":               {SeriesKey: "GRN", NumberFields: []string{"code"}, StoreFields: []string{"location"}, KindField: "po_kind", KindSeries: map[string]string{"company use": "CGRN"}},
 	"ASN":               {SeriesKey: "ASN", NumberFields: []string{"asn_number"}, StoreFields: []string{"location"}},
 	"RFQ":               {SeriesKey: "RFQ", NumberFields: []string{"code"}, StoreFields: []string{"location"}},
 	"VendorQuote":       {SeriesKey: "QTN", NumberFields: []string{"code"}},
@@ -89,7 +90,7 @@ var documentNumberSeriesByDoctype = map[string]documentNumberSeries{
 	"ProductionOrder":   {SeriesKey: "PRO", NumberFields: []string{"code"}, StoreFields: []string{"location"}},
 	"Attendance":        {SeriesKey: "ATT", NumberFields: []string{"code"}, StoreFields: []string{"location"}},
 	"ShiftAssignment":   {SeriesKey: "SHA", NumberFields: []string{"code"}, StoreFields: []string{"location"}}, // 562.9
-	"PurchaseReturn":    {SeriesKey: "PRT", NumberFields: []string{"code"}, StoreFields: []string{"location"}},
+	"PurchaseReturn":    {SeriesKey: "PRT", NumberFields: []string{"code"}, StoreFields: []string{"location"}, KindField: "po_kind", KindSeries: map[string]string{"company use": "CPRT"}},
 	// Stage 76.9: tax documents. A manual note or invoice on the record form
 	// is issued its number, not typed; the ones engines create keep their
 	// internal id and take the number through IssueDocumentNumber.
@@ -241,7 +242,8 @@ func scanFoundDocuments(ctx context.Context, query string, args ...interface{}) 
 // every number field of the doctype, so an engine fills the same fields a
 // record-form create would.
 func issueNumberInto(doc map[string]interface{}, tenantID, doctype, internalID, sessionStore string, documentStores ...string) {
-	n := IssueDocumentNumber(tenantID, doctype, internalID, sessionStore, documentStores...)
+	inheritPOKind(tenantID, doctype, doc) // 646.3: the document's type picks its series
+	n := issueDocumentNumber(tenantID, doctype, doc, internalID, sessionStore, documentStores...)
 	for _, f := range documentNumberSeriesByDoctype[doctype].NumberFields {
 		doc[f] = n
 	}
@@ -253,13 +255,20 @@ func issueNumberInto(doc map[string]interface{}, tenantID, doctype, internalID, 
 // (switched off) leaves fallback - today's internal number - and logs why, so
 // a cascade such as a shipment's invoice never stops on numbering.
 func IssueDocumentNumber(tenantID, doctype, fallback, sessionStore string, documentStores ...string) string {
+	return issueDocumentNumber(tenantID, doctype, nil, fallback, sessionStore, documentStores...)
+}
+
+// issueDocumentNumber is IssueDocumentNumber for a document whose type may
+// have its own series (keyFor; 618.1, 646.3).
+func issueDocumentNumber(tenantID, doctype string, doc map[string]interface{}, fallback, sessionStore string, documentStores ...string) string {
 	series, ok := documentNumberSeriesByDoctype[doctype]
 	if !ok {
 		return fallback
 	}
-	n, err := GenerateSequence(tenantID, series.SeriesKey, numberingStore(tenantID, sessionStore, documentStores...), documentFinancialYear(time.Now()))
+	key := series.keyFor(doc)
+	n, err := GenerateSequence(tenantID, key, numberingStore(tenantID, sessionStore, documentStores...), documentFinancialYear(time.Now()))
 	if err != nil || n == "" {
-		LogSystemError(tenantID, "", "ERROR", "document-numbering", fmt.Sprintf("%s %s kept its internal number: the %s series could not issue one: %v", doctype, fallback, series.SeriesKey, err), "")
+		LogSystemError(tenantID, "", "ERROR", "document-numbering", fmt.Sprintf("%s %s kept its internal number: the %s series could not issue one: %v", doctype, fallback, key, err), "")
 		return fallback
 	}
 	return n
@@ -389,6 +398,7 @@ func DrawDocumentNumber(tenantID, location, doctype string, isCreate bool, paylo
 	}
 	storeCode := numberingStore(tenantID, location, own...)
 
+	inheritPOKind(tenantID, doctype, payload) // 646.3: a receipt or return of a Company use PO draws CGRN / CPRT
 	code, draw, err := drawSequence(tenantID, series.keyFor(payload), storeCode, documentFinancialYear(time.Now()))
 	if err != nil {
 		// Preserve a precise *ValidationError (e.g. ADMINC-0030, an

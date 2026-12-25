@@ -160,7 +160,9 @@ func handleAPIAccessRotateKey(w http.ResponseWriter, r *http.Request) {
 	var req struct {
 		Overlap string `json:"overlap"`
 	}
-	_ = json.NewDecoder(r.Body).Decode(&req)
+	if !decodeOptionalBody(w, r, r.Body, &req) {
+		return
+	}
 	overlap, err := engines.ParseAPIOverlap(req.Overlap)
 	if err != nil {
 		writeEngineError(w, r, err, http.StatusUnprocessableEntity)

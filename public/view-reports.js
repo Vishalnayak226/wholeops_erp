@@ -1,6 +1,7 @@
 // BLD-041: native ES module, loaded on first authorized view visit.
 // Shared app services resolve from the classic shell; these named exports
 // are published by the loader for legacy cross-view calls.
+const { rowActions } = await import('./row-actions.js' + new URL(import.meta.url).search);
 let currentReportTab = 'exec-dashboard';
 
 const REPORT_TABS = [
@@ -1232,14 +1233,17 @@ async function renderMyReportExports() {
   if (!res.ok) { body.innerHTML = `<p class="login-error">${escapeHTMLText(await getErrorMessage(res, 'Could not load your exports.'))}</p>`; return; }
   const { jobs } = await res.json();
   body.innerHTML = jobs.length === 0 ? '<p class="s-5872de">You have not exported a report yet.</p>' : `
-    <table><thead><tr><th>Report</th><th>Filters</th><th>Requested</th><th>Status</th><th></th></tr></thead><tbody>
+    <table><thead><tr><th>Report</th><th>Filters</th><th>Requested</th><th>Status</th><th class="row-actions-cell"></th></tr></thead><tbody>
     ${jobs.map(j => `<tr><td>${escapeHTMLText(j.report_label || j.report_id)}</td>
       <td><small>${escapeHTMLText(Object.entries(j.params || {}).map(([k, v]) => `${k}=${v}`).join(', ') || '-')}</small></td>
       <td>${escapeHTMLText(reportCellText(j.created_at))}</td>
       <td><span class="badge ${j.status === 'Completed' ? 'badge-success' : j.status === 'Failed' ? 'badge-danger' : 'badge-secondary'}">${escapeHTMLText(j.status)}</span>${j.code ? ` <small>${escapeHTMLText(j.code)}</small>` : ''}</td>
-      <td>${j.status === 'Completed' ? `<button class="action-btn" data-export-download="${escapeHTMLText(j.id)}" data-report-id="${escapeHTMLText(j.report_id || '')}" data-format="xlsx">Download Excel</button> <button class="action-btn" data-export-download="${escapeHTMLText(j.id)}" data-report-id="${escapeHTMLText(j.report_id || '')}">Download CSV</button>${j.expires_at ? ` <small>until ${escapeHTMLText(reportCellText(j.expires_at))}</small>` : ''}` : ''}
-          ${j.status === 'Pending' ? `<button class="action-btn" data-export-cancel="${escapeHTMLText(j.id)}">Cancel</button>` : ''}
-          ${j.status === 'Completed' || j.status === 'Failed' ? `<button class="action-btn" data-export-cancel="${escapeHTMLText(j.id)}">Revoke</button>` : ''}</td></tr>`).join('')}
+      <td class="po-row-actions row-actions-cell">${j.status === 'Completed' && j.expires_at ? `<small>until ${escapeHTMLText(reportCellText(j.expires_at))}</small> ` : ''}${rowActions([
+        j.status === 'Completed' && { label: 'Download Excel', attrs: `data-export-download="${escapeHTMLText(j.id)}" data-report-id="${escapeHTMLText(j.report_id || '')}" data-format="xlsx"` },
+        j.status === 'Completed' && { label: 'Download CSV', attrs: `data-export-download="${escapeHTMLText(j.id)}" data-report-id="${escapeHTMLText(j.report_id || '')}"` },
+        j.status === 'Pending' && { label: 'Cancel', attrs: `data-export-cancel="${escapeHTMLText(j.id)}"` },
+        (j.status === 'Completed' || j.status === 'Failed') && { label: 'Revoke', attrs: `data-export-cancel="${escapeHTMLText(j.id)}"` },
+      ])}</td></tr>`).join('')}
     </tbody></table>`;
   body.querySelectorAll('[data-export-download]').forEach(b => b.addEventListener('click', () => downloadReportExportCSV(b.dataset.exportDownload, b.dataset.reportId, b.dataset.format)));
   body.querySelectorAll('[data-export-cancel]').forEach(b => b.addEventListener('click', async () => {
@@ -1332,7 +1336,7 @@ async function renderReportSchedulesPanel(panel) {
     </div>
     <div class="s-ccc455">
     ${schedules.length === 0 ? `<p class="s-5872de">${empty}</p>` : `
-      <table><thead><tr><th>Schedule</th><th>Owner</th><th>Frequency</th><th>Next run</th><th>Last run</th><th>Result</th><th>Recipients</th><th>Status</th><th></th></tr></thead><tbody>
+      <table><thead><tr><th>Schedule</th><th>Owner</th><th>Frequency</th><th>Next run</th><th>Last run</th><th>Result</th><th>Recipients</th><th>Status</th><th class="row-actions-cell"></th></tr></thead><tbody>
       ${schedules.map(s => `<tr>
         <td><b>${escapeHTMLText(s.target_label || s.target || '-')}</b><br><small>${s.kind === 'digest' ? 'Dashboard digest' : 'Report'}${s.run_as_role ? ` · runs as ${escapeHTMLText(s.run_as_role)}` : ''}</small></td>
         <td>${escapeHTMLText(s.owner)}</td>
@@ -1342,11 +1346,11 @@ async function renderReportSchedulesPanel(panel) {
         <td>${scheduleResultHTML(s)}</td>
         <td>${scheduleRecipientsHTML(s)}</td>
         <td><span class="badge ${s.status === 'Active' && !s.ended ? 'badge-success' : 'badge-secondary'}">${escapeHTMLText(s.ended ? 'Ended' : s.status)}</span></td>
-        <td class="s-86abda">
-          ${s.kind === 'report' ? `<button class="action-btn" data-sched-edit="${escapeHTMLText(s.id)}">Edit</button>` : ''}
-          ${s.ended ? '' : `<button class="action-btn" data-sched-action="${s.status === 'Active' ? 'pause' : 'resume'}" data-sched-kind="${escapeHTMLText(s.kind)}" data-sched-id="${escapeHTMLText(s.id)}">${s.status === 'Active' ? 'Pause' : 'Resume'}</button>`}
-          <button class="action-btn" data-sched-action="run" data-sched-kind="${escapeHTMLText(s.kind)}" data-sched-id="${escapeHTMLText(s.id)}" data-sched-label="${escapeHTMLText(s.target_label || s.target || '')}">Run now</button>
-        </td></tr>`).join('')}
+        <td class="po-row-actions row-actions-cell">${rowActions([
+          { label: 'Run now', attrs: `data-sched-action="run" data-sched-kind="${escapeHTMLText(s.kind)}" data-sched-id="${escapeHTMLText(s.id)}" data-sched-label="${escapeHTMLText(s.target_label || s.target || '')}"` },
+          s.kind === 'report' && { label: 'Edit', attrs: `data-sched-edit="${escapeHTMLText(s.id)}"` },
+          !s.ended && { label: s.status === 'Active' ? 'Pause' : 'Resume', attrs: `data-sched-action="${s.status === 'Active' ? 'pause' : 'resume'}" data-sched-kind="${escapeHTMLText(s.kind)}" data-sched-id="${escapeHTMLText(s.id)}"` },
+        ])}</td></tr>`).join('')}
       </tbody></table>`}
     </div>`;
   panel.querySelector('[data-sched-refresh]').addEventListener('click', () => renderReportSchedulesPanel(panel));

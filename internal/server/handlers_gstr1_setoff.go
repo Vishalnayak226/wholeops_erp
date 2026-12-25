@@ -78,7 +78,9 @@ func handleGSTR1Unmark(w http.ResponseWriter, r *http.Request) {
 	var req struct {
 		Reason string `json:"reason"`
 	}
-	_ = json.NewDecoder(r.Body).Decode(&req)
+	if !decodeOptionalBody(w, r, r.Body, &req) {
+		return
+	}
 	if err := engines.UnmarkGSTR1Filed(r.Header.Get("Resolved-Tenant-ID"), r.Header.Get("Resolved-User-ID"), r.PathValue("month"), req.Reason); err != nil {
 		writeEngineError(w, r, err, http.StatusUnprocessableEntity)
 		return
@@ -137,7 +139,9 @@ func handleSetOffReverse(w http.ResponseWriter, r *http.Request) {
 	var req struct {
 		Date string `json:"date"`
 	}
-	_ = json.NewDecoder(r.Body).Decode(&req)
+	if !decodeOptionalBody(w, r, r.Body, &req) {
+		return
+	}
 	if err := engines.ReverseSetOff(tenantID, userID, r.PathValue("id"), strings.TrimSpace(req.Date)); err != nil {
 		writeEngineError(w, r, err, http.StatusUnprocessableEntity)
 		return

@@ -407,7 +407,8 @@ func raiseShortCloseClaim(tenantID, schema, userID, storeCode string, recon *POR
 	// Stage 76.8: the claim is numbered at its own (the receipt's) store.
 	grnDoc, _, _ := fetchDocData(tenantID, "GRN", g.ID)
 	storeCode = numberingStore(tenantID, storeCode, strField(payload, "location"), strField(grnDoc, "location"))
-	id, err := GenerateSequence(tenantID, "PRT", storeCode, documentFinancialYear(time.Now()))
+	inheritPOKind(tenantID, "PurchaseReturn", payload) // 646.3: a Company use receipt's claim is a CPRT
+	id, err := GenerateSequence(tenantID, companyUseSeriesKey("PRT", POKindOf(payload)), storeCode, documentFinancialYear(time.Now()))
 	if err != nil {
 		return "", fmt.Errorf("could not number the claim for receipt %s: %w", g.Number, err)
 	}

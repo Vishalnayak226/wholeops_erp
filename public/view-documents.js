@@ -944,6 +944,7 @@ window.submitRequisitionForApproval = async function(documentId) {
     await showApiError(res, 'Failed to submit for approval.');
     return;
   }
+  await toastSubmitted(res, getDoctypeLabel('PurchaseRequisition'));
   renderView('doctype-table');
 };
 
@@ -963,7 +964,7 @@ async function submitGenericDocForApproval(doctype, documentId, button) {
       await showApiError(res, 'Failed to submit for approval.');
       return;
     }
-    showToast(`${getDoctypeLabel(doctype)} submitted for approval.`, { variant: 'info' });
+    await toastSubmitted(res, getDoctypeLabel(doctype));
     renderView('doctype-table');
   } finally {
     button.disabled = false;
@@ -1591,6 +1592,7 @@ window.openDynamicModal = async function(existingRecord, createDefaults = {}) {
     // f.server_set (49.5.6e): the server sets it on every save and ignores
     // what is sent - the PO's supply-type ticks.
     if (f.mirrored || f.server_set) continue;
+    if (!isEdit && !f.mandatory && isSystemFilledField(currentDoctype, f.fieldname)) continue; // 659.3
 
     // f.auto_generated (Stage 30.6) is stamped on by the server for the
     // document-number fields it issues itself, so this form stops asking for
@@ -1598,7 +1600,7 @@ window.openDynamicModal = async function(existingRecord, createDefaults = {}) {
     // the number (engines/document_numbering.go), rather than a copy of the
     // doctype list kept here.
     const isCodeField = f.auto_generated || ((isMaster || isPurchaseRequisition) && f.fieldname.toLowerCase() === 'code' && !(masterSeries && masterSeries.typed));
-    const existingVal = isEdit ? existingRecord[f.fieldname] : createDefaults[f.fieldname];
+    const existingVal = isEdit ? existingRecord[f.fieldname] : (createDefaults[f.fieldname] ?? f.default); // 646.1: the meta's default for this user
 
     const fg = document.createElement('div');
     fg.className = 'form-group';

@@ -20,7 +20,7 @@ screens: [reports]
 
 # Report catalog
 
-**496** reports across **28** categories, all reachable from
+**504** reports across **28** categories, all reachable from
 **Sales & Marketplace » Reports**.
 
 Pick one from the catalog list on that screen, fill in any parameter marked
@@ -37,13 +37,13 @@ Each report's heading starts with its permanent number (R1001 is Sales Register)
 Type the number in the search box (Ctrl+K) to open the report - see
 [Keyboard shortcuts and quick codes](../getting-started/keyboard-shortcuts.md).
 
-The list runs over **5** pages. The contents below cover every category and
+The list runs over **6** pages. The contents below cover every category and
 open the right page.
 
 ## Contents
 
 - [Accounting](#accounting) - 26 reports
-- [Admin](#admin) - 11 reports
+- [Admin](#admin) - 12 reports
 - [Assets](#assets) - 1 reports
 - [BI](#bi) - 2 reports
 - [CRM](#crm) - 39 reports
@@ -62,14 +62,14 @@ open the right page.
 - [OMS](report-catalog-4.md#oms) - 27 reports
 - [PIM](report-catalog-4.md#pim) - 9 reports
 - [PIM / PIMS](report-catalog-4.md#pim-pims) - 16 reports
-- [Procurement](report-catalog-4.md#procurement) - 29 reports
-- [Procurement & GRN](report-catalog-4.md#procurement-grn) - 27 reports
-- [Quality](report-catalog-4.md#quality) - 4 reports
+- [Procurement](report-catalog-4.md#procurement) - 36 reports
+- [Procurement & GRN](report-catalog-5.md#procurement-grn) - 27 reports
+- [Quality](report-catalog-5.md#quality) - 4 reports
 - [Sales](report-catalog-5.md#sales) - 17 reports
 - [Sales & POS](report-catalog-5.md#sales-pos) - 22 reports
 - [Service](report-catalog-5.md#service) - 1 reports
 - [Stock Transfer](report-catalog-5.md#stock-transfer) - 9 reports
-- [WMS](report-catalog-5.md#wms) - 50 reports
+- [WMS](report-catalog-6.md#wms) - 50 reports
 
 ## Accounting
 
@@ -561,6 +561,21 @@ open the right page.
 
 **Drill-down:** no.
 
+### R9068 Where work waits
+
+**Report id:** `where-work-waits`
+
+**Parameters:**
+
+- **From** (`from`) - date, optional
+- **To** (`to`) - date, optional
+- **Module** (`module`) - text, optional
+- **Record type** (`record_type`) - text, optional
+
+**Columns:** Step · Module · Waiting now · Late · Longest wait (days) · Passed · Usual days · Slow days · Sent back
+
+**Drill-down:** yes - a row's **View Details** opens the transactions behind it.
+
 ## Assets
 
 ### R5079 Asset Register
@@ -569,7 +584,7 @@ open the right page.
 
 **Parameters:** none - it runs as soon as you pick it.
 
-**Columns:** Asset ID · Code · Category · Cost *(sensitive)* · Location · Custodian · Status · Accumulated Depreciation *(sensitive)* · Net Block *(sensitive)*
+**Columns:** Asset ID · Code · Category · Cost *(sensitive)* · Location · Custodian · Department · Status · Accumulated Depreciation *(sensitive)* · Net Block *(sensitive)*
 
 **Drill-down:** no.
 

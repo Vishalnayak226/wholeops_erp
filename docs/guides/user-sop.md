@@ -183,9 +183,9 @@ Reached via the **Financial Accounting** flyout → **Vendor Invoice**.
 > **Prerequisite**: the **GRN Reference** this form asks for is the number of a posted Goods Receipt. Record the receipt first on **Procurement → Goods Receipt** (§15B) — the invoice cannot pass its 3-way match without one.
 
 2. On the list, a **Draft** or **MismatchHold** invoice shows a **Match** button. Click it, then enter the **PO ID/number** and **GRN ID/number** it should match against when prompted. If the amounts line up, the invoice becomes **Matched**; if they don't, it goes to (or stays in) **MismatchHold** and needs to be matched again with corrected references.
-3. Once **Matched**, two buttons appear:
+3. Once **Matched**, it can be paid:
    - **Pay** — pays the invoice in full from Cash/Bank after a confirmation prompt.
-   - **Pay w/ TDS** — pick a TDS section from the dropdown next to the button (e.g. showing its withholding rate), then click it to pay with tax withheld under that section.
+   - **Pay w/ TDS** (under **⋯**) — pick a TDS section in the box (it shows the withholding rate), then confirm to pay with tax withheld under that section.
 4. A **Paid** invoice has no further actions.
 
 ---
@@ -638,8 +638,8 @@ Reached via **Manufacturing** in the sidebar. Single-level Bill of Materials (BO
 ### 26.2 Run a Production Order
 
 1. Click **+ New Production Order**, pick a **BOM** from the dropdown, set **Quantity** and **Location**, click **Create Order**. It starts **Draft** and you're back on the list. **Order Number** is issued on save (see §1).
-2. Click **Issue Material** — this consumes the BOM's raw-material components from stock at that location; the order becomes **Material Issued**.
-3. Click **Complete (Receive FG)**, confirm — this receives the finished good quantity into inventory and closes the order out as **Completed**.
+2. Under **⋯** on the order's row, click **Issue Material** — this consumes the BOM's raw-material components from stock at that location; the order becomes **Material Issued**.
+3. Under **⋯**, click **Complete (Receive FG)**, confirm — this receives the finished good quantity into inventory and closes the order out as **Completed**.
 
 ---
 

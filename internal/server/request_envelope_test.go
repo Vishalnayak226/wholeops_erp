@@ -6,9 +6,13 @@ import (
 	"encoding/csv"
 	"encoding/json"
 	"fmt"
+	"io"
 	"mime/multipart"
 	"net/http"
 	"net/http/httptest"
+	"os"
+	"path/filepath"
+	"regexp"
 	"slices"
 	"strings"
 	"testing"
@@ -56,6 +60,11 @@ func TestValidateJSONEnvelopeLimits(t *testing.T) {
 		{"number literal at the length limit", `{"n":0.` + strings.Repeat("1", envelopeMaxJSONNumberLen-2) + `}`, true},
 		{"number literal over the length limit", `{"n":0.` + strings.Repeat("1", envelopeMaxJSONNumberLen-1) + `}`, false},
 		{"over-limit number inside a list", `{"lines":[1,2,99999999999999999999]}`, false},
+		// 660.1: PostgreSQL cannot store a NUL, in a value or a name.
+		{"NUL in a value", `{"a":"x\u0000y"}`, false},
+		{"NUL in a field name", `{"a\u0000":1}`, false},
+		{"NUL inside a list", `{"lines":["\u0000"]}`, false},
+		{"other escapes stay fine", `{"a":"tab\tline\n\u00e9 \ud83d\ude00"}`, true},
 	}
 	for _, c := range cases {
 		problem := validateJSONEnvelope([]byte(c.body), envelopeMaxJSONString)
@@ -457,5 +466,81 @@ func TestStatusGroupListsMayRepeatStatus(t *testing.T) {
 	}
 	if !repeatedQueryParam("status=x&status=y&location=a&location=b", envelopePolicyFor("/api/v1/doc/TransferOrder").repeatableParams) {
 		t.Error("a list must still refuse any other repeated name")
+	}
+}
+
+// 660.1: text PostgreSQL cannot read is a bad request, never a server error,
+// and a bare null body is no body (it left a nil map that crashed the save).
+func TestUnreadableRequestIsRefused(t *testing.T) {
+	token := envelopeSession(t)
+	for _, target := range []string{
+		"/api/v1/doc/Item?location=a%00b", "/api/v1/doc/Item?location=%ff", "/api/v1/doc/Item?a%00=1", "/api/v1/doc/Item/a%00b",
+	} {
+		rec, probe := envelopeDo(t, token, httptest.NewRequest(http.MethodGet, target, nil))
+		assertEnvelopeRejection(t, target, rec, probe, http.StatusBadRequest, "GLOBAL-0307")
+	}
+
+	req := jsonReq(http.MethodPost, "/api/v1/doc/Item", " null ")
+	req.Header.Set("Authorization", "Bearer "+token)
+	out, cancel, ok := enforceRequestEnvelope(httptest.NewRecorder(), req)
+	if !ok {
+		t.Fatal("a null body was refused; it should read as no body")
+	}
+	defer cancel()
+	if raw, _ := io.ReadAll(out.Body); len(raw) != 0 || out.ContentLength != 0 {
+		t.Errorf("a null body reached the handler as %q (length %d)", raw, out.ContentLength)
+	}
+}
+
+// 660.1: a save that replaces everything it holds refuses an empty object.
+func TestDecodeFilledBody(t *testing.T) {
+	var got struct {
+		Name string `json:"name"`
+	}
+	for _, body := range []string{"", "{}", " { } ", "null", "[]", `"x"`, `{"name":5}`} {
+		if decodeFilledBody(strings.NewReader(body), &got) == nil {
+			t.Errorf("body %q was accepted", body)
+		}
+	}
+	if err := decodeFilledBody(strings.NewReader(`{"name":"A"}`), &got); err != nil || got.Name != "A" {
+		t.Errorf("a filled body gave %q, %v", got.Name, err)
+	}
+}
+
+// TestABodyThatDoesNotFitIsRefused: item 660.10. "amount": "500" on a settle
+// read as 0, which settles the whole invoice.
+func TestABodyThatDoesNotFitIsRefused(t *testing.T) {
+	for _, c := range []struct {
+		body string
+		ok   bool
+	}{
+		{"", true}, {"{}", true}, {"null", true}, {`{"amount":500,"preview":true}`, true},
+		{`{"amount":"500"}`, false}, {`{"amount":500,"preview":"true"}`, false}, {`[]`, false}, {`{"amount":`, false},
+	} {
+		var in struct {
+			Amount  float64 `json:"amount"`
+			Preview bool    `json:"preview"`
+		}
+		w, r := httptest.NewRecorder(), httptest.NewRequest(http.MethodPost, "/x", strings.NewReader(c.body))
+		if got := decodeOptionalBody(w, r, r.Body, &in); got != c.ok || (!c.ok && w.Code != http.StatusBadRequest) {
+			t.Errorf("%q: accepted %v (answer %d), want %v", c.body, got, w.Code, c.ok)
+		}
+	}
+	files, err := filepath.Glob("*.go")
+	if err != nil || len(files) == 0 {
+		t.Fatalf("no source files: %v", err)
+	}
+	ignored := regexp.MustCompile(`(?m)^\s*(_ = )?json\.NewDecoder\(.*r\.Body.*\)\.Decode\(`)
+	for _, f := range files {
+		if strings.HasSuffix(f, "_test.go") {
+			continue
+		}
+		src, err := os.ReadFile(f)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if m := ignored.Find(src); m != nil {
+			t.Errorf("%s ignores a body it cannot read (%s...): use decodeOptionalBody", f, strings.TrimSpace(string(m)))
+		}
 	}
 }

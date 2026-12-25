@@ -2,6 +2,7 @@
 // Shared app services resolve from the classic shell; these named exports
 // are published by the loader for legacy cross-view calls.
 // 297.1: imported with this module's own ?v= (a static import carries none, so a release would not reach it).
+const { rowActions } = await import('./row-actions.js' + new URL(import.meta.url).search);
 const { documentSearchLink } = await import('./view-document-links.js' + new URL(import.meta.url).search);
 
 // Stage 73.2.14: this module's own stylesheet, linked once on first load so
@@ -355,8 +356,8 @@ async function loadOMSConnectorOperations() {
   } else {
     const { channels = [] } = await healthRes.json();
     healthHost.innerHTML = channels.length === 0 ? '<div class="text-muted">No active channels configured.</div>' : `
-      <table><thead><tr><th>Channel</th><th>Platform</th><th>Last sync</th><th>Lag</th><th>24h failures</th><th>Exceptions</th><th>Actions</th></tr></thead><tbody>${channels.map(h => `
-        <tr><td>${escapeHTMLText(h.channel)}</td><td>${escapeHTMLText(h.platform)}</td><td>${omsChannelStateCell(h)}</td><td>${formatOMSLag(h.lag_seconds)}</td><td>${Number(h.failures_24h || 0)} / ${Number(h.runs_24h || 0)}</td><td>${Number(h.open_exceptions || 0)}</td><td>${h.can_pull_orders ? `<button class="btn btn-outline btn-sm" data-channel-sync="pull-orders" data-channel="${escapeHTMLText(h.channel)}">Pull orders</button>` : ''} ${h.can_push_ats ? `<button class="btn btn-outline btn-sm" data-channel-sync="sync-inventory" data-channel="${escapeHTMLText(h.channel)}">Push ATS</button>` : ''}${!h.can_pull_orders && !h.can_push_ats ? '<span class="text-muted">Catalogue only</span>' : ''} ${h.can_list_products ? `<button class="btn btn-outline btn-sm" data-channel-listings="${escapeHTMLText(h.channel)}">Listings</button> ` : ''}${String(h.platform || '').toLowerCase() !== 'shopify' ? `<button class="btn btn-outline btn-sm" data-channel-files="${escapeHTMLText(h.channel)}">Files</button> ` : ''}<button class="btn btn-outline btn-sm" data-channel-setup="${escapeHTMLText(h.channel)}">Check setup</button>${String(h.platform || '').toLowerCase() === 'shopify' ? ` <button class="btn btn-outline btn-sm" data-channel-shopify="${escapeHTMLText(h.channel)}">Shopify</button>` : ''}</td></tr>`).join('')}
+      <table><thead><tr><th>Channel</th><th>Platform</th><th>Last sync</th><th>Lag</th><th>24h failures</th><th>Exceptions</th><th class="row-actions-cell">Actions</th></tr></thead><tbody>${channels.map(h => `
+        <tr><td>${escapeHTMLText(h.channel)}</td><td>${escapeHTMLText(h.platform)}</td><td>${omsChannelStateCell(h)}</td><td>${formatOMSLag(h.lag_seconds)}</td><td>${Number(h.failures_24h || 0)} / ${Number(h.runs_24h || 0)}</td><td>${Number(h.open_exceptions || 0)}</td><td class="po-row-actions row-actions-cell">${channelActions(h)}</td></tr>`).join('')}
       </tbody></table>`;
     healthHost.querySelectorAll('[data-channel-sync]').forEach(button => button.addEventListener('click', () => runOMSChannelSync(button)));
     // Stage 130.19 (55.21): what a channel needs to connect, and where to find it.
@@ -381,6 +382,21 @@ async function loadOMSConnectorOperations() {
 }
 
 // 402.13: one state per channel, then what is paused and what was not sent.
+// 659.1: one step per channel, the rest behind "⋯".
+function channelActions(h) {
+  const cls = 'btn btn-outline btn-sm';
+  const ch = escapeHTMLText(h.channel);
+  const shopify = String(h.platform || '').toLowerCase() === 'shopify';
+  return (!h.can_pull_orders && !h.can_push_ats ? '<span class="text-muted">Catalogue only</span> ' : '') + rowActions([
+    h.can_pull_orders && { label: 'Pull orders', cls, attrs: `data-channel-sync="pull-orders" data-channel="${ch}"` },
+    h.can_push_ats && { label: 'Push ATS', cls, attrs: `data-channel-sync="sync-inventory" data-channel="${ch}"` },
+    h.can_list_products && { label: 'Listings', cls, attrs: `data-channel-listings="${ch}"` },
+    !shopify && { label: 'Files', cls, attrs: `data-channel-files="${ch}"` },
+    { label: 'Check setup', cls, attrs: `data-channel-setup="${ch}"` },
+    shopify && { label: 'Shopify', cls, attrs: `data-channel-shopify="${ch}"` },
+  ]);
+}
+
 function omsChannelStateCell(h) {
   const state = h.state || h.last_status || (h.credentials_set ? 'Waiting' : 'Not connected');
   const tone = state === 'Live' ? 'badge-success' : (state === 'Failing' || state === 'Sign in again') ? 'badge-danger' : 'badge-warning';

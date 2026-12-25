@@ -13,6 +13,7 @@
 // BLD-041: native ES module, loaded on first authorized view visit; shared app
 // services (apiFetch, escapeHTMLText, renderView...) resolve from the shell.
 
+const { rowActions } = await import('./row-actions.js' + new URL(import.meta.url).search);
 const { caretList } = await import('./caret-list.js' + new URL(import.meta.url).search);
 
 const CP_PAGES = {
@@ -75,18 +76,28 @@ function trialNote(c) {
 // Pause/Resume and the trial buttons. None on the operator's own client: the
 // server refuses those (it would lock the operator out of this page).
 function lifecycleActions(c, i, own) {
-  if (own) return '<div class="text-muted s-dde55e">your client</div>';
+  if (own) return [];
   const s = (c.status || 'active').toLowerCase();
   const open = s === 'active' || s === 'suspended';
-  // A second line under Modules / Data, so five buttons do not push the
-  // column off the page.
-  return '<div class="s-96ad60">'
-    + (s === 'active' && c.url ? `<button class="action-btn" type="button" data-cp-signin="${i}" title="Open this client as its Super Admin in a new tab">Open</button>` : '')
-    + (s === 'active' ? `<button class="action-btn" type="button" data-cp-status="pause" data-cp-i="${i}">Pause</button>` : '')
-    + (s === 'suspended' ? `<button class="action-btn" type="button" data-cp-status="resume" data-cp-i="${i}">Resume</button>` : '')
-    + (open && !c.is_sandbox ? `<button class="action-btn" type="button" data-cp-trial="${i}">${c.trial_ends_at ? 'Extend trial' : 'Trial'}</button>` : '')
-    + (open && c.trial_ends_at ? `<button class="action-btn" type="button" data-cp-paid="${i}">Mark paid</button>` : '')
-    + '</div>';
+  return [
+    s === 'active' && c.url && { label: 'Open', title: 'Open this client as its Super Admin in a new tab', attrs: `data-cp-signin="${i}"` },
+    s === 'suspended' && { label: 'Resume', attrs: `data-cp-status="resume" data-cp-i="${i}"` },
+    open && !c.is_sandbox && { label: c.trial_ends_at ? 'Extend trial' : 'Trial', attrs: `data-cp-trial="${i}"` },
+    open && c.trial_ends_at && { label: 'Mark paid', attrs: `data-cp-paid="${i}"` },
+    s === 'active' && { label: 'Pause', danger: true, attrs: `data-cp-status="pause" data-cp-i="${i}"` },
+  ].filter(Boolean);
+}
+
+// 659.1: Open (or Resume) in the row, the rest behind "⋯". The operator's own
+// client has neither, so its Modules button leads.
+function clientActions(c, i, own) {
+  const [first, ...rest] = lifecycleActions(c, i, own);
+  const tenant = escapeHTMLText(c.tenant_id);
+  return rowActions([first,
+    { label: 'Modules', attrs: `data-cp-open="tenant-entitlements" data-cp-tenant="${tenant}"` },
+    { label: 'Data', attrs: `data-cp-open="platform-console" data-cp-tenant="${tenant}"` },
+    { label: 'Attributes', attrs: `data-cp-attrs="${i}"` },
+    ...rest]) + (own ? ' <span class="text-muted">your client</span>' : '');
 }
 
 const plainDay = (v) => formatDateTime(v, true);
@@ -202,7 +213,7 @@ function drawClients(container, cp, reload) {
       <table>
         <thead><tr>
           <th>Client</th><th>Status</th><th>Address</th><th>Created</th><th>Version</th>
-          <th>Modules</th><th class="num">Users</th><th class="num">Records</th><th>Last activity</th><th>Backup</th><th class="num">Errors (24h)</th><th>Actions</th>
+          <th>Modules</th><th class="num">Users</th><th class="num">Records</th><th>Last activity</th><th>Backup</th><th class="num">Errors (24h)</th><th class="row-actions-cell">Actions</th>
         </tr></thead>
         <tbody>
           ${clients.length === 0 ? '<tr><td colspan="12" class="s-306094">No clients yet. Create one under Tenant Entitlements &rarr; Provision New Tenant.</td></tr>' : ''}
@@ -219,12 +230,7 @@ function drawClients(container, cp, reload) {
               <td>${when(c.last_activity_at)}</td>
               <td>${backupCell(c)}</td>
               <td class="num">${c.errors_24h ? `<span class="s-bcacc0">${c.errors_24h}</span>` : '0'}${c.last_error_at ? `<div class="text-muted s-11a508">last ${when(c.last_error_at)}</div>` : ''}</td>
-              <td class="po-row-actions">
-                <button class="action-btn" type="button" data-cp-open="tenant-entitlements" data-cp-tenant="${escapeHTMLText(c.tenant_id)}">Modules</button>
-                <button class="action-btn" type="button" data-cp-open="platform-console" data-cp-tenant="${escapeHTMLText(c.tenant_id)}">Data</button>
-                <button class="action-btn" type="button" data-cp-attrs="${i}">Attributes</button>
-                ${lifecycleActions(c, i, c.tenant_id === cp.operator_tenant)}
-              </td>
+              <td class="po-row-actions row-actions-cell">${clientActions(c, i, c.tenant_id === cp.operator_tenant)}</td>
             </tr>
             <tr class="cp-modules-row hidden" data-cp-modules-row="${i}"><td colspan="12" class="s-6cb285">
               <b>On:</b> ${escapeHTMLText((c.modules_enabled || []).join(', ') || 'none')}<br>

@@ -1,4 +1,5 @@
 // 297.1: imported with this module's own ?v= (a static import carries none, so a release would not reach it).
+const { rowActions } = await import('./row-actions.js' + new URL(import.meta.url).search);
 const { documentSearchLink } = await import('./view-document-links.js' + new URL(import.meta.url).search);
 
 // Stage 62/63: debit / credit note prints come from trade-docs.js.
@@ -667,7 +668,7 @@ async function renderVendorInvoicesView(container) {
     newLabel: '+ New Vendor Invoice',
     table: `
     <table>
-      <thead><tr><th>Invoice #</th><th>Vendor</th><th>PO</th><th>GRN</th><th>Amount</th><th class="num">Outstanding</th><th>Status</th><th>Actions</th></tr></thead>
+      <thead><tr><th>Invoice #</th><th>Vendor</th><th class="num">Amount</th><th class="num">Outstanding</th><th>Status</th><th>PO</th><th>GRN</th><th class="row-actions-cell">Actions</th></tr></thead>
       <tbody>
         ${invoices.length === 0
           ? `<tr><td colspan="8" class="s-306094">No vendor invoices yet.</td></tr>`
@@ -679,12 +680,12 @@ async function renderVendorInvoicesView(container) {
             <tr>
               <td class="s-355794">${copyableCell(v.invoice_number || v.id, v.invoice_number || v.id)}</td>
               <td class="nowrap">${escapeHTMLText(v.vendor_id || '')}</td>
-              <td class="nowrap">${documentSearchLink('PurchaseOrder', v.po_id)}</td>
-              <td class="nowrap">${documentSearchLink('GRN', v.grn_id)}</td>
-              <td class="nowrap">${formatNumber(v.invoice_amount)}</td>
+              <td class="num nowrap">${formatNumber(v.invoice_amount)}</td>
               <td class="num">${v.status === 'Draft' || v.status === 'Cancelled' ? '&mdash;' : formatMoney(openBalance(v, 'invoice_amount', ['Matched', 'MismatchHold', 'Pending Approval', 'Approved']))}</td>
               <td><span class="badge ${partPaid ? 'badge-warning' : (STATUS_BADGE[v.status] || 'badge-secondary')}">${partPaid ? 'Part paid' : escapeHTMLText(v.status)}</span></td>
-              <td>${renderVendorInvoiceActions(v)}${history.length > 0 ? ` <button class="action-btn" data-pay-hist-toggle="${escapeHTMLText(v.id)}">Payments (${history.length})</button>` : ''}</td>
+              <td class="nowrap">${documentSearchLink('PurchaseOrder', v.po_id)}</td>
+              <td class="nowrap">${documentSearchLink('GRN', v.grn_id)}</td>
+              <td class="po-row-actions row-actions-cell">${renderVendorInvoiceActions(v)}</td>
             </tr>${history.length > 0 ? paymentHistoryRow(v.id, history, 8, 'PaymentVoucher') : ''}`;
           }).join('')}
       </tbody>
@@ -717,29 +718,27 @@ async function renderVendorInvoicesView(container) {
 
 function renderVendorInvoiceActions(v) {
   const id = v.id;
+  const paid = settlementHistory(v, 'payments').length;
+  const payments = paid > 0 && { label: `Payments (${paid})`, attrs: `data-pay-hist-toggle="${escapeHTMLText(id)}"`, more: true };
   if (v.status === 'Draft' || v.status === 'MismatchHold') {
     // Stage 26.3.5: engines.PayVendorInvoice's override path (Stage 24.11 -
     // pay a MismatchHold invoice anyway with a business-justified reason,
     // routed to approval) already existed server-side but had no UI action
     // calling it - only Match did. Draft has nothing to override yet
     // (3-way match hasn't run), so this only shows for MismatchHold.
-    return `<button class="action-btn" ${actionAttrs('matchVendorInvoice', [id])}>Match</button>${v.status === 'MismatchHold' ? `<button class="action-btn s-46cec8" ${actionAttrs('overrideAndPayVendorInvoice', [id])}>Override &amp; Pay</button>` : ''}`;
+    return rowActions([{ label: 'Match', act: ['matchVendorInvoice', [id]] },
+      v.status === 'MismatchHold' && { label: 'Override & Pay', act: ['overrideAndPayVendorInvoice', [id]], more: true }, payments]);
   }
   if (v.status === 'Matched') {
-    const sections = window.__tdsSections || [];
-    const tdsOptions = sections.map(s => `<option value="${escapeHTMLText(s.section_code || s.id)}">${escapeHTMLText(s.section_code || s.id)} (${escapeHTMLText(s.rate_percent)}%)</option>`).join('');
     // Stage 73 / 55.10: TDS is withheld on a whole bill, so once a bill is
     // part-paid only plain Pay (of what is left) is offered.
-    return `
-      <button class="action-btn" data-vi-pay="${escapeHTMLText(id)}">Pay</button>
-      <button class="action-btn s-46cec8" data-vi-advance="${escapeHTMLText(id)}" data-vendor="${escapeHTMLText(v.vendor_id || '')}" data-po="${escapeHTMLText(v.po_id || '')}" data-due="${escapeHTMLText(String(openBalance(v, 'invoice_amount', ['Matched'])))}">Advance</button>
-      ${sections.length > 0 && settlementHistory(v, 'payments').length === 0 ? `
-        <select id="tds-select-${id}" class="form-select s-9c5c7b" aria-label="TDS section">${tdsOptions}</select>
-        <button class="action-btn" ${actionAttrs('payVendorInvoiceTDS', [id])}>Pay w/ TDS</button>
-      ` : ''}
-    `;
+    return rowActions([
+      { label: 'Pay', attrs: `data-vi-pay="${escapeHTMLText(id)}"` },
+      (window.__tdsSections || []).length > 0 && !paid && { label: 'Pay w/ TDS', act: ['payVendorInvoiceTDS', [id]] },
+      { label: 'Advance', attrs: `data-vi-advance="${escapeHTMLText(id)}" data-vendor="${escapeHTMLText(v.vendor_id || '')}" data-po="${escapeHTMLText(v.po_id || '')}" data-due="${escapeHTMLText(String(openBalance(v, 'invoice_amount', ['Matched'])))}"` },
+      payments]);
   }
-  return '';
+  return rowActions([payments]);
 }
 
 // FA-20261005-01/06: the invoice already names its PO and GRN, so Match no
@@ -827,11 +826,13 @@ async function overrideAndPayVendorInvoice(invoiceId) {
 }
 
 async function payVendorInvoiceTDS(invoiceId) {
-  const select = document.getElementById(`tds-select-${invoiceId}`);
-  const tdsSection = select ? select.value : '';
+  // 659.1: the section is picked in the question, not in every row of the list.
+  const ask = document.createElement('div');
+  ask.innerHTML = `<label class="form-label" for="vi-tds-section">TDS section</label><select id="vi-tds-section" class="form-select">${
+    (window.__tdsSections || []).map(s => `<option value="${escapeHTMLText(s.section_code || s.id)}">${escapeHTMLText(s.section_code || s.id)} (${escapeHTMLText(s.rate_percent)}%)</option>`).join('')}</select>`;
+  if (!await showCustomConfirm(ask, 'Pay w/ TDS')) return;
+  const tdsSection = ask.querySelector('select').value;
   if (!tdsSection) return;
-  const confirmed = await showCustomConfirm(`Pay this vendor invoice with TDS withheld under section ${tdsSection}?`, 'Confirm Payment');
-  if (!confirmed) return;
   const res = await apiFetch('/api/v1/procurement/vendor-invoice/pay-with-tds', {
     method: 'POST',
     body: JSON.stringify({ invoice_id: invoiceId, tds_section: tdsSection })
@@ -1136,7 +1137,7 @@ async function renderBankWorkbench(host) {
       <div class="stat-card"><span class="stat-label">Matched with a difference</span><span class="stat-val">${money(wb.open_differences)}</span></div>
     </div>
     <table>
-      <thead><tr><th>Date</th><th>Description / reference</th><th>Amount</th><th>Status</th><th>Actions</th></tr></thead>
+      <thead><tr><th>Date</th><th>Description / reference</th><th>Amount</th><th>Status</th><th class="row-actions-cell">Actions</th></tr></thead>
       <tbody>${lines.length === 0 ? `<tr><td colspan="5" class="s-306094">No statement lines in this view.</td></tr>` : lines.map(l => `
         <tr data-line="${escapeHTMLText(l.id)}" data-drcr="${escapeHTMLText(l.dr_cr)}" data-amount="${l.amount}">
           <td>${escapeHTMLText(l.txn_date)}</td>
@@ -1147,12 +1148,12 @@ async function renderBankWorkbench(host) {
             ${l.match_status === 'Exception' ? `<br><small>Owner ${escapeHTMLText(l.exception_owner)}, ${l.exception_age_days} day(s): ${escapeHTMLText(l.exception_reason)}</small>` : ''}
             ${l.resolution_note ? `<br><small>${escapeHTMLText(l.resolution_note)}</small>` : ''}
             ${(l.matched_postings || []).map(p => `<br><small>${documentSearchLink(p.document_type, p.document_id, `${getDoctypeLabel(p.document_type)} ${p.document_id}`)}</small>`).join('')}</td>
-          <td>${l.match_status === 'Unmatched' || l.match_status === 'Exception' ? `
-              <button class="action-btn" data-bank-find>Find match</button>
-              <button class="action-btn" data-bank-book>Book</button>
-              ${l.dr_cr === 'Credit' ? '<button class="action-btn" data-bank-payout>Payout</button>' : ''}
-              ${l.match_status === 'Unmatched' ? '<button class="action-btn" data-bank-exception>Raise exception</button>' : '<button class="action-btn" data-bank-explain>Explain</button>'}`
-            : `<button class="action-btn" data-bank-unmatch>Unmatch</button>${l.match_method === 'posting-rule' ? ' <button class="action-btn" data-bank-rule-off>Rule off</button>' : ''}`}</td>
+          <td class="po-row-actions row-actions-cell">${l.match_status === 'Unmatched' || l.match_status === 'Exception' ? rowActions([
+              { label: 'Find match', attrs: 'data-bank-find' },
+              { label: 'Book', attrs: 'data-bank-book' },
+              l.dr_cr === 'Credit' && { label: 'Payout', attrs: 'data-bank-payout' },
+              l.match_status === 'Unmatched' ? { label: 'Raise exception', attrs: 'data-bank-exception' } : { label: 'Explain', attrs: 'data-bank-explain' }])
+            : rowActions([{ label: 'Unmatch', attrs: 'data-bank-unmatch' }, l.match_method === 'posting-rule' && { label: 'Rule off', attrs: 'data-bank-rule-off' }])}</td>
         </tr>
         <tr class="hidden" data-line-detail="${escapeHTMLText(l.id)}"><td colspan="5"></td></tr>`).join('')}
       </tbody>
@@ -1448,7 +1449,7 @@ async function renderSalesInvoicesView(container) {
     newLabel: '+ New Sales Invoice',
     table: `
     <table>
-      <thead><tr><th>Invoice #</th><th>Customer</th><th>Amount</th><th class="num">Outstanding</th><th>Status</th><th>Actions</th></tr></thead>
+      <thead><tr><th>Invoice #</th><th>Customer</th><th class="num">Amount</th><th class="num">Outstanding</th><th>Status</th><th class="row-actions-cell">Actions</th></tr></thead>
       <tbody>
         ${invoices.length === 0
           ? `<tr><td colspan="6" class="s-306094">${gone ? escapeHTMLText(gone) : siList.view === 'all' && !siList.q ? 'No sales invoices yet.' : 'Nothing here.'}</td></tr>`
@@ -1461,18 +1462,18 @@ async function renderSalesInvoicesView(container) {
             <tr>
               <td class="s-355794">${copyableCell(v.invoice_number || v.id, v.invoice_number || v.id)}</td>
               <td>${escapeHTMLText(v.customer || '')}</td>
-              <td>${formatNumber(v.total_amount)}</td>
+              <td class="num">${formatNumber(v.total_amount)}</td>
               <td class="num">${v.status === 'Draft' || v.status === 'Cancelled' ? '&mdash;' : formatMoney(openBalance(v, 'total_amount', ['Approved']))}</td>
               <td data-einv-id="${escapeHTMLText(v.id)}"><span class="badge ${partPaid ? 'badge-warning' : writtenOff ? 'badge-secondary' : (STATUS_BADGE[v.status] || 'badge-secondary')}">${partPaid ? 'Part paid' : writtenOff ? 'Written off' : escapeHTMLText(v.status)}</span></td>
-              <td>
-                ${v.status === 'Draft' && financeCanPost() ? `<button class="action-btn" ${actionAttrs('postSalesInvoiceAction', [v.id])}>Post</button>` : ''}
-                ${v.status === 'Approved' && financeCanPost() ? `<button class="action-btn" data-si-settle="${escapeHTMLText(v.id)}">Settle</button>` : ''}
-                ${v.status === 'Approved' && financeCanPost() ? `<button class="action-btn" data-si-paylink="${escapeHTMLText(v.id)}">Pay link</button>` : ''}
-                ${v.status === 'Approved' && financeCanPost() ? `<button class="action-btn" data-si-writeoff="${escapeHTMLText(v.id)}">Write off</button>` : ''}
-                ${(v.status === 'Draft' || (v.status === 'Approved' && history.length === 0)) && financeCanPost() ? `<button class="action-btn" data-si-cancel="${escapeHTMLText(v.id)}">Cancel</button>` : ''}
-                ${history.length > 0 ? `<button class="action-btn" data-pay-hist-toggle="${escapeHTMLText(v.id)}">Payments (${history.length})</button>` : ''}
-                <button class="action-btn" ${actionAttrs('printSalesInvoice', [v.id])}>Print</button>
-              </td>
+              <td class="po-row-actions row-actions-cell">${rowActions([
+                v.status === 'Draft' && financeCanPost() && { label: 'Post', act: ['postSalesInvoiceAction', [v.id]] },
+                v.status === 'Approved' && financeCanPost() && { label: 'Settle', attrs: `data-si-settle="${escapeHTMLText(v.id)}"` },
+                { label: 'Print', act: ['printSalesInvoice', [v.id]] },
+                history.length > 0 && { label: `Payments (${history.length})`, attrs: `data-pay-hist-toggle="${escapeHTMLText(v.id)}"` },
+                v.status === 'Approved' && financeCanPost() && { label: 'Pay link', attrs: `data-si-paylink="${escapeHTMLText(v.id)}"` },
+                v.status === 'Approved' && financeCanPost() && { label: 'Write off', danger: true, attrs: `data-si-writeoff="${escapeHTMLText(v.id)}"` },
+                (v.status === 'Draft' || (v.status === 'Approved' && history.length === 0)) && financeCanPost() && { label: 'Cancel', danger: true, attrs: `data-si-cancel="${escapeHTMLText(v.id)}"` },
+              ])}</td>
             </tr>${history.length > 0 ? paymentHistoryRow(v.id, history, 6, 'ReceiptVoucher') : ''}`;
           }).join('')}
       </tbody>

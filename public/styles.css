@@ -1277,6 +1277,7 @@ tr:hover td {
 
 /* Action buttons in tables */
 .action-btn {
+  font-family: var(--font-family);
   border: none;
   background: transparent;
   padding: 6px;

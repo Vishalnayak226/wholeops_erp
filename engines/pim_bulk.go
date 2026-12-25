@@ -186,6 +186,9 @@ func updateDocumentsEach(tenantID, doctype string, changes map[string]map[string
 		if err := decidedStatusWriteError(isApprovalGated, priorStatus, newStatus); err != nil {
 			return err
 		}
+		if err := handWrittenStatusError(doctype, priorStatus, newStatus); err != nil { // 660.7
+			return err
+		}
 		if priorStatus == "Approved" && isApprovalGated {
 			newStatus = "Pending Approval"
 			data["status"] = newStatus

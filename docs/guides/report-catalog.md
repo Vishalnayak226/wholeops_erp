@@ -7,7 +7,7 @@
 > **Generated 2026-09-10.** This page is produced from `engines`' report registry (`report_definitions.go`), for this source revision.
 > It is not release or tenant assurance. Hand edits are lost on the next run - change the source instead.
 
-Every report reachable from **Sales & Marketplace -> Reports**. There are **496**
+Every report reachable from **Sales & Marketplace -> Reports**. There are **504**
 across **28** categories.
 
 Pick one from the catalog list on that screen, fill in any parameter marked
@@ -22,7 +22,7 @@ table has the same shape whoever runs it.
 ## Contents
 
 - [Accounting](#accounting) - 26 reports
-- [Admin](#admin) - 11 reports
+- [Admin](#admin) - 12 reports
 - [Assets](#assets) - 1 reports
 - [BI](#bi) - 2 reports
 - [CRM](#crm) - 39 reports
@@ -41,7 +41,7 @@ table has the same shape whoever runs it.
 - [OMS](#oms) - 27 reports
 - [PIM](#pim) - 9 reports
 - [PIM / PIMS](#pim--pims) - 16 reports
-- [Procurement](#procurement) - 29 reports
+- [Procurement](#procurement) - 36 reports
 - [Procurement & GRN](#procurement--grn) - 27 reports
 - [Quality](#quality) - 4 reports
 - [Sales](#sales) - 17 reports
@@ -543,6 +543,21 @@ table has the same shape whoever runs it.
 
 **Drill-down:** no.
 
+### Where work waits
+
+**Report id:** `where-work-waits`
+
+**Parameters:**
+
+- **From** (`from`) - date, optional
+- **To** (`to`) - date, optional
+- **Module** (`module`) - text, optional
+- **Record type** (`record_type`) - text, optional
+
+**Columns:** Step · Module · Waiting now · Late · Longest wait (days) · Passed · Usual days · Slow days · Sent back
+
+**Drill-down:** yes - a row's **View Details** opens the transactions behind it.
+
 
 ## Assets
 
@@ -552,7 +567,7 @@ table has the same shape whoever runs it.
 
 **Parameters:** none - it runs as soon as you pick it.
 
-**Columns:** Asset ID · Code · Category · Cost *(sensitive)* · Location · Custodian · Status · Accumulated Depreciation *(sensitive)* · Net Block *(sensitive)*
+**Columns:** Asset ID · Code · Category · Cost *(sensitive)* · Location · Custodian · Department · Status · Accumulated Depreciation *(sensitive)* · Net Block *(sensitive)*
 
 **Drill-down:** no.
 
@@ -4423,6 +4438,18 @@ table has the same shape whoever runs it.
 
 ## Procurement
 
+### Assets by department and custodian
+
+**Report id:** `company-assets`
+
+**Parameters:**
+
+- **Department** (`department`) - link, optional, one of: Department
+
+**Columns:** Department · Custodian · Assets · Cost *(sensitive)* · Depreciation *(sensitive)* · Net block *(sensitive)*
+
+**Drill-down:** yes - a row's **View Details** opens the transactions behind it.
+
 ### Back orders
 
 **Report id:** `backorder-list`
@@ -4432,6 +4459,91 @@ table has the same shape whoever runs it.
 - **Location** (`location_code`) - text, optional
 
 **Columns:** SKU · Item · Location · Waiting · Orders · Oldest · In stock · Inward · On PO · In transit · To buy
+
+**Drill-down:** no.
+
+### Company receipts
+
+**Report id:** `company-receipts`
+
+**Parameters:**
+
+- **From** (`from`) - date, optional
+- **To** (`to`) - date, optional
+- **Department** (`department`) - link, optional, one of: Department
+
+**Columns:** Receipt · Date · PO · Department · Vendor · Store · Status · Accepted · Value *(sensitive)*
+
+**Drill-down:** no.
+
+### Company requisitions by department
+
+**Report id:** `company-requisitions`
+
+**Parameters:**
+
+- **From** (`from`) - date, optional
+- **To** (`to`) - date, optional
+- **Department** (`department`) - link, optional, one of: Department
+- **Status (optional)** (`status`) - select, optional, one of: Draft,Pending Approval,Approved,Converted,Rejected
+
+**Columns:** Department · Status · Requests · Amount *(sensitive)* · Oldest · Days
+
+**Drill-down:** yes - a row's **View Details** opens the transactions behind it.
+
+### Company spend by department and account
+
+**Report id:** `company-spend`
+
+**Parameters:**
+
+- **Period (optional)** (`period`) - select, optional, one of: This month
+- **From** (`from`) - date, optional
+- **To** (`to`) - date, optional
+- **Department** (`department`) - link, optional, one of: Department
+
+**Columns:** Department · Account · Account name · Documents · Spent *(sensitive)*
+
+**Drill-down:** yes - a row's **View Details** opens the transactions behind it.
+
+### Company use PO register
+
+**Report id:** `company-po-register`
+
+**Parameters:**
+
+- **From** (`from`) - date, optional
+- **To** (`to`) - date, optional
+- **Department** (`department`) - link, optional, one of: Department
+
+**Columns:** PO · Date · Department · Vendor · Store · Status · Qty · Received · To come · Amount *(sensitive)* · Still to come *(sensitive)*
+
+**Drill-down:** no.
+
+### Department budget against actual
+
+**Report id:** `company-budget`
+
+**Parameters:**
+
+- **As on** (`as_on`) - date, optional
+- **Department** (`department`) - link, optional, one of: Department
+
+**Columns:** Department · Cost centre · Account · Account name · Period · Budget *(sensitive)* · Spent *(sensitive)* · On order *(sensitive)* · Left *(sensitive)* · Used %
+
+**Drill-down:** no.
+
+### Depreciation by department
+
+**Report id:** `company-depreciation`
+
+**Parameters:**
+
+- **From** (`from`) - date, optional
+- **To** (`to`) - date, optional
+- **Department** (`department`) - link, optional, one of: Department
+
+**Columns:** Department · Month · Assets · Depreciation *(sensitive)*
 
 **Drill-down:** no.
 
@@ -4465,6 +4577,7 @@ table has the same shape whoever runs it.
 
 - **From** (`from`) - date, optional
 - **To** (`to`) - date, optional
+- **Type** (`po_kind`) - select, optional, one of: Trading,Company use,All
 
 **Columns:** When · GRN · Line · SKU · Step · Field · Was · Now · Why · By
 
@@ -4487,7 +4600,9 @@ table has the same shape whoever runs it.
 
 **Report id:** `grn-register`
 
-**Parameters:** none - it runs as soon as you pick it.
+**Parameters:**
+
+- **Type** (`po_kind`) - select, optional, one of: Trading,Company use,All
 
 **Columns:** GRN ID · PO Reference · Item Lines · Status · Date
 
@@ -4502,6 +4617,7 @@ table has the same shape whoever runs it.
 - **From** (`from`) - date, optional
 - **To** (`to`) - date, optional
 - **Vendor (blank = all)** (`vendor`) - text, optional
+- **Type** (`po_kind`) - select, optional, one of: Trading,Company use,All
 
 **Columns:** GRN · Child · Store · Vendor · Invoice No · PO · SKU · PO Qty · Received · Invoice Qty · GRN Qty · Rejected · Damaged · PO Price *(sensitive)* · Invoice Price *(sensitive)* · GRN Price *(sensitive)* · GST % · Old MRP · MRP · Batch · Step · Received · Posted
 
@@ -4537,6 +4653,7 @@ table has the same shape whoever runs it.
 
 - **From** (`from`) - date, optional
 - **To** (`to`) - date, optional
+- **Type** (`po_kind`) - select, optional, one of: Trading,Company use,All
 
 **Columns:** Vendor · Receipts · Received · Accepted · Rejected · Damaged · Short of the invoice · Invoice difference · Rejected %
 
@@ -4584,6 +4701,7 @@ table has the same shape whoever runs it.
 - **From** (`from`) - date, optional
 - **To** (`to`) - date, optional
 - **Vendor (blank = all)** (`vendor`) - text, optional
+- **Type** (`po_kind`) - select, optional, one of: Trading,Company use,All
 
 **Columns:** Month · Vendor · Receipts · Invoiced *(sensitive)* · Received and verified *(sensitive)* · Difference *(sensitive)* · Debit notes *(sensitive)* · Credit notes *(sensitive)* · Notes
 
@@ -4593,7 +4711,9 @@ table has the same shape whoever runs it.
 
 **Report id:** `grn-receipt-timing`
 
-**Parameters:** none - it runs as soon as you pick it.
+**Parameters:**
+
+- **Type** (`po_kind`) - select, optional, one of: Trading,Company use,All
 
 **Columns:** Goods receipt · PO · Vendor · Expected · Received · Timing
 
@@ -4636,6 +4756,7 @@ table has the same shape whoever runs it.
 **Parameters:**
 
 - **As of** (`as_of`) - date, optional
+- **Type** (`po_kind`) - select, optional, one of: Trading,Company use,All
 
 **Columns:** PO · PO id · Line · Vendor · Item · Name · Due · Days late · Due qty · Still to come · Vendor confirmation · Confirmed on
 
@@ -4649,6 +4770,7 @@ table has the same shape whoever runs it.
 
 - **From** (`from`) - date, optional
 - **To** (`to`) - date, optional
+- **Type** (`po_kind`) - select, optional, one of: Trading,Company use,All
 
 **Columns:** PO · Vendor · Store · Status · Expected delivery · Days late · Payment term · Delivery terms · Freight paid by · Quote valid until · Amendments · Value
 
@@ -4663,6 +4785,7 @@ table has the same shape whoever runs it.
 - **From** (`from`) - date, optional
 - **To** (`to`) - date, optional
 - **Vendor (blank = all)** (`vendor`) - text, optional
+- **Type** (`po_kind`) - select, optional, one of: Trading,Company use,All
 
 **Columns:** Received · Vendor · PO · GRN · SKU · Qty · PO Price *(sensitive)* · GRN Price *(sensitive)* · Variance / unit *(sensitive)* · Variance % · Variance value *(sensitive)*
 
@@ -4677,6 +4800,7 @@ table has the same shape whoever runs it.
 - **From** (`from`) - date, optional
 - **To** (`to`) - date, optional
 - **Vendor (blank = all)** (`vendor`) - text, optional
+- **Type** (`po_kind`) - select, optional, one of: Trading,Company use,All
 
 **Columns:** Received · SKU · Vendor · GRN · Previous Price *(sensitive)* · Previous Vendor · New Price *(sensitive)* · Change % · Old MRP · New MRP
 
@@ -4703,6 +4827,7 @@ table has the same shape whoever runs it.
 - **From** (`from`) - date, optional
 - **To** (`to`) - date, optional
 - **Vendor (blank = all)** (`vendor`) - text, optional
+- **Type** (`po_kind`) - select, optional, one of: Trading,Company use,All
 
 **Columns:** What · Reason code · Reason · Vendor · Documents · Qty
 
@@ -4728,6 +4853,7 @@ table has the same shape whoever runs it.
 
 - **From** (`from`) - date, optional
 - **To** (`to`) - date, optional
+- **Type** (`po_kind`) - select, optional, one of: Trading,Company use,All
 
 **Columns:** Goods receipt · Received · Vendor · Store · Invoice no · Invoice date · Challan no · Challan date · LR / AWB · Vehicle · Transporter · Packages
 
@@ -4765,6 +4891,7 @@ table has the same shape whoever runs it.
 - **From** (`from`) - date, optional
 - **To** (`to`) - date, optional
 - **Vendor** (`vendor`) - link, optional, one of: Vendor
+- **Type** (`po_kind`) - select, optional, one of: Trading,Company use,All
 
 **Columns:** Vendor · Orders · Receipts · On time · Fill rate · QC reject · Defects per million · Open SCARs · Price variance · Bills · Bill mismatches
 
@@ -4783,6 +4910,7 @@ table has the same shape whoever runs it.
 - **To** (`to`) - date, optional
 - **Store** (`location`) - text, optional
 - **Status (optional)** (`status`) - select, optional, one of: ,Draft,Pending Approval,Approved,Partially Received,Received,Closed,Rejected,Cancelled
+- **Type** (`po_kind`) - select, optional, one of: Trading,Company use,All
 
 **Columns:** PO Date · PO No · Vendor Name · PO Gross Value · Cancelled Qty · Reason · User Name · Approved By · Status
 
@@ -4798,6 +4926,7 @@ table has the same shape whoever runs it.
 - **To** (`to`) - date, optional
 - **Store** (`location`) - text, optional
 - **Status (optional)** (`status`) - select, optional, one of: ,Draft,Pending Approval,Approved,Partially Received,Received,Closed,Rejected,Cancelled
+- **Type** (`po_kind`) - select, optional, one of: Trading,Company use,All
 
 **Columns:** PO Date · PO No · Vendor Name · Store Name · PO Qty · Received Qty · Pending Qty · PO Status · Remarks
 
@@ -4827,6 +4956,7 @@ table has the same shape whoever runs it.
 - **To** (`to`) - date, optional
 - **Store** (`location`) - text, optional
 - **Status (optional)** (`status`) - select, optional, one of: ,Draft,Pending Approval,Received,Approved,Posted,Cancelled
+- **Type** (`po_kind`) - select, optional, one of: Trading,Company use,All
 
 **Columns:** GRN Date · GRN No · PO No · Vendor Name · Received Qty · Reason · User ID · User Name · Approved By · Status
 
@@ -4842,6 +4972,7 @@ table has the same shape whoever runs it.
 - **To** (`to`) - date, optional
 - **Store** (`location`) - text, optional
 - **Status (optional)** (`status`) - select, optional, one of: ,Draft,Pending Approval,Received,Approved,Posted,Cancelled
+- **Type** (`po_kind`) - select, optional, one of: Trading,Company use,All
 
 **Columns:** GRN Date · GRN No · PO No · Vendor Code · Vendor Name · Vendor Invoice No · Item Code · Item Name · SKU · Barcode · Design No · Combination ID · Category Name · Received Qty · Accepted Qty · Rejected Qty · PO Rate · Invoice Rate · Silver Rate / Gram *(sensitive)* · Making Charge / Gram *(sensitive)* · Silver + Making Cost / Gram *(sensitive)* · Purchase Price *(sensitive)* · MRP · User Name · GRN Status
 
@@ -4857,6 +4988,7 @@ table has the same shape whoever runs it.
 - **To** (`to`) - date, optional
 - **Store** (`location`) - text, optional
 - **Status (optional)** (`status`) - select, optional, one of: ,Draft,Pending Approval,Received,Approved,Posted,Cancelled
+- **Type** (`po_kind`) - select, optional, one of: Trading,Company use,All
 
 **Columns:** GRN Date · GRN No · PO No · Vendor Invoice No · Vendor Name · Item Code · Item Name · PO Qty · Received Qty · Invoice Qty · PO Rate · Invoice Rate · Rate Variance · Amount Variance · Debit Note No · Credit Note No (Vendor)
 
@@ -4872,6 +5004,7 @@ table has the same shape whoever runs it.
 - **To** (`to`) - date, optional
 - **Store** (`location`) - text, optional
 - **Status (optional)** (`status`) - select, optional, one of: ,Draft,Pending Approval,Received,Approved,Posted,Cancelled
+- **Type** (`po_kind`) - select, optional, one of: Trading,Company use,All
 
 **Columns:** GRN Date · GRN No · PO No · Vendor Name · Item Code · Item Name · SKU · Barcode · Design No · Combination ID · Category Name · Received Qty · Accepted Qty · Rejected Qty · Reason Code · Reason · Status · Created By
 
@@ -4887,6 +5020,7 @@ table has the same shape whoever runs it.
 - **To** (`to`) - date, optional
 - **Store** (`location`) - text, optional
 - **Status (optional)** (`status`) - select, optional, one of: ,Draft,Pending Approval,Received,Approved,Posted,Cancelled
+- **Type** (`po_kind`) - select, optional, one of: Trading,Company use,All
 
 **Columns:** GRN Date · GRN No · PO No · Vendor Code · Vendor Name · Vendor Invoice No · Store Code · Store Name · Received Qty · Accepted Qty · Rejected Qty · GRN Status · Created By
 
@@ -4902,6 +5036,7 @@ table has the same shape whoever runs it.
 - **To** (`to`) - date, optional
 - **Store** (`location`) - text, optional
 - **Status (optional)** (`status`) - select, optional, one of: ,Draft,Pending Approval,Received,Approved,Posted,Cancelled
+- **Type** (`po_kind`) - select, optional, one of: Trading,Company use,All
 
 **Columns:** GRN Date · GRN No · PO No · Vendor Invoice No · Vendor Name · Item Code · Item Name · Received Qty · Invoice Qty · Purchase Price *(sensitive)* · Invoice Rate · Amount Variance · Status
 
@@ -4915,6 +5050,7 @@ table has the same shape whoever runs it.
 
 - **From** (`from`) - date, optional
 - **To** (`to`) - date, optional
+- **Type** (`po_kind`) - select, optional, one of: Trading,Company use,All
 
 **Columns:** PO No · PO Date · Amendment No · Amendment Reason · Field Changed · Old Value · New Value · User Name · Edited At · Approved By
 
@@ -4930,6 +5066,7 @@ table has the same shape whoever runs it.
 - **To** (`to`) - date, optional
 - **Store** (`location`) - text, optional
 - **Status (optional)** (`status`) - select, optional, one of: ,Draft,Pending Approval,Approved,Partially Received,Received,Closed,Rejected,Cancelled
+- **Type** (`po_kind`) - select, optional, one of: Trading,Company use,All
 
 **Columns:** PO Date · PO No · Vendor Name · PO Gross Value · Approval Status · Created By · Approved By · Remarks
 
@@ -4945,6 +5082,7 @@ table has the same shape whoever runs it.
 - **To** (`to`) - date, optional
 - **Store** (`location`) - text, optional
 - **Status (optional)** (`status`) - select, optional, one of: ,Draft,Pending Approval,Approved,Partially Received,Received,Closed,Rejected,Cancelled
+- **Type** (`po_kind`) - select, optional, one of: Trading,Company use,All
 
 **Columns:** PO No · PO Date · Vendor Name · Item Code · Item Name · Design No · Combination ID · PO Qty · Received Qty · Pending Qty · GRN No · GRN Date · PO Status
 
@@ -4960,6 +5098,7 @@ table has the same shape whoever runs it.
 - **To** (`to`) - date, optional
 - **Store** (`location`) - text, optional
 - **Status (optional)** (`status`) - select, optional, one of: ,Draft,Pending Approval,Approved,Partially Received,Received,Closed,Rejected,Cancelled
+- **Type** (`po_kind`) - select, optional, one of: Trading,Company use,All
 
 **Columns:** PO Date · PO No · Vendor Code · Vendor Name · Store Code · Store Name · Item Code · Item Name · Design No · Combination ID · PO Qty · Received Qty · Pending Qty · PO Status
 
@@ -4975,6 +5114,7 @@ table has the same shape whoever runs it.
 - **To** (`to`) - date, optional
 - **Store** (`location`) - text, optional
 - **Status (optional)** (`status`) - select, optional, one of: ,Draft,Pending Approval,Approved,Partially Received,Received,Closed,Rejected,Cancelled
+- **Type** (`po_kind`) - select, optional, one of: Trading,Company use,All
 
 **Columns:** Receipt Note Date · Receipt Note No · PO No · Vendor Name · Item Code · Item Name · PO Qty · Received Qty · Pending Qty · Status
 
@@ -4990,6 +5130,7 @@ table has the same shape whoever runs it.
 - **To** (`to`) - date, optional
 - **Store** (`location`) - text, optional
 - **Status (optional)** (`status`) - select, optional, one of: ,Draft,Pending Approval,Approved,Partially Received,Received,Closed,Rejected,Cancelled
+- **Type** (`po_kind`) - select, optional, one of: Trading,Company use,All
 
 **Columns:** PO Date · PO No · Vendor Name · Design No · Item Name · Category Name · PO Qty · Received Qty · Pending Qty · Image URL · PO Status
 
@@ -5005,6 +5146,7 @@ table has the same shape whoever runs it.
 - **To** (`to`) - date, optional
 - **Store** (`location`) - text, optional
 - **Status (optional)** (`status`) - select, optional, one of: ,Draft,Pending Approval,Approved,Partially Received,Received,Closed,Rejected,Cancelled
+- **Type** (`po_kind`) - select, optional, one of: Trading,Company use,All
 
 **Columns:** PO Date · PO No · Vendor Name · Design No · Combination ID · SKU · Item Name · PO Qty · Received Qty · Pending Qty · Image URL · PO Status
 
@@ -5020,6 +5162,7 @@ table has the same shape whoever runs it.
 - **To** (`to`) - date, optional
 - **Store** (`location`) - text, optional
 - **Status (optional)** (`status`) - select, optional, one of: ,Draft,Pending Approval,Received,Approved,Posted,Cancelled
+- **Type** (`po_kind`) - select, optional, one of: Trading,Company use,All
 
 **Columns:** GRN Date · GRN No · Vendor Code · Vendor Name · Vendor Invoice No · Item Code · Item Name · SKU · Barcode · Design No · Combination ID · Category Name · Received Qty · Accepted Qty · Rejected Qty · Purchase Price *(sensitive)* · Taxable Amount · GST % · GST Amount · Net Amount
 
@@ -5035,6 +5178,7 @@ table has the same shape whoever runs it.
 - **To** (`to`) - date, optional
 - **Store** (`location`) - text, optional
 - **Status (optional)** (`status`) - select, optional, one of: ,Draft,Pending Approval,Approved,Partially Received,Received,Closed,Rejected,Cancelled
+- **Type** (`po_kind`) - select, optional, one of: Trading,Company use,All
 
 **Columns:** PO Date · PO No · Vendor Code · Vendor Name · Vendor GSTIN · Store Code · Store Name · Item Code · Item Name · SKU · Barcode · Design No · Combination ID · Category Name · HSN Code · PO Qty · PO Rate · PO Basic Value · GST % · PO GST Amount · PO Gross Value · Received Qty · Pending Qty · PO Status
 
@@ -5050,6 +5194,7 @@ table has the same shape whoever runs it.
 - **To** (`to`) - date, optional
 - **Store** (`location`) - text, optional
 - **Status (optional)** (`status`) - select, optional, one of: ,Draft,Pending Approval,Approved,Partially Received,Received,Closed,Rejected,Cancelled
+- **Type** (`po_kind`) - select, optional, one of: Trading,Company use,All
 
 **Columns:** PO Date · PO No · Vendor Code · Vendor Name · Vendor GSTIN · Store Code · Store Name · PO Status · PO Qty · PO Basic Value · PO GST Amount · PO Gross Value · Received Qty · Pending Qty · Created By · Approved By
 
@@ -5065,6 +5210,7 @@ table has the same shape whoever runs it.
 - **To** (`to`) - date, optional
 - **Store** (`location`) - text, optional
 - **Status (optional)** (`status`) - select, optional, one of: ,Draft,Pending Approval,Received,Approved,Posted,Cancelled
+- **Type** (`po_kind`) - select, optional, one of: Trading,Company use,All
 
 **Columns:** GRN Date · GRN No · Vendor Code · Vendor Name · Vendor GSTIN · Vendor Invoice No · Vendor Invoice Date · Taxable Amount · CGST Amount · SGST Amount · IGST Amount · Net Amount · Status
 
@@ -5078,6 +5224,7 @@ table has the same shape whoever runs it.
 
 - **From** (`from`) - date, optional
 - **To** (`to`) - date, optional
+- **Type** (`po_kind`) - select, optional, one of: Trading,Company use,All
 
 **Columns:** Purchase Requisition No · Document Date · Store Code · Store Name · Item Code · Item Name · Category Name · Qty · Reason · Approval Status · Created By · Approved By
 
@@ -5092,6 +5239,7 @@ table has the same shape whoever runs it.
 - **From** (`from`) - date, optional
 - **To** (`to`) - date, optional
 - **Store** (`location`) - text, optional
+- **Type** (`po_kind`) - select, optional, one of: Trading,Company use,All
 
 **Columns:** Document Date · Document No · Return From Outlet · Transaction Source Location · Transaction Destination Location · Vendor Code · Vendor Name · Item Code · Item Name · SKU · Barcode · Design No · Combination ID · Category Name · Qty · GRN No · Purchase Price *(sensitive)* · Taxable Amount · GST Amount · Net Amount · Reason
 
@@ -5106,6 +5254,7 @@ table has the same shape whoever runs it.
 - **From** (`from`) - date, optional
 - **To** (`to`) - date, optional
 - **Store** (`location`) - text, optional
+- **Type** (`po_kind`) - select, optional, one of: Trading,Company use,All
 
 **Columns:** Document Date · Document No · Return From Outlet · Transaction Source Location · Transaction Destination Location · Vendor Code · Vendor Name · Qty · Taxable Amount · GST Amount · Net Amount · Debit Note No · Status
 
@@ -5162,6 +5311,7 @@ table has the same shape whoever runs it.
 - **To** (`to`) - date, optional
 - **Store** (`location`) - text, optional
 - **Status (optional)** (`status`) - select, optional, one of: ,Draft,Pending Approval,Approved,Partially Received,Received,Closed,Rejected,Cancelled
+- **Type** (`po_kind`) - select, optional, one of: Trading,Company use,All
 
 **Columns:** From Date · To Date · Vendor Code · Vendor Name · PO Qty · Received Qty · Rejected Qty · Pending Qty · Amount Variance · Status
 
@@ -6166,6 +6316,7 @@ table has the same shape whoever runs it.
 - **From** (`from`) - date, optional
 - **To** (`to`) - date, optional
 - **Store** (`location`) - text, optional
+- **Type** (`po_kind`) - select, optional, one of: Trading,Company use,All
 
 **Columns:** GRN Date · GRN No · SKU · Barcode · Received Qty · Rejected Qty · QC Result · Reason · Status
 
@@ -6431,6 +6582,7 @@ table has the same shape whoever runs it.
 - **From** (`from`) - date, optional
 - **To** (`to`) - date, optional
 - **Store** (`location`) - text, optional
+- **Type** (`po_kind`) - select, optional, one of: Trading,Company use,All
 
 **Columns:** GRN Date · GRN No · Vendor Name · SKU · Barcode · LPN · Received Qty · Accepted Qty · Rejected Qty · Dock Door · Status
 

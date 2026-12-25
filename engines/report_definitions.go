@@ -212,7 +212,7 @@ func init() {
 		Columns: []ReportColumn{
 			{Key: "id", Label: "Asset ID"}, {Key: "code", Label: "Code"}, {Key: "category", Label: "Category"},
 			{Key: "cost", Label: "Cost", Sensitive: true}, {Key: "location", Label: "Location"},
-			{Key: "custodian", Label: "Custodian"}, {Key: "status", Label: "Status"},
+			{Key: "custodian", Label: "Custodian"}, {Key: "department", Label: "Department"}, {Key: "status", Label: "Status"},
 			{Key: "accumulated_depreciation", Label: "Accumulated Depreciation", Sensitive: true},
 			{Key: "net_block", Label: "Net Block", Sensitive: true},
 		},
@@ -346,7 +346,7 @@ func getGRNRegisterReport(tenantID string, params map[string]string) ([]map[stri
 		return nil, err
 	}
 	rows, err := db.DB.Query(fmt.Sprintf(`
-		SELECT id, data, status, created_at FROM %s.documents WHERE doctype = 'GRN' AND deleted_at IS NULL ORDER BY created_at DESC`, schema))
+		SELECT id, data, status, created_at FROM %s.documents WHERE doctype = 'GRN' AND deleted_at IS NULL%s ORDER BY created_at DESC`, schema, buyingTypeSQL("data", params)))
 	if err != nil {
 		return nil, err
 	}

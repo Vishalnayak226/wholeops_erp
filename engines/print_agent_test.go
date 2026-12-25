@@ -127,8 +127,13 @@ func TestAgentSignRequestRejectsAnythingButAHash(t *testing.T) {
 		strings.Repeat("A", 64) + "extra",
 		strings.Repeat("g", 64), // right length, not hex
 	} {
-		if _, err := AgentSignRequest(bad); err == nil {
+		_, err := AgentSignRequest(bad)
+		if err == nil {
 			t.Fatalf("AgentSignRequest accepted non-hash input %q", bad)
+		}
+		// 660.4: a bad request, not a printer fault (that code answers 503)
+		if verr, ok := err.(*ValidationError); !ok || verr.Code != "GLOBAL-0002" {
+			t.Errorf("AgentSignRequest(%q) = %v, want GLOBAL-0002", bad, err)
 		}
 	}
 

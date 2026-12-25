@@ -483,6 +483,11 @@ var activityNoise = map[string]bool{"ReportRunLog": true, "NotificationLog": tru
 	"StockLedgerEntry": true, "DocumentEditHistory": true, "CourierTrackingEvent": true, "ContentAssistLog": true, "ReportExportJob": true,
 	"ChannelSyncRun": true}
 
+// SystemWritten (660.6) reports a record only the app itself may write. Typed
+// or changed by hand, a log - who changed a paid bill, what a stock balance was
+// - would prove nothing; the plain save and the CSV import both refuse it.
+func SystemWritten(doctype string) bool { return activityNoise[doctype] }
+
 // activityRows: material user actions from the audit log - sign-ins and
 // document creates, edits and deletes (not system errors). 424.3: each row
 // reads in plain words - what was done, to which kind of record and which

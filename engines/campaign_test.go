@@ -48,6 +48,9 @@ func TestCampaignTriggersAndROI(t *testing.T) {
 		seedDoc(bdayCustID, "Customer", map[string]interface{}{
 			"code": bdayCustID, "name": "Birthday Customer", "date_of_birth": "1990-" + todayMMDD, "consent_whatsapp": true,
 		}, "Active")
+		// 660.3: the customer form saves an empty birthday as "", which stopped
+		// the campaign for every customer.
+		seedDoc(lapsedCustID, "Customer", map[string]interface{}{"code": lapsedCustID, "name": "No Birthday", "date_of_birth": ""}, "Active")
 		seedDoc(birthdayCampaignID, "Campaign", map[string]interface{}{
 			"name": "Birthday Blast", "trigger_type": "Birthday", "message_template": "Happy Birthday {{customer_name}}!", "channel": "WhatsApp",
 		}, "Active")

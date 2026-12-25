@@ -102,6 +102,8 @@ The suggested rates are the GST rates in force from 22 September 2025, so check 
 
 **The Item form is in sections**, with the fields that belong together side by side: **Basics** (name, code, item type, category, barcode), **Price and tax** (prices, HSN, Tax Treatment, GST rate), **Design and variant**, **Batch, serial and expiry**, then three sections that start closed because most items leave them as they are: **Barcode and label**, **Handling and storage**, and **Selling and accounting** (the item-type overrides). Click a section's name to open or close it. A closed section opens by itself when it holds something you set, and Save opens the section of any box that still needs filling. Fields your industry or administrator added appear under **More details**. **Leave out of cycle counts** (under **Handling and storage**) set to *Yes* keeps a low-value item, such as carry bags or display stands, off the cycle-count plan; a physical inventory and a count you scan yourself still count it.
 
+**Other long forms are in sections too:** Customer, Vendor, Location, Offer, Coupon, Employee, Legal Entity and Service Ticket. The sections you fill every time are open; the rest start closed. A new record does not ask for what the system fills itself, such as the state code or when a customer agreed to offers.
+
 **Variant options** are picked, not typed in a code: choose an **Option** (Colour, Size and the other attributes set up under **Setup → Item Attribute**, where a *Select* attribute's options become the values to pick) and its **Value**, and **+ Add option** for the next one; **×** removes a row. For an option that is not set up, choose **Other…** and type its name — unless your attributes were set up for your business by your provider (Admin Guide §C.9): then the list is exactly those, and **Other…** is not offered. The item stores the same combination as before, so variant codes, the duplicate-combination check, PO designs and stickers read it unchanged. **Parent Product Code** can be left blank when you pick a **Product Family** (design): the design is used.
 
 **Your item attributes** live under **Setup → Item Attribute** (the *Inventory* part of the Setup menu): the basic attributes your items vary by, such as Colour and Size. **To rename one** — *Color* to *Colour*, say — edit its **Label**: the PO, the GRN, every print and every CSV / Excel export show the new name at once, and nothing already saved changes (values are kept under the attribute's code). The Item's variant options, the PO's design panel and the prints use this list, whether or not your business uses PIM. A new one gets its code by itself — the first time, the form asks once how codes should look. If your business also uses PIM, PIM has its own, richer list under **Setup → PIM → Product Attribute Def**: there **Used for** says whether an attribute is a *Variant* (mapped onto an Item Attribute, shown in **ERP item attribute**) or *Product information* (PIM enrichment only). Open an attribute in either list to change it: *Variant* attributes are the Item's variant options, the PO's design panel and the prints; *Product information* attributes are for PIM enrichment only. Open one to change it:
@@ -176,6 +178,8 @@ What each column means:
 | `source_url` | no | A link back to the listing. Nothing is ever fetched from it — it's there for you to click. |
 
 If a row is rejected, the message names the row number and the exact problem (for example, a `platform` that isn't in the allowed list). Valid rows in the same file still import — you only need to fix and re-upload the failures.
+
+**What a file cannot set (660.7).** A status that stands for money or stock, such as **Paid**, **Matched**, **Posted** or **Dispatched**, is refused on a row: leave the status out, then use the record's own button. Returns, refunds, vendor advances, stock moves and the app's own logs cannot be imported at all.
 
 Then run the **Competitor Price Gap** report (Section 9) to see where you stand.
 
@@ -550,7 +554,7 @@ An update can bring a value that new records get as they are saved, such as the 
 
 While a heal waits:
 
-- A strip at the bottom of every screen names it and how many records it will fix (*Item aliases · 120 to heal*). It cannot be closed. If you can run the heal, **Fix now** opens it; otherwise it says *Ask your admin*. On a phone or at 200% zoom the strip keeps to one line with **Fix now** (or *Ask your admin*) first; slide it sideways to read the rest (370.5).
+- A strip at the bottom of every screen says how many records wait (*120 to heal*). With one heal waiting it names it too (*Item aliases · 120 to heal*). It cannot be closed. If you can run the heal, **Fix now** opens it; otherwise it says *Ask your admin*. On a phone or at 200% zoom the strip keeps to one line with **Fix now** (or *Ask your admin*) first; slide it sideways to read the rest (370.5).
 - The list of the records it covers (Items and Item Names, for Item aliases) shows it at the top with **Run heal** and **Review**.
 - Those records do not save. If you can run the heal, Save offers to run it first: say yes and the save goes on. Otherwise you are told to ask your admin.
 - Bills, GRNs, POS and every other screen work as usual.

@@ -183,7 +183,9 @@ func handleVendorLinkApply(w http.ResponseWriter, r *http.Request) {
 	var req struct {
 		RememberUnit bool `json:"remember_unit"`
 	}
-	_ = json.NewDecoder(io.LimitReader(r.Body, 4096)).Decode(&req)
+	if !decodeOptionalBody(w, r, io.LimitReader(r.Body, 4096), &req) {
+		return
+	}
 	if err := engines.ApplyVendorProposal(tenantID, r.Header.Get("Resolved-User-ID"), r.Header.Get("Resolved-Role"), n, req.RememberUnit); err != nil {
 		writeEngineError(w, r, err, http.StatusUnprocessableEntity)
 		return
@@ -203,7 +205,9 @@ func handleVendorLinkReject(w http.ResponseWriter, r *http.Request) {
 	var req struct {
 		Note string `json:"note"`
 	}
-	_ = json.NewDecoder(io.LimitReader(r.Body, 4096)).Decode(&req)
+	if !decodeOptionalBody(w, r, io.LimitReader(r.Body, 4096), &req) {
+		return
+	}
 	if err := engines.RejectVendorProposal(tenantID, r.Header.Get("Resolved-User-ID"), n, req.Note); err != nil {
 		writeEngineError(w, r, err, http.StatusUnprocessableEntity)
 		return
@@ -244,7 +248,9 @@ func handleVendorLinkFileReview(w http.ResponseWriter, r *http.Request) {
 		Status string `json:"status"`
 		Note   string `json:"note"`
 	}
-	_ = json.NewDecoder(io.LimitReader(r.Body, 4096)).Decode(&req)
+	if !decodeOptionalBody(w, r, io.LimitReader(r.Body, 4096), &req) {
+		return
+	}
 	if err := engines.ReviewVendorFile(tenantID, r.Header.Get("Resolved-User-ID"), n, req.Status, req.Note); err != nil {
 		writeEngineError(w, r, err, http.StatusUnprocessableEntity)
 		return

@@ -58,12 +58,16 @@ func handleOnboardingStep(w http.ResponseWriter, r *http.Request) {
 // the inbox's location filter - reached every signed-in role with its
 // description. Only the self dimension is applied: the inbox's location
 // filter is unchanged, so no approver loses a document it routes to them.
+// 646.1: and the department dimension - department staff see their own
+// department's requisitions and those of one they head (the head decides
+// them), as on the requisition list; buying, finance and admin see all.
 func scopePendingApprovals(r *http.Request, docs []map[string]interface{}) ([]map[string]interface{}, error) {
 	tenantID := r.Header.Get("Resolved-Tenant-ID")
 	role := r.Header.Get("Resolved-Role")
 	base := engines.SessionScope{Role: role, UserID: r.Header.Get("Resolved-User-ID"), LocationCode: r.Header.Get("Resolved-Location")}
 	type doctypeRule struct {
 		self   []engines.ScopeConstraint
+		dept   []engines.ScopeConstraint // 646.1: another department's requisition, as on its list
 		hidden []string
 	}
 	rules := map[string]*doctypeRule{}
@@ -82,6 +86,9 @@ func scopePendingApprovals(r *http.Request, docs []map[string]interface{}) ([]ma
 					if c.Dimension == engines.ScopeSelf {
 						rule.self = append(rule.self, c)
 					}
+					if c.Dimension == engines.ScopeDepartment {
+						rule.dept = append(rule.dept, c)
+					}
 				}
 			}
 			if rule.hidden, err = engines.HiddenFieldsForRole(tenantID, role, doctype); err != nil {
@@ -90,6 +97,9 @@ func scopePendingApprovals(r *http.Request, docs []map[string]interface{}) ([]ma
 			rules[doctype] = rule
 		}
 		if len(rule.self) > 0 && engines.DocumentMatchesScope(rule.self, doc) != "" {
+			continue
+		}
+		if len(rule.dept) > 0 && engines.DocumentMatchesScope(rule.dept, doc) != "" {
 			continue
 		}
 		// 73.D.2: a record that passed the self check is the session's own,

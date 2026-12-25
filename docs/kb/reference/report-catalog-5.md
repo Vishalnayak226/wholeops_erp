@@ -2,7 +2,7 @@
 title: Report catalog (part 5)
 section: Reference
 order: 24
-summary: Reports in Sales to WMS, continued from the report catalog.
+summary: Reports in Procurement & GRN to Stock Transfer, continued from the report catalog.
 audience: store manager, finance, category manager, admin
 last_verified: 2026-09-10
 owner: documentation-maintainer
@@ -21,16 +21,483 @@ screens: [reports]
 # Report catalog (part 5)
 
 This page continues the [report catalog](report-catalog.md), which lists
-every category and explains how to run a report. It holds **99** reports, from
-Sales to WMS.
+every category and explains how to run a report. It holds **80** reports, from
+Procurement & GRN to Stock Transfer.
 
 ## Contents
 
+- [Procurement & GRN](#procurement-grn) - 27 reports
+- [Quality](#quality) - 4 reports
 - [Sales](#sales) - 17 reports
 - [Sales & POS](#sales-pos) - 22 reports
 - [Service](#service) - 1 reports
 - [Stock Transfer](#stock-transfer) - 9 reports
-- [WMS](#wms) - 50 reports
+
+## Procurement & GRN
+
+### R2010 Cancelled PO Register
+
+**Report id:** `cat-cancelled-po-register`
+
+**Parameters:**
+
+- **From** (`from`) - date, optional
+- **To** (`to`) - date, optional
+- **Store** (`location`) - text, optional
+- **Status (optional)** (`status`) - select, optional, one of: ,Draft,Pending Approval,Approved,Partially Received,Received,Closed,Rejected,Cancelled
+- **Type** (`po_kind`) - select, optional, one of: Trading,Company use,All
+
+**Columns:** PO Date · PO No · Vendor Name · PO Gross Value · Cancelled Qty · Reason · User Name · Approved By · Status
+
+**Drill-down:** no.
+
+### R2011 Expired PO Report
+
+**Report id:** `cat-expired-po-report`
+
+**Parameters:**
+
+- **From** (`from`) - date, optional
+- **To** (`to`) - date, optional
+- **Store** (`location`) - text, optional
+- **Status (optional)** (`status`) - select, optional, one of: ,Draft,Pending Approval,Approved,Partially Received,Received,Closed,Rejected,Cancelled
+- **Type** (`po_kind`) - select, optional, one of: Trading,Company use,All
+
+**Columns:** PO Date · PO No · Vendor Name · Store Name · PO Qty · Received Qty · Pending Qty · PO Status · Remarks
+
+**Drill-down:** no.
+
+### R2024 GRN Barcode Generation Register
+
+**Report id:** `cat-grn-barcode-generation-register`
+
+**Parameters:**
+
+- **From** (`from`) - date, optional
+- **To** (`to`) - date, optional
+- **Store** (`location`) - text, optional
+
+**Columns:** GRN Date · GRN No · PO No · Vendor Name · Barcode · SKU · Design No · Combination ID · MRP · Purchase Price *(sensitive)* · Created By
+
+**Drill-down:** no.
+
+### R2023 GRN Cancelled Register
+
+**Report id:** `cat-grn-cancelled-register`
+
+**Parameters:**
+
+- **From** (`from`) - date, optional
+- **To** (`to`) - date, optional
+- **Store** (`location`) - text, optional
+- **Status (optional)** (`status`) - select, optional, one of: ,Draft,Pending Approval,Received,Approved,Posted,Cancelled
+- **Type** (`po_kind`) - select, optional, one of: Trading,Company use,All
+
+**Columns:** GRN Date · GRN No · PO No · Vendor Name · Received Qty · Reason · User ID · User Name · Approved By · Status
+
+**Drill-down:** no.
+
+### R2021 GRN Itemwise Detail
+
+**Report id:** `cat-grn-itemwise-detail`
+
+**Parameters:**
+
+- **From** (`from`) - date, optional
+- **To** (`to`) - date, optional
+- **Store** (`location`) - text, optional
+- **Status (optional)** (`status`) - select, optional, one of: ,Draft,Pending Approval,Received,Approved,Posted,Cancelled
+- **Type** (`po_kind`) - select, optional, one of: Trading,Company use,All
+
+**Columns:** GRN Date · GRN No · PO No · Vendor Code · Vendor Name · Vendor Invoice No · Item Code · Item Name · SKU · Barcode · Design No · Combination ID · Category Name · Received Qty · Accepted Qty · Rejected Qty · PO Rate · Invoice Rate · Silver Rate / Gram *(sensitive)* · Making Charge / Gram *(sensitive)* · Silver + Making Cost / Gram *(sensitive)* · Purchase Price *(sensitive)* · MRP · User Name · GRN Status
+
+**Drill-down:** no.
+
+### R2022 GRN PO / Invoice Variance
+
+**Report id:** `cat-grn-po-invoice-variance`
+
+**Parameters:**
+
+- **From** (`from`) - date, optional
+- **To** (`to`) - date, optional
+- **Store** (`location`) - text, optional
+- **Status (optional)** (`status`) - select, optional, one of: ,Draft,Pending Approval,Received,Approved,Posted,Cancelled
+- **Type** (`po_kind`) - select, optional, one of: Trading,Company use,All
+
+**Columns:** GRN Date · GRN No · PO No · Vendor Invoice No · Vendor Name · Item Code · Item Name · PO Qty · Received Qty · Invoice Qty · PO Rate · Invoice Rate · Rate Variance · Amount Variance · Debit Note No · Credit Note No (Vendor)
+
+**Drill-down:** no.
+
+### R2025 GRN QC / Rejection Exception
+
+**Report id:** `cat-grn-qc-rejection-exception`
+
+**Parameters:**
+
+- **From** (`from`) - date, optional
+- **To** (`to`) - date, optional
+- **Store** (`location`) - text, optional
+- **Status (optional)** (`status`) - select, optional, one of: ,Draft,Pending Approval,Received,Approved,Posted,Cancelled
+- **Type** (`po_kind`) - select, optional, one of: Trading,Company use,All
+
+**Columns:** GRN Date · GRN No · PO No · Vendor Name · Item Code · Item Name · SKU · Barcode · Design No · Combination ID · Category Name · Received Qty · Accepted Qty · Rejected Qty · Reason Code · Reason · Status · Created By
+
+**Drill-down:** no.
+
+### R2020 GRN Register
+
+**Report id:** `cat-grn-register`
+
+**Parameters:**
+
+- **From** (`from`) - date, optional
+- **To** (`to`) - date, optional
+- **Store** (`location`) - text, optional
+- **Status (optional)** (`status`) - select, optional, one of: ,Draft,Pending Approval,Received,Approved,Posted,Cancelled
+- **Type** (`po_kind`) - select, optional, one of: Trading,Company use,All
+
+**Columns:** GRN Date · GRN No · PO No · Vendor Code · Vendor Name · Vendor Invoice No · Store Code · Store Name · Received Qty · Accepted Qty · Rejected Qty · GRN Status · Created By
+
+**Drill-down:** no.
+
+### R2027 GRN vs Vendor Invoice Reconciliation
+
+**Report id:** `cat-grn-vs-vendor-invoice-reconciliation`
+
+**Parameters:**
+
+- **From** (`from`) - date, optional
+- **To** (`to`) - date, optional
+- **Store** (`location`) - text, optional
+- **Status (optional)** (`status`) - select, optional, one of: ,Draft,Pending Approval,Received,Approved,Posted,Cancelled
+- **Type** (`po_kind`) - select, optional, one of: Trading,Company use,All
+
+**Columns:** GRN Date · GRN No · PO No · Vendor Invoice No · Vendor Name · Item Code · Item Name · Received Qty · Invoice Qty · Purchase Price *(sensitive)* · Invoice Rate · Amount Variance · Status
+
+**Drill-down:** no.
+
+### R2009 PO Amendment History
+
+**Report id:** `cat-po-amendment-history`
+
+**Parameters:**
+
+- **From** (`from`) - date, optional
+- **To** (`to`) - date, optional
+- **Type** (`po_kind`) - select, optional, one of: Trading,Company use,All
+
+**Columns:** PO No · PO Date · Amendment No · Amendment Reason · Field Changed · Old Value · New Value · User Name · Edited At · Approved By
+
+**Drill-down:** no.
+
+### R2008 PO Approval Pending Report
+
+**Report id:** `cat-po-approval-pending-report`
+
+**Parameters:**
+
+- **From** (`from`) - date, optional
+- **To** (`to`) - date, optional
+- **Store** (`location`) - text, optional
+- **Status (optional)** (`status`) - select, optional, one of: ,Draft,Pending Approval,Approved,Partially Received,Received,Closed,Rejected,Cancelled
+- **Type** (`po_kind`) - select, optional, one of: Trading,Company use,All
+
+**Columns:** PO Date · PO No · Vendor Name · PO Gross Value · Approval Status · Created By · Approved By · Remarks
+
+**Drill-down:** no.
+
+### R2012 PO vs GRN Status
+
+**Report id:** `cat-po-vs-grn-status`
+
+**Parameters:**
+
+- **From** (`from`) - date, optional
+- **To** (`to`) - date, optional
+- **Store** (`location`) - text, optional
+- **Status (optional)** (`status`) - select, optional, one of: ,Draft,Pending Approval,Approved,Partially Received,Received,Closed,Rejected,Cancelled
+- **Type** (`po_kind`) - select, optional, one of: Trading,Company use,All
+
+**Columns:** PO No · PO Date · Vendor Name · Item Code · Item Name · Design No · Combination ID · PO Qty · Received Qty · Pending Qty · GRN No · GRN Date · PO Status
+
+**Drill-down:** no.
+
+### R2005 Pending / Open PO Report
+
+**Report id:** `cat-pending-open-po-report`
+
+**Parameters:**
+
+- **From** (`from`) - date, optional
+- **To** (`to`) - date, optional
+- **Store** (`location`) - text, optional
+- **Status (optional)** (`status`) - select, optional, one of: ,Draft,Pending Approval,Approved,Partially Received,Received,Closed,Rejected,Cancelled
+- **Type** (`po_kind`) - select, optional, one of: Trading,Company use,All
+
+**Columns:** PO Date · PO No · Vendor Code · Vendor Name · Store Code · Store Name · Item Code · Item Name · Design No · Combination ID · PO Qty · Received Qty · Pending Qty · PO Status
+
+**Drill-down:** no.
+
+### R2026 Pending GRN / Open Receipt
+
+**Report id:** `cat-pending-grn-open-receipt`
+
+**Parameters:**
+
+- **From** (`from`) - date, optional
+- **To** (`to`) - date, optional
+- **Store** (`location`) - text, optional
+- **Status (optional)** (`status`) - select, optional, one of: ,Draft,Pending Approval,Approved,Partially Received,Received,Closed,Rejected,Cancelled
+- **Type** (`po_kind`) - select, optional, one of: Trading,Company use,All
+
+**Columns:** Receipt Note Date · Receipt Note No · PO No · Vendor Name · Item Code · Item Name · PO Qty · Received Qty · Pending Qty · Status
+
+**Drill-down:** no.
+
+### R2006 Pending PO with Image
+
+**Report id:** `cat-pending-po-with-image`
+
+**Parameters:**
+
+- **From** (`from`) - date, optional
+- **To** (`to`) - date, optional
+- **Store** (`location`) - text, optional
+- **Status (optional)** (`status`) - select, optional, one of: ,Draft,Pending Approval,Approved,Partially Received,Received,Closed,Rejected,Cancelled
+- **Type** (`po_kind`) - select, optional, one of: Trading,Company use,All
+
+**Columns:** PO Date · PO No · Vendor Name · Design No · Item Name · Category Name · PO Qty · Received Qty · Pending Qty · Image URL · PO Status
+
+**Drill-down:** no.
+
+### R2007 Pending PO with Variant Image
+
+**Report id:** `cat-pending-po-with-variant-image`
+
+**Parameters:**
+
+- **From** (`from`) - date, optional
+- **To** (`to`) - date, optional
+- **Store** (`location`) - text, optional
+- **Status (optional)** (`status`) - select, optional, one of: ,Draft,Pending Approval,Approved,Partially Received,Received,Closed,Rejected,Cancelled
+- **Type** (`po_kind`) - select, optional, one of: Trading,Company use,All
+
+**Columns:** PO Date · PO No · Vendor Name · Design No · Combination ID · SKU · Item Name · PO Qty · Received Qty · Pending Qty · Image URL · PO Status
+
+**Drill-down:** no.
+
+### R2015 Purchase Itemwise Detail
+
+**Report id:** `cat-purchase-itemwise-detail`
+
+**Parameters:**
+
+- **From** (`from`) - date, optional
+- **To** (`to`) - date, optional
+- **Store** (`location`) - text, optional
+- **Status (optional)** (`status`) - select, optional, one of: ,Draft,Pending Approval,Received,Approved,Posted,Cancelled
+- **Type** (`po_kind`) - select, optional, one of: Trading,Company use,All
+
+**Columns:** GRN Date · GRN No · Vendor Code · Vendor Name · Vendor Invoice No · Item Code · Item Name · SKU · Barcode · Design No · Combination ID · Category Name · Received Qty · Accepted Qty · Rejected Qty · Purchase Price *(sensitive)* · Taxable Amount · GST % · GST Amount · Net Amount
+
+**Drill-down:** no.
+
+### R2004 Purchase Order Itemwise Detail
+
+**Report id:** `cat-purchase-order-itemwise-detail`
+
+**Parameters:**
+
+- **From** (`from`) - date, optional
+- **To** (`to`) - date, optional
+- **Store** (`location`) - text, optional
+- **Status (optional)** (`status`) - select, optional, one of: ,Draft,Pending Approval,Approved,Partially Received,Received,Closed,Rejected,Cancelled
+- **Type** (`po_kind`) - select, optional, one of: Trading,Company use,All
+
+**Columns:** PO Date · PO No · Vendor Code · Vendor Name · Vendor GSTIN · Store Code · Store Name · Item Code · Item Name · SKU · Barcode · Design No · Combination ID · Category Name · HSN Code · PO Qty · PO Rate · PO Basic Value · GST % · PO GST Amount · PO Gross Value · Received Qty · Pending Qty · PO Status
+
+**Drill-down:** no.
+
+### R2003 Purchase Order Register
+
+**Report id:** `cat-purchase-order-register`
+
+**Parameters:**
+
+- **From** (`from`) - date, optional
+- **To** (`to`) - date, optional
+- **Store** (`location`) - text, optional
+- **Status (optional)** (`status`) - select, optional, one of: ,Draft,Pending Approval,Approved,Partially Received,Received,Closed,Rejected,Cancelled
+- **Type** (`po_kind`) - select, optional, one of: Trading,Company use,All
+
+**Columns:** PO Date · PO No · Vendor Code · Vendor Name · Vendor GSTIN · Store Code · Store Name · PO Status · PO Qty · PO Basic Value · PO GST Amount · PO Gross Value · Received Qty · Pending Qty · Created By · Approved By
+
+**Drill-down:** no.
+
+### R2014 Purchase Register
+
+**Report id:** `cat-purchase-register`
+
+**Parameters:**
+
+- **From** (`from`) - date, optional
+- **To** (`to`) - date, optional
+- **Store** (`location`) - text, optional
+- **Status (optional)** (`status`) - select, optional, one of: ,Draft,Pending Approval,Received,Approved,Posted,Cancelled
+- **Type** (`po_kind`) - select, optional, one of: Trading,Company use,All
+
+**Columns:** GRN Date · GRN No · Vendor Code · Vendor Name · Vendor GSTIN · Vendor Invoice No · Vendor Invoice Date · Taxable Amount · CGST Amount · SGST Amount · IGST Amount · Net Amount · Status
+
+**Drill-down:** no.
+
+### R2001 Purchase Requisition Register
+
+**Report id:** `cat-purchase-requisition-register`
+
+**Parameters:**
+
+- **From** (`from`) - date, optional
+- **To** (`to`) - date, optional
+- **Type** (`po_kind`) - select, optional, one of: Trading,Company use,All
+
+**Columns:** Purchase Requisition No · Document Date · Store Code · Store Name · Item Code · Item Name · Category Name · Qty · Reason · Approval Status · Created By · Approved By
+
+**Drill-down:** no.
+
+### R2017 Purchase Return Itemwise Detail
+
+**Report id:** `cat-purchase-return-itemwise-detail`
+
+**Parameters:**
+
+- **From** (`from`) - date, optional
+- **To** (`to`) - date, optional
+- **Store** (`location`) - text, optional
+- **Type** (`po_kind`) - select, optional, one of: Trading,Company use,All
+
+**Columns:** Document Date · Document No · Return From Outlet · Transaction Source Location · Transaction Destination Location · Vendor Code · Vendor Name · Item Code · Item Name · SKU · Barcode · Design No · Combination ID · Category Name · Qty · GRN No · Purchase Price *(sensitive)* · Taxable Amount · GST Amount · Net Amount · Reason
+
+**Drill-down:** no.
+
+### R2016 Purchase Return Register
+
+**Report id:** `cat-purchase-return-register`
+
+**Parameters:**
+
+- **From** (`from`) - date, optional
+- **To** (`to`) - date, optional
+- **Store** (`location`) - text, optional
+- **Type** (`po_kind`) - select, optional, one of: Trading,Company use,All
+
+**Columns:** Document Date · Document No · Return From Outlet · Transaction Source Location · Transaction Destination Location · Vendor Code · Vendor Name · Qty · Taxable Amount · GST Amount · Net Amount · Debit Note No · Status
+
+**Drill-down:** no.
+
+### R2002 RFQ / Quotation Comparison
+
+**Report id:** `cat-rfq-quotation-comparison`
+
+**Parameters:**
+
+- **From** (`from`) - date, optional
+- **To** (`to`) - date, optional
+
+**Columns:** RFQ No · Document Date · Item Code · Item Name · Vendor Code · Vendor Name · Quotation No · PO Qty · PO Rate · Landed Cost *(sensitive)* · GST % · PO Gross Value · Status
+
+**Drill-down:** no.
+
+### R2019 Vendor Credit Note Register
+
+**Report id:** `cat-vendor-credit-note-register`
+
+**Parameters:**
+
+- **From** (`from`) - date, optional
+- **To** (`to`) - date, optional
+- **Store** (`location`) - text, optional
+
+**Columns:** Document Date · Credit Note No (Vendor) · Vendor Code · Vendor Name · GRN No · Vendor Invoice No · Taxable Amount · GST Amount · Net Amount · Reason · Status
+
+**Drill-down:** no.
+
+### R2018 Vendor Debit Note Register
+
+**Report id:** `cat-vendor-debit-note-register`
+
+**Parameters:**
+
+- **From** (`from`) - date, optional
+- **To** (`to`) - date, optional
+- **Store** (`location`) - text, optional
+
+**Columns:** Document Date · Debit Note No · Vendor Code · Vendor Name · GRN No · Vendor Invoice No · Taxable Amount · GST Amount · Net Amount · Reason · Status
+
+**Drill-down:** no.
+
+### R2013 Vendor Performance Summary
+
+**Report id:** `cat-vendor-performance-summary`
+
+**Parameters:**
+
+- **From** (`from`) - date, optional
+- **To** (`to`) - date, optional
+- **Store** (`location`) - text, optional
+- **Status (optional)** (`status`) - select, optional, one of: ,Draft,Pending Approval,Approved,Partially Received,Received,Closed,Rejected,Cancelled
+- **Type** (`po_kind`) - select, optional, one of: Trading,Company use,All
+
+**Columns:** From Date · To Date · Vendor Code · Vendor Name · PO Qty · Received Qty · Rejected Qty · Pending Qty · Amount Variance · Status
+
+**Drill-down:** no.
+
+## Quality
+
+### R7970 AQL Sample Plan
+
+**Report id:** `aql-sample-plan`
+
+**Parameters:**
+
+- **Lot size** (`lot_size`) - text, **required**
+- **AQL** (`aql`) - select, optional, one of: 0.065,0.10,0.15,0.25,0.40,0.65,1.0,1.5,2.5,4.0,6.5
+
+**Columns:** Lot size · AQL · Code letter · Sample · Accept at · Reject at · Whole lot
+
+**Drill-down:** no.
+
+### R9060 Inspection lots
+
+**Report id:** `inspection-lots`
+
+**Parameters:** none - it runs as soon as you pick it.
+
+**Columns:** Lot · Receipt · Vendor · Item · Store · Qty · Sample · Asked by · Passed · Failed · Status
+
+**Drill-down:** no.
+
+### R9061 Inspections due by stock age
+
+**Report id:** `stock-age-inspections-due`
+
+**Parameters:** none - it runs as soon as you pick it.
+
+**Columns:** Inspection · Store · Rule · Age · Age from · Outcome · Markdown · Due · Days left · Status
+
+**Drill-down:** no.
+
+### R7971 Instruments due for calibration
+
+**Report id:** `calibration-due`
+
+**Parameters:**
+
+- **Show** (`show`) - select, optional, one of: Due and overdue,All
+
+**Columns:** Instrument · Name · Kept at · Last calibrated · Result · Next due · Days overdue · State
+
+**Drill-down:** no.
 
 ## Sales
 
@@ -710,674 +1177,6 @@ Sales to WMS.
 - **Store** (`location`) - text, optional
 
 **Columns:** Transfer Out No · Transfer In No · From Store · To Store · Item Code · Item Name · SKU · Barcode · Design No · Combination ID · Category Name · Qty · Received Qty · Difference Qty · Reason · Remarks · Status
-
-**Drill-down:** no.
-
-## WMS
-
-### R4033 3PL Storage & Handling Billing
-
-**Report id:** `3pl-storage-billing`
-
-**Parameters:**
-
-- **Owner (optional)** (`owner_id`) - text, optional
-- **Period Start** (`start`) - date, **required**
-- **Period End** (`end`) - date, **required**
-
-**Columns:** Owner · Location · Current Units (EA) · Days · Billing UOM · Billing Units · Storage Charge *(sensitive)* · Handling Tasks · Handling Charge *(sensitive)* · Total *(sensitive)*
-
-**Drill-down:** no.
-
-### R4043 3PL Storage Billing v2
-
-**Report id:** `storage-billing-v2`
-
-**Parameters:**
-
-- **Owner (optional)** (`owner_id`) - text, optional
-- **Period Start** (`start`) - date, **required**
-- **Period End** (`end`) - date, **required**
-
-**Columns:** Rate · Owner · Location · Item · Snapshot Days · Average Units · Net *(sensitive)* · Tax *(sensitive)* · Total *(sensitive)*
-
-**Drill-down:** no.
-
-### R4024 Appointment Calendar Report
-
-**Report id:** `cat-appointment-calendar-report`
-
-**Parameters:**
-
-- **From** (`from`) - date, optional
-- **To** (`to`) - date, optional
-- **Store** (`location`) - text, optional
-- **Status (optional)** (`status`) - select, optional, one of: ,Scheduled,Checked In,At Door,Completed,No Show,Cancelled
-
-**Columns:** Document Date · Appointment No · Vendor Name · Dock Door · Vehicle No · Qty · Status
-
-**Drill-down:** no.
-
-### R4032 Batch Movement History (Recall)
-
-**Report id:** `batch-movement-history`
-
-**Parameters:**
-
-- **Batch / Lot** (`batch_no`) - text, **required**
-- **Item Code (optional)** (`sku`) - text, optional
-
-**Columns:** When · Item · Batch / Lot · Qty · Movement · Document · Location · From Bin · To Bin · By
-
-**Drill-down:** no.
-
-### R4030 Batch Near-Expiry Watchlist
-
-**Report id:** `batch-near-expiry`
-
-**Parameters:**
-
-- **Within (days, default 30)** (`within_days`) - text, optional
-
-**Columns:** Item · Batch / Lot · Expires · Days Left · Batch Status · Qty On Hand · Locations
-
-**Drill-down:** no.
-
-### R4031 Batch Stock Inquiry
-
-**Report id:** `batch-stock-inquiry`
-
-**Parameters:**
-
-- **Item Code (optional)** (`sku`) - text, optional
-- **Location (optional)** (`location`) - text, optional
-- **Batch / Lot (optional)** (`batch_no`) - text, optional
-
-**Columns:** Item · Batch / Lot · Location · Bin · Condition · Qty · Expires · Days Left · Batch Status
-
-**Drill-down:** no.
-
-### R4006 Bin Inventory Report
-
-**Report id:** `cat-bin-inventory-report`
-
-**Parameters:**
-
-- **Store** (`location`) - text, optional
-
-**Columns:** As Of Date · Bin Code · Bin Condition · SKU · Barcode · Available Qty · Blocked Qty · LPN · Stock Age Days
-
-**Drill-down:** no.
-
-### R4012 Bin Replenishment Report
-
-**Report id:** `cat-bin-replenishment-report`
-
-**Parameters:**
-
-- **From** (`from`) - date, optional
-- **To** (`to`) - date, optional
-- **Store** (`location`) - text, optional
-
-**Columns:** Document Date · Document No · SKU · From Location · To Location · Qty · Status · RF User · Task Duration Min
-
-**Drill-down:** no.
-
-### R4020 Bin Stock Aging
-
-**Report id:** `cat-bin-stock-aging`
-
-**Parameters:**
-
-- **Store** (`location`) - text, optional
-
-**Columns:** As Of Date · Bin Code · SKU · Item Name · Available Qty · Stock Age Days · Age Bucket · MRP Value
-
-**Drill-down:** no.
-
-### R4034 Bin Stock Reconciliation
-
-**Report id:** `bin-stock-reconciliation`
-
-**Parameters:**
-
-- **Item Code (optional)** (`sku`) - text, optional
-- **Location (optional)** (`location`) - text, optional
-- **Show** (`mismatches_only`) - select, optional, one of: Mismatches only,All rows
-
-**Columns:** Location · Item · On Hand · In Bins · Picked, Not Dispatched · Difference · Status
-
-**Drill-down:** no.
-
-### R4010 Bin Utilization / Condition Report
-
-**Report id:** `cat-bin-utilization-condition-report`
-
-**Parameters:**
-
-- **Store** (`location`) - text, optional
-- **Status (optional)** (`status`) - select, optional, one of: ,Active,Inactive,Blocked
-
-**Columns:** As Of Date · Bin Code · Bin Condition · Available Qty · Blocked Qty · Status · Remarks
-
-**Drill-down:** no.
-
-### R4049 Clean-Location Consolidation Suggestions
-
-**Report id:** `consolidation-suggestions`
-
-**Parameters:**
-
-- **Location** (`location_code`) - text, **required**
-
-**Columns:** SKU · Action · From Bin · To Bin · Qty · Reason
-
-**Drill-down:** no.
-
-### R4035 Cross-Facility Inventory Inquiry
-
-**Report id:** `cross-facility-stock`
-
-**Parameters:**
-
-- **SKU** (`sku`) - text, **required**
-
-**Columns:** SKU · Location · On Hand · Available · In Transit
-
-**Drill-down:** no.
-
-### R4018 Cycle Count Register
-
-**Report id:** `cat-cycle-count-register`
-
-**Parameters:**
-
-- **From** (`from`) - date, optional
-- **To** (`to`) - date, optional
-- **Store** (`location`) - text, optional
-
-**Columns:** Document Date · Cycle Count No · Bin Code · SKU · System Qty · Physical Qty · Difference Qty · Status · User Name
-
-**Drill-down:** no.
-
-### R4019 Cycle Count Variance Report
-
-**Report id:** `cat-cycle-count-variance-report`
-
-**Parameters:**
-
-- **From** (`from`) - date, optional
-- **To** (`to`) - date, optional
-- **Store** (`location`) - text, optional
-
-**Columns:** Document Date · Cycle Count No · Bin Code · SKU · Barcode · System Qty · Physical Qty · Difference Qty · Reason · Approval Status
-
-**Drill-down:** no.
-
-### R4017 Dispatch / Shipment Register
-
-**Report id:** `cat-dispatch-shipment-register`
-
-**Parameters:**
-
-- **From** (`from`) - date, optional
-- **To** (`to`) - date, optional
-- **Store** (`location`) - text, optional
-
-**Columns:** Document Date · Order ID · Shipment ID · Dispatch Qty · Tracking Number · Shipping Provider · Vehicle No · Dock Door · Status
-
-**Drill-down:** no.
-
-### R4023 Dock Door Utilization
-
-**Report id:** `cat-dock-door-utilization`
-
-**Parameters:**
-
-- **From** (`from`) - date, optional
-- **To** (`to`) - date, optional
-- **Store** (`location`) - text, optional
-- **Status (optional)** (`status`) - select, optional, one of: ,Scheduled,Checked In,At Door,Completed,No Show,Cancelled
-
-**Columns:** Document Date · Dock Door · Appointment No · Vendor Name · Vehicle No · SLA Due At · Status
-
-**Drill-down:** no.
-
-### R4036 Facility Roll-Up Inventory Inquiry
-
-**Report id:** `facility-rollup`
-
-**Parameters:**
-
-- **Facility (Location code)** (`facility_code`) - text, **required**
-
-**Columns:** SKU · On Hand · Available · In Transit · Locations
-
-**Drill-down:** no.
-
-### R4001 Inbound / ASN Register
-
-**Report id:** `cat-inbound-asn-register`
-
-**Parameters:**
-
-- **From** (`from`) - date, optional
-- **To** (`to`) - date, optional
-- **Store** (`location`) - text, optional
-
-**Columns:** Document Date · Document No · Vendor Code · Vendor Name · Appointment No · Dock Door · Qty · Status
-
-**Drill-down:** no.
-
-### R4003 Inbound QC Exception
-
-**Report id:** `cat-inbound-qc-exception`
-
-**Parameters:**
-
-- **From** (`from`) - date, optional
-- **To** (`to`) - date, optional
-- **Store** (`location`) - text, optional
-
-**Columns:** GRN Date · GRN No · SKU · Barcode · Received Qty · Rejected Qty · QC Result · Reason · Status
-
-**Drill-down:** no.
-
-### R4011 LPN / Carton / Pallet Register
-
-**Report id:** `cat-lpn-carton-pallet-register`
-
-**Parameters:**
-
-- **From** (`from`) - date, optional
-- **To** (`to`) - date, optional
-
-**Columns:** Document Date · LPN · Carton No · Pallet No · Location Name · Qty · Status · Created By
-
-**Drill-down:** no.
-
-### R4046 Labor Productivity
-
-**Report id:** `labor-productivity`
-
-**Parameters:**
-
-- **From (optional)** (`start`) - date, optional
-- **To (optional)** (`end`) - date, optional
-
-**Columns:** User · Task Type · Tasks · Tasks/Hour · First Task · Last Task
-
-**Drill-down:** no.
-
-### R4042 Labour Cost
-
-**Report id:** `labor-cost`
-
-**Parameters:**
-
-- **From (optional)** (`start`) - date, optional
-- **To (optional)** (`end`) - date, optional
-
-**Columns:** Location · Tasks · Quantity · Standard Hours · Labour Cost *(sensitive)*
-
-**Drill-down:** no.
-
-### R4037 Labour Enterprise Productivity
-
-**Report id:** `labor-enterprise-productivity`
-
-**Parameters:**
-
-- **From (optional)** (`start`) - date, optional
-- **To (optional)** (`end`) - date, optional
-
-**Columns:** Scope · Tasks · Quantity · Standard Hours · Labour Cost *(sensitive)*
-
-**Drill-down:** no.
-
-### R4038 Labour Facility Performance
-
-**Report id:** `labor-facility-performance`
-
-**Parameters:**
-
-- **From (optional)** (`start`) - date, optional
-- **To (optional)** (`end`) - date, optional
-
-**Columns:** Location · Tasks · Quantity · Standard Hours · Labour Cost *(sensitive)*
-
-**Drill-down:** no.
-
-### R4041 Labour Standards Audit
-
-**Report id:** `labor-standards-audit`
-
-**Parameters:** none - it runs as soon as you pick it.
-
-**Columns:** Standard · Operation · Element Seconds · Travel Seconds · Allowance Seconds · Total Seconds
-
-**Drill-down:** no.
-
-### R4039 Labour Task Productivity
-
-**Report id:** `labor-task-productivity`
-
-**Parameters:**
-
-- **From (optional)** (`start`) - date, optional
-- **To (optional)** (`end`) - date, optional
-
-**Columns:** Task Type · Tasks · Quantity · Standard Hours · Labour Cost *(sensitive)*
-
-**Drill-down:** no.
-
-### R4040 Labour User Performance
-
-**Report id:** `labor-user-performance`
-
-**Parameters:**
-
-- **From (optional)** (`start`) - date, optional
-- **To (optional)** (`end`) - date, optional
-
-**Columns:** User · Tasks · Quantity · Standard Hours · Labour Cost *(sensitive)*
-
-**Drill-down:** no.
-
-### R4007 Location Movement Register
-
-**Report id:** `cat-location-movement-register`
-
-**Parameters:**
-
-- **From** (`from`) - date, optional
-- **To** (`to`) - date, optional
-- **Store** (`location`) - text, optional
-
-**Columns:** Document No · Document Date · Warehouse · SKU · Barcode · From Location · To Location · Qty · Status · Created By
-
-**Drill-down:** no.
-
-### R4021 Lot / Serial / Barcode Traceability
-
-**Report id:** `cat-lot-serial-barcode-traceability`
-
-**Parameters:**
-
-- **From** (`from`) - date, optional
-- **To** (`to`) - date, optional
-- **Store** (`location`) - text, optional
-
-**Columns:** Barcode · SKU · LPN · Bin Code · Movement Date · Movement Type · Source Document No · RF User · Status
-
-**Drill-down:** no.
-
-### R4050 Lot Trace (Both Ways)
-
-**Report id:** `lot-trace`
-
-**Parameters:**
-
-- **Batch / Lot** (`batch_no`) - text, **required**
-- **Item Code (optional)** (`sku`) - text, optional
-- **Direction** (`direction`) - select, optional, one of: Both,Forward,Backward
-
-**Columns:** Direction · Step · What · Item · Batch / Lot · Qty · Document · Vendor / Location · When · Lot source
-
-**Drill-down:** no.
-
-### R4044 Owner Stock Exceptions (3PL)
-
-**Report id:** `owner-stock-exceptions`
-
-**Parameters:** none - it runs as soon as you pick it.
-
-**Columns:** Exception · Location · Bin · Item · Condition · Bin Qty · Owner Qty · What to do
-
-**Drill-down:** no.
-
-### R4045 Owner Stock Inquiry (3PL)
-
-**Report id:** `owner-stock-inquiry`
-
-**Parameters:**
-
-- **Item Code (optional)** (`sku`) - text, optional
-- **Location (optional)** (`location`) - text, optional
-- **Owner (optional)** (`owner_id`) - text, optional
-
-**Columns:** Owner · Item · Bin · Location · Condition · Qty
-
-**Drill-down:** no.
-
-### R4016 Packing Report
-
-**Report id:** `cat-packing-report`
-
-**Parameters:**
-
-- **From** (`from`) - date, optional
-- **To** (`to`) - date, optional
-- **Store** (`location`) - text, optional
-
-**Columns:** Document Date · Order ID · Shipment ID · Carton No · LPN · Picked Qty · Packed Qty · User Name · Status
-
-**Drill-down:** no.
-
-### R4013 Pick List Report
-
-**Report id:** `cat-pick-list-report`
-
-**Parameters:**
-
-- **From** (`from`) - date, optional
-- **To** (`to`) - date, optional
-- **Store** (`location`) - text, optional
-
-**Columns:** Document Date · Pick List No · Order ID · Shipment ID · SKU · Bin Code · Qty · Picked Qty · RF User · Status
-
-**Drill-down:** no.
-
-### R4015 Picking Exception Report
-
-**Report id:** `cat-picking-exception-report`
-
-**Parameters:**
-
-- **From** (`from`) - date, optional
-- **To** (`to`) - date, optional
-- **Store** (`location`) - text, optional
-
-**Columns:** Document Date · Pick List No · Order ID · SKU · Bin Code · Qty · Picked Qty · Variance Qty · Reason · Status
-
-**Drill-down:** no.
-
-### R4005 Putaway Completion Report
-
-**Report id:** `cat-putaway-completion-report`
-
-**Parameters:**
-
-- **From** (`from`) - date, optional
-- **To** (`to`) - date, optional
-- **Store** (`location`) - text, optional
-
-**Columns:** Document Date · Document No · SKU · Barcode · LPN · Bin Code · Qty · RF User · Task Duration Min · Putaway Status
-
-**Drill-down:** no.
-
-### R4004 Putaway Pending Report
-
-**Report id:** `cat-putaway-pending-report`
-
-**Parameters:**
-
-- **From** (`from`) - date, optional
-- **To** (`to`) - date, optional
-- **Store** (`location`) - text, optional
-
-**Columns:** Document Date · Document No · SKU · Barcode · LPN · From Location · To Location · Putaway Status · SLA Age Hours
-
-**Drill-down:** no.
-
-### R4022 RF / Mobile Picking Productivity
-
-**Report id:** `cat-rf-mobile-picking-productivity`
-
-**Parameters:**
-
-- **From** (`from`) - date, optional
-- **To** (`to`) - date, optional
-- **Store** (`location`) - text, optional
-
-**Columns:** From Date · To Date · RF User · Pick List No · Picked Qty · Task Duration Min · Achievement % · Status
-
-**Drill-down:** no.
-
-### R4002 Receiving / GRN Detail
-
-**Report id:** `cat-receiving-grn-detail`
-
-**Parameters:**
-
-- **From** (`from`) - date, optional
-- **To** (`to`) - date, optional
-- **Store** (`location`) - text, optional
-
-**Columns:** GRN Date · GRN No · Vendor Name · SKU · Barcode · LPN · Received Qty · Accepted Qty · Rejected Qty · Dock Door · Status
-
-**Drill-down:** no.
-
-### R4029 Serial Movement History
-
-**Report id:** `serial-movement-history`
-
-**Parameters:**
-
-- **Serial Number** (`serial_no`) - text, **required**
-- **Item Code (optional)** (`sku`) - text, optional
-
-**Columns:** When · Item · Serial Number · Movement · Document · Location · From · To · By
-
-**Drill-down:** no.
-
-### R4028 Serial Number Inquiry
-
-**Report id:** `serial-inquiry`
-
-**Parameters:**
-
-- **Item Code (optional)** (`sku`) - text, optional
-- **Serial Number (optional)** (`serial_no`) - text, optional
-- **Status (optional)** (`status`) - select, optional, one of: InStock,Allocated,Shipped,Returned,Scrapped
-
-**Columns:** Item · Serial Number · Batch / Lot · Status · Current Bin · Location · Reserved For · Supplier
-
-**Drill-down:** no.
-
-### R4047 Slotting / Re-Slotting Suggestions
-
-**Report id:** `slotting-suggestions`
-
-**Parameters:**
-
-- **Location** (`location_code`) - text, **required**
-
-**Columns:** SKU · Velocity Tier · Daily Velocity · Suggested Action · From Bin · To Bin · Qty · Reason
-
-**Drill-down:** no.
-
-### R4048 Unslotting Suggestions (discontinued items)
-
-**Report id:** `unslotting-suggestions`
-
-**Parameters:**
-
-- **Location** (`location_code`) - text, **required**
-
-**Columns:** SKU · Action · From Bin · To Bin · Qty · Reason
-
-**Drill-down:** no.
-
-### R4008 WMS Stock Transfer Execution Report
-
-**Report id:** `cat-wms-stock-transfer-execution-report`
-
-**Parameters:**
-
-- **From** (`from`) - date, optional
-- **To** (`to`) - date, optional
-- **Store** (`location`) - text, optional
-
-**Columns:** Transfer Out No · Transfer Date · From Location · To Location · SKU · Barcode · Transfer Qty · Picked Qty · Packed Qty · Dispatched Qty · Status
-
-**Drill-down:** no.
-
-### R4009 Warehouse Cockpit KPI Summary
-
-**Report id:** `cat-warehouse-cockpit-kpi-summary`
-
-**Parameters:**
-
-- **Store** (`location`) - text, optional
-
-**Columns:** As Of Date · Warehouse · Pending Inbound Qty · Pending Putaway Qty · Pending Pick Qty · Pending Pack Qty · Pending Dispatch Qty · Exception Count
-
-**Drill-down:** no.
-
-### R4027 Warehouse Inventory Accuracy Summary
-
-**Report id:** `cat-warehouse-inventory-accuracy-summary`
-
-**Parameters:**
-
-- **From** (`from`) - date, optional
-- **To** (`to`) - date, optional
-- **Store** (`location`) - text, optional
-
-**Columns:** From Date · To Date · Location Name · Bin Code · System Qty · Physical Qty · Difference Qty · Achievement %
-
-**Drill-down:** no.
-
-### R4026 Warehouse SLA / Throughput Summary
-
-**Report id:** `cat-warehouse-sla-throughput-summary`
-
-**Parameters:**
-
-- **From** (`from`) - date, optional
-- **To** (`to`) - date, optional
-- **Store** (`location`) - text, optional
-
-**Columns:** Document Date · Document Type · Qty · Task Duration Min · SLA Age Hours · Achievement % · Status
-
-**Drill-down:** no.
-
-### R4014 Wave / Batch Picking Report
-
-**Report id:** `cat-wave-batch-picking-report`
-
-**Parameters:**
-
-- **From** (`from`) - date, optional
-- **To** (`to`) - date, optional
-- **Store** (`location`) - text, optional
-
-**Columns:** Document Date · Wave No · Order ID · Shipment ID · SKU · Qty · Picked Qty · RF User · Task Duration Min · Status
-
-**Drill-down:** no.
-
-### R4025 Yard / Trailer Board Report
-
-**Report id:** `cat-yard-trailer-board-report`
-
-**Parameters:**
-
-- **From** (`from`) - date, optional
-- **To** (`to`) - date, optional
-- **Store** (`location`) - text, optional
-
-**Columns:** Document Date · Vehicle No · Appointment No · Dock Door · Yard Status · SLA Age Hours · Status
 
 **Drill-down:** no.
 

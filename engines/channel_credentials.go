@@ -63,6 +63,14 @@ func SaveChannelCredential(tenantID, channelCode string, fields map[string]strin
 // optional expiry: nil keeps the expiry on file, "" clears it, a date or
 // RFC3339 time sets it.
 func SaveChannelCredentialBy(tenantID, channelCode string, fields map[string]string, savedBy string, expiresAt *string) error {
+	// 660.1: a save with every key blank would wipe the keys on file.
+	filled := false
+	for _, v := range fields {
+		filled = filled || strings.TrimSpace(v) != ""
+	}
+	if !filled {
+		return &ValidationError{Code: "GLOBAL-0001", SubFor: "Credential", Message: "Credential is required"}
+	}
 	if err := checkConnectorRehearsal(tenantID, "channel", channelCode, savedBy); err != nil {
 		return err
 	}
@@ -196,7 +204,14 @@ func ReencryptChannelCredentials(tenantID string) (migrated int, err error) {
 		if decErr != nil {
 			return migrated, fmt.Errorf("channel %q: %v", r.code, decErr)
 		}
-		if err := SaveChannelCredential(tenantID, r.code, fields); err != nil {
+		sealed, err := encryptChannelCredential(fields)
+		if err != nil {
+			return migrated, fmt.Errorf("channel %q: %v", r.code, err)
+		}
+		// 660.1: only the sealed text changes. A save would switch a
+		// switched-off connector back on and refuses one with no keys. A row
+		// saved since it was read is already under the current key.
+		if _, err := db.DB.Exec(fmt.Sprintf(`UPDATE %s.channel_credentials SET encrypted_payload = $1 WHERE channel_code = $2 AND encrypted_payload = $3`, schema), sealed, r.code, r.encrypted); err != nil {
 			return migrated, fmt.Errorf("channel %q: %v", r.code, err)
 		}
 		migrated++

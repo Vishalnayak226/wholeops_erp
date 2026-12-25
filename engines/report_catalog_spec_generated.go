@@ -1122,4 +1122,12 @@ var reportNumbers = map[string]string{
 	"needs-attention-today":                                    "R9065",
 	"guide-to-improve":                                         "R9066",
 	"guide-coverage":                                           "R9067",
+	"where-work-waits":                                         "R9068",
+	"company-requisitions":                                     "R2063",
+	"company-po-register":                                      "R2064",
+	"company-receipts":                                         "R2065",
+	"company-spend":                                            "R2066",
+	"company-budget":                                           "R2067",
+	"company-assets":                                           "R2068",
+	"company-depreciation":                                     "R2069",
 }

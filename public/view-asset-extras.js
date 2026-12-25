@@ -7,14 +7,12 @@ const esc = v => escapeHTMLText(v == null ? '' : String(v));
 const money = v => formatMoney(Number(v) || 0);
 const field = (id, label, input) => `<div class="form-group s-50435f"><label class="form-label" for="${id}">${label}</label>${input}</div>`;
 
-// assetExtraButtons are the row buttons this file adds to the register.
-export function assetExtraButtons(asset) {
-  const id = esc(asset.id);
-  const b = (act, label) => `<button class="action-btn" data-asset-action="${act}" data-asset-id="${id}">${label}</button>`;
-  if (asset.status === 'Draft') return b('cwip-start', 'To CWIP');
-  if (asset.status === 'CWIP') return b('cwip-capitalize', 'Capitalise');
-  if (asset.status === 'Capitalised') return b('adjust', 'Adjust') + b('reading', 'Reading');
-  return '';
+// assetExtraSteps are the row actions this file adds to the register: [action, label].
+export function assetExtraSteps(asset) {
+  if (asset.status === 'Draft') return [['cwip-start', 'To CWIP']];
+  if (asset.status === 'CWIP') return [['cwip-capitalize', 'Capitalise']];
+  if (asset.status === 'Capitalised') return [['adjust', 'Adjust'], ['reading', 'Reading']];
+  return [];
 }
 
 // runAssetExtra handles a click on one of those buttons. ctx comes from

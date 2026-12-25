@@ -229,7 +229,9 @@ type postingDimensions struct {
 // postingDimensionsTx reads them in one query, inside the posting's own
 // transaction:
 //   - cost center and legal entity: the source document's location's (93.3,
-//     93.7), through one parent where the document names no location;
+//     93.7), through one parent where the document names no location. An Asset
+//     and a Company use receipt, return or bill take their own department's cost
+//     center first (646.4, procurement_company_charge.go);
 //   - department (93.10): the document's own, else its parent's (a payslip's
 //     employee), else the department of the user who created it - except a
 //     journal voucher, which is booked by accounts for anyone and stays as
@@ -251,7 +253,8 @@ func postingDimensionsTx(tx *sql.Tx, schema, docID string) postingDimensions {
 	}
 	query := fmt.Sprintf(`
 		WITH src AS (
-		  SELECT s.doctype, s.created_by, %[2]s AS ref, %[3]s AS parent, NULLIF(s.data->>'department', '') AS dept
+		  SELECT s.doctype, s.created_by, %[2]s AS ref, %[3]s AS parent, NULLIF(s.data->>'department', '') AS dept,
+		         %[6]s AS own_cc
 		    FROM %[1]s.documents s WHERE s.id = $1 LIMIT 1
 		), par AS (
 		  SELECT %[4]s AS ref, NULLIF(p.data->>'department', '') AS dept
@@ -270,16 +273,21 @@ func postingDimensionsTx(tx *sql.Tx, schema, docID string) postingDimensions {
 		  SELECT src.dept AS v, 0 AS pref FROM src
 		  UNION ALL SELECT par.dept, 1 FROM par
 		  UNION ALL SELECT %[5]s, 2 FROM src
+		), cc AS (
+		  SELECT d.data->>'cost_center' AS v, 0 AS pref FROM src JOIN %[1]s.documents d ON d.id = src.dept
+		   WHERE src.own_cc AND d.doctype = 'Department' AND d.status = 'Active' AND d.deleted_at IS NULL
+		  UNION ALL SELECT data->>'cost_center', 1 FROM loc1
 		)
 		SELECT
-		  COALESCE((SELECT c.id FROM loc1 JOIN %[1]s.documents c ON c.id = loc1.data->>'cost_center'
-		             AND c.doctype = 'CostCenter' AND c.status = 'Active' AND c.deleted_at IS NULL LIMIT 1), ''),
+		  COALESCE((SELECT c.id FROM cc JOIN %[1]s.documents c ON c.id = cc.v
+		             AND c.doctype = 'CostCenter' AND c.status = 'Active' AND c.deleted_at IS NULL
+		            ORDER BY cc.pref LIMIT 1), ''),
 		  COALESCE((SELECT e.id FROM loc1 JOIN %[1]s.documents e ON e.id = loc1.data->>'legal_entity'
 		             AND e.doctype = 'LegalEntity' AND e.status = 'Active' AND e.deleted_at IS NULL LIMIT 1), ''),
 		  COALESCE((SELECT d.id FROM dept JOIN %[1]s.documents d ON d.id = dept.v
 		             AND d.doctype = 'Department' AND d.status = 'Active' AND d.deleted_at IS NULL
 		            ORDER BY dept.pref LIMIT 1), '')`,
-		schema, coalesceKeys("s", locationRefKeys), coalesceKeys("s", locationParentKeys), coalesceKeys("p", locationRefKeys), creatorDept)
+		schema, coalesceKeys("s", locationRefKeys), coalesceKeys("s", locationParentKeys), coalesceKeys("p", locationRefKeys), creatorDept, companyUseCostCenterSQL)
 	if stmt := dimensionStmtFor(schema, query); stmt != nil {
 		if tx.Stmt(stmt).QueryRow(docID).Scan(&out.CostCenter, &out.Entity, &out.Department) == nil {
 			return out

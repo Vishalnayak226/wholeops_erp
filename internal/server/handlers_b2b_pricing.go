@@ -52,7 +52,9 @@ func handleMarginRelease(w http.ResponseWriter, r *http.Request) {
 	var req struct {
 		Reason string `json:"reason"`
 	}
-	_ = json.NewDecoder(r.Body).Decode(&req)
+	if !decodeOptionalBody(w, r, r.Body, &req) {
+		return
+	}
 	tenantID, orderID := r.Header.Get("Resolved-Tenant-ID"), r.PathValue("id")
 	if err := engines.ReleaseMarginHold(tenantID, orderID, r.Header.Get("Resolved-User-ID"), r.Header.Get("Resolved-Role"), req.Reason); err != nil {
 		writeEngineError(w, r, err, http.StatusUnprocessableEntity)

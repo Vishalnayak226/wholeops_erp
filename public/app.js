@@ -407,7 +407,7 @@ const loadedViewModules = new Map();
 const viewModuleLoadAttempts = new Map();
 // 53.17: VIEW_MODULE_VERSION busts lazy view modules' cache after a deploy (the release bumps it
 // with index.html's app.js?v=); viewModuleCacheBust is set by Reset so it re-fetches them too.
-const VIEW_MODULE_VERSION = '146';
+const VIEW_MODULE_VERSION = '147';
 let viewModuleCacheBust = '';
 function loadViewModule(src) {
   // 573.8: a screen that loads another passes its own query on (import.meta.url);
@@ -487,6 +487,7 @@ const LAZY_VIEW_MODULES = {
   stores: ['view-stores.js', 'renderStoresView', 'Stores', 'txn-screen.css'],
   'purchase-orders': ['view-procurement.js', 'renderPurchaseOrdersView', 'Purchase Orders', 'txn-screen.css'],
   'company-purchase-orders': ['view-procurement.js', 'renderCompanyPurchaseOrdersView', 'Company use POs', 'txn-screen.css'], // 618.1
+  'company-buying': ['view-company-buying.js', 'renderCompanyBuyingView', 'Company buying', 'txn-screen.css'], // 646.9
   reorder: ['view-reorder.js', 'renderReorderView', 'Re-order', 'txn-screen.css'], // 619.1
   grn: ['view-procurement.js', 'renderGRNWorkbenchView', 'Goods Receipt', 'txn-screen.css'],
   'gate-entry': ['view-gate-entry.js', 'renderGateEntryView', 'Gate entries', 'txn-screen.css'],
@@ -631,6 +632,13 @@ async function guardAgainstDoubleSubmit(button, busyLabel, fn) {
 // Display Style "Toast" (rate-limit, async retry notices, etc.). Distinct
 // from showCustomAlert's blocking modal, which stays the right choice for
 // anything the user must acknowledge before continuing.
+// toastSubmitted says a document was sent for approval, with the server's
+// warning when there is one (646.8: over its department's budget).
+async function toastSubmitted(res, label) {
+  const { warning } = await res.json().catch(() => ({}));
+  showToast(`${label} submitted for approval.${warning ? ` ${warning}` : ''}`, warning ? { variant: 'warning', ms: 10000 } : { variant: 'info' });
+}
+
 function showToast(message, opts = {}) {
   const variant = opts.variant || 'info'; // 'info' | 'warning' | 'danger' | 'success'
   let container = document.getElementById('toast-container');
@@ -5279,6 +5287,7 @@ const MENU_MODULE_MAP = {
     "views": [
       "purchase-orders",
       "company-purchase-orders",
+      "company-buying",
       "reorder",
       "purchase-contracts",
       "purchase-jobs",
@@ -7256,6 +7265,7 @@ const STATIC_VIEW_MENU_IDS = {
   stores: 'menu-stores',
   'purchase-orders': 'menu-purchase-orders',
   'company-purchase-orders': 'menu-company-purchase-orders',
+  'company-buying': 'menu-company-buying',
   reorder: 'menu-reorder',
   grn: 'menu-grn',
   'purchase-returns': 'menu-purchase-returns',

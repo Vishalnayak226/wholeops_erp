@@ -344,10 +344,10 @@ func dayLimitRows(tenantID, query string, args []interface{}, row func(scan func
 	return out, rows.Err()
 }
 
-func grnReceiptTimingReport(tenantID string, _ map[string]string) ([]map[string]interface{}, error) {
+func grnReceiptTimingReport(tenantID string, p map[string]string) ([]map[string]interface{}, error) {
 	return dayLimitRows(tenantID, `SELECT COALESCE(data->>'code', id), COALESCE(data->>'po_id', ''), COALESCE(data->>'vendor', ''),
 		COALESCE(data->>'expected_delivery_date', ''), public.erp_local_date(created_at)::text, data->>'receipt_timing'
-		FROM {s}.documents WHERE doctype = 'GRN' AND deleted_at IS NULL AND COALESCE(data->>'receipt_timing', '') <> '' ORDER BY created_at DESC LIMIT 20001`, nil,
+		FROM {s}.documents WHERE doctype = 'GRN' AND deleted_at IS NULL AND COALESCE(data->>'receipt_timing', '') <> ''`+buyingTypeSQL("data", p)+` ORDER BY created_at DESC LIMIT 20001`, nil,
 		func(scan func(...interface{}) error) (map[string]interface{}, error) {
 			var grn, po, vendor, exp, rec, timing string
 			if err := scan(&grn, &po, &vendor, &exp, &rec, &timing); err != nil {

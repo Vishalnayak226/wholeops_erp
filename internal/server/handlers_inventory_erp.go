@@ -186,7 +186,9 @@ func handlePostInventoryAdjustment(w http.ResponseWriter, r *http.Request) {
 	var req struct {
 		AcceptCurrentStock bool `json:"accept_current_stock"`
 	}
-	_ = json.NewDecoder(r.Body).Decode(&req)
+	if !decodeOptionalBody(w, r, r.Body, &req) {
+		return
+	}
 	if req.AcceptCurrentStock {
 		if !engines.StoreAppManagerRole(role) {
 			writeAPIError(w, r, "GLOBAL-0011", "")
@@ -231,7 +233,9 @@ func handleReverseInventoryAdjustment(w http.ResponseWriter, r *http.Request) {
 	var req struct {
 		Reason string `json:"reason"`
 	}
-	_ = json.NewDecoder(r.Body).Decode(&req)
+	if !decodeOptionalBody(w, r, r.Body, &req) {
+		return
+	}
 	tenantID := r.Header.Get("Resolved-Tenant-ID")
 	id, status, err := engines.ReverseInventoryAdjustment(tenantID, r.PathValue("id"), req.Reason, r.Header.Get("Resolved-User-ID"), r.Header.Get("Resolved-Role"))
 	if err != nil && id == "" {

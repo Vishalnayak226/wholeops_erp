@@ -49,6 +49,44 @@ Started as a static, client-side HTML dashboard. Brand/Style data lived in a moc
 > semicolon or colon and at 32 characters, so that part is read whole: "the till bill flows to its paper",
 > not "a refused page never prints tags twice". The Release click stops on a heading that breaks this (576.2).
 
+## 770. "Company buying apart" - Own page for company buying (2026-12-25, ask 658, items 646.4-646.9; engines/procurement_company_charge.go, department_budget.go, public/view-company-buying.js)
+
+- What the business buys for itself now has its own section, Procurement > Company buying: Home, requisitions, POs, receipts, re-order and reports (646.7, 646.9).
+- Its cost goes to the cost centre of the department that asked. An order over the department budget warns and goes to Admin or Finance; a setting blocks it instead (646.4, 646.8).
+- Purchase reports and dashboard tiles count trading only unless Type says otherwise. GST, TDS and the accounts still count everything. A Heal stamps the type on older receipts and bills (646.5).
+- Seven company reports, budget against actual among them (646.6).
+
+## 769. "much cleaner and better" - one next step per row, calmer forms (2026-12-25, ask 659; public/row-actions.js, view-pickers.js, view-data-healer.js and the list screens)
+
+- 659.1: list rows show one main action and keep the rest behind the row menu; Vendor Invoice and Goods Receipt put Status before the links so the pinned Actions column does not cover it. Guard test TestListRowsKeepExtraActionsInTheMenu.
+- 659.2: the heal notice is one short line with Fix now.
+- 659.3: long record forms are in named groups, and fields the system fills are not offered on New.
+
+## 768. "Never break" - Break-tested and fixed (2026-12-25, ask 660; items 660.1-660.13)
+
+- Items 660.1-660.13. A probe sent one bad value at a time to routes, record types and reports on throwaway copies (internal/server/break_probe_test.go), and role sign-ins called 711 writing routes each. Every bug below was fixed at the shared check, with a test.
+- Requests: a null body, a hidden NUL or a broken character is refused, not a server error. A text amount is refused; it used to be read as the whole balance on settle and refund.
+- Records: a value a report reads as a number or date must be one, by form, API or import. The app's own logs cannot be typed or imported. A status that stands for money or stock is set only by its own action, in the import and the bulk edit too.
+- Money and stock: an earlier return always counts, so units cannot be returned twice; a treatment correction works from the stock at that moment.
+- Access: every writing route asks for the role's right on the record it changes. A cashier could change record types, SKU maps and product photos by calling the route. An extension token reads only its own record type.
+- Channels: one order sent many times at once no longer times out. Changing the credential key no longer switches an off connector back on.
+- What changes for users: a Store Manager loses warehouse billing (read only on Captured Charge); an outside system can no longer create returns or refunds through the record API, only read them.
+- Not covered: the probe ran part of its cases (bodies 4,766 of 23,460; queries 3,673 of 8,252; record types 4,086 of 20,477; reports 4,647 of 32,492). The engine tests run were the 589 nearest the change of 2,462. TestStage47113NormalScreenBurstIsNotTurnedAway is flaky (1 of 5), before this change too; TestItemImportPreviewFitsTheDeadlineAtTheRowCap misses its limit on a busy laptop, before this change too.
+
+## 767. "next level" - See where work waits (2026-12-25, ask 661; engines/report_where_work_waits.go)
+
+- Item 661.1. New report **Where work waits** (Reports, Admin): for every module and status, how many records wait now, how many are late, the longest wait, how many passed, the usual and slow time there, and how many were sent back. Click a line for its records.
+- It reads the change log already kept, so it adds no table, route, screen or data change. Changes logged before about 2026-10-31 are in an older format and are not counted.
+- Only people with the audit right see it. Guides: user guide on reports, admin guide on security.
+
+## 766. "Diif dept will raise" - Departments raise requests (2026-12-25, ask 646; items 646.1, 646.2, 646.3)
+
+- Each Department now has a Head and a Cost centre (Setup > Department). A Purchase Requisition is raised for a department, picked from the list and starting as the requester's own. Staff whose role cannot read purchase orders see and raise requests only for their own department and one they head (PURCHA-6461); buying, accounts and Admin see all (646.1).
+- A Company use requisition waits for its department's head, who decides it in Approvals and My work; a colleague in the same role cannot, and the head never decides their own. The PO it becomes follows the PO rules. An approval rule (and the setup workbook) may name Department head; with no head set, Admin decides. A department with no head keeps its rules (646.2).
+- A Company use requisition is numbered CPR, its receipt CGRN and its return CPRT; a receipt, return or bill takes its PO's type from the PO (646.3).
+- No client data changes and the release grants no permissions: give a team's role Read and Create on Purchase Requisition to let it raise requests. Migrations 646_1 (Department Head and Cost centre fields) and 646_3 (CPR, CGRN, CPRT series) are additive.
+- Files: engines/procurement_department.go (new), scope_policy.go (department scope), po_approval_rules_stage148_39.go, task_inbox_batch.go, procurement_company_use.go, document_numbering.go, import.go, internal/server handlers; guides: user-guide-purchase-orders.md, admin-guide-purchasing-and-vendors.md (B.3.13a-6). Tests: TestDepartmentRequisitions, TestCompanyUseSeries.
+
 ## 765. "Once all done push and release" - 0.64.0 live on app and minn (2026-12-25, ask 657; 657.1)
 
 - Asked to push and release once all current work was done. Waited until no session was still building (654 with 646.18, 655 and 656), with ask 646 phase 1 (646.3's files) held in release/hold.txt for the next release.

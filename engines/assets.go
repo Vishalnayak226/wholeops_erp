@@ -24,6 +24,7 @@ type AssetRegisterEntry struct {
 	Cost                    float64 `json:"cost"`
 	Location                string  `json:"location"`
 	Custodian               string  `json:"custodian"`
+	Department              string  `json:"department"` // 646.4
 	UsefulLifeYears         int     `json:"useful_life_years"`
 	CapitalisationDate      string  `json:"capitalisation_date"`
 	Status                  string  `json:"status"`
@@ -79,6 +80,7 @@ func GetAssetRegister(tenantID string) ([]AssetRegisterEntry, error) {
 		if v, ok := data["custodian"].(string); ok {
 			entry.Custodian = v
 		}
+		entry.Department = strField(data, "department")
 		if v, ok := data["capitalisation_date"].(string); ok {
 			entry.CapitalisationDate = v
 		}
@@ -222,8 +224,17 @@ func CapitalizeAssetWithLife(tenantID, assetID string, usefulLifeYears float64) 
 // only location and custodian change, so a transfer racing either one can
 // neither put a disposed asset back to Capitalised nor drop their figures.
 func TransferAsset(tenantID, assetID, newLocation, newCustodian, actorUsername string) error {
+	return TransferAssetTo(tenantID, assetID, newLocation, newCustodian, "", actorUsername)
+}
+
+// TransferAssetTo is TransferAsset with the department the asset moves to
+// (646.4), blank to keep the one it has.
+func TransferAssetTo(tenantID, assetID, newLocation, newCustodian, newDepartment, actorUsername string) error {
 	schema, err := db.GetTenantSchema(tenantID)
 	if err != nil {
+		return err
+	}
+	if newDepartment, err = ResolveDepartmentReference(tenantID, newDepartment); err != nil {
 		return err
 	}
 	tx, err := db.DB.Begin()
@@ -244,18 +255,20 @@ func TransferAsset(tenantID, assetID, newLocation, newCustodian, actorUsername s
 	}
 	oldLocation, _ := data["location"].(string)
 	oldCustodian, _ := data["custodian"].(string)
+	oldDepartment := strField(data, "department")
+	newDepartment = firstNonEmpty(newDepartment, oldDepartment)
 	if err := SetAuditActorTx(tx, actorUsername); err != nil {
 		return err
 	}
-	if _, err := tx.Exec(fmt.Sprintf(`UPDATE %s.documents SET data = data || jsonb_build_object('location', $1::text, 'custodian', $2::text), updated_at = CURRENT_TIMESTAMP WHERE doctype = 'Asset' AND id = $3`, schema),
-		newLocation, newCustodian, assetID); err != nil {
+	if _, err := tx.Exec(fmt.Sprintf(`UPDATE %s.documents SET data = data || jsonb_build_object('location', $1::text, 'custodian', $2::text, 'department', $4::text), updated_at = CURRENT_TIMESTAMP WHERE doctype = 'Asset' AND id = $3`, schema),
+		newLocation, newCustodian, assetID, newDepartment); err != nil {
 		return err
 	}
 	if err := tx.Commit(); err != nil {
 		return err
 	}
 	LogAuditEvent(tenantID, actorUsername, "ASSET_TRANSFER", "SUCCESS",
-		fmt.Sprintf("Asset %s transferred: location %s -> %s, custodian %s -> %s", assetID, oldLocation, newLocation, oldCustodian, newCustodian))
+		fmt.Sprintf("Asset %s transferred: location %s -> %s, custodian %s -> %s, department %s -> %s", assetID, oldLocation, newLocation, oldCustodian, newCustodian, oldDepartment, newDepartment))
 	return nil
 }
 

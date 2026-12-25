@@ -198,7 +198,9 @@ func handleSettleSalesInvoice(w http.ResponseWriter, r *http.Request) {
 		Preview bool `json:"preview"`
 	}
 	if r.Body != nil {
-		_ = json.NewDecoder(r.Body).Decode(&body)
+		if !decodeOptionalBody(w, r, r.Body, &body) {
+			return
+		}
 	}
 	opts := engines.SettlementOptions{SettlementDate: strings.TrimSpace(body.SettlementDate), ExchangeRate: body.ExchangeRate}
 	if body.Preview {

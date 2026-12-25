@@ -57,3 +57,8 @@ internal/server TestOwnScreenPagesDoNotHideTheirOwnNew - a page that makes an ow
 internal/server TestRecordTypesSavedOnlyOnTheirPageAreMadeOnOwnScreen - a record type saved only on its own page but missing from madeOnOwnScreen, so Setup's list offers a New that always fails (ask 628, item 628.14)
 internal/webasset TestGuideToursPointAtRealControls - a renamed menu, button, box or route still named by a live guide in engines/guide_tours.json, which would then point at nothing (ask 648)
 internal/webasset TestGuideStaysSmallAndAsksNoModel - Guide's own files past 100 KB compressed, or one that calls an AI model (ask 648)
+internal/webasset TestListRowsKeepExtraActionsInTheMenu - a list row that draws more than two buttons itself instead of keeping the rest behind the row menu, so rows stack and the list runs off the page (ask 659)
+engines TestEveryCastFieldIsGuarded - a report or query that casts a record field to a number, date or true/false without the field being checked on save, so one bad value stops the report for the whole client (ask 660)
+engines TestPurchaseReportsKeepTradingApart - a purchase report that mixes Company use buying into trading figures, or a new one with no Type filter (ask 658, item 646.5)
+internal/server TestEveryActionRouteAsksForARight - a new route that changes data and never asks what the role may do, so any signed-in user can run it (ask 660)
+internal/server TestAnExtensionTokenReadsOnlyItsRecordType - an extension token that opens a log, a report or any address beyond the one record type it was made for (ask 660)

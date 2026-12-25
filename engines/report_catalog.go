@@ -80,6 +80,9 @@ type catSource struct {
 	// StoreOf finds the store through another record (a credit note's bill)
 	// when the document holds none; the Store filter then runs in Go.
 	StoreOf func(r *catRow) string
+	// TypeOf (646.5) finds a row's purchase through another record, for the
+	// Type filter; a source of purchase records needs none (typed).
+	TypeOf func(r *catRow) map[string]interface{}
 }
 
 func dbQuery(q string, args ...interface{}) (*sql.Rows, error) { return db.DB.Query(q, args...) }
@@ -220,6 +223,12 @@ func init() {
 			params = append(params, ReportParam{Key: "status", Label: "Status (optional)", Type: "select", Options: "," + strings.Join(dedupeStrings(statuses), ",")})
 		}
 		params = append(params, w.Params...)
+		for _, s := range w.sources() {
+			if s.typed() { // 646.5: trading only until the filter says otherwise
+				params = append(params, buyingTypeParam)
+				break
+			}
+		}
 		spec, w := spec, w
 		RegisterReport(ReportDefinition{
 			ID: spec.ID, Label: spec.Name, Category: spec.Module, ModuleKey: catalogModuleKeys[spec.Module],
@@ -398,8 +407,12 @@ func (s *catSource) docRows(schema string, p map[string]string, noDates bool) ([
 	if v := strings.TrimSpace(p["status"]); v != "" && len(s.Statuses) > 0 {
 		add("status = $%d", v)
 	}
+	typeSQL := ""
+	if buyingTypeDoctypes[s.Doctype] {
+		typeSQL = buyingTypeSQL("data", p) // 646.5
+	}
 	rows, err := db.DB.Query(fmt.Sprintf(`SELECT id, COALESCE(status, ''), created_at, COALESCE(created_by, ''), data FROM %s.documents
-		WHERE %s ORDER BY created_at DESC, id LIMIT %d`, schema, strings.Join(where, " AND "), registerRowCap), args...)
+		WHERE %s%s ORDER BY created_at DESC, id LIMIT %d`, schema, strings.Join(where, " AND "), typeSQL, registerRowCap), args...)
 	if err != nil {
 		return nil, err
 	}
@@ -498,6 +511,9 @@ func runCatalogReport(tenantID string, spec catalogSpec, w *catReport, p map[str
 			if w.Keep != nil {
 				w.Keep(r)
 			}
+			if r.src.TypeOf != nil {
+				r.src.TypeOf(r)
+			}
 			r.storeID()
 		}
 		if !lk.load() {
@@ -513,6 +529,9 @@ func runCatalogReport(tenantID string, spec catalogSpec, w *catReport, p map[str
 	out := make([]map[string]interface{}, 0, len(rows))
 	for _, r := range rows {
 		if w.Keep != nil && !w.Keep(r) {
+			continue
+		}
+		if r.src.TypeOf != nil && !buyingTypeShows(r.src.TypeOf(r), p) {
 			continue
 		}
 		if len(stores) > 0 && r.src.StoreOf != nil && !stores[r.storeID()] {

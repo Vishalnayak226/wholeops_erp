@@ -89,11 +89,40 @@ func TestNoStaleDoctypeScopeEntries(t *testing.T) {
 	for _, s := range seededEitherStoreFields(t) {
 		seeded[s.doctype] = true // 370.22: a two-store document's first store
 	}
+	for doctype, mandatory := range seededDepartmentFields(t) {
+		if scope, _ := ScopeForDoctype(doctype); scope.DepartmentField == "department" {
+			seeded[doctype] = true // 646.1: a department-scoped requisition
+			if scope.DepartmentMandatory != mandatory {
+				t.Errorf("%s: registry DepartmentMandatory=%v, seed says mandatory=%v", doctype, scope.DepartmentMandatory, mandatory)
+			}
+		}
+	}
 	for _, doctype := range ScopedDoctypes() {
 		if !seeded[doctype] {
 			t.Errorf("doctypeScopes has %q, but no db/migrations/*.sql seed declares a scope field on it - stale entry", doctype)
 		}
 	}
+}
+
+// departmentSeedRe matches a doctype's department field (646.1).
+var departmentSeedRe = regexp.MustCompile(`\(\s*'([A-Za-z0-9_]+)'\s*,\s*'department'\s*,\s*'[^']*'\s*,\s*'[A-Za-z]+'\s*,\s*(TRUE|FALSE)`)
+
+// seededDepartmentFields is doctype -> whether its seed marks department
+// mandatory.
+func seededDepartmentFields(t *testing.T) map[string]bool {
+	t.Helper()
+	paths, _ := filepath.Glob(filepath.Join("..", "db", "migrations", "*.sql"))
+	out := map[string]bool{}
+	for _, path := range paths {
+		body, err := os.ReadFile(path)
+		if err != nil {
+			t.Fatalf("read %s: %v", path, err)
+		}
+		for _, m := range departmentSeedRe.FindAllStringSubmatch(string(body), -1) {
+			out[m[1]] = m[2] == "TRUE"
+		}
+	}
+	return out
 }
 
 // eitherStoreSeedRe matches a two-store document's store fields (370.22).

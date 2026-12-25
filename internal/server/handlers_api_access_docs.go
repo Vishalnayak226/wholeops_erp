@@ -93,7 +93,9 @@ func handleAPIAccessShareDocsCreate(w http.ResponseWriter, r *http.Request) {
 	var req struct {
 		Days int `json:"days"`
 	}
-	_ = json.NewDecoder(r.Body).Decode(&req)
+	if !decodeOptionalBody(w, r, r.Body, &req) {
+		return
+	}
 	token, expires, err := engines.SetShareDocs(tenantID, row.ID, req.Days)
 	if err != nil {
 		writeEngineError(w, r, err, http.StatusUnprocessableEntity)

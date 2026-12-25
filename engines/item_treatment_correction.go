@@ -14,6 +14,8 @@ import (
 	"time"
 
 	"wholeops_erp/db"
+
+	"github.com/lib/pq"
 )
 
 // Stage 89.8 - correcting an item's treatment after it has stock (D5, user
@@ -491,7 +493,7 @@ type TreatmentApplyResult struct {
 // ApplyTreatmentCorrection checks the two confirmations and applies - or, with
 // a second admin required, files the request for approval.
 func ApplyTreatmentCorrection(tenantID, userID, userName, role string, req TreatmentApplyRequest) (*TreatmentApplyResult, error) {
-	pv, _, _, err := buildTreatmentPlans(tenantID, req.TreatmentChange)
+	pv, plans, _, err := buildTreatmentPlans(tenantID, req.TreatmentChange)
 	if err != nil {
 		return nil, err
 	}
@@ -536,7 +538,7 @@ func ApplyTreatmentCorrection(tenantID, userID, userName, role string, req Treat
 		LogAuditEvent(tenantID, userID, "ITEM_TREATMENT_CORRECTION_REQUESTED", "SUCCESS", fmt.Sprintf("%s %s: %s (%s) - waiting for a second admin", pv.Target, pv.Code, pv.Changes, record["reason"]))
 		return &TreatmentApplyResult{ID: id, Status: "Pending Approval", Preview: pv}, nil
 	}
-	applied, err := commitTreatmentCorrection(tenantID, id, userID, userName, req.TreatmentChange, record, false)
+	applied, err := commitTreatmentCorrection(tenantID, id, userID, userName, req.TreatmentChange, record, plans, pv.Token)
 	if err != nil {
 		return nil, err
 	}
@@ -546,14 +548,14 @@ func ApplyTreatmentCorrection(tenantID, userID, userName, role string, req Treat
 // commitTreatmentCorrection recomputes the plans from the current stock and
 // applies them in one transaction. existing: the record is already filed
 // (approved request); else it is written here, Applied.
-func commitTreatmentCorrection(tenantID, docID, actorID, actorName string, ch TreatmentChange, record map[string]interface{}, existing bool) (*TreatmentPreview, error) {
-	pv, plans, typeNew, err := buildTreatmentPlans(tenantID, ch)
-	if err != nil {
-		return nil, err
-	}
-	if len(pv.Blockers) > 0 {
-		return nil, &ValidationError{Code: "MASTER-0894", Message: strings.Join(pv.Blockers, " ")}
-	}
+//
+// Item 660.9: the stock and cost rows of the reviewed items are locked first
+// and the plans worked out again under that lock, so a sale or a second click
+// in between cannot post a value the stock no longer has. reviewed names the
+// items; token is what the admin confirmed ("" for an approved request, which
+// applies on today's stock and is already filed).
+func commitTreatmentCorrection(tenantID, docID, actorID, actorName string, ch TreatmentChange, record map[string]interface{}, reviewed []*treatmentPlan, token string) (*TreatmentPreview, error) {
+	existing := token == ""
 	schema, err := db.GetTenantSchema(tenantID)
 	if err != nil {
 		return nil, err
@@ -565,6 +567,22 @@ func commitTreatmentCorrection(tenantID, docID, actorID, actorName string, ch Tr
 	defer tx.Rollback()
 	if err := db.SetSearchPath(tx, schema); err != nil {
 		return nil, err
+	}
+	if err := lockTreatmentTargetTx(tx, schema, ch, reviewed); err != nil {
+		return nil, err
+	}
+	pv, plans, typeNew, err := buildTreatmentPlans(tenantID, ch)
+	if err != nil {
+		return nil, err
+	}
+	if len(pv.Blockers) > 0 {
+		return nil, &ValidationError{Code: "MASTER-0894", Message: strings.Join(pv.Blockers, " ")}
+	}
+	if pv.NoCorrectionNeeded {
+		return nil, &ValidationError{Code: "MASTER-0893", Message: "Nothing to correct - this change is already in place."}
+	}
+	if !existing && pv.Token != token {
+		return nil, &ValidationError{Code: "MASTER-0895", Message: "The stock or cost changed since you reviewed the impact - review it again before confirming."}
 	}
 	type postedAt struct {
 		location string
@@ -652,6 +670,24 @@ func commitTreatmentCorrection(tenantID, docID, actorID, actorName string, ch Tr
 	return pv, nil
 }
 
+// lockTreatmentTargetTx holds one correction of a target at a time, and the
+// stock and cost rows of its items, until the correction commits.
+func lockTreatmentTargetTx(tx *sql.Tx, schema string, ch TreatmentChange, plans []*treatmentPlan) error {
+	key := strings.ToLower(schema + ":treatment:" + firstNonEmpty(ch.Target, "Item") + ":" + strings.TrimSpace(ch.Ref))
+	if _, err := tx.Exec(`SELECT pg_advisory_xact_lock(hashtext($1))`, key); err != nil {
+		return err
+	}
+	codes := make([]string, 0, len(plans))
+	for _, p := range plans {
+		codes = append(codes, p.code)
+	}
+	if _, err := tx.Exec(fmt.Sprintf(`SELECT 1 FROM %s.inventory_availability WHERE sku = ANY($1) ORDER BY sku, location_code FOR UPDATE`, schema), pq.Array(codes)); err != nil {
+		return err
+	}
+	_, err := tx.Exec(fmt.Sprintf(`SELECT 1 FROM %s.item_cost WHERE item_code = ANY($1) ORDER BY item_code FOR UPDATE`, schema), pq.Array(codes))
+	return err
+}
+
 // applyApprovedTreatmentCorrection is the approval engine's hook: a second
 // admin approved the request, so it is applied now, on today's stock.
 func applyApprovedTreatmentCorrection(tenantID, docID, actorUserID string) {
@@ -665,7 +701,11 @@ func applyApprovedTreatmentCorrection(tenantID, docID, actorUserID string) {
 		log.Printf("[ITEM TREATMENT] approved correction %s has no readable change", docID)
 		return
 	}
-	if _, err := commitTreatmentCorrection(tenantID, docID, actorUserID, actorUserID, ch, data, true); err != nil {
+	_, plans, _, err := buildTreatmentPlans(tenantID, ch)
+	if err == nil {
+		_, err = commitTreatmentCorrection(tenantID, docID, actorUserID, actorUserID, ch, data, plans, "")
+	}
+	if err != nil {
 		schema, serr := db.GetTenantSchema(tenantID)
 		if serr == nil {
 			msg, _ := json.Marshal(map[string]string{"apply_error": err.Error()})

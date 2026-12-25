@@ -19,9 +19,21 @@ applies_to: source registries; not release acceptance
 
 # Release notes
 
-Generated from `docs/project_ledger.md`'s own Stage sections - the newest **229** of **601** entries as of this build. Each excerpt is that section's own opening paragraph, not a rewritten summary, so it reads like an engineering build log because that is what it is. Older entries, and the full detail behind any entry, including what was verified and how, are in the ledger itself.
+Generated from `docs/project_ledger.md`'s own Stage sections - the newest **233** of **607** entries as of this build. Each excerpt is that section's own opening paragraph, not a rewritten summary, so it reads like an engineering build log because that is what it is. Older entries, and the full detail behind any entry, including what was verified and how, are in the ledger itself.
 
 ## 2026-12-25
+
+**"Company buying apart" - Own page for company buying** *(ask 658, items 646.4-646.9; engines/procurement_company_charge.go, department_budget.go, public/view-company-buying.js)*
+
+**"much cleaner and better" - one next step per row, calmer forms** *(ask 659; public/row-actions.js, view-pickers.js, view-data-healer.js and the list screens)*
+
+**"Never break" - Break-tested and fixed** *(ask 660; items 660.1-660.13)*
+
+**"next level" - See where work waits** *(ask 661; engines/report_where_work_waits.go)*
+
+**"Diif dept will raise" - Departments raise requests** *(ask 646; items 646.1, 646.2, 646.3)*
+
+**"Once all done push and release" - 0.64.0 live on app and minn** *(ask 657; 657.1)*
 
 **"open them in seconds" - Unlock on the Users screen** *(ask 655; engines/user_unlock.go, internal/server/user_unlock.go, public/view-users.js, scripts/unlock-user.ps1)*
 
@@ -548,8 +560,4 @@ After 521.1 the owner asked to clean what it had kept but nothing needs. Two scr
 The roadmap records the POS cancellation retry and legacy-bin Heal attribution findings, both awaiting isolated runtime checks. It proposes a compact-screen pilot on POS, GRN and Returns, faster browser and server paths, measured operating cost, guided admin setup and an isolated developer sandbox. The first partner add-on uses the existing API and event foundations to attach an inspection note to a GRN. The roadmap specifies measurable acceptance and assigns the existing load, finance and release work to its current owners. This ask covers the plan.
 
 **"see if thing we can use or already using" - an Instagram reel and Anthropic's "Prompting 101" talk, checked against the ERP: nothing to build** *(docs only, ask 357; 357.1)*
-
-**"I need smart information about industry. Search what to know about org. How much in, worth, where, how to strategise, Any query by user should be able to answer." - Reports › Ask: a typed question answered from the client's own reports, plus dated industry notes, with no AI model** *(engines + server + screen + guides, ask 348; 348.1-348.2 Done and archived, 348.3 Not started, 348.4 Needs decision; not committed)*
-
-**"Need more helpful one. It should help the user easily like sql/java auto suggestive table and query" - the Query plan box suggests the client's tables, columns and SQL words while typing** *(engines + server + screen + guide, ask 349; 349.1 Done; not committed)*
 

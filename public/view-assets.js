@@ -12,6 +12,7 @@
 // its own (txn-screen.js, the standard ERP shape).
 const { txnPagedSection, txnRestorePane, txnDone } = await import('./txn-screen.js' + new URL(import.meta.url).search);
 // Ask 170: CWIP, impairment/revaluation, meter readings and leases live in their own file.
+const { rowActions } = await import('./row-actions.js' + new URL(import.meta.url).search);
 const assetExtras = await import('./view-asset-extras.js' + new URL(import.meta.url).search);
 
 async function renderAssetsView(container) {
@@ -53,6 +54,10 @@ async function renderAssetsView(container) {
         <input type="text" id="asset-custodian" class="form-input s-27652d">
       </div>
       <div class="form-group s-50435f">
+        <label class="form-label" for="asset-department">Department</label>
+        <input type="text" id="asset-department" class="form-input s-27652d" autocomplete="off">
+      </div>
+      <div class="form-group s-50435f">
         <label class="form-label" for="asset-acquisition-date">Acquisition Date</label>
         <input type="date" id="asset-acquisition-date" class="form-input">
       </div>
@@ -68,28 +73,29 @@ async function renderAssetsView(container) {
     <table>
       <thead>
         <tr>
-          <th>Asset #</th><th>Category</th><th>Location</th><th>Custodian</th>
-          <th>Cost</th><th>Accum. Depreciation</th><th>Net Block</th><th>Status</th><th></th>
+          <th>Asset #</th><th>Category</th><th>Location</th><th>Department</th><th>Custodian</th>
+          <th>Cost</th><th>Accum. Depreciation</th><th>Net Block</th><th>Status</th><th class="row-actions-cell"></th>
         </tr>
       </thead>
       <tbody>
   `;
   html += assets.length === 0
-    ? `<tr><td colspan="9" class="s-306094">No assets yet.</td></tr>`
+    ? `<tr><td colspan="10" class="s-306094">No assets yet.</td></tr>`
     : assets.map(a => `
         <tr>
           <td class="s-355794">${copyableCell(a.code || a.id, a.code || a.id)}${a.source_grn ? `<div class="s-623b5e">${escapeHTMLText(a.item_code || '')} from GRN ${copyableCell(a.source_grn, a.source_grn)}</div>` : ''}</td>
           <td>${escapeHTMLText(a.category || '')}</td>
           <td>${escapeHTMLText(a.location || '')}</td>
+          <td>${escapeHTMLText(a.department || '')}</td>
           <td>${escapeHTMLText(a.custodian || '')}</td>
           <td>${assetMoney(a.cost)}</td>
           <td>${assetMoney(a.accumulated_depreciation)}${a.status === 'Capitalised' && Number(a.calculated_depreciation) - Number(a.accumulated_depreciation) > 0.004
             ? `<div class="s-7bbe3a">${assetMoney(a.calculated_depreciation - a.accumulated_depreciation)} due, not posted</div>` : ''}</td>
           <td>${assetMoney(a.net_block)}</td>
           <td><span class="badge ${a.status === 'Capitalised' ? 'badge-success' : a.status === 'Disposed' ? 'badge-danger' : 'badge-secondary'}">${escapeHTMLText(a.status)}</span></td>
-          <td>${renderAssetActions(a)} <button class="action-btn" data-asset-action="details" data-asset-id="${escapeHTMLText(a.id)}">Details</button></td>
+          <td class="po-row-actions row-actions-cell">${renderAssetActions(a)}</td>
         </tr>
-        <tr class="hidden" data-asset-detail="${escapeHTMLText(a.id)}"><td colspan="9"></td></tr>
+        <tr class="hidden" data-asset-detail="${escapeHTMLText(a.id)}"><td colspan="10"></td></tr>
       `).join('');
   html += `</tbody></table>`;
   listPanel.innerHTML = html;
@@ -119,20 +125,19 @@ async function renderAssetsView(container) {
   document.getElementById('asset-create-cap-btn').addEventListener('click', () => createAsset(true)); // 562.8
   attachLinkTypeahead(document.getElementById('asset-location'), 'Location');
   attachLinkTypeahead(document.getElementById('asset-custodian'), 'Employee');
+  attachLinkTypeahead(document.getElementById('asset-department'), 'Department'); // 646.4
 }
 
 function renderAssetActions(asset) {
-  if (asset.status === 'Draft') {
-    return `<button class="action-btn" data-asset-action="capitalize" data-asset-id="${escapeHTMLText(asset.id)}" data-asset-life="${Number(asset.useful_life_years) || 0}">Capitalise</button>${assetExtras.assetExtraButtons(asset)}`;
-  }
-  if (asset.status === 'Capitalised') {
-    return `
-      <button class="action-btn" data-asset-action="transfer" data-asset-id="${escapeHTMLText(asset.id)}">Transfer</button>
-      ${assetExtras.assetExtraButtons(asset)}
-      <button class="action-btn action-btn-danger" data-asset-action="dispose" data-asset-id="${escapeHTMLText(asset.id)}">Dispose</button>
-    `;
-  }
-  return assetExtras.assetExtraButtons(asset);
+  const step = (act, label, more = {}) => ({ label, attrs: `data-asset-action="${act}" data-asset-id="${escapeHTMLText(asset.id)}"${more.life ? ` data-asset-life="${more.life}"` : ''}`, danger: more.danger });
+  const live = asset.status === 'Capitalised';
+  return rowActions([
+    asset.status === 'Draft' && step('capitalize', 'Capitalise', { life: String(Number(asset.useful_life_years) || 0) }),
+    live && step('transfer', 'Transfer'),
+    ...assetExtras.assetExtraSteps(asset).map(([act, label]) => step(act, label)),
+    step('details', 'Details'),
+    live && step('dispose', 'Dispose', { danger: true }),
+  ]);
 }
 
 async function createAsset(capitalise = false) {
@@ -154,6 +159,7 @@ async function createAssetInner(capitalise = false) {
   const usefulLife = parseFloat(document.getElementById('asset-useful-life').value);
   const location = document.getElementById('asset-location').value.trim();
   const custodian = document.getElementById('asset-custodian').value.trim();
+  const department = document.getElementById('asset-department').value.trim();
   const acquisitionDate = document.getElementById('asset-acquisition-date').value;
 
   if (!code || !cost || !usefulLife || !location || !acquisitionDate) {
@@ -166,7 +172,7 @@ async function createAssetInner(capitalise = false) {
     method: 'POST',
     body: JSON.stringify({
       id: code, code, category, cost, useful_life_years: usefulLife,
-      location, custodian, acquisition_date: acquisitionDate, status: 'Draft'
+      location, custodian, ...(department ? { department } : {}), acquisition_date: acquisitionDate, status: 'Draft'
     })
   });
   if (!res) return;
@@ -282,13 +288,17 @@ async function promptTransferAsset(assetId) {
       <label class="form-label" for="asset-transfer-custodian">New Custodian</label>
       <input type="text" id="asset-transfer-custodian" class="form-input s-30080b" autocomplete="off" placeholder="Optional - who is responsible">
     </div>
+    <div class="form-group s-50435f">
+      <label class="form-label" for="asset-transfer-department">New Department</label>
+      <input type="text" id="asset-transfer-department" class="form-input s-30080b" autocomplete="off" placeholder="Unchanged">
+    </div>
   `, async () => {
     const newLocation = document.getElementById('asset-transfer-location').value.trim();
     const newCustodian = document.getElementById('asset-transfer-custodian').value.trim();
     if (!newLocation) { assetActionError('Choose the location the asset is moving to.'); return; }
     const res = await apiFetch('/api/v1/assets/transfer', {
       method: 'POST',
-      body: JSON.stringify({ asset_id: assetId, new_location: newLocation, new_custodian: newCustodian })
+      body: JSON.stringify({ asset_id: assetId, new_location: newLocation, new_custodian: newCustodian, new_department: document.getElementById('asset-transfer-department').value.trim() })
     });
     if (!res) return;
     if (!res.ok) { assetActionError(await getErrorMessage(res, 'Failed to transfer asset.')); return; }
@@ -296,6 +306,7 @@ async function promptTransferAsset(assetId) {
   });
   attachLinkTypeahead(panel.querySelector('#asset-transfer-location'), 'Location');
   attachLinkTypeahead(panel.querySelector('#asset-transfer-custodian'), 'Employee', { noSetupHint: true });
+  attachLinkTypeahead(panel.querySelector('#asset-transfer-department'), 'Department', { noSetupHint: true });
   panel.querySelector('#asset-transfer-location').focus();
 }
 

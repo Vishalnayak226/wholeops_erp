@@ -193,7 +193,7 @@ Sidebar: **Settings** → **Extension Hooks**. For a client's own hired develope
 2. The table lists every registered hook with whether it's **Enabled**, its timeout, and who created it when.
 3. **View Log** opens that hook's **Hook Call Log** — the most recent 100 calls, with what was sent and what came back. This is the first place to look when a developer says "the webhook isn't firing". Each call names who the save acts for (`actor`: the signed-in user, or `system:<worker>` for background work). A save that names no one calls no before-save hook and is refused.
 4. **Delete** removes a hook after confirmation.
-5. **Settings → Extension tokens** (its own page since 288.2): **Issue Token** mints a scoped token for an external caller: pick the **Scope Doctype** and a **TTL** in minutes (maximum 1440, i.e. one day). **The token is shown once.** Copy it then; it cannot be retrieved afterwards.
+5. **Settings → Extension tokens** (its own page since 288.2): **Issue Token** mints a scoped token for an external caller: pick the **Scope Doctype** and a **TTL** in minutes (maximum 1440, i.e. one day). **The token is shown once.** Copy it then; it cannot be retrieved afterwards. The token reads that one record type (`GET /api/v1/doc/<type>`) and nothing else: any other address, a report or a log included, is refused (660.12).
 
 > Keep TTLs short and scopes narrow. A scoped token is not a user account — it has no user row behind it, so the live user-state re-check that protects normal sessions does not apply to it. Revoking one means deleting its hook.
 
@@ -272,7 +272,7 @@ Maker flow: **Procurement → Purchase Requisitions** (user-sop.md §15A). Creat
 
 - Normally a `VendorInvoice` is paid directly once **Matched** (user-sop.md §7) — no approval needed for that path.
 - The backend also supports an **override**: paying an invoice that is *not* Matched (e.g. stuck in `MismatchHold`) by supplying an `override_reason`, which claims it as Pending Approval instead of paying immediately, routed by the same engine (default: any amount → **Super Admin**).
-- **How to trigger it**: on **Financial Accounting → Vendor Invoice**, a `MismatchHold` invoice shows an **Override & Pay** button alongside **Match**. It prompts for a written reason, refuses to proceed without one, and submits the payment for approval rather than paying immediately — the response says *"Override submitted - routed for approval"*. The reason is stored on the invoice (`payment_override_reason`) and in the approval log. (An earlier version of this SOP said no UI path existed. It does.)
+- **How to trigger it**: on **Financial Accounting → Vendor Invoice**, a `MismatchHold` invoice has **Override & Pay** under **⋯**, beside **Match**. It prompts for a written reason, refuses to proceed without one, and submits the payment for approval rather than paying immediately — the response says *"Override submitted - routed for approval"*. The reason is stored on the invoice (`payment_override_reason`) and in the approval log. (An earlier version of this SOP said no UI path existed. It does.)
 
 ### B.9 Changing approval-rule thresholds/roles
 
@@ -359,7 +359,7 @@ Covered from the general angle in user-sop.md §8. Since 340.12 a run is not exe
 
 ### C.3 TDS-aware vendor invoice payment
 
-Covered in user-sop.md §7 step 3. Admin-relevant setup: the TDS sections offered in the **Pay w/ TDS** dropdown come from the `TDSSection` record type (Finance module) — create these first via Setup-style record-list access if the dropdown is empty (fields: Section Code, Description, Threshold Amount, Rate %, Status). The section's per-payment threshold and, when set, its yearly threshold (340.8) are applied automatically, but the person paying still picks the section, so make sure whoever has this role knows which section applies to which vendor. Ask your CA to fill each section's **Payment code**, and set each vendor's **PAN**; the deposit, challan, Form 140 and Form 131 steps are in the user guide (**TDS**).
+Covered in user-sop.md §7 step 3. Admin-relevant setup: the TDS sections offered in the **Pay w/ TDS** box come from the `TDSSection` record type (Finance module) — create these first via Setup-style record-list access if that list is empty (fields: Section Code, Description, Threshold Amount, Rate %, Status). The section's per-payment threshold and, when set, its yearly threshold (340.8) are applied automatically, but the person paying still picks the section, so make sure whoever has this role knows which section applies to which vendor. Ask your CA to fill each section's **Payment code**, and set each vendor's **PAN**; the deposit, challan, Form 140 and Form 131 steps are in the user guide (**TDS**).
 
 ### C.4 Running a Bank Reconciliation
 
@@ -391,7 +391,7 @@ It is kept here as a correction rather than deleted, because anyone working from
 | **Bin condition transition** (Good → Damaged etc.) | **Stock → Bin Conditions**. USER_SOP §20B. |
 | **Cycle count initiation/counting** | **Stock → Cycle Count**. USER_SOP §20G. Variance approval still lands in Approvals as before. |
 | **Approval Rules configuration** | **Settings → Approval Rules**. Full read/write screen — see §B.9, which now documents the screen instead of curl. |
-| **Vendor Invoice override-pay** | **Financial Accounting → Vendor Invoice**: a `MismatchHold` invoice shows **Override & Pay**, which demands a written reason and routes it to approval (it does not pay immediately). See §B.8. |
+| **Vendor Invoice override-pay** | **Financial Accounting → Vendor Invoice**: a `MismatchHold` invoice has **Override & Pay** under **⋯**, which demands a written reason and routes it to approval (it does not pay immediately). See §B.8. |
 | **Per-record Edit on a record-list screen** | Every row has a pencil **Edit** icon beside its Delete icon. The old claim that it was "verified absent in the UI code itself" was simply wrong, and the delete-and-recreate workaround it recommended destroyed data for no reason. |
 
 **Genuinely still API-only**, verified while rewriting this section — a short list, and none of it is a routine administrative task:

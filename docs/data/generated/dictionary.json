@@ -20106,7 +20106,15 @@
           "sensitive": false
         }
       ],
-      "params": null,
+      "params": [
+        {
+          "key": "po_kind",
+          "label": "Type",
+          "type": "select",
+          "options": "Trading,Company use,All",
+          "required": false
+        }
+      ],
       "has_drill_down": false,
       "has_control_totals": false,
       "number": "R2030"
@@ -22170,6 +22178,13 @@
           "label": "Vendor (blank = all)",
           "type": "text",
           "required": false
+        },
+        {
+          "key": "po_kind",
+          "label": "Type",
+          "type": "select",
+          "options": "Trading,Company use,All",
+          "required": false
         }
       ],
       "has_drill_down": false,
@@ -22247,6 +22262,13 @@
           "key": "vendor",
           "label": "Vendor (blank = all)",
           "type": "text",
+          "required": false
+        },
+        {
+          "key": "po_kind",
+          "label": "Type",
+          "type": "select",
+          "options": "Trading,Company use,All",
           "required": false
         }
       ],
@@ -22330,6 +22352,13 @@
           "key": "vendor",
           "label": "Vendor (blank = all)",
           "type": "text",
+          "required": false
+        },
+        {
+          "key": "po_kind",
+          "label": "Type",
+          "type": "select",
+          "options": "Trading,Company use,All",
           "required": false
         }
       ],
@@ -22457,6 +22486,13 @@
           "label": "To",
           "type": "date",
           "required": false
+        },
+        {
+          "key": "po_kind",
+          "label": "Type",
+          "type": "select",
+          "options": "Trading,Company use,All",
+          "required": false
         }
       ],
       "has_drill_down": false,
@@ -22544,6 +22580,13 @@
           "key": "vendor",
           "label": "Vendor (blank = all)",
           "type": "text",
+          "required": false
+        },
+        {
+          "key": "po_kind",
+          "label": "Type",
+          "type": "select",
+          "options": "Trading,Company use,All",
           "required": false
         }
       ],
@@ -26931,6 +26974,13 @@
           "label": "As of",
           "type": "date",
           "required": false
+        },
+        {
+          "key": "po_kind",
+          "label": "Type",
+          "type": "select",
+          "options": "Trading,Company use,All",
+          "required": false
         }
       ],
       "has_drill_down": false,
@@ -27016,6 +27066,13 @@
           "label": "To",
           "type": "date",
           "required": false
+        },
+        {
+          "key": "po_kind",
+          "label": "Type",
+          "type": "select",
+          "options": "Trading,Company use,All",
+          "required": false
         }
       ],
       "has_drill_down": false,
@@ -27085,6 +27142,13 @@
           "key": "to",
           "label": "To",
           "type": "date",
+          "required": false
+        },
+        {
+          "key": "po_kind",
+          "label": "Type",
+          "type": "select",
+          "options": "Trading,Company use,All",
           "required": false
         }
       ],
@@ -27170,6 +27234,13 @@
           "key": "to",
           "label": "To",
           "type": "date",
+          "required": false
+        },
+        {
+          "key": "po_kind",
+          "label": "Type",
+          "type": "select",
+          "options": "Trading,Company use,All",
           "required": false
         }
       ],
@@ -27813,6 +27884,516 @@
       "number": "R9028"
     },
     {
+      "id": "company-requisitions",
+      "label": "Company requisitions by department",
+      "category": "Procurement",
+      "module_key": "procurement",
+      "columns": [
+        {
+          "key": "department",
+          "label": "Department",
+          "sensitive": false
+        },
+        {
+          "key": "status",
+          "label": "Status",
+          "sensitive": false
+        },
+        {
+          "key": "count",
+          "label": "Requests",
+          "sensitive": false,
+          "total": true
+        },
+        {
+          "key": "amount",
+          "label": "Amount",
+          "sensitive": true,
+          "total": true
+        },
+        {
+          "key": "oldest",
+          "label": "Oldest",
+          "sensitive": false
+        },
+        {
+          "key": "days",
+          "label": "Days",
+          "sensitive": false
+        }
+      ],
+      "params": [
+        {
+          "key": "from",
+          "label": "From",
+          "type": "date",
+          "required": false
+        },
+        {
+          "key": "to",
+          "label": "To",
+          "type": "date",
+          "required": false
+        },
+        {
+          "key": "department",
+          "label": "Department",
+          "type": "link",
+          "options": "Department",
+          "required": false
+        },
+        {
+          "key": "status",
+          "label": "Status (optional)",
+          "type": "select",
+          "options": "Draft,Pending Approval,Approved,Converted,Rejected",
+          "required": false
+        }
+      ],
+      "has_drill_down": true,
+      "has_control_totals": false,
+      "question": "What has each department asked for?",
+      "description": "Company use requisitions by department and status: how many, how much, and how long the oldest has waited.",
+      "number": "R2063"
+    },
+    {
+      "id": "company-po-register",
+      "label": "Company use PO register",
+      "category": "Procurement",
+      "module_key": "procurement",
+      "columns": [
+        {
+          "key": "po",
+          "label": "PO",
+          "sensitive": false,
+          "type": "doclink"
+        },
+        {
+          "key": "date",
+          "label": "Date",
+          "sensitive": false
+        },
+        {
+          "key": "department",
+          "label": "Department",
+          "sensitive": false
+        },
+        {
+          "key": "vendor",
+          "label": "Vendor",
+          "sensitive": false
+        },
+        {
+          "key": "store",
+          "label": "Store",
+          "sensitive": false
+        },
+        {
+          "key": "status",
+          "label": "Status",
+          "sensitive": false
+        },
+        {
+          "key": "qty",
+          "label": "Qty",
+          "sensitive": false,
+          "total": true
+        },
+        {
+          "key": "received",
+          "label": "Received",
+          "sensitive": false,
+          "total": true
+        },
+        {
+          "key": "open",
+          "label": "To come",
+          "sensitive": false,
+          "total": true
+        },
+        {
+          "key": "amount",
+          "label": "Amount",
+          "sensitive": true,
+          "total": true
+        },
+        {
+          "key": "open_amount",
+          "label": "Still to come",
+          "sensitive": true,
+          "total": true
+        }
+      ],
+      "params": [
+        {
+          "key": "from",
+          "label": "From",
+          "type": "date",
+          "required": false
+        },
+        {
+          "key": "to",
+          "label": "To",
+          "type": "date",
+          "required": false
+        },
+        {
+          "key": "department",
+          "label": "Department",
+          "type": "link",
+          "options": "Department",
+          "required": false
+        }
+      ],
+      "has_drill_down": false,
+      "has_control_totals": false,
+      "question": "What has the company ordered for its own use?",
+      "description": "Every Company use purchase order with its department, vendor, value and what is still to come.",
+      "number": "R2064"
+    },
+    {
+      "id": "company-receipts",
+      "label": "Company receipts",
+      "category": "Procurement",
+      "module_key": "procurement",
+      "columns": [
+        {
+          "key": "grn",
+          "label": "Receipt",
+          "sensitive": false,
+          "type": "doclink"
+        },
+        {
+          "key": "date",
+          "label": "Date",
+          "sensitive": false
+        },
+        {
+          "key": "po",
+          "label": "PO",
+          "sensitive": false
+        },
+        {
+          "key": "department",
+          "label": "Department",
+          "sensitive": false
+        },
+        {
+          "key": "vendor",
+          "label": "Vendor",
+          "sensitive": false
+        },
+        {
+          "key": "store",
+          "label": "Store",
+          "sensitive": false
+        },
+        {
+          "key": "status",
+          "label": "Status",
+          "sensitive": false
+        },
+        {
+          "key": "qty",
+          "label": "Accepted",
+          "sensitive": false,
+          "total": true
+        },
+        {
+          "key": "amount",
+          "label": "Value",
+          "sensitive": true,
+          "total": true
+        }
+      ],
+      "params": [
+        {
+          "key": "from",
+          "label": "From",
+          "type": "date",
+          "required": false
+        },
+        {
+          "key": "to",
+          "label": "To",
+          "type": "date",
+          "required": false
+        },
+        {
+          "key": "department",
+          "label": "Department",
+          "type": "link",
+          "options": "Department",
+          "required": false
+        }
+      ],
+      "has_drill_down": false,
+      "has_control_totals": false,
+      "question": "What came in for the company's own use?",
+      "description": "Every receipt on a Company use purchase order, with the department it was bought for and its value.",
+      "number": "R2065"
+    },
+    {
+      "id": "company-spend",
+      "label": "Company spend by department and account",
+      "category": "Procurement",
+      "module_key": "procurement",
+      "columns": [
+        {
+          "key": "department",
+          "label": "Department",
+          "sensitive": false
+        },
+        {
+          "key": "account",
+          "label": "Account",
+          "sensitive": false
+        },
+        {
+          "key": "account_name",
+          "label": "Account name",
+          "sensitive": false
+        },
+        {
+          "key": "documents",
+          "label": "Documents",
+          "sensitive": false
+        },
+        {
+          "key": "amount",
+          "label": "Spent",
+          "sensitive": true,
+          "total": true
+        }
+      ],
+      "params": [
+        {
+          "key": "period",
+          "label": "Period (optional)",
+          "type": "select",
+          "options": "This month",
+          "required": false
+        },
+        {
+          "key": "from",
+          "label": "From",
+          "type": "date",
+          "required": false
+        },
+        {
+          "key": "to",
+          "label": "To",
+          "type": "date",
+          "required": false
+        },
+        {
+          "key": "department",
+          "label": "Department",
+          "type": "link",
+          "options": "Department",
+          "required": false
+        }
+      ],
+      "has_drill_down": true,
+      "has_control_totals": false,
+      "question": "Where did each department's money go?",
+      "description": "What company buying posted to expense accounts, and assets capitalised, by department and account.",
+      "number": "R2066"
+    },
+    {
+      "id": "company-budget",
+      "label": "Department budget against actual",
+      "category": "Procurement",
+      "module_key": "procurement",
+      "columns": [
+        {
+          "key": "department",
+          "label": "Department",
+          "sensitive": false
+        },
+        {
+          "key": "cost_center",
+          "label": "Cost centre",
+          "sensitive": false
+        },
+        {
+          "key": "account",
+          "label": "Account",
+          "sensitive": false
+        },
+        {
+          "key": "account_name",
+          "label": "Account name",
+          "sensitive": false
+        },
+        {
+          "key": "period",
+          "label": "Period",
+          "sensitive": false
+        },
+        {
+          "key": "budget",
+          "label": "Budget",
+          "sensitive": true,
+          "total": true
+        },
+        {
+          "key": "spent",
+          "label": "Spent",
+          "sensitive": true,
+          "total": true
+        },
+        {
+          "key": "on_order",
+          "label": "On order",
+          "sensitive": true,
+          "total": true
+        },
+        {
+          "key": "left",
+          "label": "Left",
+          "sensitive": true,
+          "total": true
+        },
+        {
+          "key": "used_pct",
+          "label": "Used %",
+          "sensitive": false
+        }
+      ],
+      "params": [
+        {
+          "key": "as_on",
+          "label": "As on",
+          "type": "date",
+          "required": false
+        },
+        {
+          "key": "department",
+          "label": "Department",
+          "type": "link",
+          "options": "Department",
+          "required": false
+        }
+      ],
+      "has_drill_down": false,
+      "has_control_totals": false,
+      "question": "How much of its budget has each department used?",
+      "description": "Each department's approved budget by account, less what was spent and what is still on order.",
+      "number": "R2067"
+    },
+    {
+      "id": "company-assets",
+      "label": "Assets by department and custodian",
+      "category": "Procurement",
+      "module_key": "procurement",
+      "columns": [
+        {
+          "key": "department",
+          "label": "Department",
+          "sensitive": false
+        },
+        {
+          "key": "custodian",
+          "label": "Custodian",
+          "sensitive": false
+        },
+        {
+          "key": "count",
+          "label": "Assets",
+          "sensitive": false,
+          "total": true
+        },
+        {
+          "key": "cost",
+          "label": "Cost",
+          "sensitive": true,
+          "total": true
+        },
+        {
+          "key": "depreciation",
+          "label": "Depreciation",
+          "sensitive": true,
+          "total": true
+        },
+        {
+          "key": "net",
+          "label": "Net block",
+          "sensitive": true,
+          "total": true
+        }
+      ],
+      "params": [
+        {
+          "key": "department",
+          "label": "Department",
+          "type": "link",
+          "options": "Department",
+          "required": false
+        }
+      ],
+      "has_drill_down": true,
+      "has_control_totals": false,
+      "question": "Who holds which assets?",
+      "description": "Assets on the books by department and custodian, with cost, depreciation and net block.",
+      "number": "R2068"
+    },
+    {
+      "id": "company-depreciation",
+      "label": "Depreciation by department",
+      "category": "Procurement",
+      "module_key": "procurement",
+      "columns": [
+        {
+          "key": "department",
+          "label": "Department",
+          "sensitive": false
+        },
+        {
+          "key": "month",
+          "label": "Month",
+          "sensitive": false
+        },
+        {
+          "key": "assets",
+          "label": "Assets",
+          "sensitive": false
+        },
+        {
+          "key": "amount",
+          "label": "Depreciation",
+          "sensitive": true,
+          "total": true
+        }
+      ],
+      "params": [
+        {
+          "key": "from",
+          "label": "From",
+          "type": "date",
+          "required": false
+        },
+        {
+          "key": "to",
+          "label": "To",
+          "type": "date",
+          "required": false
+        },
+        {
+          "key": "department",
+          "label": "Department",
+          "type": "link",
+          "options": "Department",
+          "required": false
+        }
+      ],
+      "has_drill_down": false,
+      "has_control_totals": false,
+      "question": "What does depreciation cost each department?",
+      "description": "Depreciation posted to the ledger each month, by the asset's department.",
+      "number": "R2069"
+    },
+    {
       "id": "open-to-buy",
       "label": "Open-to-buy",
       "category": "Procurement",
@@ -28400,6 +28981,13 @@
           "key": "vendor",
           "label": "Vendor (blank = all)",
           "type": "text",
+          "required": false
+        },
+        {
+          "key": "po_kind",
+          "label": "Type",
+          "type": "select",
+          "options": "Trading,Company use,All",
           "required": false
         }
       ],
@@ -32995,6 +33583,13 @@
           "label": "To",
           "type": "date",
           "required": false
+        },
+        {
+          "key": "po_kind",
+          "label": "Type",
+          "type": "select",
+          "options": "Trading,Company use,All",
+          "required": false
         }
       ],
       "has_drill_down": false,
@@ -33215,6 +33810,13 @@
           "type": "select",
           "options": ",Draft,Pending Approval,Approved,Partially Received,Received,Closed,Rejected,Cancelled",
           "required": false
+        },
+        {
+          "key": "po_kind",
+          "label": "Type",
+          "type": "select",
+          "options": "Trading,Company use,All",
+          "required": false
         }
       ],
       "has_drill_down": false,
@@ -33381,6 +33983,13 @@
           "type": "select",
           "options": ",Draft,Pending Approval,Approved,Partially Received,Received,Closed,Rejected,Cancelled",
           "required": false
+        },
+        {
+          "key": "po_kind",
+          "label": "Type",
+          "type": "select",
+          "options": "Trading,Company use,All",
+          "required": false
         }
       ],
       "has_drill_down": false,
@@ -33494,6 +34103,13 @@
           "type": "select",
           "options": ",Draft,Pending Approval,Approved,Partially Received,Received,Closed,Rejected,Cancelled",
           "required": false
+        },
+        {
+          "key": "po_kind",
+          "label": "Type",
+          "type": "select",
+          "options": "Trading,Company use,All",
+          "required": false
         }
       ],
       "has_drill_down": false,
@@ -33589,6 +34205,13 @@
           "label": "Status (optional)",
           "type": "select",
           "options": ",Draft,Pending Approval,Approved,Partially Received,Received,Closed,Rejected,Cancelled",
+          "required": false
+        },
+        {
+          "key": "po_kind",
+          "label": "Type",
+          "type": "select",
+          "options": "Trading,Company use,All",
           "required": false
         }
       ],
@@ -33694,6 +34317,13 @@
           "type": "select",
           "options": ",Draft,Pending Approval,Approved,Partially Received,Received,Closed,Rejected,Cancelled",
           "required": false
+        },
+        {
+          "key": "po_kind",
+          "label": "Type",
+          "type": "select",
+          "options": "Trading,Company use,All",
+          "required": false
         }
       ],
       "has_drill_down": false,
@@ -33775,6 +34405,13 @@
           "type": "select",
           "options": ",Draft,Pending Approval,Approved,Partially Received,Received,Closed,Rejected,Cancelled",
           "required": false
+        },
+        {
+          "key": "po_kind",
+          "label": "Type",
+          "type": "select",
+          "options": "Trading,Company use,All",
+          "required": false
         }
       ],
       "has_drill_down": false,
@@ -33852,6 +34489,13 @@
           "key": "to",
           "label": "To",
           "type": "date",
+          "required": false
+        },
+        {
+          "key": "po_kind",
+          "label": "Type",
+          "type": "select",
+          "options": "Trading,Company use,All",
           "required": false
         }
       ],
@@ -33940,6 +34584,13 @@
           "type": "select",
           "options": ",Draft,Pending Approval,Approved,Partially Received,Received,Closed,Rejected,Cancelled",
           "required": false
+        },
+        {
+          "key": "po_kind",
+          "label": "Type",
+          "type": "select",
+          "options": "Trading,Company use,All",
+          "required": false
         }
       ],
       "has_drill_down": false,
@@ -34027,6 +34678,13 @@
           "label": "Status (optional)",
           "type": "select",
           "options": ",Draft,Pending Approval,Approved,Partially Received,Received,Closed,Rejected,Cancelled",
+          "required": false
+        },
+        {
+          "key": "po_kind",
+          "label": "Type",
+          "type": "select",
+          "options": "Trading,Company use,All",
           "required": false
         }
       ],
@@ -34136,6 +34794,13 @@
           "type": "select",
           "options": ",Draft,Pending Approval,Approved,Partially Received,Received,Closed,Rejected,Cancelled",
           "required": false
+        },
+        {
+          "key": "po_kind",
+          "label": "Type",
+          "type": "select",
+          "options": "Trading,Company use,All",
+          "required": false
         }
       ],
       "has_drill_down": false,
@@ -34225,6 +34890,13 @@
           "label": "Status (optional)",
           "type": "select",
           "options": ",Draft,Pending Approval,Approved,Partially Received,Received,Closed,Rejected,Cancelled",
+          "required": false
+        },
+        {
+          "key": "po_kind",
+          "label": "Type",
+          "type": "select",
+          "options": "Trading,Company use,All",
           "required": false
         }
       ],
@@ -34335,6 +35007,13 @@
           "label": "Status (optional)",
           "type": "select",
           "options": ",Draft,Pending Approval,Received,Approved,Posted,Cancelled",
+          "required": false
+        },
+        {
+          "key": "po_kind",
+          "label": "Type",
+          "type": "select",
+          "options": "Trading,Company use,All",
           "required": false
         }
       ],
@@ -34482,6 +35161,13 @@
           "type": "select",
           "options": ",Draft,Pending Approval,Received,Approved,Posted,Cancelled",
           "required": false
+        },
+        {
+          "key": "po_kind",
+          "label": "Type",
+          "type": "select",
+          "options": "Trading,Company use,All",
+          "required": false
         }
       ],
       "has_drill_down": false,
@@ -34584,6 +35270,13 @@
           "type": "text",
           "required": false,
           "multi": true
+        },
+        {
+          "key": "po_kind",
+          "label": "Type",
+          "type": "select",
+          "options": "Trading,Company use,All",
+          "required": false
         }
       ],
       "has_drill_down": false,
@@ -34726,6 +35419,13 @@
           "type": "text",
           "required": false,
           "multi": true
+        },
+        {
+          "key": "po_kind",
+          "label": "Type",
+          "type": "select",
+          "options": "Trading,Company use,All",
+          "required": false
         }
       ],
       "has_drill_down": false,
@@ -35016,6 +35716,13 @@
           "type": "select",
           "options": ",Draft,Pending Approval,Received,Approved,Posted,Cancelled",
           "required": false
+        },
+        {
+          "key": "po_kind",
+          "label": "Type",
+          "type": "select",
+          "options": "Trading,Company use,All",
+          "required": false
         }
       ],
       "has_drill_down": false,
@@ -35185,6 +35892,13 @@
           "type": "select",
           "options": ",Draft,Pending Approval,Received,Approved,Posted,Cancelled",
           "required": false
+        },
+        {
+          "key": "po_kind",
+          "label": "Type",
+          "type": "select",
+          "options": "Trading,Company use,All",
+          "required": false
         }
       ],
       "has_drill_down": false,
@@ -35309,6 +36023,13 @@
           "type": "select",
           "options": ",Draft,Pending Approval,Received,Approved,Posted,Cancelled",
           "required": false
+        },
+        {
+          "key": "po_kind",
+          "label": "Type",
+          "type": "select",
+          "options": "Trading,Company use,All",
+          "required": false
         }
       ],
       "has_drill_down": false,
@@ -35399,6 +36120,13 @@
           "label": "Status (optional)",
           "type": "select",
           "options": ",Draft,Pending Approval,Received,Approved,Posted,Cancelled",
+          "required": false
+        },
+        {
+          "key": "po_kind",
+          "label": "Type",
+          "type": "select",
+          "options": "Trading,Company use,All",
           "required": false
         }
       ],
@@ -35621,6 +36349,13 @@
           "type": "select",
           "options": ",Draft,Pending Approval,Received,Approved,Posted,Cancelled",
           "required": false
+        },
+        {
+          "key": "po_kind",
+          "label": "Type",
+          "type": "select",
+          "options": "Trading,Company use,All",
+          "required": false
         }
       ],
       "has_drill_down": false,
@@ -35713,6 +36448,13 @@
           "label": "Status (optional)",
           "type": "select",
           "options": ",Draft,Pending Approval,Approved,Partially Received,Received,Closed,Rejected,Cancelled",
+          "required": false
+        },
+        {
+          "key": "po_kind",
+          "label": "Type",
+          "type": "select",
+          "options": "Trading,Company use,All",
           "required": false
         }
       ],
@@ -35821,6 +36563,13 @@
           "label": "Status (optional)",
           "type": "select",
           "options": ",Draft,Pending Approval,Received,Approved,Posted,Cancelled",
+          "required": false
+        },
+        {
+          "key": "po_kind",
+          "label": "Type",
+          "type": "select",
+          "options": "Trading,Company use,All",
           "required": false
         }
       ],
@@ -48230,6 +48979,13 @@
           "type": "text",
           "required": false,
           "multi": true
+        },
+        {
+          "key": "po_kind",
+          "label": "Type",
+          "type": "select",
+          "options": "Trading,Company use,All",
+          "required": false
         }
       ],
       "has_drill_down": false,
@@ -48310,6 +49066,13 @@
           "type": "text",
           "required": false,
           "multi": true
+        },
+        {
+          "key": "po_kind",
+          "label": "Type",
+          "type": "select",
+          "options": "Trading,Company use,All",
+          "required": false
         }
       ],
       "has_drill_down": false,
@@ -50552,7 +51315,15 @@
           "sensitive": false
         }
       ],
-      "params": null,
+      "params": [
+        {
+          "key": "po_kind",
+          "label": "Type",
+          "type": "select",
+          "options": "Trading,Company use,All",
+          "required": false
+        }
+      ],
       "has_drill_down": false,
       "has_control_totals": false,
       "question": "What have we received?",
@@ -50688,6 +51459,11 @@
         {
           "key": "custodian",
           "label": "Custodian",
+          "sensitive": false
+        },
+        {
+          "key": "department",
+          "label": "Department",
           "sensitive": false
         },
         {
@@ -51132,6 +51908,92 @@
       "question": "Which customers share one mobile number?",
       "description": "Customers on file before the one-number-one-customer rule; merge them from the Customer master.",
       "number": "R6071"
+    },
+    {
+      "id": "where-work-waits",
+      "label": "Where work waits",
+      "category": "Admin",
+      "module_key": "reports",
+      "columns": [
+        {
+          "key": "step",
+          "label": "Step",
+          "sensitive": false
+        },
+        {
+          "key": "module",
+          "label": "Module",
+          "sensitive": false
+        },
+        {
+          "key": "waiting",
+          "label": "Waiting now",
+          "sensitive": false,
+          "total": true
+        },
+        {
+          "key": "late",
+          "label": "Late",
+          "sensitive": false,
+          "total": true
+        },
+        {
+          "key": "longest_days",
+          "label": "Longest wait (days)",
+          "sensitive": false
+        },
+        {
+          "key": "passed",
+          "label": "Passed",
+          "sensitive": false,
+          "total": true
+        },
+        {
+          "key": "usual_days",
+          "label": "Usual days",
+          "sensitive": false
+        },
+        {
+          "key": "slow_days",
+          "label": "Slow days",
+          "sensitive": false
+        },
+        {
+          "key": "sent_back",
+          "label": "Sent back",
+          "sensitive": false,
+          "total": true
+        }
+      ],
+      "params": [
+        {
+          "key": "from",
+          "label": "From",
+          "type": "date",
+          "required": false
+        },
+        {
+          "key": "to",
+          "label": "To",
+          "type": "date",
+          "required": false
+        },
+        {
+          "key": "module",
+          "label": "Module",
+          "type": "text",
+          "required": false
+        },
+        {
+          "key": "record_type",
+          "label": "Record type",
+          "type": "text",
+          "required": false
+        }
+      ],
+      "has_drill_down": true,
+      "has_control_totals": false,
+      "number": "R9068"
     },
     {
       "id": "day-book",
@@ -53552,6 +54414,13 @@
           "label": "Vendor",
           "type": "link",
           "options": "Vendor",
+          "required": false
+        },
+        {
+          "key": "po_kind",
+          "label": "Type",
+          "type": "select",
+          "options": "Trading,Company use,All",
           "required": false
         }
       ],

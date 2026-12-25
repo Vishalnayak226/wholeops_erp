@@ -292,11 +292,11 @@ IRN Status Register, Error / Retry Report, IRN Portal Manual Upload Report.
    purchase order.
 3. If it is **Matched**, click **Pay** and enter the amount; less than the
    balance is a part-payment.
-4. If it is on hold, correct the bill, or click **Override & Pay** and give a
+4. If it is on hold, correct the bill, or click **Override & Pay** under **⋯** and give a
    reason; the payment then waits for approval.
 
 **Advance** sets an advance already paid to this vendor against the bill.
-**Pay w/ TDS** picks the TDS section and withholds it; it is offered only
+**Pay w/ TDS**, under **⋯**, asks for the TDS section and withholds it; it is offered only
 before any part of the bill is paid, because TDS is withheld on the whole
 bill.
 

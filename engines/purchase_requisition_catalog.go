@@ -41,7 +41,7 @@ func DrawPurchaseRequisition(tenantID, location string, isCreate bool, payload m
 	if strings.TrimSpace(location) == "" {
 		location = "HQ"
 	}
-	code, draw, err := drawSequence(tenantID, "PR", location, purchaseRequisitionFinancialYear(time.Now()))
+	code, draw, err := drawSequence(tenantID, companyUseSeriesKey("PR", POKindOf(payload)), location, purchaseRequisitionFinancialYear(time.Now())) // 646.3: CPR
 	if err != nil {
 		return nil, err
 	}
