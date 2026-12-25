@@ -9,12 +9,12 @@ Every part of this system, grouped into brain regions, wired by the call graph g
 
 | | |
 |---|---|
-| Graph built from commit | `23835a06` |
-| Brain redrawn | source graph 23835a06 |
+| Graph built from commit | `923bd2f0` |
+| Brain redrawn | source graph 923bd2f0 |
 | Regions / lobes | 38 / 8 |
 | Files in the working tree | 4036 (3139 of them parsed into the graph) |
 | Files claimed by a region | **100.0%** |
-| Symbols in the graph | 37706 |
+| Symbols in the graph | 37712 |
 | Cross-region relationships | 15985 extracted (95% inferred) + 8 declared by hand |
 
 **Interactive version: [brain.html](brain.html)** — open it in a browser and click any region.
@@ -34,14 +34,14 @@ Every part of this system, grouped into brain regions, wired by the call graph g
 
 ```mermaid
 flowchart LR
-  n_cortex["Cortex — Interface<br/><small>257 files · 4198 symbols</small>"]
+  n_cortex["Cortex — Interface<br/><small>257 files · 4200 symbols</small>"]
   n_brainstem["Brainstem — Kernel<br/><small>863 files · 3274 symbols</small>"]
   n_business["Functional Lobes — Business Operations<br/><small>845 files · 10656 symbols</small>"]
   n_peripheral["Peripheral Nerves — Integrations<br/><small>133 files · 2404 symbols</small>"]
   n_autonomic["Autonomic — Background & Reflexes<br/><small>41 files · 635 symbols</small>"]
-  n_memory["Hippocampus — Written Memory<br/><small>603 files · 7232 symbols</small>"]
+  n_memory["Hippocampus — Written Memory<br/><small>603 files · 7235 symbols</small>"]
   n_motor["Motor Cortex — Build & Delivery<br/><small>92 files · 495 symbols</small>"]
-  n_verification["Cerebellum — Verification<br/><small>1202 files · 5912 symbols</small>"]
+  n_verification["Cerebellum — Verification<br/><small>1202 files · 5913 symbols</small>"]
   n_business -->|5223| n_brainstem
   n_business -->|1158| n_autonomic
   n_brainstem -->|743| n_business
@@ -102,14 +102,14 @@ flowchart LR
 
 | Lobe | What it is | Regions | Files | Symbols | Wiring inside the lobe |
 |---|---|---:|---:|---:|---:|
-| **Cortex — Interface** | What the user sees and touches. Every business intent enters here. | 4 | 257 | 4198 | 7 |
+| **Cortex — Interface** | What the user sees and touches. Every business intent enters here. | 4 | 257 | 4200 | 7 |
 | **Brainstem — Kernel** | Involuntary and non-negotiable. Every single request passes through here, whatever it is asking for. | 9 | 863 | 3274 | 1189 |
 | **Functional Lobes — Business Operations** | The specialised areas. Each one owns a domain and can be licensed on its own. | 16 | 845 | 10656 | 4180 |
 | **Peripheral Nerves — Integrations** | Contact with the outside world: storefronts, payment terminals, marketing clouds, third-party extensions. | 3 | 133 | 2404 | 20 |
 | **Autonomic — Background & Reflexes** | Runs without anyone asking it to: outbox drain, pollers, alerting, scheduled sweeps. | 2 | 41 | 635 | 56 |
-| **Hippocampus — Written Memory** | What this project knows about itself: the backlog, the ledger, the guides, the handover note. | 2 | 603 | 7232 | 350 |
+| **Hippocampus — Written Memory** | What this project knows about itself: the backlog, the ledger, the guides, the handover note. | 2 | 603 | 7235 | 350 |
 | **Motor Cortex — Build & Delivery** | How the system actually moves: build, migrate, promote, back up, restore. | 1 | 92 | 495 | 0 |
-| **Cerebellum — Verification** | Balance and correction. Kept out of the wiring diagrams on purpose — tests touch everything, so drawing them would grey out every real edge. | 1 | 1202 | 5912 | 0 |
+| **Cerebellum — Verification** | Balance and correction. Kept out of the wiring diagrams on purpose — tests touch everything, so drawing them would grey out every real edge. | 1 | 1202 | 5913 | 0 |
 
 ## 2. Region map
 
@@ -119,7 +119,7 @@ Every region, grouped by lobe, with the connections of weight **12 or more**. Th
 flowchart LR
   subgraph n_g_cortex ["Cortex — Interface"]
     direction TB
-    n_ui_shell["SPA Shell<br/><small>222 files · 3952 symbols</small>"]
+    n_ui_shell["SPA Shell<br/><small>222 files · 3954 symbols</small>"]
     n_ui_offline["Offline Store & Device I/O<br/><small>1 file · 2 symbols</small>"]
     n_store_app["Store App (PWA)<br/><small>24 files · 244 symbols</small>"]
     n_industry_profiles["Industry Profiles<br/><small>10 files · 0 symbols</small>"]
@@ -168,7 +168,7 @@ flowchart LR
   end
   subgraph n_g_memory ["Hippocampus — Written Memory"]
     direction TB
-    n_docs_memory["Project Documentation<br/><small>596 files · 7112 symbols</small>"]
+    n_docs_memory["Project Documentation<br/><small>596 files · 7115 symbols</small>"]
     n_brain["The Brain Map (this)<br/><small>7 files · 120 symbols</small>"]
   end
   subgraph n_g_motor ["Motor Cortex — Build & Delivery"]
@@ -524,7 +524,7 @@ flowchart LR
 flowchart LR
   subgraph n_g_cortex ["Cortex — Interface"]
     direction TB
-    n_ui_shell["SPA Shell<br/><small>222 files · 3952 symbols</small>"]
+    n_ui_shell["SPA Shell<br/><small>222 files · 3954 symbols</small>"]
     n_ui_offline["Offline Store & Device I/O<br/><small>1 file · 2 symbols</small>"]
     n_store_app["Store App (PWA)<br/><small>24 files · 244 symbols</small>"]
     n_industry_profiles["Industry Profiles<br/><small>10 files · 0 symbols</small>"]
@@ -570,7 +570,7 @@ flowchart LR
   end
   subgraph n_g_memory ["Hippocampus — Written Memory"]
     direction TB
-    n_docs_memory["Project Documentation<br/><small>596 files · 7112 symbols</small>"]
+    n_docs_memory["Project Documentation<br/><small>596 files · 7115 symbols</small>"]
     n_brain["The Brain Map (this)<br/><small>7 files · 120 symbols</small>"]
   end
   subgraph n_g_motor ["Motor Cortex — Build & Delivery"]
@@ -1159,7 +1159,7 @@ flowchart LR
 
 | Region | Lobe | Files | Symbols | Busiest connection |
 |---|---|---:|---:|---|
-| [SPA Shell](#spa-shell) | Cortex — Interface | 222 | 3952 | → Tenancy, Packaging & Settings (52) |
+| [SPA Shell](#spa-shell) | Cortex — Interface | 222 | 3954 | → Tenancy, Packaging & Settings (52) |
 | [Offline Store & Device I/O](#offline-store--device-io) | Cortex — Interface | 1 | 2 | — |
 | [Store App (PWA)](#store-app-pwa) | Cortex — Interface | 24 | 244 | → Persistence & Migrations (25) |
 | [Industry Profiles](#industry-profiles) | Cortex — Interface | 10 | 0 | — |
@@ -1192,11 +1192,11 @@ flowchart LR
 | [Extension Platform](#extension-platform) | Peripheral Nerves — Integrations | 47 | 802 | → Error & Message Catalog (96) |
 | [Event Outbox & Async Job Runner](#event-outbox--async-job-runner) | Autonomic — Background & Reflexes | 23 | 410 | ← Product Information (PIM) (115) |
 | [Logging, Alerting & Notifications](#logging-alerting--notifications) | Autonomic — Background & Reflexes | 18 | 225 | ← Finance & General Ledger (99) |
-| [Project Documentation](#project-documentation) | Hippocampus — Written Memory | 596 | 7112 | ← The Brain Map (this) (347) |
+| [Project Documentation](#project-documentation) | Hippocampus — Written Memory | 596 | 7115 | ← The Brain Map (this) (347) |
 | [The Brain Map (this)](#the-brain-map-this) | Hippocampus — Written Memory | 7 | 120 | → Project Documentation (347) |
 | [Build, Deploy & Operate](#build-deploy--operate) | Motor Cortex — Build & Delivery | 92 | 495 | → Identity, RBAC & MFA (16) |
 | [Security Baseline & Attack Surface](#security-baseline--attack-surface) | Brainstem — Kernel | 59 | 525 | → Logging, Alerting & Notifications (55) |
-| [Test Suite](#test-suite) | Cerebellum — Verification | 1202 | 5912 | — |
+| [Test Suite](#test-suite) | Cerebellum — Verification | 1202 | 5913 | — |
 
 ## 5. Region detail
 
@@ -1215,7 +1215,7 @@ The whole frontend: one hand-written vanilla-JS single-page app, no framework an
 - `start()` — [public/view-guide.js](../../public/view-guide.js#L636) · degree 30
 - `renderPOComposer()` — [public/view-procurement.js](../../public/view-procurement.js#L909) · degree 29
 - `renderShip()` — [public/view-oms-steps.js](../../public/view-oms-steps.js#L1028) · degree 28
-- `init()` — [public/app.js](../../public/app.js#L4727) · degree 25
+- `init()` — [public/app.js](../../public/app.js#L4760) · degree 25
 
 **Wired to**
 
