@@ -231,7 +231,7 @@
     },
     {
       "path": "docs/product/capability-maturity.md",
-      "sha256": "c669339d7620f43aa53ff41e160ff8c6d8a63a75f4101cee4634aafc58f5c0b1",
+      "sha256": "a060918b58bc9d51c06f81e7ee883c401a60c904f755fa75d906603b21349acf",
       "sources": [
         "cmd/gendocs/*.go",
         "engines/*.go",
