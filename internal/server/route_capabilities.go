@@ -686,6 +686,7 @@ var routeCapabilities = map[string]RouteClassification{
 	"POST /api/v1/admin/users/location":                          {LevelAdmin, "admin.users"},
 	"POST /api/v1/admin/users/reset-mfa":                         {LevelAdmin, "admin.users"},
 	"POST /api/v1/admin/users/reset-password":                    {LevelAdmin, "admin.users"},
+	"POST /api/v1/admin/users/unlock":                            {LevelAdmin, "admin.users"},
 	"POST /api/v1/admin/users/status":                            {LevelAdmin, "admin.users"},
 	"POST /api/v1/admin/users/supplier":                          {LevelAdmin, "admin.users"},
 	"POST /api/v1/admin/users/stores":                            {LevelAdmin, "admin.users"},

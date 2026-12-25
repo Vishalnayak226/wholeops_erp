@@ -215,7 +215,9 @@ select.input { appearance: none; background-image: linear-gradient(45deg, transp
 /* No number spinners anywhere (the ERP's rule); the field stays type=number. */
 input[type="number"] { -moz-appearance: textfield; appearance: textfield; }
 input[type="number"]::-webkit-inner-spin-button, input[type="number"]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
-.pin-input { letter-spacing: 0.3em; font-family: var(--numeric); }
+/* 656.1: a PIN is a text box shown as dots, never type="password", so the browser
+   neither fills the saved login into it nor saves a PIN as the password. */
+.pin-input { letter-spacing: 0.3em; font-family: var(--numeric); -webkit-text-security: disc; }
 .check { display: flex; align-items: center; gap: 10px; min-height: 44px; font-size: 15px; }
 .check input { width: 20px; height: 20px; accent-color: var(--primary); }
 .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }

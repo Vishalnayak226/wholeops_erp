@@ -2,7 +2,7 @@
   "schema_version": 1,
   "generator": "cmd/genkb",
   "generator_version": "stage48-v1",
-  "release": "0.63.0",
+  "release": "0.64.0",
   "scope": "repository registries; not deployed-release or tenant assurance",
   "schema": "source registries",
   "tenant": "none",
@@ -10,7 +10,7 @@
   "outputs": [
     {
       "path": "docs/manuals/tenant-admin-manual.html",
-      "sha256": "d03232a20fe0358d1df54d453282352cc055946253ffc230cf7d2cef38a8d644",
+      "sha256": "82d2ca59f366411fd87daa8683bc97b4ea650f96294822e6515ffc5bcc888272",
       "sources": [
         "docs/governance/manual-selection.json",
         "docs/kb/**/*.md",
@@ -21,7 +21,7 @@
     },
     {
       "path": "docs/manuals/user-manual.html",
-      "sha256": "3408a96fd1fc850ac3dca640ad2ca55b6ae627f61ae172cef3b029226baa9ef5",
+      "sha256": "56269b90e88c85f1cbcddb6e5dd3b8f4b03e9698aa3a95c6106dd865c4f00b00",
       "sources": [
         "docs/governance/manual-selection.json",
         "docs/kb/**/*.md",

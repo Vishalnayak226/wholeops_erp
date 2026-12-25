@@ -49,8 +49,8 @@ Sidebar: **Settings** → **Users**.
 3. **Deactivating a user**: click **Deactivate** on their row, confirm. Their login is then rejected exactly like a wrong password — they are not deleted, just locked out. You cannot deactivate the account you're currently logged in as.
 4. **Reactivating**: click **Reactivate** on an Inactive user's row, confirm.
 5. **Changing a user's location**: click **Set Location** on their row, type the new location code when prompted. This matters because location-scoped authorization on several screens (POS, Stock Transfer, Expenses) checks the acting user's own location — a user stuck on the wrong location code will see permission errors that look unrelated to location until you check this.
-6. **MFA reset**: if an Super Admin (or another MFA-required role) loses their authenticator device, there's no button for this on the Users screen — see ADMIN_GUIDE §B.2: run `cmd/reset_mfa` (`go run ./cmd/reset_mfa`) or ask a developer.
-7. **Lockouts**: if a user is locked out after repeated failed logins, wait for the automatic lockout window to expire, or clear it directly at the database level (there's no in-app "unlock" button as of this writing).
+6. **MFA reset**: if someone loses their authenticator phone and recovery codes, click **⋯** on their row, then **Reset 2FA**. They set it up again at the next sign-in.
+7. **Lockouts**: a locked user shows a **Locked** badge. Click **Unlock** on their row; it opens the account, PIN, sign-in wait and coupon-code locks at once. Every lock, and what to do when you are the one locked out: [Open any lock in seconds](../kb/troubleshooting/unlock-in-seconds.md).
 
 ### A.2 Roles — what each role can use
 

@@ -122,6 +122,12 @@ Found a mistake later? Click **Request reopen** and say why.
 Open **Financial Accounting → Trial Balance**. *Balanced* means both sides are
 the same. Not balanced? Tell the accountant at once.
 
+## Things the business owns
+
+A computer, a fridge, a delivery van: these are **fixed assets**. They lose a
+little value each year. Open **Financial Accounting → Fixed Assets** to add one,
+say who has it, move it or sell it.
+
 ## Every screen in Financial Accounting
 
 | Screen | What it is for |
@@ -146,6 +152,8 @@ the same. Not balanced? Tell the accountant at once.
 | **E-Invoice (IRN)** | Bills the government's system must stamp |
 | **E-Invoice Settings** | Switch that on and set it up |
 | **Bank Reconciliation** | Compare the bank with the ERP |
+| **Fixed Assets** | Things the business owns |
+| **Leases** | Things the business rents for a long time |
 | **Progress** | How far a long job is, and how long it took |
 
 ## Check yourself

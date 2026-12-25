@@ -30,7 +30,7 @@ func main() {
 	// the release. -version/-commit/-at record an earlier build instead
 	// (a backfill), which leaves the clients alone.
 	recordRelease := flag.Bool("record-release", false, "record this build in the release ledger (public.deployments) and stamp every unpinned client with its version, then exit")
-	releaseBy := flag.String("by", "", "with -record-release: who released it")
+	releaseBy := flag.String("by", "", "with -record-release or -unlock-user: who is doing it")
 	releaseNotes := flag.String("notes", "", "with -record-release: a note for the ledger")
 	releaseVersion := flag.String("version", "", "with -record-release: record this version instead of the running build's (backfill)")
 	releaseCommit := flag.String("commit", "", "with -record-release: record this commit instead of the running build's (backfill)")
@@ -38,7 +38,31 @@ func main() {
 	// Stage 49.13.5: deploy/restore_drill.sh runs this against its throwaway
 	// restored copy - ledgers balance, audit evidence verifies, reconciliations.
 	verifyRestore := flag.Bool("verify-restore", false, "check a RESTORED database (never live): ledgers balance, audit evidence verifies, reconciliations; exit 1 on a blocking failure")
+	// 655.4: the way back in when the only administrator is the one locked out
+	// (scripts/unlock-user.ps1 runs it). It writes the audit log.
+	unlockUser := flag.String("unlock-user", "", "open every sign-in lock on this username, then exit; needs -by")
+	unlockTenant := flag.String("tenant", "default", "with -unlock-user: the client the user belongs to")
+	unlockPassword := flag.Bool("new-password", false, "with -unlock-user: also print a one-time password that replaces the old one")
+	unlockMFA := flag.Bool("reset-2fa", false, "with -unlock-user: also forget the user's authenticator, so the next sign-in sets up a new one")
 	flag.Parse()
+
+	if *unlockUser != "" {
+		db.InitDB(db.ConnStringFromEnv())
+		password, err := server.UnlockUserFromHost(server.HostUnlock{Tenant: *unlockTenant, Username: *unlockUser,
+			By: *releaseBy, NewPassword: *unlockPassword, ResetMFA: *unlockMFA})
+		if err != nil {
+			fmt.Fprintf(os.Stderr, "not done: %v\n", err)
+			os.Exit(1)
+		}
+		fmt.Printf("%s (%s) is unlocked.\n", *unlockUser, *unlockTenant)
+		if *unlockMFA {
+			fmt.Println("Two-factor: the next sign-in sets up a new authenticator.")
+		}
+		if password != "" {
+			fmt.Printf("One-time password: %s\n", password)
+		}
+		return
+	}
 
 	if *verifyRestore {
 		db.InitDB(db.ConnStringFromEnv())

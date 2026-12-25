@@ -189,7 +189,7 @@ func validateAssetStatusWrite(priorStatus string, payload map[string]interface{}
 	}
 	action := map[string]string{"Capitalised": "Capitalise", "Disposed": "Dispose"}[to]
 	return &ValidationError{Code: "ASSET-0843", Message: fmt.Sprintf(
-		"an asset becomes %s only through %s on HRM → Fixed Assets, which posts its ledger entry", to, action)}
+		"an asset becomes %s only through %s on Financial Accounting → Fixed Assets, which posts its ledger entry", to, action)}
 }
 
 // The generic form may create a blind count line, but only reconciliation and

@@ -26,6 +26,9 @@ import (
 // account - the SMTP_* settings account notices already use - with the
 // store's email as Reply-To, so the vendor's answer reaches the store.
 
+// MailConfigured reports whether this server can send mail at all.
+func MailConfigured() bool { return os.Getenv("SMTP_HOST") != "" }
+
 // ErrMailNotConfigured means this server has no mail account (SMTP_HOST);
 // the caller downloads the PDF instead.
 var ErrMailNotConfigured = errors.New("this server has no mail account set up")

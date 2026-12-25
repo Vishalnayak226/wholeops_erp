@@ -131,8 +131,9 @@ func handleListUsers(w http.ResponseWriter, r *http.Request) {
 		COALESCE(to_jsonb(u)->>'department', ''),
 		COALESCE((SELECT e.id FROM %s.documents e WHERE e.doctype = 'Employee' AND e.deleted_at IS NULL AND e.data->>'user_id' = u.id
 		          ORDER BY (e.status = 'Active') DESC LIMIT 1), ''),
-		COALESCE(to_jsonb(u)->>'last_sign_in_at', ''), COALESCE(to_jsonb(u)->>'last_sign_in_ip', '')
-		FROM %s.users u WHERE %s ORDER BY username LIMIT %d`, schema, schema, engines.NotSupportUserSQL("u"), adminUserListCap))
+		COALESCE(to_jsonb(u)->>'last_sign_in_at', ''), COALESCE(to_jsonb(u)->>'last_sign_in_ip', ''),
+		COALESCE(u.locked_until > NOW(), FALSE) OR EXISTS (SELECT 1 FROM %s.store_app_pins p WHERE p.user_id = u.id AND p.locked_until > NOW())
+		FROM %s.users u WHERE %s ORDER BY username LIMIT %d`, schema, schema, schema, engines.NotSupportUserSQL("u"), adminUserListCap))
 	if err != nil {
 		writeAPIErrorGeneric(w, r, http.StatusInternalServerError, err.Error())
 		return
@@ -142,7 +143,8 @@ func handleListUsers(w http.ResponseWriter, r *http.Request) {
 	users := []map[string]interface{}{}
 	for rows.Next() {
 		var id, username, email, userRole, status, locationCode, supplierCode, storeAccess, storesJSON, department, employeeID, lastSignIn, lastSignInIP string
-		if err := rows.Scan(&id, &username, &email, &userRole, &status, &locationCode, &supplierCode, &storeAccess, &storesJSON, &department, &employeeID, &lastSignIn, &lastSignInIP); err != nil {
+		var locked bool
+		if err := rows.Scan(&id, &username, &email, &userRole, &status, &locationCode, &supplierCode, &storeAccess, &storesJSON, &department, &employeeID, &lastSignIn, &lastSignInIP, &locked); err != nil {
 			writeAPIErrorGeneric(w, r, http.StatusInternalServerError, err.Error())
 			return
 		}
@@ -158,6 +160,8 @@ func handleListUsers(w http.ResponseWriter, r *http.Request) {
 			"last_sign_in_at": lastSignIn,
 			// Stage 47.16.3: where that sign-in came from, "" once cleared.
 			"last_sign_in_ip": lastSignInIP,
+			// 655.2: a lock that Unlock opens stands right now.
+			"locked": locked || engines.CouponEntryIsLocked(tenantID, id),
 		})
 	}
 	if err := rows.Err(); err != nil {

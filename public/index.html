@@ -247,6 +247,10 @@
             <li><a class="menu-item" id="menu-einvoice-settings" data-go="einvoice:settings" data-like="menu-prefix-configs"><span>E-Invoice Settings</span></a></li>
             <li class="submenu-group-label" role="presentation">Bank</li>
             <li><a class="menu-item" id="menu-bank-reconciliation"><span>Bank Reconciliation</span></a></li>
+            <!-- 646.18: asset register, CWIP and depreciation live on Fixed Assets (the owner's BRD menu). -->
+            <li class="submenu-group-label" role="presentation">Fixed assets</li>
+            <li><a class="menu-item" id="menu-assets"><span>Fixed Assets</span></a></li>
+            <li><a class="menu-item" id="menu-asset-leases" data-go="assets:leases" data-like="menu-assets" data-doctype="Lease"><span>Leases</span></a></li>
             <li><a class="menu-item" id="menu-progress-finance" data-go="progress:finance"><span>Progress</span></a></li>
           </ul>
         </li>
@@ -369,20 +373,27 @@
             </svg>
           </a>
           <ul class="menu-flyout">
-            <li><a class="menu-item" id="menu-purchase-requisitions"><span>Purchase Requisitions</span></a></li>
-            <li><a class="menu-item" id="menu-purchase-orders"><span>Purchase Order</span></a></li>
-            <li><a class="menu-item" id="menu-reorder" data-go="reorder" data-like="menu-purchase-orders"><span>Re-order</span></a></li>
-            <li><a class="menu-item" id="menu-purchase-contracts" data-go="purchase-contracts" data-like="menu-purchase-orders"><span>Contracts</span></a></li>
-            <li><a class="menu-item" id="menu-purchase-jobs" data-go="purchase-jobs" data-like="menu-purchase-orders"><span>Purchase to Store</span></a></li>
-            <li><a class="menu-item" id="menu-service-entry" data-go="service-entry" data-like="menu-purchase-orders"><span>Service Entry</span></a></li>
-            <li><a class="menu-item" id="menu-company-purchase-orders" data-go="company-purchase-orders" data-like="menu-purchase-orders"><span>Company use POs</span></a></li>
-            <li><a class="menu-item" id="menu-product-photos" data-go="product-photos" data-like="menu-purchase-orders"><span>Product Photos</span></a></li>
-            <li><a class="menu-item" id="menu-asn"><span>ASN (Advance Shipment)</span></a></li>
-            <li><a class="menu-item" id="menu-grn"><span>Goods Receipt</span></a></li>
-            <li><a class="menu-item" id="menu-gate-entry" data-go="gate-entry" data-like="menu-grn"><span>Gate Entry</span></a></li>
-            <li><a class="menu-item" id="menu-purchase-returns"><span>Purchase Return</span></a></li>
+            <!-- 654.1: grouped by buying stage (ask 373's rule: three or more entries for one job make a group). -->
+            <li class="has-subflyout"><a class="menu-item submenu-parent">Plan &amp; source</a><ul class="menu-subflyout">
+              <li><a class="menu-item" id="menu-purchase-requisitions"><span>Purchase Requisitions</span></a></li>
+              <li><a class="menu-item" id="menu-reorder" data-go="reorder" data-like="menu-purchase-orders"><span>Re-order</span></a></li>
+              <li><a class="menu-item" id="menu-rfq"><span>RFQ / Quotes</span></a></li>
+              <li><a class="menu-item" id="menu-purchase-contracts" data-go="purchase-contracts" data-like="menu-purchase-orders"><span>Contracts</span></a></li>
+            </ul></li>
+            <li class="has-subflyout"><a class="menu-item submenu-parent">Orders</a><ul class="menu-subflyout">
+              <li><a class="menu-item" id="menu-purchase-orders"><span>Purchase Order</span></a></li>
+              <li><a class="menu-item" id="menu-company-purchase-orders" data-go="company-purchase-orders" data-like="menu-purchase-orders"><span>Company use POs</span></a></li>
+              <li><a class="menu-item" id="menu-purchase-jobs" data-go="purchase-jobs" data-like="menu-purchase-orders"><span>Purchase to Store</span></a></li>
+              <li><a class="menu-item" id="menu-service-entry" data-go="service-entry" data-like="menu-purchase-orders"><span>Service Entry</span></a></li>
+              <li><a class="menu-item" id="menu-product-photos" data-go="product-photos" data-like="menu-purchase-orders"><span>Product Photos</span></a></li>
+            </ul></li>
+            <li class="has-subflyout"><a class="menu-item submenu-parent">Receiving</a><ul class="menu-subflyout">
+              <li><a class="menu-item" id="menu-asn"><span>ASN (Advance Shipment)</span></a></li>
+              <li><a class="menu-item" id="menu-gate-entry" data-go="gate-entry" data-like="menu-grn"><span>Gate Entry</span></a></li>
+              <li><a class="menu-item" id="menu-grn"><span>Goods Receipt</span></a></li>
+              <li><a class="menu-item" id="menu-purchase-returns"><span>Purchase Return</span></a></li>
+            </ul></li>
             <li><a class="menu-item" id="menu-vendors" data-doctype="Vendor"><span>Vendors</span></a></li>
-            <li><a class="menu-item" id="menu-rfq"><span>RFQ / Quotes</span></a></li>
             <li><a class="menu-item" id="menu-progress-procurement" data-go="progress:procurement"><span>Progress</span></a></li>
           </ul>
         </li>
@@ -398,11 +409,14 @@
             <li><a class="menu-item" id="menu-inventory-dashboard" data-go="inventory:dashboard" data-like="menu-inventory"><span>Home</span></a></li>
             <li><a class="menu-item" id="menu-inventory"><span>Stock on Hand</span></a></li>
             <li><a class="menu-item" id="menu-inventory-ledger" data-go="inventory:ledger" data-like="menu-inventory"><span>Inventory Ledger</span></a></li>
-            <li><a class="menu-item" id="menu-transfers"><span>Stock Movement</span></a></li>
-            <li><a class="menu-item" id="menu-transfer-allocation" data-go="transfers:allocation" data-like="menu-transfers"><span>Allocation</span></a></li>
-            <!-- 324.3: a store or warehouse asks another location for stock; the source accepts and sends. -->
-            <li><a class="menu-item" id="menu-stock-requests" data-go="stock-requests" data-like="menu-transfers"><span>Stock Requests</span></a></li>
-            <li><a class="menu-item" id="menu-stock-requests-incoming" data-go="stock-requests:incoming" data-like="menu-transfers"><span>Requests to Fulfil</span></a></li>
+            <!-- 654.2: the four transfer entries are one Transfers group. -->
+            <li class="has-subflyout"><a class="menu-item submenu-parent">Transfers</a><ul class="menu-subflyout">
+              <li><a class="menu-item" id="menu-transfers"><span>Stock Movement</span></a></li>
+              <li><a class="menu-item" id="menu-transfer-allocation" data-go="transfers:allocation" data-like="menu-transfers"><span>Allocation</span></a></li>
+              <!-- 324.3: a store or warehouse asks another location for stock; the source accepts and sends. -->
+              <li><a class="menu-item" id="menu-stock-requests" data-go="stock-requests" data-like="menu-transfers"><span>Stock Requests</span></a></li>
+              <li><a class="menu-item" id="menu-stock-requests-incoming" data-go="stock-requests:incoming" data-like="menu-transfers"><span>Requests to Fulfil</span></a></li>
+            </ul></li>
             <!-- 323.13: network planning - Home, its proposals, runs and readiness, and the planning lists.
                  373.1: one Planning group; 373.2: a menu over 10 rows folds each run of 3+ related entries into a group. -->
             <li class="has-subflyout"><a class="menu-item submenu-parent">Planning</a><ul class="menu-subflyout">
@@ -527,9 +541,8 @@
             <li><a class="menu-item" id="menu-hr-grievances" data-go="hr:grievances" data-like="menu-hr"><span>Grievances</span></a></li>
             <li><a class="menu-item" id="menu-hr-people" data-go="hr:people" data-like="menu-hr"><span>People analytics</span></a></li>
             <li><a class="menu-item" id="menu-hr-certificates" data-go="hr:certificates" data-like="menu-hr"><span>Certificates expiring</span></a></li>
-            <li class="submenu-group-label" role="presentation">Assets &amp; expenses</li>
-            <li><a class="menu-item" id="menu-assets"><span>Fixed Assets</span></a></li>
-            <li><a class="menu-item" id="menu-asset-leases" data-go="assets:leases" data-like="menu-assets" data-doctype="Lease"><span>Leases</span></a></li>
+            <!-- 646.18: Fixed Assets and Leases moved to Finance (the owner's BRD menu). -->
+            <li class="submenu-group-label" role="presentation">Expenses</li>
             <li><a class="menu-item" id="menu-expenses"><span>Expenses</span></a></li>
             <li><a class="menu-item" id="menu-progress-hr" data-go="progress:hr"><span>Progress</span></a></li>
           </ul>
@@ -1047,11 +1060,11 @@
   <div id="bol-print-area"></div>
 
   <!-- 297.1: db.js carries the view-module version, bumped with app.js?v= at release (G4). -->
-  <script src="/db.js?v=145"></script>
+  <script src="/db.js?v=146"></script>
   <!-- 21.14: this app's first Web Component - plain <script>, no build
        step, registers <erp-typeahead> globally before app.js runs. -->
   <script src="/components/erp-typeahead.js?v=2"></script>
-  <script src="/app.js?v=145"></script>
+  <script src="/app.js?v=146"></script>
   <!-- 234.5: print-agent.js loads from app.js -->
 </body>
 </html>

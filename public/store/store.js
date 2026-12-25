@@ -290,7 +290,7 @@
           <input class="input" id="pin-user" autocapitalize="none" spellcheck="false" required></label>
         ${names.length > 1 ? `<div class="name-chips">${names.map(n => `<button type="button" class="name-chip" data-name="${esc(n)}">${esc(n)}</button>`).join('')}</div>` : ''}
         <label class="field"><span>PIN</span>
-          <input class="input pin-input" id="pin-code" type="password" inputmode="numeric" pattern="[0-9]{4,8}" maxlength="8" autocomplete="off" required></label>
+          <input class="input pin-input" id="pin-code" type="text" inputmode="numeric" pattern="[0-9]{4,8}" maxlength="8" autocomplete="off" required></label>
         <button class="btn btn-primary btn-block" id="pin-submit" type="submit">Sign in</button>
         <p class="hint">No PIN yet? Sign in with your password.</p>
         <div class="links"><button type="button" class="link" id="pin-password">Sign in with password instead</button></div>
@@ -1071,7 +1071,7 @@
       <p class="sub">${st.set ? 'You have a PIN.' : 'No PIN yet.'} 5 wrong PINs lock it for 15 minutes.</p>
       <form id="pin-set" autocomplete="off">
         <label class="field"><span>Your password (to confirm it is you)</span><input class="input" id="ps-pass" type="password" autocomplete="current-password" required></label>
-        <label class="field"><span>New PIN (4 to 8 digits)</span><input class="input pin-input" id="ps-pin" type="password" inputmode="numeric" pattern="[0-9]{4,8}" maxlength="8" autocomplete="off" required></label>
+        <label class="field"><span>New PIN (4 to 8 digits)</span><input class="input pin-input" id="ps-pin" type="text" inputmode="numeric" pattern="[0-9]{4,8}" maxlength="8" autocomplete="off" required></label>
         <div class="actions">
           ${st.set ? '<button type="button" class="btn" id="ps-remove">Remove PIN</button>' : ''}
           <button type="submit" class="btn btn-primary">${st.set ? 'Change PIN' : 'Set PIN'}</button>
@@ -1158,7 +1158,7 @@
     inspect: 'store-inspect.js',
   };
   const loadedModules = {};
-  const loadModule = (file) => loadedModules[file] || (loadedModules[file] = import(`./${file}?v=14`).catch((e) => { delete loadedModules[file]; throw e; }));
+  const loadModule = (file) => loadedModules[file] || (loadedModules[file] = import(`./${file}?v=15`).catch((e) => { delete loadedModules[file]; throw e; }));
 
   // ctx is what a module may use of the shell.
   const ctx = {

@@ -929,7 +929,7 @@ async function registerPOSTillForPINs() {
 async function setMyPOSPin() {
   const picked = await posFormDialog('Set my PIN', '',
     `<input class="form-input s-d2c171" data-pin="pass" type="password" placeholder="Your password" autocomplete="current-password">
-     <input class="form-input s-8a77e5" data-pin="pin" type="password" inputmode="numeric" placeholder="New PIN (4-8 digits)" autocomplete="new-password">`,
+     <input class="form-input secret-input s-8a77e5" data-pin="pin" type="text" inputmode="numeric" placeholder="New PIN (4-8 digits)" autocomplete="off">`,
     extra => ({ password: extra.querySelector('[data-pin="pass"]').value, pin: extra.querySelector('[data-pin="pin"]').value.trim() }),
     extra => extra.querySelector('[data-pin="pass"]')?.focus());
   if (!picked) return;
@@ -946,7 +946,7 @@ async function switchPOSStaff(locked) {
   let usePassword = false;
   const picked = await posFormDialog(title, 'The bill on screen is kept.',
     `<input class="form-input s-d2c171" data-sw="user" placeholder="Username" autocomplete="off">
-     <input class="form-input s-8a77e5" data-sw="pin" type="password" inputmode="numeric" placeholder="PIN" autocomplete="off">
+     <input class="form-input secret-input s-8a77e5" data-sw="pin" type="text" inputmode="numeric" placeholder="PIN" autocomplete="off">
      ${locked ? '<button type="button" class="btn" data-sw="password">Use password</button>' : ''}`,
     extra => ({ user: extra.querySelector('[data-sw="user"]').value.trim(), pin: extra.querySelector('[data-sw="pin"]').value.trim() }),
     extra => {

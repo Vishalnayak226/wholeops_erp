@@ -7,7 +7,7 @@
 > **Generated 2026-09-10.** This page is produced from `docs/micro_checklist.md` open items, `docs/product/erp-build-checklist.md` JRN table, for this source revision.
 > It is not release or tenant assurance. Hand edits are lost on the next run - change the source instead.
 
-BLD-002: the 182 open checklist items reconciled into the business journeys they serve. Acceptance environment for every journey: Chromium at three viewports, en-IN, tenant tiers Small / Mid / Large (BLD-002 §9). Reference configurations: REF-RETAIL-IN (PIM, OMS, CRM) and REF-WAREHOUSE-IN (WMS, procurement, OMS); a journey in neither is deferred until a customer needs it, which is its exclusion rationale. Item IDs are kept as they are in the checklist.
+BLD-002: the 191 open checklist items reconciled into the business journeys they serve. Acceptance environment for every journey: Chromium at three viewports, en-IN, tenant tiers Small / Mid / Large (BLD-002 §9). Reference configurations: REF-RETAIL-IN (PIM, OMS, CRM) and REF-WAREHOUSE-IN (WMS, procurement, OMS); a journey in neither is deferred until a customer needs it, which is its exclusion rationale. Item IDs are kept as they are in the checklist.
 
 | Journey | Reference configuration | Owner | Open | Needs decision | Blocked |
 |---|---|---|---:|---:|---:|
@@ -36,9 +36,9 @@ BLD-002: the 182 open checklist items reconciled into the business journeys they
 | JRN-23 knowledge/implementation | REF-RETAIL-IN, REF-WAREHOUSE-IN | Documentation/implementation; Stage 39/47.15/48.7 | 5 | 0 | 5 |
 | Cross-journey acceptance and audits | - | - | 30 | 1 | 25 |
 | Engineering housekeeping | - | - | 1 | 0 | 1 |
-| Unmapped - place these stages | - | - | 90 | 18 | 31 |
+| Unmapped - place these stages | - | - | 99 | 20 | 31 |
 
-**Unmapped:** Stage 143 (2), Stage 146 (2), Stage 154 (1), Stage 176 (1), Stage 184 (1), Stage 185 (1), Stage 194 (1), Stage 203 (2), Stage 213 (2), Stage 214 (1), Stage 251 (1), Stage 254 (1), Stage 258 (1), Stage 267 (4), Stage 269 (1), Stage 275 (2), Stage 286 (1), Stage 289 (1), Stage 290 (1), Stage 310 (1), Stage 313 (1), Stage 320 (1), Stage 323 (1), Stage 328 (1), Stage 332 (1), Stage 340 (1), Stage 348 (1), Stage 352 (1), Stage 370 (2), Stage 384 (1), Stage 390 (1), Stage 398 (1), Stage 402 (2), Stage 405 (1), Stage 409 (2), Stage 412 (1), Stage 415 (1), Stage 441 (2), Stage 442 (2), Stage 450 (1), Stage 453 (1), Stage 484 (1), Stage 489 (1), Stage 505 (1), Stage 509 (3), Stage 530 (1), Stage 537 (1), Stage 556 (1), Stage 573 (1), Stage 575 (1), Stage 586 (1), Stage 588 (1), Stage 615 (2), Stage 619 (1), Stage 620 (1), Stage 621 (1), Stage 623 (1), Stage 638 (1), Stage 640 (1), Stage 646 (9), Stage 647 (6) - add each to `stageJourney` in `cmd/gendocs/journeys.go`.
+**Unmapped:** Stage 143 (2), Stage 146 (2), Stage 154 (1), Stage 176 (1), Stage 184 (1), Stage 185 (1), Stage 194 (1), Stage 203 (2), Stage 213 (2), Stage 214 (1), Stage 251 (1), Stage 254 (1), Stage 258 (1), Stage 267 (4), Stage 269 (1), Stage 275 (2), Stage 286 (1), Stage 289 (1), Stage 290 (1), Stage 310 (1), Stage 313 (1), Stage 320 (1), Stage 323 (1), Stage 328 (1), Stage 332 (1), Stage 340 (1), Stage 348 (1), Stage 352 (1), Stage 370 (2), Stage 384 (1), Stage 390 (1), Stage 398 (1), Stage 402 (2), Stage 405 (1), Stage 409 (2), Stage 412 (1), Stage 415 (1), Stage 441 (2), Stage 442 (2), Stage 450 (1), Stage 453 (1), Stage 484 (1), Stage 489 (1), Stage 505 (1), Stage 509 (3), Stage 530 (1), Stage 537 (1), Stage 556 (1), Stage 573 (1), Stage 575 (1), Stage 586 (1), Stage 588 (1), Stage 615 (2), Stage 619 (1), Stage 620 (1), Stage 621 (1), Stage 623 (1), Stage 638 (1), Stage 640 (1), Stage 646 (17), Stage 647 (6), Stage 657 (1) - add each to `stageJourney` in `cmd/gendocs/journeys.go`.
 
 ## JRN-01 POS/store
 
@@ -173,6 +173,8 @@ BLD-002: the 182 open checklist items reconciled into the business journeys they
 - **646.9** A Company buying section in the sidebar *(decision)*
 - **573.9** Post all for an item bought for the first time *(decision)*
 - **646.3** Own number series for every Company use document *(decision)*
+- **646.10** One vendor bill covers several POs and receipts
+- **646.11** Change of use: a stock unit moves to store use or Fixed Assets
 - **323.30** Optimal allocator, only if measured *(blocked)*
 - **647.6** Advice that is scored *(decision)*
 - **146.3.9** Weighing scale at pack *(blocked)*
@@ -180,11 +182,17 @@ BLD-002: the 182 open checklist items reconciled into the business journeys they
 - **398.2** Owner: webhook in Razorpay, then one test payment *(blocked)*
 - **646.4** Company use postings carry the department's cost centre
 - **646.8** Department budget check *(decision)*
+- **646.15** GST on assets
 - **556.15** Past GSTR-1 files are compared with the corrected one *(blocked)*
 - **340.9** File GSTR-1 and GSTR-3B through a GSP, and fetch GSTR-2B *(blocked)*
 - **176.7** Finite capacity scheduling *(blocked)*
+- **646.12** Asset tags and the till
+- **646.13** Asset count and employee exit
+- **646.16** Mixed POs: a use on each line *(decision)*
+- **646.17** Income-tax depreciation book *(decision)*
 - **646.5** Trading reports and dashboards leave Company use out
 - **646.6** Company purchases reports
+- **646.14** Asset control reports
 - **348.3** Optional open-source AI brain *(blocked)*
 - **647.1** Why sales changed *(decision)*
 - **646.7** Company purchases dashboard
@@ -238,6 +246,7 @@ BLD-002: the 182 open checklist items reconciled into the business journeys they
 - **370.6** Role Home lists assigned actions; Back restores where you were *(blocked)*
 - **450.3** The release commit names a held ask as held
 - **489.7** After the deploy, minn works
+- **657.1** Everything built since 0.63.0 live on app and minn
 - **267.6** One evidence pack for what runs where *(blocked)*
 - **290.2** Point-in-time recovery: archive the write-ahead log *(blocked)*
 - **370.15** System health page an admin can act on

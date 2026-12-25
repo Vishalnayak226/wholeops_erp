@@ -106,13 +106,15 @@ export async function renderUsersView(container) {
           <td class="nowrap">${esc(storeName(u.location_code))}</td>
           <td class="nowrap">${u.department ? esc(deptName(u.department)) : (u.role === 'Supplier' ? '' : '<span class="badge badge-warning">Not set</span>')}${u.employee_id ? ' <span class="s-5872de">· from HR</span>' : ''}</td>
           <td class="nowrap">${isAdminRoleName(u.role) ? 'All stores' : esc(store.storeAccessSummary(u.store_access, u.stores))}</td>
-          <td><span class="badge ${u.status === 'Active' ? 'badge-success' : 'badge-secondary'}">${esc(u.status)}</span></td>
+          <td><span class="badge ${u.status === 'Active' ? 'badge-success' : 'badge-secondary'}">${esc(u.status)}</span>${u.locked ? ' <span class="badge badge-danger">Locked</span>' : ''}</td>
           <td class="s-86abda"${u.last_sign_in_ip ? ` title="${esc(u.last_sign_in_ip)}"` : ''}>${esc(signInWhen(u.last_sign_in_at))}${u.last_sign_in_ip ? ` <span class="s-5872de">· ${esc(u.last_sign_in_ip)}</span>` : ''}</td>
           <td class="row-actions-cell">
+            ${u.locked ? `<button class="action-btn" ${actionAttrs('unlockUser', [u.id, u.username])}>Unlock</button>` : ''}
             <button class="action-btn" ${actionAttrs('editUserStores', [u.id, u.username])}>Stores</button>
             ${rowMenu([
               u.role !== 'Supplier' && { label: 'Department', act: ['editUserDepartment', [u.id, u.username, u.department || '', u.employee_id || '']] },
               u.role === 'Supplier' && { label: 'Link Vendor', act: ['setUserSupplier', [u.id, u.supplier_code || '']] },
+              !u.locked && u.status === 'Active' && { label: 'Unlock', act: ['unlockUser', [u.id, u.username]] },
               { label: 'Reset 2FA', act: ['resetUserMFA', [u.id, u.username]] },
               { label: 'Reset Password', act: ['resetUserPassword', [u.id, u.username]] },
               u.status === 'Active'
@@ -245,6 +247,21 @@ export async function setUserStatus(id, status) {
     await showApiError(res, `Failed to ${verb} user.`);
     return;
   }
+  renderView('users');
+}
+
+// 655.2: opens every sign-in lock on one person - account, wait, PIN, coupon
+// codes. No question first: it changes no password and gives nobody access.
+// It is in the row menu even without a Locked badge, because the wait after
+// wrong passwords is kept per device and does not show in the list.
+export async function unlockUser(id, username) {
+  const res = await apiFetch('/api/v1/admin/users/unlock', { method: 'POST', body: JSON.stringify({ id }) });
+  if (!res) return;
+  if (!res.ok) {
+    await showApiError(res, 'Failed to unlock the user.');
+    return;
+  }
+  showToast(`${username} is unlocked.`, { variant: 'success' });
   renderView('users');
 }
 

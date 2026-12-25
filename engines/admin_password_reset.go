@@ -95,6 +95,11 @@ func executePasswordReset(tenantID, targetUserID, targetUsername, targetEmail st
 		string(hash), targetUserID); err != nil {
 		return "", err
 	}
+	// 655.3: the person was usually locked out by their own guesses; a new
+	// password is no use while the lock still stands.
+	if err := UnlockUserSignIn(tenantID, targetUserID); err != nil {
+		return "", err
+	}
 	InvalidateLiveUserState(tenantID, targetUserID)
 	SendPasswordChangedNotice(tenantID, targetEmail, targetUsername, "an administrator-issued password reset")
 	return tempPassword, nil

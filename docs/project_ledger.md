@@ -49,6 +49,23 @@ Started as a static, client-side HTML dashboard. Brand/Style data lived in a moc
 > semicolon or colon and at 32 characters, so that part is read whole: "the till bill flows to its paper",
 > not "a refused page never prints tags twice". The Release click stops on a heading that breaks this (576.2).
 
+## 764. "open them in seconds" - Unlock on the Users screen (2026-12-25, ask 655; engines/user_unlock.go, internal/server/user_unlock.go, public/view-users.js, scripts/unlock-user.ps1)
+
+- **Users > Unlock** opens the account lock, the wait after wrong passwords, the staff PIN lock and the coupon-code lock at once; a locked person shows a **Locked** badge (655.2). **Reset Password** left the account lock standing for up to 15 minutes; it now opens every lock, and **Forgot password?** says so when the server has no e-mail (655.3).
+- When the only administrator is locked out, `scripts/unlock-user.ps1` runs the server's `-unlock-user` over ssh, with an audit row (655.4). The SOP is the Help article *Open any lock in seconds* (655.5). One additive migration: `users.signin_unlocked_at`.
+
+## 763. "Switch staff? What" - PIN boxes skip the saved login (2026-12-25, ask 656; public/view-pos-extras.js, public/store)
+
+- Switch staff is the shared till's PIN switch: whoever steps up types their name and own PIN and the bill on screen stays. Edge had filled the saved ERP username and password into its boxes, so it looked like a login.
+- **656.1:** the till's Switch staff and Set my PIN boxes, and the store app's PIN sign-in and Set PIN boxes, are text boxes shown as dots (494.2's secret-input; the store app's pin-input), never password boxes, so the browser neither fills the saved login into them nor offers to save a PIN as the password. Store app cache v14 to v15 so phones load it.
+
+## 762. "Why so many are there?" - Menus grouped by job (2026-12-25, ask 654, item 646.18; public/index.html, guides, Easy Guide, error text)
+
+- Three menus changed; every screen keeps its id, link and shortcut code, and the getting-started menu table matches.
+- **Procurement (654.1):** fifteen flat entries become five rows - Plan & source (Purchase Requisitions, Re-order, RFQ / Quotes, Contracts), Orders (Purchase Order, Company use POs, Purchase to Store, Service Entry, Product Photos), Receiving (ASN, Gate Entry, Goods Receipt, Purchase Return), then Vendors and Progress. Ask 373's rule: three or more entries for one job make a group.
+- **Inventory (654.2):** Stock Movement, Allocation, Stock Requests and Requests to Fulfil sit in one Transfers group; twelve rows become nine.
+- **Fixed Assets to Finance (646.18, from the owner's BRD):** Fixed Assets and Leases leave HRM for a Fixed assets heading in Financial Accounting; HRM keeps Expenses. Guides, the Easy Guide chapters and ASSET-0273 / ASSET-0843 now say Financial Accounting -> Fixed Assets.
+
 ## 761. "still showing add location" - Picked boxes stay clean (2026-12-24, ask 653; public/app.js, public/styles.css, user guide)
 
 - Items 653.1, 653.2. The Not listed? line shows only while a box is empty or holds typed text, fixed once in attachSetupHint for every picker, and an open sidebar menu covers it.

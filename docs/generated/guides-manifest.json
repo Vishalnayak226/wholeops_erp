@@ -2,7 +2,7 @@
   "schema_version": 1,
   "generator": "cmd/gendocs",
   "generator_version": "stage48-v1",
-  "release": "0.63.0",
+  "release": "0.64.0",
   "scope": "repository registries; not deployed-release or tenant assurance",
   "schema": "source registries",
   "tenant": "none",
@@ -49,7 +49,7 @@
     },
     {
       "path": "docs/guides/error-codes.md",
-      "sha256": "148bcfa55717c065074e5dd459332a70ef3bf86ae8d7c1368e667041311e5ac4",
+      "sha256": "cfd9d3b6a9a84f4b92709326562813c012c2a14cd5d28bcbdad25b62cefecd6d",
       "sources": [
         "cmd/gendocs/*.go",
         "engines/*.go",
@@ -88,7 +88,7 @@
     },
     {
       "path": "docs/kb/reference/release-notes.md",
-      "sha256": "847fdfae99ae6fd25b6c71209a5b3719fc0d9859376843f996c3d0c9eb84668b",
+      "sha256": "b45a700b1cbf9a387b8f57e45f04d0d2f2477806a11242fe9a0d4c4e23694a3d",
       "sources": [
         "cmd/gendocs/*.go",
         "engines/*.go",
@@ -166,7 +166,7 @@
     },
     {
       "path": "docs/kb/troubleshooting/error-code-reference-2.md",
-      "sha256": "ea968b98acde7274d369d6a898811d830f6380711541c278df9e4fc04c905cf0",
+      "sha256": "5434c471c4b1d49e8559850667e78aaafec769d92ef5a8a6bbb39a2b7dc6f0cc",
       "sources": [
         "cmd/gendocs/*.go",
         "engines/*.go",
@@ -231,7 +231,7 @@
     },
     {
       "path": "docs/qa/generated/backlog-journey-map.md",
-      "sha256": "88455977d45073fdcd5be045ce464dcb2e273de79bca542cf122a164110ff36f",
+      "sha256": "fc51b9b280fb7007df153fa793697ee18c569760d07b5bfaf3f270266c13589b",
       "sources": [
         "cmd/gendocs/*.go",
         "engines/*.go",
@@ -244,7 +244,7 @@
     },
     {
       "path": "docs/qa/generated/page-inventory.md",
-      "sha256": "661cf26d3994c66615b00c1e877e69160fbfefc7dec855d83a6b03f819c5d86a",
+      "sha256": "a54182ab6ec6951b36db72e4c2dc00233468ed655bcb707872f748e56f0d164b",
       "sources": [
         "cmd/gendocs/*.go",
         "engines/*.go",
@@ -257,7 +257,7 @@
     },
     {
       "path": "docs/qa/generated/security-assurance-statement.md",
-      "sha256": "358251b721179bc2b70dd14bcfe61ba135c1c2837b6914a649ba694a01183ff0",
+      "sha256": "5a70ecff0ee80b4141c9470c2a7d4e4c381826b458e645e65392e12e6c100cbc",
       "sources": [
         "cmd/gendocs/*.go",
         "engines/*.go",
@@ -270,7 +270,7 @@
     },
     {
       "path": "docs/qa/generated/security-scorecard.md",
-      "sha256": "fe57ecb80e4b7b316acbce681ea4da0f57c7d5ede0b6b6c92405a6e95074d601",
+      "sha256": "c3427ddde8bae4e02a7e6583eaf56e134dabad586ffa38c17389a2f67ffa1e31",
       "sources": [
         "cmd/gendocs/*.go",
         "engines/*.go",

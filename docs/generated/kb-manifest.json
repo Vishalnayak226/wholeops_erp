@@ -2,7 +2,7 @@
   "schema_version": 1,
   "generator": "cmd/genkb",
   "generator_version": "stage48-v1",
-  "release": "0.63.0",
+  "release": "0.64.0",
   "scope": "repository registries; not deployed-release or tenant assurance",
   "schema": "source registries",
   "tenant": "none",
@@ -145,7 +145,7 @@
     },
     {
       "path": "internal/kb/content/articles/easy-money.html",
-      "sha256": "228667008119403c6b1ae2df7db3314e4827b1bf35c1b78012e38dd987a3c50a",
+      "sha256": "f0ccaa6a77e00605adb0a594dcfdd2a39346bded56f9f87720456971f53f6776",
       "sources": [
         "docs/kb/**/*.md",
         "internal/kb/*.go",
@@ -163,7 +163,7 @@
     },
     {
       "path": "internal/kb/content/articles/easy-people.html",
-      "sha256": "ce8fba3449925be40a1062efe10f9bba2994983d3556cdd46ec0f085c57ae5f0",
+      "sha256": "b27dd0d49a0d2667fcf525b9ecab9bd02443527ebb7475de077e1404a5f5ae19",
       "sources": [
         "docs/kb/**/*.md",
         "internal/kb/*.go",
@@ -262,7 +262,7 @@
     },
     {
       "path": "internal/kb/content/articles/error-code-reference-2.html",
-      "sha256": "d9752307cd7ce079edf7abb250f84ef73633b21c9339d099fa113ab74324412a",
+      "sha256": "e8e617758f2eae199ab9d4e711ad581cc609eeb92b0a00c069d0d3d660ad3d4c",
       "sources": [
         "docs/kb/**/*.md",
         "internal/kb/*.go",
@@ -658,7 +658,7 @@
     },
     {
       "path": "internal/kb/content/articles/release-notes.html",
-      "sha256": "d89e6fec1823f18c1140185aaac465da6d53e4c30dc5d0be5654709f2421ad5d",
+      "sha256": "6002e078bdf3c5421dc0895c65576fdfb8151ff4f3b777f0ce19c6ef4ef75426",
       "sources": [
         "docs/kb/**/*.md",
         "internal/kb/*.go",
@@ -803,6 +803,15 @@
     {
       "path": "internal/kb/content/articles/troubleshooting-index.html",
       "sha256": "d0604703adc45bf7335db58c16ec28e952c822e111d1c81400932609cd386036",
+      "sources": [
+        "docs/kb/**/*.md",
+        "internal/kb/*.go",
+        "cmd/genkb/main.go"
+      ]
+    },
+    {
+      "path": "internal/kb/content/articles/unlock-in-seconds.html",
+      "sha256": "df7741837912cca4c37b2279ac4cbe4ab198a236ece9024ba909e86beb9fc1a3",
       "sources": [
         "docs/kb/**/*.md",
         "internal/kb/*.go",
@@ -1027,7 +1036,7 @@
     },
     {
       "path": "internal/kb/content/index.json",
-      "sha256": "647674fbed5dfe74e0aae3abcc9e68862fb30e60e898447b4ff159fc3a4a576c",
+      "sha256": "b77fc745fd54251d523daf0748c6ec439cc0fa714c6b61d9cbfcedd4d34e05cb",
       "sources": [
         "docs/kb/**/*.md",
         "internal/kb/*.go",
@@ -1036,7 +1045,7 @@
     },
     {
       "path": "internal/kb/content/search.json",
-      "sha256": "981073531e85f86e7a7feffa937a98fe828ae65bd23b9ca008f060e43fcac5aa",
+      "sha256": "8722aefd3272c2b7265f5654a130eaeb2fde300928b32dc25f3881b222e79407",
       "sources": [
         "docs/kb/**/*.md",
         "internal/kb/*.go",

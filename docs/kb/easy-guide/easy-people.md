@@ -96,12 +96,6 @@ Do this once a month.
 > Pay is private. Never leave this screen open, and never talk about another
 > person's pay.
 
-## Things the business owns
-
-A computer, a fridge, a delivery van: these are **fixed assets**. They lose a
-little value each year. Open **HRM → Fixed Assets** to add one, say who has it,
-move it or sell it.
-
 ## Every screen in HRM
 
 | Screen | What it is for |
@@ -129,8 +123,6 @@ move it or sell it.
 | **Grievances** | Problems staff told HR about |
 | **People analytics** | How many joined and left |
 | **Certificates expiring** | Licences that end soon |
-| **Fixed Assets** | Things the business owns |
-| **Leases** | Things the business rents for a long time |
 | **Expenses** | Money staff spent and want back |
 | **Progress** | How far a long job is, and how long it took |
 

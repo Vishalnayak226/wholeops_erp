@@ -440,6 +440,8 @@ func registerRoutes() {
 	// enrollment state rather than disabling MFA, so the next login still has
 	// to set up an authenticator.
 	http.HandleFunc("POST /api/v1/admin/users/reset-mfa", apiMiddleware(handleAdminResetUserMFA))
+	// 655.2: opens every sign-in lock on one person (user_unlock.go).
+	http.HandleFunc("POST /api/v1/admin/users/unlock", apiMiddleware(handleUnlockUser))
 	// 49.2.4: the admin-assisted "helpdesk" password reset. Immediate for an
 	// ordinary target; dual-control (a second, different Super Admin must
 	// approve via the existing generic /api/v1/approval/decide) for a target

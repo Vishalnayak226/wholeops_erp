@@ -7,6 +7,7 @@ import (
 	"strings"
 	"sync"
 	"time"
+	"wholeops_erp/engines"
 
 	"golang.org/x/crypto/bcrypt"
 )
@@ -80,18 +81,24 @@ func loginNameKey(tenantID, username string) string {
 	return tenantID + "\x00" + name
 }
 
-// loginBackoffWait is how long this name and address must still wait.
+// loginBackoffWait is how long this name and address must still wait. A wait
+// that began before an administrator's Unlock (655.2) no longer counts.
 func loginBackoffWait(tenantID, username, addr string) time.Duration {
 	loginAbuse.Lock()
-	defer loginAbuse.Unlock()
 	e := loginAbuse.backoff[loginNameKey(tenantID, username)+"\x00"+addr]
-	if e == nil {
+	var wait, since time.Duration
+	if e != nil {
+		wait, since = time.Until(e.until), time.Since(e.last)
+	}
+	loginAbuse.Unlock()
+	if wait <= 0 {
 		return 0
 	}
-	if wait := time.Until(e.until); wait > 0 {
-		return wait
+	if engines.SignInUnlockedSince(tenantID, username, since) {
+		loginSucceeded(tenantID, username, addr)
+		return 0
 	}
-	return 0
+	return wait
 }
 
 // loginFailed records a failed sign-in and reports whether it completed a

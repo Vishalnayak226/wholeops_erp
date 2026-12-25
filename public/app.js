@@ -407,7 +407,7 @@ const loadedViewModules = new Map();
 const viewModuleLoadAttempts = new Map();
 // 53.17: VIEW_MODULE_VERSION busts lazy view modules' cache after a deploy (the release bumps it
 // with index.html's app.js?v=); viewModuleCacheBust is set by Reset so it re-fetches them too.
-const VIEW_MODULE_VERSION = '145';
+const VIEW_MODULE_VERSION = '146';
 let viewModuleCacheBust = '';
 function loadViewModule(src) {
   // 573.8: a screen that loads another passes its own query on (import.meta.url);
@@ -4278,7 +4278,8 @@ async function handleForgotSubmit(event) {
     if (!res.ok) return fail(await getErrorMessage(res, 'Could not send the link. Try again.'));
     // The same reply whether or not the account exists (no enumeration).
     const sent = document.getElementById('forgot-sent');
-    sent.textContent = 'If that account has an e-mail, the link is on its way. No e-mail on file? Ask an administrator.';
+    const noMail = (await res.json().catch(() => ({}))).status === 'no_mail';
+    sent.textContent = noMail ? 'E-mail is not set up here. Ask an administrator for a new password.' : 'If that account has an e-mail, the link is on its way. No e-mail on file? Ask an administrator.';
     sent.classList.remove('hidden');
   } catch {
     fail('Unable to reach the server. Please try again.');

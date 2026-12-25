@@ -1,0 +1,17 @@
+<h1 id="open-any-lock-in-seconds">Open any lock in seconds</h1>
+<p>Find the lock, do the click.</p>
+<table><thead><tr><th>What they see</th><th>What you do</th><th>Who</th></tr></thead><tbody><tr><td><strong>Too many sign-in attempts</strong>, or the right password is refused</td><td><strong>Settings &gt; Users &gt; Unlock</strong></td><td>Admin</td></tr><tr><td>Staff PIN locked</td><td><strong>Settings &gt; Users &gt; Unlock</strong></td><td>Admin</td></tr><tr><td>Coupon or gift card entry locked</td><td><strong>Settings &gt; Users &gt; Unlock</strong></td><td>Admin</td></tr><tr><td>Forgot the password</td><td><strong>Settings &gt; Users &gt; ⋯ &gt; Reset Password</strong></td><td>Super Admin</td></tr><tr><td>Lost the phone with the 6-digit code</td><td><strong>Settings &gt; Users &gt; ⋯ &gt; Reset 2FA</strong></td><td>Admin</td></tr><tr><td><strong>Till locked</strong></td><td>Enter the PIN, or <strong>Use password</strong> and sign in</td><td>Anyone at the till</td></tr><tr><td>You are the only administrator and you are locked out</td><td><strong>Unlock-Login</strong> on the laptop (below)</td><td>Owner</td></tr></tbody></table>
+<h2 id="unlock-a-person">Unlock a person</h2>
+<ol><li>Open <strong>Settings &gt; Users</strong>.</li><li>A locked person shows a red <strong>Locked</strong> badge. Click <strong>Unlock</strong> on the row.</li><li>They sign in again straight away, with the same password and PIN.</li></ol>
+<p>No badge, but they still cannot sign in? Click <strong>⋯ &gt; Unlock</strong>. The short wait after wrong passwords does not show a badge.</p>
+<p><strong>Unlock</strong> opens every lock on that person at once. It does not change the password, the PIN or the phone code.</p>
+<h2 id="forgotten-password">Forgotten password</h2>
+<ol><li>On the person&#39;s row, click <strong>⋯ &gt; Reset Password</strong> and type a reason.</li><li>Give them the one-time password. It also opens their locks.</li><li>They sign in with it and choose their own password.</li></ol>
+<p>Resetting an administrator&#39;s password needs a second Super Admin to approve. <strong>Forgot password?</strong> on the sign-in page only works when e-mail is set up for the server. If it is not, the page says to ask an administrator.</p>
+<h2 id="your-own-login">Your own login</h2>
+<p>If another administrator can sign in, ask them to click <strong>Unlock</strong>. If nobody can:</p>
+<ol><li>On the laptop, double-click <strong>Unlock-Login</strong> in the project&#39;s <code>.local</code> folder.</li><li>Press Enter for <strong>app</strong> and Enter for <strong>admin</strong>, or type another client and user name.</li><li>Choose <strong>1</strong> locked, <strong>2</strong> forgot the password, <strong>3</strong> lost the phone, or <strong>4</strong> both.</li><li>Sign in. For 2 and 4, use the one-time password it shows.</li></ol>
+<p>It needs the laptop&#39;s own key to the server. On another computer with that key, run <code>pwsh scripts/unlock-user.ps1</code>.</p>
+<h2 id="so-it-never-blocks-you">So it never blocks you</h2>
+<ul><li>Keep a second Super Admin on every client.</li><li>Save your recovery codes away from your phone.</li></ul>
+<p>Every unlock is in the Activity Log as <code>USER_UNLOCKED</code>, or <code>USER_UNLOCKED_FROM_HOST</code> when it was done from the laptop.</p>

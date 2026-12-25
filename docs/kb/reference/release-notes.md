@@ -19,7 +19,15 @@ applies_to: source registries; not release acceptance
 
 # Release notes
 
-Generated from `docs/project_ledger.md`'s own Stage sections - the newest **228** of **598** entries as of this build. Each excerpt is that section's own opening paragraph, not a rewritten summary, so it reads like an engineering build log because that is what it is. Older entries, and the full detail behind any entry, including what was verified and how, are in the ledger itself.
+Generated from `docs/project_ledger.md`'s own Stage sections - the newest **229** of **601** entries as of this build. Each excerpt is that section's own opening paragraph, not a rewritten summary, so it reads like an engineering build log because that is what it is. Older entries, and the full detail behind any entry, including what was verified and how, are in the ledger itself.
+
+## 2026-12-25
+
+**"open them in seconds" - Unlock on the Users screen** *(ask 655; engines/user_unlock.go, internal/server/user_unlock.go, public/view-users.js, scripts/unlock-user.ps1)*
+
+**"Switch staff? What" - PIN boxes skip the saved login** *(ask 656; public/view-pos-extras.js, public/store)*
+
+**"Why so many are there?" - Menus grouped by job** *(ask 654, item 646.18; public/index.html, guides, Easy Guide, error text)*
 
 ## 2026-12-24
 
@@ -544,8 +552,4 @@ The roadmap records the POS cancellation retry and legacy-bin Heal attribution f
 **"I need smart information about industry. Search what to know about org. How much in, worth, where, how to strategise, Any query by user should be able to answer." - Reports › Ask: a typed question answered from the client's own reports, plus dated industry notes, with no AI model** *(engines + server + screen + guides, ask 348; 348.1-348.2 Done and archived, 348.3 Not started, 348.4 Needs decision; not committed)*
 
 **"Need more helpful one. It should help the user easily like sql/java auto suggestive table and query" - the Query plan box suggests the client's tables, columns and SQL words while typing** *(engines + server + screen + guide, ask 349; 349.1 Done; not committed)*
-
-**"centralised controlled for asking progress/time. controll stop ... How to resume in 1 click or instruction" - a ready check per piece of work, one board of every session, one stop switch, one resume** *(release scripts + hooks + commands, ask 352; 352.1-352.2 Done, 352.3-352.5 Built, not verified; not committed)*
-
-**"I need suggestion everywhere for example in scheduled report" - every box that names a record, a report or a user lists the matches as you type** *(engines + server + screens + guides, ask 350; 350.1-350.3 Done and archived; held in release/hold.txt)*
 

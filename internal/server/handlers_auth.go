@@ -181,6 +181,9 @@ func handleLogin(w http.ResponseWriter, r *http.Request) {
 
 	// Correct password: clear any accumulated failure count/lock.
 	loginSucceeded(tenantID, req.Username, addr)
+	// 655.4: the host command changes a password in another process, so this
+	// server may still hold the old state and refuse the new session.
+	engines.InvalidateLiveUserState(tenantID, u.ID)
 	if u.FailedLoginCount > 0 {
 		_, _ = db.DB.Exec(fmt.Sprintf(`UPDATE %s.users SET failed_login_count = 0, locked_until = NULL WHERE id = $1`, schema), u.ID)
 	}
@@ -448,6 +451,12 @@ func handleForgotPassword(w http.ResponseWriter, r *http.Request) {
 	resetLinkBase := "/#password_reset"
 	if origin := r.Header.Get("Origin"); origin != "" {
 		resetLinkBase = origin + resetLinkBase
+	}
+	// 655.3: with no mail account nothing can be sent, to anyone. Say so,
+	// whatever name was typed, so the answer still reveals nothing.
+	if !engines.MailConfigured() {
+		_ = json.NewEncoder(w).Encode(map[string]string{"status": "no_mail"})
+		return
 	}
 	if err := engines.RequestPasswordReset(tenantID, strings.TrimSpace(req.UsernameOrEmail), resetLinkBase); err != nil {
 		writeAPIErrorGeneric(w, r, http.StatusInternalServerError, "Failed to process request")

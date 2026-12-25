@@ -50,7 +50,7 @@ loyalty and voucher redemption - through `commandKeyed` in routes.go
 `idempotency_key` body field. The findings left are commands that move an
 existing record on, guarded by that record's status.
 
-Routes audited: **829**; keyed: **57**; findings (money / stock without a key): **167**.
+Routes audited: **830**; keyed: **57**; findings (money / stock without a key): **167**.
 
 ## Findings
 
@@ -403,6 +403,7 @@ A retry of any of these can repeat its effect. Each is either given a key throug
 | `POST /api/v1/admin/users/status` | `handleSetUserStatus` | no | - | document |
 | `POST /api/v1/admin/users/stores` | `handleUserStores` | no | - | document |
 | `POST /api/v1/admin/users/supplier` | `handleSetUserSupplier` | no | - | document |
+| `POST /api/v1/admin/users/unlock` | `handleUnlockUser` | no | - | document |
 | `POST /api/v1/api-access/keys` | `handleAPIAccessCreateKey` | no | - | document |
 | `POST /api/v1/api-access/keys/{id}/fix` | `handleAPIAccessFix` | no | - | document |
 | `POST /api/v1/api-access/keys/{id}/rotate` | `handleAPIAccessRotateKey` | no | - | document |
