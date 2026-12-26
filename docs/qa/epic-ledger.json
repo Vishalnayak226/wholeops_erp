@@ -10364,8 +10364,8 @@
     {
       "id": "release-0.67.0",
       "label": "release 0.67.0",
-      "recorded_at": "2026-12-26T16:11:20Z",
-      "commit": "4eb199edc58b4df466c33040f73cc76907e44fa0",
+      "recorded_at": "2026-12-26T16:45:03Z",
+      "commit": "7247880461dc0d42fa15dc9ddd998bd75cc34e7d",
       "root": ".",
       "metrics": {
         "backup.seconds_to_verified_restore": {
@@ -10410,7 +10410,7 @@
           "status": "measured"
         },
         "budget.cold_core_gzip_bytes": {
-          "value": 140452,
+          "value": 140454,
           "unit": "bytes",
           "source": "release budget report",
           "status": "measured"
@@ -10422,13 +10422,13 @@
           "status": "measured"
         },
         "budget.initial_js_gzip_bytes": {
-          "value": 84117,
+          "value": 84119,
           "unit": "bytes",
           "source": "release budget report",
           "status": "measured"
         },
         "budget.initial_js_plus_first_screen_gzip_bytes": {
-          "value": 107843,
+          "value": 107845,
           "unit": "bytes",
           "source": "release budget report",
           "status": "measured"

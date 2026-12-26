@@ -241,7 +241,9 @@ func TestCheckoutToForecastIntegration(t *testing.T) {
 // same doctype it did not before, and re-enabling restores it - proving the
 // runtime module_key resolution added to handleGenericDoc (handlers_core_doc_engine.go, right
 // next to the existing checkPermission call) actually takes effect, not just
-// that engines.IsModuleEnabled/SetModuleEntitlement compile.
+// that engines.IsModuleEnabled/SetModuleEntitlement compile. It reads Leave,
+// which only HR opens; Employee also opens through Expenses (669.3), so it
+// closes only when both are off.
 func TestModuleGateBlocksAndRestoresDoctypeAccess(t *testing.T) {
 	connStr := testConnStr()
 	db.InitDB(connStr)
@@ -258,13 +260,16 @@ func TestModuleGateBlocksAndRestoresDoctypeAccess(t *testing.T) {
 	}
 	defer db.DB.Exec(`DELETE FROM tenant_default.users WHERE id = $1`, testUser)
 
-	// Always restore "hr" to enabled afterward, regardless of test outcome -
-	// this runs against the shared tenant_default schema, not a disposable tenant.
-	defer func() {
-		if err := engines.SetModuleEntitlement("default", "hr", true, "test-cleanup"); err != nil {
-			t.Logf("cleanup: failed to re-enable hr module: %v", err)
+	// Always put the modules back as they were, regardless of test outcome - this
+	// runs against the shared tenant_default schema, not a disposable tenant.
+	before := snapshotEntitlements(t, "tenant_default")
+	defer restoreEntitlements("tenant_default", before)
+	setModule := func(key string, on bool) {
+		t.Helper()
+		if err := engines.SetModuleEntitlement("default", key, on, "test"); err != nil {
+			t.Fatalf("failed to set the %s module to %v: %v", key, on, err)
 		}
-	}()
+	}
 
 	// Real login + MFA enrollment/activation, same pattern as TestCheckoutToForecastIntegration.
 	loginRec := doRequest(t, apiMiddleware(handleLogin), "POST", "/api/v1/login", "", map[string]string{
@@ -298,41 +303,52 @@ func TestModuleGateBlocksAndRestoresDoctypeAccess(t *testing.T) {
 		t.Fatalf("MFA activation succeeded but returned no session token: %s", activateRec.Body.String())
 	}
 
-	getEmployee := func() *httptest.ResponseRecorder {
-		req := httptest.NewRequest(http.MethodGet, "/api/v1/doc/Employee", nil)
+	getList := func(doctype string) *httptest.ResponseRecorder {
+		req := httptest.NewRequest(http.MethodGet, "/api/v1/doc/"+doctype, nil)
 		req.Header.Set("Authorization", "Bearer "+token)
-		req.SetPathValue("doctype", "Employee")
+		req.SetPathValue("doctype", doctype)
 		rec := httptest.NewRecorder()
 		apiMiddleware(handleGenericDoc)(rec, req)
 		return rec
 	}
-
-	// 1. Baseline: "hr" module enabled by default, Employee list should be reachable.
-	if rec := getEmployee(); rec.Code != http.StatusOK {
-		t.Fatalf("expected 200 with hr module enabled, got status=%d body=%s", rec.Code, rec.Body.String())
+	wantOpen := func(doctype, when string) {
+		t.Helper()
+		if rec := getList(doctype); rec.Code != http.StatusOK {
+			t.Fatalf("%s %s: expected 200, got status=%d body=%s", doctype, when, rec.Code, rec.Body.String())
+		}
+	}
+	wantClosed := func(doctype, when string) {
+		t.Helper()
+		rec := getList(doctype)
+		if rec.Code != http.StatusForbidden {
+			t.Errorf("%s %s: expected 403, got status=%d body=%s", doctype, when, rec.Code, rec.Body.String())
+		}
+		// Stage 23: moduleGate now returns the standardized SAAS-0191 catalog
+		// message/code instead of a dynamic per-module string.
+		if !bytes.Contains(rec.Body.Bytes(), []byte(`"code":"SAAS-0191"`)) {
+			t.Errorf("%s %s: expected the SAAS-0191 module-disabled error code, got body=%s", doctype, when, rec.Body.String())
+		}
 	}
 
-	// 2. Disable "hr" via the real engine function, confirm the same request now 403s.
-	if err := engines.SetModuleEntitlement("default", "hr", false, "test"); err != nil {
-		t.Fatalf("failed to disable hr module: %v", err)
-	}
-	rec := getEmployee()
-	if rec.Code != http.StatusForbidden {
-		t.Errorf("expected 403 with hr module disabled, got status=%d body=%s", rec.Code, rec.Body.String())
-	}
-	// Stage 23: moduleGate now returns the standardized SAAS-0191 catalog
-	// message/code instead of a dynamic per-module string.
-	if !bytes.Contains(rec.Body.Bytes(), []byte(`"code":"SAAS-0191"`)) {
-		t.Errorf("expected the SAAS-0191 module-disabled error code, got body=%s", rec.Body.String())
-	}
+	// 1. Baseline: "hr" module enabled, both lists should be reachable.
+	setModule("hr", true)
+	setModule("expenses", true)
+	wantOpen("Leave", "with hr on")
+	wantOpen("Employee", "with hr on")
+
+	// 2. Disable "hr" via the real engine function, confirm the same request now
+	// 403s. Employee stays open through Expenses, until that is off too.
+	setModule("hr", false)
+	wantClosed("Leave", "with hr off")
+	wantOpen("Employee", "with hr off and expenses on")
+	setModule("expenses", false)
+	wantClosed("Leave", "with hr and expenses off")
+	wantClosed("Employee", "with hr and expenses off")
 
 	// 3. Re-enable, confirm access is restored (not just that the module flips in isolation).
-	if err := engines.SetModuleEntitlement("default", "hr", true, "test"); err != nil {
-		t.Fatalf("failed to re-enable hr module: %v", err)
-	}
-	if rec := getEmployee(); rec.Code != http.StatusOK {
-		t.Fatalf("expected 200 after re-enabling hr module, got status=%d body=%s", rec.Code, rec.Body.String())
-	}
+	setModule("hr", true)
+	wantOpen("Leave", "after re-enabling hr")
+	wantOpen("Employee", "after re-enabling hr")
 }
 
 // TestVersionEndpointIsPublicAndTenantStampingWorks (Stage 14.6) checks two

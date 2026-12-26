@@ -568,13 +568,13 @@ func TestModuleManifestReportHTTPAndCatalogs(t *testing.T) {
 		if _, err := db.DB.Exec(`UPDATE tenant_default.module_entitlements SET enabled=$1 WHERE module_key='hr'`, enabled); err != nil {
 			t.Fatal(err)
 		}
-		for _, endpoint := range []struct{ path, match string }{{"/api/v1/reports/catalog", "attendance-summary"}, {"/api/v1/meta/doctypes", "Employee"}} {
+		for _, endpoint := range []struct{ path, match string }{{"/api/v1/reports/catalog", "attendance-summary"}, {"/api/v1/meta/doctypes", `"name":"Leave"`}} {
 			r := moduleRequest(t, handler, token, "GET", endpoint.path, 2100)
 			if r.Code != 200 || strings.Contains(r.Body.String(), endpoint.match) != enabled {
 				t.Errorf("catalog %s enabled=%v: %d %s", endpoint.path, enabled, r.Code, r.Body.String())
 			}
 		}
-		for _, path := range []string{"/api/v1/doc/Employee", "/api/v1/reports/run/attendance-summary", "/api/v1/reports/export/" + job + "?download=1"} {
+		for _, path := range []string{"/api/v1/doc/Leave", "/api/v1/reports/run/attendance-summary", "/api/v1/reports/export/" + job + "?download=1"} {
 			r := moduleRequest(t, handler, token, "GET", path, 2101)
 			if enabled && r.Code != 200 {
 				t.Errorf("enabled %s: %d %s", path, r.Code, r.Body.String())
@@ -582,6 +582,23 @@ func TestModuleManifestReportHTTPAndCatalogs(t *testing.T) {
 			if !enabled && (r.Code != 403 || !strings.Contains(r.Body.String(), "SAAS-0191")) {
 				t.Errorf("disabled %s: %d %s", path, r.Code, r.Body.String())
 			}
+		}
+	}
+	// 669.3: with HR off, Employee stays listed and open while Expenses is on,
+	// and closes with it.
+	for _, enabled := range []bool{true, false} {
+		if _, err := db.DB.Exec(`UPDATE tenant_default.module_entitlements SET enabled=$1 WHERE module_key='expenses'`, enabled); err != nil {
+			t.Fatal(err)
+		}
+		if r := moduleRequest(t, handler, token, "GET", "/api/v1/meta/doctypes", 2102); r.Code != 200 || strings.Contains(r.Body.String(), `"name":"Employee"`) != enabled {
+			t.Errorf("catalog lists Employee with hr off and expenses=%v: %d, want listed %v", enabled, r.Code, enabled)
+		}
+		r := moduleRequest(t, handler, token, "GET", "/api/v1/doc/Employee", 2103)
+		if enabled && r.Code != 200 {
+			t.Errorf("Employee with hr off and expenses on: %d %s", r.Code, r.Body.String())
+		}
+		if !enabled && (r.Code != 403 || !strings.Contains(r.Body.String(), "SAAS-0191")) {
+			t.Errorf("Employee with hr and expenses off: %d %s", r.Code, r.Body.String())
 		}
 	}
 	for i, path := range []string{"/api/v1/doc/ReportExportJob", "/api/v1/doc/ReportExportJob/" + job} {
