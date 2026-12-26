@@ -59,10 +59,10 @@ Every checkbox counts, sub-items included. Built = done here plus archived.
 | [SEC — Identity, Access & Security](#sec--identity-access--security) | 43 | 288 | Sign-in, sessions & MFA 2 · Roles, permissions & store access 3 · Security hardening & findings 14 · Security program & compliance evidence 24 |
 | [PLAT — Platform & Workflow](#plat--platform--workflow) | 9 | 231 | Performance & scale 9 |
 | [UI — UI Shell & Usability](#ui--ui-shell--usability) | 3 | 279 | Navigation, menus & shortcuts 1 · Wording, dialogs & help text 1 · Accessibility & theming 1 |
-| [OPS — Release, Hosting & Operations](#ops--release-hosting--operations) | 19 | 298 | Release pipeline & gates 5 · Deploy & servers 1 · Backups & disaster recovery 5 · Monitoring, logs & alerts 1 · Repository & developer tooling 7 |
+| [OPS — Release, Hosting & Operations](#ops--release-hosting--operations) | 18 | 299 | Release pipeline & gates 4 · Deploy & servers 1 · Backups & disaster recovery 5 · Monitoring, logs & alerts 1 · Repository & developer tooling 7 |
 | [QA — Testing & QA](#qa--testing--qa) | 19 | 129 | Automated tests 2 · Guide bug inspector & live walks 6 · Audits, reviews & QA sweeps 11 |
 | [DOC — Documentation & Help](#doc--documentation--help) | 11 | 304 | User & admin guides 4 · Docs governance & generated docs 5 · Engineering docs & trackers 2 |
-| **All modules** | **213** | **3739** | |
+| **All modules** | **212** | **3740** | |
 <!-- module-map:end -->
 
 ## PIM — Products & Item Master
@@ -1085,7 +1085,6 @@ Every checkbox counts, sub-items included. Built = done here plus archived.
 - [x] **586.2 586.1 live on app and minn.** *"once fixed push and deploy and make live in minn"*: release as a patch, push, deploy to app and minn (go-live: no approval asked), records. 0.51.2 = 6a3633d, GitHub run 50252071836 green, deployed 13:47; app and minn answer 0.51.2. *Status: Done (2026-12-18)*
 - [x] **611.2 The ready check runs the ask's own tests on a fresh database too.** For ask 611. Found in 0.54.0: TestCompanyUsePO passed the ready check on the shared database, where store HO has a State, and failed on GitHub, where the seeded HO has none; it cost a GitHub round (about 45 minutes). The ready check already migrates a copy of HEAD's database from empty for the guard tests. [needs decision: also run the ask's touched tests on that copy (recommended: yes; it adds about a minute per ask and catches a test that leans on old rows of the shared database).] Approved 2026-12-23 as recommended (ask 634). Built 2026-12-23: the touched tests run again on a fresh database (a copy of HEAD's, or from empty when migrations change); step tests, release/README.md. Verified by this ask's own ready check. Verified 2026-12-23: ask 635's ready check printed 'tests again on a fresh database (a copy of HEAD's database)' and passed. *Status: Done*
 - [x] **636.1 Release asks 631, 633, 634 and 635 to app and minn.** For ask 636. Invoke-Release then Invoke-Deploy, in the background. No migration; no client data change. 0.59.0 = de5d94e live on app and minn 2026-12-23 10:04: GitHub run 51244266258 green, both hosts answer 200 with 0.59.0, 0 migrations, no client data change. Shipped asks 631, 633, 634 (573.9, 611.2) and 635. *Status: Done*
-- [ ] **665.1 Release and deploy everything finished, once nothing is still being built.** For ask 665. Wait for zero open builds, run the release and deploy to app and minn, then write the records. *Status: Building*
 - [x] **658.1 A ready check no longer dies when it follows another one.** For ask 658. Found during ask 658: its check stopped at once with 'The system cannot find the file specified', because the check before it freed the heavy-job lock and only then deleted the shared worktree folder. Invoke-ReadyCheck.ps1 now deletes the folder first, frees the lock last (also when the delete fails), and a starting check waits up to 20 s for a folder still being deleted. Verified 2026-12-26: ask 658's 04:44 and 05:05 checks both got past the step where the 03:55 one died, and left no lock or folder behind. *Status: Done*
 
 ### OPS › Deploy & servers
@@ -2422,7 +2421,7 @@ Run headers, oldest first; a new one goes at the end. Entries before 2026-11-10 
 
 **2026-12-25 - "continue with the read routes"** (ask 664; Existing module stability hardening). Taken as: Follow-up to ask 660: every route that only reads data asks for the role's right on the record it shows, in the same shared check the writing routes use (660.11), with a test that fails when a new read route asks for nothing. Screens a role already has must keep working. Items: none yet. *Status: Not started*
 
-**2026-12-25 - "once all done push & release all approved"** (ask 665; Bulk push and release). Taken as: When every open build is finished, release and deploy everything to app and minn; the owner approves every step (go-live). Items: 665.1 (OPS › Release pipeline & gates). *Status: Not started*
+**2026-12-25 - "once all done push & release all approved"** (ask 665; Bulk push and release). Taken as: When every open build is finished, release and deploy everything to app and minn; the owner approves every step (go-live). Items: 665.1 (OPS › Release pipeline & gates). 0.66.0 live on app and minn. *Status: Done*
 
 **2026-12-25 - "build the next industry standard function"** (ask 666). Taken as: Follow-up to ask 661: pick the next function leading ERPs have and this one lacks, for every module. Picked: alerts on any report (NetSuite saved-search alerts, SAP situation handling). A scheduled report can speak only when a column meets a condition, and only about lines it has not told you about. Built on the existing schedule; no second engine. No push or deploy: not asked. Items: 666.1 (RPT › Dashboards & home), 666.2 (RPT › Scheduled & sent reports). 666.1 Done and ready to ship; only 666.2 waits for the owner. *Status: Needs decision*
 

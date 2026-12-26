@@ -49,6 +49,13 @@ Started as a static, client-side HTML dashboard. Brand/Style data lived in a moc
 > semicolon or colon and at 32 characters, so that part is read whole: "the till bill flows to its paper",
 > not "a refused page never prints tags twice". The Release click stops on a heading that breaks this (576.2).
 
+## 776. "once all done push & release all approved" - 0.66.0 live on app and minn (2026-12-26, ask 665; 665.1)
+
+- Asked to push and release once all work was done, every step approved. Waited until no session was still building: ask 658 (646.10-646.15, 646.17, 647.1-647.6, and 658.1, the ready check race fix), 666, 667 and 668 shipped. Ask 663 stayed on release/hold.txt; 664 and 669 were not part of it.
+- The laptop rebooted at 02:24, local Postgres needed crash recovery (back at 02:51), and every queued ready check ran again. Release 0.66.0 (687b9ce) passed every local gate and GitHub first time.
+- Deployed to app and minn: both answer 0.66.0. Seven migrations (646_10, 646_11, 646_12, 646_13, 646_15, 647_6, 666_1) add field definitions, the asset tag and asset count number series, the AssetCount record type and the unusual_warnings table; no client record changed. Rollback copy /opt/erp/rollback_20261226_060313.
+- Budget warnings at release: embedded help is at 90% of its limit and the help search index at 91%; each needs a trim or a reviewed raise before it stops a release.
+
 ## 775. "The normal is too bright" - Softer light themes (2026-12-26, ask 667, item 667.1; public/styles.css, app.js, theme-boot.js, index.html, handlers_profile.go)
 
 - **667.1** The Theme menu (your name, bottom of the left menu) offers Soft grey, Ink, Porcelain, Indigo and Dark. Soft grey is the light theme people start with; the four light ones use a soft grey page in place of white.

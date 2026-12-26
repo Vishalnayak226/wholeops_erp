@@ -41,6 +41,7 @@ substitute for checking the current source and worktree.
   long-form handoff; follow the live sources above where it is stale.
 
 ## 6. Version Control
+- **2026-12-26 ask 665 (once all done push & release all approved): Done** (ledger §776). 0.66.0 (687b9ce) is live on app and minn with asks 658, 666, 667 and 668: seven metadata migrations, no client record changed, rollback copy /opt/erp/rollback_20261226_060313. Ask 663 stays on release/hold.txt; 664 and 669 are still open.
 - **2026-12-26 ask 667 (The normal is too bright): Done, not committed** (ledger §775). Four softer light themes (Soft grey, Ink, Porcelain, Indigo) beside Dark; no migration, no route. Ready check green 04:44. Shared files that also carry other asks' lines: public/index.html, docs/guides/user-guide-getting-started.md, release/guard-tests.txt. Ships with ask 665's release.
 - **2026-12-26 ask 668 (screens not looked at before): Done, not committed** (ledger, ask 668). Ready check green 04:18. 11 whole files plus one line in docs/guides/user-guide-finance-crm-and-approvals.md (§9B.6). No migration, no route.
 - **2026-12-26 ask 666 (alerts on any report): 666.1 Done, not committed** (ledger, ask 666). Ready check green 03:15. One additive migration (666_1). Shared files public/view-reports.js and user-guide-reports-and-orders.md also carry other asks' lines: use %TEMP%\ask666.patch. 666.2 (really mail ordinary scheduled reports) waits for the owner.
