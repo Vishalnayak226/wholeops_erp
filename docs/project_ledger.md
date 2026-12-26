@@ -49,6 +49,14 @@ Started as a static, client-side HTML dashboard. Brand/Style data lived in a moc
 > semicolon or colon and at 32 characters, so that part is read whole: "the till bill flows to its paper",
 > not "a refused page never prints tags twice". The Release click stops on a heading that breaks this (576.2).
 
+## 784. "make it 0 pending push" - 0.67.0 live on app and minn (2026-12-26, ask 670; 670.1)
+
+- Asked to finish ask 663 and release everything with nothing left unpushed, every step approved, after every session had finished its pending work. Shipped: asks 663, 664, 669, 671, 673, 674 and item 658.2.
+- GitHub's first round stopped on two tests that still expected Employee to close with HR off; 669.3 shares it with Expenses. The tests now check both cases (server_test.go, module_manifest_test.go); app code did not change. The second round passed every job.
+- Deployed 18c52402 to app and minn: both answer 0.67.0. Six migrations (663_1, 663_2, 663_5, 663_6, 663_8, 663_9) add or adjust offer and coupon form fields; no client record changed. Rollback copy /opt/erp/rollback_20261226_224022.
+- No high-risk security change, new public route, setting or dependency. Ask 664 narrows what roles read: a role without the right on a record no longer sees its lists, menu entries or approvals.
+- Still near their limits: embedded help 90%, help search index 91%.
+
 ## 783. "run next round" - Expenses works with HR off (2026-12-26, ask 669, items 669.1-669.5; engines/modules.go, public/app.js, public/view-pim-products.js)
 
 - 669.3: with Expenses on and HR off (minn today), staff records stay reachable so a claim has an employee to be filed for. They stay in the HR group: a finance role gains nothing, payroll fields stay hidden, Leave stays closed. Admins add staff under Setup > HR > Employee and link each user (admin guide B.3.25).
