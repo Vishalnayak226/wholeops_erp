@@ -1208,10 +1208,12 @@ const FORM_SECTIONS = {
   ],
   Offer: [
     { title: 'Offer', fields: ['name', 'offer_type', 'scope', 'scope_value', 'status'] },
-    { title: 'What they get', fields: ['discount_pct', 'discount_amount', 'offer_price', 'buy_qty', 'get_qty', 'get_discount_pct', 'get_list', 'bundle_qty', 'bundle_price', 'slabs', 'combo_lists', 'gift_item', 'gift_qty', 'bonus_basis', 'bonus_points', 'bonus_spend_step', 'max_discount_amount'] },
+    { title: 'What they get', fields: ['discount_pct', 'discount_amount', 'offer_price', 'buy_qty', 'get_qty', 'get_discount_pct', 'get_list', 'bundle_qty', 'bundle_price', 'slabs', 'slab_basis', 'combo_lists', 'gift_item', 'gift_qty', 'bonus_basis', 'bonus_points', 'bonus_spend_step', 'max_discount_amount'] },
     { title: 'When', fields: ['valid_from', 'valid_to', 'days', 'hour_from', 'hour_to'] },
-    { title: 'Where and who', closed: true, fields: ['stores', 'customer_tier', 'customer_tag', 'coupon_code'] },
-    { title: 'Limits', closed: true, fields: ['min_bill_amount', 'min_qty', 'exclude_list', 'max_uses', 'max_uses_per_customer', 'priority', 'stackable'] }
+    { title: 'Where and who', closed: true, fields: ['stores', 'customer_tier', 'customer_tag', 'coupon_code', 'coupon_only', 'pay_modes'] },
+    { title: 'Limits', closed: true, fields: ['min_bill_amount', 'min_qty', 'exclude_list', 'max_uses', 'max_uses_per_customer', 'budget_amount', 'keep_margin_pct'] },
+    { title: 'With other offers', closed: true, fields: ['priority', 'stackable', 'offer_group', 'discount_on'] },
+    { title: 'Vendor pays', closed: true, fields: ['vendor', 'vendor_pays', 'vendor_rate', 'vendor_max_claim'] }
   ],
   Employee: [
     { title: 'Basics', fields: ['code', 'name', 'department', 'designation', 'position', 'location', 'reporting_manager', 'manager', 'user_id', 'status'] },
@@ -1231,7 +1233,7 @@ const FORM_SECTIONS = {
     { title: 'Progress', closed: true, fields: ['waiting_on', 'kb_article', 'resolution_notes', 'cancellation_reason', 'first_response_due', 'first_response_at', 'resolve_due', 'resolved_at', 'sla_escalated_at', 'escalated_to'] }
   ],
   Voucher: [
-    { title: 'Coupon', fields: ['code', 'discount_type', 'discount_value', 'max_discount', 'min_bill', 'status'] },
+    { title: 'Coupon', fields: ['code', 'discount_type', 'offers', 'discount_value', 'max_discount', 'min_bill', 'status'] },
     { title: 'When and where', fields: ['valid_from', 'expiry_date', 'channel'] },
     { title: 'Limits', closed: true, fields: ['max_uses', 'uses_per_customer', 'customer_id', 'not_with_offers', 'stores', 'cities', 'brands', 'categories'] }
   ]

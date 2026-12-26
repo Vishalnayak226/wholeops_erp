@@ -125,6 +125,9 @@ type QuoteRequest struct {
 	Lines       []QuoteLineRequest `json:"items"`
 	// SkipOffers (item 358.2): automatic offers the cashier removed.
 	SkipOffers []string `json:"skip_offers,omitempty"`
+	// PaidBy (663.8) is how the bill is paid, for offers on a way of paying:
+	// first the payment mode that takes the rest (no amount), then the parts.
+	PaidBy []POSTender `json:"paid_by,omitempty"`
 	// RedeemPoints (Stage 73.1.5) is the points the cashier wants this bill
 	// to take; the quote prices them and caps them at what the bill allows.
 	RedeemPoints int `json:"redeem_points"`
@@ -197,8 +200,10 @@ type QuoteLine struct {
 	// (service, non-stock); BillMode is set when the item stays off the
 	// customer's bill.
 	PromotionRef string `json:"promotion_ref,omitempty"`
-	NotStocked   bool   `json:"not_stocked,omitempty"`
-	BillMode     string `json:"bill_mode,omitempty"`
+	// PromotionCode (663.2) is the issued coupon that gives this free line.
+	PromotionCode string `json:"promotion_code,omitempty"`
+	NotStocked    bool   `json:"not_stocked,omitempty"`
+	BillMode      string `json:"bill_mode,omitempty"`
 	// Stage 73.1.1: OfferShare is this line's part of the bill's offer
 	// discount and NetTotal = LineTotal - OfferShare, the value the customer
 	// is charged for the line. GST is backed out of NetTotal, not LineTotal.
@@ -269,6 +274,9 @@ type QuoteResult struct {
 	// CouponMessages (Stage 73.2.10): why a code that IS an issued voucher
 	// cannot be used on this bill (expired, used up, another customer's).
 	CouponMessages map[string]string `json:"coupon_messages,omitempty"`
+	// ReferralCode (663.3) is a typed code that is a referral code this
+	// customer can use: the till offers to record it.
+	ReferralCode string `json:"referral_code,omitempty"`
 
 	GSTBreakdown GSTBreakdown `json:"gst_breakdown"`
 
@@ -302,6 +310,8 @@ type QuoteResult struct {
 	// component the store is short of. Not part of the signed version: none
 	// of it changes what the customer pays.
 	Gifts              []EligibleGift        `json:"gifts,omitempty"`
+	PayOffers          []PayOffer            `json:"pay_offers,omitempty"` // 663.8: offers that hang on how it is paid
+	NearOffer          *NearOffer            `json:"near_offer,omitempty"` // 663.11: "Rs 500 more" for one
 	Packaging          []ConsumptionLine     `json:"packaging,omitempty"`
 	PackagingShortages []ConsumptionShortage `json:"packaging_shortages,omitempty"`
 }
@@ -512,6 +522,7 @@ func ResolvePOSQuote(tenantID string, req QuoteRequest) (*QuoteResult, error) {
 		Location:    req.Location,   // 215.8: an offer's stores
 		CartNumber:  req.CartNumber, // 215.8: this bill never counts against a use limit
 		SkipOffers:  req.SkipOffers, // 358.2
+		PaidBy:      req.PaidBy,     // 663.8
 	})
 	if err != nil {
 		return nil, err
@@ -520,6 +531,9 @@ func ResolvePOSQuote(tenantID string, req QuoteRequest) (*QuoteResult, error) {
 	result.OfferDiscount = offerEval.TotalDiscount
 	result.UnmatchedCodes = offerEval.UnmatchedCodes
 	result.Gifts = offerEval.Gifts
+	result.PayOffers = offerEval.PayOffers
+	result.NearOffer = offerEval.NearOffer
+	result.CouponMessages = offerEval.CouponMessages
 	if err := authorizePromoLines(tenantID, req, result); err != nil {
 		return nil, err
 	}
@@ -568,6 +582,14 @@ func ResolvePOSQuote(tenantID string, req QuoteRequest) (*QuoteResult, error) {
 		result.AmountDue = round2(result.Total - loyalty.Value)
 	}
 
+	if len(result.PayOffers) > 0 { // 663.8
+		if held, sum := paidByHeld(req.PaidBy); sum > 0 {
+			req.PaidBy = held
+			if whole, err := ResolvePOSQuote(tenantID, req); err == nil && RupeesToPaise(sum) >= RupeesToPaise(whole.AmountDue) {
+				return whole, nil
+			}
+		}
+	}
 	result.Version = signQuoteVersion(tenantID, result)
 	return result, nil
 }
@@ -585,7 +607,7 @@ func applyTillVoucher(tenantID, customerID string, result *QuoteResult, offerEva
 	if len(result.UnmatchedCodes) == 0 {
 		return
 	}
-	bill := tillBill{Location: result.Location, OffersPaise: RupeesToPaise(offerEval.TotalDiscount), HasGifts: len(offerEval.Gifts) > 0}
+	bill := tillBill{Location: result.Location, OffersPaise: RupeesToPaise(offerEval.TotalDiscount), HasGifts: len(offerEval.Gifts) > 0, CouponUsed: offerEval.couponUsed}
 	for i, l := range result.Lines {
 		share := 0.0
 		if i < len(offerEval.LineDiscounts) {
@@ -596,8 +618,25 @@ func applyTillVoucher(tenantID, customerID string, result *QuoteResult, offerEva
 		bill.Left = append(bill.Left, RupeesToPaise(l.LineTotal)-RupeesToPaise(share))
 	}
 	voucher, reasons := resolveTillVoucher(tenantID, customerID, result.UnmatchedCodes, bill)
-	if len(reasons) > 0 {
-		result.CouponMessages = reasons
+	for code, why := range reasons {
+		if result.CouponMessages == nil {
+			result.CouponMessages = map[string]string{}
+		}
+		result.CouponMessages[code] = why
+	}
+	for _, code := range result.UnmatchedCodes {
+		if result.CouponMessages[code] != "" {
+			continue
+		}
+		if why, usable := tillReferralCode(tenantID, customerID, code); why != "" {
+			if result.CouponMessages == nil {
+				result.CouponMessages = map[string]string{}
+			}
+			result.CouponMessages[code] = why
+			if usable {
+				result.ReferralCode = code
+			}
+		}
 	}
 	if voucher == nil || voucher.DiscountPaise <= 0 {
 		return
@@ -829,7 +868,11 @@ func signQuoteVersion(tenantID string, q *QuoteResult) string {
 	// different bill than the one that will print.
 	codes := make([]string, 0, len(q.AppliedOffers))
 	for _, o := range q.AppliedOffers {
-		codes = append(codes, fmt.Sprintf("%s:%.2f", o.OfferID, o.Discount))
+		code := fmt.Sprintf("%s:%.2f", o.OfferID, o.Discount)
+		if o.Voucher != "" { // 663.2
+			code += ":" + o.Voucher
+		}
+		codes = append(codes, code)
 	}
 	sort.Strings(codes)
 	sb.WriteString("|" + strings.Join(codes, ","))

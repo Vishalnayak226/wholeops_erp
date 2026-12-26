@@ -1,7 +1,7 @@
 <h1 id="report-catalog-part-4">Report catalog (part 4)</h1>
-<p>This page continues the <a href="/help/report-catalog">report catalog</a>, which lists every category and explains how to run a report. It holds <strong>89</strong> reports, from OMS to Procurement.</p>
+<p>This page continues the <a href="/help/report-catalog">report catalog</a>, which lists every category and explains how to run a report. It holds <strong>91</strong> reports, from OMS to Procurement.</p>
 <h2 id="contents">Contents</h2>
-<ul><li><a href="#oms">OMS</a> - 27 reports</li><li><a href="#pim">PIM</a> - 9 reports</li><li><a href="#pim-pims">PIM / PIMS</a> - 16 reports</li><li><a href="#procurement">Procurement</a> - 37 reports</li></ul>
+<ul><li><a href="#oms">OMS</a> - 27 reports</li><li><a href="#pim">PIM</a> - 9 reports</li><li><a href="#pim-pims">PIM / PIMS</a> - 16 reports</li><li><a href="#procurement">Procurement</a> - 39 reports</li></ul>
 <h2 id="oms">OMS</h2>
 <h3 id="r6023-atp-promise-inventory-report">R6023 ATP / Promise Inventory Report</h3>
 <p><strong>Report id:</strong> <code>cat-atp-promise-inventory-report</code></p>
@@ -486,6 +486,18 @@
 <p><strong>Parameters:</strong></p>
 <ul><li><strong>Vendor (optional)</strong> (<code>vendor_id</code>) - text, optional</li></ul>
 <p><strong>Columns:</strong> PO ID · Vendor · PO Number · Total Amount <em>(sensitive)</em> · Status · Date</p>
+<p><strong>Drill-down:</strong> no.</p>
+<h3 id="r2072-vendor-claim-bills">R2072 Vendor claim bills</h3>
+<p><strong>Report id:</strong> <code>vendor-claim-bills</code></p>
+<p><strong>Parameters:</strong></p>
+<ul><li><strong>From</strong> (<code>from</code>) - date, optional</li><li><strong>To</strong> (<code>to</code>) - date, optional</li><li><strong>Vendor</strong> (<code>vendor</code>) - link, optional, one of: Vendor</li></ul>
+<p><strong>Columns:</strong> Date · Bill · What · Store · Vendor · Offer · Pieces · Discount · Free items at cost <em>(sensitive)</em></p>
+<p><strong>Drill-down:</strong> no.</p>
+<h3 id="r2071-vendor-claims-for-offers">R2071 Vendor claims for offers</h3>
+<p><strong>Report id:</strong> <code>vendor-claims</code></p>
+<p><strong>Parameters:</strong></p>
+<ul><li><strong>From</strong> (<code>from</code>) - date, optional</li><li><strong>To</strong> (<code>to</code>) - date, optional</li><li><strong>Vendor</strong> (<code>vendor</code>) - link, optional, one of: Vendor</li></ul>
+<p><strong>Columns:</strong> Vendor · Offer · Vendor pays · Bills · Pieces · Discount · Free items at cost <em>(sensitive)</em> · Vendor&#39;s share · Most they pay · To claim</p>
 <p><strong>Drill-down:</strong> no.</p>
 <h3 id="r2041-vendor-document-and-transport-register">R2041 Vendor document and transport register</h3>
 <p><strong>Report id:</strong> <code>vendor-document-transport-register</code></p>

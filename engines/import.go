@@ -1014,6 +1014,12 @@ func importBatch(shared *sql.Tx, tenantID, schema, doctype, userID, role string,
 				continue
 			}
 		}
+		if doctype == "Offer" { // 663.6: an import does not go round offer approval
+			if err := offerApproval.imported(tenantID, rowIsCreate, priorRows[i], docData); err != nil {
+				recordImportError(result, rowNumber, err.Error())
+				continue
+			}
+		}
 		if needsNumber {
 			delete(docData, "code")
 			if err := PrepareMasterNumber(tenantID, "", doctype, true, docData); err != nil {

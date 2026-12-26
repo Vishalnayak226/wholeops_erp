@@ -1560,16 +1560,12 @@ func handleGenericDocInner(w http.ResponseWriter, r *http.Request) {
 				return
 			}
 		}
-		// 403.4: with coupon approval on, a new coupon or a live one's new
-		// terms wait as Draft and go to the approver once saved.
-		voucherSubmit := false
-		if doctype == "Voucher" {
-			submit, err := engines.PrepareVoucherSave(tenantID, id == "", priorStatus, priorData, payload)
-			if err != nil {
-				writeEngineError(w, r, err, http.StatusUnprocessableEntity)
-				return
-			}
-			voucherSubmit = submit
+		// 403.4, 663.6: with approval on for coupons or offers, a new one or a
+		// live one's new terms wait as Draft and go to the approver once saved.
+		termsSubmit, errTerms := engines.PrepareTermsSave(tenantID, doctype, id == "", priorStatus, priorData, payload)
+		if errTerms != nil {
+			writeEngineError(w, r, errTerms, http.StatusUnprocessableEntity)
+			return
 		}
 		// Stage 130.16 (74.3.4): every template save is a version.
 		if doctype == "PrintTemplate" {
@@ -1736,9 +1732,9 @@ func handleGenericDocInner(w http.ResponseWriter, r *http.Request) {
 			}
 		}
 
-		if voucherSubmit && statusVal == "Draft" { // 403.4
-			if errSub := engines.SubmitForApproval(tenantID, "Voucher", docID, userID, role); errSub != nil {
-				engines.LogSystemError(tenantID, r.Header.Get("Resolved-Correlation-ID"), "COUPON_SUBMIT_FAILED", r.URL.Path, errSub.Error(), "")
+		if termsSubmit && statusVal == "Draft" { // 403.4, 663.6
+			if errSub := engines.SubmitForApproval(tenantID, doctype, docID, userID, role); errSub != nil {
+				engines.LogSystemError(tenantID, r.Header.Get("Resolved-Correlation-ID"), "TERMS_SUBMIT_FAILED", r.URL.Path, errSub.Error(), "")
 			} else {
 				statusVal = "Pending Approval"
 			}

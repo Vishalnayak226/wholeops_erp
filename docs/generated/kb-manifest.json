@@ -2,7 +2,7 @@
   "schema_version": 1,
   "generator": "cmd/genkb",
   "generator_version": "stage48-v1",
-  "release": "0.66.0",
+  "release": "0.67.0",
   "scope": "repository registries; not deployed-release or tenant assurance",
   "schema": "source registries",
   "tenant": "none",
@@ -91,7 +91,7 @@
     },
     {
       "path": "internal/kb/content/articles/crm-loyalty.html",
-      "sha256": "76d1532ad78e4c048b04af64552f6270218aab2a02e60bbc6783fe78742d3f81",
+      "sha256": "44c8a1e123d991fdd75582ed498c0f6820ce4e54911207c2e10f30e5b56b559f",
       "sources": [
         "docs/kb/**/*.md",
         "internal/kb/*.go",
@@ -271,7 +271,7 @@
     },
     {
       "path": "internal/kb/content/articles/error-code-reference-3.html",
-      "sha256": "be66cf4535eaa4b224c9a338225a29093167ed57746b8aff59c4b9dc89cd7e64",
+      "sha256": "3c55802a27bb9cf5e998adbf1c2a3c5e79094a33de180730387c6cd8fffa7bf9",
       "sources": [
         "docs/kb/**/*.md",
         "internal/kb/*.go",
@@ -478,7 +478,7 @@
     },
     {
       "path": "internal/kb/content/articles/keyboard-shortcuts.html",
-      "sha256": "28feee4f5e17d0c9faa33d7153fab8ebe384d035fb573e66f7ec761d4eae5ae1",
+      "sha256": "c66ef082c411c4d70ff5c80624dd72260bbb518dd0ce1144a1dbeb11b8034a0f",
       "sources": [
         "docs/kb/**/*.md",
         "internal/kb/*.go",
@@ -568,7 +568,7 @@
     },
     {
       "path": "internal/kb/content/articles/pos-operations.html",
-      "sha256": "5e5a6fffffd5d4ec2158e0d10400e0ccf2a643f0af0215dc6b15dd2fb58bca46",
+      "sha256": "84faf86ade7e03d5b597dfe825417c5bd961e8de90baf56b9fae8ce801f319fa",
       "sources": [
         "docs/kb/**/*.md",
         "internal/kb/*.go",
@@ -658,7 +658,7 @@
     },
     {
       "path": "internal/kb/content/articles/release-notes.html",
-      "sha256": "8fe16aebfaf9417f8989602b3b360181522c750567bddba8c9450e178ab0ff8e",
+      "sha256": "e8c27f5315e849b7b125078f47a59c31f192f9410540b15ea64ba88e880fc64e",
       "sources": [
         "docs/kb/**/*.md",
         "internal/kb/*.go",
@@ -685,7 +685,7 @@
     },
     {
       "path": "internal/kb/content/articles/report-catalog-4.html",
-      "sha256": "97e3c6d5ff907587f6a6953279967b43ab08a600436f888095db77c778f435e6",
+      "sha256": "3e9ca33aaf4d9c749119a706287f3163d46b6657cc9640443a57ba1d5f0ffeb4",
       "sources": [
         "docs/kb/**/*.md",
         "internal/kb/*.go",
@@ -694,7 +694,7 @@
     },
     {
       "path": "internal/kb/content/articles/report-catalog-5.html",
-      "sha256": "b3fa7f16a418b9f6bdc4ec218a9182a3b3498a2b82a584ecfde219ecfaf4f30a",
+      "sha256": "1007d4a9a4ac73263fadf1b42e637c4f39bd437a1a14a7a3a3bcc447104acf31",
       "sources": [
         "docs/kb/**/*.md",
         "internal/kb/*.go",
@@ -712,7 +712,7 @@
     },
     {
       "path": "internal/kb/content/articles/report-catalog.html",
-      "sha256": "488b01386cae4fcc379a14a86ae6c6c9cc3f431d114ad4fd8638fbfb70cfc618",
+      "sha256": "8ae739155b79bf9d8bac040a34e1967d59e91b2ea56801e20c1572d41b15df51",
       "sources": [
         "docs/kb/**/*.md",
         "internal/kb/*.go",
@@ -1054,7 +1054,7 @@
     },
     {
       "path": "internal/kb/content/search.json",
-      "sha256": "ca0b25dc5bef4df9068d6080f87c5c46953619ea55b552f6cc6de9928c84dcaf",
+      "sha256": "34300f6696af437713d9d29626154cdd2db1317cda34fa90d8cb6e544771657f",
       "sources": [
         "docs/kb/**/*.md",
         "internal/kb/*.go",

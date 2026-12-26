@@ -116,9 +116,10 @@ export async function renderLoyaltyView(root) {
       <section data-loy-pane="generate" class="hidden">
         <div class="s-e42572">
           <div class="form-group"><label class="form-label" for="cpn-count">How many</label><input type="number" id="cpn-count" class="form-input" min="1" max="500" value="10"></div>
-          <div class="form-group"><label class="form-label" for="cpn-type">Type</label><select id="cpn-type" class="form-input"><option value="Percentage">% off</option><option value="Flat">Rs off</option></select></div>
-          <div class="form-group"><label class="form-label" for="cpn-value">Value</label><input type="number" id="cpn-value" class="form-input" min="1"></div>
-          <div class="form-group"><label class="form-label" for="cpn-max">Max off Rs (% only)</label><input type="number" id="cpn-max" class="form-input" min="0"></div>
+          <div class="form-group"><label class="form-label" for="cpn-type">Type</label><select id="cpn-type" name="discount_type" class="form-input"><option value="Percentage">% off</option><option value="Flat">Rs off</option><option value="Offer">Offers</option></select></div>
+          <div class="form-group" hidden><label class="form-label" for="cpn-offers">Offers</label><input type="text" id="cpn-offers" name="offers" class="form-input"></div>
+          <div class="form-group"><label class="form-label" for="cpn-value">Value</label><input type="number" id="cpn-value" name="discount_value" class="form-input" min="1"></div>
+          <div class="form-group"><label class="form-label" for="cpn-max">Max off Rs (% only)</label><input type="number" id="cpn-max" name="max_discount" class="form-input" min="0"></div>
           <div class="form-group"><label class="form-label" for="cpn-min">Min bill Rs</label><input type="number" id="cpn-min" class="form-input" min="0"></div>
         </div>
         <div class="s-e42572">
@@ -131,8 +132,10 @@ export async function renderLoyaltyView(root) {
         <div class="s-e42572">
           <div class="form-group"><label class="form-label" for="cpn-stores">Stores</label><input type="text" id="cpn-stores" class="form-input" placeholder="All"></div>
           <div class="form-group"><label class="form-label" for="cpn-cities">Cities</label><input type="text" id="cpn-cities" class="form-input" placeholder="All"></div>
-          <div class="form-group"><label class="form-label" for="cpn-brands">Brands</label><input type="text" id="cpn-brands" class="form-input" placeholder="All"></div>
-          <div class="form-group"><label class="form-label" for="cpn-categories">Categories</label><input type="text" id="cpn-categories" class="form-input" placeholder="All"></div>
+          <div class="form-group"><label class="form-label" for="cpn-brands">Brands</label><input type="text" id="cpn-brands" name="brands" class="form-input" placeholder="All"></div>
+          <div class="form-group"><label class="form-label" for="cpn-categories">Categories</label><input type="text" id="cpn-categories" name="categories" class="form-input" placeholder="All"></div>
+          <div class="form-group"><label class="form-label" for="cpn-prefix">Code starts with</label><input type="text" id="cpn-prefix" class="form-input" maxlength="12" placeholder="C"></div>
+          <div class="form-group"><label class="form-label" for="cpn-length">Random characters</label><input type="number" id="cpn-length" class="form-input" min="6" max="16" placeholder="10"></div>
         </div>
         <div class="s-8a77e5"><button class="btn btn-primary" type="button" id="cpn-make">Generate</button></div>
         <div id="cpn-result" class="s-8a77e5"></div>
@@ -155,6 +158,7 @@ export async function renderLoyaltyView(root) {
     if (one) guardAgainstDoubleSubmit(e.target, 'Printing...', () => printCouponFromList(one));
   });
   q('cpn-make').addEventListener('click', e => guardAgainstDoubleSubmit(e.currentTarget, 'Generating...', () => generateCoupons(panel)));
+  loadViewModule('/view-offer-form.js').then(m => m.wireCouponForm(panel.querySelector('[data-loy-pane="generate"]'))).catch(() => {});
   attachCodeNamePicker(q('loy-customer-display'), q('loy-customer'), 'Customer');
   q('loy-customer').addEventListener('change', () => loadCustomer(panel));
   q('loy-adjust').addEventListener('click', () => adjustPoints(panel));
@@ -414,13 +418,13 @@ async function generateCoupons(panel) {
   const q = id => panel.querySelector('#' + id);
   const num = id => q(id).value === '' ? undefined : Number(q(id).value);
   const terms = {
-    discount_type: q('cpn-type').value, discount_value: num('cpn-value'), max_discount: num('cpn-max'), min_bill: num('cpn-min'),
+    discount_type: q('cpn-type').value, offers: q('cpn-offers').value, discount_value: num('cpn-value'), max_discount: num('cpn-max'), min_bill: num('cpn-min'),
     valid_from: q('cpn-from').value, expiry_date: q('cpn-until').value, channel: q('cpn-channel').value, max_uses: num('cpn-uses'),
     stores: q('cpn-stores').value.trim(), cities: q('cpn-cities').value.trim(), brands: q('cpn-brands').value.trim(),
     categories: q('cpn-categories').value.trim(), not_with_offers: q('cpn-nwo').checked
   };
   Object.keys(terms).forEach(k => { if (terms[k] === undefined || terms[k] === '' || terms[k] === false) delete terms[k]; });
-  const res = await apiFetch('/api/v1/loyalty/coupons/generate', { method: 'POST', body: JSON.stringify({ count: Number(q('cpn-count').value), terms }) });
+  const res = await apiFetch('/api/v1/loyalty/coupons/generate', { method: 'POST', body: JSON.stringify({ count: Number(q('cpn-count').value), prefix: q('cpn-prefix').value.trim(), length: num('cpn-length'), terms }) });
   if (!res || !res.ok) { await showApiError(res, 'The coupons were not made.'); return; }
   const b = await res.json();
   const box = q('cpn-result');

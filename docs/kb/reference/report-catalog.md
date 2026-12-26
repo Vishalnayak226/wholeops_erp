@@ -20,7 +20,7 @@ screens: [reports]
 
 # Report catalog
 
-**514** reports across **28** categories, all reachable from
+**519** reports across **28** categories, all reachable from
 **Sales & Marketplace » Reports**.
 
 Pick one from the catalog list on that screen, fill in any parameter marked
@@ -46,7 +46,7 @@ open the right page.
 - [Admin](#admin) - 14 reports
 - [Assets](#assets) - 1 reports
 - [BI](#bi) - 2 reports
-- [CRM](#crm) - 39 reports
+- [CRM](#crm) - 41 reports
 - [E-commerce & Integration](#e-commerce-integration) - 12 reports
 - [Exceptions](#exceptions) - 6 reports
 - [Expense Management](#expense-management) - 11 reports
@@ -62,10 +62,10 @@ open the right page.
 - [OMS](report-catalog-4.md#oms) - 27 reports
 - [PIM](report-catalog-4.md#pim) - 9 reports
 - [PIM / PIMS](report-catalog-4.md#pim-pims) - 16 reports
-- [Procurement](report-catalog-4.md#procurement) - 37 reports
+- [Procurement](report-catalog-4.md#procurement) - 39 reports
 - [Procurement & GRN](report-catalog-5.md#procurement-grn) - 27 reports
 - [Quality](report-catalog-5.md#quality) - 4 reports
-- [Sales](report-catalog-5.md#sales) - 19 reports
+- [Sales](report-catalog-5.md#sales) - 20 reports
 - [Sales & POS](report-catalog-5.md#sales-pos) - 22 reports
 - [Service](report-catalog-5.md#service) - 1 reports
 - [Stock Transfer](report-catalog-5.md#stock-transfer) - 9 reports
@@ -778,6 +778,19 @@ open the right page.
 
 **Drill-down:** no.
 
+### R6083 Coupons by batch
+
+**Report id:** `coupons-by-batch`
+
+**Parameters:**
+
+- **From** (`from`) - date, optional
+- **To** (`to`) - date, optional
+
+**Columns:** Made · Batch or code · Gives · Expires · Coupons · Used · Used % · Times used · Live, unused · Ran out unused · Not active · Discount at the till · Sales on those bills
+
+**Drill-down:** no.
+
 ### R6048 Credited Sales
 
 **Report id:** `crm-credited-sales`
@@ -1053,6 +1066,19 @@ open the right page.
 - **Lifecycle** (`lifecycle`) - select, optional, one of: ,New,Active repeat,Reactivated,At risk,Lapsed,Never bought
 
 **Columns:** Customer · Name · Lifecycle · RFM · Bills · Spend *(sensitive)* · Days since last bill
+
+**Drill-down:** no.
+
+### R6084 Referral steps
+
+**Report id:** `referral-steps`
+
+**Parameters:**
+
+- **From** (`from`) - date, optional
+- **To** (`to`) - date, optional
+
+**Columns:** Step · How many · % of friends · Sales · Discount
 
 **Drill-down:** no.
 

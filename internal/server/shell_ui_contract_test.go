@@ -131,6 +131,7 @@ func TestStage47104BigTablesAreChunkedAccessibly(t *testing.T) {
 // never sees a screen that opens on an error. A module shows once the role reads anything in it: an
 // Accountant reads OMS settlements, and so was offered Pack, Ship and Store pickup, which failed.
 // The open ones show their records through routes of their own, which refuse what the role may not see.
+// 664.2: the OMS and PIM ones name their records now, because their routes refuse the rest.
 func TestMenuModuleEntriesGateOnTheirOwnRecords(t *testing.T) {
 	html := readPublicAsset(t, "index.html")
 	app := readPublicAsset(t, "app.js")
@@ -144,11 +145,7 @@ func TestMenuModuleEntriesGateOnTheirOwnRecords(t *testing.T) {
 		rules[m[1]] = m[2]
 	}
 	open := map[string]string{
-		"menu-pim-dashboard": "PIM home counts", "menu-pim-media": "/api/v1/pim/media", "menu-pim-checklists": "PIM checklists",
-		"menu-oms-home": "/api/v1/oms home counts", "menu-oms-pending": "/api/v1/oms/orders", "menu-oms-on-hold": "/api/v1/oms/orders",
-		"menu-oms-unsent": "/api/v1/oms/orders", "menu-oms-channels": "/api/v1/oms channels", "menu-oms-online": "/api/v1/oms online selling",
-		"menu-oms-pick": "/api/v1/oms/pick-queue", "menu-finance-periods": "/api/v1/finance/periods",
-		"menu-inventory-dashboard": "/api/v1/inventory/dashboard", "menu-inventory-ledger": "/api/v1/reports/run/stock-ledger",
+		"menu-inventory-dashboard": "/api/v1/inventory/dashboard",
 	}
 	checked := 0
 	for _, m := range regexp.MustCompile(`id="(menu-[a-z0-9-]+)"[^>]*data-like="(menu-[a-z0-9-]+)"`).FindAllStringSubmatch(html, -1) {

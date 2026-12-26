@@ -60,6 +60,9 @@ type OfferCartLine struct {
 
 	category string
 	keys     []string // 215.7: the item and design codes a list can name it by (resolveLineKeys)
+	pos      int      // 663.5: its place on the bill
+	left     int64    // 663.5: what earlier offers left of its value, in paise
+	sample   bool     // 663.4: stands for an item the offer being tried covers
 }
 
 // OfferEvaluationInput is everything the evaluator needs about a sale.
@@ -75,6 +78,9 @@ type OfferEvaluationInput struct {
 	// this bill with the Savings panel's x. A coupon offer is not skipped
 	// here - the cashier takes its code out instead.
 	SkipOffers []string `json:"skip_offers,omitempty"`
+	// PaidBy (663.8) is how the bill is paid (POSPaidBy). None: an offer for a
+	// way of paying is not given.
+	PaidBy []POSTender `json:"paid_by,omitempty"`
 }
 
 // AppliedOffer is one offer that matched, and what it took off the bill.
@@ -87,6 +93,12 @@ type AppliedOffer struct {
 	CouponCode  string  `json:"coupon_code,omitempty"`
 	Discount    float64 `json:"discount"`
 	Description string  `json:"description"`
+	// Voucher (663.2) is the issued coupon that gave this offer; the sale
+	// takes one use of it.
+	Voucher string `json:"voucher,omitempty"`
+	// LinePaise (663.9) is its share of each bill line, line for line, kept on
+	// the bill so a return or a vendor's claim is worked out exactly.
+	LinePaise []int64 `json:"line_paise,omitempty"`
 }
 
 // OfferEvaluation is the evaluator's full answer.
@@ -103,6 +115,16 @@ type OfferEvaluation struct {
 	// lines it applies to by what is left of their value, so the shares add
 	// up to the bill's discount exactly and no line goes below zero.
 	LineDiscounts []float64 `json:"line_discounts"`
+	// CouponMessages (663.2) say why a typed code gave nothing here.
+	CouponMessages map[string]string `json:"coupon_messages,omitempty"`
+	// PayOffers (663.8) are the offers that hang on how the bill is paid.
+	PayOffers  []PayOffer `json:"pay_offers,omitempty"`
+	NearOffer  *NearOffer `json:"near_offer,omitempty"` // 663.11: the one it is close to
+	couponUsed string     // the issued coupon whose offers are in this answer
+	// 663.4/663.5: each applied offer's share of each line in paise, and why
+	// each other offer gave nothing, by offer id.
+	shares map[string][]int64
+	why    map[string]string
 }
 
 // EligibleGift is one gift a cart has earned: up to Qty of GiftItem, free.
@@ -112,6 +134,13 @@ type EligibleGift struct {
 	GiftItem string `json:"gift_item"`
 	GiftName string `json:"gift_name"`
 	Qty      int    `json:"qty"`
+	Voucher  string `json:"voucher,omitempty"` // 663.2: the issued coupon that gives it
+	// Taken is how many of them are on the bill (663.8).
+	Taken int `json:"taken"`
+
+	worth  float64         // 663.5: the gift's price, to compare it with a discount
+	set    map[string]bool // 663.8: the codes it can be (pos_offer_gifts.go)
+	covers []bool          // the bill lines that are one of them
 }
 
 // offerRule is one Offer document parsed into its evaluated form.
@@ -131,6 +160,7 @@ type offerRule struct {
 	minQty            int
 	maxDiscountAmount float64
 	couponCode        string
+	couponOnly        bool // 663.2: only a coupon opens it
 	customerTier      string
 	validFrom         string
 	validTo           string
@@ -165,6 +195,8 @@ type offerRule struct {
 	getList            string
 	getSet             map[string]bool
 	slabs              []offerSlab
+	itemSlabs          []offerItemSlab // 663.1: Item Price Slabs
+	slabWholeLine      bool
 	offerPrice         float64
 	comboLists         []string
 	comboSets          []map[string]bool
@@ -176,19 +208,23 @@ type offerRule struct {
 	never              bool
 	maxUses            int
 	maxUsesPerCustomer int
+
+	// 663.5 (pos_offer_combine.go), 663.6 (pos_offer_limits.go).
+	group       string  // offers of one group (any case) never meet on an item
+	onLeft      bool    // a % is taken on what earlier offers left
+	only        []bool  // the lines its group left it; nil = all
+	budget      float64 // Rs it may give in total; 0 = no limit
+	hasFloor    bool
+	floorMargin float64 // % of the price before GST it must leave above cost
+	tryout      bool    // 663.4: the form's offer, being tried
+
+	payModes []string // 663.8: the ways of paying it is for; none = any
 }
 
-// EvaluatePOSOffers resolves every Active Offer against a cart and returns the
-// ones that apply plus the total discount.
-//
-// Ordering and stacking: offers are sorted by priority (lower first, then by
-// name so the result is deterministic for equal priorities). A non-stackable
-// offer that applies ends evaluation - nothing after it is considered. This
-// keeps "one big offer OR several small ones" predictable for the cashier
-// rather than depending on row order.
-// offersNotSkipped drops the automatic offers the cashier removed (358.2).
-func offersNotSkipped(rules []offerRule, skip []string) []offerRule {
-	if len(skip) == 0 {
+// offersNotSkipped drops the automatic offers the cashier removed (358.2), and
+// the saved self of an offer being tried out (663.4).
+func offersNotSkipped(rules []offerRule, skip []string, draft string) []offerRule {
+	if len(skip) == 0 && draft == "" {
 		return rules
 	}
 	drop := map[string]bool{}
@@ -197,7 +233,7 @@ func offersNotSkipped(rules []offerRule, skip []string) []offerRule {
 	}
 	kept := rules[:0:0]
 	for _, r := range rules {
-		if r.couponCode == "" && drop[r.id] {
+		if (r.couponCode == "" && !r.couponOnly && drop[r.id]) || (draft != "" && r.id == draft) {
 			continue
 		}
 		kept = append(kept, r)
@@ -205,43 +241,55 @@ func offersNotSkipped(rules []offerRule, skip []string) []offerRule {
 	return kept
 }
 
-func EvaluatePOSOffers(tenantID string, input OfferEvaluationInput) (*OfferEvaluation, error) {
-	gross := 0.0
-	totalQty := 0
-	for _, l := range input.Lines {
-		gross += l.SalePrice * float64(l.Qty)
-		totalQty += l.Qty
-	}
-	gross = round2(gross)
+// offerRun is one bill's offers, read once and priced as often as needed:
+// alone, with a coupon, or with one offer of a group at a time.
+type offerRun struct {
+	tenantID string
+	input    OfferEvaluationInput
+	all      []offerRule // every active offer
+	rules    []offerRule // the ones this customer and cashier can have, in order
+	gross    float64
+	tier     string
+	today    string
+	now      time.Time
 
-	result := &OfferEvaluation{Applied: []AppliedOffer{}, GrossAmount: gross, NetAmount: gross, LineDiscounts: make([]float64, len(input.Lines))}
-	lineLeft := make([]int64, len(input.Lines))
-	lineOff := make([]int64, len(input.Lines))
-	for i, l := range input.Lines {
-		lineLeft[i] = RupeesToPaise(l.SalePrice) * int64(l.Qty)
+	// Looked up once, whichever way the bill is priced.
+	usesLeft  map[string]bool
+	given     map[string]float64
+	floors    map[string]int64
+	giftItems map[string]giftOf
+}
+
+// newOfferRun reads the active offers and what they need to know of the bill.
+// draft (663.4) is a form's offer being tried out: it is added to them, in
+// place of its saved self.
+func newOfferRun(tenantID string, input OfferEvaluationInput, draft *offerRule) (*offerRun, error) {
+	r := &offerRun{tenantID: tenantID, input: input, today: BusinessToday(), now: offerClock(),
+		usesLeft: map[string]bool{}, given: map[string]float64{}, floors: map[string]int64{}, giftItems: map[string]giftOf{}}
+	for i := range input.Lines {
+		l := &input.Lines[i]
+		l.pos, l.left = i, RupeesToPaise(l.SalePrice)*int64(l.Qty)
+		r.gross += l.SalePrice * float64(l.Qty)
 	}
+	r.gross = round2(r.gross)
 
 	rules, err := loadActiveOffers(tenantID)
-	if err == nil {
-		resolveOfferSKUSets(tenantID, rules)
-	}
 	if err != nil {
 		return nil, err
 	}
-	if len(rules) == 0 {
-		if len(input.CouponCodes) > 0 {
-			result.UnmatchedCodes = normalizedCoupons(input.CouponCodes)
-		}
-		return result, nil
+	if draft != nil {
+		rules = append(offersNotSkipped(rules, nil, draft.id), *draft)
 	}
-
-	tier := ""
+	resolveOfferSKUSets(tenantID, rules)
+	r.all = rules
+	if len(rules) == 0 {
+		return r, nil
+	}
 	if input.CustomerID != "" {
 		if schema, schemaErr := db.GetTenantSchema(tenantID); schemaErr == nil {
-			tier = customerLoyaltyTier(schema, input.CustomerID)
+			r.tier = customerLoyaltyTier(schema, input.CustomerID)
 		}
 	}
-
 	// Only pay for the category lookup when a category-scoped offer exists.
 	if offersUseCategoryScope(rules) {
 		if err := resolveLineCategories(tenantID, input.Lines); err != nil {
@@ -254,52 +302,75 @@ func EvaluatePOSOffers(tenantID string, input OfferEvaluationInput) (*OfferEvalu
 		}
 	}
 
-	suppliedCodes := map[string]bool{}
-	for _, c := range normalizedCoupons(input.CouponCodes) {
-		suppliedCodes[c] = true
-	}
-	usedCodes := map[string]bool{}
-
 	// 146.2.5: an offer for a customer tag is seen by customers carrying it only.
 	rules = offersForCustomerTags(rules, tenantID, input.CustomerID)
-	rules = offersNotSkipped(rules, input.SkipOffers)
-
+	rules = offersNotSkipped(rules, input.SkipOffers, "")
 	sort.SliceStable(rules, func(i, j int) bool {
 		if rules[i].priority != rules[j].priority {
 			return rules[i].priority < rules[j].priority
 		}
 		return rules[i].name < rules[j].name
 	})
+	r.rules = rules
+	return r, nil
+}
 
-	today := BusinessToday()
-	now := offerClock()
-	remaining := gross
+// price is the bill with its offers, and with what a coupon opens when grant
+// is set: the offers of a group settled first, then every offer that applies.
+func (r *offerRun) price(grant *couponGrant) *OfferEvaluation {
+	return r.once(grant, r.settleGroups(grant))
+}
 
-	result.Gifts = evaluateGiftOffers(tenantID, rules, input, gross, tier, suppliedCodes, usedCodes, today, now)
+// once walks the offers over the bill and returns the ones that apply plus
+// the total discount.
+//
+// Ordering and stacking: offers are sorted by priority (lower first, then by
+// name so the result is deterministic for equal priorities). A non-stackable
+// offer that applies ends evaluation - nothing after it is considered, except
+// the other offers of the same coupon. This keeps "one big offer OR several
+// small ones" predictable for the cashier rather than depending on row order.
+// Each offer is worked out on the bill's own prices, unless it takes its % on
+// what is left (663.5).
+func (r *offerRun) once(grant *couponGrant, choice offerChoice) *OfferEvaluation {
+	lines := append([]OfferCartLine(nil), r.input.Lines...)
+	result := &OfferEvaluation{Applied: []AppliedOffer{}, GrossAmount: r.gross, NetAmount: r.gross,
+		LineDiscounts: make([]float64, len(lines)), shares: map[string][]int64{}, why: map[string]string{}}
+	lineOff := make([]int64, len(lines))
+	codes := newOfferCodes(r.input.CouponCodes, r.all, grant)
+	no := func(rule offerRule, code, format string, args ...interface{}) {
+		codes.note(code, format, args...)
+		result.why[rule.id] = fmt.Sprintf(format, args...)
+	}
+	remaining := r.gross
 
-	for _, rule := range rules {
-		if !offerIsLive(rule, today) || rule.offerType == offerTypeGiftWithPurchase || rule.offerType == offerTypeBonusPoints {
-			continue
-		}
-		// 215.8: its days and hours, and its stores (every offer type now).
-		if !offerOpenNow(rule, now) || !storeListed(rule.stores, input.Location) {
-			continue
-		}
-		if rule.customerTier != "" && !strings.EqualFold(rule.customerTier, tier) {
-			continue
-		}
-		if rule.couponCode != "" && !suppliedCodes[strings.ToUpper(rule.couponCode)] {
-			continue
-		}
-		if rule.minBillAmount > 0 && gross < rule.minBillAmount {
-			continue
-		}
-		if rule.minQty > 0 && offerQualifyingQty(rule, input.Lines) < rule.minQty {
-			continue
-		}
+	result.Gifts = r.gifts(codes, choice, no)
 
-		discount, description := offerDiscountFor(rule, input.Lines, gross)
+	stoppedBy, stoppedVoucher := "", ""
+	for _, rule := range r.rules {
+		if rule.offerType == offerTypeGiftWithPurchase || rule.offerType == offerTypeBonusPoints {
+			continue
+		}
+		code, voucher, open := codes.opens(rule, false)
+		if !open {
+			continue
+		}
+		if stoppedBy != "" && (voucher == "" || voucher != stoppedVoucher) {
+			no(rule, code, "is not with the offer %s", stoppedBy)
+			continue
+		}
+		if why := r.whyNot(rule, lines); why != "" {
+			no(rule, code, "%s", why)
+			continue
+		}
+		if by := choice.lost[rule.id]; by != "" {
+			no(rule, code, "is not with the offer %s, which saves more", by)
+			continue
+		}
+		rule.only = choice.lines[rule.id]
+
+		discount, description := offerDiscountFor(rule, lines, r.gross)
 		if discount <= 0 {
+			no(rule, code, "%s", offerNothingWhy(rule, lines, r.gross))
 			continue
 		}
 		if rule.maxDiscountAmount > 0 && discount > rule.maxDiscountAmount {
@@ -310,61 +381,87 @@ func EvaluatePOSOffers(tenantID string, input OfferEvaluationInput) (*OfferEvalu
 			discount = remaining
 		}
 		if discount <= 0 {
+			no(rule, code, "has nothing left to take off this bill")
 			continue
 		}
 		// 215.8: checked last - it is the only check that counts past bills.
-		if !offerUsesLeft(tenantID, rule, input.CustomerID, input.CartNumber) {
+		if !r.hasUses(rule) {
+			no(rule, code, "has reached its limit")
 			continue
 		}
-		discount = round2(discount)
+		shares := offerShares(rule, lines, RupeesToPaise(round2(discount)))
+		r.keepFloor(rule, lines, shares) // 663.6
+		discount = PaiseToRupees(sumPaise(shares))
+		if discount <= 0 {
+			no(rule, code, "has nothing left to take off this bill")
+			continue
+		}
+		if !r.inBudget(rule, discount) { // 663.6
+			no(rule, code, "has used up its budget")
+			continue
+		}
 
 		result.Applied = append(result.Applied, AppliedOffer{
 			OfferID: rule.id, Name: rule.name, OfferType: rule.offerType,
-			Scope: rule.scope, ScopeValue: rule.scopeValue, CouponCode: rule.couponCode,
-			Discount: discount, Description: description,
+			Scope: rule.scope, ScopeValue: rule.scopeValue, CouponCode: code,
+			Discount: discount, Description: description, Voucher: voucher, LinePaise: shares,
 		})
+		result.shares[rule.id] = shares
 		remaining = round2(remaining - discount)
-		weights := make([]int64, len(input.Lines))
-		var inScope int64
-		for i, l := range input.Lines {
-			if offerAppliesToLine(rule, l) {
-				weights[i] = lineLeft[i]
-				inScope += lineLeft[i]
-			}
-		}
-		if inScope < RupeesToPaise(discount) {
-			// Stacked offers have already used up its own lines; the bill
-			// still has the value (remaining capped it), so share it there.
-			copy(weights, lineLeft)
-		}
-		for i, share := range allocatePaise(RupeesToPaise(discount), weights) {
+		for i, share := range shares {
 			lineOff[i] += share
-			lineLeft[i] -= share
+			lines[i].left -= share
 		}
-		if rule.couponCode != "" {
-			usedCodes[strings.ToUpper(rule.couponCode)] = true
-		}
-		if !rule.stackable {
-			break
+		codes.use(code)
+		if !rule.stackable && stoppedBy == "" {
+			stoppedBy, stoppedVoucher = rule.name, voucher
 		}
 	}
-
-	for _, c := range normalizedCoupons(input.CouponCodes) {
-		if !usedCodes[c] {
-			result.UnmatchedCodes = append(result.UnmatchedCodes, c)
-		}
-	}
+	codes.finish(result)
 
 	total := 0.0
 	for _, a := range result.Applied {
 		total += a.Discount
 	}
 	result.TotalDiscount = round2(total)
-	result.NetAmount = round2(gross - result.TotalDiscount)
+	result.NetAmount = round2(r.gross - result.TotalDiscount)
 	for i, p := range lineOff {
 		result.LineDiscounts[i] = PaiseToRupees(p)
 	}
-	return result, nil
+	return result
+}
+
+// offerShares splits an offer's discount across the lines it applies to by
+// what is left of their value. On Item Price Slabs each line gives its own
+// slab's discount (663.1), so the shares can add up to less.
+func offerShares(rule offerRule, lines []OfferCartLine, discount int64) []int64 {
+	if rule.offerType == offerTypeItemSlabs {
+		weights := offerItemSlabWeights(rule, lines)
+		if most := sumPaise(weights); discount > most {
+			discount = most
+		}
+		return allocatePaise(discount, weights)
+	}
+	weights := make([]int64, len(lines))
+	var inScope int64
+	for i, l := range lines {
+		if offerAppliesToLine(rule, l) {
+			weights[i] = l.left
+			inScope += l.left
+		}
+	}
+	if inScope < discount {
+		if rule.only != nil {
+			discount = inScope // 663.5: the other lines have another offer of its group
+		} else {
+			// Stacked offers have already used up its own lines; the bill
+			// still has the value (remaining capped it), so share it there.
+			for i, l := range lines {
+				weights[i] = l.left
+			}
+		}
+	}
+	return allocatePaise(discount, weights)
 }
 
 // offerAppliesToLine is the set of lines an applied offer's discount is
@@ -384,7 +481,7 @@ func offerAppliesToLine(rule offerRule, line OfferCartLine) bool {
 // offerInScope is a line inside a rule's scope: every line of a whole-bill
 // rule, else the lines its scope matches - never an excluded line (215.8).
 func offerInScope(rule offerRule, line OfferCartLine) bool {
-	if offerExcluded(rule, line) {
+	if offerExcluded(rule, line) || (rule.only != nil && !rule.only[line.pos]) {
 		return false
 	}
 	return offerWholeBill(rule) || offerLineMatches(rule, line)
@@ -399,8 +496,7 @@ func offerDiscountFor(rule offerRule, lines []OfferCartLine, gross float64) (flo
 		if rule.discountPct <= 0 {
 			return 0, ""
 		}
-		base := offerScopedAmount(rule, lines, gross)
-		return base * rule.discountPct / 100, fmt.Sprintf("%.4g%% off %s", rule.discountPct, offerScopeLabel(rule))
+		return offerPctBase(rule, lines, gross) * rule.discountPct / 100, fmt.Sprintf("%.4g%% off %s", rule.discountPct, offerScopeLabel(rule))
 
 	case offerTypeFlat:
 		if rule.discountAmount <= 0 {
@@ -437,6 +533,8 @@ func offerDiscountFor(rule offerRule, lines []OfferCartLine, gross float64) (flo
 		return offerBuyAGetBDiscount(rule, lines)
 	case offerTypeSpendSlabs, offerTypeQtySlabs:
 		return offerSlabDiscount(rule, lines, gross)
+	case offerTypeItemSlabs: // 663.1 (pos_offer_item_slabs.go)
+		return offerItemSlabDiscount(rule, lines)
 	case offerTypeFixedPrice:
 		return offerFixedPriceDiscount(rule, lines)
 	case offerTypeCombo:
@@ -518,7 +616,7 @@ func offerQualifyingUnitPrices(rule offerRule, lines []OfferCartLine) []float64 
 // offerScopedAmount is the rupee value of the part of the cart a rule applies
 // to - the whole bill for a Bill-scoped offer, otherwise just its lines.
 func offerScopedAmount(rule offerRule, lines []OfferCartLine, gross float64) float64 {
-	if offerWholeBill(rule) && len(rule.excludeSet) == 0 {
+	if offerWholeBill(rule) && len(rule.excludeSet) == 0 && rule.only == nil {
 		return gross
 	}
 	sum := 0.0
@@ -547,6 +645,9 @@ func offerQualifyingQty(rule offerRule, lines []OfferCartLine) int {
 func offerLineMatches(rule offerRule, line OfferCartLine) bool {
 	if offerExcluded(rule, line) { // 215.8
 		return false
+	}
+	if rule.tryout && line.sample {
+		return true
 	}
 	switch rule.scope {
 	case offerScopeBill:
@@ -781,72 +882,78 @@ func loadActiveOffers(tenantID string) ([]offerRule, error) {
 		if err := json.Unmarshal([]byte(dataStr), &d); err != nil {
 			continue // a malformed offer row must never break checkout
 		}
-		r := offerRule{
-			id:                id,
-			name:              strField(d, "name"),
-			offerType:         strField(d, "offer_type"),
-			scope:             strField(d, "scope"),
-			scopeValue:        strField(d, "scope_value"),
-			discountPct:       numFromInterface(d["discount_pct"]),
-			discountAmount:    numFromInterface(d["discount_amount"]),
-			buyQty:            int(numFromInterface(d["buy_qty"])),
-			getQty:            int(numFromInterface(d["get_qty"])),
-			bundleQty:         int(numFromInterface(d["bundle_qty"])),
-			bundlePrice:       numFromInterface(d["bundle_price"]),
-			minBillAmount:     numFromInterface(d["min_bill_amount"]),
-			minQty:            int(numFromInterface(d["min_qty"])),
-			maxDiscountAmount: numFromInterface(d["max_discount_amount"]),
-			couponCode:        strings.ToUpper(strings.TrimSpace(strField(d, "coupon_code"))),
-			customerTier:      strings.TrimSpace(strField(d, "customer_tier")),
-			validFrom:         strField(d, "valid_from"),
-			validTo:           strField(d, "valid_to"),
-			priority:          numFromInterface(d["priority"]),
-			stackable:         !strings.EqualFold(strings.TrimSpace(strField(d, "stackable")), "No"),
-			giftItem:          strings.TrimSpace(strField(d, "gift_item")),
-			giftQty:           int(numFromInterface(d["gift_qty"])),
-			bonusBasis:        strings.TrimSpace(strField(d, "bonus_basis")),
-			bonusPoints:       int(numFromInterface(d["bonus_points"])),
-			bonusStep:         numFromInterface(d["bonus_spend_step"]),
-			stores:            strings.TrimSpace(strField(d, "stores")),
-			customerTag:       strings.TrimSpace(strField(d, "customer_tag")),
-		}
-		parseOfferRuleExtras(&r, d) // 215.7/215.8
-		out = append(out, r)
+		out = append(out, offerRuleFrom(id, d))
 	}
 	return out, rows.Err()
 }
 
-// evaluateGiftOffers (Stage 72.7) works out the Gift With Purchase offers a
+// offerRuleFrom reads an Offer document into the form the evaluator uses.
+func offerRuleFrom(id string, d map[string]interface{}) offerRule {
+	r := offerRule{
+		id:                id,
+		name:              strField(d, "name"),
+		offerType:         strField(d, "offer_type"),
+		scope:             strField(d, "scope"),
+		scopeValue:        strField(d, "scope_value"),
+		discountPct:       numFromInterface(d["discount_pct"]),
+		discountAmount:    numFromInterface(d["discount_amount"]),
+		buyQty:            int(numFromInterface(d["buy_qty"])),
+		getQty:            int(numFromInterface(d["get_qty"])),
+		bundleQty:         int(numFromInterface(d["bundle_qty"])),
+		bundlePrice:       numFromInterface(d["bundle_price"]),
+		minBillAmount:     numFromInterface(d["min_bill_amount"]),
+		minQty:            int(numFromInterface(d["min_qty"])),
+		maxDiscountAmount: numFromInterface(d["max_discount_amount"]),
+		couponCode:        strings.ToUpper(strings.TrimSpace(strField(d, "coupon_code"))),
+		customerTier:      strings.TrimSpace(strField(d, "customer_tier")),
+		validFrom:         strField(d, "valid_from"),
+		validTo:           strField(d, "valid_to"),
+		priority:          numFromInterface(d["priority"]),
+		stackable:         !strings.EqualFold(strings.TrimSpace(strField(d, "stackable")), "No"),
+		giftItem:          strings.TrimSpace(strField(d, "gift_item")),
+		giftQty:           int(numFromInterface(d["gift_qty"])),
+		bonusBasis:        strings.TrimSpace(strField(d, "bonus_basis")),
+		bonusPoints:       int(numFromInterface(d["bonus_points"])),
+		bonusStep:         numFromInterface(d["bonus_spend_step"]),
+		stores:            strings.TrimSpace(strField(d, "stores")),
+		customerTag:       strings.TrimSpace(strField(d, "customer_tag")),
+	}
+	parseOfferRuleExtras(&r, d) // 215.7/215.8
+	return r
+}
+
+// gifts (Stage 72.7) works out the Gift With Purchase offers a
 // cart qualifies for. Same eligibility as a discount offer - validity dates,
 // customer tier, coupon, minimum bill, minimum quantity and scope - judged on
 // the PAID lines only, so a gift already on the bill never qualifies itself.
 // Independent of discount stacking: a gift does not use up a discount slot.
-func evaluateGiftOffers(tenantID string, rules []offerRule, input OfferEvaluationInput, gross float64, tier string, supplied, used map[string]bool, today string, now time.Time) []EligibleGift {
-	paid := make([]OfferCartLine, 0, len(input.Lines))
-	for _, l := range input.Lines {
+func (r *offerRun) gifts(codes *offerCodes, choice offerChoice, no func(rule offerRule, code, format string, args ...interface{})) []EligibleGift {
+	paid := make([]OfferCartLine, 0, len(r.input.Lines))
+	for _, l := range r.input.Lines {
 		if l.SalePrice > 0 {
 			paid = append(paid, l)
 		}
 	}
 	var gifts []EligibleGift
-	for _, rule := range rules {
-		if rule.offerType != offerTypeGiftWithPurchase || rule.giftItem == "" || !offerIsLive(rule, today) {
+	for _, rule := range r.rules {
+		if rule.offerType != offerTypeGiftWithPurchase || (rule.giftItem == "" && rule.getSet == nil) {
 			continue
 		}
-		if !offerOpenNow(rule, now) || !storeListed(rule.stores, input.Location) { // 215.8
+		code, voucher, open := codes.opens(rule, true)
+		if !open {
 			continue
 		}
-		if rule.customerTier != "" && !strings.EqualFold(rule.customerTier, tier) {
+		if why := r.whyNot(rule, paid); why != "" {
+			no(rule, code, "%s", why)
 			continue
 		}
-		if rule.couponCode != "" && !supplied[strings.ToUpper(rule.couponCode)] {
-			continue
-		}
-		if rule.minBillAmount > 0 && gross < rule.minBillAmount {
+		if by := choice.lost[rule.id]; by != "" { // 663.5
+			no(rule, code, "is not with the offer %s, which saves more", by)
 			continue
 		}
 		qualifying := offerQualifyingQty(rule, paid)
-		if qualifying <= 0 || (rule.minQty > 0 && qualifying < rule.minQty) {
+		if qualifying <= 0 {
+			no(rule, code, "is for other items - none on this bill")
 			continue
 		}
 		per := rule.giftQty
@@ -858,19 +965,39 @@ func evaluateGiftOffers(tenantID string, rules []offerRule, input OfferEvaluatio
 			qty = per * (qualifying / rule.buyQty)
 		}
 		if qty <= 0 {
+			no(rule, code, "needs at least %d items - %d more", rule.buyQty, rule.buyQty-qualifying)
 			continue
 		}
-		gift := EligibleGift{OfferID: rule.id, Name: rule.name, GiftItem: rule.giftItem, GiftName: rule.giftItem, Qty: qty}
-		if item, err := ResolveItemBySKU(tenantID, rule.giftItem); err == nil && item != nil {
-			if code := strings.TrimSpace(pimString(item.Data["code"])); code != "" {
-				gift.GiftItem = code
-			}
-			gift.GiftName = itemLabel(item.Data, gift.GiftItem)
+		if !r.hasUses(rule) { // 663.6
+			no(rule, code, "has reached its limit")
+			continue
 		}
-		gifts = append(gifts, gift)
-		if rule.couponCode != "" {
-			used[strings.ToUpper(rule.couponCode)] = true
-		}
+		g := r.giftChoice(rule, qty) // 663.8
+		g.Voucher = voucher
+		gifts = append(gifts, g)
+		codes.use(code)
 	}
 	return gifts
+}
+
+// giftOf is a gift item as the till shows it, with the price it sells at.
+type giftOf struct {
+	code, name string
+	price      float64
+}
+
+func (r *offerRun) giftItem(sku string) giftOf {
+	g, known := r.giftItems[sku]
+	if !known {
+		g = giftOf{code: sku, name: sku}
+		if item, err := ResolveItemBySKU(r.tenantID, sku); err == nil && item != nil {
+			if code := strings.TrimSpace(pimString(item.Data["code"])); code != "" {
+				g.code = code
+			}
+			g.name = itemLabel(item.Data, g.code)
+			g.price, _ = parityNumber(item.Data["sale_price"])
+		}
+		r.giftItems[sku] = g
+	}
+	return g
 }

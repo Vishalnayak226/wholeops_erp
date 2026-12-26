@@ -5,10 +5,13 @@ package server
 // reads the one record type it was made for, and reaches nothing else.
 
 import (
+	"context"
 	"net/http"
+	"net/http/httptest"
 	"os"
 	"path/filepath"
 	"regexp"
+	"slices"
 	"strings"
 	"testing"
 	"time"
@@ -72,12 +75,70 @@ var routesWithoutARecordRight = map[string]string{
 	"/api/v1/debug/panic":                                        "registered only outside production",
 }
 
+// readsWithoutARecordRight are the reads that need no row, each with what it
+// shows or what guards it instead (item 664.1).
+var readsWithoutARecordRight = map[string]string{
+	"GET /api/v1/setup/status":                "a count of what is set up, no record",
+	"GET /api/v1/localization":                "formats for the page",
+	"GET /api/v1/meta/field-formats":          "formats for the page",
+	"GET /api/v1/meta/doctypes":               "the names of the record types, for the page",
+	"GET /api/v1/doc/{doctype}/meta":          "the fields this role may see, per role",
+	"GET /api/v1/system/environment":          "the banner of a test copy",
+	"GET /api/v1/help/index":                  "the handbook",
+	"GET /api/v1/help/search-index":           "the handbook",
+	"GET /api/v1/help/article/{slug}":         "the handbook",
+	"GET /api/v1/help/img/{name}":             "the handbook",
+	"GET /api/v1/doc-find":                    "only record types the role may read (docReadable)",
+	"GET /api/v1/guide/why":                   "only record types the role may read (docReadable)",
+	"GET /api/v1/guide/catalog":               "the handbook",
+	"GET /api/v1/guide/me":                    "own record",
+	"GET /api/v1/hr/my-employee":              "own record",
+	"GET /api/v1/hr/leave-balance":            "own record",
+	"GET /api/v1/oms/views":                   "own record",
+	"GET /api/v1/stickers/runs":               "own record",
+	"GET /api/v1/uploads/{id}":                "own record",
+	"GET /api/v1/reports/exports":             "own record",
+	"GET /api/v1/reports/export/{id}":         "own record",
+	"GET /api/v1/stock-age-inspections":       "the engine checks the role and store",
+	"GET /api/v1/approval/pending":            "record types the role may read, plus what it sent or decides (scopePendingApprovals)",
+	"GET /api/v1/reports/catalog":             "the engine asks each report's right",
+	"GET /api/v1/reports/ask":                 "the engine asks each report's right",
+	"GET /api/v1/reports/run/{id}":            "the engine asks each report's right",
+	"GET /api/v1/reports/drilldown/{id}":      "the engine asks each report's right",
+	"GET /api/v1/reports/schedules":           "own record; all with full access",
+	"GET /api/v1/reports/runs/{id}":           "own record; all with full access",
+	"GET /api/v1/dashboards/layouts":          "own and the role's tile lists; each tile's report asks its right",
+	"GET /api/v1/dashboards/custom/{id}":      "own and shared tile lists (dashboardVisibleTo); each tile's data asks its right",
+	"GET /api/v1/dashboards/home":             "own and shared tile lists (dashboardVisibleTo); each tile's data asks its right",
+	"GET /api/v1/supplier-portal/orders":      "the supplier's own orders only",
+	"GET /api/v1/supplier-portal/asns":        "the supplier's own orders only",
+	"GET /api/v1/supplier-portal/bills":       "the supplier's own orders only",
+	"GET /api/v1/supplier-portal/payments":    "the supplier's own orders only",
+	"GET /api/v1/reason-codes":                "the list of reasons a form offers",
+	"GET /api/v1/images/{id}/thumbnail":       "a product picture, shown on every screen",
+	"GET /api/v1/images/{id}/file":            "a product picture, shown on every screen",
+	"GET /api/v1/print/agent/certificate":     "this PC's certificate",
+	"GET /api/v1/print/qz/certificate":        "this PC's certificate",
+	"GET /api/v1/print/agent/printers":        "the printers a print can go to",
+	"GET /api/v1/print/qz/printers":           "the printers a print can go to",
+	"GET /api/v1/print/agent/assignments":     "the printers a print can go to",
+	"GET /api/v1/print/qz/assignments":        "the printers a print can go to",
+	"GET /api/v1/import/{doctype}/template":   "a column list with no record in it",
+	"GET /api/v1/import/{doctype}/load-order": "a column list with no record in it",
+	"GET /api/v1/master-codes/{doctype}":      "the next free code of a list, no record",
+	"GET /api/v1/pos/session/current":         "the cashier's own open shift only",
+	"GET /api/v1/stock-locations/txn-header":  "the stock locations of one transaction screen",
+	"GET /api/v1/oms/tiles":                   "each tile is a report, and the engine asks its right",
+	"GET /api/v1/pim/media/{id}/thumbnail":    "a product picture, shown in any report with a photo; the full pictures are open to everyone signed in",
+}
+
 // ownRecordRoutes: a person's sign-in and profile, and the store app, whose
 // device is bound to one person and store.
 var ownRecordRoutes = regexp.MustCompile(` /api/v1/(me|auth|store-app|import-batches)(/|$)`)
 
 var roleCheck = regexp.MustCompile(`require(HRAdmin|SuperAdmin|AdminCap|AdminGate|Create|Update|Doctype|StoreManager|TreatmentAdmin|Import|Doc|Transfer|Any|Attach|Platform)\w*\(|hrPermitted|checkPermission|HasFullAccess|RoleMay|IsSuperAdmin|routeAllowed`)
 
+// Reads too since 664.1; the name stays the one release/guard-tests.txt lists.
 func TestEveryActionRouteAsksForARight(t *testing.T) {
 	bodies := map[string]string{}
 	files, _ := filepath.Glob("*.go")
@@ -138,20 +199,29 @@ func TestEveryActionRouteAsksForARight(t *testing.T) {
 	}
 	for pattern, handler := range handlers {
 		c := routeCapabilities[pattern]
-		if strings.HasPrefix(pattern, "GET ") || c.Level != LevelAuthenticated || restricted[c.Capability] ||
-			routeRecordRights[pattern] != nil || routesWithoutARecordRight[pattern] != "" || ownRecordRoutes.MatchString(pattern) {
+		if c.Level != LevelAuthenticated || restricted[c.Capability] ||
+			routeRecordRights[pattern] != nil || routesWithoutARecordRight[pattern] != "" || readsWithoutARecordRight[pattern] != "" || ownRecordRoutes.MatchString(pattern) {
 			continue
 		}
 		if !checks(handler, 0) {
-			t.Errorf("%s (%s) asks only that someone is signed in: give it a row in routeRecordRights, or a reason in routesWithoutARecordRight", pattern, handler)
+			t.Errorf("%s (%s) asks only that someone is signed in: give it a row in routeRecordRights, or a reason in routesWithoutARecordRight (a read: readsWithoutARecordRight)", pattern, handler)
 		}
 	}
-	for pattern := range routesWithoutARecordRight {
-		if _, ok := handlers[pattern]; !ok {
-			t.Errorf("routesWithoutARecordRight names %q, which routes.go does not register", pattern)
+	for _, reasons := range []map[string]string{routesWithoutARecordRight, readsWithoutARecordRight} {
+		for pattern := range reasons {
+			if _, ok := handlers[pattern]; !ok {
+				t.Errorf("%q has a reason here, but routes.go does not register it", pattern)
+			}
+			if routeRecordRights[pattern] != nil {
+				t.Errorf("%q has both a row and a reason to have none", pattern)
+			}
 		}
 	}
 
+	rights := map[string]bool{} // and what the role page can tick
+	for _, r := range engines.RoleRights() {
+		rights[r.Key] = true
+	}
 	db.InitDB(testConnStr())
 	for pattern, needs := range routeRecordRights {
 		if _, ok := handlers[pattern]; !ok {
@@ -160,7 +230,7 @@ func TestEveryActionRouteAsksForARight(t *testing.T) {
 		for _, need := range needs {
 			name, action, _ := strings.Cut(need, ":")
 			if name == "right" {
-				if !restricted[action] {
+				if !restricted[action] && !rights[action] {
 					t.Errorf("%s: %q is not a right", pattern, action)
 				}
 				continue
@@ -220,6 +290,81 @@ func TestACashierCannotDoAManagersStep(t *testing.T) {
 	// What a till does all day still works for the cashier.
 	if refused(engines.RoleCashier, "POST", "/api/v1/pos/quote") {
 		t.Error("a cashier was refused the till's price")
+	}
+}
+
+// Item 664.1: a list answers only a role that may read the record it shows,
+// and the screens a role works on every day still open.
+func TestAReadAsksForTheRecordItShows(t *testing.T) {
+	db.InitDB(testConnStr())
+	previous := http.DefaultServeMux
+	http.DefaultServeMux = http.NewServeMux()
+	registerRoutes()
+	mux := http.DefaultServeMux
+	t.Cleanup(func() { http.DefaultServeMux = previous })
+	reads := []struct {
+		path             string
+		refused, allowed []string
+	}{
+		{"/api/v1/finance/tds/due", []string{engines.RoleCashier}, []string{"Accountant", engines.RoleStoreManager}},
+		{"/api/v1/finance/bank-reconciliation/workbench", []string{engines.RoleCashier}, []string{"Accountant"}},
+		{"/api/v1/finance/set-off/suggestions", []string{engines.RoleCashier}, []string{"Accountant"}},
+		{"/api/v1/integration/logs", []string{engines.RoleCashier, "Accountant", engines.RoleStoreManager}, nil},
+		{"/api/v1/print/agent/log", []string{engines.RoleCashier, "Accountant", engines.RoleStoreManager}, nil},
+		{"/api/v1/pinelabs/credentials", []string{engines.RoleCashier, "Accountant", engines.RoleStoreManager}, nil},
+		{"/api/v1/pim/media", []string{engines.RoleCashier, "Accountant"}, []string{engines.RoleStoreManager}},
+		{"/api/v1/marketplace/connectors", []string{engines.RoleCashier, "Accountant"}, []string{engines.RoleStoreManager}},
+		{"/api/v1/wms/lpn/contents?lpn=none", []string{"Accountant"}, []string{engines.RoleStoreManager}},
+		{"/api/v1/pos/session/summary?session_id=none", []string{engines.RolePrivacyApprover}, []string{engines.RoleCashier, engines.RoleStoreManager}},
+		{"/api/v1/pos/bills", []string{engines.RolePrivacyApprover}, []string{engines.RoleCashier, engines.RoleStoreManager}},
+		{"/api/v1/pim/taxonomy-history/ItemType/none", []string{engines.RolePrivacyApprover}, []string{engines.RoleStoreManager}},
+		// No record in these: everyone signed in has them.
+		{"/api/v1/help/index", nil, []string{engines.RoleCashier, "Accountant", engines.RolePrivacyApprover}},
+		{"/api/v1/meta/field-formats", nil, []string{engines.RoleCashier, "Accountant", engines.RolePrivacyApprover}},
+	}
+	for _, role := range []string{engines.RoleCashier, engines.RoleStoreManager, "Accountant", engines.RolePrivacyApprover} {
+		user, done := seedStage47User(t, role, "HO")
+		t.Cleanup(done)
+		token := stage47Token(user, role, "HO")
+		for _, c := range reads {
+			refuse := slices.Contains(c.refused, role)
+			if !refuse && !slices.Contains(c.allowed, role) {
+				continue
+			}
+			got := doRequestFromIP(t, mux.ServeHTTP, "GET", c.path, token, nil, mfaTestIP())
+			if (got.Code == http.StatusForbidden) != refuse {
+				t.Errorf("%s reading %s: %d %.120s, want refused = %v", role, c.path, got.Code, got.Body.String(), refuse)
+			}
+		}
+	}
+}
+
+// A key runs as its owner, so it does no more than the owner may: a key call re-enters the handlers
+// without passing apiMiddleware, and so skipped the record right until 664.3.
+func TestAnAPIKeyDoesOnlyWhatItsOwnerMay(t *testing.T) {
+	db.InitDB(testConnStr())
+	const cancel = "POST /api/v1/orders/{id}/cancel"
+	for role, want := range map[string]bool{"Accountant": false, engines.RoleStoreManager: true} {
+		if ok, _, _ := routeAllowed("default", cancel, role); !ok {
+			t.Fatalf("%s is refused before the record right is asked: pick another route", role)
+		}
+		owner, done := seedStage47User(t, role, "HO")
+		t.Cleanup(done)
+		r := httptest.NewRequest(http.MethodPost, "/api/public/v1/actions/oms/order-cancel", nil)
+		r.Header.Set("Resolved-Tenant-ID", "default")
+		r = r.WithContext(context.WithValue(r.Context(), publicAPICallKey{}, &publicAPICall{
+			Credential: &engines.APICredential{Scopes: []string{"oms:write"}},
+			Access:     &engines.APIKeyAccess{OwnerUserID: owner},
+		}))
+		list := httptest.NewRecorder()
+		handlePublicActions(list, r)
+		if got := strings.Contains(list.Body.String(), "order-cancel"); got != want {
+			t.Errorf("a key owned by a %s lists order-cancel = %v, want %v (%.200s)", role, got, want, list.Body.String())
+		}
+		rec := httptest.NewRecorder()
+		if _, ok := asKeyOwner(rec, r, cancel); ok != want {
+			t.Errorf("a key owned by a %s cancelling an order: allowed = %v, want %v (%d %.120s)", role, ok, want, rec.Code, rec.Body.String())
+		}
 	}
 }
 

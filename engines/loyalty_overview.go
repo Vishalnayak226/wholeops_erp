@@ -47,11 +47,12 @@ func ListVoucherOverview(tenantID, role string) ([]VoucherOverview, error) {
 		return nil, err
 	}
 	// What each voucher took off paid bills: the quote records an applied
-	// voucher as offer "VOUCHER:<code>" (pos_quote.go applyTillVoucher).
+	// voucher as offer "VOUCHER:<code>" (pos_quote.go applyTillVoucher), and
+	// an offer a coupon gave with the coupon's code (663.2).
 	given := map[string]float64{}
-	gRows, err := db.DB.Query(fmt.Sprintf(`SELECT o->>'offer_id', COALESCE(SUM((o->>'discount')::numeric), 0)
+	gRows, err := db.DB.Query(fmt.Sprintf(`SELECT COALESCE(NULLIF(o->>'voucher', ''), o->>'offer_id'), COALESCE(SUM((o->>'discount')::numeric), 0)
 		FROM %s.documents c, jsonb_array_elements(CASE WHEN jsonb_typeof(c.data->'applied_offers') = 'array' THEN c.data->'applied_offers' ELSE '[]'::jsonb END) o
-		WHERE c.doctype = 'POSCart' AND c.status = 'Paid' AND o->>'offer_type' = $1 GROUP BY 1`, schema), OfferTypeVoucher)
+		WHERE c.doctype = 'POSCart' AND c.status = 'Paid' AND (o->>'offer_type' = $1 OR COALESCE(o->>'voucher', '') <> '') GROUP BY 1`, schema), OfferTypeVoucher)
 	if err != nil {
 		return nil, err
 	}
@@ -75,7 +76,7 @@ func ListVoucherOverview(tenantID, role string) ([]VoucherOverview, error) {
 	}
 	defer rows.Close()
 	out := []VoucherOverview{}
-	seesCodes := RoleSeesVoucherCodes(tenantID, role)
+	seesCodes, words := RoleSeesVoucherCodes(tenantID, role), newCouponWords(schema)
 	for rows.Next() {
 		var id, dataStr, customerName string
 		if err := rows.Scan(&id, &dataStr, &customerName); err != nil {
@@ -89,12 +90,15 @@ func ListVoucherOverview(tenantID, role string) ([]VoucherOverview, error) {
 		if !seesCodes && voucherCodePrivate(data) {
 			o.Code = MaskVoucherCode(v.Code)
 		}
-		if v.DiscountType == "Flat" {
-			o.Gives = fmt.Sprintf("%d off the bill", v.DiscountValue)
-		} else {
-			o.Gives = fmt.Sprintf("%d%% off the bill", v.DiscountValue)
+		switch v.DiscountType {
+		case voucherTypeOffer:
+			o.Gives, o.Where = words.gives(v), "At the till only"
+		case "Flat":
+			o.Gives = couponNumber(v.DiscountValue) + " off the bill"
+		default:
+			o.Gives = couponNumber(v.DiscountValue) + "% off the bill"
 			if v.MaxDiscount > 0 {
-				o.Gives += fmt.Sprintf(", up to %.0f", v.MaxDiscount)
+				o.Gives += ", up to " + couponNumber(v.MaxDiscount)
 			}
 		}
 		if v.CustomerID != "" {

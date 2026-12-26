@@ -213,6 +213,12 @@ func POSCartItemsFromQuote(quote *QuoteResult) []map[string]interface{} {
 		}
 		if l.PromotionRef != "" {
 			item["promotion_ref"] = l.PromotionRef
+			if ids := splitSKUList(l.PromotionRef); len(ids) > 1 { // 663.6: each found by its own id
+				item["promotion_refs"] = ids
+			}
+		}
+		if l.PromotionCode != "" { // 663.2
+			item["promotion_code"] = l.PromotionCode
 		}
 		if l.BillMode != "" {
 			item["bill_mode"] = l.BillMode

@@ -288,9 +288,6 @@ tr.grn-rate-diff td { background: var(--warning-soft-bg); }
 .po-strip-cell b { font-size: 14px; color: var(--text-main); font-variant-numeric: tabular-nums; }
 .po-strip-total { border-color: var(--primary-color); }
 .po-strip-total b { font-size: 18px; }
-.po-keys { flex: 0 0 auto; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; padding: 6px 0 2px; font-size: 12px; color: var(--text-muted); }
-.po-keys kbd { font: 12px Consolas, Monaco, monospace; padding: 1px 5px; border: 1px solid var(--border-color); border-bottom-width: 2px; border-radius: 4px; background: var(--panel-bg); color: var(--text-main); }
-.po-keys kbd:not(:first-child) { margin-left: 8px; }
 .po-actions { margin-left: auto; } /* the totals moved to the bottom strip (114.2) */
 
 /* 49.4.3: a till slip on the receipt roll (printSlip). Here, not in a <style>

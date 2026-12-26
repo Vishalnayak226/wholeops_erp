@@ -28,16 +28,17 @@ import (
 
 // Voucher mirrors the doctype's own JSON shape.
 type Voucher struct {
-	Code          string `json:"code"`
-	DiscountType  string `json:"discount_type"`
-	DiscountValue int    `json:"discount_value"`
-	ValidFrom     string `json:"valid_from,omitempty"`
-	ExpiryDate    string `json:"expiry_date"`
-	MaxUses       int    `json:"max_uses"`
-	UsedCount     int    `json:"used_count"`
-	CustomerID    string `json:"customer_id"`
-	Channel       string `json:"channel,omitempty"`
-	Status        string `json:"status"`
+	Code          string  `json:"code"`
+	DiscountType  string  `json:"discount_type"`
+	DiscountValue float64 `json:"discount_value"`
+	Offers        string  `json:"offers,omitempty"` // 663.2: type Offer, the offers it gives
+	ValidFrom     string  `json:"valid_from,omitempty"`
+	ExpiryDate    string  `json:"expiry_date"`
+	MaxUses       int     `json:"max_uses"`
+	UsedCount     int     `json:"used_count"`
+	CustomerID    string  `json:"customer_id"`
+	Channel       string  `json:"channel,omitempty"`
+	Status        string  `json:"status"`
 	// Ask 403 limits and scope (403.2, 397.2, 403.3); blank = no limit.
 	MaxDiscount     float64 `json:"max_discount,omitempty"`
 	MinBill         float64 `json:"min_bill,omitempty"`
@@ -60,7 +61,8 @@ func voucherFromData(data map[string]interface{}) Voucher {
 	return Voucher{
 		Code:          stringField(data, "code"),
 		DiscountType:  stringField(data, "discount_type"),
-		DiscountValue: int(numFromInterface(data["discount_value"])),
+		DiscountValue: numFromInterface(data["discount_value"]),
+		Offers:        stringField(data, "offers"),
 		ValidFrom:     stringField(data, "valid_from"),
 		ExpiryDate:    stringField(data, "expiry_date"),
 		MaxUses:       int(numFromInterface(data["max_uses"])),
@@ -118,6 +120,9 @@ func checkVoucherUsable(v Voucher, customerID, channel string) error {
 	}
 	if channel != "" && v.Channel != "" && !strings.EqualFold(v.Channel, "Any") && !strings.EqualFold(v.Channel, channel) {
 		return fmt.Errorf("coupon %q is for %s use only", v.Code, v.Channel)
+	}
+	if channel == VoucherChannelOnline && v.DiscountType == voucherTypeOffer {
+		return fmt.Errorf("coupon %q gives an offer - it is for the till", v.Code)
 	}
 	return nil
 }
@@ -297,7 +302,10 @@ func resolveTillVoucher(tenantID, customerID string, codes []string, bill tillBi
 		if err != nil {
 			continue // not a voucher either: stays "did not match"
 		}
-		if found != nil {
+		if strField(data, "discount_type") == voucherTypeOffer {
+			continue // 663.2: priced with the offers, which gave its reason
+		}
+		if found != nil || bill.CouponUsed != "" {
 			reasons[code] = "one voucher per bill"
 			continue
 		}

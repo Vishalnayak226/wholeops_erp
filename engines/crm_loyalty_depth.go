@@ -133,10 +133,7 @@ func ReserveCRMVoucher(tenantID, code, channel, refID, customerID string) (*CRMV
 	}
 	r := &CRMVoucherReservation{Code: strings.ToUpper(v.Code), Channel: channel, RefID: refID, Status: "Reserved"}
 	_ = db.DB.QueryRow(fmt.Sprintf(`SELECT id, expires_at FROM %s.crm_voucher_reservations WHERE code = $1 AND ref_id = $2`, schema), r.Code, refID).Scan(&r.ID, &r.ExpiresAt)
-	r.Discount = fmt.Sprintf("%d%% off", v.DiscountValue)
-	if v.DiscountType == "Flat" {
-		r.Discount = fmt.Sprintf("%d off", v.DiscountValue)
-	}
+	r.Discount = newCouponWords(schema).gives(v)
 	return r, nil
 }
 
@@ -259,6 +256,7 @@ func init() {
 		}
 		// 101.11.3: a friend's first bill fully returned earns nothing.
 		_, _ = db.DB.Exec(fmt.Sprintf(`UPDATE %s.crm_referrals SET status = 'Cancelled', flag_reason = 'The first bill was returned' WHERE first_bill_id = $1 AND status = 'Waiting'`, schema), bill)
+		crmTakeBackReferral(schema, bill)
 	})
 	registerCRMEventHandler(CRMEventBillPaid, crmReferralOnBill)
 	registerCRMDaily("referral rewards", crmReleaseReferrals)
@@ -317,6 +315,10 @@ type CRMReferral struct {
 	// "Rs 100 off" with its state - never the code.
 	WelcomeCoupon string `json:"welcome_coupon,omitempty"`
 	Reward        string `json:"reward,omitempty"`
+	// WelcomeCode (663.3) is the friend's coupon code, so the till that just
+	// recorded the referral can use it on this bill. Only the answer to
+	// recording one carries it; the list never does.
+	WelcomeCode string `json:"welcome_code,omitempty"`
 }
 
 // RecordCRMReferral records that a (new) customer was referred by a code.
@@ -378,6 +380,7 @@ func RecordCRMReferral(tenantID, friendID, code, actor string) (*CRMReferral, er
 	}
 	for i := range list {
 		if list[i].ID == id {
+			_ = db.DB.QueryRow(fmt.Sprintf(`SELECT v.data->>'code' FROM %[1]s.crm_referrals r JOIN %[1]s.documents v ON v.id = r.welcome_coupon_id WHERE r.id = $1`, schema), id).Scan(&list[i].WelcomeCode)
 			return &list[i], nil
 		}
 	}
@@ -389,8 +392,18 @@ func crmReferralOnBill(schema string, ev crmEvent) {
 	// Stage 49.3.2: read from the schema itself - an unresolved client id
 	// would have read the default client's window.
 	days := GetSettingIntForSchema(schema, "sales.return_window_days")
-	_, _ = db.DB.Exec(fmt.Sprintf(`UPDATE %s.crm_referrals SET first_bill_id = $2, qualifies_on = public.erp_today() + $3::int
+	atOnce := GetSettingStringForSchema(schema, SettingReferralRewardWhen) == referralRewardAtOnce
+	if atOnce {
+		days = 0
+	}
+	res, err := db.DB.Exec(fmt.Sprintf(`UPDATE %s.crm_referrals SET first_bill_id = $2, qualifies_on = public.erp_today() + $3::int
 		WHERE friend_id = $1 AND status = 'Waiting' AND first_bill_id IS NULL`, schema), ev.CustomerID, ev.RefID, days)
+	if err != nil || !atOnce {
+		return
+	}
+	if n, _ := res.RowsAffected(); n > 0 {
+		crmReleaseReferrals(schema)
+	}
 }
 
 // crmReleaseReferrals rewards referrals whose first bill passed the return
@@ -425,28 +438,96 @@ func crmReleaseReferrals(schema string) {
 		if err != nil {
 			return
 		}
-		res, err := tx.Exec(fmt.Sprintf(`UPDATE %s.crm_referrals SET status = 'Released', released_at = LOCALTIMESTAMP WHERE id = $1 AND status = 'Waiting'`, schema), d.id)
-		if err == nil {
-			n, _ := res.RowsAffected()
-			switch {
-			case n == 1 && d.points > 0:
-				_, err = tx.Exec(fmt.Sprintf(`INSERT INTO %s.loyalty_point_ledger (customer_id, transaction_type, points, reference_doctype, reference_id, expires_at)
-					VALUES ($1, 'Earn', $2, 'CRMReferral', $3, NOW() + make_interval(days => $4))`, schema), d.referrer, d.points, d.id, GetSettingIntForSchema(schema, "loyalty.point_expiry_days"))
-			case n == 1 && GetSettingStringForSchema(schema, SettingReferralRewardAs) == "coupon":
-				// 397.5: the reward is a coupon (recorded with 0 points).
-				var c *IssuedCoupon
-				c, err = crmReferralCouponTx(tx, schema, "referral_reward", d.referrer, d.id, SettingReferralRewardCoupon, SettingReferralRewardDays)
-				if err == nil && c != nil {
-					_, err = tx.Exec(fmt.Sprintf(`UPDATE %s.crm_referrals SET reward_coupon_id = $2 WHERE id = $1`, schema), d.id, c.ID)
-				}
+		full, err := crmReferralLimitReachedTx(tx, schema, d.referrer)
+		if err == nil && full {
+			_, err = tx.Exec(fmt.Sprintf(`UPDATE %s.crm_referrals SET status = 'Cancelled', flag_reason = 'The referrer has reached the limit of rewards' WHERE id = $1 AND status = 'Waiting'`, schema), d.id)
+		}
+		var res sql.Result
+		if err == nil && !full {
+			res, err = tx.Exec(fmt.Sprintf(`UPDATE %s.crm_referrals SET status = 'Released', released_at = LOCALTIMESTAMP WHERE id = $1 AND status = 'Waiting'`, schema), d.id)
+		}
+		if err == nil && !full {
+			if n, _ := res.RowsAffected(); n == 1 {
+				err = crmRewardReferrerTx(tx, schema, d.id, d.referrer, d.bill, d.points)
 			}
 		}
 		if err != nil {
 			tx.Rollback()
+			crmReferralFailed(schema, d.id, err) // it stays Waiting and is tried again
 			continue
 		}
 		_ = tx.Commit()
 	}
+}
+
+// crmRewardReferrerTx gives a referral's reward: the points fixed when it was
+// recorded, and the coupon when the reward is one (0 points) or both.
+func crmRewardReferrerTx(tx *sql.Tx, schema, id, referrer, bill string, points int) error {
+	if points > 0 {
+		if _, err := tx.Exec(fmt.Sprintf(`INSERT INTO %s.loyalty_point_ledger (customer_id, transaction_type, points, reference_doctype, reference_id, expires_at)
+			VALUES ($1, 'Earn', $2, 'CRMReferral', $3, NOW() + make_interval(days => $4))`, schema), referrer, points, id, GetSettingIntForSchema(schema, "loyalty.point_expiry_days")); err != nil {
+			return err
+		}
+	}
+	as := GetSettingStringForSchema(schema, SettingReferralRewardAs)
+	if as != referralRewardBoth && (as != "coupon" || points > 0) {
+		return nil
+	}
+	c, err := crmReferralCouponTx(tx, schema, "referral_reward", referrer, id, bill, referralRewardKeys)
+	if err != nil || c == nil {
+		return err
+	}
+	_, err = tx.Exec(fmt.Sprintf(`UPDATE %s.crm_referrals SET reward_coupon_id = $2 WHERE id = $1`, schema), id, c.ID)
+	return err
+}
+
+// crmReferralLimitReachedTx: the referrer already has the rewards the client
+// allows a customer in a month, or in all (663.10; 0 = no limit). One reward
+// for a referrer is counted at a time, so two together never pass the limit.
+func crmReferralLimitReachedTx(tx *sql.Tx, schema, referrer string) (bool, error) {
+	month, total := GetSettingIntForSchema(schema, SettingReferralLimitMonth), GetSettingIntForSchema(schema, SettingReferralLimitTotal)
+	if month <= 0 && total <= 0 {
+		return false, nil
+	}
+	if _, err := tx.Exec(`SELECT pg_advisory_xact_lock(hashtext($1))`, "referral:"+schema+":"+referrer); err != nil {
+		return false, err
+	}
+	var inMonth, inAll int
+	if err := tx.QueryRow(fmt.Sprintf(`SELECT COUNT(*) FILTER (WHERE released_at >= date_trunc('month', LOCALTIMESTAMP)), COUNT(*)
+		FROM %s.crm_referrals WHERE referrer_id = $1 AND status = 'Released'`, schema), referrer).Scan(&inMonth, &inAll); err != nil {
+		return false, err
+	}
+	return (month > 0 && inMonth >= month) || (total > 0 && inAll >= total), nil
+}
+
+// crmTakeBackReferral undoes a reward already given when the friend's first
+// bill is returned in full: points still in the balance are reversed, and the
+// unused coupon has ended with the bill (endBillCoupon).
+func crmTakeBackReferral(schema, bill string) {
+	tx, err := db.DB.Begin()
+	if err != nil {
+		return
+	}
+	defer tx.Rollback()
+	var id, referrer string
+	var points int
+	if err := tx.QueryRow(fmt.Sprintf(`UPDATE %s.crm_referrals SET status = 'Cancelled', flag_reason = 'The first bill was returned after the reward'
+		WHERE first_bill_id = $1 AND status = 'Released' RETURNING id, referrer_id, reward_points`, schema), bill).Scan(&id, &referrer, &points); err != nil {
+		return
+	}
+	if points > 0 {
+		left, err := lockedLoyaltyBalanceTx(tx, schema, referrer)
+		if err != nil {
+			return
+		}
+		if points = min(points, left); points > 0 {
+			if _, err := tx.Exec(fmt.Sprintf(`INSERT INTO %s.loyalty_point_ledger (customer_id, transaction_type, points, reference_doctype, reference_id)
+				VALUES ($1, $2, $3, 'CRMReferral', $4)`, schema), referrer, LoyaltyTxnReversal, points, id); err != nil {
+				return
+			}
+		}
+	}
+	_ = tx.Commit()
 }
 
 // ListCRMReferrals lists referrals, optionally for one customer (either side).
@@ -465,7 +546,7 @@ func ListCRMReferrals(tenantID, customerID string) ([]CRMReferral, error) {
 		return nil, err
 	}
 	defer rows.Close()
-	out := []CRMReferral{}
+	out, words := []CRMReferral{}, newCouponWords(schema)
 	for rows.Next() {
 		var r CRMReferral
 		var rel sql.NullTime
@@ -476,9 +557,13 @@ func ListCRMReferrals(tenantID, customerID string) ([]CRMReferral, error) {
 		if rel.Valid {
 			r.ReleasedAt = &rel.Time
 		}
-		r.WelcomeCoupon, r.Reward = crmReferralCouponLabel(welcome), crmReferralCouponLabel(reward)
-		if r.Reward == "" && r.RewardPoints > 0 {
-			r.Reward = fmt.Sprintf("%d points", r.RewardPoints)
+		r.WelcomeCoupon, r.Reward = crmReferralCouponLabel(words, welcome), crmReferralCouponLabel(words, reward)
+		if r.RewardPoints > 0 {
+			points := fmt.Sprintf("%d points", r.RewardPoints)
+			if r.Reward != "" { // 663.10: points and a coupon
+				points += " + " + r.Reward
+			}
+			r.Reward = points
 		}
 		out = append(out, r)
 	}

@@ -72,6 +72,8 @@ var buyingTypeEverything = map[string]string{
 	"company-budget":            "company buying only (646.6)",
 	"company-assets":            "company buying only (646.6)",
 	"company-depreciation":      "company buying only (646.6)",
+	"vendor-claims":             "from sales bills: a vendor's share of an offer (663.9)",
+	"vendor-claim-bills":        "from sales bills: a vendor's share of an offer (663.9)",
 }
 
 // buyingTypeWanted reads the filter: "trading" (blank too), "company" or "all".

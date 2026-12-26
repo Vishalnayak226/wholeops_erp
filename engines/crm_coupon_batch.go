@@ -22,6 +22,33 @@ const couponBatchMax = 500
 type CouponBatchInput struct {
 	Count int                    `json:"count"`
 	Terms map[string]interface{} `json:"terms"`
+	// 663.2: how the codes look: the words in front ("DIWALI") and how many
+	// random characters follow. Blank means C and 10.
+	Prefix string `json:"prefix"`
+	Length int    `json:"length"`
+}
+
+const (
+	couponCodeMinLength = 6
+	couponCodeMaxLength = 16
+)
+
+// couponCodeShape reads a batch's code settings.
+func couponCodeShape(in CouponBatchInput) (string, int, error) {
+	prefix, length := strings.ToUpper(strings.TrimSpace(in.Prefix)), in.Length
+	if prefix == "" {
+		prefix = "C"
+	}
+	if length == 0 {
+		length = 10
+	}
+	if len(prefix) > 12 || strings.Trim(prefix, "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-") != "" {
+		return "", 0, couponErr("prefix", "the start of the code takes up to 12 letters, digits or -")
+	}
+	if length < couponCodeMinLength || length > couponCodeMaxLength {
+		return "", 0, couponErr("length", "a code needs %d to %d random characters", couponCodeMinLength, couponCodeMaxLength)
+	}
+	return prefix, length, nil
 }
 
 // CouponPrintLine is one generated coupon, with what its printed slip shows.
@@ -64,8 +91,12 @@ func GenerateCoupons(tenantID, userID, username, role string, in CouponBatchInpu
 	if !RoleSeesVoucherCodes(tenantID, role) {
 		return nil, couponErr("count", "your role does not see full coupon codes, so it cannot print them (Settings › CRM › Roles that see full coupon codes)")
 	}
+	prefix, length, err := couponCodeShape(in)
+	if err != nil {
+		return nil, err
+	}
 	terms := couponBatchTerms(in.Terms)
-	if strField(terms, "discount_type") != "Flat" {
+	if t := strField(terms, "discount_type"); t != "Flat" && t != voucherTypeOffer {
 		terms["discount_type"] = "Percentage"
 	}
 	if numFromInterface(terms["max_uses"]) <= 0 {
@@ -74,10 +105,13 @@ func GenerateCoupons(tenantID, userID, username, role string, in CouponBatchInpu
 	if err := validateVoucherFields(terms); err != nil {
 		return nil, err
 	}
+	if err := checkCouponOffers(tenantID, terms); err != nil {
+		return nil, err
+	}
 	status := "Active"
 	approval := VoucherApprovalOn(tenantID)
 	if approval {
-		if err := voucherApproverSet(tenantID); err != nil {
+		if err := voucherApproval.approverSet(tenantID); err != nil {
 			return nil, err
 		}
 		status = "Draft"
@@ -101,7 +135,7 @@ func GenerateCoupons(tenantID, userID, username, role string, in CouponBatchInpu
 			if try == 20 {
 				return nil, fmt.Errorf("could not find a free coupon code")
 			}
-			if code, err = crmCode("C", 10); err != nil {
+			if code, err = crmCode(prefix, length); err != nil {
 				return nil, err
 			}
 			if seen[code] {
@@ -146,20 +180,15 @@ func GenerateCoupons(tenantID, userID, username, role string, in CouponBatchInpu
 		}
 	}
 	v := voucherFromData(terms)
-	out.Gives, out.Valid, out.Terms = couponSlipWords(v)
+	_, out.Valid, out.Terms = couponSlipWords(v)
+	out.Gives = newCouponWords(schema).gives(v)
 	return out, nil
 }
 
 // couponSlipWords is what a printed coupon says: what it gives, when it is
 // valid, and its conditions, in a few words each.
 func couponSlipWords(v Voucher) (gives, valid string, terms []string) {
-	gives = fmt.Sprintf("Rs %d off", v.DiscountValue)
-	if v.DiscountType == "Percentage" {
-		gives = fmt.Sprintf("%d%% off", v.DiscountValue)
-		if v.MaxDiscount > 0 {
-			gives += fmt.Sprintf(", up to Rs %.0f", v.MaxDiscount)
-		}
-	}
+	gives = couponValueWords(v.DiscountType, v.DiscountValue, v.MaxDiscount)
 	switch {
 	case v.ValidFrom != "" && v.ExpiryDate != "":
 		valid = v.ValidFrom + " to " + v.ExpiryDate
@@ -214,6 +243,7 @@ func CouponSlip(tenantID, role, docID string) (*CouponBatch, error) {
 	}
 	v := voucherFromData(data)
 	out := &CouponBatch{Batch: strField(data, "batch"), Status: status, Coupons: []CouponPrintLine{{ID: docID, Code: v.Code}}}
-	out.Gives, out.Valid, out.Terms = couponSlipWords(v)
+	_, out.Valid, out.Terms = couponSlipWords(v)
+	out.Gives = newCouponWords(schema).gives(v)
 	return out, nil
 }

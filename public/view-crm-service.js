@@ -151,16 +151,28 @@ async function crmFeedback(host, st) {
   const r = await crmApi('surveys');
   if (!r) return;
   body.innerHTML = crmTable([{ label: 'Survey', html: s => `<a href="#" data-sv="${crmEsc(s.id)}">${crmEsc(s.name)}</a><small class="crm-sub">${crmEsc(s.question)}</small>` },
-    { label: 'On', html: s => s.enabled ? crmChip('On', 'ok') : crmChip('Off', 'muted') }, { label: 'Scale', html: s => s.scale === 'nps' ? '0-10 (NPS)' : '1-5 rating' }, { label: 'By', key: 'channel' },
+    { label: 'On', html: s => crmMeta.can_manage ? `<label class="switch"><input type="checkbox" data-sv-on="${crmEsc(s.id)}"${s.enabled ? ' checked' : ''} aria-label="${crmEsc(s.name)} on"><span class="slider"></span></label>` : s.enabled ? crmChip('On', 'ok') : crmChip('Off', 'muted') }, { label: 'Scale', html: s => s.scale === 'nps' ? '0-10 (NPS)' : '1-5 rating' }, { label: 'By', key: 'channel' },
     { label: '', html: s => `<button class="action-btn" data-sum="${crmEsc(s.id)}">Results</button>` }], r.surveys,
     { empty: 'No survey yet. Journeys > Add the ready-made journeys adds "After a bill" (off until you switch it on).' });
   body.querySelectorAll('[data-sv]').forEach(a => a.addEventListener('click', (e) => { e.preventDefault(); crmGo('feedback', 'survey', { id: a.dataset.sv }); }));
+  // 671.1: one click, and only the switch is saved.
+  body.querySelectorAll('[data-sv-on]').forEach(box => box.addEventListener('change', async () => {
+    const on = box.checked;
+    box.disabled = true;
+    const s = await crmApi(`surveys/${encodeURIComponent(box.dataset.svOn)}/switch`, { method: 'POST', body: { enabled: on }, fail: 'The switch did not save.' });
+    box.disabled = false;
+    if (!s) { box.checked = !on; return; }
+    showToast(on ? 'Survey on.' : 'Survey off.', { variant: 'success' });
+  }));
   body.querySelectorAll('[data-sum]').forEach(b => b.addEventListener('click', () => crmGo('feedback', 'summary', { id: b.dataset.sum })));
 }
 
 // 288.2: referrals are their own page (crm:referrals), no longer under Feedback.
 async function crmReferrals(host, st) {
-  const body = crmFrame(host, { title: 'Referrals' });
+  if (st.page === 'rewards') return crmReferralRewards(host);
+  const settings = state.permissions.isAdmin || state.permissions.capabilities.has('admin.settings');
+  const body = crmFrame(host, { title: 'Referrals', actions: settings ? '<button class="btn btn-outline" type="button" id="rf-rewards">Rewards</button>' : '' });
+  host.querySelector('#rf-rewards')?.addEventListener('click', () => crmGo('referrals', 'rewards', {}));
   const refs = await crmApi('referrals');
   if (!refs) return;
   // 397.5: the reward is points or a coupon; a welcome coupon shows once one was given.
@@ -181,6 +193,64 @@ async function crmReferrals(host, st) {
   body.querySelectorAll('[data-rf]').forEach(b => b.addEventListener('click', async () => {
     if (await crmApi(`referrals/${encodeURIComponent(b.dataset.rf)}/decide`, { method: 'POST', body: { approve: b.dataset.ok === '1' } })) crmReferrals(host, st);
   }));
+}
+
+// 663.10: what a referral gives each side. Every box is one CRM setting, so
+// Configuration shows and saves the same values.
+async function crmReferralRewards(host) {
+  const body = crmFrame(host, { title: 'Referral rewards', back: () => crmGo('referrals'), backLabel: 'Referrals' });
+  const list = await crmApi('/api/v1/admin/settings');
+  if (!list) return;
+  const { attachOfferChips } = await loadViewModule('/view-offer-form.js');
+  const now = Object.fromEntries(list.map(s => [s.key, String(s.value ?? '')]));
+  const K = 'crm.referral_';
+  const num = (key, label, none = '') => crmField('rr-' + key, label, `<input class="form-input" type="number" min="0" step="any" id="rr-${key}" data-rr="${key}" value="${crmEsc(none && now[K + key] === '0' ? '' : now[K + key])}" placeholder="${crmEsc(none)}">`);
+  const pick = (key, label, options) => crmField('rr-' + key, label, crmSelect('rr-' + key, options, now[K + key], `data-rr="${key}"`));
+  const coupon = side => `<div class="crm-form-row" data-rr-coupon="${side}">
+      ${pick(side + '_type', 'Coupon gives', [['Flat', 'Rs off'], ['Percentage', '% off'], ['Offer', 'Offers']])}${num(side + '_coupon', 'Off', 'nothing')}${num(side + '_max', 'At most Rs', 'no limit')}
+      ${crmField(`rr-${side}_offers`, 'Offers', `<input class="form-input" id="rr-${side}_offers" data-rr="${side}_offers" value="${crmEsc(now[`${K}${side}_offers`])}">`)}
+      ${num(side + '_min_bill', 'Minimum bill Rs', 'any')}${num(side + '_days', 'Valid days')}</div>`;
+  body.innerHTML = `<form class="crm-form" id="rr-form"><h3 class="crm-section">Friend</h3>${coupon('welcome')}
+    <h3 class="crm-section">Referrer</h3><div class="crm-form-row">${pick('reward_as', 'Reward', [['points', 'Points'], ['coupon', 'Coupon'], ['both', 'Points and coupon']])}${num('reward_points', 'Points')}
+      ${pick('reward_when', 'Given', [['window', 'After the return window'], ['bill', "With the friend's first bill"]])}</div>
+    ${coupon('reward')}<div class="crm-form-row">${num('limit_month', 'Rewards a month', 'no limit')}${num('limit_total', 'Rewards in all', 'no limit')}</div>
+    <div class="crm-form-actions"><button class="btn btn-primary" type="submit">Save</button></div></form>`;
+  const box = key => body.querySelector(`[data-rr="${key}"]`);
+  const group = key => box(key).closest('.form-group');
+  attachOfferChips(box('welcome_offers'));
+  attachOfferChips(box('reward_offers'));
+  const paint = () => {
+    for (const side of ['welcome', 'reward']) {
+      const type = box(side + '_type').value;
+      group(side + '_coupon').hidden = type === 'Offer';
+      group(side + '_max').hidden = type !== 'Percentage';
+      group(side + '_offers').hidden = type !== 'Offer';
+      group(side + '_coupon').querySelector('label').textContent = type === 'Percentage' ? '% off' : 'Rs off';
+    }
+    const as = box('reward_as').value;
+    group('reward_points').hidden = as === 'coupon';
+    body.querySelector('[data-rr-coupon="reward"]').hidden = as === 'points';
+  };
+  paint();
+  body.querySelector('#rr-form').addEventListener('change', paint);
+  body.querySelector('#rr-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    for (const side of ['welcome', 'reward']) {
+      if (side === 'reward' && box('reward_as').value === 'points') continue;
+      const type = box(side + '_type').value;
+      if (type === 'Offer' && !box(side + '_offers').value.trim()) return showToast(`${side === 'welcome' ? 'Friend' : 'Referrer'}: add an offer.`, { variant: 'warning' });
+      if (type === 'Percentage' && Number(box(side + '_coupon').value) > 90) return showToast('A coupon gives at most 90%.', { variant: 'warning' });
+    }
+    const changed = {};
+    body.querySelectorAll('[data-rr]').forEach(el => {
+      const v = el.value.trim() || (el.type === 'number' ? '0' : '');
+      if (v !== now[K + el.dataset.rr]) changed[K + el.dataset.rr] = v;
+    });
+    if (!Object.keys(changed).length || await crmApi('/api/v1/admin/settings', { method: 'PUT', body: changed })) {
+      showToast('Saved.', { variant: 'success' });
+      crmGo('referrals');
+    }
+  });
 }
 
 async function crmSurveyEdit(host, id) {

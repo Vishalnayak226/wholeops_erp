@@ -106,6 +106,7 @@
       "role": "The whole frontend: one hand-written vanilla-JS single-page app, no framework and no build step. Owns routing (renderView), every screen's markup, the two dialog systems, and the shared apiFetch/showApiError error path.",
       "match": [
         "public/app.js",
+        "public/refused-lookups.test.mjs",
         "public/shell-identity.js",
         "public/shell-nav.js",
         "public/index.html",
@@ -891,8 +892,7 @@
         "engines/pos_tender_master.go",
         "engines/pos_customers.go",
         "engines/pos_b2b.go",
-        "engines/pos_offer_types.go",
-        "engines/pos_offer_lists.go",
+        "engines/pos_offer_*.go",
         "engines/pos_sales_history.go",
         "engines/pos_bill_number.go",
         "engines/pos_till_series.go",

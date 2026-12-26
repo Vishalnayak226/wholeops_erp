@@ -12,6 +12,71 @@ import (
 	"github.com/lib/pq"
 )
 
+// PendingApprovalRouting says whose step each pending approval is for one
+// viewer: My work lists what they decide, and the approvals list shows such a
+// record to a role with no Read on it (664.1). One rule for both.
+type PendingApprovalRouting struct {
+	tenantID, userID, role string
+	batch                  *inboxApprovalBatch
+	splitGuard             bool
+	covers                 map[string]bool // 73.4.9: whom the viewer covers today, read once for the page
+}
+
+// LoadPendingApprovalRouting reads the facts of every pending document at once.
+func LoadPendingApprovalRouting(tenantID, userID, role string, pending []map[string]interface{}) (*PendingApprovalRouting, error) {
+	schema, err := db.GetTenantSchema(tenantID)
+	if err != nil {
+		return nil, err
+	}
+	batch, err := loadInboxApprovalFacts(schema, userID, pending)
+	if err != nil {
+		return nil, err
+	}
+	return &PendingApprovalRouting{tenantID: tenantID, userID: userID, role: role, batch: batch,
+		splitGuard: len(pending) > 0 && GetSettingBool(tenantID, SettingApprovalSplitGuard)}, nil
+}
+
+func (p *PendingApprovalRouting) facts(doc map[string]interface{}) inboxApprovalFacts {
+	doctype, _ := doc["doctype"].(string)
+	id, _ := doc["id"].(string)
+	return p.batch.facts[inboxFactKey(doctype, id)]
+}
+
+// SentByViewer is a record the viewer created, changed or sent for this approval.
+func (p *PendingApprovalRouting) SentByViewer(doc map[string]interface{}) bool {
+	f := p.facts(doc)
+	return p.userID != "" && (f.createdBy == p.userID || f.made)
+}
+
+// RoutedToViewer is the role the record waits for, and whether the viewer may
+// take that step: their role, full access, an escalation, someone they cover
+// today, or the department they head.
+func (p *PendingApprovalRouting) RoutedToViewer(doc map[string]interface{}) (required string, routed bool) {
+	doctype, _ := doc["doctype"].(string)
+	id, _ := doc["id"].(string)
+	// Stage 49.3.5: routed at the split-adjusted amount, as submit and
+	// decide are (requiredApproverRoleForDoc); the guard is read once for
+	// the page, so with it Off this stays two queries however many items.
+	amount := DocumentBaseAmount(doc)
+	if p.splitGuard {
+		adjusted, err := splitAdjustedAmount(p.tenantID, doctype, id, amount)
+		if err != nil {
+			return "", false
+		}
+		amount = adjusted
+	}
+	required = p.batch.requiredRole(p.tenantID, doctype, doc, amount) // Stage 148.39; the slab was read once for the page
+	if HasFullAccess(p.role) || required == p.role {
+		return required, true
+	}
+	if p.covers == nil {
+		p.covers = rolesCoveredToday(p.tenantID, p.userID)
+	}
+	f := p.facts(doc)
+	return required, mayAlsoDecideWith(p.tenantID, doctype, id, doc, f.createdBy, p.userID, p.role, required,
+		&approvalCoverFacts{covers: p.covers, waitedHours: f.waitedHours, made: f.made})
+}
+
 // inboxApprovalFacts are the per-document facts the approvals part of the task
 // inbox needs: who created it, when it last changed, whether the viewer made
 // its current approval round (madeApprovalRound) and which approver slab

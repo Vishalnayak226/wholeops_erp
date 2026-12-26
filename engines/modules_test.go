@@ -163,3 +163,84 @@ func TestChannelListReachedThroughPIMOMSOrCRM(t *testing.T) {
 		}
 	}
 }
+
+// 669.3: an expense claim is filed for an Employee, so Expenses reaches the
+// staff list when HR is off (minn: Expenses on, HR off, nobody to claim for).
+// HR still answers when the client holds it; with neither, it stays closed.
+// Leave, HR's own list, keeps its owner.
+func TestEmployeeListReachedThroughHROrExpenses(t *testing.T) {
+	db.InitDB(testConnStr())
+	tenantID, schemaName := uniqueLifecycleTenant(t)
+	t.Cleanup(func() { dropLifecycleTenant(tenantID, schemaName) })
+	if _, err := ProvisionTenantSchema(tenantID, schemaName, "0.1.0-test"); err != nil {
+		t.Fatalf("ProvisionTenantSchema: %v", err)
+	}
+	listed := func() (key, group string, found bool) {
+		types, err := GetDocTypes(tenantID)
+		if err != nil {
+			t.Fatal(err)
+		}
+		for _, d := range types {
+			if d["name"] == "Employee" {
+				return d["module_key"].(string), d["module"].(string), true
+			}
+		}
+		return "", "", false
+	}
+	cases := []struct {
+		held       string
+		key, group string
+	}{
+		{"hr expenses", "hr", "HR"},
+		{"hr", "hr", "HR"},
+		{"expenses", "expenses", "HR"},
+		{"", "hr", "HR"},
+	}
+	for _, c := range cases {
+		for _, m := range []string{"hr", "expenses"} {
+			if err := SetModuleEntitlement(tenantID, m, strings.Contains(" "+c.held+" ", " "+m+" "), "u1"); err != nil {
+				t.Fatal(err)
+			}
+		}
+		key, err := ModuleForDoctype(tenantID, "Employee")
+		if err != nil || key != c.key {
+			t.Fatalf("held %q: Employee reached through %q (%v), want %q", c.held, key, err, c.key)
+		}
+		if open := RequireModules(tenantID, key) == nil; open != (c.held != "") {
+			t.Fatalf("held %q: the Employee routes open = %v", c.held, open)
+		}
+		if k, g, found := listed(); !found || k != c.key || g != c.group {
+			t.Fatalf("held %q: the list shows Employee (found %v) as %q under %q, want %q under %q", c.held, found, k, g, c.key, c.group)
+		}
+		if c.held == "expenses" {
+			if k, _ := ModuleForDoctype(tenantID, "Leave"); k != "hr" || RequireModules(tenantID, k) == nil {
+				t.Fatalf("an Expenses-only client must not reach an HR-only list: %q", k)
+			}
+		}
+		// The lists filed by module read the same rule: API keys and workflows.
+		mods, err := APIAccessModules(tenantID, RoleSuperAdmin)
+		if err != nil {
+			t.Fatal(err)
+		}
+		for _, m := range mods {
+			for _, d := range m.Doctypes {
+				if d.Doctype == "Employee" && m.Key != c.key {
+					t.Fatalf("held %q: API keys file Employee under %q, want %q", c.held, m.Key, c.key)
+				}
+			}
+		}
+		help, err := LoadWorkflowHelp(tenantID, "owner", "Super Admin", "")
+		if err != nil {
+			t.Fatal(err)
+		}
+		offered := false
+		for _, w := range help.Types {
+			if w.Doctype == "Employee" {
+				offered = w.Module == c.key
+			}
+		}
+		if offered != (c.held != "") {
+			t.Fatalf("held %q: workflows offer Employee = %v, want %v", c.held, offered, c.held != "")
+		}
+	}
+}

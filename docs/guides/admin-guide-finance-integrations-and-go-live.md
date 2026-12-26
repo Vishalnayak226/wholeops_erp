@@ -373,10 +373,8 @@ After saving, the sender shows its **Callback URL** (`…/api/v1/crm/hooks/<kind
 | Expire quotes past their valid-until date | off | on: a quote past its date expires and cannot become an order (revise it to reopen); the deal owner gets a follow-up task 3 days before, once per quote |
 | A cancelled bill's single-use code | reinstate | on a returned bill the code can be used again (or stays used) |
 | Points for a successful referral | 100 | given after the friend's first bill passes the return window |
-| Friend's welcome coupon (397.5) | Rs 0 | a friend who joins with a code gets this much off their next bill, sent on WhatsApp; 0 = none |
-| Welcome coupon valid for | 30 days | |
-| Referrer's reward | Points | *A coupon*: the referrer gets the coupon below instead of points. Fixed when the referral is recorded |
-| Referrer's coupon, valid for | Rs 0, 30 days | used when the reward is a coupon; Rs 0 = nothing |
+| Friend's welcome coupon, valid for (397.5) | Rs 0, 30 days | off the friend's next bill; 0 = none |
+| Referrer's reward, when, limits, and coupon | Points | what each choice does: [Referral rewards](admin-guide-tills-and-stock-locations.md#b301-setting-up-pos-offers) |
 | Hold code for customer holds | blank | a Hold Code (Inventory → Hold Codes): confirming a customer's hold then holds the stock; blank = a note only |
 | Automatic WhatsApp reply | blank | sent once a day per thread when no one has taken it over |
 | Privacy notice version | v1 | stamped on every consent record |
@@ -424,10 +422,11 @@ Off by default: **Settings → Sales → Brand-restricted dealers** (`sales.bran
 
 Every item below is off or inert until you set it up. Nothing changes for existing data.
 
-- **Expense limits.** **Setup -> Expense Category** holds each category with a **Limit per claim** and a **Limit by grade** table. The claimant's grade comes from the new **Grade** field on the employee. A grade limit beats the plain limit. **Settings -> expense.limit_action**: `approval` (default) saves an over-limit claim and sends it to the role in **expense.over_limit_approver_role** (default Super Admin); `refuse` blocks the save with EXP-1700.
+- **Expenses without HR (669.3).** A claim needs an employee: add staff under **Setup ▸ HR ▸ Employee** and link each user.
+- **Expense limits.** **Setup -> Expense Category** holds each category with a **Limit per claim** and a **Limit by grade** table. A grade limit (the employee's **Grade**) beats the plain limit. **Settings -> expense.limit_action**: `approval` (default) saves an over-limit claim and sends it to the role in **expense.over_limit_approver_role** (default Super Admin); `refuse` blocks the save with EXP-1700.
 - **Employee advances.** **Ctrl+K -> Staff Advance**: **Pay advance** posts Dr 1600 Staff Loans & Advances, Cr 1100 once (EXP-1702 on a second try). The report **Employee advance balance** shows advanced, settled and open per employee. **expense.net_employee_advance** (default off): when on, **Mark Paid** on a claim clears the employee's open advances, oldest first, from what the claim owes, and pays only the rest. Admin, HR and Accountant see every advance; anyone else sees only their own.
-- **Timesheets.** Set **Cost rate (per hour)** on the employee (payroll-restricted field). Approved timesheets post Dr 5450 Project Labour Cost (on the project) and Cr 5460 Project Labour Absorbed. Map other accounts with the posting event `project_labour_cost`. A timesheet for an employee with no rate cannot be sent for approval (FIN-1721). Approval is by Store Manager. A Store Manager and an Accountant see every timesheet; a Cashier sees only their own.
-- **Milestones and budget.** The project gets **Contract value**, **Estimated cost** and **Revenue method**. **Complete milestone** on a billable milestone raises one Draft sales invoice for the project, once. The report **Project budget vs actual** compares the budget lines with the ledger.
+- **Timesheets.** Set **Cost rate (per hour)** on the employee (payroll-restricted field). Approved timesheets post Dr 5450 Project Labour Cost (on the project) and Cr 5460 Project Labour Absorbed. Map other accounts with the posting event `project_labour_cost`. A timesheet for an employee with no rate cannot be sent for approval (FIN-1721). A Store Manager approves. Store Managers and Accountants see every timesheet; a Cashier sees only their own.
+- **Milestones and budget.** The project gets **Contract value**, **Estimated cost** and **Revenue method**. **Complete milestone** on a billable milestone raises one Draft sales invoice, once. The report **Project budget vs actual** compares the budget lines with the ledger.
 - **Project revenue.** **projects.revenue_recognition** (default off). The monthly run, also available as **Run revenue** for a month, books unbilled revenue (1330) or deferred revenue (2600) against 4100 for projects with a revenue method, once per project and month. Events: `project_revenue_asset`, `project_revenue_deferral`.
 - **Service SLA.** **service.sla_enabled** (default off). Hours by priority are in **service.sla_response_hours** and **service.sla_resolution_hours** (like `Low=24,Medium=8,High=4,Critical=1`), counted in service desk hours. A late open ticket is escalated once to **service.sla_escalation_to** (`user:<id>` reassigns it, `role:<name>` flags it), the event `service.ticket_escalated` is published and the audit log notes it. Bad text is refused with FIN-1725.
 

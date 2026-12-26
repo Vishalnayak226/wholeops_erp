@@ -82,8 +82,12 @@ func handlePublicActions(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Content-Type", "application/json")
 	out := []map[string]interface{}{}
 	if call != nil {
+		owner, _ := engines.OwnerStateForKey(tenantID, call.Access)
 		for _, a := range publicActions {
 			if refusal, err := engines.CheckAPIKeyModule(tenantID, call.Credential, call.Access, a.Module, a.Level == "write"); err != nil || refusal != nil {
+				continue
+			}
+			if may, err := roleMayRunRoute(tenantID, a.Pattern, owner.Role); err != nil || !may { // 664.3
 				continue
 			}
 			out = append(out, map[string]interface{}{

@@ -28187,6 +28187,433 @@
       "number": "R3108"
     },
     {
+      "id": "vendor-claims",
+      "label": "Vendor claims for offers",
+      "category": "Procurement",
+      "module_key": "procurement",
+      "columns": [
+        {
+          "key": "vendor",
+          "label": "Vendor",
+          "sensitive": false
+        },
+        {
+          "key": "offer",
+          "label": "Offer",
+          "sensitive": false
+        },
+        {
+          "key": "pays",
+          "label": "Vendor pays",
+          "sensitive": false
+        },
+        {
+          "key": "bills",
+          "label": "Bills",
+          "sensitive": false,
+          "total": true
+        },
+        {
+          "key": "pieces",
+          "label": "Pieces",
+          "sensitive": false,
+          "total": true
+        },
+        {
+          "key": "discount",
+          "label": "Discount",
+          "sensitive": false,
+          "total": true
+        },
+        {
+          "key": "gift_cost",
+          "label": "Free items at cost",
+          "sensitive": true,
+          "total": true
+        },
+        {
+          "key": "share",
+          "label": "Vendor's share",
+          "sensitive": false,
+          "total": true
+        },
+        {
+          "key": "max_claim",
+          "label": "Most they pay",
+          "sensitive": false
+        },
+        {
+          "key": "claim",
+          "label": "To claim",
+          "sensitive": false,
+          "total": true
+        }
+      ],
+      "params": [
+        {
+          "key": "from",
+          "label": "From",
+          "type": "date",
+          "required": false
+        },
+        {
+          "key": "to",
+          "label": "To",
+          "type": "date",
+          "required": false
+        },
+        {
+          "key": "vendor",
+          "label": "Vendor",
+          "type": "link",
+          "options": "Vendor",
+          "required": false
+        }
+      ],
+      "has_drill_down": false,
+      "has_control_totals": false,
+      "question": "What can we claim from vendors for their offers?",
+      "description": "Each offer a vendor pays for: what it gave in these dates less what came back, the vendor's share, and what is left to claim under the vendor's limit. Claim it with a debit note.",
+      "number": "R2071"
+    },
+    {
+      "id": "vendor-claim-bills",
+      "label": "Vendor claim bills",
+      "category": "Procurement",
+      "module_key": "procurement",
+      "columns": [
+        {
+          "key": "date",
+          "label": "Date",
+          "sensitive": false
+        },
+        {
+          "key": "bill",
+          "label": "Bill",
+          "sensitive": false
+        },
+        {
+          "key": "what",
+          "label": "What",
+          "sensitive": false
+        },
+        {
+          "key": "store",
+          "label": "Store",
+          "sensitive": false
+        },
+        {
+          "key": "vendor",
+          "label": "Vendor",
+          "sensitive": false
+        },
+        {
+          "key": "offer",
+          "label": "Offer",
+          "sensitive": false
+        },
+        {
+          "key": "pieces",
+          "label": "Pieces",
+          "sensitive": false,
+          "total": true
+        },
+        {
+          "key": "discount",
+          "label": "Discount",
+          "sensitive": false,
+          "total": true
+        },
+        {
+          "key": "gift_cost",
+          "label": "Free items at cost",
+          "sensitive": true,
+          "total": true
+        }
+      ],
+      "params": [
+        {
+          "key": "from",
+          "label": "From",
+          "type": "date",
+          "required": false
+        },
+        {
+          "key": "to",
+          "label": "To",
+          "type": "date",
+          "required": false
+        },
+        {
+          "key": "vendor",
+          "label": "Vendor",
+          "type": "link",
+          "options": "Vendor",
+          "required": false
+        }
+      ],
+      "has_drill_down": false,
+      "has_control_totals": false,
+      "question": "Which bills are behind a vendor claim?",
+      "description": "Every bill and return with an offer a vendor pays for, to send with the claim: the pieces, the discount and the free items at cost.",
+      "number": "R2072"
+    },
+    {
+      "id": "offer-results",
+      "label": "Offer results",
+      "category": "Sales",
+      "module_key": "sales",
+      "columns": [
+        {
+          "key": "offer",
+          "label": "Offer",
+          "sensitive": false
+        },
+        {
+          "key": "type",
+          "label": "Type",
+          "sensitive": false
+        },
+        {
+          "key": "status",
+          "label": "Status",
+          "sensitive": false
+        },
+        {
+          "key": "store",
+          "label": "Store",
+          "sensitive": false
+        },
+        {
+          "key": "bills",
+          "label": "Bills",
+          "sensitive": false
+        },
+        {
+          "key": "customers",
+          "label": "Customers",
+          "sensitive": false
+        },
+        {
+          "key": "discount",
+          "label": "Discount",
+          "sensitive": false,
+          "total": true
+        },
+        {
+          "key": "free_items",
+          "label": "Free items",
+          "sensitive": false,
+          "total": true
+        },
+        {
+          "key": "sales",
+          "label": "Sales on those bills",
+          "sensitive": false
+        },
+        {
+          "key": "returned",
+          "label": "Returned",
+          "sensitive": false
+        },
+        {
+          "key": "discount_pct",
+          "label": "Discount %",
+          "sensitive": false
+        },
+        {
+          "key": "cost",
+          "label": "Cost",
+          "sensitive": true
+        },
+        {
+          "key": "margin",
+          "label": "Margin",
+          "sensitive": true
+        },
+        {
+          "key": "budget",
+          "label": "Budget",
+          "sensitive": false
+        },
+        {
+          "key": "budget_left",
+          "label": "Budget left",
+          "sensitive": false
+        }
+      ],
+      "params": [
+        {
+          "key": "from",
+          "label": "From",
+          "type": "date",
+          "required": false
+        },
+        {
+          "key": "to",
+          "label": "To",
+          "type": "date",
+          "required": false
+        }
+      ],
+      "has_drill_down": false,
+      "has_control_totals": false,
+      "question": "Which offers work?",
+      "description": "Each offer in each store: the bills it was on, what it took off, what those bills sold, came back and left as margin, and the budget still unspent. A bill with two offers is in both rows, so only the discount adds up.",
+      "number": "R1040"
+    },
+    {
+      "id": "coupons-by-batch",
+      "label": "Coupons by batch",
+      "category": "CRM",
+      "module_key": "crm_loyalty",
+      "columns": [
+        {
+          "key": "made",
+          "label": "Made",
+          "sensitive": false
+        },
+        {
+          "key": "batch",
+          "label": "Batch or code",
+          "sensitive": false
+        },
+        {
+          "key": "gives",
+          "label": "Gives",
+          "sensitive": false
+        },
+        {
+          "key": "expires",
+          "label": "Expires",
+          "sensitive": false
+        },
+        {
+          "key": "coupons",
+          "label": "Coupons",
+          "sensitive": false,
+          "total": true
+        },
+        {
+          "key": "used",
+          "label": "Used",
+          "sensitive": false,
+          "total": true
+        },
+        {
+          "key": "used_pct",
+          "label": "Used %",
+          "sensitive": false
+        },
+        {
+          "key": "uses",
+          "label": "Times used",
+          "sensitive": false,
+          "total": true
+        },
+        {
+          "key": "live",
+          "label": "Live, unused",
+          "sensitive": false,
+          "total": true
+        },
+        {
+          "key": "expired",
+          "label": "Ran out unused",
+          "sensitive": false,
+          "total": true
+        },
+        {
+          "key": "off",
+          "label": "Not active",
+          "sensitive": false,
+          "total": true
+        },
+        {
+          "key": "discount",
+          "label": "Discount at the till",
+          "sensitive": false,
+          "total": true
+        },
+        {
+          "key": "sales",
+          "label": "Sales on those bills",
+          "sensitive": false
+        }
+      ],
+      "params": [
+        {
+          "key": "from",
+          "label": "From",
+          "type": "date",
+          "required": false
+        },
+        {
+          "key": "to",
+          "label": "To",
+          "type": "date",
+          "required": false
+        }
+      ],
+      "has_drill_down": false,
+      "has_control_totals": false,
+      "question": "How many coupons came back?",
+      "description": "Each batch of coupons, and each coupon made by itself: how many were given out, used, still live and ran out unused, and what they took off at the till. The dates are when the coupons were made.",
+      "number": "R6083"
+    },
+    {
+      "id": "referral-steps",
+      "label": "Referral steps",
+      "category": "CRM",
+      "module_key": "crm_loyalty",
+      "columns": [
+        {
+          "key": "step",
+          "label": "Step",
+          "sensitive": false
+        },
+        {
+          "key": "count",
+          "label": "How many",
+          "sensitive": false
+        },
+        {
+          "key": "pct",
+          "label": "% of friends",
+          "sensitive": false
+        },
+        {
+          "key": "sales",
+          "label": "Sales",
+          "sensitive": false
+        },
+        {
+          "key": "discount",
+          "label": "Discount",
+          "sensitive": false
+        }
+      ],
+      "params": [
+        {
+          "key": "from",
+          "label": "From",
+          "type": "date",
+          "required": false
+        },
+        {
+          "key": "to",
+          "label": "To",
+          "type": "date",
+          "required": false
+        }
+      ],
+      "has_drill_down": false,
+      "has_control_totals": false,
+      "question": "Do referrals bring customers?",
+      "description": "The friends referred in these dates, step by step: how many joined, bought, earned the referrer a reward and used their coupons, and what they spent.",
+      "number": "R6084"
+    },
+    {
       "id": "pos-sale-reconciliation",
       "label": "POS Sale Reconciliation",
       "category": "Finance",

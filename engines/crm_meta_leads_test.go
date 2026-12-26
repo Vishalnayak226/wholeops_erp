@@ -98,6 +98,7 @@ func metaFakeLead(id, name, phone, email string, consent bool, extra map[string]
 
 func TestMetaLeadFormsBecomeCRMLeads(t *testing.T) {
 	e := newCRMTestEnv(t)
+	e.strictOwners()
 	if !metaTablesReady(e.schema) {
 		t.Skip("the 486.1 / 486.4 migrations are not applied to this database")
 	}

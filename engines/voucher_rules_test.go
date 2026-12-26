@@ -74,7 +74,7 @@ func TestVoucherRulesPure(t *testing.T) {
 		{Voucher{Code: "F", DiscountType: "Flat", DiscountValue: 500}, 20000, 20000},
 	} {
 		if got, err := voucherAmountPaise(c.v, c.base); err != nil || got != c.want {
-			t.Errorf("%s %d on %d paise = %d, %v; want %d", c.v.DiscountType, c.v.DiscountValue, c.base, got, err, c.want)
+			t.Errorf("%s %v on %d paise = %d, %v; want %d", c.v.DiscountType, c.v.DiscountValue, c.base, got, err, c.want)
 		}
 	}
 	if _, err := voucherAmountPaise(Voucher{Code: "X", DiscountType: "Free"}, 100); err == nil {
@@ -220,26 +220,26 @@ func TestVoucherRulesTenant(t *testing.T) {
 	if err := SetSetting(tenantID, SettingVoucherApproval, "true", "test"); err != nil {
 		t.Fatalf("turn approval on: %v", err)
 	}
-	if _, err := PrepareVoucherSave(tenantID, true, "", nil, map[string]interface{}{"code": "NEW1"}); verr(err).SubFor != "status" {
+	if _, err := PrepareTermsSave(tenantID, "Voucher", true, "", nil, map[string]interface{}{"code": "NEW1"}); verr(err).SubFor != "status" {
 		t.Errorf("approval on with no Voucher rule: %v", err)
 	}
 	if _, err := db.DB.Exec(fmt.Sprintf(`INSERT INTO %s.approval_rules (doctype, min_amount, required_role) VALUES ('Voucher', 0, $1)`, schemaName), RoleStoreManager); err != nil {
 		t.Fatalf("approval rule: %v", err)
 	}
 	created := map[string]interface{}{"code": "NEW1", "status": "Active"}
-	if submit, err := PrepareVoucherSave(tenantID, true, "", nil, created); err != nil || !submit || created["status"] != "Draft" {
+	if submit, err := PrepareTermsSave(tenantID, "Voucher", true, "", nil, created); err != nil || !submit || created["status"] != "Draft" {
 		t.Errorf("a new coupon waits as Draft: %v %v %v", submit, err, created["status"])
 	}
 	live := map[string]interface{}{"code": "LIVE", "discount_type": "Flat", "discount_value": 100.0, "max_uses": 5.0}
 	changed := map[string]interface{}{"code": "LIVE", "discount_type": "Flat", "discount_value": 150.0, "max_uses": 5.0, "status": "Active"}
-	if submit, err := PrepareVoucherSave(tenantID, false, "Active", live, changed); err != nil || !submit || changed["status"] != "Draft" || changed["approval_note"] != "Discount 100 → 150" {
+	if submit, err := PrepareTermsSave(tenantID, "Voucher", false, "Active", live, changed); err != nil || !submit || changed["status"] != "Draft" || changed["approval_note"] != "Discount 100 → 150" {
 		t.Errorf("a live coupon's new discount goes back for approval: %v %v %v", submit, err, changed)
 	}
 	same := map[string]interface{}{"code": "LIVE", "discount_type": "Flat", "discount_value": 100.0, "max_uses": 5.0, "status": "Paused"}
-	if submit, err := PrepareVoucherSave(tenantID, false, "Active", live, same); err != nil || submit || same["status"] != "Paused" {
+	if submit, err := PrepareTermsSave(tenantID, "Voucher", false, "Active", live, same); err != nil || submit || same["status"] != "Paused" {
 		t.Errorf("pausing without a term change needs no approval: %v %v %v", submit, err, same)
 	}
-	if _, err := PrepareVoucherSave(tenantID, false, "Pending Approval", live, changed); verr(err).SubFor != "status" {
+	if _, err := PrepareTermsSave(tenantID, "Voucher", false, "Pending Approval", live, changed); verr(err).SubFor != "status" {
 		t.Errorf("a coupon waiting for approval cannot change: %v", err)
 	}
 	held, err := GenerateCoupons(tenantID, "u1", "manager", RoleStoreManager, CouponBatchInput{Count: 2, Terms: terms})

@@ -1,10 +1,11 @@
-// The record right each action route needs. A route that opens a record by its
+// The record right each route needs. A route that opens a record by its
 // own URL (/api/v1/doc/...) asks the role for that record type; a route that
 // does one step of the work (approve a refund, map a SKU, move a bin) used to
 // ask only that someone was signed in, unless its handler remembered to. The
 // middleware reads this table for every request, straight after
 // routeAllowed, so the rule sits in one place and a screen that hides a button
-// is never the only thing in the way (item 660.11).
+// is never the only thing in the way (item 660.11). The reads joined it with
+// item 664.1: a screen a role cannot open was hidden, but its lists answered.
 package server
 
 import (
@@ -36,6 +37,42 @@ var (
 	// chargeRights: a warehouse client's charges, which end in an invoice.
 	chargeRights = []string{"CapturedCharge:create", "CapturedCharge:update", "right:finance.post"}
 	mediaRights  = []string{"ProductMedia:update"}
+)
+
+// The same for reading (item 664.1).
+var (
+	// settingsReads: the client's own set-up.
+	settingsReads = []string{"right:admin.settings"}
+	// logReads: what ran, for everyone.
+	logReads = []string{"right:audit.logs"}
+	// stockReads: stock on hand by item.
+	stockReads = []string{"Item:read", "DeliveryChallan:read"}
+	// tillReads: what a till, its bills and its customers show.
+	tillReads = []string{"POSCart:read", "POSSession:read", "SalesOrder:read"}
+	// loyaltyReads: points, vouchers and campaigns.
+	loyaltyReads = []string{"LoyaltyPointAdjustment:read", "Voucher:read", "POSCart:read"}
+	// orderReads: an order and the queues it moves through.
+	orderReads = []string{"SalesOrder:read"}
+	// packReads: packing and picking an order.
+	packReads = []string{"FulfillmentTask:read", "ShippingPackage:read", "SalesOrder:read"}
+	// shipReads: courier rates and labels.
+	shipReads = []string{"LogisticsBooking:read", "FulfillmentTask:read", "ShippingPackage:read"}
+	// channelReads: a marketplace or web shop, its listings and its feeds.
+	channelReads = []string{"Channel:read"}
+	// binReads: what lies in a bin and where to put more.
+	binReads = []string{"Bin:read", "WarehouseTask:read", "Item:read"}
+	// refillReads: bins to refill.
+	refillReads = []string{"BinReplenishmentRule:read", "Bin:read", "WarehouseTask:read"}
+	// countReads: cycle counts.
+	countReads = []string{"CycleCountLine:read", "CycleClass:read"}
+	// periodReads: accounting periods and their close.
+	periodReads = []string{"right:finance.statements", "right:finance.post", "PeriodCloseRequest:read", "PeriodCloseTaskRule:read"}
+	// setOffReads: set-off between a customer and a vendor.
+	setOffReads = []string{"SetOffVoucher:read", "right:finance.statements", "right:finance.post"}
+	// contentReads: product content and the feeds built from it.
+	contentReads = []string{"ProductMedia:read", "ProductContent:read", "ProductFamily:read"}
+	// aiPhotoReads: photo drafts.
+	aiPhotoReads = []string{"ProductMedia:read", "right:admin.ai_photos"}
 )
 
 // routeRecordRights is keyed by the pattern in routes.go. Each entry is
@@ -225,11 +262,152 @@ var routeRecordRights = map[string][]string{
 	"POST /api/v1/wms/hold/place":                 {"Hold:create", "Bin:update"},
 	"POST /api/v1/wms/facility/copy":              {"Bin:create"},
 	"POST /api/v1/wms/owner/assign-warehouse":     {"Bin:update"},
+
+	// Reads (664.1): a list or a page asks for one of the records it shows.
+	"GET /api/v1/setup/path/{step}/history":                            settingsReads,
+	"GET /api/v1/unicommerce/credentials":                              settingsReads,
+	"GET /api/v1/pinelabs/credentials":                                 settingsReads,
+	"GET /api/v1/clevertap/credentials":                                settingsReads,
+	"GET /api/v1/print/agent/log":                                      logReads,
+	"GET /api/v1/print/qz/log":                                         logReads,
+	"GET /api/v1/integration/logs":                                     logReads,
+	"GET /api/v1/clevertap/logs":                                       logReads,
+	"GET /api/v1/stock-locations/balance":                              {"right:admin.stock_locations", "StockMove:read", "InventoryAdjustment:read"},
+	"GET /api/v1/inventory/stock":                                      stockReads,
+	"GET /api/v1/reports/current-stock":                                stockReads,
+	"GET /api/v1/optimization/replenishment-suggestions":               {"Item:read"},
+	"GET /api/v1/wms/owner-availability":                               {"Item:read"},
+	"GET /api/v1/inventory/consumption/book":                           {"MaterialIssue:read", "Item:read"},
+	"GET /api/v1/pos/advances":                                         tillReads,
+	"GET /api/v1/pos/tenders":                                          tillReads,
+	"GET /api/v1/pos/salesmen":                                         tillReads,
+	"GET /api/v1/pos/bills":                                            tillReads,
+	"GET /api/v1/pos/sales-history":                                    tillReads,
+	"GET /api/v1/pos/lost-sales/offer":                                 tillReads,
+	"GET /api/v1/pos/bulk-bills/check/{id}":                            tillReads,
+	"GET /api/v1/pos/loyalty/redemption/status":                        tillReads,
+	"GET /api/v1/pos/customer-context":                                 tillReads,
+	"GET /api/v1/pos/bought-together":                                  tillReads,
+	"GET /api/v1/pos/session/summary":                                  tillReads,
+	"GET /api/v1/pos/held-bills":                                       tillReads,
+	"GET /api/v1/pos/bills/{id}/correction":                            tillReads,
+	"GET /api/v1/pos/returns/{id}/correction":                          tillReads,
+	"GET /api/v1/returns/eligibility":                                  {"POSCart:read", "POSSession:read", "SalesOrder:read", "ReturnRequest:read"},
+	"GET /api/v1/sales/custom-orders/choices":                          {"CustomOrderRule:read", "CustomOrderQuote:read", "POSCart:read", "POSSession:read", "SalesOrder:read"},
+	"GET /api/v1/pricing/flags":                                        {"PriceListVersion:read"},
+	"GET /api/v1/loyalty/vouchers":                                     loyaltyReads,
+	"GET /api/v1/loyalty/campaigns":                                    loyaltyReads,
+	"GET /api/v1/loyalty/ledger":                                       loyaltyReads,
+	"GET /api/v1/oms/orders":                                           orderReads,
+	"GET /api/v1/oms/orders/search":                                    orderReads,
+	"GET /api/v1/oms/orders/{id}":                                      orderReads,
+	"GET /api/v1/oms/queues":                                           orderReads,
+	"GET /api/v1/oms/queues/{queue}":                                   orderReads,
+	"GET /api/v1/optimization/sla-breaches":                            orderReads,
+	"GET /api/v1/unicommerce/orders":                                   orderReads,
+	"GET /api/v1/oms/pick-queue":                                       packReads,
+	"GET /api/v1/oms/shipping-packages":                                packReads,
+	"GET /api/v1/wms/packing-validation":                               packReads,
+	"GET /api/v1/wms/pack-template/resolve":                            packReads,
+	"GET /api/v1/oms/gate-passes":                                      {"GatePass:read"},
+	"GET /api/v1/marketplace/logistics/serviceability":                 shipReads,
+	"GET /api/v1/marketplace/logistics/label":                          shipReads,
+	"GET /api/v1/marketplace/couriers/rates":                           shipReads,
+	"GET /api/v1/marketplace/logistics/label.pdf":                      shipReads,
+	"GET /api/v1/marketplace/sku-mappings":                             {"Channel:read", "SalesOrder:read"},
+	"GET /api/v1/marketplace/sku-exceptions":                           {"Channel:read", "SalesOrder:read"},
+	"GET /api/v1/marketplace/connectors":                               channelReads,
+	"GET /api/v1/marketplace/connectors/health":                        channelReads,
+	"GET /api/v1/marketplace/channels/{channel}/listings":              channelReads,
+	"GET /api/v1/marketplace/channels/{channel}/listings/link-preview": channelReads,
+	"GET /api/v1/oms/online-selling":                                   channelReads,
+	"GET /api/v1/oms/channels-dashboard":                               channelReads,
+	"GET /api/v1/oms/channels-dashboard/{channel}/drift":               channelReads,
+	"GET /api/v1/marketplace/channels/{channel}/file-profile":          channelReads,
+	"GET /api/v1/marketplace/channels/{channel}/stock-sheet":           channelReads,
+	"GET /api/v1/marketplace/channels/{channel}/dispatch-sheet":        channelReads,
+	"GET /api/v1/shopify/{channel}":                                    channelReads,
+	"GET /api/v1/shopify/{channel}/links":                              channelReads,
+	"GET /api/v1/shopify/{channel}/mismatch":                           channelReads,
+	"GET /api/v1/unicommerce/inventory-syncs":                          channelReads,
+	"GET /api/v1/pim/listing-drift":                                    channelReads,
+	"GET /api/v1/pim/publish-preview":                                  channelReads,
+	"GET /api/v1/pim/publish/{jobID}":                                  {"Channel:read", "ProductMedia:read", "ProductContent:read", "ProductFamily:read", "Item:read"},
+	"GET /api/v1/pim/publish-log":                                      {"ProductMedia:read", "ProductContent:read", "ProductFamily:read", "Channel:read"},
+	"GET /api/v1/oms/bundles/{sku}/availability":                       {"ProductBundle:read", "SalesOrder:read"},
+	"GET /api/v1/wms/pick-list":                                        {"FulfillmentTask:read", "ShippingPackage:read", "Bin:read", "WarehouseTask:read", "Wave:read"},
+	"GET /api/v1/wms/lpn/contents":                                     {"LPN:read", "WarehouseTask:read"},
+	"GET /api/v1/wms/bin-contents":                                     binReads,
+	"GET /api/v1/wms/putaway/suggest-bin":                              binReads,
+	"GET /api/v1/wms/batch/allocation-preview":                         binReads,
+	"GET /api/v1/wms/bin-replenishment/suggestions":                    refillReads,
+	"GET /api/v1/wms/bin-replenishment/demand-driven":                  refillReads,
+	"GET /api/v1/wms/bin-replenishment/wave":                           refillReads,
+	"GET /api/v1/wms/bin-replenishment/dynamic-pickface":               refillReads,
+	"GET /api/v1/wms/wave/pick-list":                                   {"Wave:read", "FulfillmentTask:read", "ShippingPackage:read"},
+	"GET /api/v1/wms/wave/monitor":                                     {"Wave:read", "FulfillmentTask:read", "ShippingPackage:read"},
+	"GET /api/v1/wms/cycle-count/abc-plan":                             countReads,
+	"GET /api/v1/wms/cycle-count/session":                              countReads,
+	"GET /api/v1/wms/cycle-count/plan":                                 countReads,
+	"GET /api/v1/wms/cockpit":                                          {"WarehouseTask:read", "FulfillmentTask:read", "ShippingPackage:read"},
+	"GET /api/v1/wms/sortation/slots":                                  {"SortSlot:read"},
+	"GET /api/v1/wms/loading/bol":                                      {"LoadingTask:read"},
+	"GET /api/v1/wms/facility/children":                                {"Location:read"},
+	"GET /api/v1/wms/facility/descendants":                             {"Location:read"},
+	"GET /api/v1/wms/owner/mixed-locations":                            {"Bin:read", "WarehouseTask:read"},
+	"GET /api/v1/wms/labor/plan":                                       {"LaborOperation:read", "LaborStandard:read"},
+	"GET /api/v1/wms/billing/charges":                                  {"CapturedCharge:read", "right:finance.statements", "right:finance.post"},
+	"GET /api/v1/wms/billing/storage":                                  {"CapturedCharge:read", "right:finance.statements", "right:finance.post"},
+	"GET /api/v1/finance/periods":                                      periodReads,
+	"GET /api/v1/finance/periods/{id}/close-checklist":                 periodReads,
+	"GET /api/v1/finance/periods/{id}/close-board":                     periodReads,
+	"GET /api/v1/finance/gstr1-filed":                                  {"right:finance.statements", "right:finance.post"},
+	"GET /api/v1/finance/fx-revaluation":                               {"right:finance.statements", "right:finance.post"},
+	"GET /api/v1/finance/set-off/suggestions":                          {"PartyPair:read", "SetOffVoucher:read", "right:finance.statements", "right:finance.post"},
+	"GET /api/v1/finance/set-off/pairs/{id}/balances":                  setOffReads,
+	"GET /api/v1/finance/set-off/{id}/statement":                       setOffReads,
+	"GET /api/v1/finance/bank-reconciliation/workbench":                {"BankStatementLine:read", "BankAccount:read", "right:finance.statements", "right:finance.post"},
+	"GET /api/v1/finance/bank-reconciliation/lines/{id}/candidates":    {"BankStatementLine:read", "BankAccount:read", "right:finance.statements", "right:finance.post"},
+	"GET /api/v1/finance/payment-proposal/{id}/payment-file":           {"PaymentProposal:update", "right:finance.post"},
+	"GET /api/v1/finance/payment-proposal/{id}/utrs":                   {"PaymentProposal:read", "right:finance.statements", "right:finance.post"},
+	"GET /api/v1/finance/tds/due":                                      {"VendorInvoice:read", "TDSDeposit:read", "TDSCertificate:read", "right:finance.statements", "right:finance.post"},
+	"GET /api/v1/finance/tds/certificates":                             {"VendorInvoice:read", "TDSDeposit:read", "TDSCertificate:read", "right:finance.statements", "right:finance.post"},
+	"GET /api/v1/finance/tally-opening":                                {"TallyOpening:read", "JournalVoucher:read", "right:finance.statements", "right:finance.post"},
+	"GET /api/v1/procurement/expense-bills":                            {"VendorInvoice:read", "right:finance.statements", "right:finance.post"},
+	"GET /api/v1/crm/readiness":                                        {"Campaign:read"},
+	"GET /api/v1/service/desk":                                         {"ServiceTicket:read"},
+	"GET /api/v1/service/contracts/{id}":                               {"ServiceContract:read"},
+	"GET /api/v1/projects/{id}/ledger":                                 {"Project:read"},
+	"GET /api/v1/quality/aql-plan":                                     {"QualityInspection:read", "InspectionPlan:read", "InspectionLot:read"},
+	"GET /api/v1/rfq/quotes":                                           {"RFQ:read", "VendorQuote:read"},
+	"GET /api/v1/stickers/history":                                     {"Item:read", "StickerTemplate:read", "GRN:read"},
+	"GET /api/v1/hr/appraisal-cycles/{id}/rating-spread":               {"AppraisalCycle:read", "Appraisal:update"},
+	"GET /api/v1/manufacturing/material-plan":                          {"ProductionOrder:read"},
+	"GET /api/v1/procurement/contract/{id}/summary":                    {"PurchaseOrder:read", "PurchaseContract:read"},
+	"GET /api/v1/procurement/service-entry/po/{id}":                    {"ServiceEntrySheet:read", "PurchaseOrder:read"},
+	"GET /api/v1/pim/completeness/{itemCode}":                          {"ProductMedia:read", "ProductContent:read", "ProductFamily:read", "Item:read"},
+	"GET /api/v1/pim/dashboard":                                        contentReads,
+	"GET /api/v1/pim/reports/{name}":                                   contentReads,
+	"GET /api/v1/pim/workbench":                                        contentReads,
+	"GET /api/v1/pim/content-assist/{itemCode}":                        contentReads,
+	"GET /api/v1/pim/content-assist-shapes":                            contentReads,
+	"GET /api/v1/pim/search-feed.csv":                                  contentReads,
+	"GET /api/v1/pim/content/{id}/versions":                            contentReads,
+	"GET /api/v1/pim/media":                                            contentReads,
+	"GET /api/v1/pim/media/{id}/file":                                  contentReads,
+	"GET /api/v1/pim/media/transform-presets":                          contentReads,
+	"GET /api/v1/pim/media/{id}/transform/{preset}":                    contentReads,
+	"GET /api/v1/pim/media/search":                                     contentReads,
+	"GET /api/v1/pim/markdown-calendar":                                {"MarkdownPlan:read"},
+	"GET /api/v1/pim/ai-photos/status":                                 {"Item:read", "ProductMedia:read", "ProductContent:read", "ProductFamily:read", "right:admin.ai_photos"},
+	"GET /api/v1/pim/ai-photos/runs/{id}":                              {"Item:read", "ProductMedia:read", "ProductContent:read", "ProductFamily:read", "right:admin.ai_photos"},
+	"GET /api/v1/pim/ai-photos/usage":                                  aiPhotoReads,
+	"GET /api/v1/pinelabs/transactions":                                {"POSCart:update", "right:finance.statements"},
 }
 
 // roleMayRunRoute reports whether the role holds a record right the route
-// needs. A route with no row passes: it is a read, a person's own record, or
-// it checks in its own handler (TestEveryActionRouteAsksForARight).
+// needs. A route with no row passes: it is a person's own record, it shows no
+// record, or it checks in its own handler (TestEveryActionRouteAsksForARight).
 func roleMayRunRoute(tenantID, pattern, role string) (bool, error) {
 	needs := routeRecordRights[pattern]
 	if len(needs) == 0 || engines.HasFullAccess(role) || engines.RoleMayCallRoute(tenantID, role, pattern) {

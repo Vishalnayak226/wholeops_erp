@@ -155,7 +155,11 @@ func handleEInvoiceDocumentAction(w http.ResponseWriter, r *http.Request) {
 // invoices or credit notes, one call per screen; with ?id=, that document's,
 // with its signed QR, for its print.
 func handleEInvoiceBadges(w http.ResponseWriter, r *http.Request) {
-	badges, err := engines.EInvoiceBadges(r.Header.Get("Resolved-Tenant-ID"), r.PathValue("doctype"), strings.TrimSpace(r.URL.Query().Get("id")))
+	doctype := r.PathValue("doctype")
+	if !requireDoctypeAction(w, r, doctype, "read") { // 664.1
+		return
+	}
+	badges, err := engines.EInvoiceBadges(r.Header.Get("Resolved-Tenant-ID"), doctype, strings.TrimSpace(r.URL.Query().Get("id")))
 	if err != nil {
 		writeEngineError(w, r, err, http.StatusInternalServerError)
 		return

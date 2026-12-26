@@ -881,6 +881,7 @@ func TestCRMHoldoutSameInSQLAndGo(t *testing.T) {
 
 func TestCRMCampaignEndToEnd(t *testing.T) {
 	e := newCRMTestEnv(t)
+	e.strictOwners("maker", "checker")
 	e.mockSender(CRMChannelSMS, "accept")
 	tpl := e.template(CRMChannelSMS, CRMPurposeMarketing, "{{customer.first_name|Hi}}, 10% off this weekend. Code {{voucher.code}}.")
 	var allow []string

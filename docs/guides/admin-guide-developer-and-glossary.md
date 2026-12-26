@@ -192,7 +192,7 @@ The watch runs every 15 minutes on the server that runs scheduled jobs.
 
 **Actions and reports.**
 
-- A key with the module can run a short, reviewed list of screen actions through `POST /api/public/v1/actions/{module}/{action}`, as its owner. `GET /api/public/v1/actions` lists the ones it can run.
+- A key with the module can run a short, reviewed list of screen actions through `POST /api/public/v1/actions/{module}/{action}`, as its owner. `GET /api/public/v1/actions` lists the ones it can run. An action the owner's own role may not do is refused and left off that list (664.3).
 - Today the list holds:
   - OMS: `order-hold`, `order-release-hold`, `order-cancel` and `order-release-to-fulfillment`.
   - Inventory: `piece-hold-place` and `piece-hold-release`.

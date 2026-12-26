@@ -486,6 +486,7 @@ async function openHelpDrawer(screenID) {
       <div class="modal-body" id="kb-drawer-body"><p class="text-muted">Loading&hellip;</p></div>
       <div class="modal-footer">
         <a class="btn btn-outline kb-drawer-full" href="${escapeHTMLText(fullHref)}">Open the full Knowledge Center</a>
+        <button type="button" class="btn btn-outline" data-kb-keys>Keyboard shortcuts</button>
         <button type="button" class="btn btn-secondary">Close</button>
       </div>
     </div>`;
@@ -496,6 +497,11 @@ async function openHelpDrawer(screenID) {
   };
   drawer.querySelector('.modal-close').addEventListener('click', close);
   drawer.querySelector('.btn-secondary').addEventListener('click', close);
+  // 673.1: the ? card's keys from here too, so no screen prints them under its lines.
+  drawer.querySelector('[data-kb-keys]').addEventListener('click', async () => {
+    close();
+    (await loadViewModule('./shortcuts.js')).openShortcutKeys();
+  });
   drawer.addEventListener('keydown', e => { if (e.key === 'Escape') { e.stopPropagation(); close(); } });
   drawer.querySelector('.modal-close').focus();
   // Every /help link in the dialog - the button, "Also for this screen", a

@@ -113,6 +113,15 @@ Your company's own report catalog — the two report spreadsheets the ERP was se
 
 Advice that was refused, or turned out wrong, for the same item and store is listed after the rest, with *Refused or wrong* and the number of times. Urgent reorders keep their place.
 
+### 9.1b-2 Offers, coupons and referrals (663)
+
+| Report | Under | Answers |
+|---|---|---|
+| **Offer results** | Sales | What each offer gave, on how many bills, and what those bills sold |
+| **Coupons by batch** | CRM | Of the coupons made together, how many were used, and what they gave and brought in |
+| **Referral steps** | CRM | How many friends came, bought and earned their referrer a reward |
+| **Vendor claims for offers**, **Vendor claim bills** | Procurement | What to claim from a supplier who pays for an offer (User Guide §6.5a) |
+
 ### 9.1c Where work waits (661.1)
 
 **Reports → Admin → Where work waits** shows, for every module, how long records stay in each step and what is stuck there now. The step with the most waiting is on top.

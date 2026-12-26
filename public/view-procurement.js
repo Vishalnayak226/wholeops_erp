@@ -1040,9 +1040,8 @@ function renderPOComposer(panel) {
         <tbody id="po-lines-body"></tbody>
       </table>
     </div>
-    <!-- Stage 114.2: the totals under the lines, then the keys. -->
+    <!-- Stage 114.2: the totals under the lines. 673.1: the keys are in the ? card. -->
     <div id="po-totals" class="po-totals-strip"></div>
-    <div class="po-keys"><kbd>Tab</kbd> next box <kbd>Enter</kbd> confirm / add <kbd>Esc</kbd> close a list <kbd>Ctrl+D</kbd> add the item or design <kbd>Alt+R</kbd> reset (top bar)</div>
   `;
   // Stage 114.2 keys, while this page is open. Replaced on every render, so a
   // module reloaded by Reset never leaves an old handler behind.

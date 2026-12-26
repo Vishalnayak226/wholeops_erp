@@ -54,47 +54,6 @@ func posSellabilityGate(tenantID, cartNumber, location, sku string, item map[str
 	return &ValidationError{Code: code, SubFor: sku, Message: msg}
 }
 
-// authorizePromoLines checks every promo-only line against what authorises it
-// (blueprint 10.2, ITM-004): its parent item on the bill (a Free With Item
-// type - resolveFreeItemLines has already checked the quantity) or a Gift
-// With Purchase offer this cart qualifies for, up to the offer's quantity.
-func authorizePromoLines(tenantID string, req QuoteRequest, result *QuoteResult) error {
-	allowed := map[string]int{}
-	offers := map[string][]string{}
-	for _, g := range result.Gifts {
-		key := strings.ToLower(g.GiftItem)
-		allowed[key] += g.Qty
-		offers[key] = append(offers[key], g.OfferID)
-	}
-	for i := range result.Lines {
-		line := &result.Lines[i]
-		policy, item, known := ItemPolicyForSKU(tenantID, line.Sku)
-		if !known || policy.Sellability != SellPromoOnly {
-			continue
-		}
-		if ItemRules(tenantID, item).NeedsParentItem {
-			continue // authorised by its parent item, checked in resolveFreeItemLines
-		}
-		key := strings.ToLower(line.Sku)
-		if code := strings.ToLower(pimString(item["code"])); code != "" && allowed[code] > 0 {
-			key = code
-		}
-		if line.Qty > allowed[key] {
-			msg := fmt.Sprintf("%s is a promotional gift and this bill has not earned it", posLineLabel(item, line.Sku))
-			if allowed[key] > 0 {
-				msg = fmt.Sprintf("this bill has earned %d of %s, not %d - remove the extra", allowed[key], posLineLabel(item, line.Sku), line.Qty)
-			}
-			logPOSPolicyAttempt(tenantID, req.CartNumber, req.Location, line.Sku, ItemExceptionPromoOnly, "POSOFF-0412", msg)
-			return &ValidationError{Code: "POSOFF-0412", SubFor: line.Sku, Message: msg + " (a Gift With Purchase offer has to qualify it)"}
-		}
-		ids := append([]string(nil), offers[key]...)
-		sort.Strings(ids)
-		line.PriceSource = PriceSourceGWP
-		line.PromotionRef = strings.Join(ids, ",")
-	}
-	return nil
-}
-
 func logPOSPolicyAttempt(tenantID, cartNumber, location, sku, processType, code, msg string) {
 	RecordItemException(tenantID, ItemExceptionInput{
 		ProcessType: processType, SourceDoctype: "POSCart", SourceID: cartNumber,

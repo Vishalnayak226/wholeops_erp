@@ -309,6 +309,7 @@ async function publishSection(p) {
 // --- PIM Home --------------------------------------------------------------------
 
 export async function productHomeTiles(grid) {
+  if (!canReadDoctype('ProductFamily')) return; // 669.4: the list needs the right to see designs
   const list = await getJSON(`${API}?limit=1`);
   if (!grid || !grid.isConnected || !list) return;
   const counts = list.counts || {};

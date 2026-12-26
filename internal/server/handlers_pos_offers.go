@@ -29,9 +29,16 @@ func handlePOSOffersPreview(w http.ResponseWriter, r *http.Request) {
 		CouponCodes []string                `json:"coupon_codes"`
 		Items       []engines.OfferCartLine `json:"items"`
 		Location    string                  `json:"location"` // 215.8: an offer's stores
+		// 663.4: the Offer form's unsaved values and its sample lines.
+		Offer map[string]interface{} `json:"offer"`
+		Try   []engines.OfferTryLine `json:"try"`
 	}
 	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
 		writeAPIErrorGeneric(w, r, http.StatusUnprocessableEntity, "Invalid offer preview payload")
+		return
+	}
+	if req.Offer != nil {
+		tryOffer(w, r, tenantID, req.Offer, req.Try)
 		return
 	}
 	if len(req.Items) == 0 {
@@ -62,10 +69,37 @@ func handlePOSOffersPreview(w http.ResponseWriter, r *http.Request) {
 		writeAPIErrorGeneric(w, r, http.StatusInternalServerError, "Failed to evaluate offers")
 		return
 	}
-	engines.NoteWrongCouponCodes(tenantID, userID, engines.WrongCouponCodes(tenantID, eval.UnmatchedCodes, nil))
+	engines.NoteWrongCouponCodes(tenantID, userID, engines.WrongCouponCodes(tenantID, eval.UnmatchedCodes, eval.CouponMessages))
 
 	w.Header().Set("Content-Type", "application/json")
 	_ = json.NewEncoder(w).Encode(eval)
+}
+
+// tryOffer answers the Offer form's Try it (663.4). It is for the people who
+// write offers: a margin floor on a made-up offer would otherwise tell anyone
+// at a till what an item cost.
+func tryOffer(w http.ResponseWriter, r *http.Request, tenantID string, offer map[string]interface{}, lines []engines.OfferTryLine) {
+	role := r.Header.Get("Resolved-Role")
+	allowed := false
+	for _, action := range []string{"create", "update"} {
+		ok, err := checkPermission(tenantID, role, "Offer", action)
+		if err != nil {
+			writeAPIErrorGeneric(w, r, http.StatusInternalServerError, "Failed to check permissions")
+			return
+		}
+		allowed = allowed || ok
+	}
+	if !allowed {
+		writeAPIErrorGeneric(w, r, http.StatusForbidden, "You do not have permission to change offers")
+		return
+	}
+	out, err := engines.TryOffer(tenantID, offer, lines)
+	if err != nil {
+		writeEngineError(w, r, err, http.StatusUnprocessableEntity)
+		return
+	}
+	w.Header().Set("Content-Type", "application/json")
+	_ = json.NewEncoder(w).Encode(out)
 }
 
 // handleOfferItemListImport (215.10): an offer's item lists from a CSV of

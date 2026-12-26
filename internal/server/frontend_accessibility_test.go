@@ -288,6 +288,47 @@ func TestThemeChoicesAgree(t *testing.T) {
 			t.Errorf("styles.css has no colours for the look %q", name)
 		}
 	}
+	// Each miniature in the list shows its look's own colours (674.1), so a look
+	// that is recoloured takes its picture along.
+	block := func(open string) map[string]string {
+		_, rest, found := strings.Cut(css, "\n"+open+" {")
+		if !found {
+			t.Fatalf("styles.css has no %s block", open)
+		}
+		rest, _, _ = strings.Cut(rest, "}")
+		vars := map[string]string{}
+		for _, m := range regexp.MustCompile(`(--[a-z0-9-]+):\s*([^;]+);`).FindAllStringSubmatch(rest, -1) {
+			vars[m[1]] = m[2]
+		}
+		return vars
+	}
+	base := block(":root")
+	for _, name := range append(append([]string{}, names...), "dark") {
+		own := base
+		if name == "dark" {
+			own = block(`:root[data-theme="dark"]`)
+		} else if name != names[0] {
+			own = block(`:root:where([data-look="` + name + `"])`)
+		}
+		colour := func(token string) string {
+			v := own[token]
+			if v == "" {
+				v = base[token]
+			}
+			if ref := regexp.MustCompile(`^var\((--[a-z-]+)\)$`).FindStringSubmatch(v); ref != nil {
+				if v = own[ref[1]]; v == "" {
+					v = base[ref[1]]
+				}
+			}
+			return v
+		}
+		tile := block(`.theme-pick[data-theme-choice="` + name + `"]`)
+		for part, token := range map[string]string{"--look-page": "--bg-color", "--look-menu": "--nav-bg", "--look-panel": "--panel-bg", "--look-ink": "--primary-color"} {
+			if want := colour(token); tile[part] == "" || tile[part] != want {
+				t.Errorf("the %s miniature has %s %q, the theme's %s is %q", name, part, tile[part], token, want)
+			}
+		}
+	}
 	// With "reduce motion" on, any transition longer than 0s left the menu icons
 	// painted in the old theme's colour after 5 of 24 switches in Edge.
 	if !strings.Contains(css, "transition-duration: 0s !important") {

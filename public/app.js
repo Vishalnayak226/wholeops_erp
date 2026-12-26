@@ -407,7 +407,7 @@ const loadedViewModules = new Map();
 const viewModuleLoadAttempts = new Map();
 // 53.17: VIEW_MODULE_VERSION busts lazy view modules' cache after a deploy (the release bumps it
 // with index.html's app.js?v=); viewModuleCacheBust is set by Reset so it re-fetches them too.
-const VIEW_MODULE_VERSION = '149';
+const VIEW_MODULE_VERSION = '150';
 let viewModuleCacheBust = '';
 function loadViewModule(src) {
   // 573.8: a screen that loads another passes its own query on (import.meta.url);
@@ -2117,6 +2117,7 @@ function attachTypeahead(inputEl, doctype, opts = {}) {
       if (seq !== requestSeq) return;
       if (!rows) { closeMenu(); return; }
     } else {
+      if (!doctypeOn(doctype)) { closeMenu(); return; } // 669.2: its module is off, the server would refuse
       const res = await apiFetch(`/api/v1/doc/${doctype}?q=${encodeURIComponent(q)}&limit=${pageSize}${filterParams}`, { ownFailure: true });
       if (seq !== requestSeq) return; // a newer keystroke's request already superseded this one
       if (!res || !res.ok) {
@@ -4950,6 +4951,7 @@ const MENU_PERMISSION_MAP = {
   'menu-pos-bulk-bills': { doctypes: ['POSCart', 'POSSession'] }, // ask 625
 
   'menu-finance': { modules: ['Finance'] },
+  'menu-finance-periods': { doctypes: ['PeriodCloseRequest', 'PeriodCloseTaskRule'], orRight: 'finance.statements' }, // 664.2
   'menu-approvals': { open: true },
   'menu-vendor-invoices': { doctypes: ['VendorInvoice'] },
   'menu-payment-proposals': { doctypes: ['PaymentProposal', 'VendorInvoice'] },
@@ -4962,7 +4964,14 @@ const MENU_PERMISSION_MAP = {
   'menu-finance-close-tasks': { doctypes: ['PeriodCloseTaskRule'] }, // 340.18
   'menu-finance-exceptions': { doctypes: ['AccountingException'] }, // 340.14
 
-	'menu-oms': { modules: ['OMS'] },
+	'menu-oms': { modules: ['OMS'], itself: ['SalesOrder'] }, // 664.2: Orders lists orders; what borrows this rule (data-like) needs only the module
+  'menu-oms-home': { doctypes: ['SalesOrder'] },
+  'menu-oms-pending': { doctypes: ['SalesOrder'] },
+  'menu-oms-on-hold': { doctypes: ['SalesOrder'] },
+  'menu-oms-unsent': { doctypes: ['SalesOrder'] },
+  'menu-oms-pick': { doctypes: ['FulfillmentTask', 'ShippingPackage', 'SalesOrder'] },
+  'menu-oms-channels': { doctypes: ['Channel'] },
+  'menu-oms-online': { doctypes: ['Channel'] },
   // 628.11: on top of data-like OMS, the steps that list records themselves. An Accountant (who
   // reads settlements, so sees OMS) was offered Pack, Ship and Store pickup, which opened on an error.
   'menu-oms-pack': { doctypes: ['FulfillmentTask'] },
@@ -4990,6 +4999,7 @@ const MENU_PERMISSION_MAP = {
   'menu-rfq': { doctypes: ['RFQ'] },
 
   'menu-inventory': { modules: ['Inventory'] },
+  'menu-inventory-ledger': { modules: ['Inventory'], transactions: true }, // 664.2: the Stock Ledger report's own rule (engines/report_role_access.go)
   'menu-transfers': { doctypes: ['TransferOrder'] },
   'menu-inventory-planning': { doctypes: ['SupplyProposal'] }, // 323.13
   'menu-stock-moves': { doctypes: ['StockMove'] },
@@ -5035,6 +5045,7 @@ const MENU_PERMISSION_MAP = {
   'menu-bin-conditions': { doctypes: WMS_FLOOR },
   'menu-bin-tools': { doctypes: WMS_FLOOR },
   'menu-cycle-count': { doctypes: WMS_FLOOR },
+  'menu-abc-count-plan': { doctypes: ['CycleClass', 'CycleCountLine'] }, // 664.2
   // Stage 26.5: same role-open convention as the rest of the WMS floor-ops
   // screens above (handlers_wms_enterprise.go has no role_permissions check
   // either) - menu-asn is the exception, gated by the ASN doctype itself
@@ -5044,7 +5055,7 @@ const MENU_PERMISSION_MAP = {
   'menu-bin-replenishment': { doctypes: WMS_FLOOR },
   'menu-wave-picking': { doctypes: WMS_FLOOR },
   'menu-mobile-picking': { doctypes: WMS_FLOOR },
-  'menu-stickers': { modules: ['Inventory', 'PIM'] },
+  'menu-stickers': { doctypes: ['StickerTemplate', 'Item', 'GRN'] }, // 664.2
   // Stage 42.3: DockDoor/Trailer/HoldCode/Hold/HoldReleaseRequest all ride
   // the generic doctype-table screen, gated by the doctype's own
   // role_permissions exactly like menu-bins/menu-asn above. Appointment and
@@ -5085,7 +5096,7 @@ const MENU_PERMISSION_MAP = {
   'menu-hr-grievances': { doctypes: ['Grievance'] },
   'menu-hr-people': { doctypes: ['Employee'] },
   // 288.2: the pages split out of Calibration, Tax & Benefits and People.
-  'menu-hr-rating-spread': { doctypes: ['Appraisal'] },
+  'menu-hr-rating-spread': { doctypes: ['Appraisal', 'AppraisalCycle'], all: true }, // 664.2: a rating spread is the cycle's
   'menu-hr-pf-ecr': { capability: 'hr.payroll' },
   'menu-hr-form-24q': { capability: 'hr.payroll' },
   'menu-hr-arrears': { capability: 'hr.payroll' },
@@ -5098,9 +5109,9 @@ const MENU_PERMISSION_MAP = {
 
   'menu-manufacturing': { doctypes: ['BOM', 'ProductionOrder'] },
   'menu-mfg-scar': { doctypes: ['SupplierCAR'] }, // 439.4: on top of data-like Manufacturing; SCAR readers only
-  'menu-pim': { modules: ['PIM'] },
-  // 162.4: each PIM page's own data, on top of the borrowed module rule (Dashboard, Media Library,
-  // Checklists and Reports only need the module).
+  'menu-pim': { modules: ['PIM'], itself: ['ProductFamily', 'ProductContent', 'ProductMedia'] }, // 664.2: Home counts product content
+  'menu-pim-media': { doctypes: ['ProductFamily', 'ProductContent', 'ProductMedia'] }, // 664.2
+  // 162.4: each PIM page's own data, on top of the borrowed module rule.
   // 472.10: these two rules sat on the entries as data-doctype, which claimed the lists - so Product
   // Family and PIM Product Group left Setup and were titled Workbench and My Work.
   'menu-pim-workbench': { doctypes: ['ProductFamily'] },
@@ -5108,6 +5119,7 @@ const MENU_PERMISSION_MAP = {
   'menu-pim-templates': { doctypes: ['ChannelCategoryTemplate'] },
   'menu-pim-channels': { doctypes: ['Channel'] }, // 612.1
   'menu-pim-feeds': { doctypes: ['PIMFeed'] },
+  'menu-pim-checklists': { doctypes: ['PIMTask'] }, // 664.2
   'menu-pim-design-values': { doctypes: ['ProductAttributeValue'] },
   'menu-pim-stewardship': { doctypes: ['AttributeStewardship'] },
   'menu-pim-range': { doctypes: ['Assortment'] },
@@ -5715,8 +5727,15 @@ function canReadDoctype(doctype) {
 function ownsDoctype(doctype) {
   return state.permissions.isAdmin || (state.permissions.own || state.permissions).doctypes.has(doctype);
 }
+// 669.2: the plan has this record type on. state.activeDoctypes holds only the
+// switched-on ones (GetDocTypes, by the server's own module rule); until it has
+// loaded, every type counts as on.
+function doctypeOn(doctype) {
+  return !state.activeDoctypes.length || state.activeDoctypes.some(d => d.name === doctype);
+}
 // A record type's list: the role's own, or its screen is open.
 function listOpen(doctype) {
+  if (!doctypeOn(doctype)) return false;
   if (ownsDoctype(doctype)) return true;
   const id = canReadDoctype(doctype) && listMenuEntryId(doctype);
   return !!id && id.startsWith('menu-') && screenOpen(id);
@@ -5743,9 +5762,10 @@ function screenOpen(entry, p = state.permissions) {
     if (id in p.screens) return p.screens[id];
     if (off && id.startsWith('menu-report-')) return false;
   }
-  const own = p.own || p, { doctype, like } = el ? el.dataset : {};
+  const own = p.own || p, { doctype, like } = el ? el.dataset : {}, rule = MENU_PERMISSION_MAP[id];
   if (doctype) return isMenuRuleVisible({ doctypes: [doctype] }, own);
-  return (!like || isMenuRuleVisible(MENU_PERMISSION_MAP[like], own)) && isMenuRuleVisible(MENU_PERMISSION_MAP[id], own);
+  // 664.2: itself - what this page alone reads, which the entries borrowing its rule do not.
+  return (!like || isMenuRuleVisible(MENU_PERMISSION_MAP[like], own)) && isMenuRuleVisible(rule, own) && (!(rule && rule.itself) || isMenuRuleVisible({ doctypes: rule.itself }, own));
 }
 
 function isMenuRuleVisible(rule, p = state.permissions) {
@@ -5756,10 +5776,10 @@ function isMenuRuleVisible(rule, p = state.permissions) {
   if (rule.devOnly) return p.isSuperAdmin; // 125.6
   if (rule.opOnly) return p.isOperator; // 132.10: the server's operator allowlist
   if (rule.update) return p.isAdmin || [].concat(rule.update).some(d => p.update.has(d));
-  if (rule.doctypes) return p.isAdmin || (rule.all ? rule.doctypes.every(d => p.doctypes.has(d)) : rule.doctypes.some(d => p.doctypes.has(d))); // all: a page that needs every one (628.11)
+  if (rule.doctypes) return p.isAdmin || (rule.all ? rule.doctypes.every(d => p.doctypes.has(d)) : rule.doctypes.some(d => p.doctypes.has(d))) || p.capabilities.has(rule.orRight); // all: a page that needs every one (628.11); orRight: the right that opens it too (664.2)
   // 57.17: a module shows once the role can read anything in it.
   if (rule.modules) {
-    return p.isAdmin || state.activeDoctypes.some(d => rule.modules.includes(d.module) && p.doctypes.has(d.name));
+    return p.isAdmin || state.activeDoctypes.some(d => rule.modules.includes(d.module) && p.doctypes.has(d.name) && (!rule.transactions || d.document_type !== 'Master')); // transactions: a master list alone is not enough
   }
   return true;
 }
@@ -7378,7 +7398,7 @@ function listMenuEntryId(doctype) {
   const meta = state.activeDoctypes.find(d => d.name === doctype);
   const group = meta && MODULE_MENU_GROUP[meta.module];
   const named = Object.keys(MENU_PERMISSION_MAP).filter(id => {
-    const types = MENU_PERMISSION_MAP[id].doctypes;
+    const types = MENU_PERMISSION_MAP[id].itself || MENU_PERMISSION_MAP[id].doctypes;
     return types && types.length === 1 && types[0] === doctype && document.getElementById(id);
   });
   const inModule = id => {

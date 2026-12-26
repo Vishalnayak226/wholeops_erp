@@ -1004,7 +1004,7 @@ function renderPOSCartTable(skipQuote) {
   }
   // 358.2: the Savings panel, drawn by view-pos-extras.js from the quote.
   document.getElementById('pos-savings')?.classList.toggle('hidden', !posCart.length);
-  if (posCart.length) posExtras().then(m => m.renderPOSSavings(posTill, { offers: posAppliedOffers, unmatched: posUnmatched, itemDisc, pointsValue })).catch(() => {});
+  if (posCart.length) posExtras().then(m => m.renderPOSSavings(posTill, { offers: posAppliedOffers, unmatched: posUnmatched, referral: posReferralCode, useReferral: usePOSReferral, itemDisc, pointsValue })).catch(() => {});
   renderPOSTender();
   if (!skipQuote) refreshPOSQuote();
 }
@@ -1122,6 +1122,7 @@ function renderPOSTender() {
 let posOfferDiscount = 0;
 let posAppliedOffers = [];
 let posUnmatched = []; // 358.2: [code, why] of coupons that did not apply
+let posReferralCode = ''; // 663.3: the one of them that is a referral code this customer can use
 const posSkippedOffers = new Map(); // 358.2 (D2): automatic offers removed, id -> name
 let posOfferPreviewSeq = 0;
 let posQuoteVersion = '';
@@ -1135,6 +1136,8 @@ let posQuoteVersion = '';
 let posPackaging = [];
 let posPackagingOverrides = {};
 let posGifts = [];
+let posPayOffers = []; // 663.8: offers that hang on how the bill is paid
+let posNearOffer = null; // 663.11: the automatic offer the bill is close to
 let posPackagingShortages = [];
 let posLastAddedSku = '';
 // Stage 72.8: gift cards paying this bill - {card_number, card (masked), amount}.
@@ -1258,6 +1261,38 @@ function currentPOSCouponCodes() {
   return el.value.split(/[,\s]+/).map(c => c.trim()).filter(Boolean);
 }
 
+// usePOSReferral (663.3) records the bill's customer as referred by the typed
+// code, then puts their welcome coupon in its place and prices the bill again.
+async function usePOSReferral(code) {
+  const friend = document.getElementById('pos-customer')?.value.trim();
+  if (!friend) return;
+  const res = await apiFetch('/api/v1/crm/referrals', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ friend_id: friend, code }) });
+  if (!res) return;
+  if (!res.ok) { await showApiError(res, 'The referral was not recorded.'); return; }
+  const ref = await res.json();
+  const el = document.getElementById('pos-coupon-code');
+  if (el) {
+    const rest = currentPOSCouponCodes().filter(c => c.toUpperCase() !== code.toUpperCase());
+    el.value = (ref.welcome_code ? [...rest, ref.welcome_code] : rest).join(', ');
+  }
+  showToast(ref.status === 'Flagged' ? `Referral needs approval: ${ref.flag_reason}` : 'Referral recorded.', { variant: ref.status === 'Flagged' ? 'warning' : 'success' });
+  refreshPOSQuote();
+}
+
+// posPaidBy (663.8) is how this bill is paid, for offers on a way of paying:
+// the payment mode first, which takes the rest, then the parts. Checkout
+// builds the same list from the sale it is sent. Until the Payment step has
+// picked one the mode is blank: the box still holds the last bill's.
+function posPaidBy() {
+  const sel = document.getElementById('pos-payment-mode'), total = document.getElementById('pos-cart-total');
+  const advances = posCustomerRef && total ? posCustomerRef.posAdvanceApplied(parseFloat(total.dataset.beforeAdvance) || 0) : [];
+  return [posPayPicked ? { mode: (sel && sel.value) || 'Cash', name: (sel && sel.selectedOptions[0] && sel.selectedOptions[0].dataset.tender) || '' } : { mode: '' },
+    ...posTenders.map(t => ({ mode: t.mode, name: t.name, amount: t.amount })),
+    ...posGiftCardTenders.map(g => ({ mode: 'Gift Card', amount: g.amount })),
+    ...advances.map(a => ({ mode: a.number === 'STORE-CREDIT' ? 'Store Credit' : 'Advance', amount: a.amount })),
+    ...(posExchange ? [{ mode: 'Exchange' }] : [])];
+}
+
 // refreshPOSQuote asks the server what this cart costs and renders the answer.
 // It replaced refreshPOSOffers (Stage 30.7), which asked only about offers and
 // took the cashier's typed prices as given - one call now settles price, tax
@@ -1291,6 +1326,7 @@ async function refreshPOSQuote() {
         coupon_codes: currentPOSCouponCodes(),
         skip_offers: [...posSkippedOffers.keys()],
         redeem_points: posRedeemPoints,
+        paid_by: posPaidBy(), // 663.8
         ...posManualDiscount(),
         b2b: posCustomerRef ? posCustomerRef.posB2BBlock() : null, // 215.3: place of supply, IGST
         // Selection only, plus the operator's own figure for anything the
@@ -1307,6 +1343,8 @@ async function refreshPOSQuote() {
     // is the only path on which the till prices anything, and it exists
     // because the alternative is refusing to sell while the link is down.
     posCart.filter(l => !l.salePrice).forEach(l => { l.unpriced = true; });
+    posNearOffer = null;
+    renderPOSPackagingRow();
     renderPOSCartTable(true);
     return;
   }
@@ -1347,6 +1385,12 @@ async function refreshPOSQuote() {
   });
   posPackaging = Array.isArray(data.packaging) ? data.packaging : [];
   posGifts = Array.isArray(data.gifts) ? data.gifts : [];
+  posPayOffers = Array.isArray(data.pay_offers) ? data.pay_offers : [];
+  posNearOffer = data.near_offer || null;
+  if (posPayOffers.length) { // a gift card pays no more than the bill its offer made smaller
+    let left = Number(data.amount_due) || 0;
+    posGiftCardTenders.forEach(g => { g.amount = Math.min(g.amount, left); left = Math.round((left - g.amount) * 100) / 100; });
+  }
   posPackagingShortages = Array.isArray(data.packaging_shortages) ? data.packaging_shortages : [];
   const liveKeys = new Set(posPackaging.map(posPackagingKey));
   Object.keys(posPackagingOverrides).forEach(k => { if (!liveKeys.has(k)) delete posPackagingOverrides[k]; });
@@ -1354,6 +1398,7 @@ async function refreshPOSQuote() {
 
   posAppliedOffers = Array.isArray(data.applied_offers) ? data.applied_offers : [];
   posUnmatched = (Array.isArray(data.unmatched_coupon_codes) ? data.unmatched_coupon_codes : []).map(c => [c, (data.coupon_messages || {})[c] || '']);
+  posReferralCode = data.referral_code || '';
   posOfferDiscount = Number(data.offer_discount) || 0;
   // Stage 47.2: the quote changed the LINES, not just the total, so the whole
   // table is redrawn - with skipQuote set, so writing the server's prices onto
@@ -1416,7 +1461,17 @@ async function submitPOSCheckoutInner() {
   if (!customerStep) return;
   // Ask 476.1: the Payment step - the tenders and their amounts, the salesman,
   // cash received - then the cash limit on the cash part it chose (215.4).
-  const payStep = await (await posExtras()).openPOSPaymentStep(posTill);
+  let payStep, asked;
+  do {
+    asked = totalBox.textContent;
+    payStep = await (await posExtras()).openPOSPaymentStep(posTill);
+    // 663.8: an offer for a way of paying comes on or off with the payment
+    // picked, so the step opens again on the new amount.
+    if (!payStep || !posPayOffers.length) break;
+    posPayPicked = true;
+    await refreshPOSQuote();
+    if (totalBox.textContent !== asked) showToast(`The bill is now ${totalBox.textContent}.`, { variant: 'warning', title: posPayOffers.map(o => o.name).join(', ') });
+  } while (totalBox.textContent !== asked);
   if (!payStep || !(await posCustomerRef.posCashLimitOK({ cash: posCashPart(), cart: posCurrentCartNumber() }))) return;
   // Stage 85.E2/85.E3: the tender's own name and reference, and the salesman.
   // 185.1: what the picked tender pays - the rest after any split tenders -
@@ -1493,19 +1548,22 @@ async function submitPOSCheckoutInner() {
       if (!await confirmUnusual('POSCart', { location: checkoutPayload.location, manual_discount_pct: checkoutPayload.discount_pct })) return;
     }
     let res;
-    if (posGiftCardTenders.length || posExchange) {
+    if (posGiftCardTenders.length || posExchange || checkoutPayload.coupon_codes.length) {
       // Stage 72.8: a gift card sale is online only - it is never queued, so a
-      // card number never lands in the device's offline store.
+      // card number never lands in the device's offline store. 663.2: nor is a
+      // coupon, whose uses only the server can count.
       checkoutPayload.gift_cards = posGiftCardTenders.map(g => ({ card_number: g.card_number, amount: g.amount }));
       if (!navigator.onLine) {
-        errorEl.textContent = posExchange ? 'No connection - an exchange is settled online. Try again once the connection is back.' : 'No connection - a gift card cannot be used offline. Remove it (Gift Card -> Remove) and take another payment.';
+        errorEl.textContent = posExchange ? 'No connection - an exchange is settled online. Try again once the connection is back.'
+          : posGiftCardTenders.length ? 'No connection - a gift card cannot be used offline. Remove it (Gift Card -> Remove) and take another payment.'
+            : 'No connection - a coupon cannot be used offline. Remove it, or try again once the connection is back.';
         errorEl.classList.remove('hidden');
         return;
       }
       try {
         res = await apiFetch('/api/v1/checkout', { method: 'POST', body: JSON.stringify(checkoutPayload) });
       } catch (e) {
-        errorEl.textContent = 'The connection dropped - nothing was charged to the gift card. Try again once you are back online.';
+        errorEl.textContent = `The connection dropped${posGiftCardTenders.length ? ' - nothing was charged to the gift card' : ''}. Try again once you are back online.`;
         errorEl.classList.remove('hidden');
         return;
       }
@@ -1923,6 +1981,8 @@ let posRedemptionAuth = {};
 // 73.1.6: fixed parts of a split payment ({mode, amount}); Payment Mode takes
 // the rest.
 let posTenders = [];
+// 663.8: this bill's payment was picked in the Payment step.
+let posPayPicked = false;
 // 49.5.4: the cashier confirmed this bill's tender repeats an earlier one on purpose.
 let posSecondPayment = false;
 // 273.4: the cashier confirmed this bill's below-cost price.
@@ -1936,6 +1996,7 @@ function clearPOSRedemption() {
   posLoyalty = null;
   posRedemptionAuth = {};
   posTenders = [];
+  posPayPicked = false;
   posSecondPayment = false;
   posBelowCostOK = false;
   posExchange = null;
@@ -1975,6 +2036,8 @@ function clearPOSPackagingState() {
   posPackaging = [];
   posPackagingOverrides = {};
   posGifts = [];
+  posPayOffers = [];
+  posNearOffer = null;
   posPackagingShortages = [];
   posGiftCardTenders = [];
   renderPOSPackagingRow();
@@ -1999,11 +2062,14 @@ function renderPOSPackagingRow() {
   if (!row) return;
   const parts = [];
   posGifts.forEach(g => {
-    const taken = posCart.filter(l => String(l.sku).toLowerCase() === String(g.gift_item).toLowerCase()).reduce((s, l) => s + l.qty, 0);
-    const left = g.qty - taken;
+    const left = g.qty - (Number(g.taken) || 0); // 663.8: the gift may be one of several
     parts.push(`<div class="s-203476">Gift eligible: ${g.qty} &times; ${cfgEsc(g.gift_name)}
       <span class="s-3650c6">(${cfgEsc(g.name)}) &mdash; ${left > 0 ? `scan ${left === g.qty ? 'it' : left + ' more'} to hand it over` : 'scanned'}</span></div>`);
   });
+  posPayOffers.filter(o => !o.on).forEach(o => parts.push(`<div class="s-203476">${cfgEsc(o.name)}
+      <span class="s-3650c6">&mdash; pay by ${cfgEsc((o.paid_by || []).join(' or '))}</span></div>`));
+  if (posNearOffer) parts.push(`<div class="s-203476">${cfgEsc(posNearOffer.name)}
+      <span class="s-3650c6">&mdash; Rs ${formatMoney(posNearOffer.amount)} more${posNearOffer.own_items ? ' of its items' : ''}</span></div>`);
   const totals = {};
   posPackaging.forEach(p => {
     const c = posPackagingChoice(p);

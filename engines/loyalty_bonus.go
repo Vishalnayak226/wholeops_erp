@@ -20,7 +20,7 @@ func planLoyaltyBonus(tenantID string, in LoyaltyEarnInput) []LoyaltyEarnRow {
 	}
 	var rules []offerRule
 	for _, r := range all {
-		if r.offerType == offerTypeBonusPoints && r.bonusPoints > 0 && r.couponCode == "" {
+		if r.offerType == offerTypeBonusPoints && r.bonusPoints > 0 && r.couponCode == "" && !r.couponOnly && len(r.payModes) == 0 {
 			rules = append(rules, r)
 		}
 	}

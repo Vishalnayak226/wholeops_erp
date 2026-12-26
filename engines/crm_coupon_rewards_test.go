@@ -15,6 +15,7 @@ import (
 // can be a coupon instead of points.
 func TestCouponOnPurchaseAndReferralCoupons(t *testing.T) {
 	e := newCRMTestEnv(t)
+	e.strictOwners()
 	code := func(err error) string {
 		if ve, ok := err.(*ValidationError); ok {
 			return ve.Code
@@ -123,6 +124,36 @@ func TestCouponOnPurchaseAndReferralCoupons(t *testing.T) {
 	// The Audit trail names the rule for the note on the bill (406.3).
 	if n := e.count(`SELECT COUNT(*) FROM {s}.audit_logs WHERE entity_id = 'CART-CP2' AND user_id = $1`, couponAuditActor); n != 1 {
 		t.Errorf("the bill's coupon note is logged as the rule once: %d", n)
+	}
+
+	// 663.2: a rule can give offers. The coupon names them and is for the till.
+	insert("OFR-CP", "Offer", "Active", map[string]interface{}{"name": "Next bill 15%", "offer_type": offerTypePercentage, "scope": offerScopeBill, "discount_pct": 15.0,
+		"max_discount_amount": 1500.0, "coupon_only": "Yes"})
+	gives := map[string]interface{}{"name": "Spend 9000", "min_bill": 9000, "discount_type": voucherTypeOffer, "offers": "OFR-CP", "starts_after_days": 0, "valid_days": 20, "send_on": "None", "status": "Active"}
+	if err := validateCouponOnPurchase(e.tenantID, gives); err != nil {
+		t.Fatalf("a rule that gives an offer passes: %v", err)
+	}
+	for name, offers := range map[string]string{"no offer": "", "an unknown offer": "OFR-NONE"} {
+		d := map[string]interface{}{}
+		for k, v := range gives {
+			d[k] = v
+		}
+		d["offers"] = offers
+		if err := validateCouponOnPurchase(e.tenantID, d); err == nil {
+			t.Errorf("%s: the save check let it through", name)
+		}
+	}
+	insert("COP-OFFER", CouponOnPurchaseDoctype, "Active", gives)
+	big := issuedCouponFromCart(sell("CART-CP5", cust, "ITEM-NK", 3, 3000))
+	if big == nil || big.Gives != "Next bill 15%" {
+		t.Fatalf("the 9000 bill earns the offer: %+v", big)
+	}
+	if voucher("discount_type", big.ID) != voucherTypeOffer || voucher("offers", big.ID) != "OFR-CP" || voucher("channel", big.ID) != "POS" || voucher("customer_id", big.ID) != cust {
+		t.Error("the coupon gives the rule's offer, at the till, to this customer")
+	}
+	next, err := ResolvePOSQuote(e.tenantID, QuoteRequest{Location: loc, CustomerID: cust, CouponCodes: []string{big.Code}, Lines: []QuoteLineRequest{{Sku: "ITEM-NK", Qty: 4}}})
+	if err != nil || next.Total != 10500 {
+		t.Errorf("15%% of 12000 stops at 1500: %+v %v", next, err)
 	}
 
 	// Below every rule, and a bill with no customer: no coupon.

@@ -26,7 +26,8 @@ prerequisites: Signed-in account; each code opens only screens your role can alr
 
 # Keyboard shortcuts and quick codes
 
-Press **?** on any screen (when you are not typing) to see the keys and codes,
+Press **?** on any screen (when you are not typing), or click the help button in the top bar
+and then **Keyboard shortcuts**, to see the keys and codes,
 with **Report numbers** (every report's number), **Guide** (this page) and
 **Print** (a shortcut card to keep by the keyboard). On a Mac, use **⌘** wherever this page says
 **Ctrl**.
@@ -86,6 +87,8 @@ Hover over a button to see its key in the tooltip.
 | Enter | Next field. On New transaction pages only; at the last field it moves to Save, and one more Enter saves |
 | Ctrl+D | Add a line (presses the screen's **Add line**, with what you typed) |
 | Ctrl+Delete | Remove the line the cursor is on (a box or button in that line) |
+| Tab | Next box |
+| Alt+R | Reset the page (purchase orders) |
 
 **Kept for the browser:** F1-F12, Ctrl+N, Ctrl+T, Ctrl+W and Alt+F / E / D do
 what your browser does with them. **POS / Billing** keeps its own keys.

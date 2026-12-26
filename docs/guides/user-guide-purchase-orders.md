@@ -327,6 +327,16 @@ When the supplier's bill comes in after a return, bill only for what you kept. T
 
 A supplier **overcharged you** and nothing physical went back? Then there is no return. Raise a **Debit Note** by hand in **Financial Accounting → Payables → Debit Notes**, click **+ New Debit Note** — then pick the supplier and the **Reference PO**, the amount and the reason. (**Vendor Credit Notes** is next to it, and **Customer Credit Notes** is under Receivables, each with its own **+ New** button.)
 
+### 6.5a Offers a vendor pays for (663.9)
+
+When a supplier shares the cost of an offer, the offer itself says so: **Vendor**, **Vendor pays** (*% of the discount*, *Rs per piece* or *Fixed Rs*) and **Most they pay (Rs)** (Admin Guide, *Offers*).
+
+1. Run **Reports → Procurement → Vendor claims for offers** for the dates the offer ran. Each offer shows what it gave less what came back, the vendor's share, and **To claim**, which stops at the most they pay.
+2. Run **Vendor claim bills** for the same dates and vendor, and send it with the claim: every bill and return behind the figure.
+3. Raise the claim as a **Debit Note** by hand (**Financial Accounting → Payables → Debit Notes → + New Debit Note**).
+
+The reports post nothing to the accounts; only your debit note does. If goods come back after you claimed, the next dates can show a minus: take it off the next claim. Free gifts count at cost, which only roles that may see cost can read. Till bills only.
+
 ### 6.6 Paying the supplier's bill (Vendor Invoice and the three-way match)
 
 When the supplier's bill arrives, record it and let the system check it before anyone pays it.

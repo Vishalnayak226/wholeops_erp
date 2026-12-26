@@ -121,7 +121,7 @@ The sidebar has **fifteen top-level entries**. Most are module groups: hover one
 - **Phone.** The top bar is one row. Tap the search box and it takes the whole bar; tap away and the buttons come back. Tiles sit two in a row, and a list's buttons share the line under its title, so the first records are on the first screen. Orders keeps its filters behind one **Filters** button, which says how many are on.
 - **Touch.** On a touch screen every button, link and tick box is finger-size. With a mouse they stay compact.
 - **Amounts** line up on the right in every list, so figures compare at a glance.
-- **Theme (667).** Click your name at the bottom of the left menu and pick one under **Theme**: **Soft grey**, **Ink**, **Porcelain**, **Indigo** or **Dark**. The screen changes at once, and the choice follows you to any computer you sign in on. The four light ones use a soft grey page instead of white, which is easier on the eyes; Soft grey is the one you start with. If you had **Light** before, you now see Soft grey. If you had **System**, the ERP still follows your computer (Soft grey or Dark) until you pick one. Every text, button, badge and box is readable in all five, and menus, date pickers and scroll bars follow the theme.
+- **Theme (667).** Click your name at the bottom of the left menu and pick one under **Theme**: **Soft grey**, **Ink**, **Porcelain**, **Indigo** or **Dark**. Each is a small picture of the ERP in its own colours: point at one to read its name; the one in use has a ring and its name above. The screen changes at once, and the choice follows you to any computer you sign in on. The four light ones use a soft grey page instead of white, which is easier on the eyes; Soft grey is the one you start with. If you had **Light** before, you now see Soft grey. If you had **System**, the ERP still follows your computer (Soft grey or Dark) until you pick one. Every text, button, badge and box is readable in all five, and menus, date pickers and scroll bars follow the theme.
 
 **A button that changes records for good says what it does (370.8).** Under **Post**, **Cancel order**, **Close period**, **Refund** and **Delete**, a short grey line says what the click will do: *Adds 12 units to stock*, *Frees its reserved stock*, *Postings dated in it are refused*, *Records it; sends no money*, *Hidden from every list*. In a row's **⋯** menu it is the item's second line.
 
@@ -318,7 +318,7 @@ A row number that is not one of the job's open failed rows is refused, so a row 
 
 ## 3A. Keyboard Shortcuts and Quick Codes
 
-Press **?** on any screen (when you are not typing in a box) to see every key and code, with **Report numbers** (every report's number), **Guide** (this section, in the Knowledge Center) and **Print** (a shortcut card to keep by the keyboard; it shows the card on paper first, then **Print**). On a Mac, use **⌘** wherever this section says **Ctrl**. Hover over a button to see its key.
+Press **?** on any screen (when you are not typing in a box), or click the help button in the top bar and then **Keyboard shortcuts**, to see every key and code, with **Report numbers** (every report's number), **Guide** (this section, in the Knowledge Center) and **Print** (a shortcut card to keep by the keyboard; it shows the card on paper first, then **Print**). On a Mac, use **⌘** wherever this section says **Ctrl**. Hover over a button to see its key.
 
 ### 3A.1 The search box: Ctrl+K
 
@@ -369,6 +369,8 @@ A code, number or document opens only if your role can open it from the menu; on
 | Enter | Next field. On New transaction pages only; at the last field it moves to Save, and one more Enter saves |
 | Ctrl+D | Add a line (presses the screen's **Add line**, with what you typed) |
 | Ctrl+Delete | Remove the line the cursor is on (a box or button in that line) |
+| Tab | Next box |
+| Alt+R | Reset the page (purchase orders) |
 
 **Kept for the browser and the till:** F1-F12, Ctrl+N, Ctrl+T, Ctrl+W and Alt+F / E / D do what your browser does with them. **POS / Billing** keeps its own keys (§4). In a picker or a notes box, Enter still picks or starts a new line.
 

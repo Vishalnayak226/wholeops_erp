@@ -53,7 +53,7 @@ func init() {
 		Description: "On: a new coupon, or a change to a live coupon's discount, limits or dates, waits as Draft for the Voucher approval rule's approver (Settings > Approval Rules - set one first). Coupons a campaign issues follow the campaign's approval."})
 	reg(SettingDefinition{Key: SettingVoucherCodeRoles, Label: "Roles that see full coupon codes", Type: SettingTypeString, Default: "Store Manager",
 		Description: "Comma list of roles. Other roles see a customer's, a campaign's or a generated coupon's code as ••••AB12 on the coupon screens; administrators always see it in full."})
-	RegisterApprovalDecisionHook("Voucher", false, voucherOnDecision)
+	RegisterApprovalDecisionHook(voucherApproval.doctype, false, voucherApproval.decided)
 }
 
 func couponErr(field, format string, args ...interface{}) error {
@@ -65,7 +65,7 @@ func couponErr(field, format string, args ...interface{}) error {
 // voucherRuleFields are a coupon's terms: what changing one of them on a live
 // coupon sends it for approval again (403.4), with its label for the change.
 var voucherRuleFields = []struct{ key, label string }{
-	{"code", "Code"}, {"discount_type", "Type"}, {"discount_value", "Discount"}, {"max_discount", "Max discount Rs"},
+	{"code", "Code"}, {"discount_type", "Type"}, {"offers", "Offers"}, {"discount_value", "Discount"}, {"max_discount", "Max discount Rs"},
 	{"min_bill", "Min bill Rs"}, {"max_uses", "Max uses"}, {"uses_per_customer", "Uses per customer"},
 	{"valid_from", "From"}, {"expiry_date", "Expiry"}, {"customer_id", "Customer"}, {"channel", "Channel"},
 	{"stores", "Stores"}, {"cities", "Cities"}, {"brands", "Brands"}, {"categories", "Categories"},
@@ -78,7 +78,17 @@ var voucherNumberFields = map[string]bool{"discount_value": true, "max_discount"
 // form, the API and a CSV import (validateDocumentWith).
 func validateVoucherFields(data map[string]interface{}) error {
 	value := numFromInterface(data["discount_value"])
-	if value <= 0 {
+	if strField(data, "discount_type") == voucherTypeOffer { // 663.2: the offers hold what is given
+		if len(splitSKUList(strField(data, "offers"))) == 0 {
+			return couponErr("offers", "pick the offer this coupon gives")
+		}
+		if numFromInterface(data["max_discount"]) > 0 || strField(data, "brands") != "" || strField(data, "categories") != "" {
+			return couponErr("offers", "a most-off limit, brands and categories go on the offer, not on a coupon that gives it")
+		}
+		if strings.EqualFold(strField(data, "channel"), VoucherChannelOnline) {
+			return couponErr("channel", "a coupon that gives an offer is for the till")
+		}
+	} else if value <= 0 {
 		return couponErr("discount_value", "the discount must be more than 0")
 	}
 	if strField(data, "discount_type") == "Percentage" && value > voucherMaxPercent {
@@ -112,6 +122,9 @@ func voucherCodeTaken(schema, code, exceptID string) (bool, error) {
 // kind, and a used coupon keeps its code and discount and its use count.
 func validateVoucherSave(tenantID, docID string, priorData, payload map[string]interface{}) error {
 	restoreMaskedVoucherCode(priorData, payload)
+	if err := checkCouponOffers(tenantID, payload); err != nil { // 663.2
+		return err
+	}
 	if code := strField(payload, "code"); code != "" && code != "PENDING-NUMBER" {
 		schema, err := db.GetTenantSchema(tenantID)
 		if err != nil {
@@ -142,7 +155,7 @@ func voucherKeepUsedTerms(prior, payload map[string]interface{}) error {
 		}
 	}
 	if used := int(numFromInterface(prior["used_count"])); used > 0 {
-		for _, k := range []string{"code", "discount_type", "discount_value"} {
+		for _, k := range []string{"code", "discount_type", "discount_value", "offers"} {
 			if !voucherValueSame(k, prior[k], payload[k]) {
 				return couponErr(k, "this coupon has been used %d time(s), so its code and discount are fixed - end it and make a new one", used)
 			}
@@ -198,62 +211,131 @@ func voucherTermsChange(prior, payload map[string]interface{}) string {
 // VoucherApprovalOn reports the setting.
 func VoucherApprovalOn(tenantID string) bool { return GetSettingBool(tenantID, SettingVoucherApproval) }
 
-func voucherApproverSet(tenantID string) error {
-	role, _, err := LowestApproverRoleForDoctype(tenantID, "Voucher")
+// termsApproval is the approval of a record whose terms cost money once it is
+// live: a coupon (403.4) and an offer (663.6) follow the same steps.
+type termsApproval struct {
+	doctype, word string // "Voucher", "coupon"
+	on            func(tenantID string) bool
+	change        func(prior, payload map[string]interface{}) string // blank = no term changed
+	fail          func(field, format string, args ...interface{}) error
+	ended         string // the status that closes the record for good, blank when it has none
+}
+
+var voucherApproval = termsApproval{doctype: "Voucher", word: "coupon", on: VoucherApprovalOn,
+	change: voucherTermsChange, fail: couponErr, ended: "Ended"}
+
+func (a termsApproval) approverSet(tenantID string) error {
+	role, _, err := LowestApproverRoleForDoctype(tenantID, a.doctype)
 	if err != nil {
 		return err
 	}
 	if role == "" {
-		return couponErr("status", "coupons need approval, but no one approves coupons yet - add a Voucher rule under Settings > Approval Rules first")
+		return a.fail("status", "%ss need approval, but no one approves %ss yet - add a rule for %s under Settings > Approval Rules first", a.word, a.word, a.doctype)
 	}
 	return nil
 }
 
-// PrepareVoucherSave runs on a coupon save after the checks. With approval
-// on, a new coupon waits as Draft, a draft is sent again on each save, a
-// coupon waiting for approval cannot change, and a live coupon whose terms
-// change goes back to Draft with the change written for the approver.
-// submit says the caller sends it for approval once it is written.
-func PrepareVoucherSave(tenantID string, isCreate bool, priorStatus string, priorData, payload map[string]interface{}) (submit bool, err error) {
-	if !VoucherApprovalOn(tenantID) {
-		return false, nil
-	}
-	if isCreate {
-		if err := voucherApproverSet(tenantID); err != nil {
-			return false, err
-		}
-		payload["status"] = "Draft"
-		return true, nil
-	}
-	newStatus := strings.TrimSpace(fmt.Sprint(voucherBlank(payload["status"])))
-	switch priorStatus {
-	case "Pending Approval":
-		if newStatus != "" && newStatus != priorStatus {
-			return false, couponErr("status", "this coupon is waiting for approval - only its approval moves it")
-		}
-		if voucherTermsChange(priorData, payload) != "" {
-			return false, couponErr("status", "this coupon is waiting for approval - change it after it is decided")
-		}
-	case "Draft":
-		if newStatus == "Ended" {
-			return false, nil
-		}
-		if err := voucherApproverSet(tenantID); err != nil {
-			return false, err
-		}
-		payload["status"] = "Draft"
-		return true, nil
-	case "Active", "Paused":
-		if change := voucherTermsChange(priorData, payload); change != "" && newStatus != "Ended" {
-			if err := voucherApproverSet(tenantID); err != nil {
-				return false, err
-			}
-			payload["approval_note"] = change
-			payload["status"] = "Draft"
-			return true, nil
-		}
+func (a termsApproval) closes(status string) bool { return a.ended != "" && status == a.ended }
+
+// PrepareTermsSave runs on a coupon's or an offer's save after the checks;
+// any other doctype passes through. With approval on, a new one waits as
+// Draft, a draft is sent again on each save, one waiting for approval cannot
+// change, and a live one whose terms change goes back to Draft with the
+// change written for the approver. submit says the caller sends it for
+// approval once it is written.
+func PrepareTermsSave(tenantID, doctype string, isCreate bool, priorStatus string, priorData, payload map[string]interface{}) (submit bool, err error) {
+	switch doctype {
+	case voucherApproval.doctype:
+		return voucherApproval.prepare(tenantID, isCreate, priorStatus, priorData, payload)
+	case offerApproval.doctype:
+		return offerApproval.prepare(tenantID, isCreate, priorStatus, priorData, payload)
 	}
 	return false, nil
+}
+
+func (a termsApproval) prepare(tenantID string, isCreate bool, priorStatus string, priorData, payload map[string]interface{}) (submit bool, err error) {
+	if !a.on(tenantID) {
+		return false, nil
+	}
+	draft := func() (bool, error) {
+		if err := a.approverSet(tenantID); err != nil {
+			return false, err
+		}
+		payload["status"] = "Draft"
+		return true, nil
+	}
+	if isCreate {
+		return draft()
+	}
+	newStatus := strings.TrimSpace(fmt.Sprint(voucherBlank(payload["status"])))
+	change := a.change(priorData, payload)
+	switch {
+	case priorStatus == "Pending Approval":
+		if newStatus != "" && newStatus != priorStatus {
+			return false, a.fail("status", "this %s is waiting for approval - only its approval moves it", a.word)
+		}
+		if change != "" {
+			return false, a.fail("status", "this %s is waiting for approval - change it after it is decided", a.word)
+		}
+	case a.closes(newStatus):
+	case priorStatus == "Draft":
+		return draft()
+	case change != "" && !a.closes(priorStatus):
+		// Also one switched off: else its terms could change unseen while it
+		// is off, and it could then be switched on again.
+		payload["approval_note"] = change
+		return draft()
+	}
+	return false, nil
+}
+
+// imported holds a CSV row to the same rule: a new row is a Draft, sent for
+// approval from its screen, and a live one's terms change only there.
+func (a termsApproval) imported(tenantID string, isCreate bool, prior, docData map[string]interface{}) error {
+	if !a.on(tenantID) {
+		return nil
+	}
+	if isCreate {
+		if err := a.approverSet(tenantID); err != nil {
+			return err
+		}
+		docData["status"] = "Draft"
+		return nil
+	}
+	newStatus, priorStatus := strField(docData, "status"), strField(prior, "status")
+	change := a.change(prior, docData)
+	switch {
+	case priorStatus == "Pending Approval":
+		if newStatus != priorStatus || change != "" {
+			return a.fail("status", "this %s is waiting for approval - change it after it is decided", a.word)
+		}
+	case a.closes(newStatus):
+	case priorStatus == "Draft":
+		docData["status"] = "Draft"
+	case change != "" && !a.closes(priorStatus):
+		return a.fail("status", "%ss need approval - change a live %s's terms on its screen", a.word, a.word)
+	}
+	return nil
+}
+
+// decided turns the approval engine's Approved / Rejected into the record's
+// own Active / Draft.
+func (a termsApproval) decided(tenantID, docID, decision, actorUserID string) {
+	data, _, _, err := fetchDocument(tenantID, a.doctype, docID)
+	if err != nil {
+		return
+	}
+	status := "Active"
+	if decision == "Rejected" {
+		status = "Draft"
+	} else {
+		delete(data, "approval_note")
+	}
+	if err := setDocumentStatus(tenantID, a.doctype, docID, status, data); err != nil {
+		LogSystemError(tenantID, "", "ERROR", a.doctype+" approval decision", fmt.Sprintf("%s %s: %v", a.word, docID, err), "")
+		return
+	}
+	LogAuditEvent(tenantID, actorUserID, strings.ToUpper(a.word)+"_"+strings.ToUpper(decision), "SUCCESS", fmt.Sprintf("%s %s is %s", strings.ToUpper(a.word[:1])+a.word[1:], docID, status))
 }
 
 // ImportVoucherRow holds a CSV row to a coupon's save rules: one code in
@@ -262,6 +344,9 @@ func PrepareVoucherSave(tenantID string, isCreate bool, priorStatus string, prio
 // approval - while a live coupon's terms change only on its screen.
 func ImportVoucherRow(tenantID string, isCreate bool, prior, docData map[string]interface{}, seen map[string]bool) error {
 	restoreMaskedVoucherCode(prior, docData)
+	if err := checkCouponOffers(tenantID, docData); err != nil { // 663.2
+		return err
+	}
 	if code := strings.ToUpper(strField(docData, "code")); code != "" && code != "PENDING-NUMBER" {
 		if seen[code] {
 			return couponErr("code", "code %s appears twice in this file", code)
@@ -282,52 +367,7 @@ func ImportVoucherRow(tenantID string, isCreate bool, prior, docData map[string]
 	if err := voucherKeepUsedTerms(prior, docData); err != nil {
 		return err
 	}
-	if !VoucherApprovalOn(tenantID) {
-		return nil
-	}
-	if isCreate {
-		if err := voucherApproverSet(tenantID); err != nil {
-			return err
-		}
-		docData["status"] = "Draft"
-		return nil
-	}
-	newStatus := strField(docData, "status")
-	switch priorStatus := strField(prior, "status"); priorStatus {
-	case "Pending Approval":
-		if newStatus != priorStatus || voucherTermsChange(prior, docData) != "" {
-			return couponErr("status", "this coupon is waiting for approval - change it after it is decided")
-		}
-	case "Draft":
-		if newStatus != "Ended" {
-			docData["status"] = "Draft"
-		}
-	case "Active", "Paused":
-		if voucherTermsChange(prior, docData) != "" && newStatus != "Ended" {
-			return couponErr("status", "coupons need approval - change a live coupon's terms on its screen")
-		}
-	}
-	return nil
-}
-
-// voucherOnDecision turns the approval engine's Approved / Rejected into the
-// coupon's own Active / Draft.
-func voucherOnDecision(tenantID, docID, decision, actorUserID string) {
-	data, _, _, err := fetchDocument(tenantID, "Voucher", docID)
-	if err != nil {
-		return
-	}
-	status := "Active"
-	if decision == "Rejected" {
-		status = "Draft"
-	} else {
-		delete(data, "approval_note")
-	}
-	if err := setDocumentStatus(tenantID, "Voucher", docID, status, data); err != nil {
-		LogSystemError(tenantID, "", "ERROR", "voucherOnDecision", fmt.Sprintf("coupon %s: %v", docID, err), "")
-		return
-	}
-	LogAuditEvent(tenantID, actorUserID, "COUPON_"+strings.ToUpper(decision), "SUCCESS", fmt.Sprintf("Coupon %s is %s", docID, status))
+	return voucherApproval.imported(tenantID, isCreate, prior, docData)
 }
 
 // --- 403.2 limits ---------------------------------------------------------------
@@ -338,14 +378,16 @@ func voucherAmountPaise(v Voucher, basePaise int64) (int64, error) {
 	var d int64
 	switch v.DiscountType {
 	case "Percentage":
-		d = basePaise * int64(v.DiscountValue) / 100
+		d = int64(math.Floor(float64(basePaise)*v.DiscountValue/100 + 1e-6))
 		if v.MaxDiscount > 0 {
 			if limit := RupeesToPaise(v.MaxDiscount); d > limit {
 				d = limit
 			}
 		}
 	case "Flat":
-		d = RupeesToPaise(float64(v.DiscountValue))
+		d = RupeesToPaise(v.DiscountValue)
+	case voucherTypeOffer:
+		return 0, fmt.Errorf("coupon %q gives an offer - use it on a till bill", v.Code)
 	default:
 		return 0, fmt.Errorf("coupon %q has an unknown discount type %q", v.Code, v.DiscountType)
 	}
@@ -456,6 +498,7 @@ type tillBill struct {
 	Full        []int64 // each line's value before the offers, paise
 	OffersPaise int64   // what the offers took off
 	HasGifts    bool    // a free gift came with the offers
+	CouponUsed  string  // 663.2: an issued coupon already gave its offers
 }
 
 // voucherStoreAllowed: the bill's store is in the coupon's stores and cities

@@ -554,3 +554,8 @@ R2070	sold-before-due	Sold before the bill was due	Procurement
 R1039	till-patterns	Till patterns	Sales & POS
 R9069	repeated-corrections	Repeated corrections	Admin
 R9070	advice-score	Advice score	Admin
+R1040	offer-results	Offer results	Sales & POS
+R2071	vendor-claims	Vendor claims for offers	Procurement
+R2072	vendor-claim-bills	Vendor claim bills	Procurement
+R6083	coupons-by-batch	Coupons by batch	CRM
+R6084	referral-steps	Referral steps	CRM

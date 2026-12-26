@@ -505,9 +505,9 @@ func shopifyDiscountInput(v Voucher, customerGID string) map[string]interface{} 
 	if d, err := time.ParseInLocation("2006-01-02", v.ExpiryDate, zone); err == nil {
 		ends = d.Add(24*time.Hour - time.Second).Format(time.RFC3339)
 	}
-	value := map[string]interface{}{"percentage": float64(v.DiscountValue) / 100}
+	value := map[string]interface{}{"percentage": v.DiscountValue / 100}
 	if v.DiscountType == "Flat" {
-		value = map[string]interface{}{"discountAmount": map[string]interface{}{"amount": shopifyMoneyString(float64(v.DiscountValue)), "appliesOnEachItem": false}}
+		value = map[string]interface{}{"discountAmount": map[string]interface{}{"amount": shopifyMoneyString(v.DiscountValue), "appliesOnEachItem": false}}
 	}
 	who := map[string]interface{}{"all": true}
 	if customerGID != "" {

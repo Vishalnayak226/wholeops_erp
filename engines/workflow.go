@@ -621,6 +621,7 @@ func LoadWorkflowHelp(tenantID, userID, role, doctype string) (*WorkflowHelp, er
 			if err := scan(&t.Doctype, &t.Module); err != nil {
 				return err
 			}
+			t.Module = reachedModule(tenantID, t.Doctype, t.Module) // 669.3
 			if workflowMayUse(t.Doctype) {
 				_, t.Items = workflowItemField[t.Doctype]
 				out.Types = append(out.Types, t)

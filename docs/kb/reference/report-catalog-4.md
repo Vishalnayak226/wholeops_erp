@@ -21,7 +21,7 @@ screens: [reports]
 # Report catalog (part 4)
 
 This page continues the [report catalog](report-catalog.md), which lists
-every category and explains how to run a report. It holds **89** reports, from
+every category and explains how to run a report. It holds **91** reports, from
 OMS to Procurement.
 
 ## Contents
@@ -29,7 +29,7 @@ OMS to Procurement.
 - [OMS](#oms) - 27 reports
 - [PIM](#pim) - 9 reports
 - [PIM / PIMS](#pim-pims) - 16 reports
-- [Procurement](#procurement) - 37 reports
+- [Procurement](#procurement) - 39 reports
 
 ## OMS
 
@@ -1079,6 +1079,34 @@ OMS to Procurement.
 - **Vendor (optional)** (`vendor_id`) - text, optional
 
 **Columns:** PO ID · Vendor · PO Number · Total Amount *(sensitive)* · Status · Date
+
+**Drill-down:** no.
+
+### R2072 Vendor claim bills
+
+**Report id:** `vendor-claim-bills`
+
+**Parameters:**
+
+- **From** (`from`) - date, optional
+- **To** (`to`) - date, optional
+- **Vendor** (`vendor`) - link, optional, one of: Vendor
+
+**Columns:** Date · Bill · What · Store · Vendor · Offer · Pieces · Discount · Free items at cost *(sensitive)*
+
+**Drill-down:** no.
+
+### R2071 Vendor claims for offers
+
+**Report id:** `vendor-claims`
+
+**Parameters:**
+
+- **From** (`from`) - date, optional
+- **To** (`to`) - date, optional
+- **Vendor** (`vendor`) - link, optional, one of: Vendor
+
+**Columns:** Vendor · Offer · Vendor pays · Bills · Pieces · Discount · Free items at cost *(sensitive)* · Vendor's share · Most they pay · To claim
 
 **Drill-down:** no.
 

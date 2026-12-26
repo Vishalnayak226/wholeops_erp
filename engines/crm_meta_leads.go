@@ -293,7 +293,7 @@ func metaTakeLead(schema string, a *MetaAdAccount, l map[string]interface{}, for
 		return false, nil
 	}
 	if newCustomer != nil {
-		if _, err := tx.Exec(fmt.Sprintf(`INSERT INTO %s.documents (id, doctype, data, status, created_by) VALUES ($1, 'Customer', $2, 'Active', 'meta')`, schema),
+		if _, err := tx.Exec(fmt.Sprintf(`INSERT INTO %s.documents (id, doctype, data, status, created_by) VALUES ($1, 'Customer', $2, 'Active', %s)`, schema, ownerSQL(schema, "'meta'")),
 			customer, crmJSON(newCustomer)); err != nil {
 			return false, err
 		}

@@ -128,6 +128,8 @@ redemption already effectively consumed.
 1. Create a **Voucher** in **Setup → Master Data → Voucher**, or import many
    by CSV: discount type, value, and an optional expiry, **Max Uses** and
    **Customer**.
+   A coupon can take a % (with a most in Rs), a flat amount, or give **Offers**:
+   any offers set to *Only with a coupon*, such as a % by item price or a free gift.
 2. At the till, type the code into the POS **Coupon code** box. One voucher
    per bill.
 3. See each voucher's use on **CRM → Loyalty → Coupon use**.
@@ -140,6 +142,11 @@ optional **Customer** restriction (blank = anyone). Redemption
 (`POST /api/v1/crm/voucher/redeem`) is row-locked, so two concurrent
 redemptions of a `max_uses: 1` voucher can't both succeed, and a voucher
 that reaches its max use count flips to **Exhausted** automatically.
+
+**Referral codes** use the same box. A new customer gives the code a friend
+sent them, the cashier presses **Use**, and the friend's welcome coupon goes on
+that first bill. The referrer gets points, a coupon or both. **CRM → Referrals →
+Rewards** sets what each side gets, for example 15% off up to ₹1,500 for both.
 
 This is a **separate mechanism from the Offer engine** documented in
 [Point of Sale](pos-operations.md) — Offers are head-office rules that apply

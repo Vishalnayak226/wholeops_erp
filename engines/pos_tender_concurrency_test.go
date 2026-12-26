@@ -134,13 +134,10 @@ func TestTwoTillsRedeemOneCreditVoucher(t *testing.T) {
 		_, _ = db.DB.Exec(`DELETE FROM `+e.schema+`.stored_value_instruments WHERE instrument_id = $1`, instrument)
 	})
 
-	errs := tenderRace(t, e.schema, loc, func(cart string) []GiftCardTender {
-		tenders, err := PrepareGiftCardTenders("default", []GiftCardTenderRequest{{CardNumber: card, Amount: 1000}}, 100000)
-		if err != nil {
-			t.Fatalf("prepare: %v", err)
-		}
-		return tenders
-	})
+	// Both tills prepared while the full 1000 was there; the lock decides. A
+	// till preparing inside the race could find it spent, and t.Fatalf there
+	// left its error nil, which counted as a second till getting the money.
+	errs := tenderRace(t, e.schema, loc, func(cart string) []GiftCardTender { return first })
 	tenderRaceOutcome(t, "credit voucher", errs)
 
 	after, err := StoredValueBalance("default", card)

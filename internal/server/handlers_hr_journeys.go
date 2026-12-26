@@ -61,6 +61,8 @@ func handleOnboardingStep(w http.ResponseWriter, r *http.Request) {
 // 646.1: and the department dimension - department staff see their own
 // department's requisitions and those of one they head (the head decides
 // them), as on the requisition list; buying, finance and admin see all.
+// 664.1: and the role's own Read right - a record type it may not read shows
+// only to who sent it and to who decides it.
 func scopePendingApprovals(r *http.Request, docs []map[string]interface{}) ([]map[string]interface{}, error) {
 	tenantID := r.Header.Get("Resolved-Tenant-ID")
 	role := r.Header.Get("Resolved-Role")
@@ -69,7 +71,9 @@ func scopePendingApprovals(r *http.Request, docs []map[string]interface{}) ([]ma
 		self   []engines.ScopeConstraint
 		dept   []engines.ScopeConstraint // 646.1: another department's requisition, as on its list
 		hidden []string
+		read   bool
 	}
+	var routing *engines.PendingApprovalRouting
 	rules := map[string]*doctypeRule{}
 	out := make([]map[string]interface{}, 0, len(docs))
 	for _, doc := range docs {
@@ -94,6 +98,9 @@ func scopePendingApprovals(r *http.Request, docs []map[string]interface{}) ([]ma
 			if rule.hidden, err = engines.HiddenFieldsForRole(tenantID, role, doctype); err != nil {
 				return nil, err
 			}
+			if rule.read, err = checkPermission(tenantID, role, doctype, "read"); err != nil {
+				return nil, err
+			}
 			rules[doctype] = rule
 		}
 		if len(rule.self) > 0 && engines.DocumentMatchesScope(rule.self, doc) != "" {
@@ -101,6 +108,18 @@ func scopePendingApprovals(r *http.Request, docs []map[string]interface{}) ([]ma
 		}
 		if len(rule.dept) > 0 && engines.DocumentMatchesScope(rule.dept, doc) != "" {
 			continue
+		}
+		// A record that passed a self check is the session's own.
+		if !rule.read && len(rule.self) == 0 {
+			if routing == nil {
+				var err error
+				if routing, err = engines.LoadPendingApprovalRouting(tenantID, base.UserID, role, docs); err != nil {
+					return nil, err
+				}
+			}
+			if _, routed := routing.RoutedToViewer(doc); !routed && !routing.SentByViewer(doc) {
+				continue
+			}
 		}
 		// 73.D.2: a record that passed the self check is the session's own,
 		// and its own fields (a grievance's content) stay readable.

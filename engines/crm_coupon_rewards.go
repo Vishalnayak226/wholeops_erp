@@ -34,6 +34,9 @@ const (
 	SettingReferralRewardAs      = "crm.referral_reward_as"
 	SettingReferralRewardCoupon  = "crm.referral_reward_coupon"
 	SettingReferralRewardDays    = "crm.referral_reward_days"
+	SettingReferralRewardWhen    = "crm.referral_reward_when"
+	SettingReferralLimitMonth    = "crm.referral_limit_month"
+	SettingReferralLimitTotal    = "crm.referral_limit_total"
 
 	couponSendNone = "None"
 	// couponAuditActor names a coupon rule's own record changes in the Audit
@@ -41,20 +44,57 @@ const (
 	couponAuditActor = "system:coupon_on_purchase"
 )
 
+// referralCouponKeys are the settings that shape one side's referral coupon.
+type referralCouponKeys struct{ Kind, Value, MaxOff, Offers, MinBill, Days string }
+
+const (
+	referralRewardBoth   = "both"
+	referralRewardAtOnce = "bill"
+)
+
+var (
+	referralWelcomeKeys = referralCouponKeys{Kind: "crm.referral_welcome_type", Value: SettingReferralWelcomeCoupon, MaxOff: "crm.referral_welcome_max",
+		Offers: "crm.referral_welcome_offers", MinBill: "crm.referral_welcome_min_bill", Days: SettingReferralWelcomeDays}
+	referralRewardKeys = referralCouponKeys{Kind: "crm.referral_reward_type", Value: SettingReferralRewardCoupon, MaxOff: "crm.referral_reward_max",
+		Offers: "crm.referral_reward_offers", MinBill: "crm.referral_reward_min_bill", Days: SettingReferralRewardDays}
+)
+
 func init() {
 	reg := func(d SettingDefinition) {
 		d.Module = "CRM"
 		RegisterSetting(d)
 	}
-	reg(SettingDefinition{Key: SettingReferralWelcomeCoupon, Label: "Friend's welcome coupon", Type: SettingTypeInt, Default: "0", Unit: "Rs", Min: settingBound(0),
-		Description: "A friend who joins with a referral code gets a coupon of this much off their next bill, sent on WhatsApp when they agreed to offers. 0: no welcome coupon."})
-	reg(SettingDefinition{Key: SettingReferralWelcomeDays, Label: "Welcome coupon valid for", Type: SettingTypeInt, Default: "30", Unit: "days", Min: settingBound(1)})
+	// 663.10: each side of a referral has its own coupon - Rs off, % off up to
+	// a limit, or offers.
+	side := func(k referralCouponKeys, who, value, valueNote, days string) {
+		reg(SettingDefinition{Key: k.Kind, Label: who + " coupon gives", Type: SettingTypeSelect, Default: "Flat",
+			Options: []SettingOption{{Value: "Flat", Label: "Rs off"}, {Value: "Percentage", Label: "% off"}, {Value: voucherTypeOffer, Label: "Offers"}}})
+		reg(SettingDefinition{Key: k.Value, Label: value, Type: SettingTypeFloat, Default: "0", Unit: "Rs or %", Min: settingBound(0), Description: valueNote})
+		reg(SettingDefinition{Key: k.MaxOff, Label: who + " coupon, at most", Type: SettingTypeFloat, Default: "0", Unit: "Rs", Min: settingBound(0),
+			Description: "The most a % coupon takes off. 0: no limit."})
+		reg(SettingDefinition{Key: k.Offers, Label: who + " coupon, offers", Type: SettingTypeString, Default: "",
+			Description: "Used when the coupon gives offers: the offers' ids, split by commas. CRM > Referrals > Rewards picks them by name."})
+		reg(SettingDefinition{Key: k.MinBill, Label: who + " coupon, minimum bill", Type: SettingTypeFloat, Default: "0", Unit: "Rs", Min: settingBound(0)})
+		reg(SettingDefinition{Key: k.Days, Label: days, Type: SettingTypeInt, Default: "30", Unit: "days", Min: settingBound(1)})
+		settingChangeHooks[k.Offers] = func(tenantID, _, to, _ string) error {
+			if strings.TrimSpace(to) == "" {
+				return nil
+			}
+			return checkCouponOffers(tenantID, map[string]interface{}{"discount_type": voucherTypeOffer, "offers": to})
+		}
+	}
+	side(referralWelcomeKeys, "Friend's", "Friend's welcome coupon",
+		"A friend who joins with a referral code gets a coupon of this much off their next bill, sent on WhatsApp when they agreed to offers. 0: no welcome coupon.", "Welcome coupon valid for")
 	reg(SettingDefinition{Key: SettingReferralRewardAs, Label: "Referrer's reward", Type: SettingTypeSelect, Default: "points",
-		Options:     []SettingOption{{Value: "points", Label: "Points"}, {Value: "coupon", Label: "A coupon"}},
-		Description: "What the customer who referred a friend gets once the friend's first bill has passed the return window: the points above, or a coupon of the value below."})
-	reg(SettingDefinition{Key: SettingReferralRewardCoupon, Label: "Referrer's coupon", Type: SettingTypeInt, Default: "0", Unit: "Rs", Min: settingBound(0),
-		Description: "Used when the referrer's reward is a coupon. 0: the referrer gets nothing."})
-	reg(SettingDefinition{Key: SettingReferralRewardDays, Label: "Referrer's coupon valid for", Type: SettingTypeInt, Default: "30", Unit: "days", Min: settingBound(1)})
+		Options:     []SettingOption{{Value: "points", Label: "Points"}, {Value: "coupon", Label: "A coupon"}, {Value: referralRewardBoth, Label: "Points and a coupon"}},
+		Description: "What the customer who referred a friend gets for the friend's first bill: the points above, a coupon as set below, or both."})
+	side(referralRewardKeys, "Referrer's", "Referrer's coupon",
+		"Used when the referrer's reward is a coupon. 0: the referrer gets nothing.", "Referrer's coupon valid for")
+	reg(SettingDefinition{Key: SettingReferralRewardWhen, Label: "Referrer is rewarded", Type: SettingTypeSelect, Default: "window",
+		Options:     []SettingOption{{Value: "window", Label: "After the return window"}, {Value: referralRewardAtOnce, Label: "With the friend's first bill"}},
+		Description: "Returning the whole first bill takes back a reward that was not used."})
+	reg(SettingDefinition{Key: SettingReferralLimitMonth, Label: "Referral rewards per customer in a month", Type: SettingTypeInt, Default: "0", Min: settingBound(0), Description: "0: no limit."})
+	reg(SettingDefinition{Key: SettingReferralLimitTotal, Label: "Referral rewards per customer in all", Type: SettingTypeInt, Default: "0", Min: settingBound(0), Description: "0: no limit."})
 }
 
 // IssuedCoupon is a coupon the CRM gave a customer, as a bill prints it.
@@ -80,7 +120,8 @@ type crmRewardCoupon struct {
 	RuleID       string
 	CustomerID   string
 	DiscountType string
-	Value        int
+	Value        float64
+	Offers       string // the offers it gives, when DiscountType is Offer
 	MaxDiscount  float64
 	MinBill      float64
 	StartsAfter  int
@@ -91,27 +132,21 @@ type crmRewardCoupon struct {
 	TemplateID   string
 }
 
-// crmCouponGives is what a coupon takes off, in words: "Rs 200 off",
-// "10% off up to Rs 300".
-func crmCouponGives(discountType string, value int, maxOff float64) string {
-	if discountType == "Flat" {
-		return fmt.Sprintf("Rs %d off", value)
-	}
-	if maxOff > 0 {
-		return fmt.Sprintf("%d%% off up to Rs %.0f", value, maxOff)
-	}
-	return fmt.Sprintf("%d%% off", value)
-}
-
 // crmIssueRewardCouponTx writes the coupon and queues its message, both in
 // tx. The send waits for the worker, which checks consent, quiet hours and
 // caps like any offer.
 func crmIssueRewardCouponTx(tx *sql.Tx, schema string, c crmRewardCoupon) (*IssuedCoupon, error) {
-	if c.Value <= 0 || strings.TrimSpace(c.CustomerID) == "" {
-		return nil, nil
+	channel := "Any"
+	switch c.DiscountType {
+	case voucherTypeOffer: // 663.2: the offers hold the discount; till only
+		c.Value, c.MaxDiscount, channel = 0, 0, "POS"
+	case "Percentage":
+		c.Offers = ""
+	default:
+		c.DiscountType, c.Offers = "Flat", ""
 	}
-	if c.DiscountType != "Percentage" {
-		c.DiscountType = "Flat"
+	if (c.Value <= 0 && strings.TrimSpace(c.Offers) == "") || strings.TrimSpace(c.CustomerID) == "" {
+		return nil, nil
 	}
 	if c.ValidDays <= 0 {
 		c.ValidDays = 30
@@ -125,22 +160,22 @@ func crmIssueRewardCouponTx(tx *sql.Tx, schema string, c crmRewardCoupon) (*Issu
 	to := from.AddDate(0, 0, c.ValidDays-1)
 	data := map[string]interface{}{"code": code, "discount_type": c.DiscountType, "discount_value": c.Value,
 		"valid_from": from.Format("2006-01-02"), "expiry_date": to.Format("2006-01-02"), "max_uses": 1, "used_count": 0,
-		"customer_id": c.CustomerID, "status": "Active", "channel": "Any", "max_discount": crmMaxOff(c.DiscountType, c.MaxDiscount),
+		"customer_id": c.CustomerID, "status": "Active", "channel": channel, "max_discount": crmMaxOff(c.DiscountType, c.MaxDiscount),
 		"issued_by": c.Source}
 	if c.MinBill > 0 {
 		data["min_bill"] = c.MinBill
 	}
-	for k, v := range map[string]string{"issued_rule": c.RuleID, "issued_on_bill": c.Bill, "referral_id": c.Referral} {
+	for k, v := range map[string]string{"offers": c.Offers, "issued_rule": c.RuleID, "issued_on_bill": c.Bill, "referral_id": c.Referral} {
 		if v != "" {
 			data[k] = v
 		}
 	}
 	id := NewDocID("VCH")
-	if _, err := tx.Exec(fmt.Sprintf(`INSERT INTO %s.documents (id, doctype, data, status, created_by) VALUES ($1, 'Voucher', $2, 'Active', 'crm')`, schema),
+	if _, err := tx.Exec(fmt.Sprintf(`INSERT INTO %s.documents (id, doctype, data, status, created_by) VALUES ($1, 'Voucher', $2, 'Active', %s)`, schema, ownerSQL(schema, "'crm'")),
 		id, crmJSON(data)); err != nil {
 		return nil, err
 	}
-	out := &IssuedCoupon{ID: id, Code: code, Gives: crmCouponGives(c.DiscountType, c.Value, c.MaxDiscount),
+	out := &IssuedCoupon{ID: id, Code: code, Gives: newCouponWords(schema).gives(Voucher{DiscountType: c.DiscountType, DiscountValue: c.Value, MaxDiscount: c.MaxDiscount, Offers: c.Offers}),
 		From: from.Format("2006-01-02"), To: to.Format("2006-01-02")}
 	if ch := crmChannel(c.Channel); ch != "" {
 		// The message has its own savepoint: one that cannot be queued (a
@@ -188,7 +223,7 @@ func couponRuleFromData(id string, d map[string]interface{}) couponOnPurchaseRul
 	}
 	return couponOnPurchaseRule{ID: id, MinBill: numFromInterface(d["min_bill"]), Brands: strField(d, "brands"), Categories: strField(d, "categories"),
 		Stores: strField(d, "stores"), coupon: crmRewardCoupon{Source: "purchase", RuleID: id, DiscountType: strField(d, "discount_type"),
-			Value: int(numFromInterface(d["discount_value"])), MaxDiscount: numFromInterface(d["max_discount"]), MinBill: numFromInterface(d["next_min_bill"]),
+			Value: numFromInterface(d["discount_value"]), Offers: strField(d, "offers"), MaxDiscount: numFromInterface(d["max_discount"]), MinBill: numFromInterface(d["next_min_bill"]),
 			StartsAfter: int(numFromInterface(d["starts_after_days"])), ValidDays: int(numFromInterface(d["valid_days"])),
 			Channel: send, TemplateID: strField(d, "template_id")}}
 }
@@ -200,7 +235,17 @@ func validateCouponOnPurchase(tenantID string, d map[string]interface{}) error {
 		return couponErr("min_bill", "the bill that earns the coupon must be more than Rs 0")
 	}
 	value := numFromInterface(d["discount_value"])
-	if value <= 0 {
+	if strField(d, "discount_type") == voucherTypeOffer {
+		if strField(d, "offers") == "" {
+			return couponErr("offers", "pick the offers the coupon gives")
+		}
+		if numFromInterface(d["max_discount"]) > 0 {
+			return couponErr("max_discount", "each offer has its own limit - leave Max discount blank")
+		}
+		if err := checkCouponOffers(tenantID, d); err != nil {
+			return err
+		}
+	} else if value <= 0 {
 		return couponErr("discount_value", "the coupon must take more than 0 off")
 	}
 	if strField(d, "discount_type") == "Percentage" && value > voucherMaxPercent {
@@ -384,15 +429,29 @@ func endBillCoupon(schema, bill string) {
 
 // --- 397.5 referral coupons ---------------------------------------------------------
 
-// crmReferralCouponTx gives one side of a referral its coupon from the
-// settings (value 0 = none). The coupon goes on WhatsApp.
-func crmReferralCouponTx(tx *sql.Tx, schema, source, customerID, referralID, valueKey, daysKey string) (*IssuedCoupon, error) {
-	value := GetSettingIntForSchema(schema, valueKey)
-	if value <= 0 {
-		return nil, nil
+// crmReferralCouponTx gives one side of a referral its coupon from that
+// side's settings (nothing set = none). The coupon goes on WhatsApp. bill is
+// the bill that earned it: returning all of it ends the coupon while unused.
+func crmReferralCouponTx(tx *sql.Tx, schema, source, customerID, referralID, bill string, k referralCouponKeys) (*IssuedCoupon, error) {
+	c := crmRewardCoupon{Source: source, CustomerID: customerID, DiscountType: GetSettingStringForSchema(schema, k.Kind),
+		Value: GetSettingFloatForSchema(schema, k.Value), Offers: GetSettingStringForSchema(schema, k.Offers),
+		MaxDiscount: GetSettingFloatForSchema(schema, k.MaxOff), MinBill: GetSettingFloatForSchema(schema, k.MinBill),
+		ValidDays: GetSettingIntForSchema(schema, k.Days), Bill: bill, Referral: referralID, Channel: CRMChannelWhatsApp}
+	if c.DiscountType == "Percentage" && c.Value > voucherMaxPercent {
+		c.Value = voucherMaxPercent
 	}
-	return crmIssueRewardCouponTx(tx, schema, crmRewardCoupon{Source: source, CustomerID: customerID, DiscountType: "Flat", Value: value,
-		ValidDays: GetSettingIntForSchema(schema, daysKey), Referral: referralID, Channel: CRMChannelWhatsApp})
+	return crmIssueRewardCouponTx(tx, schema, c)
+}
+
+// crmReferralFailed puts a referral coupon that could not be given in the
+// system log: the referral stands, and nobody at the till would know.
+func crmReferralFailed(schema, referralID string, err error) {
+	tenantID, idErr := tenantIDForSchema(schema)
+	if idErr != nil {
+		log.Printf("referral %s: %v", referralID, err)
+		return
+	}
+	LogSystemError(tenantID, "", "WARN", "crm_referral", fmt.Sprintf("referral %s: its coupon was not given: %v", referralID, err), "")
 }
 
 // crmGiveWelcomeCoupon gives a referred friend their welcome coupon, once.
@@ -406,27 +465,33 @@ func crmGiveWelcomeCoupon(schema, referralID string) {
 		return
 	}
 	defer tx.Rollback()
-	c, err := crmReferralCouponTx(tx, schema, "referral_welcome", friend, referralID, SettingReferralWelcomeCoupon, SettingReferralWelcomeDays)
-	if err != nil || c == nil {
-		return
+	c, err := crmReferralCouponTx(tx, schema, "referral_welcome", friend, referralID, "", referralWelcomeKeys)
+	if err == nil && c == nil {
+		return // no welcome coupon is set
 	}
-	res, err := tx.Exec(fmt.Sprintf(`UPDATE %s.crm_referrals SET welcome_coupon_id = $2 WHERE id = $1 AND welcome_coupon_id IS NULL`, schema), referralID, c.ID)
+	var res sql.Result
+	if err == nil {
+		res, err = tx.Exec(fmt.Sprintf(`UPDATE %s.crm_referrals SET welcome_coupon_id = $2 WHERE id = $1 AND welcome_coupon_id IS NULL`, schema), referralID, c.ID)
+	}
+	if err == nil {
+		if n, _ := res.RowsAffected(); n == 1 {
+			err = tx.Commit()
+		}
+	}
 	if err != nil {
-		return
-	}
-	if n, _ := res.RowsAffected(); n == 1 {
-		_ = tx.Commit()
+		crmReferralFailed(schema, referralID, err)
 	}
 }
 
 // crmReferralCouponLabel is a referral's coupon on the list: what it gives
 // and its state, never its code.
-func crmReferralCouponLabel(raw []byte) string {
+func crmReferralCouponLabel(words *couponWords, raw []byte) string {
 	if len(raw) == 0 {
 		return ""
 	}
 	d := couponJSONMap(raw)
-	label := crmCouponGives(strField(d, "discount_type"), int(numFromInterface(d["discount_value"])), numFromInterface(d["max_discount"]))
+	label := words.gives(Voucher{DiscountType: strField(d, "discount_type"), DiscountValue: numFromInterface(d["discount_value"]),
+		MaxDiscount: numFromInterface(d["max_discount"]), Offers: strField(d, "offers")})
 	if numFromInterface(d["used_count"]) > 0 {
 		return label + " · used"
 	}

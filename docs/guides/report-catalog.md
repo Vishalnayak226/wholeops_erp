@@ -7,7 +7,7 @@
 > **Generated 2026-09-10.** This page is produced from `engines`' report registry (`report_definitions.go`), for this source revision.
 > It is not release or tenant assurance. Hand edits are lost on the next run - change the source instead.
 
-Every report reachable from **Sales & Marketplace -> Reports**. There are **514**
+Every report reachable from **Sales & Marketplace -> Reports**. There are **519**
 across **28** categories.
 
 Pick one from the catalog list on that screen, fill in any parameter marked
@@ -25,7 +25,7 @@ table has the same shape whoever runs it.
 - [Admin](#admin) - 14 reports
 - [Assets](#assets) - 1 reports
 - [BI](#bi) - 2 reports
-- [CRM](#crm) - 39 reports
+- [CRM](#crm) - 41 reports
 - [E-commerce & Integration](#e-commerce--integration) - 12 reports
 - [Exceptions](#exceptions) - 6 reports
 - [Expense Management](#expense-management) - 11 reports
@@ -41,10 +41,10 @@ table has the same shape whoever runs it.
 - [OMS](#oms) - 27 reports
 - [PIM](#pim) - 9 reports
 - [PIM / PIMS](#pim--pims) - 16 reports
-- [Procurement](#procurement) - 37 reports
+- [Procurement](#procurement) - 39 reports
 - [Procurement & GRN](#procurement--grn) - 27 reports
 - [Quality](#quality) - 4 reports
-- [Sales](#sales) - 19 reports
+- [Sales](#sales) - 20 reports
 - [Sales & POS](#sales--pos) - 22 reports
 - [Service](#service) - 1 reports
 - [Stock Transfer](#stock-transfer) - 9 reports
@@ -763,6 +763,19 @@ table has the same shape whoever runs it.
 
 **Drill-down:** no.
 
+### Coupons by batch
+
+**Report id:** `coupons-by-batch`
+
+**Parameters:**
+
+- **From** (`from`) - date, optional
+- **To** (`to`) - date, optional
+
+**Columns:** Made · Batch or code · Gives · Expires · Coupons · Used · Used % · Times used · Live, unused · Ran out unused · Not active · Discount at the till · Sales on those bills
+
+**Drill-down:** no.
+
 ### Credited Sales
 
 **Report id:** `crm-credited-sales`
@@ -1038,6 +1051,19 @@ table has the same shape whoever runs it.
 - **Lifecycle** (`lifecycle`) - select, optional, one of: ,New,Active repeat,Reactivated,At risk,Lapsed,Never bought
 
 **Columns:** Customer · Name · Lifecycle · RFM · Bills · Spend *(sensitive)* · Days since last bill
+
+**Drill-down:** no.
+
+### Referral steps
+
+**Report id:** `referral-steps`
+
+**Parameters:**
+
+- **From** (`from`) - date, optional
+- **To** (`to`) - date, optional
+
+**Columns:** Step · How many · % of friends · Sales · Discount
 
 **Drill-down:** no.
 
@@ -4954,6 +4980,34 @@ table has the same shape whoever runs it.
 
 **Drill-down:** no.
 
+### Vendor claim bills
+
+**Report id:** `vendor-claim-bills`
+
+**Parameters:**
+
+- **From** (`from`) - date, optional
+- **To** (`to`) - date, optional
+- **Vendor** (`vendor`) - link, optional, one of: Vendor
+
+**Columns:** Date · Bill · What · Store · Vendor · Offer · Pieces · Discount · Free items at cost *(sensitive)*
+
+**Drill-down:** no.
+
+### Vendor claims for offers
+
+**Report id:** `vendor-claims`
+
+**Parameters:**
+
+- **From** (`from`) - date, optional
+- **To** (`to`) - date, optional
+- **Vendor** (`vendor`) - link, optional, one of: Vendor
+
+**Columns:** Vendor · Offer · Vendor pays · Bills · Pieces · Discount · Free items at cost *(sensitive)* · Vendor's share · Most they pay · To claim
+
+**Drill-down:** no.
+
 ### Vendor document and transport register
 
 **Report id:** `vendor-document-transport-register`
@@ -5560,6 +5614,19 @@ table has the same shape whoever runs it.
 **Parameters:** none - it runs as soon as you pick it.
 
 **Columns:** Item · Customer · Order · Qty · Promised · Days late · Reason
+
+**Drill-down:** no.
+
+### Offer results
+
+**Report id:** `offer-results`
+
+**Parameters:**
+
+- **From** (`from`) - date, optional
+- **To** (`to`) - date, optional
+
+**Columns:** Offer · Type · Status · Store · Bills · Customers · Discount · Free items · Sales on those bills · Returned · Discount % · Cost *(sensitive)* · Margin *(sensitive)* · Budget · Budget left
 
 **Drill-down:** no.
 

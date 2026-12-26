@@ -21,14 +21,14 @@ screens: [reports]
 # Report catalog (part 5)
 
 This page continues the [report catalog](report-catalog.md), which lists
-every category and explains how to run a report. It holds **82** reports, from
+every category and explains how to run a report. It holds **83** reports, from
 Procurement & GRN to Stock Transfer.
 
 ## Contents
 
 - [Procurement & GRN](#procurement-grn) - 27 reports
 - [Quality](#quality) - 4 reports
-- [Sales](#sales) - 19 reports
+- [Sales](#sales) - 20 reports
 - [Sales & POS](#sales-pos) - 22 reports
 - [Service](#service) - 1 reports
 - [Stock Transfer](#stock-transfer) - 9 reports
@@ -584,6 +584,19 @@ Procurement & GRN to Stock Transfer.
 **Parameters:** none - it runs as soon as you pick it.
 
 **Columns:** Item · Customer · Order · Qty · Promised · Days late · Reason
+
+**Drill-down:** no.
+
+### R1040 Offer results
+
+**Report id:** `offer-results`
+
+**Parameters:**
+
+- **From** (`from`) - date, optional
+- **To** (`to`) - date, optional
+
+**Columns:** Offer · Type · Status · Store · Bills · Customers · Discount · Free items · Sales on those bills · Returned · Discount % · Cost *(sensitive)* · Margin *(sensitive)* · Budget · Budget left
 
 **Drill-down:** no.
 

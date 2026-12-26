@@ -49,6 +49,55 @@ Started as a static, client-side HTML dashboard. Brand/Style data lived in a moc
 > semicolon or colon and at 32 characters, so that part is read whole: "the till bill flows to its paper",
 > not "a refused page never prints tags twice". The Release click stops on a heading that breaks this (576.2).
 
+## 783. "run next round" - Expenses works with HR off (2026-12-26, ask 669, items 669.1-669.5; engines/modules.go, public/app.js, public/view-pim-products.js)
+
+- 669.3: with Expenses on and HR off (minn today), staff records stay reachable so a claim has an employee to be filed for. They stay in the HR group: a finance role gains nothing, payroll fields stay hidden, Leave stays closed. Admins add staff under Setup > HR > Employee and link each user (admin guide B.3.25).
+- 669.2: nothing looks up a record type whose module is off (the Guide box, link fields), so no more "module not enabled" errors in minn's log.
+- 669.4: PIM Home asks for designs only when the role may see them.
+- 669.1: the bug-hunt round on the release candidate (walk, flows, flows2, reports, forms per role) found nothing else new; 669.5 records an old New-button mismatch for later.
+- No migration, no stored data changed.
+
+## 782. "theme selection little better" - Theme list with small previews (2026-12-26, ask 674, item 674.1; public/styles.css, public/index.html)
+
+- **674.1** The Theme list in the account menu is one row of five small pictures of the ERP, each in its theme's own colours. The one in use has a ring, and its name stands above the row; pointing at another, or reaching it with Tab, shows that name.
+- Same five themes and the same saving. No change to app.js, no route, no migration.
+- Checked: fits the account menu at 1366, 390 and 320 px wide in all five themes; on a scratch server with a database copy, all five themes were picked by mouse and by touch, saved and read back, and a fresh browser opened in the saved one.
+- Test: TestThemeChoicesAgree also fails when a picture's colours differ from its theme's.
+
+## 781. "auto discount in item, coupon code, refer friends" - Item price offers and coupons (2026-12-26, ask 663; 663.1-663.11, engines/pos_offer_*.go)
+
+- Offers by item price: rows such as 0-500 5%, 500-1000 10%, above 1000 15%, on each piece or the whole line, each row with its own cap and on/off. An edge belongs to the lower row (663.1).
+- Coupons can give one or more offers, so one code mixes free and discounted. Shared, generated or fed-in codes all work (663.2).
+- Referrals: the friend's code is typed in the till's coupon box; friend and referrer each have their own coupon, cap, timing and limits (663.3, 663.10).
+- The offer form shows the offer in words, warns of gaps and prices a sample bill (663.4). Groups, best saving and compounding (663.5). Approval, budget and margin floor (663.6).
+- Gift choice and pay-mode offers (663.8), vendor claims as a report (663.9), the "Rs more" line (663.11) and five reports, R1040, R2071, R2072, R6083, R6084 (663.7).
+- Found and fixed on the way: a coupon or customer the CRM made by itself was saved under an owner that is not a user, which only the first client refuses. Referral, purchase and campaign coupons and new customers from Meta lead forms could not be saved there. TestNoRecordHasAMadeUpOwner now guards it.
+- From the owner's Enterprise Offer Management BRD (v1.0, 2026-12-25). Left out: named allow-lists of offers (BRD 16) and the omnichannel and marketplace rollout (BRD 30, phase 5).
+
+## 780. "continue with the read routes" - Reading follows the role too (2026-12-26, ask 664, items 664.1-664.3; internal/server/route_permissions.go, engines/task_inbox_batch.go, public/app.js)
+
+- Items 664.1, 664.2 and 664.3. Until now a signed-in role could read some records its role does not open, by calling the page's address directly. Every read route now asks the shared 2026-12-26 14:38, all 54 guard tests of 660.11 for the right on the record it shows, or has a written reason to be open; a new route that asks for nothing fails TestEveryActionRouteAsksForARight.
+- **Approvals:** the list of documents waiting for approval showed every signed-in role its store's pending records with amounts. It now shows a row only to who may read that type, who sent it and who decides it, by the same rule as My work and the Approve step.
+- **API keys:** a key's call skipped the record right. It now does no more than its owner may. The one live key belongs to a Super Admin, so nothing changes for it.
+- **Menus** (default grants; Roles, Set access gives a screen back): Accountant no longer shows Orders, Order Home, Pending, On hold, Unsent, Pick, Channels, Online selling and Sticker Printing; Cashier no longer shows Accounting Periods, Channels, Online selling, ABC count plan, Product Content Home and Media Library; Buyer no longer shows Inventory Ledger and 2026-12-26 14:38, all 54 guard testslists; Store Keeper no longer shows Inventory Ledger; Accounts now shows Sticker Printing. Store Manager and Privacy Approver are unchanged. A bank payment file needs the right to change payment proposals or to post finance entries.
+- **Verified:** the tests above on a migrated scratch database; eight roles walked in Edge, 91 steps, no refusal from this change; ready 2026-12-26 14:38, all 54 guard tests green (2026-12-26 14:38, all 54 guard tests).
+- No migration, no stored data changed.
+
+## 779. "Build all open items" - Asset panels show the code (2026-12-26, ask 658, item 658.2; public/view-assets.js)
+
+- Transfer and Dispose titles show the asset's code instead of its internal id, as the other asset panels do. Display only.
+- Found while opening the 0.66.0 screens in a browser: Fixed Assets and Leases in Finance, the GST boxes and the 12 new reports all passed.
+
+## 778. "Keep shorcut in Po for hint" - More room for PO lines, shortcut keys moved to the ? card (2026-12-26, ask 673; public/view-procurement.js, public/shortcuts.js, public/view-help.js)
+
+- 673.1: both PO pages lose the row of keys under the totals. Every key is on the ? card, which Help > Keyboard shortcuts opens.
+- User guide and the keyboard shortcuts article updated.
+
+## 777. "make it a one-click switch" - Turn a survey on or off, from the Feedback list (2026-12-26, ask 671; engines/crm_feedback.go, public/view-crm-service.js)
+
+- 671.1: the On column of CRM > Feedback is a switch for anyone who may edit campaigns; others read On or Off. The question, answers and version stay as they are.
+- POST /api/v1/crm/surveys/{id}/switch, test TestCRMSurveySwitch, user guide updated.
+
 ## 776. "once all done push & release all approved" - 0.66.0 live on app and minn (2026-12-26, ask 665; 665.1)
 
 - Asked to push and release once all work was done, every step approved. Waited until no session was still building: ask 658 (646.10-646.15, 646.17, 647.1-647.6, and 658.1, the ready check race fix), 666, 667 and 668 shipped. Ask 663 stayed on release/hold.txt; 664 and 669 were not part of it.

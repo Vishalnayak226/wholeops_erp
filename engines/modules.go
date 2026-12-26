@@ -497,8 +497,13 @@ func ownerModuleForDoctype(tenantID string, doctype string) (string, error) {
 // doctype_meta keeps its owner (Channel: pim); a client holding any module
 // named here reaches the list through it, under that module's Setup group.
 // The first one the client holds answers, so a PIM client sees no change.
+// 669.3: an expense claim is filed for an Employee, so a client with Expenses
+// on and HR off keeps its staff list. It stays in the HR group, never Finance:
+// the role page's "whole module" tick and the Finance menu read that group, and
+// neither may hand a finance role the staff records.
 var sharedDoctypeModules = map[string][]struct{ key, group string }{
-	"Channel": {{"pim", "PIM"}, {"oms", "OMS"}, {"crm_loyalty", "CRM"}},
+	"Channel":  {{"pim", "PIM"}, {"oms", "OMS"}, {"crm_loyalty", "CRM"}},
+	"Employee": {{"hr", "HR"}, {"expenses", "HR"}},
 }
 
 // reachedThrough returns the module (and Setup group) this client reaches a
@@ -511,6 +516,18 @@ func reachedThrough(tenantID, doctype, owner, group string) (string, string) {
 		}
 	}
 	return owner, group
+}
+
+// reachedModule is the module a list of doctype_meta rows should file a
+// doctype under: its owner, or for a shared one the module this client
+// reaches it through (669.3: API keys and workflows read the same rule as
+// the routes, so an Expenses-only client finds Employee there too).
+func reachedModule(tenantID, doctype, owner string) string {
+	if len(sharedDoctypeModules[doctype]) == 0 {
+		return owner
+	}
+	key, _ := reachedThrough(tenantID, doctype, owner, "")
+	return key
 }
 
 // RequireModules is shared by dynamic entry points (reports, exports and

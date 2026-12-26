@@ -46,7 +46,8 @@ export const SHORTCUT_KEYS = [
     ['Esc', 'Close a dialog, menu or this list']]],
   ['Lists', [['↑ ↓', 'Move between rows'], ['Enter', 'Open the row'], ['Space', 'Tick the row']]],
   ['Forms', [[`${MOD}+S`, 'Save'], [`${MOD}+Enter`, 'Save and submit'], [`${MOD}+P`, 'Print the document'],
-    ['Enter', 'Next field (New transaction pages)'], [`${MOD}+D`, 'Add a line'], [`${MOD}+Delete`, 'Remove the line you are on']]],
+    ['Enter', 'Next field (New transaction pages)'], [`${MOD}+D`, 'Add a line'], [`${MOD}+Delete`, 'Remove the line you are on'],
+    ['Tab', 'Next box'], ['Alt+R', 'Reset the page (purchase orders)']]],
   ['Search box', [['PO', 'Open the screen with that code'], ['PO+', 'New record'], ['PO 42', 'Open number 42'],
     ['R1001', 'Open the report with that number'], ['PO/HO/26-27/00103', 'Open that document (or scan its barcode)']]],
 ];

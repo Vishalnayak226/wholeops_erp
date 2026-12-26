@@ -464,6 +464,7 @@ func APIAccessModules(tenantID, role string) ([]APIAccessModule, error) {
 		if err := rows.Scan(&name, &module); err != nil {
 			return nil, err
 		}
+		module = reachedModule(tenantID, name, module) // 669.3
 		byModule[module] = append(byModule[module], name)
 	}
 	if err := rows.Err(); err != nil {

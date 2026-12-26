@@ -1422,7 +1422,10 @@ export function renderPOSSavings(t, f) {
     else if (o.coupon_code) rows.push([`${cfgEsc(o.name)} <span class="pos-chip">${cfgEsc(o.coupon_code)}</span>`, `-${money(o.discount)}`, x('coupon', o.coupon_code, o.coupon_code)]);
     else rows.push([`${cfgEsc(o.name)} <span class="pos-chip">Auto</span>`, `-${money(o.discount)}`, x('auto', o.offer_id, o.name || 'offer')]);
   });
-  f.unmatched.forEach(([code, why]) => rows.push([`<span class="pos-chip">${cfgEsc(code)}</span> <span class="pos-savings-warn">${cfgEsc(why || 'Did not apply')}</span>`, '', x('coupon', code, code)]));
+  // 663.3: a friend's referral code has Use, which puts their welcome coupon on the bill.
+  const use = (code) => f.referral && code.toUpperCase() === f.referral.toUpperCase()
+    ? `<button type="button" class="action-btn" data-savings-x="referral" data-arg="${cfgEsc(code)}">Use</button>` : '';
+  f.unmatched.forEach(([code, why]) => rows.push([`<span class="pos-chip">${cfgEsc(code)}</span> <span class="pos-savings-warn">${cfgEsc(why || 'Did not apply')}</span>`, '', use(code) + x('coupon', code, code)]));
   t.skipped.forEach((name, id) => rows.push([`<s>${cfgEsc(name || id)}</s> <span class="pos-chip">Removed</span>`, '', `<button type="button" class="action-btn" data-savings-x="undo" data-arg="${cfgEsc(id)}">Undo</button>`]));
   if (f.itemDisc > 0.004) rows.push(['Item discounts', `-${money(f.itemDisc)}`, '']);
   const used = t.loyalty || {};
@@ -1443,6 +1446,7 @@ export function renderPOSSavings(t, f) {
     const arg = b.dataset.arg || '';
     const fire = (id, v) => { const el = document.getElementById(id); el.value = v; el.dispatchEvent(new Event('change')); };
     if (b.dataset.savingsX === 'bill') fire('pos-discount-pct', '0');
+    else if (b.dataset.savingsX === 'referral') { b.disabled = true; f.useReferral(arg).finally(() => { b.disabled = false; }); }
     else if (b.dataset.savingsX === 'coupon') {
       const el = document.getElementById('pos-coupon-code');
       fire('pos-coupon-code', el.value.split(/[\s,]+/).filter(c => c && c.toUpperCase() !== arg.toUpperCase()).join(', '));

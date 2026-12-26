@@ -79,7 +79,7 @@ func discountOfferType(o AppliedOffer) string {
 		return DiscountVoucher
 	case strings.TrimSpace(o.CouponCode) != "":
 		return DiscountCoupon
-	case o.Scope == offerScopeBill:
+	case o.Scope == offerScopeBill && o.OfferType != offerTypeItemSlabs: // 663.1: slabs are item by item, whatever the scope
 		return DiscountOfferBill
 	default:
 		return DiscountOfferItem

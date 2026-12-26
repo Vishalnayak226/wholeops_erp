@@ -518,6 +518,9 @@ func validateDocumentWith(tenantID string, doctype string, docData map[string]in
 		if err := validateOffer(docData); err != nil {
 			return err
 		}
+		if err := validateOfferPaidBy(tenantID, docData); err != nil { // 663.8
+			return err
+		}
 	}
 	if doctype == "Voucher" { // 403.1: the form and a CSV import both stop here
 		if err := validateVoucherFields(docData); err != nil {

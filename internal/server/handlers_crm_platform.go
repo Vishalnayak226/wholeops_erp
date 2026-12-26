@@ -846,6 +846,22 @@ func handleCRMSurveys(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 		crmOK(w, s)
+	case part == "switch": // 671.1
+		if !crmMethod(w, r, http.MethodPost) || !crmAllow(w, r, "Campaign", "update") {
+			return
+		}
+		var req struct {
+			Enabled bool `json:"enabled"`
+		}
+		if !crmDecode(w, r, &req) {
+			return
+		}
+		s, err := engines.SetCRMSurveyEnabled(tenantID, id, req.Enabled, crmActor(r))
+		if err != nil {
+			crmFail(w, r, err)
+			return
+		}
+		crmOK(w, s)
 	case r.Method == http.MethodPost || r.Method == http.MethodPut:
 		if !crmAllow(w, r, "Campaign", "update") {
 			return

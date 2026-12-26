@@ -305,7 +305,7 @@ func TestRoleAccessTicksOverHTTP(t *testing.T) {
 }
 
 // TestLentRoutesAreReal: every route a screen lends by name exists and is held
-// back by a right of its own. A renamed route would leave its screen empty for
+// back by a right of its own or by the record it shows (664.1). A renamed route would leave its screen empty for
 // a role given that screen alone.
 func TestLentRoutesAreReal(t *testing.T) {
 	n := 0
@@ -313,8 +313,9 @@ func TestLentRoutesAreReal(t *testing.T) {
 		for _, pattern := range s.Routes {
 			n++
 			c, ok := routeCapabilities[pattern]
-			if _, restricted := capabilityRoleAllowlist[c.Capability]; !ok || c.Level != LevelAuthenticated || !restricted {
-				t.Errorf("%s lends %s, which is not a route held back by a right (%+v)", id, pattern, c)
+			_, restricted := capabilityRoleAllowlist[c.Capability]
+			if !ok || c.Level != LevelAuthenticated || !restricted && routeRecordRights[pattern] == nil {
+				t.Errorf("%s lends %s, which is not a route held back by a right or a record (%+v)", id, pattern, c)
 			}
 		}
 	}

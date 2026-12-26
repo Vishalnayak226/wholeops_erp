@@ -251,10 +251,10 @@ func init() {
 			}
 			where, args := crmRangeArgs(params, crmZoneName(schema), "v.created_at", nil)
 			return crmQueryRows(fmt.Sprintf(`SELECT v.created_at AS issued, v.data->>'code' AS code, COALESCE(c.data->>'name', '') AS customer,
-				COALESCE(v.data->>'discount_value', '') || CASE WHEN v.data->>'discount_type' = 'Flat' THEN ' off' ELSE '%% off' END AS offer,
+				%s AS offer,
 				COALESCE(v.data->>'campaign_id', '') AS from, COALESCE(v.data->>'expiry_date', '') AS expiry, COALESCE((v.data->>'used_count')::int, 0) AS used, v.status
 				FROM %s.documents v LEFT JOIN %s.documents c ON c.id = v.data->>'customer_id' AND c.doctype = 'Customer'
-				WHERE v.doctype = 'Voucher' AND COALESCE(v.data->>'campaign_run', '') <> ''%s ORDER BY v.created_at DESC LIMIT 20001`, schema, schema, where), args...)
+				WHERE v.doctype = 'Voucher' AND COALESCE(v.data->>'campaign_run', '') <> ''%s ORDER BY v.created_at DESC LIMIT 20001`, couponGivesSQL(schema), schema, schema, where), args...)
 		}})
 	reg(ReportDefinition{ID: "crm-service-sla", Label: "Service SLA", StoreKey: "store",
 		Description: "Customer tickets against their first-response and resolution times (working hours only). " + crmReportNote("when the ticket was opened"),

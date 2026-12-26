@@ -3,7 +3,6 @@
 package engines
 
 import (
-	"encoding/json"
 	"fmt"
 	"sort"
 	"strconv"
@@ -225,8 +224,14 @@ func parseOfferRuleExtras(r *offerRule, d map[string]interface{}) {
 	r.offerPrice = numFromInterface(d["offer_price"])
 	r.comboLists = splitOfferComboLists(strField(d, "combo_lists"))
 	r.excludeList = strField(d, "exclude_list")
+	r.couponOnly = strings.EqualFold(strField(d, "coupon_only"), "Yes") // 663.2
 	r.maxUses = int(numFromInterface(d["max_uses"]))
 	r.maxUsesPerCustomer = int(numFromInterface(d["max_uses_per_customer"]))
+	r.group = strings.TrimSpace(strField(d, "offer_group")) // 663.5
+	r.onLeft = strField(d, "discount_on") == offerOnWhatIsLeft
+	r.budget = numFromInterface(d["budget_amount"]) // 663.6
+	r.hasFloor, r.floorMargin = offerFloor(d["keep_margin_pct"])
+	r.payModes = splitSKUList(strField(d, "pay_modes")) // 663.8
 	r.getSet = offerCodeSet(r.getList)
 	r.excludeSet = offerCodeSet(r.excludeList)
 	for _, l := range r.comboLists {
@@ -239,7 +244,10 @@ func parseOfferRuleExtras(r *offerRule, d map[string]interface{}) {
 			r.skuSet[k] = true
 		}
 	}
-	if slabs, err := parseOfferSlabs(strField(d, "slabs")); err == nil {
+	if r.offerType == offerTypeItemSlabs { // 663.1
+		r.itemSlabs, _ = parseOfferItemSlabs(strField(d, "slabs"))
+		r.slabWholeLine = strField(d, "slab_basis") == offerSlabWholeLine
+	} else if slabs, err := parseOfferSlabs(strField(d, "slabs")); err == nil {
 		r.slabs = slabs
 	}
 	days, err := parseOfferDays(strField(d, "days"))
@@ -403,7 +411,7 @@ func offerSlabDiscount(rule offerRule, lines []OfferCartLine, gross float64) (fl
 	}
 	d := s.value
 	if s.pct {
-		d = base * s.value / 100
+		d = offerPctBase(rule, lines, gross) * s.value / 100
 	}
 	if d > base {
 		d = base
@@ -576,41 +584,6 @@ func resolveLineKeys(tenantID string, lines []OfferCartLine) error {
 	return nil
 }
 
-// offerUsesLeft (215.8) is false once an offer has reached its use limit, in
-// total or for this customer. A use is a Paid or Settled bill the offer took
-// money off; the bill being priced never counts itself. A per-customer limit
-// needs a customer on the bill. A count that fails keeps the offer off.
-func offerUsesLeft(tenantID string, rule offerRule, customerID, cartNumber string) bool {
-	if rule.maxUses <= 0 && rule.maxUsesPerCustomer <= 0 {
-		return true
-	}
-	customerID = strings.TrimSpace(customerID)
-	if rule.maxUsesPerCustomer > 0 && customerID == "" {
-		return false
-	}
-	schema, err := db.GetTenantSchema(tenantID)
-	if err != nil {
-		return false
-	}
-	probe, _ := json.Marshal(map[string]interface{}{"applied_offers": []map[string]string{{"offer_id": rule.id}}})
-	q := fmt.Sprintf(`SELECT COUNT(*) FROM %s.documents
-		WHERE doctype = 'POSCart' AND status IN ('Paid', 'Settled') AND deleted_at IS NULL
-		  AND id <> $1 AND data @> $2::jsonb`, schema)
-	if rule.maxUses > 0 {
-		var n int
-		if db.DB.QueryRow(q, cartNumber, string(probe)).Scan(&n) != nil || n >= rule.maxUses {
-			return false
-		}
-	}
-	if rule.maxUsesPerCustomer > 0 {
-		var n int
-		if db.DB.QueryRow(q+` AND data->>'customer_id' = $3`, cartNumber, string(probe), customerID).Scan(&n) != nil || n >= rule.maxUsesPerCustomer {
-			return false
-		}
-	}
-	return true
-}
-
 // validateOffer (215.7-215.9) checks an Offer has what its type needs, and
 // that its conditions read. Fields of other types are not looked at, so an
 // offer saved before a field existed stays editable.
@@ -632,6 +605,10 @@ func validateOffer(docData map[string]interface{}) error {
 		if typ == offerTypeBuyAGetB && len(splitSKUList(str("get_list"))) == 0 {
 			return bad("Buy A Get B needs the get items: the SKUs or designs that are discounted.")
 		}
+	case offerTypeGiftWithPurchase: // 663.8
+		if str("gift_item") == "" && len(splitSKUList(str("get_list"))) == 0 {
+			return bad("Gift With Purchase needs a gift item, or the items to choose from.")
+		}
 	case offerTypeSpendSlabs, offerTypeQtySlabs:
 		slabs, err := parseOfferSlabs(str("slabs"))
 		if err != nil {
@@ -639,6 +616,10 @@ func validateOffer(docData map[string]interface{}) error {
 		}
 		if len(slabs) == 0 {
 			return bad(typ + " needs slabs, for example 2000=200; 5000=10%.")
+		}
+	case offerTypeItemSlabs:
+		if msg := validateOfferItemSlabs(str("slabs"), str("slab_basis")); msg != "" {
+			return bad(msg)
 		}
 	case offerTypeFixedPrice:
 		if num("offer_price") <= 0 {
@@ -666,5 +647,5 @@ func validateOffer(docData map[string]interface{}) error {
 	if num("max_uses") < 0 || num("max_uses_per_customer") < 0 {
 		return bad("Use limits cannot be below 0.")
 	}
-	return nil
+	return validateOfferCombine(docData) // 663.5, 663.6
 }

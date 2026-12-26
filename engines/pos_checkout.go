@@ -135,6 +135,10 @@ type posCartLine struct {
 	// Stage 148.1: the pieces or lot the cashier scanned, sold at their own cost.
 	SerialNos pieceList `json:"serial_nos,omitempty"`
 	BatchNo   string    `json:"batch_no,omitempty"`
+	// PromotionCode (663.2): the issued coupon that gave this free line.
+	PromotionCode string `json:"promotion_code,omitempty"`
+	// PromotionRef: the gift offers that earned this free line, by id.
+	PromotionRef string `json:"promotion_ref,omitempty"`
 }
 
 // FinalizeOutcome is what one committed sale produced. Returned so the caller
@@ -324,16 +328,18 @@ func finalizePOSCheckoutTx(tenantID, schema, cartNumber, correlationID string, t
 	roundOff := roundOffPaise(netSalePaise)
 	billPaise := netSalePaise + roundOff
 
+	// 663.6: the offers on the bill still have uses and budget left, held to the end of the sale.
+	if err := holdOfferLimitsTx(tx, schema, &cart, cartNumber); err != nil {
+		return nil, err
+	}
+
 	// Stage 73.2.10: an issued voucher the quote applied is spent here, with
 	// the sale - locked, re-checked and counted - so it is used if and only if
 	// the sale posts, and a voucher used up since the quote stops the sale.
-	for _, o := range cart.AppliedOffers {
-		if o.OfferType != OfferTypeVoucher || o.CouponCode == "" {
-			continue
-		}
-		discountPaise := RupeesToPaise(o.Discount)
-		if _, err := redeemVoucherTx(tx, schema, o.CouponCode, cart.CustomerID, cartNumber, VoucherChannelPOS, func(v Voucher) (int64, error) {
-			return discountPaise, checkVoucherUsable(v, cart.CustomerID, VoucherChannelPOS)
+	// A coupon that gave offers or a free item counts one use the same way (663.2).
+	for _, u := range couponUses(cart.AppliedOffers, cart.Items) {
+		if _, err := redeemVoucherTx(tx, schema, u.Code, cart.CustomerID, cartNumber, VoucherChannelPOS, func(v Voucher) (int64, error) {
+			return u.DiscountPaise, checkVoucherUsable(v, cart.CustomerID, VoucherChannelPOS)
 		}); err != nil {
 			return nil, &ValidationError{Code: "POSOFF-0613", Message: fmt.Sprintf("%v - remove the code, or price the bill again", err)}
 		}

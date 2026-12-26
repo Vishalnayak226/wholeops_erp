@@ -27,7 +27,7 @@ Only you can do these. Claude builds everything else.
 
 1. **§2 Backups** (20 minutes). Today every backup sits on the server it protects.
 2. **§4 Say "go"** and the small decisions there (5 minutes, in chat). Each one lets Claude finish a job.
-3. **§3 Printers**: the minn prints need only a photo of the next bill and the next tag.
+3. **§3 Printers**: minn's bill, tag and sticker are done; the rest are short test prints.
 4. **§1 Quick clicks** (10 minutes): the Razorpay test link and the two Shopify switches.
 5. **§8 CA and lawyer.** Send them their packs now; the answers take weeks.
 6. **§6 Phone and scanner test**, on your next shop visit.
@@ -120,18 +120,17 @@ Only you can do these. Claude builds everything else.
 
 Send Claude a photo of each print.
 
-- [ ] **minn: one till bill** on the Y468BT. *509.1, 509.2, 509.3, 505.2*
-- [ ] **minn: one jewellery tag** on the roll. *328.1, 409.2*
-- [ ] **minn: the next item sticker**, on the store PC's DP27. *310.1, 411.1, 411.2, 441.1, 441.2, 484.1, 489.7*
+- [x] **minn: one till bill** on the Y468BT. *509.1, 509.2, 509.3, 505.2*
+- [x] **minn: one jewellery tag** on the roll. *328.1, 409.2*
+- [x] **minn: the next item sticker**, on the store PC's DP27. *310.1, 411.1, 411.2, 441.1, 484.1, 489.7*
 - [ ] **Line up a sticker printer once.** Sticker Printing › **+ Print Stickers › Printer preset › Line up › Print**, then tap the best row's letter. *194.1*
 - [ ] **LD0801 jewellery sticker.** Print one sticker and one full row. *154.2, 286.1, 289.3*
-- [ ] **Y468BT.** Print **Test alignment** once, then one GRN label. *137.3, 143.6*
+- [x] **Y468BT.** Print **Test alignment** once. *137.3* - closed 2026-12-26: the printer is no longer there
 - [ ] **Tags on a roll.** One Square and one Ring jewellery tag, and the four Seznik tags (one is 100x14.3). In the print dialog, check the paper size stays as set. *106.2, 113.3, 119.1, 119.4*
 - [ ] **TSC or Zebra.** One test print through PrintBridge. *58.7, 55.19, 106.3, 98.5.2*
-- [ ] **New PrintBridge on a shop PC.** *137.4, 137.5, 137.6*
-  1. Run the new installer.
-  2. Quit PrintBridge from the tray, then restart the PC.
-  3. Check the tray icon is back.
+- [x] **PrintBridge comes back by itself.** Any PC that has it, your laptop included. *137.5, 137.6, 441.2* - done 2026-12-26
+  1. Quit PrintBridge from the tray, then open Sticker Printing in the ERP. The tray icon should come back.
+  2. Quit it again and restart the PC. The tray icon should come back.
 - [ ] **Mac** (only if you have one): print one label through PrintBridge. *31.1.9, 146.3.9*
 
 ## 4. Say "go" (in chat, read only unless the line says so)
@@ -215,7 +214,7 @@ Claude runs each drill with you; you only pick the time.
 
 - [ ] When the other sessions' work is finished, say "release", then "deploy". *177.3*
 - [ ] After the deploy: on **My Profile**, add a passkey with your phone or a security key, sign out, and sign in with it. *49.2.3*
-- [ ] After the deploy: print one label of each printer type (sticker, TSC, Zebra). *184.1*
+- [ ] Print one label on a Zebra, only if you have one. The sticker printer and the Y468BT are done. *184.1*
 
 ## 11. When the screens are final
 

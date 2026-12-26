@@ -45,6 +45,7 @@ This guide is split into 6 parts so each one opens quickly. The sections of each
          - [B.3.2 Prefix Configurations — the number series behind every transaction](admin-guide-settings-numbering-and-batches.md#b32-prefix-configurations--the-number-series-behind-every-transaction)
          - [B.3.3 Turning on batch / lot traceability (Stage 42.1)](admin-guide-settings-numbering-and-batches.md#b33-turning-on-batch--lot-traceability-stage-421)
           - [Tills and stock locations](admin-guide-tills-and-stock-locations.md)
+             - [B.3.0.1 Setting up POS offers](admin-guide-tills-and-stock-locations.md#b301-setting-up-pos-offers)
              - [B.3.0.4 Which locations a till may sell from (`Location.sellable`, Stage 53)](admin-guide-tills-and-stock-locations.md#b304-which-locations-a-till-may-sell-from-locationsellable-stage-53)
              - [B.3.0.5 What a POS receipt says about your business (Stage 53)](admin-guide-tills-and-stock-locations.md#b305-what-a-pos-receipt-says-about-your-business-stage-53)
              - [B.3.0.6 Refresh and Reset — what each one actually clears (Stage 53.17)](admin-guide-tills-and-stock-locations.md#b306-refresh-and-reset--what-each-one-actually-clears-stage-5317)

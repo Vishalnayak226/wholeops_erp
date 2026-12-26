@@ -794,67 +794,117 @@ body {
   background-color: var(--danger-soft-bg);
 }
 
-/* Theme (Stage 28.2, 667.1): a named look per button, its dot the look's own
-   page and accent colours - the only literal colours here, since a button
-   shows a look other than the one on screen. */
+/* Theme (Stage 28.2, 667.1, 674.1): a row of miniatures, each drawn in its own
+   look's page, menu, panel and accent colours - the only literal colours here,
+   since a button shows a look other than the one on screen
+   (TestThemeChoicesAgree keeps them equal to the looks above). The menu floats
+   or lies flat as it does in that look. The chosen one is ringed and named on
+   the label's line; pointing at or tabbing to another names that one there. */
 .account-popover-theme {
-  padding: 4px 6px 8px;
+  position: relative;
+  padding: 6px 10px 10px;
   margin-bottom: 4px;
   border-bottom: 1px solid var(--border-color);
 }
 
 .account-popover-theme-label {
   display: block;
-  padding: 2px 4px 4px;
   font-size: 12px;
   font-weight: 500;
+  line-height: 18px;
   color: var(--text-muted);
 }
 
 .theme-list {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 2px;
+  display: flex;
+  justify-content: space-between;
+  margin-top: 6px;
 }
 
 .theme-pick {
-  display: flex;
-  align-items: center;
-  gap: 7px;
+  --look-line: #c3c3c3;
+  --look-inset: 1px;
+  --look-corner: 5px 0 0 5px;
+  --look-mark: 3px;
+  display: grid;
+  place-items: center;
+  width: 36px;
   min-height: 30px;
-  padding: 5px 6px;
-  border: 1px solid transparent;
-  border-radius: 7px;
-  background: transparent;
+  padding: 0;
+  border: none;
+  border-radius: 6px;
+  background: none;
   font-family: var(--font-family);
-  font-size: 13.5px;
-  font-weight: 500;
-  color: var(--text-main);
-  text-align: left;
   cursor: pointer;
-  transition: background-color var(--transition-fast) ease;
 }
-.theme-pick::before {
+.theme-pick::before,
+.theme-pick::after {
   content: '';
-  flex: none;
-  width: 15px;
-  height: 15px;
+  grid-area: 1 / 1;
+  box-sizing: border-box;
+  background-repeat: no-repeat;
+}
+/* The page, with a panel holding two lines and a button. */
+.theme-pick::before {
+  width: 36px;
+  height: 30px;
   border: 1px solid var(--border-hover);
-  border-radius: 50%;
-  background: linear-gradient(135deg, var(--look-page) 50%, var(--look-ink) 50%);
+  border-radius: 6px;
+  background-color: var(--look-page);
+  background-image:
+    linear-gradient(var(--look-ink) 0 0),
+    linear-gradient(var(--look-line) 0 0),
+    linear-gradient(var(--look-line) 0 0),
+    linear-gradient(var(--look-panel) 0 0);
+  background-size: 7px 4px, 10px 2px, 7px 2px, 16px 20px;
+  background-position: 20px 17px, 17px 7px, 17px 11px, 14px 4px;
+  transition: border-color var(--transition-fast) ease;
 }
-.theme-pick[data-theme-choice="soft"] { --look-page: #e8e7e5; --look-ink: #2f5d8a; }
-.theme-pick[data-theme-choice="ink"] { --look-page: #e6e6e6; --look-ink: #26282b; }
-.theme-pick[data-theme-choice="porcelain"] { --look-page: #f2f2f2; --look-ink: #8d9093; }
-.theme-pick[data-theme-choice="indigo"] { --look-page: #e7e8ec; --look-ink: #484d94; }
-.theme-pick[data-theme-choice="dark"] { --look-page: #04070d; --look-ink: #82a2dc; }
-.theme-pick:hover { background-color: var(--hover-bg); }
-.theme-pick[aria-pressed="true"] {
-  border-color: var(--primary-color);
-  background-color: var(--primary-light);
-  color: var(--accent-text);
+/* The menu, with the open row marked and two rows under it. */
+.theme-pick::after {
+  justify-self: start;
+  width: 10px;
+  height: calc(30px - 2 * var(--look-inset));
+  margin-left: var(--look-inset);
+  border-radius: var(--look-corner);
+  background-color: var(--look-menu);
+  background-image:
+    linear-gradient(var(--look-ink) 0 0),
+    linear-gradient(var(--look-line) 0 0),
+    linear-gradient(var(--look-line) 0 0);
+  background-size: var(--look-mark) 3px, 6px 1px, 6px 1px;
+  background-position: 2px 4px, 2px 11px, 2px 15px;
+}
+.theme-pick[data-theme-choice="soft"] { --look-page: #e8e7e5; --look-menu: #fafaf9; --look-panel: #fafaf9; --look-ink: #2f5d8a; }
+.theme-pick[data-theme-choice="ink"] { --look-page: #e6e6e6; --look-menu: #fafafa; --look-panel: #fafafa; --look-ink: #26282b; }
+.theme-pick[data-theme-choice="porcelain"] { --look-page: #eaeaea; --look-menu: #f2f2f2; --look-panel: #fafafa; --look-ink: #2f3133; }
+.theme-pick[data-theme-choice="indigo"] { --look-page: #e7e8ec; --look-menu: #eff0f3; --look-panel: #f8f8fa; --look-ink: #484d94; }
+.theme-pick[data-theme-choice="dark"] { --look-page: #04070d; --look-menu: #0d1421; --look-panel: #0d1421; --look-ink: #82a2dc; --look-line: #43546f; }
+.theme-pick:is([data-theme-choice="soft"], [data-theme-choice="ink"]) { --look-inset: 3px; --look-corner: 3px; --look-mark: 6px; }
+.theme-pick:hover::before { border-color: var(--text-muted); }
+.theme-pick[aria-pressed="true"]::before { outline: 2px solid var(--primary-color); outline-offset: 2px; }
+.theme-pick:focus-visible { position: static; } /* or the name would hang from the button, not the label's line */
+.theme-pick[aria-pressed="true"]:focus-visible { outline-width: 5px; outline-offset: 0; } /* fills the chosen ring */
+
+/* The names share one spot, so an opaque one on top hides the one beneath:
+   the chosen, then the focused, then the one under the pointer. */
+.theme-name {
+  position: absolute;
+  top: 6px;
+  right: 10px;
+  left: 60px;
+  background-color: var(--panel-raised);
+  font-size: 12px;
   font-weight: 600;
+  line-height: 18px;
+  color: var(--text-main);
+  text-align: right;
+  opacity: 0;
+  pointer-events: none;
 }
+.theme-pick[aria-pressed="true"] .theme-name { opacity: 1; }
+.theme-pick:focus-visible .theme-name { opacity: 1; z-index: 1; }
+.theme-pick:hover .theme-name { opacity: 1; z-index: 2; }
 
 .signout-overlay {
   position: fixed;

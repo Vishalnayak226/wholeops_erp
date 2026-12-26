@@ -124,7 +124,7 @@ async function renderAssetsView(container) {
     const assetID = button.dataset.assetId;
     const asset = assets.find(a => a.id === assetID) || {};
     if (button.dataset.assetAction === 'capitalize') capitalizeAsset(assetID, Number(button.dataset.assetLife) || 0, asset);
-    else if (button.dataset.assetAction === 'transfer') promptTransferAsset(assetID);
+    else if (button.dataset.assetAction === 'transfer') promptTransferAsset(assetID, asset);
     else if (button.dataset.assetAction === 'dispose') promptDisposeAsset(assetID, asset);
     else if (button.dataset.assetAction === 'tag') assetTags().then(m => m.printAssetTags([assetID])).then(done => { if (done && !asset.tag_no) renderView('assets'); });
     else if (button.dataset.assetAction === 'retag') assetTags().then(m => m.replaceAssetTag(asset)).then(done => { if (done) renderView('assets'); });
@@ -301,8 +301,8 @@ function assetActionError(message) {
   el.classList.remove('hidden');
 }
 
-async function promptTransferAsset(assetId) {
-  const panel = openAssetActionPanel(`Transfer asset ${assetId}`, `
+async function promptTransferAsset(assetId, asset = {}) {
+  const panel = openAssetActionPanel(`Transfer: ${asset.code || assetId}`, `
     <div class="form-group s-50435f">
       <label class="form-label" for="asset-transfer-location">New Location<span class="required">*</span></label>
       <input type="text" id="asset-transfer-location" class="form-input s-30080b" autocomplete="off" placeholder="Search by name">
@@ -352,7 +352,7 @@ function assetSaleGST() {
 }
 
 async function promptDisposeAsset(assetId, asset = {}) {
-  const panel = openAssetActionPanel(`Dispose of asset ${assetId}`, `
+  const panel = openAssetActionPanel(`Dispose: ${asset.code || assetId}`, `
     <div class="form-group s-50435f">
       <label class="form-label" for="asset-dispose-type">How is it leaving?<span class="required">*</span></label>
       <select id="asset-dispose-type" class="form-input s-0fff9b">

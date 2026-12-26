@@ -78,8 +78,8 @@ func GetCRMTimeline(tenantID, customerID, before string, limit int, kinds []stri
 			COALESCE(l.reference_doctype, '') || ' ' || COALESCE(l.reference_id, '') || CASE WHEN l.pending_until > NOW() THEN ' · pending until ' || to_char(l.pending_until, 'DD Mon') ELSE '' END,
 			NULL::numeric, NULL::text, NULL::text FROM %s.loyalty_point_ledger l WHERE l.customer_id = $1 AND l.cancelled_at IS NULL`, s),
 		"voucher": fmt.Sprintf(`SELECT v.created_at, 'voucher', 'Voucher ' || COALESCE(v.data->>'code', v.id),
-			COALESCE(v.data->>'discount_value', '') || CASE WHEN v.data->>'discount_type' = 'Flat' THEN ' off' ELSE '%% off' END || ' · ' || v.status,
-			NULL::numeric, 'Voucher', v.id FROM %s.documents v WHERE v.doctype = 'Voucher' AND v.deleted_at IS NULL AND v.data->>'customer_id' = $1`, s),
+			%s || ' · ' || v.status,
+			NULL::numeric, 'Voucher', v.id FROM %s.documents v WHERE v.doctype = 'Voucher' AND v.deleted_at IS NULL AND v.data->>'customer_id' = $1`, couponGivesSQL(s), s),
 		// 396.2: a message says where it came from and every status it went
 		// through, from its own history - nothing extra is stored. An SMS
 		// sent because the step's WhatsApp message failed says so (396.3).

@@ -1140,4 +1140,9 @@ var reportNumbers = map[string]string{
 	"till-patterns":                                            "R1039",
 	"repeated-corrections":                                     "R9069",
 	"advice-score":                                             "R9070",
+	"offer-results":                                            "R1040",
+	"vendor-claims":                                            "R2071",
+	"vendor-claim-bills":                                       "R2072",
+	"coupons-by-batch":                                         "R6083",
+	"referral-steps":                                           "R6084",
 }

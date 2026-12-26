@@ -169,7 +169,7 @@ func TillCustomerContextFor(tenantID, customerID string) (*TillCustomerContext, 
 	if err != nil {
 		return nil, err
 	}
-	today := BusinessToday()
+	today, words := BusinessToday(), newCouponWords(schema)
 	for rows.Next() {
 		var vs string
 		if err := rows.Scan(&vs); err != nil {
@@ -181,11 +181,7 @@ func TillCustomerContextFor(tenantID, customerID string) (*TillCustomerContext, 
 		if checkVoucherUsable(v, customerID, VoucherChannelPOS) != nil {
 			continue
 		}
-		offer := fmt.Sprintf("%d%% off", v.DiscountValue)
-		if v.DiscountType == "Flat" {
-			offer = fmt.Sprintf("%d off", v.DiscountValue)
-		}
-		tv := TillCustomerVoucher{Code: v.Code, Offer: offer, Expires: v.ExpiryDate}
+		tv := TillCustomerVoucher{Code: v.Code, Offer: words.gives(v), Expires: v.ExpiryDate}
 		if v.MaxUses > 0 {
 			tv.UsesLeft = v.MaxUses - v.UsedCount
 		}

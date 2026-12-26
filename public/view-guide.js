@@ -26,13 +26,18 @@ let stores = null;  // this person's stores, [{code, name}]
 let seq = 0;        // a newer job drops a slower older answer
 let assist = null;  // guide-assist.js, loaded when Guide first opens (648)
 
+// 669.2: a record type whose module the plan has off holds nothing to find, so
+// no look-up asks the server for it (that answers SAAS-0191).
+const offType = url => { const d = (url.match(/^\/api\/v1\/doc\/([^/?]+)/) || [])[1]; return !!d && !window.doctypeOn(decodeURIComponent(d)); };
 const getJSON = async url => {
+  if (offType(url)) return null;
   const res = await apiFetch(url);
   return res && res.ok ? res.json().catch(() => null) : null;
 };
 // A look-up the job depends on (557.4): no answer, or a refusal, is said as
 // what it is, never as "no such record". null: the server has no such thing.
 async function mustGet(url) {
+  if (offType(url)) return null;
   const res = await apiFetch(url);
   if (!res) throw new why.Stopped(why.failed(0));
   if (res.ok) return await res.json().catch(() => null);

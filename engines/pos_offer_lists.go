@@ -187,8 +187,8 @@ func ImportOfferItemLists(ctx context.Context, tenantID, userID, role string, r 
 			rowErr(row, fmt.Sprintf("%s applies to %s: set Applies To to SKU List or Design List first.", t.name, orDash(t.scope)))
 			t.bad = true
 			continue
-		case list == offerListGet && t.offerType != offerTypeBuyAGetB:
-			rowErr(row, fmt.Sprintf("%s is %s: a Get list is for Buy A Get B.", t.name, orDash(t.offerType)))
+		case list == offerListGet && t.offerType != offerTypeBuyAGetB && t.offerType != offerTypeGiftWithPurchase:
+			rowErr(row, fmt.Sprintf("%s is %s: a Get list is for Buy A Get B and Gift With Purchase.", t.name, orDash(t.offerType)))
 			t.bad = true
 			continue
 		case combo > 0 && t.offerType != offerTypeCombo:

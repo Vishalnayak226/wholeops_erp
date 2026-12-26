@@ -477,7 +477,7 @@ func (j *pbJob) quoteBill(b *pbBill, reasonAbove float64, belowCostRule string) 
 		lines = append(lines, engines.QuoteLineRequest{Sku: it.Sku, Qty: it.Qty, Barcode: it.Barcode})
 	}
 	quote, err := engines.ResolvePOSQuote(tenant, engines.QuoteRequest{CartNumber: b.out.Cart, Location: j.store, CustomerID: b.customerID,
-		Lines: lines, ManualDiscountPct: b.discPct, ManualDiscountAmount: b.discAmt})
+		Lines: lines, ManualDiscountPct: b.discPct, ManualDiscountAmount: b.discAmt, PaidBy: engines.POSPaidBy(b.tender.Kind, b.tender.Name)})
 	if err != nil {
 		b.fail("%s", err.Error())
 		return

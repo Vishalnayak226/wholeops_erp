@@ -19,9 +19,25 @@ applies_to: source registries; not release acceptance
 
 # Release notes
 
-Generated from `docs/project_ledger.md`'s own Stage sections - the newest **235** of **612** entries as of this build. Each excerpt is that section's own opening paragraph, not a rewritten summary, so it reads like an engineering build log because that is what it is. Older entries, and the full detail behind any entry, including what was verified and how, are in the ledger itself.
+Generated from `docs/project_ledger.md`'s own Stage sections - the newest **238** of **620** entries as of this build. Each excerpt is that section's own opening paragraph, not a rewritten summary, so it reads like an engineering build log because that is what it is. Older entries, and the full detail behind any entry, including what was verified and how, are in the ledger itself.
 
 ## 2026-12-26
+
+**"run next round" - Expenses works with HR off** *(ask 669, items 669.1-669.5; engines/modules.go, public/app.js, public/view-pim-products.js)*
+
+**"theme selection little better" - Theme list with small previews** *(ask 674, item 674.1; public/styles.css, public/index.html)*
+
+**"auto discount in item, coupon code, refer friends" - Item price offers and coupons** *(ask 663; 663.1-663.11, engines/pos_offer_*.go)*
+
+**"continue with the read routes" - Reading follows the role too** *(ask 664, items 664.1-664.3; internal/server/route_permissions.go, engines/task_inbox_batch.go, public/app.js)*
+
+**"Build all open items" - Asset panels show the code** *(ask 658, item 658.2; public/view-assets.js)*
+
+**"Keep shorcut in Po for hint" - More room for PO lines, shortcut keys moved to the ? card** *(ask 673; public/view-procurement.js, public/shortcuts.js, public/view-help.js)*
+
+**"make it a one-click switch" - Turn a survey on or off, from the Feedback list** *(ask 671; engines/crm_feedback.go, public/view-crm-service.js)*
+
+**"once all done push & release all approved" - 0.66.0 live on app and minn** *(ask 665; 665.1)*
 
 **"The normal is too bright" - Softer light themes** *(ask 667, item 667.1; public/styles.css, app.js, theme-boot.js, index.html, handlers_profile.go)*
 
@@ -554,14 +570,4 @@ After 521.1 the owner asked to clean what it had kept but nothing needs. Two scr
 **"Build phase 3 and redraw what is required" - OMS hopping plan phase 3: store opening hours, and store pickup with ship-to-store** *(engines + server + screens + guides, ask 355; 332.15-332.16 Done and archived; not committed)*
 
 **"For earring need to buy square ring ... which printer I should buy cheap one ... I need two printer" - earring label stock and two sticker printers, checked against the PRN Square design** *(docs only, ask 362; 362.1 Done, 362.2 Needs decision)*
-
-**"Continue with all remaining 340 items" / "continue" - TDS under the Income-tax Act 2025: deposits with approval and challan, Form 140 and Form 131** *(engines + server + public + guides, ask 340; 340.8 Done; not committed, held)*
-
-**"Continue with all remaining 340 items" - a payment run waits for approval, and each bill is paid when the bank confirms it** *(engines + server + public + guides, ask 340; 340.12 Done; not committed, held)*
-
-**"Entire accounting needs to be automated ... approved one by one or in one click" / "All recommended, go ahead" - approve-all as one batch, waiting approvals on Home, profit and loss in the balance sheet's equity** *(engines + server + public + guides, ask 340; 340.1, 340.2, 340.6 Done; not committed, held)*
-
-**"348.4 approved as recommended, build it" - Inventory Valuation and Stock Ageing get a Store filter and keep a store-limited user to their stores; Ask passes the store** *(engines + guides, ask 360, first numbered 356; 348.4 Done; not committed, ships with ask 347)*
-
-**"Need to download pdf and share ... all doc and individual module wise. & Our api module should work seamlessly. Never failing" - API docs as a PDF, one module per section, and a test that every documented call works** *(server + frontend + docs, ask 341; 341.1-341.3 Done; not committed)*
 

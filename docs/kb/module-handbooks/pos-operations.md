@@ -239,6 +239,7 @@ GST is worked on what is left after all three.
 | Bundle Price | Any N units for a set price. The most expensive units are bundled first |
 | Spend Slabs | Spend ₹2,000 get ₹200 off, ₹5,000 get 10% off |
 | Quantity Slabs | The same, counted in units |
+| Item Price Slabs | 5% off items up to ₹500, 10% up to ₹1,000, 15% above; each piece by its own price |
 | Fixed Price | Every unit it covers sells at one price |
 | Combo | One unit from each list together at one price |
 | Gift With Purchase | A gift item added free |

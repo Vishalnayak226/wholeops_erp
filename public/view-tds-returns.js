@@ -39,7 +39,8 @@ async function tdsJSON(url, opts, failMsg) {
 
 async function renderTDSView(container) {
   const panel = tdsPage(container, 'TDS');
-  const banks = await tdsJSON('/api/v1/doc/BankAccount', undefined, 'The bank accounts could not be loaded.') || [];
+  // 664.2: only a role that can pay picks a bank; for the others the list was a refusal over the page.
+  const banks = tdsCanPost() && await tdsJSON('/api/v1/doc/BankAccount', undefined, 'The bank accounts could not be loaded.') || [];
   const bankOpts = banks.map(a => {
     const r = a.data || a;
     const no = String(r.account_number || '');

@@ -62,6 +62,14 @@ func asKeyOwner(w http.ResponseWriter, r *http.Request, pattern string) (*http.R
 		writeAPIError(w, r2, "GLOBAL-0011", "")
 		return nil, false
 	}
+	// 664.3: a key call never passes apiMiddleware, so the record right (660.11) is asked here too.
+	if may, err := roleMayRunRoute(tenantID, pattern, state.Role); err != nil {
+		writeAPIErrorGeneric(w, r2, http.StatusInternalServerError, "Failed to check permissions")
+		return nil, false
+	} else if !may {
+		writeAPIError(w, r2, "GLOBAL-0011", "")
+		return nil, false
+	}
 	r2.Header.Set("Resolved-User-ID", call.Access.OwnerUserID)
 	r2.Header.Set("Resolved-Username", engines.APIKeyOwnerName(tenantID, call.Access.OwnerUserID))
 	r2.Header.Set("Resolved-Role", engines.CanonicalRole(state.Role))

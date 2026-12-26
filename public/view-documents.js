@@ -2012,6 +2012,10 @@ window.openDynamicModal = async function(existingRecord, createDefaults = {}) {
 
   // Stage 57.10: an Offer's Scope Value follows its Scope.
   if (currentDoctype === 'Offer') { wireOfferScopeValue(body); wireOfferTypeFields(body); }
+  // 663.2: a coupon's offers are picked by name.
+  if (currentDoctype === 'Voucher' || currentDoctype === 'CouponOnPurchase') {
+    loadViewModule('/view-offer-form.js').then(m => m.wireCouponForm(body, currentDoctype === 'CouponOnPurchase')).catch(() => {});
+  }
   // 389.3: a list of stores is chosen in the shared store picker (all, by
   // region, by state, or ticked); the box still saves the codes.
   if (STORE_LIST_DOCTYPES.has(currentDoctype)) {
@@ -2243,9 +2247,10 @@ const OFFER_TYPE_FIELDS = {
   'Bundle Price': ['bundle_qty', 'bundle_price'],
   'Spend Slabs': ['slabs'],
   'Quantity Slabs': ['slabs'],
+  'Item Price Slabs': ['slabs', 'slab_basis'],
   'Fixed Price': ['offer_price'],
   'Combo': ['combo_lists', 'offer_price'],
-  'Gift With Purchase': ['gift_item', 'gift_qty', 'buy_qty'],
+  'Gift With Purchase': ['gift_item', 'get_list', 'gift_qty', 'buy_qty'],
   'Bonus Points': ['bonus_basis', 'bonus_points', 'bonus_spend_step'],
 };
 const OFFER_NO_CAP = new Set(['Gift With Purchase', 'Bonus Points']);
@@ -2275,8 +2280,11 @@ function wireOfferTypeFields(body) {
   if (excludeList) attachOfferListSearch(excludeList, 'code');
   if (comboLists) attachOfferListSearch(comboLists, 'combo');
   const slabs = asTextarea('slabs', '2000=200; 5000=10%');
+  let slabRows = null; // 663.1: price slabs are typed as rows
   const days = body.querySelector('[name="days"]');
   if (days) days.placeholder = 'Mon-Fri, Weekend';
+  const payModesBox = body.querySelector('[name="pay_modes"]');
+  if (payModesBox) payModesBox.placeholder = 'UPI, HDFC Card'; // 663.8
   // A time box, when the stored value reads as one ("9" -> 09:00). 24:00
   // clears: no end time means the same thing. Anything else stays as typed.
   for (const name of ['hour_from', 'hour_to']) {
@@ -2300,6 +2308,11 @@ function wireOfferTypeFields(body) {
     }
     const cap = groupOf('max_discount_amount');
     if (cap) cap.hidden = OFFER_NO_CAP.has(type);
+    // 663.8: the same list is the gifts to choose from; points do not hang on the payment.
+    const getLabel = groupOf('get_list')?.querySelector('label');
+    if (getLabel) getLabel.textContent = type === 'Gift With Purchase' ? 'Or any of these' : 'Get items';
+    const payModes = groupOf('pay_modes');
+    if (payModes) payModes.hidden = type === 'Bonus Points';
     // A combo is priced on its own lists; Applies To is not read.
     const scope = body.querySelector('[name="scope"]');
     if (scope) {
@@ -2310,8 +2323,14 @@ function wireOfferTypeFields(body) {
       if (sv && sv !== g) sv.hidden = type === 'Combo';
     }
     if (slabs) slabs.placeholder = type === 'Quantity Slabs' ? '3=5%; 5=15%' : '2000=200; 5000=10%';
+    if (slabRows) slabRows.show(type === 'Item Price Slabs');
   };
   paint();
+  loadViewModule('/view-offer-form.js').then(m => {
+    if (slabs) slabRows = m.attachSlabRows(slabs);
+    paint();
+    m.attachOfferTry(body);
+  }).catch(() => {});
   typeEl.addEventListener('change', paint);
 }
 

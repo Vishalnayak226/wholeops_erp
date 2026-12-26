@@ -656,6 +656,9 @@ func handlePIMTaxonomyHistory(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	doctype := r.PathValue("doctype")
+	if !requireDoctypeAction(w, r, doctype, "read") { // 664.1
+		return
+	}
 	id := r.PathValue("id")
 	results, err := engines.GetTaxonomyHistory(tenantID, doctype, id)
 	if err != nil {

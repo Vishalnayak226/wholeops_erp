@@ -126,17 +126,15 @@ func ListTaskInbox(tenantID string, scope TaskInboxScope) (*TaskInbox, error) {
 	if pending, err := ListPendingApprovals(tenantID, scope.Role, scope.Location); err != nil {
 		inbox.Errors["approvals"] = err.Error()
 	} else {
-		batch, berr := loadInboxApprovalFacts(schema, scope.UserID, pending)
+		routing, berr := LoadPendingApprovalRouting(tenantID, scope.UserID, scope.Role, pending)
 		if berr != nil {
 			inbox.Errors["approvals"] = berr.Error()
 			pending = nil
 		}
-		splitGuard := len(pending) > 0 && GetSettingBool(tenantID, SettingApprovalSplitGuard)
-		var covers map[string]bool // 73.4.9: whom the viewer covers today, read once for the page
 		for _, doc := range pending {
 			doctype, _ := doc["doctype"].(string)
 			id, _ := doc["id"].(string)
-			f := batch.facts[inboxFactKey(doctype, id)]
+			f := routing.facts(doc)
 			createdBy, waiting := f.createdBy, f.waiting
 			if createdBy != "" && createdBy == scope.UserID && !SubmitterMayDecideOwn(tenantID, doctype, scope.Role) {
 				continue // maker-checker: someone else decides this one
@@ -146,26 +144,9 @@ func ListTaskInbox(tenantID string, scope TaskInboxScope) (*TaskInbox, error) {
 				continue
 			}
 			amount := DocumentBaseAmount(doc)
-			// Stage 49.3.5: routed at the split-adjusted amount, as submit and
-			// decide are (requiredApproverRoleForDoc); the guard is read once for
-			// the page, so with it Off this stays two queries however many items.
-			approvedAt := amount
-			if splitGuard {
-				adjusted, err := splitAdjustedAmount(tenantID, doctype, id, amount)
-				if err != nil {
-					continue
-				}
-				approvedAt = adjusted
-			}
-			required := batch.requiredRole(tenantID, doctype, doc, approvedAt) // Stage 148.39; the slab was read once for the page
-			if !HasFullAccess(scope.Role) && required != scope.Role {
-				if covers == nil {
-					covers = rolesCoveredToday(tenantID, scope.UserID)
-				}
-				if !mayAlsoDecideWith(tenantID, doctype, id, doc, createdBy, scope.UserID, scope.Role, required,
-					&approvalCoverFacts{covers: covers, waitedHours: f.waitedHours, made: f.made}) {
-					continue
-				}
+			required, routed := routing.RoutedToViewer(doc)
+			if !routed {
+				continue
 			}
 			code := id
 			for _, key := range []string{"code", "name", "po_number", "invoice_number"} {

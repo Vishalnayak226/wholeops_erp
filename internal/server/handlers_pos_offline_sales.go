@@ -71,7 +71,11 @@ func holdOfflineSale(w http.ResponseWriter, r *http.Request, raw []byte) {
 		Advances             []json.RawMessage `json:"advances"`
 		StoreCredit          float64           `json:"store_credit"`
 		ExchangeCreditID     string            `json:"exchange_credit_id"`
-		Items                []struct {
+		// 663.8: how it was paid, for offers on a way of paying.
+		PaymentMode   string              `json:"payment_mode"`
+		PaymentTender string              `json:"payment_tender"`
+		Tenders       []engines.POSTender `json:"tenders"`
+		Items         []struct {
 			Sku       string  `json:"sku"`
 			Qty       int     `json:"qty"`
 			SalePrice float64 `json:"sale_price"`
@@ -179,6 +183,7 @@ func holdOfflineSale(w http.ResponseWriter, r *http.Request, raw []byte) {
 	if quote, errQ := engines.ResolvePOSQuote(tenantID, engines.QuoteRequest{
 		CartNumber: p.CartNumber, Location: p.Location, CustomerID: p.CustomerID, Interstate: p.Interstate,
 		CouponCodes: p.CouponCodes, Lines: lines, ManualDiscountPct: p.ManualDiscountPct, ManualDiscountAmount: p.ManualDiscountAmount,
+		PaidBy: engines.POSPaidBy(p.PaymentMode, p.PaymentTender, p.Tenders...),
 	}); errQ == nil {
 		total = quote.Total
 	}

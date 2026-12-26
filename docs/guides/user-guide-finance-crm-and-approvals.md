@@ -385,9 +385,15 @@ Replies to your WhatsApp number arrive in **Inbox**, one thread per number, link
 
 **Feedback → + New survey**: **Question**, **Scale** (0–10 NPS or 1–5 rating), **Send by**, the template (it must contain the feedback link), **Hours after the bill**, **Not again for (days)**, and **A score this low or lower opens a ticket**. Tick **On - ask after every bill**: after a paid bill the customer gets one link; their answer appears here with NPS and the number of answers. A low score opens one ticket. Changing the question starts a new version.
 
+To stop or restart a survey, click its switch under **On** in the list. New bills stop asking at once; a message already waiting is still sent. Past answers stay under **Results**.
+
 **CRM → Referrals** (its own page): when a new customer brings a friend's code, **Record** it with **New customer (the friend)** and **Referral code they gave**. The referrer's points are given once the friend's first bill is past the return window. Self-referrals and the same phone are flagged for you to **Allow** or **Cancel**.
 
 **Referral coupons** (397.5). If your business turned them on, the friend gets a **welcome coupon** on WhatsApp when the referral is recorded (a flagged one, once it is allowed), and the referrer's reward can be a coupon instead of points. The list's **Reward** shows the points or the coupon (*Rs 200 off*, *used*), and **Welcome coupon** shows the friend's. Codes are not shown here; the customer has them.
+
+**At the till** (663.3), nobody has to open this page: the cashier types the friend's code in **Coupon code**, presses **Use**, and the referral is recorded with the friend's coupon already on the bill (User Guide §4.2).
+
+**Referrals → Rewards** (663.10) sets what each side gets, for example 15% off up to Rs 1500 for both. **Friend** and **Referrer** each take *Rs off*, *% off* with a most, or *Offers*, a minimum bill and the days it is valid. The referrer can get points, a coupon or both, after the return window or with the friend's first bill, up to so many a month or in all. If the friend returns the whole first bill, a reward not yet used is taken back.
 
 ### 9D.11 Worklist: tasks, appointments, holds
 
@@ -467,7 +473,7 @@ Each HR page is its own entry in the **HRM** menu, grouped by who does the work:
 
 **Expense claims** (HRM → Expenses → **+ New Expense Claim**):
 
-1. The claim starts filled in with you as the employee, the store you are signed in at, and today's date. The date can be today or up to 90 days back.
+1. The claim starts filled in with you as the employee, the store you are signed in at, and today's date. The date can be today or up to 90 days back. If the employee box starts empty, your user is not linked to an employee yet: ask your administrator.
 2. Enter the **Amount (before GST)**, the **GST on the bill**, any **Advance already received** for this expense, the **Bill / receipt no.** and the **Purpose**. The line under the form shows what will be reimbursed: amount + GST − advance. GST cannot be more than the amount and the advance cannot be more than the bill. The same employee, category, date and amount twice is refused as a likely duplicate bill. Attach the receipt itself under **Receipt photo / PDF**: a photo or scan as JPEG, PNG or WebP, or a PDF, up to 5 MB each and 5 per claim. The claim saves first and the files upload straight after, so if one is refused, what you typed is kept; attach it again from **History**.
 3. **Submit** saves the claim and sends it for approval. **Save draft** keeps it to finish later; **Submit for Approval** on its row sends it then. If a receipt could not be attached, the claim stays a Draft. **HRM → Home** shows how many claims, and how much, wait for approval, for finance verification, for payment and for correction; a tile opens **Expenses**, which shows only the claims.
 4. **History** on a claim shows the steps it has passed (Draft → Pending Approval → Approved → Verified → Paid) and every approver comment — a rejection always carries its reason.

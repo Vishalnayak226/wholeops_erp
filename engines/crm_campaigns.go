@@ -540,7 +540,7 @@ func crmIssueCampaignVoucherTx(tx *sql.Tx, schema, campaignID, runID, customerID
 	data := crmJSON(map[string]interface{}{"code": code, "discount_type": dt, "discount_value": dv, "expiry_date": exp.Format("2006-01-02"),
 		"max_uses": 1, "used_count": 0, "customer_id": customerID, "status": "Active", "channel": firstNonEmpty(ch, "Any"),
 		"campaign_id": campaignID, "campaign_run": runID, "max_discount": crmMaxOff(dt, maxOff)})
-	_, err = tx.Exec(fmt.Sprintf(`INSERT INTO %s.documents (id, doctype, data, status, created_by) VALUES ($1, 'Voucher', $2, 'Active', 'campaign')`, schema),
+	_, err = tx.Exec(fmt.Sprintf(`INSERT INTO %s.documents (id, doctype, data, status, created_by) VALUES ($1, 'Voucher', $2, 'Active', %s)`, schema, ownerSQL(schema, "'campaign'")),
 		NewDocID("VCH"), data)
 	return code, value, expiry, err
 }

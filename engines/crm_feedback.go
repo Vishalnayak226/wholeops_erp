@@ -119,6 +119,28 @@ func SaveCRMSurvey(tenantID, id string, in CRMSurvey, actor string) (*CRMSurvey,
 	return crmGetSurvey(schema, id)
 }
 
+// SetCRMSurveyEnabled switches a survey on or off and changes nothing else on
+// it (671.1). On passes the same checks as saving the form; off always works,
+// even when the survey's template has since become unusable.
+func SetCRMSurveyEnabled(tenantID, id string, enabled bool, actor string) (*CRMSurvey, error) {
+	schema, err := crmSchema(tenantID)
+	if err != nil {
+		return nil, err
+	}
+	s, err := crmGetSurvey(schema, id)
+	if err != nil {
+		return nil, err
+	}
+	if enabled {
+		s.Enabled = true
+		return SaveCRMSurvey(tenantID, id, *s, actor)
+	}
+	if _, err := db.DB.Exec(fmt.Sprintf(`UPDATE %s.crm_surveys SET enabled = FALSE, updated_at = NOW() WHERE id = $1`, schema), id); err != nil {
+		return nil, err
+	}
+	return crmGetSurvey(schema, id)
+}
+
 func crmGetSurvey(schema, id string) (*CRMSurvey, error) {
 	var s CRMSurvey
 	var tid sql.NullString

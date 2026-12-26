@@ -862,7 +862,26 @@ func handleCheckout(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 	}
+	// 663.8: an offer for a way of paying sees the payment this sale takes.
+	paidParts := append([]engines.POSTender(nil), req.Tenders...)
+	for _, g := range req.GiftCards {
+		paidParts = append(paidParts, engines.POSTender{Mode: engines.PaidByGiftCard, Amount: g.Amount})
+	}
+	for _, a := range req.Advances {
+		held := engines.PaidByAdvance
+		if strings.TrimSpace(a.Number) == engines.StoreCreditTenderRef {
+			held = engines.PaidByStoreCredit
+		}
+		paidParts = append(paidParts, engines.POSTender{Mode: held, Amount: a.Amount})
+	}
+	if req.StoreCredit > 0 {
+		paidParts = append(paidParts, engines.POSTender{Mode: engines.PaidByStoreCredit, Amount: req.StoreCredit})
+	}
+	if req.ExchangeCreditID != "" {
+		paidParts = append(paidParts, engines.POSTender{Mode: engines.PaidByExchange})
+	}
 	quote, quoteErr := engines.ResolvePOSQuote(tenantID, engines.QuoteRequest{
+		PaidBy:       engines.POSPaidBy(req.PaymentMode, req.PaymentTender, paidParts...),
 		CartNumber:   req.CartNumber,
 		Location:     req.Location,
 		CustomerID:   req.CustomerID,
