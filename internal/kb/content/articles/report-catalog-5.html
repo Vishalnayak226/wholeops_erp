@@ -1,7 +1,7 @@
 <h1 id="report-catalog-part-5">Report catalog (part 5)</h1>
-<p>This page continues the <a href="/help/report-catalog">report catalog</a>, which lists every category and explains how to run a report. It holds <strong>80</strong> reports, from Procurement &amp; GRN to Stock Transfer.</p>
+<p>This page continues the <a href="/help/report-catalog">report catalog</a>, which lists every category and explains how to run a report. It holds <strong>82</strong> reports, from Procurement &amp; GRN to Stock Transfer.</p>
 <h2 id="contents">Contents</h2>
-<ul><li><a href="#procurement-grn">Procurement &amp; GRN</a> - 27 reports</li><li><a href="#quality">Quality</a> - 4 reports</li><li><a href="#sales">Sales</a> - 17 reports</li><li><a href="#sales-pos">Sales &amp; POS</a> - 22 reports</li><li><a href="#service">Service</a> - 1 reports</li><li><a href="#stock-transfer">Stock Transfer</a> - 9 reports</li></ul>
+<ul><li><a href="#procurement-grn">Procurement &amp; GRN</a> - 27 reports</li><li><a href="#quality">Quality</a> - 4 reports</li><li><a href="#sales">Sales</a> - 19 reports</li><li><a href="#sales-pos">Sales &amp; POS</a> - 22 reports</li><li><a href="#service">Service</a> - 1 reports</li><li><a href="#stock-transfer">Stock Transfer</a> - 9 reports</li></ul>
 <h2 id="procurement-grn">Procurement &amp; GRN</h2>
 <h3 id="r2010-cancelled-po-register">R2010 Cancelled PO Register</h3>
 <p><strong>Report id:</strong> <code>cat-cancelled-po-register</code></p>
@@ -282,6 +282,18 @@
 <ul><li><strong>Store</strong> (<code>store</code>) - text, optional</li><li><strong>From</strong> (<code>from</code>) - date, optional</li><li><strong>To</strong> (<code>to</code>) - date, optional</li></ul>
 <p><strong>Columns:</strong> Store · Tender · Amount</p>
 <p><strong>Drill-down:</strong> no.</p>
+<h3 id="r1039-till-patterns">R1039 Till patterns</h3>
+<p><strong>Report id:</strong> <code>till-patterns</code></p>
+<p><strong>Parameters:</strong></p>
+<ul><li><strong>From (blank: last 8 weeks)</strong> (<code>from</code>) - date, optional</li><li><strong>To (blank: yesterday)</strong> (<code>to</code>) - date, optional</li><li><strong>Show</strong> (<code>show</code>) - select, optional, one of: Look at these bills,Everyone</li><li><strong>Check (optional)</strong> (<code>check</code>) - select, optional, one of: Cancelled bills,Returns,Manual discounts,Price changes,Drawer differences</li><li><strong>Store</strong> (<code>location</code>) - text, optional</li></ul>
+<p><strong>Columns:</strong> Pattern · Store · Cashier · Count · Out of · Per 100 · Others per 100 · Compared with · Weeks seen · Value · Note</p>
+<p><strong>Drill-down:</strong> yes - a row&#39;s <strong>View Details</strong> opens the transactions behind it.</p>
+<h3 id="r1038-why-sales-changed">R1038 Why sales changed</h3>
+<p><strong>Report id:</strong> <code>why-sales-changed</code></p>
+<p><strong>Parameters:</strong></p>
+<ul><li><strong>From (blank: last 7 days)</strong> (<code>from</code>) - date, optional</li><li><strong>To (blank: yesterday)</strong> (<code>to</code>) - date, optional</li><li><strong>Against</strong> (<code>compare</code>) - select, optional, one of: Previous period,Same days last year</li><li><strong>Show</strong> (<code>show</code>) - select, optional, one of: Stores,Categories</li><li><strong>Store</strong> (<code>location</code>) - text, optional</li></ul>
+<p><strong>Columns:</strong> Store · Category · Sales before · Sales now · Change · Change % · Main reason · Bills · Units a bill · Price · Items sold · Discount · Returns · Bills before · Bills now · Asked, not in stock</p>
+<p><strong>Drill-down:</strong> yes - a row&#39;s <strong>View Details</strong> opens the transactions behind it.</p>
 <h3 id="r1033-z-report-till-close">R1033 Z-report (till close)</h3>
 <p><strong>Report id:</strong> <code>z-report</code></p>
 <p><strong>Parameters:</strong></p>

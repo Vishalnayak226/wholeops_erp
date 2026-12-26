@@ -121,7 +121,7 @@ The sidebar has **fifteen top-level entries**. Most are module groups: hover one
 - **Phone.** The top bar is one row. Tap the search box and it takes the whole bar; tap away and the buttons come back. Tiles sit two in a row, and a list's buttons share the line under its title, so the first records are on the first screen. Orders keeps its filters behind one **Filters** button, which says how many are on.
 - **Touch.** On a touch screen every button, link and tick box is finger-size. With a mouse they stay compact.
 - **Amounts** line up on the right in every list, so figures compare at a glance.
-- **Light and dark.** Every text, button, badge and box is readable in both, and menus, date pickers and scroll bars follow the theme. In dark, a row lights up under the pointer and an open menu sits above the page.
+- **Theme (667).** Click your name at the bottom of the left menu and pick one under **Theme**: **Soft grey**, **Ink**, **Porcelain**, **Indigo** or **Dark**. The screen changes at once, and the choice follows you to any computer you sign in on. The four light ones use a soft grey page instead of white, which is easier on the eyes; Soft grey is the one you start with. If you had **Light** before, you now see Soft grey. If you had **System**, the ERP still follows your computer (Soft grey or Dark) until you pick one. Every text, button, badge and box is readable in all five, and menus, date pickers and scroll bars follow the theme.
 
 **A button that changes records for good says what it does (370.8).** Under **Post**, **Cancel order**, **Close period**, **Refund** and **Delete**, a short grey line says what the click will do: *Adds 12 units to stock*, *Frees its reserved stock*, *Postings dated in it are refused*, *Records it; sends no money*, *Hidden from every list*. In a row's **⋯** menu it is the item's second line.
 
@@ -153,7 +153,7 @@ It also keeps the screen itself, the way an app on a phone does (item 513). The 
 |---|---|
 | **Home** | Opens directly. This is where you land when you first sign in — see "Home, your landing screen" below. |
 | **POS** | POS / Billing (§4) · Day End (§4.14) · POS Profiles · Offline Sync Review · Offline Queue Gaps · Offline Sales (§4.12) |
-| **Financial Accounting** | Home, Approvals (§10), then **General ledger** (Trial Balance · Chart of Accounts · Accounting Periods · Journal Vouchers) · **Payables** (Vendor Invoice · Payment Proposals · Debit Notes · Vendor Credit Notes) · **Receivables** (Sales Invoice · Customer Credit Notes · E-Invoice (IRN) · E-Invoice Settings) · **Bank** (Bank Reconciliation) · **Fixed assets** (Fixed Assets (§6.7) · Leases) (646.18) |
+| **Financial Accounting** | Home, Approvals (§10), then **General ledger** (Trial Balance · Chart of Accounts · Accounting Periods · Journal Vouchers) · **Payables** (Vendor Invoice · Payment Proposals · Debit Notes · Vendor Credit Notes) · **Receivables** (Sales Invoice · Customer Credit Notes · E-Invoice (IRN) · E-Invoice Settings) · **Bank** (Bank Reconciliation) · **Fixed assets** (Fixed Assets (§6.7) · Asset Lookup · Asset Counts · Leases) (646.18) |
 | **OMS** | Home (§9A) · Orders (§9A) · Pending Orders · On hold · Unsent answers (§9A.8) · Channels · Online selling (§9A.17) · Returns, then two groups that each open beside it: **Fulfilment** (Pick (§9A.9) · Pack (§9A.10) · Ship · Make manifest · Manifests · On the way (§9A.11) · Store pickup (§9A.11a)) · **Settlements & freight** (Settlements · Settlement reconciliation (§9A.12) · Carrier claims · Freight invoices (§9A.12a)). OMS's own configuration — channel connectors, SKU mapping, bundles and its lists — is **Setup → OMS → OMS settings** (§9A.13). |
 | **CRM** | Home · Customers · Worklist · Pipeline · Inbox, then three groups: **Marketing** (Segments · Templates · Campaigns · Journeys · Messages · Ready to send) · **Service** (Tickets · Feedback · Service desk · Service Tickets) · **Loyalty** (Customer Points · Tiers · Points Movement · Coupon use · Campaign results · Generate coupons · Coupons · Referrals), then Settings |
 | **Reports** | **Home** (live figures), then one entry per area — Sales, Procurement, Inventory, WMS, OMS, CRM, Finance, Manufacturing, PIM, HR and the rest. Point at an area and its reports open beside it (§9). **Schedules** is last. |
@@ -541,6 +541,8 @@ Your administrator can switch codes off for the company (**Configuration ▸ Nav
 | Money | `BR` | Bank Reconciliation |
 | Money | `EXP` | Expense Claim |
 | Money | `FA` | Fixed Assets |
+| Money | `ASL` | Asset Lookup |
+| Money | `ACT` | Asset Counts |
 | Money | `LSE` | Leases |
 | Money | `PGFN` | Finance progress |
 | Making | `PRO` | Production Order |
@@ -719,6 +721,8 @@ Just before a save, the ERP compares a few values with their own history. When o
 - **Purchase order, goods receipt, transfer, B2B sales invoice:** a line's quantity or rate outside all of its last 10 (this vendor's, customer's or receiving store's when there are at least three, else anyone's, in the last year) and more than three times the usual, or under a third of it.
 - **Vendor bill and expense claim:** the same vendor (or employee) and amount as another bill or claim within 7 days.
 - **Till:** a bill discount far above what you gave on your bills of the last 30 days (the store's bills while you have fewer than 20). Only while the till is online.
+
+**Warnings people always pass (647.6).** The ERP keeps whether you pressed **OK** or **Cancel**, never the value. When 20 answers in 90 days are nearly all **OK** for one field, that field only warns when the value is twice as far out. A bill or claim entered twice, and a till discount, always warn.
 - **Journal voucher:** an account you have not used in any of your journals, once you have made five.
 
 Your administrator can switch it off or change how far is far (admin guide B.3.0).

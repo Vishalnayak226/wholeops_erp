@@ -866,6 +866,7 @@ async function mountHomeToday(row) {
       if (v === DENIED) return;
       const card = row.appendChild(document.createElement('div'));
       card.className = 'stat-card home-today-tile';
+      card.dataset.tile = t.menu; // 667.1: styles.css gives each its icon
       card.style.cursor = 'pointer';
       const old = !v ? 'Not loaded' : v.failed ? `Not updated since ${formatDateTime(new Date(v.at)).split(' ').slice(1).join(' ')}` : '';
       card.innerHTML = `<div class="stat-info"><span class="stat-val">${v ? esc(v.val) : '–'}</span><span class="stat-label">${esc(t.label)}${v && v.note ? ` · ${esc(v.note)}` : ''}</span>${

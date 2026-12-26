@@ -382,3 +382,15 @@ func TestHostRunLogCountsTheLinuxNightly(t *testing.T) {
 		t.Fatalf("the newest good whole-database nightly must be the backup run, got %+v", run)
 	}
 }
+
+// Cutover and Finance start group the amounts (item 668.4): they read
+// "books 75551.96, ledger differs by 31707.34".
+func TestLedgerDiffSummaryGroupsAmounts(t *testing.T) {
+	diff := -131707.34
+	if got := ledgerDiffSummary(&ReportControlTotals{SummaryTotal: 75551.96, SummaryVsLedger: &diff}); got != "books 75,551.96, ledger differs by -1,31,707.34" {
+		t.Errorf("ledger: %q", got)
+	}
+	if got := ledgerDiffSummary(&ReportControlTotals{DetailVsSummary: 1794}); got != "detail differs from summary by 1,794.00" {
+		t.Errorf("detail: %q", got)
+	}
+}

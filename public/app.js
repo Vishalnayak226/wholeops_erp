@@ -407,7 +407,7 @@ const loadedViewModules = new Map();
 const viewModuleLoadAttempts = new Map();
 // 53.17: VIEW_MODULE_VERSION busts lazy view modules' cache after a deploy (the release bumps it
 // with index.html's app.js?v=); viewModuleCacheBust is set by Reset so it re-fetches them too.
-const VIEW_MODULE_VERSION = '148';
+const VIEW_MODULE_VERSION = '149';
 let viewModuleCacheBust = '';
 function loadViewModule(src) {
   // 573.8: a screen that loads another passes its own query on (import.meta.url);
@@ -6609,14 +6609,16 @@ async function resetClientState() {
 
 // Account menu: a single clickable avatar/name trigger in the sidebar
 // footer that opens a small popover (My Profile / Sign Out), replacing the
-// Theme (Stage 28.2): light / dark / system. 'system' (and any unknown value)
-// lets the CSS media query follow the OS; 'light'/'dark' force a choice. The
-// choice is cached in localStorage (applied pre-paint by the inline script in
-// index.html <head>, so there's no light-mode flash) and persisted per-user
-// server-side via PUT /api/v1/me, so it follows the user across devices -
-// reconciled against the server value on load in fetchAndApplyProfile.
+// Theme (Stage 28.2, 667.1): a light look (soft, ink, porcelain, indigo) or
+// dark. Two older values stay valid for whoever saved them: 'light' shows Soft
+// grey, and 'system' (also any unknown value) follows the computer between
+// Soft grey and Dark. The choice is cached in localStorage (theme-boot.js
+// applies it before the first paint, so nothing flashes) and saved per user via
+// PUT /api/v1/me, so it follows the user across devices - reconciled against
+// the server value on load in fetchAndApplyProfile.
 const THEME_STORAGE_KEY = 'erp-theme';
-const VALID_THEMES = ['light', 'dark', 'system'];
+const LIGHT_LOOKS = ['soft', 'ink', 'porcelain', 'indigo'];
+const VALID_THEMES = [...LIGHT_LOOKS, 'dark', 'light', 'system'];
 
 function getStoredTheme() {
   const t = localStorage.getItem(THEME_STORAGE_KEY);
@@ -6625,9 +6627,14 @@ function getStoredTheme() {
 
 function applyTheme(pref) {
   const t = VALID_THEMES.includes(pref) ? pref : 'system';
-  document.documentElement.setAttribute('data-theme', t);
-  document.querySelectorAll('.theme-seg-btn').forEach(btn => {
-    btn.classList.toggle('active', btn.getAttribute('data-theme-choice') === t);
+  const look = LIGHT_LOOKS.includes(t) ? t : '';
+  const root = document.documentElement;
+  root.setAttribute('data-theme', look ? 'light' : t);
+  if (look) root.setAttribute('data-look', look); else root.removeAttribute('data-look');
+  const dark = t === 'dark' || (t === 'system' && matchMedia('(prefers-color-scheme: dark)').matches);
+  const shown = dark ? 'dark' : look || 'soft';
+  document.querySelectorAll('.theme-pick').forEach(btn => {
+    btn.setAttribute('aria-pressed', String(btn.getAttribute('data-theme-choice') === shown));
   });
 }
 
@@ -6690,9 +6697,9 @@ function setupAccountMenu() {
     }
   });
 
-  // Theme selector: reflect the current choice and wire the three segments.
+  // Theme list: mark the look on screen and wire its buttons.
   applyTheme(getStoredTheme());
-  document.querySelectorAll('.theme-seg-btn').forEach(btn => {
+  document.querySelectorAll('.theme-pick').forEach(btn => {
     btn.addEventListener('click', (e) => {
       e.stopPropagation();
       setTheme(btn.getAttribute('data-theme-choice'), true);

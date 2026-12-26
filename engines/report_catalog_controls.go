@@ -131,21 +131,23 @@ func catSalesBridge(tx *sql.Tx, schema string, cut time.Time, p map[string]strin
 		args = append(args, pqStringArray(strings.Split(v, ",")))
 		here, noStore = fmt.Sprintf("store = ANY($%d)", len(args)), "store IS NULL"
 	}
-	var sales, returns, credits, other, unplaced int64
+	var sales, returns, credits, assets, other, unplaced int64
 	if err := tx.QueryRow(fmt.Sprintf(`
 		WITH moved AS (
 			SELECT g.document_type AS t, g.credit - g.debit AS v,
-			       COALESCE(NULLIF(g.location, ''), NULLIF(d.data->>'location', ''), NULLIF(d.data->>'return_location', ''), NULLIF(si.data->>'location', '')) AS store
+			       COALESCE(NULLIF(g.location, ''), NULLIF(d.data->>'location', ''), NULLIF(d.data->>'return_location', ''), NULLIF(si.data->>'location', ''), NULLIF(a.data->>'location', '')) AS store
 			  FROM %[1]s.gl_postings g
 			  LEFT JOIN %[1]s.documents d ON d.id = g.document_id AND d.doctype = g.document_type
 			  LEFT JOIN %[1]s.documents si ON si.doctype = 'SalesInvoice' AND si.id = d.data->>'sales_invoice_id'
+			  LEFT JOIN %[1]s.documents a ON g.document_type = 'Asset-Disposal' AND a.doctype = 'Asset' AND a.id = g.document_id
 			 WHERE %[2]s)
 		SELECT COALESCE(SUM(v) FILTER (WHERE %[3]s AND t IN ('POSCart', 'SalesInvoice')), 0),
 		       COALESCE(SUM(v) FILTER (WHERE %[3]s AND t = 'ReturnRequest'), 0),
 		       COALESCE(SUM(v) FILTER (WHERE %[3]s AND t = 'CreditNote'), 0),
-		       COALESCE(SUM(v) FILTER (WHERE %[3]s AND t NOT IN ('POSCart', 'SalesInvoice', 'ReturnRequest', 'CreditNote')), 0),
+		       COALESCE(SUM(v) FILTER (WHERE %[3]s AND t = 'Asset-Disposal'), 0),
+		       COALESCE(SUM(v) FILTER (WHERE %[3]s AND t NOT IN ('POSCart', 'SalesInvoice', 'ReturnRequest', 'CreditNote', 'Asset-Disposal')), 0),
 		       COALESCE(SUM(v) FILTER (WHERE %[4]s), 0)
-		  FROM moved`, schema, where, here, noStore), args...).Scan(&sales, &returns, &credits, &other, &unplaced); err != nil {
+		  FROM moved`, schema, where, here, noStore), args...).Scan(&sales, &returns, &credits, &assets, &other, &unplaced); err != nil {
 		return nil, err
 	}
 	lines := []ControlLine{{Label: "Sales in this report", Amount: PaiseToRupees(reportPaise)}}
@@ -157,13 +159,14 @@ func catSalesBridge(tx *sql.Tx, schema string, cut time.Time, p map[string]strin
 		{"Returns", "returns?show=all", returns},
 		{"Credit notes", "credit-notes", credits},
 		{"Sales posted on other dates, or cancelled", "", sales - listedPaise},
+		{"GST on assets sold", "assets", assets},
 		{"Other postings", "", other},
 	} {
 		if l.paise != 0 {
 			lines = append(lines, ControlLine{Label: l.label, Amount: PaiseToRupees(l.paise), View: l.view})
 		}
 	}
-	lines = append(lines, ControlLine{Label: "Net in the ledger", Amount: PaiseToRupees(sales + returns + credits + other)})
+	lines = append(lines, ControlLine{Label: "Net in the ledger", Amount: PaiseToRupees(sales + returns + credits + assets + other)})
 	if unplaced != 0 {
 		lines = append(lines, ControlLine{Label: "With no store, not counted", Amount: PaiseToRupees(unplaced)})
 	}

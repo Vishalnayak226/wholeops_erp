@@ -60,3 +60,21 @@ func TestListRowsKeepExtraActionsInTheMenu(t *testing.T) {
 		}
 	}
 }
+
+// The Clients list keeps what needs a look (status, errors, backup) in its
+// first columns: the pinned buttons cover the last ones on a laptop, and hid
+// Backup and Errors there (item 668.1).
+func TestClientsListLeadsWithHealth(t *testing.T) {
+	raw, err := os.ReadFile(filepath.Join("..", "..", "public", "view-control-panel.js"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	at := -1
+	for _, head := range []string{"<th>Client</th>", "<th>Status</th>", ">Errors (24h)</th>", "<th>Backup</th>", "<th>Last activity</th>", "<th>Address</th>"} {
+		i := strings.Index(string(raw), head)
+		if i <= at {
+			t.Fatalf("%s is missing or out of order", head)
+		}
+		at = i
+	}
+}

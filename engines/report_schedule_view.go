@@ -63,7 +63,8 @@ type ReportScheduleView struct {
 	Due            bool     `json:"due"`                  // the worker runs it on its next tick
 	FollowingRun   string   `json:"following_run,omitempty"`
 	LastRunAt      string   `json:"last_run_at"`
-	LastResult     string   `json:"last_result"` // "ok", "error", "running", or "" when never run
+	LastResult     string   `json:"last_result"`     // "ok", "none" (666.1: nothing to send), "error", "running", or "" when never run
+	Alert          string   `json:"alert,omitempty"` // 666.1: the condition, "Qty over 5"
 	LastError      string   `json:"last_error,omitempty"`
 	LastRows       *int     `json:"last_rows,omitempty"`
 	RecipientCount int      `json:"recipient_count"`
@@ -124,6 +125,12 @@ func ListReportSchedules(tenantID, userID, role string) ([]ReportScheduleView, e
 			v.Kind, v.Target = "report", str("report_id")
 			if def, ok := reportRegistry[v.Target]; ok {
 				v.TargetLabel = def.Label
+				if a := reportAlertOf(data); a.on() {
+					v.Alert = a.text(a.column)
+					if l, lerr := alertColumnLabel(tenantID, v.RunAsRole, def, a.column); lerr == nil {
+						v.Alert = a.text(l)
+					}
+				}
 			}
 		}
 		if due {
@@ -133,6 +140,8 @@ func ListReportSchedules(tenantID, userID, role string) ([]ReportScheduleView, e
 		case last == "":
 		case last == "Delivered":
 			v.LastResult = "ok"
+		case last == scheduleNothingStatus:
+			v.LastResult = "none"
 		case last == "Running":
 			v.LastResult = "running"
 		default:

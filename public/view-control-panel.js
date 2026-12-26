@@ -97,7 +97,7 @@ function clientActions(c, i, own) {
     { label: 'Modules', attrs: `data-cp-open="tenant-entitlements" data-cp-tenant="${tenant}"` },
     { label: 'Data', attrs: `data-cp-open="platform-console" data-cp-tenant="${tenant}"` },
     { label: 'Attributes', attrs: `data-cp-attrs="${i}"` },
-    ...rest]) + (own ? ' <span class="text-muted">your client</span>' : '');
+    ...rest]);
 }
 
 const plainDay = (v) => formatDateTime(v, true);
@@ -212,24 +212,24 @@ function drawClients(container, cp, reload) {
     <div class="table-wrapper">
       <table>
         <thead><tr>
-          <th>Client</th><th>Status</th><th>Address</th><th>Created</th><th>Version</th>
-          <th>Modules</th><th class="num">Users</th><th class="num">Records</th><th>Last activity</th><th>Backup</th><th class="num">Errors (24h)</th><th class="row-actions-cell">Actions</th>
+          <th>Client</th><th>Status</th><th class="num">Errors (24h)</th><th>Backup</th><th>Last activity</th><th class="num">Users</th>
+          <th>Modules</th><th>Version</th><th>Address</th><th>Created</th><th class="num">Records</th><th class="row-actions-cell">Actions</th>
         </tr></thead>
         <tbody>
           ${clients.length === 0 ? '<tr><td colspan="12" class="s-306094">No clients yet. Create one under Tenant Entitlements &rarr; Provision New Tenant.</td></tr>' : ''}
           ${clients.map((c, i) => `
             <tr>
-              <td><strong>${escapeHTMLText(c.name || c.tenant_id)}</strong><div class="text-muted s-6cb285">${escapeHTMLText(c.tenant_id)} &middot; ${escapeHTMLText(c.schema)}</div>${c.problem ? `<div class="po-line-error">${escapeHTMLText(c.problem)}</div>` : ''}</td>
+              <td><strong>${escapeHTMLText(c.name || c.tenant_id)}</strong><div class="text-muted s-6cb285">${escapeHTMLText(c.tenant_id)} &middot; ${escapeHTMLText(c.schema)}</div>${c.tenant_id === cp.operator_tenant ? '<div class="text-muted s-6cb285">your client</div>' : ''}${c.problem ? `<div class="po-line-error">${escapeHTMLText(c.problem)}</div>` : ''}</td>
               <td>${statusBadge(c)}${trialNote(c)}${c.status_reason ?`<div class="text-muted s-6cb285">${escapeHTMLText(c.status_reason)}</div>` : ''}${c.admin_signed_in ? '' : '<div class="text-muted s-6cb285">admin not signed in yet</div>'}</td>
+              <td class="num">${c.errors_24h ? `<span class="s-bcacc0">${c.errors_24h}</span>` : '0'}${c.last_error_at ? `<div class="text-muted s-11a508">last ${when(c.last_error_at)}</div>` : ''}</td>
+              <td>${backupCell(c)}</td>
+              <td>${when(c.last_activity_at)}</td>
+              <td class="num">${c.active_users}</td>
+              <td><button type="button" class="btn btn-ghost btn-sm" data-cp-modules="${i}" title="${escapeHTMLText((c.modules_enabled || []).join(', '))}">${(c.modules_enabled || []).length} on</button>${(c.modules_disabled || []).length ? ` <span class="text-muted">/ ${(c.modules_disabled || []).length} off</span>` : ''}</td>
+              <td>${c.pinned_version ? `pinned ${escapeHTMLText(c.pinned_version)}` : c.app_version ? escapeHTMLText(c.app_version) : '<span class="text-muted">follows release</span>'}</td>
               <td>${c.url ? `<a href="${escapeHTMLText(c.url)}" target="_blank" rel="noopener" class="s-6f50fd">${escapeHTMLText(c.url.replace(/^https:\/\//, '').replace(/\/$/, ''))}</a>` : '<span class="text-muted">main address</span>'}</td>
               <td>${day(c.provisioned_at || c.created_at)}</td>
-              <td>${c.pinned_version ? `pinned ${escapeHTMLText(c.pinned_version)}` : c.app_version ? escapeHTMLText(c.app_version) : '<span class="text-muted">follows release</span>'}</td>
-              <td><button type="button" class="btn btn-ghost btn-sm" data-cp-modules="${i}" title="${escapeHTMLText((c.modules_enabled || []).join(', '))}">${(c.modules_enabled || []).length} on</button>${(c.modules_disabled || []).length ? ` <span class="text-muted">/ ${(c.modules_disabled || []).length} off</span>` : ''}</td>
-              <td class="num">${c.active_users}</td>
               <td class="num">${formatNumber(c.records || 0)}</td>
-              <td>${when(c.last_activity_at)}</td>
-              <td>${backupCell(c)}</td>
-              <td class="num">${c.errors_24h ? `<span class="s-bcacc0">${c.errors_24h}</span>` : '0'}${c.last_error_at ? `<div class="text-muted s-11a508">last ${when(c.last_error_at)}</div>` : ''}</td>
               <td class="po-row-actions row-actions-cell">${clientActions(c, i, c.tenant_id === cp.operator_tenant)}</td>
             </tr>
             <tr class="cp-modules-row hidden" data-cp-modules-row="${i}"><td colspan="12" class="s-6cb285">

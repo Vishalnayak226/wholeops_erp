@@ -15,3 +15,19 @@ func TestEWBValueNeedsBillIsExceeding(t *testing.T) {
 		}
 	}
 }
+
+// The register and the workbench name the state and group the amounts
+// (item 668.3): they showed "27 -> 27" and "goods worth 97719902.28".
+func TestEWBReasonAndStateReadPlainly(t *testing.T) {
+	if got := ewbValueReason(97719902.28, 50000); got != "goods worth 9,77,19,902.28, over 50,000.00" {
+		t.Errorf("over: %q", got)
+	}
+	if got := ewbValueReason(50000, 50000); got != "goods worth 50,000.00, not over 50,000.00" {
+		t.Errorf("not over: %q", got)
+	}
+	for code, want := range map[string]string{"27": "Maharashtra", "33": "Tamil Nadu", "XX": "XX", "": ""} {
+		if got := ewbStateName(code); got != want {
+			t.Errorf("state %q: %q, want %q", code, got, want)
+		}
+	}
+}

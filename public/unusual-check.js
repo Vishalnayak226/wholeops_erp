@@ -8,9 +8,11 @@
 //   if (!await confirmUnusual('PurchaseOrder', payload, id)) return;
 
 const CHECK_URL = '/api/v1/unusual-values/check';
+const ANSWER_URL = '/api/v1/unusual-values/answer';
 const WAIT_MS = 2500;
 
-export async function unusualWarnings(doctype, doc, id = '') {
+async function unusualWarnings(doctype, doc, id = '') {
+  const none = { warnings: [] };
   try {
     // apiFetchOnce (app.js): the session's token, a time limit, and a 429
     // waited out quietly; unlike apiFetch it does not count as a write.
@@ -19,17 +21,23 @@ export async function unusualWarnings(doctype, doc, id = '') {
       body: JSON.stringify({ doctype, id: id || '', doc: doc || {} }),
       timeoutMs: WAIT_MS
     });
-    if (!res || !res.ok) return [];
+    if (!res || !res.ok) return none;
     const out = await res.json();
-    return Array.isArray(out && out.warnings) ? out.warnings : [];
+    return Array.isArray(out && out.warnings) ? out : none;
   } catch {
-    return [];
+    return none;
   }
 }
 
 export async function confirmUnusual(doctype, doc, id = '') {
-  const warnings = await unusualWarnings(doctype, doc, id);
+  const { warnings, asked } = await unusualWarnings(doctype, doc, id);
   if (!warnings.length) return true;
   const text = warnings.map(w => String(w.message || '')).filter(Boolean).join('\n');
-  return showCustomConfirm(text, 'Save anyway?');
+  const saved = await showCustomConfirm(text, 'Save anyway?');
+  // 647.6: the answer is kept so a warning people always save past shows less.
+  // Nothing waits for it and a failure is silent.
+  if (asked) {
+    Promise.resolve(apiFetchOnce(ANSWER_URL, { method: 'POST', body: JSON.stringify({ asked, saved: !!saved }), timeoutMs: WAIT_MS })).catch(() => {});
+  }
+  return saved;
 }

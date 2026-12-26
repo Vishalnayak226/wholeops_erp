@@ -21,7 +21,7 @@ screens: [reports]
 # Report catalog (part 4)
 
 This page continues the [report catalog](report-catalog.md), which lists
-every category and explains how to run a report. It holds **88** reports, from
+every category and explains how to run a report. It holds **89** reports, from
 OMS to Procurement.
 
 ## Contents
@@ -29,7 +29,7 @@ OMS to Procurement.
 - [OMS](#oms) - 27 reports
 - [PIM](#pim) - 9 reports
 - [PIM / PIMS](#pim-pims) - 16 reports
-- [Procurement](#procurement) - 36 reports
+- [Procurement](#procurement) - 37 reports
 
 ## OMS
 
@@ -908,7 +908,7 @@ OMS to Procurement.
 - **From** (`from`) - date, optional
 - **To** (`to`) - date, optional
 
-**Columns:** Goods receipt · Date · Vendor · Store · Accepted value · Invoiced · Not invoiced · Price difference · Vendor invoices · AP hold
+**Columns:** Goods receipt · Date · Vendor · Store · Type · Accepted value · Invoiced · Not invoiced · Price difference · Vendor invoices · AP hold
 
 **Drill-down:** no.
 
@@ -1052,6 +1052,23 @@ OMS to Procurement.
 **Columns:** What · Reason code · Reason · Vendor · Documents · Qty
 
 **Drill-down:** no.
+
+### R2070 Sold before the bill was due
+
+**Report id:** `sold-before-due`
+
+**Parameters:**
+
+- **Received from (blank: 180 days)** (`from`) - date, optional
+- **Received to** (`to`) - date, optional
+- **Vendor** (`vendor`) - text, optional
+- **Store** (`location`) - text, optional
+- **Check (optional)** (`check`) - select, optional, one of: Overdue, not sold,Due soon, not sold,Paid before it sold,Selling,Paid for by sales
+- **Due soon (days)** (`days`) - text, optional
+
+**Columns:** Receipt · Received · Vendor · Store · Units · Cost *(sensitive)* · Units sold · Sold % · Sales without GST *(sensitive)* · Still to earn *(sensitive)* · Bill · Due · Payment · Check · Traced
+
+**Drill-down:** yes - a row's **View Details** opens the transactions behind it.
 
 ### R2044 Vendor Ledger
 

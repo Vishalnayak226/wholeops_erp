@@ -596,7 +596,7 @@ var catTDS = &catSource{Label: "TDS", Rows: glRows("p.account_code = '2300'"), S
 	})}
 
 var catAssets = &catSource{Label: "Asset", Doctype: "Asset", DateField: "acquisition_date", SKU: "item_code", Number: "code",
-	Statuses: []string{"Draft", "Active", "Capitalised", "Disposed", "Retired"},
+	Statuses: []string{"Draft", "CWIP", "Active", "Capitalised", "Disposed", "Retired", "Cancelled"},
 	Cols: map[string]catFn{
 		"Item Name": func(r *catRow) interface{} {
 			return firstNonEmpty(catStr(r.item()["name"]), r.hs("category"), r.hs("serial_number"))
@@ -606,7 +606,12 @@ var catAssets = &catSource{Label: "Asset", Doctype: "Asset", DateField: "acquisi
 		},
 		"Purchase Price": catHN("cost"),
 		"Debit Amount":   func(r *catRow) interface{} { return assetDepreciation(r, true) },
-		"Balance":        func(r *catRow) interface{} { return r.hn("cost") - assetDepreciation(r, false) },
+		"Balance": func(r *catRow) interface{} {
+			if r.Status == "Cancelled" { // 646.11: its piece went back to stock
+				return 0.0
+			}
+			return r.hn("cost") - assetDepreciation(r, false)
+		},
 	}}
 
 // assetDepreciation: depreciation posted for the asset (5310), in the

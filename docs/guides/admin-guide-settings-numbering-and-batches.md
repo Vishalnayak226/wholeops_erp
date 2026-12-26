@@ -622,7 +622,7 @@ Off by default. **Warn** or **Block** makes a store (or channel) that has rows u
 | Setting | Default | Effect |
 |---|---|---|
 | `hr.manager_team_scope` | Off | A manager sees leave, attendance and appraisals of direct reports (the Manager field on Employee) and approves their leave only. |
-| `hr.exit_clearance_required` | Off | A leaver with an open offboarding checklist cannot have the payslip posted. |
+| `hr.exit_clearance_required` | Off | A leaver with an open offboarding checklist or assets cannot have the payslip posted. |
 | `hr.analytics_min_group` | 5 | A people-analytics group smaller than this is folded into one Other row. |
 | `hr.certificate_reminder_days` | 30 | HR is notified once this many days before a certificate runs out. 0 turns it off. |
 

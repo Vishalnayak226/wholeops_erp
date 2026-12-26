@@ -578,6 +578,7 @@ func registerRoutes() {
 	http.HandleFunc("POST /api/v1/doc/{doctype}/{id}/reactivate", apiMiddleware(handleReactivateMasterDocument))
 	// 496.6: a value far from its own history, asked just before a save (a warning, never a refusal).
 	http.HandleFunc("POST /api/v1/unusual-values/check", apiMiddleware(handleDocUnusualCheck))
+	http.HandleFunc("POST /api/v1/unusual-values/answer", apiMiddleware(handleDocUnusualAnswer)) // 647.6
 	// Stage 139.3: which record type holds a document number (Ctrl+K, a scan).
 	http.HandleFunc("GET /api/v1/doc-find", apiMiddleware(handleDocFind))
 	http.HandleFunc("GET /api/v1/guide/why", apiMiddleware(handleGuideWhy)) // ask 648
@@ -1152,7 +1153,8 @@ func registerRoutes() {
 	http.HandleFunc("POST /api/v1/approval/bulk-decide", apiMiddleware(handleBulkDecideApproval))
 	http.HandleFunc("POST /api/v1/approval/decide-batch", apiMiddleware(commandKeyed("approval.decide.batch", handleDecideApprovalBatch))) // 340.1
 	http.HandleFunc("GET /api/v1/approval/log", apiMiddleware(handleApprovalLog))
-	http.HandleFunc("GET /api/v1/finance/dry-run", apiMiddleware(handleFinanceDryRun)) // 340.16
+	http.HandleFunc("GET /api/v1/finance/dry-run", apiMiddleware(handleFinanceDryRun))  // 340.16
+	http.HandleFunc("GET /api/v1/approval/impact", apiMiddleware(handleApprovalImpact)) // 647.3
 	http.HandleFunc("GET /api/v1/approval/pending", apiMiddleware(handleListPendingApprovals))
 	// Stage 73.3.3: one task inbox (approvals + OMS queues + PIM My work).
 	http.HandleFunc("GET /api/v1/inbox", apiMiddleware(handleTaskInbox))
@@ -1307,12 +1309,25 @@ func registerRoutes() {
 	http.HandleFunc("POST /api/v1/hr/employees/{id}/create-login", apiMiddleware(moduleGate("hr", handleCreateLoginForEmployee)))     // 556.9
 	http.HandleFunc("POST /api/v1/hr/onboarding/{id}/create-login", apiMiddleware(moduleGate("hr", handleCreateLoginFromOnboarding))) // 170.19
 	http.HandleFunc("POST /api/v1/hr/job-offers/{id}/accept", apiMiddleware(moduleGate("hr", handleAcceptJobOffer)))                  // 170.18
+	http.HandleFunc("GET /api/v1/hr/onboarding/{id}/assets", apiMiddleware(moduleGate("hr", handleExitAssets)))                       // 646.13
 	http.HandleFunc("GET /api/v1/hr/certificates-expiring", apiMiddleware(moduleGate("hr", handleExpiringCertificates)))              // 170.21
 	http.HandleFunc("GET /api/v1/hr/people-analytics", apiMiddleware(moduleGate("hr", handlePeopleAnalytics)))                        // 170.27
 	http.HandleFunc("GET /api/v1/hr/grievance-access", apiMiddleware(moduleGate("hr", handleGrievanceAccess)))
 
 	// Fixed Asset Management (Stage 14.1: module-gated - "assets")
 	http.HandleFunc("GET /api/v1/assets/register", apiMiddleware(moduleGate("assets", handleAssetRegister)))
+	// Asset tags and Asset Lookup (646.12).
+	http.HandleFunc("GET /api/v1/assets/lookup", apiMiddleware(moduleGate("assets", handleAssetLookup)))
+	http.HandleFunc("POST /api/v1/assets/tags", apiMiddleware(moduleGate("assets", handleAssetTags)))
+	http.HandleFunc("POST /api/v1/assets/{id}/retag", apiMiddleware(moduleGate("assets", handleRetagAsset)))
+	// Asset counts (646.13).
+	http.HandleFunc("GET /api/v1/asset-counts", apiMiddleware(moduleGate("assets", handleAssetCounts)))
+	http.HandleFunc("POST /api/v1/asset-counts", apiMiddleware(moduleGate("assets", handleStartAssetCount)))
+	http.HandleFunc("GET /api/v1/asset-counts/{id}", apiMiddleware(moduleGate("assets", handleAssetCount)))
+	http.HandleFunc("POST /api/v1/asset-counts/{id}/scan", apiMiddleware(moduleGate("assets", handleScanAssetCount)))
+	http.HandleFunc("POST /api/v1/asset-counts/{id}/finish", apiMiddleware(moduleGate("assets", handleFinishAssetCount)))
+	http.HandleFunc("POST /api/v1/asset-counts/{id}/decide", apiMiddleware(moduleGate("assets", handleDecideAssetCount)))
+	http.HandleFunc("POST /api/v1/asset-counts/{id}/cancel", apiMiddleware(moduleGate("assets", handleCancelAssetCount)))
 	http.HandleFunc("GET /api/v1/assets/{id}/lifecycle", apiMiddleware(moduleGate("assets", handleAssetLifecycle))) // Stage 55.16
 	http.HandleFunc("POST /api/v1/assets/capitalize", apiMiddleware(moduleGate("assets", handleCapitalizeAsset)))
 	http.HandleFunc("POST /api/v1/assets/transfer", apiMiddleware(moduleGate("assets", handleTransferAsset)))
@@ -1809,6 +1824,11 @@ func registerRoutes() {
 	http.HandleFunc("POST /api/v1/procurement/expense-bills", apiMiddleware(moduleGate("procurement", handleCreateExpenseBill)))
 	http.HandleFunc("POST /api/v1/procurement/expense-bills/{id}/link-po", apiMiddleware(moduleGate("procurement", handleLinkExpenseBill)))
 	http.HandleFunc("GET /api/v1/procurement/expense-bills", apiMiddleware(moduleGate("procurement", handleListExpenseBills)))
+	// One vendor bill over several receipts (646.10).
+	http.HandleFunc("GET /api/v1/procurement/vendor-bills/open-receipts", apiMiddleware(moduleGate("procurement", handleVendorOpenReceipts)))
+	http.HandleFunc("POST /api/v1/procurement/vendor-bills", apiMiddleware(moduleGate("procurement", handleCreateVendorBill)))
+	http.HandleFunc("POST /api/v1/procurement/vendor-bills/match", apiMiddleware(moduleGate("procurement", handleMatchVendorBill)))
+	http.HandleFunc("POST /api/v1/procurement/vendor-bills/pay", apiMiddleware(moduleGate("procurement", handlePayVendorBill)))
 	// Vendor advances (148.15) and volume rebate claims (148.17)
 	http.HandleFunc("GET /api/v1/finance/summary-invoices/preview", apiMiddleware(moduleGate("wholesale", handlePreviewSummaryInvoices)))
 	http.HandleFunc("POST /api/v1/finance/summary-invoices", apiMiddleware(moduleGate("wholesale", handleCreateSummaryInvoices)))

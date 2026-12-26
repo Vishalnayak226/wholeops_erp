@@ -327,6 +327,13 @@ func MatchVendorInvoiceAs(tenantID, userID, invoiceID, poID, grnID string, toler
 			return out, fmt.Errorf("purchase rate: %w", err)
 		}
 	}
+	// 646.10: a held bill names who should clear it.
+	delete(invData, "hold_owner")
+	if newStatus == "MismatchHold" {
+		if owner := billHoldOwnerTx(tx, schema, poID); owner != "" {
+			invData["hold_owner"] = owner
+		}
+	}
 	invData["status"] = newStatus
 	invData["match_details"] = details
 	updatedBytes, _ := json.Marshal(invData)

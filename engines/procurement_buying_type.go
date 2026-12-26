@@ -46,6 +46,7 @@ var buyingTypeReports = map[string]bool{
 
 // buyingTypeEverything are the purchase reports that keep both, and why.
 var buyingTypeEverything = map[string]string{
+	"sold-before-due":           "lists trading receipts only: nothing bought for our own use is sold",
 	"grn-payments":              "what is owed on receipts, whatever was bought",
 	"grn-waiting":               "a work queue: a company receipt waits for someone too",
 	"grn-in-receiving":          "units on the shelf waiting to post",
@@ -54,6 +55,7 @@ var buyingTypeEverything = map[string]string{
 	"memo-stock":                "goods held for a vendor",
 	"grn-not-billed":            "what is owed on receipts, whatever was bought",
 	"grni":                      "ties to the ledger's goods received not invoiced",
+	"grni-by-type":              "shows both types side by side (646.14)",
 	"expected-arrivals":         "the gate and the store take in both",
 	"gate-entries-no-grn":       "a control on every gate entry",
 	"goods-before-po":           "a control on every receipt",

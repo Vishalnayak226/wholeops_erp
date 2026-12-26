@@ -132,6 +132,9 @@ func MoveAssetToCWIP(tenantID, assetID, userID string, budget float64) error {
 	if status != "Draft" {
 		return cwipRefused(cwipStepCode, "Asset", "Only a Draft asset can move to CWIP (it is %s).", status)
 	}
+	if strField(data, "source_issue") != "" {
+		return cwipRefused(cwipStepCode, "Asset", "This asset came from stock and its cost is already in CWIP. Capitalise it.")
+	}
 	if budget > 0 {
 		data["cwip_budget"] = budget
 	}
@@ -156,6 +159,12 @@ type CapitalizeCWIPResult struct {
 // the asset Capitalised from date. A second call finds it Capitalised and is
 // refused; the journal is keyed too.
 func CapitalizeCWIPAsset(tenantID, assetID, userID string, usefulLifeYears float64, date string) (*CapitalizeCWIPResult, error) {
+	return CapitalizeCWIPAssetWithGST(tenantID, assetID, userID, usefulLifeYears, date, AssetGSTInput{})
+}
+
+// CapitalizeCWIPAssetWithGST is CapitalizeCWIPAsset with the credit on the
+// asset's bills kept, or moved from 1500 into its cost (646.15).
+func CapitalizeCWIPAssetWithGST(tenantID, assetID, userID string, usefulLifeYears float64, date string, gst AssetGSTInput) (*CapitalizeCWIPResult, error) {
 	schema, err := db.GetTenantSchema(tenantID)
 	if err != nil {
 		return nil, err
@@ -192,13 +201,32 @@ func CapitalizeCWIPAsset(tenantID, assetID, userID string, usefulLifeYears float
 	if life, _ := data["useful_life_years"].(float64); life <= 0 {
 		return nil, &ValidationError{Code: "ASSET-0271", Message: "useful_life_years must be a positive number to capitalise - depreciation cannot be calculated without it"}
 	}
+	claimed, lastBill, err := cwipGST(tx, schema, assetID)
+	if err != nil {
+		return nil, err
+	}
+	if gst.Amount == nil {
+		v := PaiseToRupees(claimed)
+		gst.Amount = &v
+	} else if RupeesToPaise(*gst.Amount) > claimed {
+		return nil, assetGSTRefused("GST", "Only %.2f of GST was claimed on this asset's bills.", PaiseToRupees(claimed))
+	}
+	gst.Date = firstNonEmpty(strings.TrimSpace(gst.Date), lastBill)
+	delete(data, "gst_in_bill") // its bills put the claimed GST in 1500
+	data["cwip_collected"] = PaiseToRupees(total)
+	debits, credits := map[string]int64{assetAccFixed: total}, map[string]int64{cwipAccount: total}
+	total, gstDebits, gstCredits, err := applyAssetGST(data, total, gst)
+	if err != nil {
+		return nil, err
+	}
+	addPaise(debits, gstDebits)
+	addPaise(credits, gstCredits)
 	data["capitalised_paise"] = total
 	data["cost"] = PaiseToRupees(total)
 	data["capitalisation_date"] = date
-	data["cwip_collected"] = PaiseToRupees(total)
 	stampAssetDepreciationMethod(tenantID, data, total) // 618.3, 618.4
 	if err := PostDoubleEntryTx(tx, tenantID, schema, "Asset", assetID,
-		map[string]int64{assetAccFixed: total}, map[string]int64{cwipAccount: total}, date,
+		debits, credits, date,
 		fmt.Sprintf("Asset:%s:CWIP-CAPITALIZE", assetID)); err != nil {
 		return nil, err
 	}

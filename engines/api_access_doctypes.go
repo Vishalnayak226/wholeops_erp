@@ -31,6 +31,8 @@ var apiDoctypeClasses = map[string]string{
 	"ApprovalDelegate":               APIDoctypeRW,
 	"ApprovedVendor":                 APIDoctypeRW,
 	"Asset":                          APIDoctypeRW,
+	"AssetCount":                     APIDoctypeRO,
+	"AssetCountScan":                 APIDoctypeRO,
 	"AssetMeterReading":              APIDoctypeRW,
 	"Assortment":                     APIDoctypeRW,
 	"Attendance":                     APIDoctypeRW,

@@ -41,12 +41,12 @@ func IsFixedAssetItem(tenantID string, data map[string]interface{}) bool {
 	return ItemTypeRulesFor(tenantID, ItemTypeName(data)).FixedAsset
 }
 
-// RejectNonSellableItem refuses a sale-side line for a Fixed Asset item. An
-// unknown SKU is left to the caller's own not-found handling.
+// RejectNonSellableItem refuses a sale-side line for a Fixed Asset item or an
+// asset's own tag. An unknown SKU is left to the caller's own not-found handling.
 func RejectNonSellableItem(tenantID, sku string) error {
 	item, err := ResolveItemBySKU(tenantID, sku)
 	if errors.Is(err, ErrItemNotFound) {
-		return nil
+		return AssetTagRefusal(err) // 646.12: an asset's tag is refused, not unknown
 	}
 	if err != nil {
 		return err
@@ -99,6 +99,7 @@ func createAssetsFromReceipt(tenantID, schema, grnID, locationCode, userID strin
 		if paise, ok := resolvePOBaseUnitCostPaise(tenantID, poID, l.SKU); ok {
 			cost = PaiseToRupees(paise)
 		}
+		gst, gstRate, itc := assetGSTAtReceipt(tenantID, poID, l.SKU) // 646.15
 		category := ""
 		if item, err := ResolveItemBySKU(tenantID, l.SKU); err == nil {
 			category = strField(item.Data, "category")
@@ -118,6 +119,9 @@ func createAssetsFromReceipt(tenantID, schema, grnID, locationCode, userID strin
 			}
 			if department != "" {
 				data["department"] = department
+			}
+			if gst > 0 {
+				data["gst_amount"], data["gst_rate"], data["itc"], data["gst_in_bill"] = gst, gstRate, itc, itc
 			}
 			if i < len(l.Serials) {
 				data["serial_number"] = l.Serials[i]

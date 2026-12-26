@@ -546,9 +546,9 @@ func (c *goLiveCtx) subledgerTies() *goLiveTies {
 
 func ledgerDiffSummary(t *ReportControlTotals) string {
 	if t.SummaryVsLedger != nil && *t.SummaryVsLedger != 0 {
-		return fmt.Sprintf("books %.2f, ledger differs by %.2f", t.SummaryTotal, *t.SummaryVsLedger)
+		return fmt.Sprintf("books %s, ledger differs by %s", FormatIndianCurrency(t.SummaryTotal), FormatIndianCurrency(*t.SummaryVsLedger))
 	}
-	return fmt.Sprintf("detail differs from summary by %.2f", t.DetailVsSummary)
+	return fmt.Sprintf("detail differs from summary by %s", FormatIndianCurrency(t.DetailVsSummary))
 }
 
 func (c *goLiveCtx) count(q string, args ...interface{}) (int, error) {

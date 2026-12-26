@@ -62,7 +62,8 @@ type AgedMarkdownDraft struct {
 // AgedMarkdownResult is what one press drafted.
 type AgedMarkdownResult struct {
 	Drafts  []AgedMarkdownDraft `json:"drafts"`
-	Covered int                 `json:"covered"` // aged items a live plan already holds
+	Covered int                 `json:"covered"`           // aged items a live plan already holds
+	Refused int                 `json:"refused,omitempty"` // left out: drafts for them were cancelled before (647.6)
 	Days    int                 `json:"days"`
 	Percent float64             `json:"percent"`
 }
@@ -77,8 +78,8 @@ type agedLine struct {
 }
 
 type agedStore struct {
-	id, name  string
-	warehouse bool
+	id, code, name string
+	warehouse      bool
 }
 
 // DraftAgedStockMarkdowns drafts the plans for the stores access allows.
@@ -163,11 +164,23 @@ func DraftAgedStockMarkdowns(tenantID, userID string, access StoreAccess) (*Aged
 		return false
 	}
 
+	refused, err := markdownDoubts(schema)
+	if err != nil {
+		return nil, err
+	}
 	byStore := map[string][]agedLine{}
 	var order []string
 	for _, l := range kept {
 		if covered(l.store, l.sku) {
 			res.Covered++
+			continue
+		}
+		code := l.store
+		if st, ok := stores[strings.ToLower(l.store)]; ok {
+			code = st.code
+		}
+		if refused[adviceKey(code, l.sku, "")] {
+			res.Refused++
 			continue
 		}
 		if _, seen := byStore[l.store]; !seen {
@@ -292,7 +305,7 @@ func agedStoreDirectory(schema string) (map[string]agedStore, error) {
 		if err := rows.Scan(&id, &code, &name, &kind); err != nil {
 			return nil, err
 		}
-		st := agedStore{id: id, name: name, warehouse: strings.Contains(kind, "warehouse")}
+		st := agedStore{id: id, code: firstNonEmpty(code, id), name: name, warehouse: strings.Contains(kind, "warehouse")}
 		out[strings.ToLower(id)] = st
 		if code != "" {
 			out[strings.ToLower(code)] = st

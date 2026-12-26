@@ -183,6 +183,8 @@ function Invoke-Pg([string]$sql) {
 # Two ready checks never run at once (the heavy lock), so one folder of each kind is enough.
 function New-ReadyWorktree([string]$name, [string]$commit) {
     $path = Join-Path ([IO.Path]::GetTempPath()) $name
+    # 658.1: a check that just ended may still be deleting it (one started before the fix below).
+    for ($i = 0; $i -lt 20 -and (Test-Path -LiteralPath $path); $i++) { Start-Sleep -Seconds 1 }
     if (Test-Path -LiteralPath $path) {
         & git -C $repo worktree remove --force $path 2>&1 | Out-Null
         if (Test-Path -LiteralPath $path) { Remove-Item -LiteralPath $path -Recurse -Force -ErrorAction SilentlyContinue }
@@ -721,13 +723,17 @@ try {
 } catch {
     Add-Step 'error' 'fail' $_.Exception.Message
 } finally {
-    if ($lockHeld) { Remove-Item -LiteralPath $lockPath -Force -ErrorAction SilentlyContinue }
-    foreach ($w in @($wt, $baseWt)) {
-        if ($w -and (Test-Path -LiteralPath $w) -and -not $KeepWorktree) {
-            & git -C $repo worktree remove --force $w 2>&1 | Out-Null
-            if (Test-Path -LiteralPath $w) { Remove-Item -LiteralPath $w -Recurse -Force -ErrorAction SilentlyContinue }
+    # 658.1: the folders go before the lock. Every check uses the same folder, so with the lock
+    # freed first the next check in line started in a folder still being deleted, and died.
+    try {
+        foreach ($w in @($wt, $baseWt)) {
+            if ($w -and (Test-Path -LiteralPath $w) -and -not $KeepWorktree) {
+                & git -C $repo worktree remove --force $w 2>&1 | Out-Null
+                if (Test-Path -LiteralPath $w) { Remove-Item -LiteralPath $w -Recurse -Force -ErrorAction SilentlyContinue }
+            }
         }
-    }
+    } catch { Write-Output "could not clear the check's folder: $_" }
+    finally { if ($lockHeld) { Remove-Item -LiteralPath $lockPath -Force -ErrorAction SilentlyContinue } }
 }
 
 $fails = @($steps | Where-Object { $_.result -eq 'fail' })

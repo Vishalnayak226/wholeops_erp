@@ -157,6 +157,16 @@ func dispatchOutboxEmailEvent(tenantID, eventName string, payload map[string]int
 			Subject:    "Feed: " + pimString(payload["export_template"]),
 			Body:       fmt.Sprintf("The scheduled feed %s is attached (%v lines).", pimString(payload["export_template"]), payload["line_count"]),
 			AttachName: pimString(payload["export_template"]) + ".csv", AttachType: "text/csv", Attach: []byte(pimString(payload["csv"]))}
+	case "report.scheduled_delivery":
+		// 666.1: an alert is really mailed. A plain schedule is not (666.2).
+		alert, isAlert := alertEmail(payload)
+		if !isAlert {
+			return false, "", ""
+		}
+		if GetSettingBool(tenantID, SettingFreezeExports) {
+			return true, EmailNotSent, "exports are paused for this business"
+		}
+		m = alert
 	default:
 		return false, "", ""
 	}

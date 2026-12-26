@@ -9,7 +9,7 @@
 
 Every error dialog in the app shows a code like `GLOBAL-0001`. Look it up here.
 
-There are **1095** codes. Each row says what the user is shown, what to do about
+There are **1114** codes. Each row says what the user is shown, what to do about
 it, and how serious it is.
 
 **How to read an error dialog** - it has up to three lines: the *headline* (the
@@ -55,14 +55,14 @@ fix. See the [user guide, §12](user-guide-store-app-and-help.md#12-if-you-get-l
 - [Extension Hooks / Customization](#extension-hooks--customization) - 4 codes
 - [Finance](#finance) - 22 codes
 - [Finance & Accounting](#finance--accounting) - 113 codes
-- [Fixed Assets](#fixed-assets) - 20 codes
+- [Fixed Assets](#fixed-assets) - 33 codes
 - [GST](#gst) - 9 codes
 - [Global](#global) - 24 codes
 - [Global / Common](#global--common) - 25 codes
 - [Goods Receipt](#goods-receipt) - 22 codes
 - [Goods Receipt / GRN](#goods-receipt--grn) - 8 codes
 - [HR & Payroll](#hr--payroll) - 17 codes
-- [HR / Payroll](#hr--payroll) - 32 codes
+- [HR / Payroll](#hr--payroll) - 33 codes
 - [Integration / API](#integration--api) - 20 codes
 - [Integrations](#integrations) - 2 codes
 - [Inventory](#inventory) - 25 codes
@@ -103,7 +103,7 @@ fix. See the [user guide, §12](user-guide-store-app-and-help.md#12-if-you-get-l
 - [Stock Transfer](#stock-transfer) - 18 codes
 - [Tax / GST / E-Invoice](#tax--gst--e-invoice) - 15 codes
 - [User Access & Security](#user-access--security) - 9 codes
-- [Vendor Invoice / AP](#vendor-invoice--ap) - 17 codes
+- [Vendor Invoice / AP](#vendor-invoice--ap) - 22 codes
 - [WMS](#wms) - 5 codes
 - [WMS / Logistics](#wms--logistics) - 3 codes
 
@@ -612,6 +612,19 @@ fix. See the [user guide, §12](user-guide-store-app-and-help.md#12-if-you-get-l
 | `ASSET-1728` | Maintenance cost cannot be posted (part store, quantity or stock) | The parts cannot be taken from stock. | Choose a store with enough stock for each part. | Medium | 422 |
 | `ASSET-1729` | Asset already leased out on another active lease | This asset is already leased out. | Close the other lease first. | Medium | 409 |
 | `ASSET-1730` | Revaluation reserve cannot be released at disposal (3100 missing or not Equity) | Retained earnings is not set up. | Add account 3100 Retained Earnings as Equity, then dispose again. | Medium | 422 |
+| `ASSET-1731` | An asset's tag or number used where an item for sale is expected | Store equipment. Open Asset Lookup. | It is not for sale. Find it under Finance, Asset Lookup. | Medium | 422 |
+| `ASSET-1732` | Item code or barcode equal to an asset's tag | This code is an asset's tag. | Use another code. Asset Lookup shows which asset has it. | Medium | 422 |
+| `ASSET-1733` | No free asset tag number | No free asset tag number. | Check the Asset tag series in Prefix Configurations. | Medium | 422 |
+| `ASSET-1734` | Tag asked for an asset not in use | This asset cannot be tagged. | Choose an asset that is not disposed or returned to stock. | Medium | 422 |
+| `ASSET-1735` | Asset tag replaced without a reason | Why is the tag replaced? | Enter the reason, such as lost or damaged. | Medium | 422 |
+| `ASSET-1736` | A second count started where one is open | A count is already open here. | Finish or cancel the open count first. | Medium | 422 |
+| `ASSET-1737` | An asset disposed while a count looks into it | A count is still looking into this asset. | Settle its difference on Asset Counts, then dispose of it. | Medium | 422 |
+| `ASSET-1738` | An item code scanned in an asset count | That is an item, not an asset. | Scan the asset tag. | Medium | 422 |
+| `ASSET-1739` | A serial number that several assets share scanned in a count | More than one asset has this number. | Scan the asset tag. | Medium | 422 |
+| `ASSET-1740` | An asset count missing or past this step | The count has moved on. | Open it again to see where it is. | Medium | 422 |
+| `ASSET-1741` | An asset count step without what it needs | Something is missing. | Fill in what is asked, then save. | Medium | 422 |
+| `ASSET-1742` | A loss confirmed by a person who counted | Someone else must confirm a loss. | Ask a manager who did not start or scan this count. | Medium | 422 |
+| `ASSET-1743` | The GST on an asset or its sale cannot be used | Check the GST. | Correct the GST field named, then try again. | Medium | 422 |
 
 ## GST
 
@@ -697,7 +710,7 @@ fix. See the [user guide, §12](user-guide-store-app-and-help.md#12-if-you-get-l
 | `GOODSR-0319` | Invoice rate on a receipt line is negative | The invoice rate cannot be negative. | Enter the per-unit price before GST exactly as the vendor's invoice shows it, or leave it blank to use the PO price. | Medium | 422 |
 | `GOODSR-0558` | Receipt against an ASN already received or cancelled | This delivery has already been received. | Open the existing goods receipt for this ASN; a new receipt needs a new ASN or none. | Medium | 422 |
 | `GOODSR-0940` | Receipt in steps saved without the vendor invoice number, date or total | Enter the vendor invoice number, date and total. | Copy them from the vendor's invoice: the number, the date and the total including GST. | Low | 422 |
-| `GOODSR-0941` | The same vendor invoice received a second time | This vendor invoice is already received. | Open the goods receipt named in the message instead of receiving it again. If the vendor really sent two invoices with one number, ask them for the right number. | Medium | 422 |
+| `GOODSR-0941` | The same vendor invoice received a second time | This vendor invoice is already received. | Open the goods receipt named in the message instead of receiving it again. If one bill covers several receipts, set Bill covers other receipts to Yes on each. If the vendor really sent two invoices with one number, ask them for the right number. | Medium | 422 |
 | `GOODSR-0942` | Invoice total does not agree with the invoice lines by more than Rs 1 | The bill's total and the items on it do not add up. | Fix the highlighted box on Receive - the total or the line it names - then click Save and verify again. | Low | 422 |
 | `GOODSR-0943` | Goods beyond the PO or not on it, with no Keep or Return chosen | Choose Keep or Return for the goods beyond the PO. | For each line named, pick Keep (sent for approval) or Return to vendor (goes back on a purchase return). | Low | 422 |
 | `GOODSR-0944` | A goods receipt step done out of order, on a posted receipt, or on a one-step receipt | This step cannot be done on this goods receipt now. | Follow the steps in order: Receive, Verify, Price check, MRP and post. After posting, use Correct. | Low | 422 |
@@ -771,6 +784,7 @@ fix. See the [user guide, §12](user-guide-store-app-and-help.md#12-if-you-get-l
 | `HR-1712` | Login made with a role the client does not have | Pick a valid role for the login. | Choose one of the roles on the Roles screen. Super Admin cannot be given. | Medium | 422 |
 | `HR-1713` | Login made for an employee with no email | The employee needs an email. | Add the email to the employee or type it in the form. | Medium | 422 |
 | `HR-1720` | Final pay posted while the exit checklist is open (exit clearance setting on) | The exit checklist is still open. | Finish every step of the offboarding checklist, then post the payslip. | Medium | 422 |
+| `HR-1721` | Final pay posted while the leaver still holds assets (exit clearance setting on) | This person still holds assets. | Take the assets back or transfer them, then post the payslip. | Medium | 422 |
 | `HR-1730` | Manager decided the leave of someone outside their team (team scope setting on) | This leave is not from your team. | Ask the person's own manager or HR to decide it. | Medium | 403 |
 | `HR-1731` | Holiday calendar weekly off day is not a weekday name | A weekly off must be a day name, like Sunday. | Type day names separated by commas. | Medium | 422 |
 | `HR-1732` | Holiday calendar date not valid | A holiday date is not valid. | Give each holiday date as YYYY-MM-DD. | Medium | 422 |
@@ -1615,6 +1629,11 @@ fix. See the [user guide, §12](user-guide-store-app-and-help.md#12-if-you-get-l
 | `VENDOR-0310` | Supplier notice for an order that is not open | A notice can only be sent for an open order. | Pick an order that is still open. | Medium | 422 |
 | `VENDOR-0311` | Supplier notice quantity above what is still open | That is more than the order still has open. | Lower the quantity to the open amount. | Medium | 422 |
 | `VENDOR-0312` | Supplier notice with a bad line or date | Check the lines and the date. | Give each line an item and a quantity, and the date as YYYY-MM-DD. | Medium | 422 |
+| `VENDOR-0313` | Vendor bill over several receipts saved with something missing | Something is missing on this bill. | Fill the field named in the message, then save again. | Medium | 422 |
+| `VENDOR-0314` | Vendor bill names a receipt or item it cannot bill | This receipt cannot go on the bill. | Untick the receipt named in the message, or load the vendor's receipts again. | Medium | 422 |
+| `VENDOR-0315` | Vendor bill total does not equal its lines | The lines do not add up to the bill total. | Correct a quantity, a rate or the total, so they match the vendor's bill. | Medium | 422 |
+| `VENDOR-0316` | Vendor bill number entered a second time | This bill number is already entered for this vendor. | Open the record named in the message instead of entering the bill again. | Medium | 422 |
+| `VENDOR-0317` | Payment of a vendor bill with a held part | Part of this bill cannot be paid yet. | Clear the receipt named in the message, then pay the bill. | Medium | 422 |
 
 ## WMS
 

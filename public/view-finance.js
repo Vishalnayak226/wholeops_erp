@@ -659,10 +659,53 @@ async function renderVendorInvoicesView(container) {
   window.__tdsSections = sections;
 
   const STATUS_BADGE = { Draft: 'badge-secondary', Matched: 'badge-success', MismatchHold: 'badge-danger', Paid: 'badge-success' };
+  const outstandingOf = v => (v.status === 'Draft' || v.status === 'Cancelled' ? 0 : openBalance(v, 'invoice_amount', ['Matched', 'MismatchHold', 'Pending Approval', 'Approved']));
+  // Stage 73 / 55.10: what is still owed, and the payments behind it.
+  const billRow = (v, part = '') => {
+    const history = settlementHistory(v, 'payments');
+    const partPaid = v.status === 'Matched' && history.length > 0;
+    return `
+            <tr${part ? ` class="hidden" data-vi-part="${escapeHTMLText(part)}"` : ''}>
+              <td class="s-355794">${copyableCell(v.invoice_number || v.id, v.invoice_number || v.id)}</td>
+              <td class="nowrap">${escapeHTMLText(v.vendor_id || '')}</td>
+              <td class="num nowrap">${formatNumber(v.invoice_amount)}</td>
+              <td class="num">${v.status === 'Draft' || v.status === 'Cancelled' ? '&mdash;' : formatMoney(outstandingOf(v))}</td>
+              <td><span class="badge ${partPaid ? 'badge-warning' : (STATUS_BADGE[v.status] || 'badge-secondary')}"${v.hold_owner ? ` title="Waiting on ${escapeHTMLText(v.hold_owner)}"` : ''}>${partPaid ? 'Part paid' : escapeHTMLText(v.status)}</span></td>
+              <td class="nowrap">${documentSearchLink('PurchaseOrder', v.po_id)}</td>
+              <td class="nowrap">${documentSearchLink('GRN', v.grn_id)}</td>
+              <td class="po-row-actions row-actions-cell">${renderVendorInvoiceActions(v)}</td>
+            </tr>${history.length > 0 ? paymentHistoryRow(v.id, history, 8, 'PaymentVoucher') : ''}`;
+  };
+  // 646.10: one supplier bill over several receipts is one row; Open shows its receipts.
+  const groups = new Map();
+  invoices.forEach(v => { const key = v.bill_group && v.status !== 'Cancelled' ? v.bill_group : v.id; groups.set(key, [...(groups.get(key) || []), v]); });
+  const groupRow = (key, parts) => {
+    if (parts.length === 1) return billRow(parts[0]);
+    const status = ['MismatchHold', 'Draft', 'Pending Approval', 'Approved', 'Matched', 'Paid'].find(s => parts.some(p => p.status === s)) || parts[0].status;
+    const due = Math.round(parts.reduce((s, p) => s + outstandingOf(p), 0) * 100) / 100;
+    const partPaid = status === 'Matched' && parts.some(p => p.status === 'Paid' || settlementHistory(p, 'payments').length > 0);
+    const owners = [...new Set(parts.map(p => p.hold_owner).filter(Boolean))].join(', ');
+    const number = parts[0].invoice_number || '';
+    const attrs = act => `data-vi-group="${escapeHTMLText(key)}" data-vi-group-act="${act}" data-number="${escapeHTMLText(number)}" data-due="${due}"`;
+    return `
+            <tr>
+              <td class="s-355794">${copyableCell(number, number)}</td>
+              <td class="nowrap">${escapeHTMLText(parts[0].vendor_id || '')}</td>
+              <td class="num nowrap">${formatNumber(Math.round(parts.reduce((s, p) => s + (Number(p.invoice_amount) || 0), 0) * 100) / 100)}</td>
+              <td class="num">${status === 'Draft' ? '&mdash;' : formatMoney(due)}</td>
+              <td><span class="badge ${partPaid ? 'badge-warning' : (STATUS_BADGE[status] || 'badge-secondary')}"${owners ? ` title="Waiting on ${escapeHTMLText(owners)}"` : ''}>${partPaid ? 'Part paid' : escapeHTMLText(status)}</span></td>
+              <td class="nowrap">${new Set(parts.map(p => p.po_id)).size} POs</td>
+              <td class="nowrap">${parts.length} receipts</td>
+              <td class="po-row-actions row-actions-cell">${rowActions([
+                (status === 'Draft' || status === 'MismatchHold') && { label: 'Match', attrs: attrs('match') },
+                status === 'Matched' && { label: 'Pay', attrs: attrs('pay') },
+                { label: 'Receipts', attrs: attrs('open'), more: status !== 'Paid' && status !== 'Pending Approval' }])}</td>
+            </tr>${parts.map(p => billRow(p, key)).join('')}`;
+  };
   financeListScreen(container, {
     title: 'Vendor Invoice',
     hint: fromGRN ? `<b>From GRN ${escapeHTMLText(fromGRN.grnId)}</b>: confirm the vendor's invoice number, amount and financial year before matching.` : '',
-    count: invoices.length,
+    count: groups.size,
     total: invoices.reduce((s, v) => s + (Number(v.invoice_amount) || 0), 0),
     newId: 'vi-new-btn',
     newLabel: '+ New Vendor Invoice',
@@ -672,22 +715,7 @@ async function renderVendorInvoicesView(container) {
       <tbody>
         ${invoices.length === 0
           ? `<tr><td colspan="8" class="s-306094">No vendor invoices yet.</td></tr>`
-          : invoices.map(v => {
-            // Stage 73 / 55.10: what is still owed, and the payments behind it.
-            const history = settlementHistory(v, 'payments');
-            const partPaid = v.status === 'Matched' && history.length > 0;
-            return `
-            <tr>
-              <td class="s-355794">${copyableCell(v.invoice_number || v.id, v.invoice_number || v.id)}</td>
-              <td class="nowrap">${escapeHTMLText(v.vendor_id || '')}</td>
-              <td class="num nowrap">${formatNumber(v.invoice_amount)}</td>
-              <td class="num">${v.status === 'Draft' || v.status === 'Cancelled' ? '&mdash;' : formatMoney(openBalance(v, 'invoice_amount', ['Matched', 'MismatchHold', 'Pending Approval', 'Approved']))}</td>
-              <td><span class="badge ${partPaid ? 'badge-warning' : (STATUS_BADGE[v.status] || 'badge-secondary')}">${partPaid ? 'Part paid' : escapeHTMLText(v.status)}</span></td>
-              <td class="nowrap">${documentSearchLink('PurchaseOrder', v.po_id)}</td>
-              <td class="nowrap">${documentSearchLink('GRN', v.grn_id)}</td>
-              <td class="po-row-actions row-actions-cell">${renderVendorInvoiceActions(v)}</td>
-            </tr>${history.length > 0 ? paymentHistoryRow(v.id, history, 8, 'PaymentVoucher') : ''}`;
-          }).join('')}
+          : [...groups].map(([key, parts]) => groupRow(key, parts)).join('')}
       </tbody>
     </table>`
   });
@@ -696,6 +724,16 @@ async function renderVendorInvoicesView(container) {
   wirePaymentHistory(container);
   addStatementButton('vi-new-btn', 'VendorStatement', 'Vendor', 'vendor');
   addExpenseBillButton('vi-new-btn');
+  addBillFromReceiptsButton('vi-new-btn');
+  container.querySelectorAll('[data-vi-group]').forEach(btn => btn.addEventListener('click', async () => {
+    const { viGroup: group, viGroupAct: act, number, due } = btn.dataset;
+    if (act === 'open') {
+      btn.closest('table').querySelectorAll('[data-vi-part]').forEach(r => { if (r.dataset.viPart === group) r.classList.toggle('hidden'); });
+      return;
+    }
+    const mod = await loadViewModule('/view-vendor-bill-receipts.js?v=1');
+    await (act === 'match' ? mod.matchVendorBill(group) : mod.payVendorBill(group, number, Number(due)));
+  }));
   document.getElementById('vi-new-btn').addEventListener('click', async () => {
     const defaults = {};
     if (fromGRN) {
@@ -1777,6 +1815,22 @@ function paymentHistoryRow(id, entries, colspan, voucher = '') {
 async function printFinanceDocument(txn, doctype, id) {
   const docs = await import('./trade-docs.js' + new URL(import.meta.url).search);
   docs.printTransactionDocument(doctype, id, { txn, only: true });
+}
+
+// 646.10: one bill over several receipts (view-vendor-bill-receipts.js).
+function addBillFromReceiptsButton(newBtnId) {
+  const newBtn = document.getElementById(newBtnId);
+  if (!newBtn || !canCreateDoctype('VendorInvoice')) return;
+  const b = document.createElement('button');
+  b.type = 'button';
+  b.className = 'btn btn-outline';
+  b.textContent = 'Bill from receipts';
+  b.style.marginRight = '8px';
+  b.addEventListener('click', async () => {
+    const mod = await loadViewModule('/view-vendor-bill-receipts.js?v=1');
+    mod.renderVendorBillReceiptsView();
+  });
+  newBtn.parentElement.insertBefore(b, newBtn);
 }
 
 // Stage 148.19: Bills without a PO (view-expense-bill.js), shown only when an admin has switched it on.

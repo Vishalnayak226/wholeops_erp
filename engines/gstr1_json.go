@@ -326,7 +326,11 @@ func gstr1MonthDocs(c *gstr1Ctx, first, last time.Time) ([]gstr1Doc, []string, e
 	if err != nil {
 		return nil, nil, err
 	}
-	return append(docs, till...), append(warnings, tw...), nil
+	assets, err := gstr1AssetSales(c, startS, endS) // 646.15
+	if err != nil {
+		return nil, nil, err
+	}
+	return append(append(docs, till...), assets...), append(warnings, tw...), nil
 }
 
 // gstr1CanonicalDoc is one posted invoice or credit note, from its canonical

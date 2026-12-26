@@ -34,7 +34,7 @@
 .crm-chips { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
 .crm-tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 10px; }
 .crm-tiles-sm { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); }
-.crm-tile { display: flex; flex-direction: column; gap: 2px; text-align: left; padding: 12px; border: 1px solid var(--border-color); border-radius: 8px; background: var(--panel-bg); color: var(--text-main); font: inherit; }
+.crm-tile { display: flex; flex-direction: column; gap: 2px; text-align: left; padding: 12px; border: 1px solid var(--border-color); border-radius: var(--card-radius); background: var(--panel-bg); color: var(--text-main); font: inherit; }
 button.crm-tile { cursor: pointer; }
 button.crm-tile:hover { border-color: var(--primary-color); }
 /* 560.3: the same figure tile as .stat-card. */

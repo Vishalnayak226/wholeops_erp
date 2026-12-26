@@ -67,7 +67,7 @@ type unusualLineDoc struct {
 
 var unusualLineDocs = map[string]unusualLineDoc{
 	"PurchaseOrder": {lines: "items", party: []string{"vendor", "vendor_id"}, rate: "rate", statuses: lastRatePOStatuses, noun: "POs", partyNoun: "this vendor's"},
-	"GRN":           {lines: "received_items", party: []string{"vendor", "vendor_id"}, rate: "invoice_rate", statuses: []string{"Posted", "Completed", "Received"}, noun: "GRNs", partyNoun: "this vendor's"},
+	"GRN":           {lines: "received_items", party: []string{"vendor", "vendor_id"}, rate: "invoice_rate", statuses: grnPostedStatuses, noun: "GRNs", partyNoun: "this vendor's"},
 	"TransferOrder": {lines: "items", party: []string{"to_warehouse"}, statuses: []string{"Approved", "Packed", "Dispatched", "Partially Received", "Received"}, noun: "transfers", partyNoun: "this store's"},
 	"SalesInvoice":  {lines: "items", party: []string{"customer", "customer_id"}, rate: "rate", statuses: []string{"Approved", "Paid"}, noun: "invoices", partyNoun: "this customer's"},
 }
@@ -110,7 +110,31 @@ func CheckUnusualValues(tenantID, userID, doctype, id string, doc map[string]int
 		band = 3
 	}
 	if spec, ok := unusualLineDocs[doctype]; ok {
-		return unusualLineValues(schema, doctype, id, spec, doc, band)
+		found, err := unusualLineValues(schema, doctype, id, spec, doc, band)
+		if err != nil || len(found) == 0 {
+			return found, err
+		}
+		quiet, err := quietUnusual(schema, doctype)
+		if err != nil || len(quiet) == 0 {
+			return found, nil // the count is a hint: without it, warn as usual
+		}
+		far, err := unusualLineValues(schema, doctype, id, spec, doc, band*unusualQuietBand)
+		if err != nil {
+			return found, nil
+		}
+		var out []UnusualValue
+		for _, v := range found {
+			if !quiet[doctype+" "+v.Field] {
+				out = append(out, v)
+			}
+		}
+		for _, v := range far {
+			if quiet[doctype+" "+v.Field] {
+				out = append(out, v)
+			}
+		}
+		sort.SliceStable(out, func(i, j int) bool { return out[i].Line < out[j].Line })
+		return out, nil
 	}
 	switch doctype {
 	case "VendorInvoice", "ExpenseClaim":
@@ -118,7 +142,14 @@ func CheckUnusualValues(tenantID, userID, doctype, id string, doc map[string]int
 	case "POSCart":
 		return unusualTillDiscount(schema, userID, doc, band)
 	case "JournalVoucher":
-		return unusualJournalAccounts(schema, userID, id, doc)
+		found, err := unusualJournalAccounts(schema, userID, id, doc)
+		if err != nil || len(found) == 0 {
+			return found, err
+		}
+		if quiet, qerr := quietUnusual(schema, doctype); qerr == nil && quiet[doctype+" account_code"] {
+			return nil, nil
+		}
+		return found, nil
 	}
 	return nil, nil
 }

@@ -126,7 +126,9 @@ the same. Not balanced? Tell the accountant at once.
 
 A computer, a fridge, a delivery van: these are **fixed assets**. They lose a
 little value each year. Open **Financial Accounting → Fixed Assets** to add one,
-say who has it, move it or sell it.
+say who has it, move it or sell it. Print a tag for each one, then scan the tag in
+**Asset Lookup** to see where it belongs. Once in a while, start an **Asset Count**
+and scan everything in one place to see what is missing.
 
 ## Every screen in Financial Accounting
 
@@ -153,6 +155,8 @@ say who has it, move it or sell it.
 | **E-Invoice Settings** | Switch that on and set it up |
 | **Bank Reconciliation** | Compare the bank with the ERP |
 | **Fixed Assets** | Things the business owns |
+| **Asset Lookup** | Scan a tag and see whose it is |
+| **Asset Counts** | Check that everything is still there |
 | **Leases** | Things the business rents for a long time |
 | **Progress** | How far a long job is, and how long it took |
 

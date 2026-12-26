@@ -296,7 +296,8 @@ func handleIssueMaterial(w http.ResponseWriter, r *http.Request) {
 		writeEngineError(w, r, err, http.StatusUnprocessableEntity)
 		return
 	}
-	_ = json.NewEncoder(w).Encode(map[string]string{"status": "Issued"})
+	_ = json.NewEncoder(w).Encode(map[string]interface{}{"status": "Issued",
+		"assets": engines.MaterialIssueAssets(r.Header.Get("Resolved-Tenant-ID"), r.PathValue("id"))})
 }
 
 func handleReturnMaterial(w http.ResponseWriter, r *http.Request) {

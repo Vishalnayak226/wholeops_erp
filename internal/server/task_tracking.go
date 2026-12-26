@@ -196,6 +196,7 @@ var shortTasks = map[string]bool{
 	"GET /api/v1/reports/exports":                              true, // the list of exports
 	"POST /api/v1/pim/value-rules/run":                         true, // queues the job, which is listed itself
 	"POST /api/v1/pim/value-rules/{code}/run":                  true,
+	"POST /api/v1/asset-counts/{id}/scan":                      true, // one tag
 	"POST /api/v1/wms/loading/scan":                            true, // one parcel
 	"POST /api/v1/logs/browser-error":                          true,
 	"POST /api/v1/uploads":                                     true, // the upload shows its own bar (297.2)

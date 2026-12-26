@@ -93,8 +93,11 @@ async function renderTallyOpeningView(container) {
     sendBtn.disabled = false;
     if (!r) return;
     showToast('Sent to Approvals.', { variant: 'success' });
-    container.innerHTML = '';
-    renderTallyOpeningView(container);
+    // Built off the page, so `container` is not where the screen sits now.
+    if (!panel.isConnected) return;
+    const root = document.getElementById('view-root');
+    root.innerHTML = '';
+    renderTallyOpeningView(root);
   });
 }
 

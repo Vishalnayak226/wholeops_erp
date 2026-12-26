@@ -236,7 +236,7 @@ Two buttons sit together at the top right of every screen. They are not two stre
 **What Reset never touches:**
 
 - **Your login.** You stay signed in. (To sign out, use the account menu.)
-- **Your theme.** Light/dark stays as you set it.
+- **Your theme.** Soft grey, Ink, Porcelain, Indigo or Dark stays as you set it.
 - **Anything saved on the server.** Reset only clears what this browser is holding. No record, no sale and no document is deleted.
 - **Sales waiting to sync.** If any offline sales are still queued, **Reset refuses to run at all** and tells you so — those are completed sales that have not reached the server yet, not cached data, and clearing them would lose them. Let them sync first (§4.1a), then Reset.
 

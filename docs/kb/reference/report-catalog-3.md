@@ -349,7 +349,7 @@ Inventory to Master Data & Audit.
 - **From** (`from`) - date, optional
 - **To** (`to`) - date, optional
 
-**Columns:** Date · Document · Type · Store · Department · Cost centre · Item · Qty · Value · Status
+**Columns:** Date · Document · Type · Store · Department · Cost centre · Item · Qty · Value · Use · Status
 
 **Drill-down:** no.
 

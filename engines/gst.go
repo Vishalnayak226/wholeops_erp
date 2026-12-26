@@ -281,6 +281,9 @@ func (i ItemTaxInfo) Taxable() bool { return IsTaxableTreatment(i.Treatment) }
 func GetItemTaxInfo(tenantID, sku string) (ItemTaxInfo, error) {
 	item, err := ResolveItemBySKU(tenantID, sku)
 	if err != nil {
+		if tag := AssetTagRefusal(err); tag != nil {
+			return ItemTaxInfo{}, tag // 646.12
+		}
 		if errors.Is(err, ErrItemNotFound) {
 			return ItemTaxInfo{}, fmt.Errorf("item '%s' not found", sku)
 		}

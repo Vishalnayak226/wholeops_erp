@@ -1,7 +1,7 @@
 <h1 id="report-catalog-part-2">Report catalog (part 2)</h1>
-<p>This page continues the <a href="/help/report-catalog">report catalog</a>, which lists every category and explains how to run a report. It holds <strong>76</strong> reports, from Finance to HRMS.</p>
+<p>This page continues the <a href="/help/report-catalog">report catalog</a>, which lists every category and explains how to run a report. It holds <strong>81</strong> reports, from Finance to HRMS.</p>
 <h2 id="contents">Contents</h2>
-<ul><li><a href="#finance">Finance</a> - 50 reports</li><li><a href="#gst-compliance">GST &amp; Compliance</a> - 8 reports</li><li><a href="#hr">HR</a> - 3 reports</li><li><a href="#hrms">HRMS</a> - 15 reports</li></ul>
+<ul><li><a href="#finance">Finance</a> - 55 reports</li><li><a href="#gst-compliance">GST &amp; Compliance</a> - 8 reports</li><li><a href="#hr">HR</a> - 3 reports</li><li><a href="#hrms">HRMS</a> - 15 reports</li></ul>
 <h2 id="finance">Finance</h2>
 <h3 id="r5060-balance-sheet">R5060 Balance Sheet</h3>
 <p><strong>Report id:</strong> <code>balance-sheet</code></p>
@@ -26,6 +26,12 @@
 <p><strong>Parameters:</strong></p>
 <ul><li><strong>From</strong> (<code>start</code>) - date, <strong>required</strong></li><li><strong>To</strong> (<code>end</code>) - date, <strong>required</strong></li></ul>
 <p><strong>Columns:</strong> Cost Center · Account · Planned <em>(sensitive)</em> · Actual <em>(sensitive)</em> · Variance <em>(sensitive)</em></p>
+<p><strong>Drill-down:</strong> no.</p>
+<h3 id="r5183-capital-work-in-progress-by-age">R5183 Capital work in progress by age</h3>
+<p><strong>Report id:</strong> <code>cwip-ageing</code></p>
+<p><strong>Parameters:</strong></p>
+<ul><li><strong>From</strong> (<code>from</code>) - date, optional</li><li><strong>To</strong> (<code>to</code>) - date, optional</li><li><strong>Department</strong> (<code>department</code>) - link, optional, one of: Department</li></ul>
+<p><strong>Columns:</strong> Asset · Category · Department · Status · Since · Days · Opening <em>(sensitive)</em> · Added <em>(sensitive)</em> · Capitalised <em>(sensitive)</em> · Closing <em>(sensitive)</em> · Under 1 year <em>(sensitive)</em> · 1-2 years <em>(sensitive)</em> · 2-3 years <em>(sensitive)</em> · Over 3 years <em>(sensitive)</em> · Budget <em>(sensitive)</em> · Over budget <em>(sensitive)</em></p>
 <p><strong>Drill-down:</strong> no.</p>
 <h3 id="r5077-cash-book">R5077 Cash Book</h3>
 <p><strong>Report id:</strong> <code>cash-book</code></p>
@@ -114,6 +120,12 @@
 <ul><li><strong>From (YYYY-MM-DD, default 3 months back)</strong> (<code>from_date</code>) - text, optional</li><li><strong>To (YYYY-MM-DD, default today)</strong> (<code>to_date</code>) - text, optional</li><li><strong>Kind (realised / unrealised, blank for both)</strong> (<code>kind</code>) - text, optional</li></ul>
 <p><strong>Columns:</strong> Posted · Kind · Account · Account Name · Document Type · Document · Currency · Rate · Gain · Loss · Net</p>
 <p><strong>Drill-down:</strong> no.</p>
+<h3 id="r5182-fixed-asset-roll-forward">R5182 Fixed asset roll-forward</h3>
+<p><strong>Report id:</strong> <code>asset-roll-forward</code></p>
+<p><strong>Parameters:</strong></p>
+<ul><li><strong>From</strong> (<code>from</code>) - date, optional</li><li><strong>To</strong> (<code>to</code>) - date, optional</li></ul>
+<p><strong>Columns:</strong> Category · Opening cost <em>(sensitive)</em> · Bought <em>(sensitive)</em> · From work in progress <em>(sensitive)</em> · Revalued <em>(sensitive)</em> · Disposed <em>(sensitive)</em> · Other <em>(sensitive)</em> · Closing cost <em>(sensitive)</em> · Opening depreciation <em>(sensitive)</em> · Charge <em>(sensitive)</em> · Impaired <em>(sensitive)</em> · Off on disposal <em>(sensitive)</em> · Other depreciation <em>(sensitive)</em> · Closing depreciation <em>(sensitive)</em> · Net block <em>(sensitive)</em> · Register less ledger <em>(sensitive)</em></p>
+<p><strong>Drill-down:</strong> yes - a row&#39;s <strong>View Details</strong> opens the transactions behind it.</p>
 <h3 id="r5176-form-140-tds-on-vendors">R5176 Form 140 (TDS on vendors)</h3>
 <p><strong>Report id:</strong> <code>tds-form-140</code></p>
 <p><strong>Parameters:</strong></p>
@@ -168,12 +180,24 @@
 <ul><li><strong>Status</strong> (<code>status</code>) - select, optional, one of: ,Inactive,Active,Partially redeemed,Fully redeemed,Blocked,Expired,Cancelled</li></ul>
 <p><strong>Columns:</strong> Card · Card ID · Profile · Status · Loaded · Used / cancelled · Outstanding · Expires · Store issued</p>
 <p><strong>Drill-down:</strong> no.</p>
+<h3 id="r5184-goods-received-not-billed-by-type">R5184 Goods received not billed by type</h3>
+<p><strong>Report id:</strong> <code>grni-by-type</code></p>
+<p><strong>Parameters:</strong></p>
+<ul><li><strong>As on</strong> (<code>as_on</code>) - date, optional</li></ul>
+<p><strong>Columns:</strong> Type · Receipts · 0-30 days <em>(sensitive)</em> · 31-60 <em>(sensitive)</em> · 61-90 <em>(sensitive)</em> · Over 90 <em>(sensitive)</em> · Not billed <em>(sensitive)</em> · Oldest · Assets to capitalise <em>(sensitive)</em></p>
+<p><strong>Drill-down:</strong> yes - a row&#39;s <strong>View Details</strong> opens the transactions behind it.</p>
 <h3 id="r5058-irn-portal-manual-upload-report">R5058 IRN Portal Manual Upload Report</h3>
 <p><strong>Report id:</strong> <code>einvoice-manual-upload</code></p>
 <p><strong>Parameters:</strong></p>
 <ul><li><strong>From</strong> (<code>from</code>) - date, optional</li><li><strong>To</strong> (<code>to</code>) - date, optional</li><li><strong>GSTIN</strong> (<code>gstin</code>) - text, optional</li></ul>
 <p><strong>Columns:</strong> Date · Type · Number · Seller GSTIN · IRN state · Why · IRN (when entered)</p>
 <p><strong>Drill-down:</strong> no.</p>
+<h3 id="r5186-income-tax-depreciation">R5186 Income-tax depreciation</h3>
+<p><strong>Report id:</strong> <code>income-tax-depreciation</code></p>
+<p><strong>Parameters:</strong></p>
+<ul><li><strong>Year of</strong> (<code>as_on</code>) - date, optional</li></ul>
+<p><strong>Columns:</strong> Block · Year · Rate % · Opening <em>(sensitive)</em> · Added, 180 days or more <em>(sensitive)</em> · Added, under 180 days <em>(sensitive)</em> · Sold for <em>(sensitive)</em> · Depreciation <em>(sensitive)</em> · Closing <em>(sensitive)</em> · Short-term gain <em>(sensitive)</em> · Short-term loss <em>(sensitive)</em> · Companies Act net <em>(sensitive)</em> · Books less tax <em>(sensitive)</em></p>
+<p><strong>Drill-down:</strong> yes - a row&#39;s <strong>View Details</strong> opens the transactions behind it.</p>
 <h3 id="r5053-input-credit-past-its-deadline">R5053 Input credit past its deadline</h3>
 <p><strong>Report id:</strong> <code>itc-past-deadline</code></p>
 <p><strong>Parameters:</strong> none - it runs as soon as you pick it.</p>
@@ -184,6 +208,12 @@
 <p><strong>Parameters:</strong></p>
 <ul><li><strong>As Of</strong> (<code>as_of</code>) - date, <strong>required</strong></li></ul>
 <p><strong>Columns:</strong> From Entity · To Entity · IC Ledger Amount <em>(sensitive)</em> · From Entity 1700 Balance <em>(sensitive)</em> · To Entity 2500 Balance <em>(sensitive)</em> · Variance <em>(sensitive)</em> · In Balance</p>
+<p><strong>Drill-down:</strong> no.</p>
+<h3 id="r5185-low-value-assets-written-off">R5185 Low-value assets written off</h3>
+<p><strong>Report id:</strong> <code>low-value-assets</code></p>
+<p><strong>Parameters:</strong></p>
+<ul><li><strong>From</strong> (<code>from</code>) - date, optional</li><li><strong>To</strong> (<code>to</code>) - date, optional</li><li><strong>Department</strong> (<code>department</code>) - link, optional, one of: Department</li></ul>
+<p><strong>Columns:</strong> Asset · Tag · Item · Category · Department · Custodian · Store · Capitalised · Cost <em>(sensitive)</em> · Written off <em>(sensitive)</em> · Still to write off <em>(sensitive)</em> · Vendor · PO · Status</p>
 <p><strong>Drill-down:</strong> no.</p>
 <h3 id="r5050-open-fx-exposure">R5050 Open FX Exposure</h3>
 <p><strong>Report id:</strong> <code>fx-open-item-exposure</code></p>

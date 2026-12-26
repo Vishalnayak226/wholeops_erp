@@ -59,12 +59,13 @@ func handleAssetCWIPCapitalize(w http.ResponseWriter, r *http.Request) {
 		AssetID         string  `json:"asset_id"`
 		UsefulLifeYears float64 `json:"useful_life_years"`
 		Date            string  `json:"date"`
+		engines.AssetGSTInput
 	}
 	if err := json.NewDecoder(r.Body).Decode(&req); err != nil || strings.TrimSpace(req.AssetID) == "" {
 		writeAPIErrorGeneric(w, r, http.StatusUnprocessableEntity, "Field 'asset_id' is required")
 		return
 	}
-	res, err := engines.CapitalizeCWIPAsset(tenantID, req.AssetID, userID, req.UsefulLifeYears, req.Date)
+	res, err := engines.CapitalizeCWIPAssetWithGST(tenantID, req.AssetID, userID, req.UsefulLifeYears, req.Date, req.AssetGSTInput)
 	if err != nil {
 		writeEngineError(w, r, err, http.StatusUnprocessableEntity)
 		return
@@ -79,7 +80,12 @@ func handleAssetCWIPTotal(w http.ResponseWriter, r *http.Request) {
 		writeEngineError(w, r, err, http.StatusInternalServerError)
 		return
 	}
-	_ = json.NewEncoder(w).Encode(map[string]float64{"collected": engines.PaiseToRupees(n)})
+	gst, billed, err := engines.CWIPClaimedGST(tenantID, r.PathValue("id")) // 646.15
+	if err != nil {
+		writeEngineError(w, r, err, http.StatusInternalServerError)
+		return
+	}
+	_ = json.NewEncoder(w).Encode(map[string]interface{}{"collected": engines.PaiseToRupees(n), "gst": gst, "gst_date": billed})
 }
 
 func handleAssetAdjust(w http.ResponseWriter, r *http.Request) {

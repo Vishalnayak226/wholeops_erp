@@ -6,6 +6,8 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"math"
+	"sort"
 	"strings"
 	"time"
 
@@ -46,14 +48,15 @@ func init() {
 	RegisterReport(ReportDefinition{ID: "material-issue-register", Label: "Material issue and return register", Category: "Inventory",
 		Params: []ReportParam{{Key: "from", Label: "From", Type: "date"}, {Key: "to", Label: "To", Type: "date"}},
 		Columns: []ReportColumn{{Key: "date", Label: "Date"}, {Key: "number", Label: "Document"}, {Key: "type", Label: "Type"}, {Key: "location", Label: "Store"},
-			{Key: "department", Label: "Department"}, {Key: "cost_center", Label: "Cost centre"}, {Key: "sku", Label: "Item"}, {Key: "qty", Label: "Qty"}, {Key: "value", Label: "Value"}, {Key: "status", Label: "Status"}},
+			{Key: "department", Label: "Department"}, {Key: "cost_center", Label: "Cost centre"}, {Key: "sku", Label: "Item"}, {Key: "qty", Label: "Qty"}, {Key: "value", Label: "Value"}, {Key: "use", Label: "Use"}, {Key: "status", Label: "Status"}},
 		Run: materialIssueRegister})
 }
 
 // MaterialRequestLine is one item asked for.
 type MaterialRequestLine struct {
-	SKU string `json:"sku"`
-	Qty int    `json:"qty"`
+	SKU     string   `json:"sku"`
+	Qty     int      `json:"qty"`
+	Serials []string `json:"serials"` // 646.11: the pieces, when known
 }
 
 // MaterialRequestInput is a department's request for stock.
@@ -64,6 +67,7 @@ type MaterialRequestInput struct {
 	CostCenter string                `json:"cost_center"`
 	Project    string                `json:"project"`
 	Purpose    string                `json:"purpose"`
+	UseAs      string                `json:"use_as"` // 646.11: Store use (default) or Fixed asset
 	Lines      []MaterialRequestLine `json:"lines"`
 }
 
@@ -122,6 +126,11 @@ func CreateMaterialRequest(tenantID string, in MaterialRequestInput, userID, rol
 	if len(in.Lines) == 0 {
 		return "", "", materialFail("lines", "add at least one item")
 	}
+	useAs := firstNonEmpty(strings.TrimSpace(in.UseAs), MaterialUseStore)
+	if useAs != MaterialUseStore && useAs != MaterialUseAsset {
+		return "", "", materialFail("use_as", "choose Store use or Fixed asset")
+	}
+	asset := useAs == MaterialUseAsset
 	var lines []map[string]interface{}
 	var value float64
 	seen := map[string]bool{}
@@ -141,16 +150,38 @@ func CreateMaterialRequest(tenantID string, in MaterialRequestInput, userID, rol
 		if p.Valuated() {
 			unit = adjustmentUnitCost(tenantID, sku, item)
 		}
+		if asset && (!p.Valuated() || unit <= 0) {
+			return "", "", materialFail(sku, fmt.Sprintf("%s has no cost, so it cannot become an asset", sku))
+		}
+		serials, err := checkMaterialSerials(tenantID, sku, l.Serials, l.Qty, asset)
+		if err != nil {
+			return "", "", err
+		}
+		expense := firstNonEmpty(p.ExpenseAccount, AccountConsumablesExpense)
+		if asset {
+			expense = cwipAccount
+		}
 		lineValue := round2(unit * float64(l.Qty))
 		value = round2(value + lineValue)
-		lines = append(lines, map[string]interface{}{"sku": sku, "item_name": strField(item, "name"), "qty": l.Qty, "issued_qty": 0, "returned_qty": 0,
-			"unit_cost": unit, "value": lineValue, "valuated": p.Valuated(), "expense_account": firstNonEmpty(p.ExpenseAccount, AccountConsumablesExpense)})
+		line := map[string]interface{}{"sku": sku, "item_name": strField(item, "name"), "qty": l.Qty, "issued_qty": 0, "returned_qty": 0,
+			"unit_cost": unit, "value": lineValue, "valuated": p.Valuated(), "expense_account": expense}
+		if len(serials) > 0 {
+			line["serials"] = serials
+		}
+		lines = append(lines, line)
+	}
+	gated, err := IsApprovalGated(tenantID, MaterialIssueDoctype)
+	if err != nil {
+		return "", "", err
 	}
 	id := NewDocID("MI")
 	encoded, _ := json.Marshal(lines)
 	data := map[string]interface{}{"code": id, "location": location, "department": strings.TrimSpace(in.Department), "employee": strings.TrimSpace(in.Employee),
 		"cost_center": strings.TrimSpace(in.CostCenter), "project": strings.TrimSpace(in.Project), "purpose": strings.TrimSpace(in.Purpose),
-		"items": string(encoded), "amount": value, "requested_by": userID, "status": "Draft"}
+		"items": string(encoded), "amount": value, "requested_by": userID, "status": "Draft", "use_as": useAs}
+	if asset && !gated {
+		data["unreviewed"] = true // no approver sees it, so the issuer must be someone else
+	}
 	issueNumberInto(data, tenantID, MaterialIssueDoctype, id, "", location)
 	raw, _ := json.Marshal(data)
 	if _, err := db.DB.Exec(fmt.Sprintf(`INSERT INTO %s.documents (id, doctype, data, status, created_by) VALUES ($1, $2, $3, 'Draft', $4)`, schema),
@@ -158,7 +189,7 @@ func CreateMaterialRequest(tenantID string, in MaterialRequestInput, userID, rol
 		return "", "", err
 	}
 	LogAuditEvent(tenantID, userID, "CREATE_MATERIAL_REQUEST", "SUCCESS", fmt.Sprintf("%s for %s (%s): %d line(s), %.2f", id, data["department"], data["purpose"], len(lines), value))
-	if gated, _ := IsApprovalGated(tenantID, MaterialIssueDoctype); gated {
+	if gated {
 		if err := SubmitForApproval(tenantID, MaterialIssueDoctype, id, userID, role); err != nil {
 			return id, "Draft", err
 		}
@@ -186,8 +217,11 @@ func IssueMaterial(tenantID, id, userID string) error {
 	if err := db.SetSearchPath(tx, schema); err != nil {
 		return err
 	}
-	var raw, status string
-	if err := tx.QueryRow(fmt.Sprintf(`SELECT data, status FROM %s.documents WHERE doctype = $1 AND id = $2 FOR UPDATE`, schema), MaterialIssueDoctype, id).Scan(&raw, &status); err != nil {
+	if err := SetAuditActorTx(tx, userID); err != nil {
+		return err
+	}
+	var raw, status, createdBy string
+	if err := tx.QueryRow(fmt.Sprintf(`SELECT data, status, COALESCE(created_by, '') FROM %s.documents WHERE doctype = $1 AND id = $2 FOR UPDATE`, schema), MaterialIssueDoctype, id).Scan(&raw, &status, &createdBy); err != nil {
 		return materialFail(id, "no such material request")
 	}
 	if status == "Issued" || status == "Partly Returned" || status == "Returned" {
@@ -200,14 +234,22 @@ func IssueMaterial(tenantID, id, userID string) error {
 	if err := json.Unmarshal([]byte(raw), &data); err != nil {
 		return err
 	}
+	asset := materialIsAsset(data)
+	if asset && truthy(data["unreviewed"]) && createdBy == userID {
+		return materialFail(id, "turning stock into an asset needs a second person - ask someone else to issue it")
+	}
 	location := strField(data, "location")
 	lines := jsonLines(data["items"])
+	var own []interface{} // moves that never touch what is kept for orders
 	var moves []interface{}
 	byAccount := map[string]int64{}
 	for _, l := range lines {
 		sku, qty := strField(l, "sku"), int(numFromInterface(l["qty"]))
 		mv := map[string]interface{}{"sku": sku, "qty": float64(-qty)}
 		moves = append(moves, mv)
+		if asset || len(materialSerials(l)) > 0 {
+			own = append(own, mv)
+		}
 		l["issued_qty"] = qty
 		if truthy(l["valuated"]) {
 			// The cost at issue, as an adjustment takes it; the request's own
@@ -217,10 +259,12 @@ func IssueMaterial(tenantID, id, userID string) error {
 			cost := unit * int64(qty)
 			l["unit_cost"], l["value"] = PaiseToRupees(unit), PaiseToRupees(cost)
 			mv[ledgerKeyValuationRate] = PaiseToRupees(unit) // 49.5.5b.9: the cost it was expensed at
-			byAccount[strField(l, "expense_account")] += cost
 		}
 	}
 	keepForOrders(schema, SettingReservedMoves, moves) // 556.4
+	for _, mv := range own {
+		mv.(map[string]interface{})["respect_reserved"] = true // 646.11
+	}
 	_, ledger, err := PostInventoryLedgerWithVoucherTx(tx, schema, location, moves, false)
 	if err != nil {
 		var short *InsufficientStockError
@@ -230,6 +274,36 @@ func IssueMaterial(tenantID, id, userID string) error {
 		return err
 	}
 	number := firstNonEmpty(strField(data, "code"), id)
+	// Pieces and item costs lock in SKU order, as every costing path does.
+	ordered := append([]map[string]interface{}(nil), lines...)
+	sort.Slice(ordered, func(i, j int) bool { return strField(ordered[i], "sku") < strField(ordered[j], "sku") })
+	for _, l := range ordered {
+		sku, qty := strField(l, "sku"), int(numFromInterface(l["qty"]))
+		cost := RupeesToPaise(numFromInterface(l["value"]))
+		if asset || len(materialSerials(l)) > 0 { // 646.11
+			avg := int64(0)
+			if truthy(l["valuated"]) {
+				avg = RupeesToPaise(numFromInterface(l["unit_cost"]))
+			}
+			units, err := takeMaterialUnitsTx(tx, schema, location, number, l, avg)
+			if err != nil {
+				return err
+			}
+			if asset {
+				if err := raiseMaterialAssetsTx(tx, tenantID, schema, id, userID, data, l, units); err != nil {
+					return err
+				}
+			}
+			cost = materialUnitsCost(units)
+			l["units"], l["value"], l["unit_cost"] = units, PaiseToRupees(cost), math.Round(float64(cost)/float64(qty))/100
+			if truthy(l["valuated"]) {
+				setLedgerRate(ledger, sku, cost, qty)
+			}
+		}
+		if truthy(l["valuated"]) {
+			byAccount[strField(l, "expense_account")] += cost
+		}
+	}
 	if err := WriteStockLedgerLinesTx(tx, schema, location, MaterialIssueDoctype, number, userID, "", ledger); err != nil {
 		return err
 	}
@@ -240,7 +314,11 @@ func IssueMaterial(tenantID, id, userID string) error {
 			continue
 		}
 		acc := ResolvePostingAccounts(tenantID, PostingEventMaterialIssue, pctx, account, accountInventory)
-		if err := PostDoubleEntryTx(tx, tenantID, schema, MaterialIssueDoctype, id, acc.Dr(cost), acc.Cr(cost), "",
+		debit, credit := acc.Dr(cost), acc.Cr(cost)
+		if asset { // 646.11: Capitalise clears 1450, so no posting rule may move it
+			debit, credit = map[string]int64{cwipAccount: cost}, map[string]int64{accountInventory: cost}
+		}
+		if err := PostDoubleEntryTx(tx, tenantID, schema, MaterialIssueDoctype, id, debit, credit, "",
 			fmt.Sprintf("MaterialIssue:%s:%s", id, account), opts); err != nil {
 			return err
 		}
@@ -263,6 +341,8 @@ type MaterialReturnLine struct {
 	SKU       string `json:"sku"`
 	Qty       int    `json:"qty"`
 	Condition string `json:"condition"` // Good (default) or Damaged
+	// 646.11: which pieces, by serial or asset number.
+	Serials []string `json:"serials"`
 }
 
 // ReturnMaterial takes back unused material against an issue's lines - at
@@ -285,6 +365,9 @@ func ReturnMaterial(tenantID, issueID string, in []MaterialReturnLine, userID st
 	if err := db.SetSearchPath(tx, schema); err != nil {
 		return "", err
 	}
+	if err := SetAuditActorTx(tx, userID); err != nil {
+		return "", err
+	}
 	var raw, status string
 	if err := tx.QueryRow(fmt.Sprintf(`SELECT data, status FROM %s.documents WHERE doctype = $1 AND id = $2 FOR UPDATE`, schema), MaterialIssueDoctype, issueID).Scan(&raw, &status); err != nil {
 		return "", materialFail(issueID, "no such material issue")
@@ -296,8 +379,17 @@ func ReturnMaterial(tenantID, issueID string, in []MaterialReturnLine, userID st
 	if err := json.Unmarshal([]byte(raw), &data); err != nil {
 		return "", err
 	}
+	asset := materialIsAsset(data)
 	location := strField(data, "location")
 	issueLines := jsonLines(data["items"])
+	type unitsBack struct {
+		line    map[string]interface{}
+		units   []materialUnit
+		picked  []int
+		damaged bool
+		cost    int64
+	}
+	var identified []unitsBack // 646.11: lines whose pieces are known
 	bySku := map[string]map[string]interface{}{}
 	for _, l := range issueLines {
 		bySku[strField(l, "sku")] = l
@@ -321,18 +413,43 @@ func ReturnMaterial(tenantID, issueID string, in []MaterialReturnLine, userID st
 			damaged = append(damaged, map[string]interface{}{"sku": r.SKU, "qty": r.Qty})
 		}
 		mv := map[string]interface{}{"sku": r.SKU, "qty": float64(r.Qty)}
+		cost := RupeesToPaise(numFromInterface(l["unit_cost"])) * int64(r.Qty)
+		var serials []string
+		if units := materialUnits(l); len(units) > 0 {
+			picked, err := pickReturnedUnits(r, units)
+			if err != nil {
+				return "", err
+			}
+			cost = 0
+			for _, i := range picked {
+				cost += units[i].CostPaise
+				if units[i].Serial != "" {
+					serials = append(serials, units[i].Serial)
+				}
+			}
+			// Taken now, so the same line sent twice cannot bring a piece back twice.
+			taken := append([]materialUnit(nil), units...)
+			for _, i := range picked {
+				taken[i].Returned = true
+			}
+			l["units"] = taken
+			identified = append(identified, unitsBack{l, units, picked, cond == "Damaged", cost})
+		}
 		if truthy(l["valuated"]) {
-			mv[ledgerKeyValuationRate] = numFromInterface(l["unit_cost"]) // 49.5.5b.9: back at the cost it went out at
+			mv[ledgerKeyValuationRate] = math.Round(float64(cost)/float64(r.Qty)) / 100 // 49.5.5b.9: back at the cost it went out at
 		}
 		moves = append(moves, mv)
 		l["returned_qty"] = int(numFromInterface(l["returned_qty"])) + r.Qty
 		value := 0.0
 		if truthy(l["valuated"]) {
-			cost := RupeesToPaise(numFromInterface(l["unit_cost"])) * int64(r.Qty)
 			byAccount[strField(l, "expense_account")] += cost
 			value = PaiseToRupees(cost)
 		}
-		mrLines = append(mrLines, map[string]interface{}{"sku": r.SKU, "item_name": l["item_name"], "qty": r.Qty, "condition": cond, "value": value})
+		back := map[string]interface{}{"sku": r.SKU, "item_name": l["item_name"], "qty": r.Qty, "condition": cond, "value": value}
+		if len(serials) > 0 {
+			back["serials"] = serials
+		}
+		mrLines = append(mrLines, back)
 	}
 	_, ledger, err := PostInventoryLedgerWithVoucherTx(tx, schema, location, moves, false)
 	if err != nil {
@@ -345,9 +462,15 @@ func ReturnMaterial(tenantID, issueID string, in []MaterialReturnLine, userID st
 			return "", err
 		}
 	}
+	sort.SliceStable(identified, func(i, j int) bool { return strField(identified[i].line, "sku") < strField(identified[j].line, "sku") })
+	for _, b := range identified {
+		if err := takeBackMaterialUnitsTx(tx, schema, location, strField(b.line, "sku"), b.units, b.picked, b.damaged); err != nil {
+			return "", err
+		}
+	}
 	mrID := NewDocID("MR")
 	mr := map[string]interface{}{"code": mrID, "issue_id": issueID, "issue_number": firstNonEmpty(strField(data, "code"), issueID), "location": location,
-		"department": data["department"], "cost_center": data["cost_center"], "returned_by": userID, "status": "Posted"}
+		"department": data["department"], "cost_center": data["cost_center"], "returned_by": userID, "status": "Posted", "use_as": data["use_as"]}
 	enc, _ := json.Marshal(mrLines)
 	mr["items"] = string(enc)
 	issueNumberInto(mr, tenantID, MaterialReturnDoctype, mrID, "", location)
@@ -365,7 +488,11 @@ func ReturnMaterial(tenantID, issueID string, in []MaterialReturnLine, userID st
 			continue
 		}
 		acc := ResolvePostingAccounts(tenantID, PostingEventMaterialReturn, pctx, accountInventory, account)
-		if err := PostDoubleEntryTx(tx, tenantID, schema, MaterialReturnDoctype, mrID, acc.Dr(cost), acc.Cr(cost), "",
+		debit, credit := acc.Dr(cost), acc.Cr(cost)
+		if asset {
+			debit, credit = map[string]int64{accountInventory: cost}, map[string]int64{cwipAccount: cost}
+		}
+		if err := PostDoubleEntryTx(tx, tenantID, schema, MaterialReturnDoctype, mrID, debit, credit, "",
 			fmt.Sprintf("MaterialReturn:%s:%s", mrID, account), opts); err != nil {
 			return "", err
 		}
@@ -439,8 +566,8 @@ func consumptionByCostCentre(tenantID string, p map[string]string) ([]map[string
 		a.issued, a.returned = round2(a.issued+issued), round2(a.returned+returned)
 	}
 	if err := materialDocs(tenantID, p, MaterialIssueDoctype, func(at time.Time, data map[string]interface{}, status string) {
-		if status != "Issued" && status != "Partly Returned" && status != "Returned" {
-			return
+		if (status != "Issued" && status != "Partly Returned" && status != "Returned") || materialIsAsset(data) {
+			return // 646.11: stock turned into an asset is not consumed
 		}
 		v := 0.0
 		for _, l := range jsonLines(data["items"]) {
@@ -451,6 +578,9 @@ func consumptionByCostCentre(tenantID string, p map[string]string) ([]map[string
 		return nil, err
 	}
 	if err := materialDocs(tenantID, p, MaterialReturnDoctype, func(at time.Time, data map[string]interface{}, status string) {
+		if materialIsAsset(data) {
+			return
+		}
 		v := 0.0
 		for _, l := range jsonLines(data["items"]) {
 			v += numFromInterface(l["value"])
@@ -479,7 +609,7 @@ func materialIssueRegister(tenantID string, p map[string]string) ([]map[string]i
 				}
 				out = append(out, map[string]interface{}{"date": at.Format("2006-01-02"), "number": strField(data, "code"), "type": kind, "location": strField(data, "location"),
 					"department": strField(data, "department"), "cost_center": strField(data, "cost_center"), "sku": strField(l, "sku"), "qty": qty,
-					"value": numFromInterface(l["value"]), "status": status})
+					"value": numFromInterface(l["value"]), "use": firstNonEmpty(strField(data, "use_as"), MaterialUseStore), "status": status})
 			}
 		}
 	}

@@ -19,7 +19,7 @@ applies_to: source registries; not release acceptance
 
 # Error code reference
 
-Every refusal in this application carries a code. There are **1095** of them,
+Every refusal in this application carries a code. There are **1114** of them,
 across **86** areas. This page is produced from the running catalog, so it
 cannot describe a code the application does not have, or miss one it does.
 
@@ -73,14 +73,14 @@ open the right page.
 - [Extension Hooks / Customization](#extension-hooks-customization) - 4 codes
 - [Finance](#finance) - 22 codes
 - [Finance & Accounting](error-code-reference-2.md#finance-accounting) - 113 codes
-- [Fixed Assets](error-code-reference-2.md#fixed-assets) - 20 codes
+- [Fixed Assets](error-code-reference-2.md#fixed-assets) - 33 codes
 - [GST](error-code-reference-2.md#gst) - 9 codes
 - [Global](error-code-reference-2.md#global) - 24 codes
 - [Global / Common](error-code-reference-2.md#global-common) - 25 codes
 - [Goods Receipt](error-code-reference-2.md#goods-receipt) - 22 codes
 - [Goods Receipt / GRN](error-code-reference-2.md#goods-receipt-grn) - 8 codes
 - [HR & Payroll](error-code-reference-2.md#hr-payroll) - 17 codes
-- [HR / Payroll](error-code-reference-2.md#hr-payroll) - 32 codes
+- [HR / Payroll](error-code-reference-2.md#hr-payroll) - 33 codes
 - [Integration / API](error-code-reference-2.md#integration-api) - 20 codes
 - [Integrations](error-code-reference-2.md#integrations) - 2 codes
 - [Inventory](error-code-reference-3.md#inventory) - 25 codes
@@ -121,7 +121,7 @@ open the right page.
 - [Stock Transfer](error-code-reference-4.md#stock-transfer) - 18 codes
 - [Tax / GST / E-Invoice](error-code-reference-4.md#tax-gst-e-invoice) - 15 codes
 - [User Access & Security](error-code-reference-4.md#user-access-security) - 9 codes
-- [Vendor Invoice / AP](error-code-reference-4.md#vendor-invoice-ap) - 17 codes
+- [Vendor Invoice / AP](error-code-reference-4.md#vendor-invoice-ap) - 22 codes
 - [WMS](error-code-reference-4.md#wms) - 5 codes
 - [WMS / Logistics](error-code-reference-4.md#wms-logistics) - 3 codes
 

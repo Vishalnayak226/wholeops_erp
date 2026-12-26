@@ -80,7 +80,7 @@ func init() {
 		Run: vendorDocumentTransportRegister})
 	RegisterReport(ReportDefinition{ID: "grni", Label: "Goods received not invoiced (GRNI)", Category: "Procurement",
 		Params: []ReportParam{{Key: "from", Label: "From", Type: "date"}, {Key: "to", Label: "To", Type: "date"}},
-		Columns: []ReportColumn{{Key: "grn", Label: "Goods receipt"}, {Key: "date", Label: "Date"}, {Key: "vendor", Label: "Vendor"}, {Key: "location", Label: "Store"},
+		Columns: []ReportColumn{{Key: "grn", Label: "Goods receipt"}, {Key: "date", Label: "Date"}, {Key: "vendor", Label: "Vendor"}, {Key: "location", Label: "Store"}, {Key: "type", Label: "Type"},
 			{Key: "accepted_value", Label: "Accepted value"}, {Key: "invoiced_value", Label: "Invoiced"}, {Key: "open_value", Label: "Not invoiced"},
 			{Key: "price_difference", Label: "Price difference"}, {Key: "invoices", Label: "Vendor invoices"}, {Key: "ap_hold", Label: "AP hold"}},
 		Run: grniReport})
@@ -370,6 +370,10 @@ func grniReport(tenantID string, p map[string]string) ([]map[string]interface{},
 		if d.status == "Cancelled" {
 			continue
 		}
+		kind := buyingTypeTrading
+		if POIsCompanyUse(d.data) {
+			kind = poKindCompanyUse
+		}
 		var accepted, invoiced int64
 		_ = db.DB.QueryRow(fmt.Sprintf(`SELECT COALESCE(SUM(credit - debit), 0) FROM %s.gl_postings WHERE (account_code IN %s OR account_code = '2120') AND document_type = 'GRN' AND document_id = $1`, schema, controlAccountsIn(schema, AccountAPSuspense)),
 			d.id).Scan(&accepted)
@@ -399,7 +403,7 @@ func grniReport(tenantID string, p map[string]string) ([]map[string]interface{},
 				pqStringArray(ids)).Scan(&invoiced)
 		}
 		out = append(out, map[string]interface{}{"grn": firstNonEmpty(strField(d.data, "code"), d.id), "date": d.at.Format("2006-01-02"), "vendor": strField(d.data, "vendor"),
-			"location": strField(d.data, "location"), "accepted_value": PaiseToRupees(accepted), "invoiced_value": PaiseToRupees(invoiced),
+			"location": strField(d.data, "location"), "type": kind, "accepted_value": PaiseToRupees(accepted), "invoiced_value": PaiseToRupees(invoiced),
 			"open_value": PaiseToRupees(accepted - invoiced), "price_difference": round2(firstNonZero(numFromInterface(d.data["note_difference"]), numFromInterface(d.data["invoice_amount_difference"]))),
 			"invoices": strings.Join(numbers, ", "), "ap_hold": hold})
 	}

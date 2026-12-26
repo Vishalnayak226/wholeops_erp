@@ -50,7 +50,7 @@ loyalty and voucher redemption - through `commandKeyed` in routes.go
 `idempotency_key` body field. The findings left are commands that move an
 existing record on, guarded by that record's status.
 
-Routes audited: **830**; keyed: **57**; findings (money / stock without a key): **167**.
+Routes audited: **841**; keyed: **57**; findings (money / stock without a key): **169**.
 
 ## Findings
 
@@ -154,6 +154,8 @@ A retry of any of these can repeat its effect. Each is either given a key throug
 | `POST /api/v1/procurement/purchase-order/{id}/line/{n}/close-rest` | `handlePOLineCloseRest` | money |
 | `POST /api/v1/procurement/purchase-returns/{id}/post` | `handlePostPurchaseReturn` | stock |
 | `POST /api/v1/procurement/vendor-advances/{id}/refund` | `handleRefundVendorAdvance` | money |
+| `POST /api/v1/procurement/vendor-bills` | `handleCreateVendorBill` | money |
+| `POST /api/v1/procurement/vendor-bills/pay` | `handlePayVendorBill` | money |
 | `POST /api/v1/procurement/vendor-invoice/pay` | `handlePayVendorInvoice` | money |
 | `POST /api/v1/procurement/vendor-invoice/pay-with-tds` | `handlePayVendorInvoiceWithTDS` | money |
 | `POST /api/v1/procurement/vendor-rebates/{id}/settle` | `handleSettleVendorRebateClaim` | money |
@@ -415,6 +417,11 @@ A retry of any of these can repeat its effect. Each is either given a key throug
 | `POST /api/v1/approval/decide` | `handleDecideApproval` | no | - | document |
 | `POST /api/v1/approval/decide-batch` | `handleDecideApprovalBatch` | yes (command key `approval.decide.batch`) | 7 days (command claim) | document |
 | `POST /api/v1/approval/submit` | `handleSubmitApproval` | no | - | document |
+| `POST /api/v1/asset-counts` | `handleStartAssetCount` | no | - | document |
+| `POST /api/v1/asset-counts/{id}/cancel` | `handleCancelAssetCount` | no | - | document |
+| `POST /api/v1/asset-counts/{id}/decide` | `handleDecideAssetCount` | no | - | document |
+| `POST /api/v1/asset-counts/{id}/finish` | `handleFinishAssetCount` | no | - | document |
+| `POST /api/v1/asset-counts/{id}/scan` | `handleScanAssetCount` | n.a. (a question, not a command) | - | document |
 | `POST /api/v1/assets/adjust` | `handleAssetAdjust` | yes (command key) | per engine (see handler) | document |
 | `POST /api/v1/assets/capitalize` | `handleCapitalizeAsset` | no | - | document |
 | `POST /api/v1/assets/cwip/capitalize` | `handleAssetCWIPCapitalize` | no | - | document |
@@ -423,7 +430,9 @@ A retry of any of these can repeat its effect. Each is either given a key throug
 | `POST /api/v1/assets/dispose` | `handleDisposeAsset` | no | - | document |
 | `POST /api/v1/assets/leases/run` | `handleLeaseRunDue` | no | - | document |
 | `POST /api/v1/assets/leases/{id}/activate` | `handleLeaseActivate` | no | - | document |
+| `POST /api/v1/assets/tags` | `handleAssetTags` | no | - | document |
 | `POST /api/v1/assets/transfer` | `handleTransferAsset` | no | - | stock |
+| `POST /api/v1/assets/{id}/retag` | `handleRetagAsset` | no | - | document |
 | `POST /api/v1/attachments/file/{attachmentID}/remove` | `handleRemoveAttachment` | no | - | document |
 | `POST /api/v1/attachments/{doctype}/{id}` | `handleAddAttachment` | no | - | document |
 | `POST /api/v1/auth/forgot-password` | `handleForgotPassword` | no | - | document |
@@ -865,6 +874,9 @@ A retry of any of these can repeat its effect. Each is either given a key throug
 | `POST /api/v1/procurement/vendor-advances/{id}/apply` | `handleApplyVendorAdvance` | no | - | document |
 | `POST /api/v1/procurement/vendor-advances/{id}/cancel` | `handleCancelVendorAdvance` | no | - | document |
 | `POST /api/v1/procurement/vendor-advances/{id}/refund` | `handleRefundVendorAdvance` | no | - | money |
+| `POST /api/v1/procurement/vendor-bills` | `handleCreateVendorBill` | no | - | money |
+| `POST /api/v1/procurement/vendor-bills/match` | `handleMatchVendorBill` | n.a. (a question, not a command) | - | money |
+| `POST /api/v1/procurement/vendor-bills/pay` | `handlePayVendorBill` | no | - | money |
 | `POST /api/v1/procurement/vendor-invoice/match` | `handleMatchVendorInvoice` | n.a. (a question, not a command) | - | money |
 | `POST /api/v1/procurement/vendor-invoice/pay` | `handlePayVendorInvoice` | no | - | money |
 | `POST /api/v1/procurement/vendor-invoice/pay-with-tds` | `handlePayVendorInvoiceWithTDS` | no | - | money |
@@ -969,6 +981,7 @@ A retry of any of these can repeat its effect. Each is either given a key throug
 | `POST /api/v1/transfer/submit` | `handleSubmitTransferOrder` | no | - | stock |
 | `POST /api/v1/unicommerce/credentials` | `handleUnicommerceCredentials` | no | - | document |
 | `POST /api/v1/unicommerce/order` | `handleUnicommerceOrder` | no | - | document |
+| `POST /api/v1/unusual-values/answer` | `handleDocUnusualAnswer` | no | - | document |
 | `POST /api/v1/unusual-values/check` | `handleDocUnusualCheck` | n.a. (a question, not a command) | - | document |
 | `POST /api/v1/uploads` | `handleUploadStart` | no | - | document |
 | `POST /api/v1/wms/batch/consume` | `handleBatchConsume` | no | - | stock |

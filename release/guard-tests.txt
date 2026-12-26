@@ -63,3 +63,4 @@ engines TestPurchaseReportsKeepTradingApart - a purchase report that mixes Compa
 internal/server TestEveryActionRouteAsksForARight - a new route that changes data and never asks what the role may do, so any signed-in user can run it (ask 660)
 internal/server TestAnExtensionTokenReadsOnlyItsRecordType - an extension token that opens a log, a report or any address beyond the one record type it was made for (ask 660)
 engines TestMaturityLimitsNameOpenItems - a capability's limit that still names a tracker item someone has since closed (stopped 0.65.0's first GitHub run: 623.1 closed, the stickers limit still named it)
+internal/server TestThemeChoicesAgree - a theme in the menu that the server refuses, the first paint does not know or styles.css has no colours for (667.1)

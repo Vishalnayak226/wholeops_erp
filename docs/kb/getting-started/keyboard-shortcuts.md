@@ -262,6 +262,8 @@ Your administrator can switch codes off for the company (**Configuration ▸ Nav
 | Money | `BR` | Bank Reconciliation |
 | Money | `EXP` | Expense Claim |
 | Money | `FA` | Fixed Assets |
+| Money | `ASL` | Asset Lookup |
+| Money | `ACT` | Asset Counts |
 | Money | `LSE` | Leases |
 | Money | `PGFN` | Finance progress |
 | Making | `PRO` | Production Order |

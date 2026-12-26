@@ -147,6 +147,7 @@ var tenantResetClear = map[string]string{
 	"sticker_print_log":                 "sticker print history",
 	"sticker_print_runs":                "sticker runs left to resume (639.4)",
 	"guide_signals":                     "what Guide learned from use (648.5)",
+	"unusual_warnings":                  "answers to \"Save anyway?\" (647.6)",
 	"guide_progress":                    "places in live guides (648.4)",
 	"pim_publish_log":                   "product publishing history",
 	"pim_publish_queue":                 "product publishing queue",

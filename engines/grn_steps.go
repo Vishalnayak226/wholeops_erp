@@ -334,7 +334,7 @@ func PrepareGRNSteps(tenantID, userID string, isCreate bool, payload map[string]
 	if len(missing) > 0 {
 		return &ValidationError{Code: "GOODSR-0940", SubFor: "Vendor Invoice", Message: "enter the " + strings.Join(missing, ", ") + " from the vendor's invoice"}
 	}
-	if err := checkDuplicateVendorInvoice(tenantID, "", strField(payload, "vendor"), strField(payload, "vendor_invoice_no")); err != nil {
+	if err := checkReceiptInvoice(tenantID, "", payload); err != nil {
 		return err
 	}
 	lines := grnLineMaps(payload)
@@ -375,9 +375,24 @@ func PrepareGRNSteps(tenantID, userID string, isCreate bool, payload map[string]
 	return nil
 }
 
+// checkReceiptInvoice is that check on a receipt's own fields. A receipt marked
+// "Bill covers other receipts" (646.10) may share the vendor's bill with other
+// receipts, as long as they carry the same bill date.
+func checkReceiptInvoice(tenantID, grnID string, grn map[string]interface{}) error {
+	sharedDate := ""
+	if strField(grn, "bill_shared") == "Yes" {
+		sharedDate = firstNonEmpty(strField(grn, "vendor_invoice_date"), "-")
+	}
+	return checkVendorInvoiceFree(tenantID, grnID, strField(grn, "vendor"), strField(grn, "vendor_invoice_no"), sharedDate)
+}
+
 // checkDuplicateVendorInvoice refuses a second receipt of one vendor invoice
 // (94.2): same vendor and invoice number on a GRN that is not cancelled.
 func checkDuplicateVendorInvoice(tenantID, grnID, vendor, invoiceNo string) error {
+	return checkVendorInvoiceFree(tenantID, grnID, vendor, invoiceNo, "")
+}
+
+func checkVendorInvoiceFree(tenantID, grnID, vendor, invoiceNo, sharedDate string) error {
 	invoiceNo = strings.TrimSpace(invoiceNo)
 	if vendor == "" || invoiceNo == "" {
 		return nil
@@ -391,7 +406,8 @@ func checkDuplicateVendorInvoice(tenantID, grnID, vendor, invoiceNo string) erro
 		SELECT COALESCE(data->>'code', id) FROM %s.documents
 		WHERE doctype = 'GRN' AND deleted_at IS NULL AND status <> 'Cancelled' AND id <> $3
 		  AND data->>'vendor' = $1 AND lower(trim(data->>'vendor_invoice_no')) = lower($2)
-		LIMIT 1`, schema), vendor, invoiceNo, grnID).Scan(&other)
+		  AND ($4 = '' OR COALESCE(data->>'vendor_invoice_date', '') <> $4)
+		LIMIT 1`, schema), vendor, invoiceNo, grnID, sharedDate).Scan(&other)
 	if err == sql.ErrNoRows {
 		// Stage 130.16 (74.3.2): nor booked as a vendor bill of its own.
 		err = db.DB.QueryRow(fmt.Sprintf(`
@@ -410,6 +426,10 @@ func checkDuplicateVendorInvoice(tenantID, grnID, vendor, invoiceNo string) erro
 	}
 	if err != nil {
 		return err
+	}
+	if sharedDate != "" {
+		return &ValidationError{Code: "GOODSR-0941", SubFor: "Vendor Invoice No", Message: fmt.Sprintf(
+			"invoice %s of this vendor has another date on goods receipt %s", invoiceNo, other)}
 	}
 	return &ValidationError{Code: "GOODSR-0941", SubFor: "Vendor Invoice No", Message: fmt.Sprintf(
 		"invoice %s of this vendor is already received on goods receipt %s", invoiceNo, other)}
@@ -430,7 +450,7 @@ type stepGRN struct {
 }
 
 var grnLoggedHeader = []string{"vendor_invoice_no", "vendor_invoice_date", "vendor_invoice_amount",
-	"vendor_challan_no", "vendor_challan_date", "lr_awb_no", "vehicle_no", "transporter", "package_count"}
+	"vendor_challan_no", "vendor_challan_date", "lr_awb_no", "vehicle_no", "transporter", "package_count", "bill_shared"}
 
 // grnLogisticsFields (Stage 130.16, 74.3.2) are the vendor's challan and the
 // transport, editable until the receipt posts.
@@ -745,6 +765,7 @@ type GRNReceiveEdit struct {
 	InvoiceNo     *string  `json:"vendor_invoice_no"`
 	InvoiceDate   *string  `json:"vendor_invoice_date"`
 	InvoiceAmount *float64 `json:"vendor_invoice_amount"`
+	BillShared    *string  `json:"bill_shared"` // 646.10: "Yes" when the bill covers other receipts too
 	// Stage 130.16 (74.3.2): the vendor's challan and the transport.
 	Logistics map[string]interface{} `json:"logistics"`
 	Lines     []struct {
@@ -775,10 +796,6 @@ func SaveGRNReceive(tenantID, userID, grnID string, in GRNReceiveEdit) (*GRNStep
 			g.tx.Rollback()
 			return nil, &ValidationError{Code: "GOODSR-0940", SubFor: "Vendor Invoice No", Message: "enter the vendor invoice number"}
 		}
-		if err := checkDuplicateVendorInvoice(tenantID, grnID, strField(g.data, "vendor"), no); err != nil {
-			g.tx.Rollback()
-			return nil, err
-		}
 		g.data["vendor_invoice_no"] = no
 	}
 	if in.InvoiceDate != nil {
@@ -794,6 +811,18 @@ func SaveGRNReceive(tenantID, userID, grnID string, in GRNReceiveEdit) (*GRNStep
 			return nil, &ValidationError{Code: "GOODSR-0940", SubFor: "Invoice Total", Message: "enter the invoice total (incl. GST)"}
 		}
 		g.data["vendor_invoice_amount"] = round2(*in.InvoiceAmount)
+	}
+	if in.BillShared != nil {
+		g.data["bill_shared"] = ""
+		if *in.BillShared == "Yes" {
+			g.data["bill_shared"] = "Yes"
+		}
+	}
+	if in.InvoiceNo != nil || in.InvoiceDate != nil || in.BillShared != nil {
+		if err := checkReceiptInvoice(tenantID, grnID, g.data); err != nil {
+			g.tx.Rollback()
+			return nil, err
+		}
 	}
 	for k, v := range in.Logistics {
 		if grnLogisticsFields[k] {
@@ -1547,6 +1576,7 @@ type GRNStepView struct {
 	InvoiceNo          string            `json:"vendor_invoice_no"`
 	InvoiceDate        string            `json:"vendor_invoice_date"`
 	InvoiceTotal       float64           `json:"vendor_invoice_amount"`
+	BillShared         string            `json:"bill_shared"`
 	InvoiceLinesValue  float64           `json:"invoice_lines_value"`
 	InvoiceLinesGST    float64           `json:"invoice_lines_gst"`
 	InvoiceLinesTotal  float64           `json:"invoice_lines_total"`
@@ -1625,7 +1655,7 @@ func GetGRNStepView(tenantID, grnID string) (*GRNStepView, error) {
 	v := &GRNStepView{
 		ID: grnID, Code: firstNonEmpty(strField(data, "code"), grnID), Step: strField(data, "grn_step"), Status: status,
 		Vendor: strField(data, "vendor"), Location: strField(data, "location"), POIDs: GRNPOIDs(data),
-		InvoiceNo: strField(data, "vendor_invoice_no"), InvoiceDate: strField(data, "vendor_invoice_date"),
+		InvoiceNo: strField(data, "vendor_invoice_no"), InvoiceDate: strField(data, "vendor_invoice_date"), BillShared: strField(data, "bill_shared"),
 		InvoiceTotal: numFromInterface(data["vendor_invoice_amount"]), Logistics: grnLogistics(data),
 		InvoiceLinesValue: numFromInterface(data["invoice_lines_value"]), InvoiceLinesGST: numFromInterface(data["invoice_lines_gst"]),
 		InvoiceLinesTotal: numFromInterface(data["invoice_lines_total"]), Unexplained: numFromInterface(data["invoice_unexplained"]),

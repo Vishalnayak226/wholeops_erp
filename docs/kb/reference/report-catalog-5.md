@@ -21,14 +21,14 @@ screens: [reports]
 # Report catalog (part 5)
 
 This page continues the [report catalog](report-catalog.md), which lists
-every category and explains how to run a report. It holds **80** reports, from
+every category and explains how to run a report. It holds **82** reports, from
 Procurement & GRN to Stock Transfer.
 
 ## Contents
 
 - [Procurement & GRN](#procurement-grn) - 27 reports
 - [Quality](#quality) - 4 reports
-- [Sales](#sales) - 17 reports
+- [Sales](#sales) - 19 reports
 - [Sales & POS](#sales-pos) - 22 reports
 - [Service](#service) - 1 reports
 - [Stock Transfer](#stock-transfer) - 9 reports
@@ -706,6 +706,38 @@ Procurement & GRN to Stock Transfer.
 **Columns:** Store · Tender · Amount
 
 **Drill-down:** no.
+
+### R1039 Till patterns
+
+**Report id:** `till-patterns`
+
+**Parameters:**
+
+- **From (blank: last 8 weeks)** (`from`) - date, optional
+- **To (blank: yesterday)** (`to`) - date, optional
+- **Show** (`show`) - select, optional, one of: Look at these bills,Everyone
+- **Check (optional)** (`check`) - select, optional, one of: Cancelled bills,Returns,Manual discounts,Price changes,Drawer differences
+- **Store** (`location`) - text, optional
+
+**Columns:** Pattern · Store · Cashier · Count · Out of · Per 100 · Others per 100 · Compared with · Weeks seen · Value · Note
+
+**Drill-down:** yes - a row's **View Details** opens the transactions behind it.
+
+### R1038 Why sales changed
+
+**Report id:** `why-sales-changed`
+
+**Parameters:**
+
+- **From (blank: last 7 days)** (`from`) - date, optional
+- **To (blank: yesterday)** (`to`) - date, optional
+- **Against** (`compare`) - select, optional, one of: Previous period,Same days last year
+- **Show** (`show`) - select, optional, one of: Stores,Categories
+- **Store** (`location`) - text, optional
+
+**Columns:** Store · Category · Sales before · Sales now · Change · Change % · Main reason · Bills · Units a bill · Price · Items sold · Discount · Returns · Bills before · Bills now · Asked, not in stock
+
+**Drill-down:** yes - a row's **View Details** opens the transactions behind it.
 
 ### R1033 Z-report (till close)
 

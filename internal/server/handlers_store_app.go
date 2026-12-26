@@ -25,6 +25,10 @@ func handleStoreAppItem(w http.ResponseWriter, r *http.Request) {
 	}
 	item, err := engines.StoreAppLookup(r.Header.Get("Resolved-Tenant-ID"), r.Header.Get("Resolved-User-ID"),
 		r.Header.Get("Resolved-Location"), code)
+	if tag := engines.AssetTagRefusal(err); tag != nil { // 646.12
+		writeEngineError(w, r, tag, http.StatusUnprocessableEntity)
+		return
+	}
 	if errors.Is(err, engines.ErrItemNotFound) {
 		writeAPIErrorGeneric(w, r, http.StatusNotFound, "No item or batch matches \""+code+"\". Check the code, or scan the barcode again.")
 		return

@@ -306,12 +306,16 @@ func ListReportDefinitions() []ReportDefinition {
 // (finance.statements), so a role refused /finance/trial-balance cannot read
 // the same figures through the report runner, an export, a dashboard tile or a
 // schedule. The Audit trail (406.1) carries the audit log screen's right the
-// same way (audit.logs, which the Auditor role holds). 617.1: this is only the
+// same way (audit.logs, which the Auditor role holds). Till patterns (647.4)
+// is for managers and the owner. 617.1: this is only the
 // right a report carries; callers ask ReportAccess.Allows, which adds the
 // record types behind the report.
 func reportRightAllows(tenantID string, def ReportDefinition, role string) bool {
 	if reportNeedsAuditRight(def) {
 		return HasFullAccess(role) || RoleOwnsRight(tenantID, role, "audit.logs")
+	}
+	if def.ID == TillPatternsReportID {
+		return tillPatternsAllowed(role)
 	}
 	if def.ModuleKey != "finance" {
 		return true
@@ -322,13 +326,16 @@ func reportRightAllows(tenantID string, def ReportDefinition, role string) bool 
 // reportNeedsAuditRight: the reports that read across every module's records -
 // the Audit trail (406.1) and Where work waits (661.1).
 func reportNeedsAuditRight(def ReportDefinition) bool {
-	return def.ID == AuditTrailReportID || def.ID == WhereWorkWaitsReportID
+	return def.ID == AuditTrailReportID || def.ID == WhereWorkWaitsReportID || def.ID == RepeatedCorrectionsReportID || def.ID == AdviceScoreReportID
 }
 
 func reportRefused(tenantID string, def ReportDefinition, role string) error {
 	if !reportRightAllows(tenantID, def, role) {
 		if reportNeedsAuditRight(def) {
 			return &ValidationError{Code: "GLOBAL-0011", Message: fmt.Sprintf("%s needs the audit log right", def.Label)}
+		}
+		if def.ID == TillPatternsReportID {
+			return &ValidationError{Code: "GLOBAL-0011", Message: fmt.Sprintf("%s is for managers and the owner", def.Label)}
 		}
 		return &ValidationError{Code: "GLOBAL-0011", Message: fmt.Sprintf("%s is a finance report - it needs a finance role", def.Label)}
 	}

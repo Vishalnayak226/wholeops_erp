@@ -32,7 +32,8 @@ func handleRunAssetDepreciation(w http.ResponseWriter, r *http.Request) {
 	_ = json.NewEncoder(w).Encode(result)
 }
 
-// GET /api/v1/assets/{id}/disposal-preview?proceeds=&received_into= - what
+// GET /api/v1/assets/{id}/disposal-preview?proceeds=&received_into=&gst_rate=
+// &buyer_gstin=&buyer_state=&invoice_no= - what
 // disposing now would post (depreciation first, then the disposal entry and
 // its gain or loss), and the accounts proceeds can be received into.
 func handleAssetDisposalPreview(w http.ResponseWriter, r *http.Request) {
@@ -45,7 +46,17 @@ func handleAssetDisposalPreview(w http.ResponseWriter, r *http.Request) {
 		}
 		proceeds = v
 	}
-	preview, err := engines.PreviewAssetDisposal(r.Header.Get("Resolved-Tenant-ID"), r.PathValue("id"), proceeds, r.URL.Query().Get("received_into"))
+	q := r.URL.Query()
+	sale := engines.AssetSaleGST{BuyerGSTIN: q.Get("buyer_gstin"), BuyerState: q.Get("buyer_state"), InvoiceNo: q.Get("invoice_no")}
+	if raw := q.Get("gst_rate"); raw != "" { // blank: the rate it was bought at
+		v, err := strconv.ParseFloat(raw, 64)
+		if err != nil {
+			writeAPIError(w, r, "ASSET-1743", "")
+			return
+		}
+		sale.Rate = &v
+	}
+	preview, err := engines.PreviewAssetSale(r.Header.Get("Resolved-Tenant-ID"), r.PathValue("id"), proceeds, q.Get("received_into"), sale)
 	if err != nil {
 		writeEngineError(w, r, err, http.StatusNotFound)
 		return

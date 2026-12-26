@@ -404,6 +404,9 @@ func ensureStepGRNVendorBill(tenantID, userID, grnID string, grn map[string]inte
 		if due := VendorBillDueDate(tenantID, strField(grn, "po_id"), strField(grn, "vendor"), strField(grn, "vendor_invoice_date"), accepted); due != "" {
 			doc["due_date"] = due
 		}
+		if err := stampSharedBillGroup(tenantID, userID, grn, doc); err != nil {
+			return "", 0, err
+		}
 		issueNumberInto(doc, tenantID, "VendorInvoice", id, "", strField(grn, "location"))
 		b, _ := json.Marshal(doc)
 		if _, err := db.DB.Exec(fmt.Sprintf(`INSERT INTO %s.documents (id, doctype, data, status, created_by) VALUES ($1, 'VendorInvoice', $2, 'Draft', $3)`, schema), id, b, userID); err != nil {

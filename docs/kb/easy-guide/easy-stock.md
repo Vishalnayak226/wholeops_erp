@@ -115,7 +115,7 @@ Every shop has a few places for its stock. **Main** is for goods on sale.
 
 ## Goods that leave without a sale
 
-- **For your own use**, such as bags or pens: **Inventory → Material Issue**.
+- **For your own use**, such as bags, pens or a laptop for staff: **Inventory → Material Issue**.
 - **For a repair, an exhibition or a sample:** **Inventory → Delivery
   Challans**. A challan is the paper that travels with the goods.
 

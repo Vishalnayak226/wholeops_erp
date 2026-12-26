@@ -595,8 +595,8 @@ async function renderMaterials(container) {
     <tbody>${docs.length ? docs.map(d => {
       const ls = lines(d);
       return `<tr><td class="s-72126d">${copyableCell(d.code || d.id, d.code || d.id)}</td><td>${esc(d.location)}</td>
-        <td>${esc(d.department)}${d.cost_center ? `<div class="text-muted s-6cb285">${esc(d.cost_center)}</div>` : ''}<div class="text-muted s-6cb285">${esc(d.purpose)}</div></td>
-        <td>${ls.slice(0, 3).map(l => `${fmtQty(l.qty)} ${esc(l.item_name || l.sku)}${num(l.returned_qty) ? ` <span class="text-muted">(${fmtQty(l.returned_qty)} back)</span>` : ''}`).join('<br>')}${ls.length > 3 ? `<div class="text-muted">+${ls.length - 3} more</div>` : ''}</td>
+        <td>${d.use_as === 'Fixed asset' ? '<span class="badge badge-secondary">Fixed asset</span> ' : ''}${esc(d.department)}${d.cost_center ? `<div class="text-muted s-6cb285">${esc(d.cost_center)}</div>` : ''}<div class="text-muted s-6cb285">${esc(d.purpose)}</div></td>
+        <td>${ls.slice(0, 3).map(l => `${fmtQty(l.qty)} ${esc(l.item_name || l.sku)}${num(l.returned_qty) ? ` <span class="text-muted">(${fmtQty(l.returned_qty)} back)</span>` : ''}${l.serials?.length ? `<div class="text-muted s-6cb285">${esc(l.serials.join(', '))}</div>` : ''}`).join('<br>')}${ls.length > 3 ? `<div class="text-muted">+${ls.length - 3} more</div>` : ''}</td>
         <td class="num">${formatMoney(d.amount)}</td><td><span class="badge ${badge[d.status] || 'badge-secondary'}">${esc(d.status)}</span></td>
         <td>${mayIssue && d.status === 'Approved' ? `<button type="button" class="action-btn" data-mi-issue="${esc(d.id)}">Issue</button>` : ''}
           ${mayReturn && (d.status === 'Issued' || d.status === 'Partly Returned') ? `<button type="button" class="action-btn" data-mi-return="${esc(d.id)}">Return unused</button>` : ''}</td></tr>`;
@@ -608,11 +608,12 @@ async function renderMaterials(container) {
   form.style.padding = '20px';
   const field = (id, label, width, extra = '') => `<div class="form-group s-116966"><label class="form-label" for="${id}">${label}</label><input class="form-input" id="${id}" autocomplete="off" data-css="width:${width}px;" ${extra}></div>`;
   form.innerHTML = `<div class="s-d9da29">
+      <div class="form-group s-116966"><label class="form-label" for="mi-use">Use as</label><select class="form-select" id="mi-use"><option>Store use</option><option>Fixed asset</option></select></div>
       ${field('mi-store', 'Store', 180, `value="${esc(sessionStore())}"`)}${field('mi-dept', 'Department', 180)}${field('mi-cc', 'Cost centre', 160, 'placeholder="optional"')}
       ${field('mi-emp', 'Employee', 160, 'placeholder="optional"')}${field('mi-project', 'Project', 140, 'placeholder="optional"')}
       <div class="form-group s-42a037"><label class="form-label" for="mi-purpose">Purpose</label><input class="form-input" id="mi-purpose" placeholder="e.g. Packing for the weekend sale"></div>
     </div>
-    <div class="table-wrapper"><table><thead><tr><th>Item</th><th class="num">Qty</th><th></th></tr></thead><tbody data-mi-lines></tbody></table></div>
+    <div class="table-wrapper"><table><thead><tr><th>Item</th><th class="num">Qty</th><th>Serials</th><th></th></tr></thead><tbody data-mi-lines></tbody></table></div>
     <div class="s-ac2f58">
       <input class="form-input s-3521b3" data-mi-add-input aria-label="Add an item" placeholder="Add by Design, Combination ID or barcode" autocomplete="off">
       <button type="button" class="btn btn-outline" data-mi-add>Add item</button>
@@ -635,24 +636,32 @@ async function renderMaterials(container) {
     b.disabled = false;
     if (!res) return;
     if (!res.ok) { await showApiError(res, 'The material was not issued.'); return; }
-    showToast('Issued: the stock is out and its cost is booked to the department.', { variant: 'success' });
+    const made = ((await res.json().catch(() => ({}))).assets || []).length;
+    showToast(made ? `Issued: ${made} draft asset${made === 1 ? '' : 's'} raised.` : 'Issued: the stock is out and its cost is booked to the department.', { variant: 'success' });
     renderView('inventory:materials');
   }));
   list.querySelectorAll('[data-mi-return]').forEach(b => b.addEventListener('click', () => {
     const d = docs.find(x => x.id === b.dataset.miReturn);
     const pane = list.querySelector('[data-mi-return-pane]');
     const open = lines(d).filter(l => num(l.issued_qty) - num(l.returned_qty) > 0);
+    // 646.11: pieces known by serial or asset number are ticked, not counted.
+    const known = (l) => (l.units || []).filter(u => !u.returned && (u.serial || u.asset_id));
     pane.innerHTML = `<h3 class="s-df6718">Return unused from ${esc(d.code || d.id)}</h3>
-      <div class="table-wrapper"><table><thead><tr><th>Item</th><th class="num">Issued</th><th class="num">Back so far</th><th class="num">Returning now</th><th>Condition</th></tr></thead>
+      <div class="table-wrapper"><table><thead><tr><th>Item</th><th class="num">Issued</th><th class="num">Back so far</th><th class="num">Returning now</th><th>Which</th><th>Condition</th></tr></thead>
       <tbody>${open.map((l, i) => `<tr><td>${esc(l.item_name || l.sku)}</td><td class="num">${fmtQty(l.issued_qty)}</td><td class="num">${fmtQty(l.returned_qty)}</td>
         <td class="num"><input type="number" step="1" min="0" class="form-input s-96d2a5" data-mr-qty="${i}" placeholder="0"></td>
+        <td>${known(l).map(u => `<label class="s-6cb285"><input type="checkbox" data-mr-unit="${i}" value="${esc(u.serial || u.asset_id)}"> ${esc(u.serial || u.asset_id)}</label>`).join('<br>')}</td>
         <td><select class="form-select s-c6fffd" data-mr-cond="${i}"><option>Good</option><option>Damaged</option></select></td></tr>`).join('')}</tbody></table></div>
       <div class="login-error hidden s-d2c171" data-mr-error></div>
       <div class="s-d2c171"><span class="btn-with-effect"><button type="button" class="btn btn-primary" data-mr-save>Post return</button><small class="btn-effect">Puts the stock back in the store</small></span></div>`;
     const err = pane.querySelector('[data-mr-error]');
+    const ticked = (i) => [...pane.querySelectorAll(`[data-mr-unit="${i}"]:checked`)].map(el => el.value);
+    pane.querySelectorAll('[data-mr-unit]').forEach(el => el.addEventListener('change', () => {
+      pane.querySelector(`[data-mr-qty="${el.dataset.mrUnit}"]`).value = ticked(el.dataset.mrUnit).length || '';
+    }));
     pane.querySelector('[data-mr-save]').addEventListener('click', async e => {
       const btn = e.currentTarget;
-      const back = open.map((l, i) => ({ sku: l.sku, qty: Number(pane.querySelector(`[data-mr-qty="${i}"]`).value) || 0, condition: pane.querySelector(`[data-mr-cond="${i}"]`).value })).filter(l => l.qty);
+      const back = open.map((l, i) => ({ sku: l.sku, qty: Number(pane.querySelector(`[data-mr-qty="${i}"]`).value) || 0, condition: pane.querySelector(`[data-mr-cond="${i}"]`).value, serials: ticked(i) })).filter(l => l.qty);
       if (!back.length) { err.textContent = 'Enter how many of each item come back.'; err.classList.remove('hidden'); return; }
       btn.disabled = true;
       const res = await apiFetch(`/api/v1/inventory/material-requests/${encodeURIComponent(d.id)}/return`, { method: 'POST', body: JSON.stringify({ lines: back }) });
@@ -673,9 +682,11 @@ async function renderMaterials(container) {
     form.querySelector('[data-mi-lines]').innerHTML = miLines.length ? miLines.map((l, i) => `<tr>
         <td>${esc(l.name || l.sku)}<div class="text-muted s-6cb285">${esc(l.sku)}</div></td>
         <td class="num"><input type="number" step="1" min="1" class="form-input s-b54ee3" data-mi-qty="${i}" value="${esc(l.qty)}"></td>
+        <td><input class="form-input" data-mi-serials="${i}" value="${esc(l.serials || '')}" aria-label="Serials" placeholder="S1, S2" autocomplete="off"></td>
         <td><button type="button" class="action-btn action-btn-danger" data-mi-remove="${i}">Remove</button></td></tr>`).join('')
-      : '<tr><td colspan="3" class="s-f692de">Add the store items the department needs - stock items only; what is consumed by auto backflush is not asked for here.</td></tr>';
+      : '<tr><td colspan="4" class="s-f692de">Add the store items the department needs - stock items only; what is consumed by auto backflush is not asked for here.</td></tr>';
     form.querySelectorAll('[data-mi-qty]').forEach(el => el.addEventListener('input', () => { miLines[Number(el.dataset.miQty)].qty = el.value; }));
+    form.querySelectorAll('[data-mi-serials]').forEach(el => el.addEventListener('input', () => { miLines[Number(el.dataset.miSerials)].serials = el.value; }));
     form.querySelectorAll('[data-mi-remove]').forEach(el => el.addEventListener('click', () => { miLines.splice(Number(el.dataset.miRemove), 1); draw(); }));
   };
   const addItem = (item) => {
@@ -707,8 +718,8 @@ async function renderMaterials(container) {
     if (bad) { fail(`Enter how many ${bad.sku} are needed (a whole number).`); return; }
     btn.disabled = true;
     const res = await apiFetch('/api/v1/inventory/material-requests', { method: 'POST', body: JSON.stringify({
-      location: v('#mi-store'), department: v('#mi-dept'), cost_center: v('#mi-cc'), employee: v('#mi-emp'), project: v('#mi-project'), purpose: v('#mi-purpose'),
-      lines: miLines.map(l => ({ sku: l.sku, qty: Number(l.qty) })) }) });
+      location: v('#mi-store'), department: v('#mi-dept'), cost_center: v('#mi-cc'), employee: v('#mi-emp'), project: v('#mi-project'), purpose: v('#mi-purpose'), use_as: v('#mi-use'),
+      lines: miLines.map(l => ({ sku: l.sku, qty: Number(l.qty), serials: (l.serials || '').split(/[\s,;]+/).filter(Boolean) })) }) });
     btn.disabled = false;
     if (!res) return;
     if (!res.ok) { fail(await getErrorMessage(res, 'The request was not saved.')); return; }

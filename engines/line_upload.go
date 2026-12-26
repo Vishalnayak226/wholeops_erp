@@ -52,6 +52,9 @@ func lostZeroCodes(code string) []string {
 // item has it.
 func ResolveUploadedItem(tenantID, code string) (*ResolvedItem, string, error) {
 	item, err := ResolveItemBySKU(tenantID, code)
+	if tag := AssetTagRefusal(err); tag != nil {
+		return nil, code, tag // 646.12
+	}
 	if !errors.Is(err, ErrItemNotFound) {
 		return item, code, err
 	}

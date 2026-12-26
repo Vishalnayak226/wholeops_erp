@@ -603,6 +603,9 @@ func resolveStickerLabel(tenantID, schema, sku, printerCode, sourceDoctype, sour
 	// keyed off item Codes used to print every label with a blank
 	// name/HSN, which is exactly the label content that matters.
 	resolved, err := ResolveItemBySKU(tenantID, sku)
+	if tag := AssetTagRefusal(err); tag != nil {
+		return StickerLabel{}, tag // 646.12: an asset prints a tag, never an item sticker
+	}
 	label := StickerLabel{SKU: sku, SourceDoctype: sourceDoctype, SourceDocID: sourceDocID, BatchNo: batchNo, ExpiryDate: expiryDate}
 	if err != nil && !errors.Is(err, ErrItemNotFound) {
 		// 24.18: read-only below (nil-map-safe), so this degrades the

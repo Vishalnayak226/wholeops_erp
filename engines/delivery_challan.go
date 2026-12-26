@@ -195,9 +195,9 @@ func challanEWBDecision(tenantID, location, purpose, partyGSTIN, partyState stri
 	case purpose == "Job work" && interstate:
 		out["required"], out["reason"] = true, "job work sent to another state needs an e-way bill whatever the value"
 	case ewbValueNeedsBill(value, threshold):
-		out["required"], out["reason"] = true, fmt.Sprintf("goods worth %.2f, over %.2f", value, threshold)
+		out["required"], out["reason"] = true, ewbValueReason(value, threshold)
 	default:
-		out["reason"] = fmt.Sprintf("goods worth %.2f, not over %.2f", value, threshold)
+		out["reason"] = ewbValueReason(value, threshold)
 	}
 	return out
 }

@@ -7,6 +7,23 @@ const esc = v => escapeHTMLText(v == null ? '' : String(v));
 const money = v => formatMoney(Number(v) || 0);
 const field = (id, label, input) => `<div class="form-group s-50435f"><label class="form-label" for="${id}">${label}</label>${input}</div>`;
 
+// assetGSTFields are the GST boxes both capitalise panels show; assetGSTBody
+// reads them (646.15). The server says which bill the GST came on.
+export function assetGSTFields(a) {
+  const option = (v, now) => `<option${v === now ? ' selected' : ''}>${v}</option>`;
+  return field('asset-gst', 'GST', `<input type="number" id="asset-gst" class="form-input" min="0" step="0.01" value="${Number(a.gst_amount) || ''}">`) +
+    field('asset-gst-rate', 'GST %', `<input type="number" id="asset-gst-rate" class="form-input" min="0" step="0.01" value="${Number(a.gst_rate) || ''}">`) +
+    field('asset-itc', 'GST credit', `<select id="asset-itc" class="form-input">${option('Eligible', a.itc)}${option('Blocked', a.itc)}</select>`) +
+    field('asset-itc-date', 'Credit from', `<input type="date" id="asset-itc-date" class="form-input" value="${a.itc_date || ''}">`) +
+    field('asset-tax-dep', 'Tax depreciation on GST', `<select id="asset-tax-dep" class="form-input">${option('No', a.tax_depreciation_on_gst)}${option('Yes', a.tax_depreciation_on_gst)}</select>`);
+}
+
+export function assetGSTBody() {
+  const v = id => document.getElementById(id).value;
+  return { gst_amount: Number(v('asset-gst')) || 0, gst_rate: Number(v('asset-gst-rate')) || 0, itc: v('asset-itc'),
+    itc_date: v('asset-itc-date'), tax_depreciation_on_gst: v('asset-tax-dep') };
+}
+
 // assetExtraSteps are the row actions this file adds to the register: [action, label].
 export function assetExtraSteps(asset) {
   if (asset.status === 'Draft') return [['cwip-start', 'To CWIP']];
@@ -32,12 +49,14 @@ export async function runAssetExtra(action, asset, ctx) {
     });
   } else if (action === 'cwip-capitalize') {
     const r = await apiFetch(`/api/v1/assets/${encodeURIComponent(asset.id)}/cwip`);
-    const collected = r && r.ok ? (await r.json()).collected : 0;
+    const cwip = r && r.ok ? await r.json() : {};
+    const collected = cwip.collected || 0;
     openPanel(`Capitalise: ${asset.code || asset.id}`,
       `<div class="form-group s-50435f"><div class="form-label">Collected</div><b>${money(collected)}</b></div>` +
       field('cwip-life', 'Life (yrs)', `<input type="number" id="cwip-life" class="form-input" value="${Number(asset.useful_life_years) || ''}">`) +
-      field('cwip-date', 'From', `<input type="date" id="cwip-date" class="form-input" value="${localISODate(new Date())}">`), async () => {
-        const out = await send('/api/v1/assets/cwip/capitalize', { asset_id: asset.id,
+      field('cwip-date', 'From', `<input type="date" id="cwip-date" class="form-input" value="${localISODate(new Date())}">`) +
+      assetGSTFields({ ...asset, gst_amount: cwip.gst, itc_date: cwip.gst_date }), async () => {
+        const out = await send('/api/v1/assets/cwip/capitalize', { asset_id: asset.id, ...assetGSTBody(),
           useful_life_years: parseFloat(document.getElementById('cwip-life').value) || 0, date: document.getElementById('cwip-date').value });
         if (out) { showToast('Capitalised. Depreciation starts from that date.', { variant: 'success' }); reload(); }
       });

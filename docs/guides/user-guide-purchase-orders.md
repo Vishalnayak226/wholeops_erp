@@ -357,6 +357,8 @@ Needs **Bills without a PO** switched on by an admin. Then **Financial Accountin
 
 A bill with no PO is never typed in on the ordinary Vendor Invoice form; that form refuses it.
 
+**What approving does (647.3).** When you open a waiting PO in **Approvals**, it shows the bank and cash balance on the day the bill falls due, the budget and open-to-buy left, the days of stock before and after, and the vendor's record. A row in red needs a look. It informs you and never blocks an approval. You see only the figures your role may see.
+
 ### 6.7 Buying equipment for the business (Fixed Assets)
 
 Laptops, furniture, machines and other things the business **uses** rather than sells are fixed assets. They are bought like stock but kept in **Financial Accounting → Fixed Assets**, where they carry a custodian and are depreciated. They never appear in POS, sales orders, invoices or sellable stock.
@@ -381,6 +383,26 @@ Laptops, furniture, machines and other things the business **uses** rather than 
 **Company buying pages (646.9).** **Procurement → Company buying** keeps this work apart from trading: **Company buying Home** (open requests, spend this month and what each department has left), **Company requisitions**, **Company use POs**, **Company receipts**, **Company re-order** and **Company reports**. Each page shows Company use documents only, and **New** starts one of that type.
 
 **Reports (646.5, 646.6).** **Company reports** lists requisitions by department, the PO register, receipts, spend by department and account, budget against actual, assets by department and custodian, and depreciation by department. The other purchase reports count trading purchases only; set their **Type** filter to **Company use** or **All** to see the rest. In *Department budget against actual*, goods received into stock or as a Draft asset are in neither **Spent** nor **On order** until they are issued or capitalised.
+
+**One bill for several receipts (646.10).** When the vendor sends one bill for several deliveries, open **Financial Accounting → Vendor Invoices → Bill from receipts**. Pick the vendor, click **Load receipts**, tick the receipts on the bill, then enter the **Bill no.**, **Bill date** and **Total (incl. GST)**. Correct a **Qty** or **Rate** where the bill differs, and click **Save and match**. Trading and Company use receipts can be on the same bill, but each part keeps its own PO, match and accounts. The list shows the parts as one bill and pays them together.
+
+- The lines must add up to the bill total (`VENDOR-0315`), and a bill number is entered once per vendor (`VENDOR-0316`).
+- If one part does not match its PO and receipt, the whole bill waits: clear that receipt first (`VENDOR-0317`).
+
+**GST on an asset (646.15).** **Capitalise** asks for the GST on the bill and **GST credit**: **Eligible** claims it as input credit, and **Blocked** adds it to the asset's cost. If income-tax depreciation is claimed on the GST, no credit is allowed. When you **Dispose** of an asset by sale, enter the invoice number, GST %, buyer's GSTIN and buyer's state. The GST due is the higher of the tax on the sale and the credit left on the asset. What you received includes the GST.
+
+**Asset tags (646.12).** A tag is the label stuck on store equipment, such as `FA-000123`. On **Financial Accounting → Fixed Assets**, **Print new tags** numbers and prints a label for every asset that has none. If a tag is lost or damaged, use **Replace tag** and give the reason; the old number still finds the asset. **Financial Accounting → Asset Lookup** finds an asset by tag, serial or number and shows where it is and who holds it. A tag scanned at the till, on an order or in an upload is refused with `ASSET-1731` "Store equipment": it is not for sale.
+
+**Asset counts (646.13).** **Financial Accounting → Asset Counts** checks that the equipment is where the register says.
+
+1. Click **New count** and choose the **Location**.
+2. Scan or type each tag. Nobody is told what is expected. Several people can scan the same count.
+3. Click **Finish** when everyone is done. If something does not match, a **Second count** starts for a fresh look.
+4. What still differs is settled one line at a time: found here, moved, lost, moved here, sent back, scanned by mistake, asset to add, or second label removed. A loss must be confirmed by someone who did not start or scan the count (`ASSET-1742`).
+
+A count posts nothing to the accounts. Dispose of a lost asset on **Fixed Assets**; while a count is still looking into it, that is refused (`ASSET-1737`).
+
+**Asset reports (646.14, 646.17).** **Reports → Finance** has **Fixed asset roll-forward** (opening, additions, disposals and closing, tied to the ledger), **Capital work in progress by age**, **Goods received not billed by type** (Trading or Company use), **Low-value assets written off** and **Income-tax depreciation**. The last one works out each block of assets at the Income-tax Act's rates. It is for the tax return only and posts nothing.
 
 An asset you already own, or one bought without a PO, can still be added by hand: **Financial Accounting → Fixed Assets** opens on the asset register; click **+ New Asset**, fill in the form and **Create and capitalise**; confirm the entry it shows. **Save draft** keeps it as **Draft** on the register, to **Capitalise** later.
 

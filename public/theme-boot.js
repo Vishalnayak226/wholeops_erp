@@ -1,7 +1,8 @@
-// Stage 28.2/47.8: apply the saved theme before first paint to avoid a
-// light-mode flash. 'system' (or unset) lets the CSS media query follow the
-// OS; 'light'/'dark' force a choice. app.js reconciles this with the
-// server-stored per-user preference once /api/v1/me loads.
+// Stage 28.2/47.8: apply the saved theme before first paint, so nothing
+// flashes. 'system' (or unset) lets the CSS media query follow the OS; 'dark'
+// forces dark, and a light look (667.1) is data-theme="light" plus its name in
+// data-look, as applyTheme in app.js sets them. app.js reconciles this with
+// the server-stored per-user preference once /api/v1/me loads.
 (function () {
   // 353.1: iPhone/iPad Safari zooms in when a box under 16px text takes focus,
   // and boxes here are 12-14px. maximum-scale=1 stops that zoom; Safari still
@@ -16,7 +17,10 @@
   } catch (e) {}
   try {
     var root = document.documentElement;
-    root.setAttribute('data-theme', localStorage.getItem('erp-theme') || 'system');
+    var theme = localStorage.getItem('erp-theme') || 'system';
+    var isLook = /^(soft|ink|porcelain|indigo)$/.test(theme);
+    root.setAttribute('data-theme', isLook ? 'light' : theme);
+    if (isLook) root.setAttribute('data-look', theme);
     // 234.2: a stored sign-in paints the app's frame (header bar, menu column,
     // logo) while app.js downloads, not a blank page. styles.css shows it only
     // until app.js shows the app or the sign-in page; a sign-in that has since

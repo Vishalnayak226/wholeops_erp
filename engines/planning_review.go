@@ -592,7 +592,17 @@ func ListPlanningProposals(tenantID, location, status string) ([]PlanningProposa
 		}
 		out = append(out, p)
 	}
-	return out, rows.Err()
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	props := make([]*SupplyProposal, len(out))
+	for i := range out {
+		props[i] = &out[i].SupplyProposal
+	}
+	markDoubts(schema, props)
+	last := func(p PlanningProposal) bool { return p.Doubts > 0 && !p.Urgent }
+	sort.SliceStable(out, func(i, j int) bool { return !last(out[i]) && last(out[j]) })
+	return out, nil
 }
 
 func planningProposalFrom(id, st string, d map[string]interface{}) PlanningProposal {

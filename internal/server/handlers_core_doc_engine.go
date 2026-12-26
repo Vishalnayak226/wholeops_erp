@@ -96,6 +96,7 @@ func scopeValueExpr(fields []string) string {
 // 439.1: an add-on install request is sent from Settings ▸ Add-ons; it has
 // no form fields, so its generic save always failed (META-0196).
 var madeOnOwnScreen = []string{"ScheduledReport", "StockMove", "OMSBill", "MRPChange", "InventoryAdjustment", "TradeChargeEntry", "VendorAdvance", "VendorRebateClaim", "CustomOrderQuote", "CarrierClaim", "ReturnRequest", "RefundRequest", // 660.7
+	engines.AssetCountDoctype, engines.AssetCountScanDoctype, // 646.13
 	"AccessChangeRequest", "ClientDataRemoval", engines.DocumentReprintDoctype, "LogisticsBooking", engines.AddonInstallDoctype,
 	// 628.14: saved only by their own pages (556.5, 556.6), so the plain Setup list's New always failed.
 	engines.WorkflowDoctype, engines.WorkflowTaskDoctype, engines.PIMValueRuleDoctype,
@@ -151,6 +152,11 @@ func handleGenericDocInner(w http.ResponseWriter, r *http.Request) {
 	// check and could be set Settled for any amount.
 	if doctype == "CarrierClaim" && r.Method != http.MethodGet {
 		writeAPIErrorGeneric(w, r, http.StatusForbidden, "A carrier claim is raised and moved on OMS ▸ Freight.")
+		return
+	}
+	// 646.13: a count typed here would settle differences nobody looked into.
+	if (doctype == engines.AssetCountDoctype || doctype == engines.AssetCountScanDoctype) && r.Method != http.MethodGet {
+		writeAPIErrorGeneric(w, r, http.StatusForbidden, "Asset counts are made on the Asset Counts screen.")
 		return
 	}
 	// 660.7: a refund typed here as Approved could be paid with no return behind it.
@@ -2039,6 +2045,12 @@ func handleGenericDocInner(w http.ResponseWriter, r *http.Request) {
 			// document, never deleted - its stock and GL rows would be orphaned.
 			writeAPIErrorGeneric(w, r, http.StatusUnprocessableEntity, "An approved or posted document cannot be deleted - reverse it instead")
 			return
+		}
+		if doctype == "Asset" { // 646.11: one raised from stock goes back through its issue
+			if gErr := engines.CheckAssetDelete(tenantID, id); gErr != nil {
+				writeEngineError(w, r, gErr, http.StatusUnprocessableEntity)
+				return
+			}
 		}
 		if doctype == "VendorInvoice" {
 			// Stage 148.1: a bill that goes away takes back the cost difference it booked.

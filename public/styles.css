@@ -6,24 +6,24 @@
   color-scheme: light; /* 560.2: the browser's own parts (date picker, ticks, lists) follow the theme */
   --logo-light-display: block; /* Stage 120: logo copy per theme */
   --logo-dark-display: none;
-  --primary-color: #44546a;
-  --primary-hover: #34435a;
-  --primary-light: #eef1f4;
-  --bg-color: #f8fafc;
-  --panel-bg: #ffffff;
-  --surface-subtle: #f1f5f9;
-  --text-main: #0f172a;
-  --text-muted: #5f6f85;
-  --border-color: #e2e8f0;
-  --border-hover: #cbd5e1;
-  --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.02);
+  --primary-color: #2f5d8a;
+  --primary-hover: #264d74;
+  --primary-light: #dce5ee;
+  --bg-color: #e8e7e5;
+  --panel-bg: #fafaf9;
+  --surface-subtle: #e6e5e2;
+  --text-main: #26272a;
+  --text-muted: #56585d;
+  --border-color: #d4d2ce;
+  --border-hover: #b9b6b0;
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.04), 0 4px 14px rgba(0, 0, 0, 0.04);
   --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.03);
   --shadow-lg: 0 10px 15px -3px rgba(15, 23, 42, 0.08), 0 4px 6px -2px rgba(15, 23, 42, 0.04);
-  /* 616.1: a row under the pointer, a menu's surface and its shadow. Light
-     keeps the values it always had; dark lifts a hovered row and a menu above
+  /* 616.1: a row under the pointer, a menu's surface and its shadow. Dark
+     lifts a hovered row and a menu above
      the panel, since --bg-color there is darker than the panel and sank them. */
-  --hover-bg: #f8fafc;
-  --panel-raised: #ffffff;
+  --hover-bg: #f0efed;
+  --panel-raised: #fdfdfc;
   --shadow-pop: 0 10px 30px rgba(15, 23, 42, 0.16);
   /* The platform UI font, best-first. -apple-system/BlinkMacSystemFont resolve
      to San Francisco; Segoe UI on Windows. Inter is kept last-but-one so a
@@ -56,26 +56,125 @@
   --on-primary: #ffffff;
   /* 560.2: the accent as TEXT (links, active tabs, chosen rows). In dark the
      accent itself is only 3.3-4.0:1 on a panel, so text takes this lifted one. */
-  --accent-text: #44546a;
-  --focus-ring: rgba(68, 84, 106, 0.22);
-  --text-placeholder: #64748b;
-  --danger-color: #d02424;
-  --danger-hover: #b01c1c;
-  --danger-strong: #b91c1c;
-  --danger-soft-bg: #fef2f2;
-  --danger-soft-border: #fecaca;
-  --warning-color: #b45309;
+  --accent-text: #2f5d8a;
+  --focus-ring: rgba(47, 93, 138, 0.24);
+  --text-placeholder: #5e6065;
+  --danger-color: #b91c1c;
+  --danger-hover: #991b1b;
+  --danger-strong: #8f1d1d;
+  --danger-soft-bg: #f7d2d0;
+  --danger-soft-border: #ecb4b1;
+  --warning-color: #944509;
   /* -strong is foreground ON --warning-soft-bg, so it cannot be the same
      value as -color: #d97706 on #fef3c7 measures 2.86:1, well under the
      4.5:1 AA minimum for normal text (WCAG SC 1.4.3). #92400e is 6.37:1 and
      still reads as the same amber. Caught by
      internal/server/frontend_accessibility_test.go, not by eye. */
-  --warning-strong: #92400e;
-  --warning-soft-bg: #fef3c7;
-  --warning-soft-border: #fde68a;
-  --success-color: #047857;
-  --success-strong: #065f46;
-  --success-soft-bg: #d1fae5;
+  --warning-strong: #7c3a0c;
+  --warning-soft-bg: #f8e2ad;
+  --warning-soft-border: #e8c97a;
+  --success-color: #04664a;
+  --success-strong: #14532d;
+  --success-soft-bg: #d3eadd;
+
+  /* 667.1: a look's own surfaces and shapes. Soft grey and Ink float the menu
+     as a card and give it line icons; Porcelain and Indigo keep it flat with a
+     bar on the open row. Dark keeps the shapes it always had. */
+  --input-bg: #ffffff;
+  --btn-bg: #fdfdfc;
+  --nav-bg: var(--panel-bg);
+  --nav-gap: 12px;
+  --nav-radius: 18px;
+  --nav-edge: transparent;
+  --nav-shadow: 0 1px 3px rgba(0, 0, 0, 0.06), 0 8px 24px rgba(0, 0, 0, 0.05);
+  --nav-icon: block;
+  --nav-mark: transparent;
+  --nav-active-bg: var(--primary-light);
+  --nav-active-text: var(--accent-text);
+  --header-bg: var(--bg-color);
+  --header-edge: transparent;
+  --search-bg: var(--panel-bg);
+  --card-radius: 15px;
+  --control-radius: 10px;
+  --badge-radius: 20px;
+  --tile-inset: 46px;
+  --tile-2: #484d94;
+  --tile-3: var(--warning-color);
+}
+
+/* 667.1: the other light looks. html carries data-look (theme-boot.js, app.js)
+   and this lists only what differs from Soft grey above. :where() adds no
+   weight, so a client's own accent (shell-identity.js) still wins. */
+:root:where([data-look="ink"]) {
+  --primary-color: #26282b;
+  --primary-hover: #3d4045;
+  --primary-light: #dfe6ed;
+  --bg-color: #e6e6e6;
+  --panel-bg: #fafafa;
+  --surface-subtle: #e9e9e9;
+  --text-main: #1f2022;
+  --text-muted: #56585c;
+  --border-color: #d5d5d5;
+  --border-hover: #b8b8b8;
+  --hover-bg: #f0f0f0;
+  --panel-raised: #fdfdfd;
+  --accent-text: #2a5a8c;
+  --nav-active-bg: var(--primary-color);
+  --nav-active-text: var(--on-primary);
+  --tile-2: var(--accent-text);
+  --tile-3: var(--accent-text);
+}
+
+:root:where([data-look="porcelain"]) {
+  --primary-color: #2f3133;
+  --primary-hover: #45484b;
+  --primary-light: #dedfe0;
+  --bg-color: #eaeaea;
+  --panel-bg: #fafafa;
+  --surface-subtle: #e4e4e4;
+  --text-main: #242424;
+  --text-muted: #595959;
+  --border-color: #d3d3d3;
+  --border-hover: #b7b7b7;
+  --hover-bg: #ebebeb;
+  --panel-raised: #fdfdfd;
+  --accent-text: #3f5266;
+  --focus-ring: rgba(47, 49, 51, 0.22);
+  --nav-bg: #f2f2f2;
+  --nav-active-text: var(--text-main);
+}
+
+:root:where([data-look="indigo"]) {
+  --primary-color: #484d94;
+  --primary-hover: #3b407e;
+  --primary-light: #dddff0;
+  --bg-color: #e7e8ec;
+  --panel-bg: #f8f8fa;
+  --surface-subtle: #dedfe6;
+  --text-main: #262833;
+  --text-muted: #575a69;
+  --border-color: #ccced8;
+  --border-hover: #aeb1c0;
+  --hover-bg: #ebecf2;
+  --panel-raised: #fdfdfe;
+  --accent-text: #484d94;
+  --focus-ring: rgba(72, 77, 148, 0.24);
+  --nav-bg: #eff0f3;
+}
+
+:root:where([data-look="porcelain"], [data-look="indigo"]) {
+  --nav-gap: 0px;
+  --nav-radius: 0;
+  --nav-edge: var(--border-color);
+  --nav-shadow: none;
+  --nav-icon: none;
+  --nav-mark: var(--primary-color);
+  --header-bg: var(--panel-bg);
+  --header-edge: var(--border-color);
+  --search-bg: var(--surface-subtle);
+  --card-radius: 12px;
+  --control-radius: 9px;
+  --tile-inset: 16px;
 }
 
 /* Dark theme tokens (Stage 28.2): the token block above is the single source of colour; this overrides it for explicit Dark and for System + OS dark (the two blocks are kept in sync by hand; explicit Light wins). RULE (28.5): no rule below may use a literal colour for text, background or border; use a token. Exceptions: print-only .receipt / .sticker-label and translucent rgba() scrims. */
@@ -124,6 +223,21 @@
   --success-color: #34d399;
   --success-strong: #6ee7b7;
   --success-soft-bg: #12352c;
+  --input-bg: var(--panel-bg);
+  --btn-bg: transparent;
+  --nav-gap: 0px;
+  --nav-radius: 0;
+  --nav-edge: var(--border-color);
+  --nav-shadow: none;
+  --nav-icon: none;
+  --nav-mark: var(--primary-color);
+  --header-bg: var(--panel-bg);
+  --header-edge: var(--border-color);
+  --search-bg: var(--surface-subtle);
+  --card-radius: 8px;
+  --control-radius: 6px;
+  --badge-radius: 4px;
+  --tile-inset: 16px;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -167,6 +281,21 @@
     --success-color: #34d399;
     --success-strong: #6ee7b7;
     --success-soft-bg: #12352c;
+    --input-bg: var(--panel-bg);
+    --btn-bg: transparent;
+    --nav-gap: 0px;
+    --nav-radius: 0;
+    --nav-edge: var(--border-color);
+    --nav-shadow: none;
+    --nav-icon: none;
+    --nav-mark: var(--primary-color);
+    --header-bg: var(--panel-bg);
+    --header-edge: var(--border-color);
+    --search-bg: var(--surface-subtle);
+    --card-radius: 8px;
+    --control-radius: 6px;
+    --badge-radius: 4px;
+    --tile-inset: 16px;
   }
 }
 
@@ -204,8 +333,11 @@ body {
 /* Sidebar Navigation */
 .sidebar {
   width: var(--sidebar-width);
-  background-color: var(--panel-bg);
-  border-right: 1px solid var(--border-color);
+  margin: var(--nav-gap) 0 var(--nav-gap) var(--nav-gap);
+  background-color: var(--nav-bg);
+  border-right: 1px solid var(--nav-edge);
+  border-radius: var(--nav-radius);
+  box-shadow: var(--nav-shadow);
   display: flex;
   flex-direction: column;
   flex-shrink: 0;
@@ -216,7 +348,7 @@ body {
   transition: width var(--transition-speed) ease;
   position: sticky;
   top: 0;
-  height: 100%;
+  height: calc(100% - 2 * var(--nav-gap));
 }
 
 .sidebar-header {
@@ -225,7 +357,7 @@ body {
   display: flex;
   align-items: center;
   gap: 12px;
-  border-bottom: 1px solid var(--border-color);
+  border-bottom: 1px solid var(--header-edge);
 }
 
 /* Stage 120: the logo */
@@ -322,9 +454,9 @@ body {
 }
 
 .menu-item.active {
-  background-color: var(--primary-light);
-  color: var(--accent-text);
-  border-left-color: var(--primary-color);
+  background-color: var(--nav-active-bg);
+  color: var(--nav-active-text);
+  border-left-color: var(--nav-mark);
   font-weight: 600;
 }
 
@@ -333,6 +465,37 @@ body {
   height: 16px;
   flex-shrink: 0;
 }
+
+/* 667.1: a line icon before each module's name and on Home's tiles, in the
+   looks that have them (--nav-icon). A mask, so it takes the text colour. */
+.sidebar-menu > li > .menu-item::before,
+.home-stats-row > .stat-card::after {
+  content: '';
+  display: var(--nav-icon);
+  flex: none;
+  width: 17px;
+  height: 17px;
+  background-color: currentColor;
+  -webkit-mask: var(--icon) center / 17px no-repeat;
+  mask: var(--icon) center / 17px no-repeat;
+}
+.sidebar-menu > li > .menu-item { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3l9 5-9 5-9-5zM3 12.5l9 5 9-5M3 17l9 5 9-5'/%3E%3C/svg%3E"); }
+#menu-home { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 11l9-8 9 8v10H3z'/%3E%3C/svg%3E"); }
+#module-favourites { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3l3 6 6 1-4.5 4.5 1 6.5-5.5-3-5.5 3 1-6.5L3 10l6-1z'/%3E%3C/svg%3E"); }
+#module-pos, [data-tile="menu-pos-sales-history"] { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 3h16v18l-4-2-4 2-4-2-4 2zM8 8h8M8 12h8'/%3E%3C/svg%3E"); }
+#module-finance { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 21h18M5 21V10M10 21V10M14 21V10M19 21V10M3 10l9-6 9 6z'/%3E%3C/svg%3E"); }
+#module-fulfillment, [data-tile="menu-grn"] { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 7l9-4 9 4v10l-9 4-9-4zM3 7l9 4 9-4M12 11v10'/%3E%3C/svg%3E"); }
+#module-crm { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 12a4 4 0 100-8 4 4 0 000 8zM4 21c0-5 4-7 8-7s8 2 8 7'/%3E%3C/svg%3E"); }
+#module-reports { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 21V11M12 21V4M19 21v-7'/%3E%3C/svg%3E"); }
+#menu-knowledge-center { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 19V5a2 2 0 012-2h14v14H6a2 2 0 000 4h14v-4'/%3E%3C/svg%3E"); }
+#module-procurement, [data-tile="menu-purchase-orders"] { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 4h3l2 11h10l2-8H7M9 20h.1M17 20h.1'/%3E%3C/svg%3E"); }
+#module-inventory, [data-tile="menu-inventory-dashboard"] { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 4h16v5H4zM5 9v11h14V9M10 13h4'/%3E%3C/svg%3E"); }
+#module-wms { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 21V9l9-6 9 6v12M7 21v-8h10v8M7 17h10'/%3E%3C/svg%3E"); }
+#module-hr { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 11a3.5 3.5 0 100-7 3.5 3.5 0 000 7zM2 21c0-5 3-7 7-7s7 2 7 7M16 4.5a3.5 3.5 0 010 6M18.5 14.5c2 1 3.5 3 3.5 6.5'/%3E%3C/svg%3E"); }
+#module-manufacturing { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 21V10l6 4v-4l6 4V4h6v17zM8 17.5h.1M12 17.5h.1M16 17.5h.1'/%3E%3C/svg%3E"); }
+#module-pim { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 12V3h9l9 9-9 9zM7.5 7.5h.1'/%3E%3C/svg%3E"); }
+#module-admin { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 7h16M4 17h16M9 4v6M15 14v6'/%3E%3C/svg%3E"); }
+.home-approvals-card { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 4h16v16H4zM8 12l3 3 5-6'/%3E%3C/svg%3E"); }
 
 .submenu-item {
   display: flex;
@@ -394,7 +557,7 @@ body {
      is close to the hover grey. */
   background-color: color-mix(in srgb, var(--primary-color) 16%, var(--panel-bg));
   color: var(--accent-text);
-  border-left-color: var(--primary-color);
+  border-left-color: var(--nav-mark);
   font-weight: 600;
 }
 .sidebar-menu:has(> .flyout-open) > li:not(.flyout-open) > .menu-item.active:not(:hover) {
@@ -574,6 +737,8 @@ body {
   flex-direction: column;
   gap: 2px;
   z-index: 30;
+  max-height: calc(100vh - 130px); /* a short window scrolls the menu, not off the top */
+  overflow-y: auto;
 }
 
 .account-popover-header {
@@ -629,55 +794,66 @@ body {
   background-color: var(--danger-soft-bg);
 }
 
-/* Theme selector (Stage 28.2) - a light/dark/system segmented control in the
-   account popover. Built from the existing token vocabulary so it themes itself. */
+/* Theme (Stage 28.2, 667.1): a named look per button, its dot the look's own
+   page and accent colours - the only literal colours here, since a button
+   shows a look other than the one on screen. */
 .account-popover-theme {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  padding: 6px 10px 10px;
+  padding: 4px 6px 8px;
   margin-bottom: 4px;
   border-bottom: 1px solid var(--border-color);
 }
 
 .account-popover-theme-label {
+  display: block;
+  padding: 2px 4px 4px;
   font-size: 12px;
   font-weight: 500;
   color: var(--text-muted);
 }
 
-.theme-seg {
-  display: inline-flex;
-  border: 1px solid var(--border-color);
-  border-radius: 7px;
-  overflow: hidden;
-  background: var(--bg-color);
+.theme-list {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2px;
 }
 
-.theme-seg-btn {
-  border: none;
+.theme-pick {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 30px;
+  padding: 5px 6px;
+  border: 1px solid transparent;
+  border-radius: 7px;
   background: transparent;
   font-family: var(--font-family);
-  font-size: 12px;
+  font-size: 13.5px;
   font-weight: 500;
-  color: var(--text-muted);
-  padding: 5px 9px;
-  cursor: pointer;
-  transition: background-color var(--transition-fast) ease, color var(--transition-fast) ease;
-}
-
-.theme-seg-btn + .theme-seg-btn {
-  border-left: 1px solid var(--border-color);
-}
-
-.theme-seg-btn:hover {
   color: var(--text-main);
+  text-align: left;
+  cursor: pointer;
+  transition: background-color var(--transition-fast) ease;
 }
-
-.theme-seg-btn.active {
-  background: var(--primary-color);
-  color: var(--on-primary);
+.theme-pick::before {
+  content: '';
+  flex: none;
+  width: 15px;
+  height: 15px;
+  border: 1px solid var(--border-hover);
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--look-page) 50%, var(--look-ink) 50%);
+}
+.theme-pick[data-theme-choice="soft"] { --look-page: #e8e7e5; --look-ink: #2f5d8a; }
+.theme-pick[data-theme-choice="ink"] { --look-page: #e6e6e6; --look-ink: #26282b; }
+.theme-pick[data-theme-choice="porcelain"] { --look-page: #f2f2f2; --look-ink: #8d9093; }
+.theme-pick[data-theme-choice="indigo"] { --look-page: #e7e8ec; --look-ink: #484d94; }
+.theme-pick[data-theme-choice="dark"] { --look-page: #04070d; --look-ink: #82a2dc; }
+.theme-pick:hover { background-color: var(--hover-bg); }
+.theme-pick[aria-pressed="true"] {
+  border-color: var(--primary-color);
+  background-color: var(--primary-light);
+  color: var(--accent-text);
+  font-weight: 600;
 }
 
 .signout-overlay {
@@ -755,8 +931,8 @@ body {
 /* 157.1: grows and wraps; a fixed height drew row 2 over the page */
 .app-header {
   min-height: 70px;
-  background-color: var(--panel-bg);
-  border-bottom: 1px solid var(--border-color);
+  background-color: var(--header-bg);
+  border-bottom: 1px solid var(--header-edge);
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
@@ -773,17 +949,17 @@ body {
   display: flex;
   align-items: center;
   gap: 8px;
-  background-color: var(--surface-subtle);
+  background-color: var(--search-bg);
   border: 1px solid transparent;
   padding: 8px 16px;
-  border-radius: 6px;
+  border-radius: var(--control-radius);
   width: 300px;
   margin-right: auto;
   transition: background-color var(--transition-fast) ease, border-color var(--transition-fast) ease, box-shadow var(--transition-fast) ease;
 }
 
 .header-search:focus-within {
-  background-color: var(--panel-bg);
+  background-color: var(--input-bg);
   border-color: var(--primary-color);
   box-shadow: 0 0 0 3px var(--focus-ring);
 }
@@ -881,7 +1057,7 @@ body {
   align-items: center;
   gap: 8px;
   padding: 8px 14px;
-  border-radius: 6px;
+  border-radius: var(--control-radius);
   font-family: var(--font-family);
   font-size: 14px;
   font-weight: 550;
@@ -926,7 +1102,7 @@ body {
 }
 
 .btn-outline {
-  background-color: transparent;
+  background-color: var(--btn-bg);
   border-color: var(--border-color);
   color: var(--text-main);
 }
@@ -972,7 +1148,7 @@ body {
 .stat-card {
   background-color: var(--panel-bg);
   border: 1px solid var(--border-color);
-  border-radius: 8px;
+  border-radius: var(--card-radius);
   padding: 14px 16px;
   display: flex;
   flex-direction: column;
@@ -1079,6 +1255,28 @@ body {
 .home-stats-row .stat-card {
   max-width: 280px;
 }
+/* 667.1: the tile's icon in its corner, on a tint of its own. Green stays
+   "paid" and red "wrong", so no tile takes either. */
+.home-stats-row > .stat-card { position: relative; padding-right: var(--tile-inset); --tint: var(--accent-text); }
+.home-stats-row > :is(.home-approvals-card, [data-tile="menu-purchase-orders"]) { --tint: var(--tile-2); }
+.home-stats-row > [data-tile="menu-inventory-dashboard"] { --tint: var(--tile-3); }
+.home-stats-row > .stat-card::before {
+  content: '';
+  display: var(--nav-icon);
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  width: 29px;
+  height: 29px;
+  border-radius: 9px;
+  background-color: color-mix(in srgb, var(--tint) 15%, var(--panel-bg));
+}
+.home-stats-row > .stat-card::after {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  color: var(--tint);
+}
 /* 560.3: five tiles fit one row from a small laptop up, two a row on a phone. */
 .home-stats-row { grid-template-columns: repeat(auto-fit, minmax(min(150px, 100%), 1fr)); }
 
@@ -1086,7 +1284,7 @@ body {
 .table-panel {
   background-color: var(--panel-bg);
   border: 1px solid var(--border-color);
-  border-radius: 8px;
+  border-radius: var(--card-radius);
   box-shadow: var(--shadow-sm);
   overflow: visible;
   display: flex;
@@ -1110,7 +1308,8 @@ body {
   align-items: center;
   gap: 8px;
   border: 1px solid var(--border-color);
-  border-radius: 6px;
+  border-radius: var(--control-radius);
+  background-color: var(--input-bg);
   padding: 8px 12px;
   width: 280px;
   transition: border-color var(--transition-fast) ease, box-shadow var(--transition-fast) ease;
@@ -1260,7 +1459,7 @@ tr:hover td {
   display: inline-flex;
   align-items: center;
   padding: 4px 8px;
-  border-radius: 4px;
+  border-radius: var(--badge-radius);
   font-size: 12px;
   font-weight: 600;
 }
@@ -1441,7 +1640,7 @@ tr:hover td {
    viewport, and these bounds are recomputed from it. */
 .modal-container {
   background-color: var(--panel-bg);
-  border-radius: 8px;
+  border-radius: var(--card-radius);
   box-shadow: var(--shadow-lg);
   width: 100%;
   max-width: min(520px, 100%);
@@ -1574,9 +1773,9 @@ tr:hover td {
   font-family: var(--font-family);
   font-size: 14px;
   padding: 8px 12px;
-  border-radius: 6px;
+  border-radius: var(--control-radius);
   border: 1px solid var(--border-color);
-  background-color: var(--panel-bg);
+  background-color: var(--input-bg);
   color: var(--text-main);
   outline: none;
   transition: border-color var(--transition-fast) ease, box-shadow var(--transition-fast) ease;
@@ -1839,7 +2038,7 @@ pre {
    reason a long form did. */
 .custom-dialog-box {
   background-color: var(--panel-bg);
-  border-radius: 8px;
+  border-radius: var(--card-radius);
   width: 100%;
   max-width: min(480px, 100%);
   display: flex;
@@ -1967,7 +2166,7 @@ pre {
 .login-card {
   background-color: var(--panel-bg);
   border: 1px solid var(--border-color);
-  border-radius: 8px;
+  border-radius: var(--card-radius);
   box-shadow: var(--shadow-lg);
   width: 100%;
   max-width: 360px;
@@ -2095,6 +2294,7 @@ pre {
 
 @media print {
   :root, :root[data-theme] { color-scheme: light; } /* paper is white in either theme */
+  body { background: #ffffff; }
   body > *:not(#sticker-print-area):not(#receipt-print-area):not(#invoice-print-area):not(#bol-print-area) {
     display: none !important;
   }
@@ -2232,7 +2432,7 @@ pre {
   padding: 22px 20px 30px;
   background: var(--panel-bg);
   border: 1px solid var(--border-color);
-  border-radius: 8px;
+  border-radius: var(--card-radius);
   box-shadow: var(--shadow-sm);
 }
 .view-loading-outline > div > span:first-child { height: 12px; }
@@ -2612,13 +2812,14 @@ input[type=number] { -moz-appearance: textfield; appearance: textfield; }
 /* Respect the OS "reduce motion" setting. Everything above is short enough to
    be comfortable, but motion sensitivity is an accessibility need, not a taste
    - and the flyout slide is the one piece here that moves rather than just
-   fades. Durations are near-zero rather than `none` so transitionend/
-   animationend listeners still fire. */
+   fades. An animation is near-zero rather than off, so animationend still
+   fires. A transition is 0s: at 0.01ms every element had one, and the menu
+   icons could stay in the old theme's colour after a switch (667.1). */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
+    transition-duration: 0s !important;
     scroll-behavior: auto !important;
   }
 }
@@ -3233,7 +3434,7 @@ td .setup-hint.visible:not(.setup-hint-missing) { top: auto; bottom: 100%; }
   gap: 12px;
   padding: 12px 14px;
   border: 1px solid var(--warning-soft-border);
-  border-radius: 8px;
+  border-radius: var(--card-radius);
   background-color: var(--warning-soft-bg);
   color: var(--warning-strong);
   font-size: 13.5px;
@@ -3426,6 +3627,8 @@ html[data-boot~="snap"] #login-screen.hidden ~ #app-root.hidden :is(.sidebar > :
     bottom: 0;
     left: 0;
     height: 100%;
+    margin: 0;
+    border-radius: 0;
     max-width: 86vw;
     transform: translateX(-100%);
     /* 560.1: hidden while closed - its shadow lay down the left edge of every
@@ -3487,7 +3690,7 @@ html[data-boot~="snap"] #login-screen.hidden ~ #app-root.hidden :is(.sidebar > :
   .form-input, .form-select, .form-textarea { max-width: 100%; }
 
   /* Touch targets on the controls an operator actually drives on a device. */
-  .btn, .form-input, .form-select { min-height: 44px; }
+  .btn, .form-input, .form-select, .theme-pick { min-height: 44px; }
 }
 
 /* --- WCAG 2.2 SC 1.4.10 Reflow: usable at 320px with no 2D scrolling ------
@@ -3741,7 +3944,7 @@ body:has(#read-only-banner) #busy-strip { bottom: 46px; }
   overflow-y: auto;
   background-color: var(--panel-bg);
   border: 1px solid var(--border-color);
-  border-radius: 8px;
+  border-radius: var(--card-radius);
   box-shadow: var(--shadow-lg);
   padding: 10px 12px;
   z-index: 60;

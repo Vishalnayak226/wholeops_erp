@@ -363,16 +363,19 @@ func grnNotBilledReport(tenantID string, _ map[string]string) ([]map[string]inte
 		return []map[string]interface{}{}, nil
 	}
 	return dayLimitRows(tenantID, `SELECT COALESCE(g.data->>'code', g.id), COALESCE(g.data->>'vendor', ''), public.erp_local_date(g.created_at)::text,
-		(public.erp_today() - public.erp_local_date(g.created_at)), COALESCE(g.data->>'vendor_invoice_no', '')
-		FROM {s}.documents g WHERE g.doctype = 'GRN' AND g.deleted_at IS NULL AND g.status IN ('Posted', 'Completed', 'Received')
+		(public.erp_today() - public.erp_local_date(g.created_at)), COALESCE(g.data->>'vendor_invoice_no', ''), g.id, COALESCE(g.data->>'memo_stock', '')
+		FROM {s}.documents g WHERE g.doctype = 'GRN' AND g.deleted_at IS NULL AND g.status IN (`+grnPostedStatusSQL+`)
 		  AND COALESCE(g.data->>'vendor_bill_id', '') = '' AND g.created_at < NOW() - make_interval(days => $1)
 		  AND NOT EXISTS (SELECT 1 FROM {s}.documents v WHERE v.doctype = 'VendorInvoice' AND v.deleted_at IS NULL AND v.data->>'grn_id' = g.id)
 		ORDER BY g.created_at LIMIT 20001`, []interface{}{n},
 		func(scan func(...interface{}) error) (map[string]interface{}, error) {
-			var grn, vendor, posted, inv string
+			var grn, vendor, posted, inv, id, memo string
 			var days int
-			if err := scan(&grn, &vendor, &posted, &days, &inv); err != nil {
+			if err := scan(&grn, &vendor, &posted, &days, &inv, &id, &memo); err != nil {
 				return nil, err
+			}
+			if isMemoReceipt(tenantID, id, map[string]interface{}{memoReceiptField: memo}) {
+				return nil, nil // memo goods are billed when they sell
 			}
 			return map[string]interface{}{"grn": grn, "vendor": vendor, "posted": posted, "days": days, "vendor_invoice_no": inv}, nil
 		})

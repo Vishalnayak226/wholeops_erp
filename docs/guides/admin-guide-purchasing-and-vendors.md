@@ -99,3 +99,11 @@ A new PO, a B2B invoice and a bill with no PO have a **Like last time** button. 
 - **Approver over a department's budget** (`procurement.over_budget_approver`): a role. Blank means Admin.
 
 **Trading and company figures stay apart (646.5).** Purchase reports have a **Type** filter that starts on trading purchases. Receipts, returns and bills made before 646.3 carry no type, so run the **Company use receipts and bills** heal once (**Settings → Data Healer**). The **Company buying** pages can be ticked one by one for a role under **Settings → Roles**.
+
+#### B.3.13a-7 Assets: tags, counts, GST and the income-tax book (646.10-646.17)
+
+- **Series.** Asset tags use the `FA` series and asset counts the `ACT` series (**Settings → Prefix Configs**).
+- **Stock put to own use (646.11).** A Material Issue with **Use as** *Fixed asset* moves the cost from `1200` Inventory to `1450` Capital Work in Progress; **Capitalise** moves it on to `1400`. Set an approval rule on *MaterialIssue* so nobody approves their own request.
+- **Counts (646.13).** A Store Manager can count but does not see what is expected. With `hr.exit_clearance_required` on, a leaver's final payslip is also held while they still hold assets (`HR-1721`).
+- **GST (646.15).** Eligible GST goes to `1500`. On a sale the output GST goes to `2200`/`2201` or `2202`, as the higher of the tax on the price and the credit taken less 5% for each quarter or part of one. An asset scrapped or written off for nothing may need its credit reversed under section 17(5)(h): ask your accountant.
+- **Income-tax book (646.17).** **Settings → Assets → Income-tax rates** maps each asset category to a rate, for example `Computers=40, Chairs=10 Furniture, Tables=10 Furniture`; categories with the same class and rate are one block. **Income-tax opening values** takes each block's value on a 1 April, for example `2026-04-01, Furniture 10=250000`. Both are used only by the **Income-tax depreciation** report.

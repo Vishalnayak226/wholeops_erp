@@ -103,6 +103,7 @@ func detectDuplicateVendorInvoice(schema string, now time.Time, rule SecurityDet
 			SELECT data->>'vendor' AS vendor, data->>'vendor_invoice_no' AS num, created_at
 			FROM %[1]s.documents
 			WHERE doctype = 'GRN' AND deleted_at IS NULL AND status <> 'Cancelled' AND created_at > %[2]s
+			  AND COALESCE(data->>'bill_shared', '') <> 'Yes' -- 646.10: one bill over several receipts
 			UNION ALL
 			SELECT data->>'vendor_id', data->>'invoice_number', created_at
 			FROM %[1]s.documents

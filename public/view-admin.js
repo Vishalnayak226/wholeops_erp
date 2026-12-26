@@ -170,7 +170,7 @@ const SERIES_TRANSACTION_NAMES = {
   CA: 'Customer advance', AVR: 'Advance refund voucher', POSBILL: 'POS bill', EXP: 'Expense claim', PRO: 'Production order',
   ATT: 'Attendance', LV: 'Leave', LOAN: 'Employee loan', GRV: 'Grievance', MI: 'Material issue', MR: 'Material receipt',
   DC: 'Delivery challan', JO: 'Job work out', JR: 'Job work return', CV: 'Store credit voucher', DMG: 'Damage', ADJ: 'Stock adjustment',
-  AST: 'Asset', SM: 'Stock location move', TKT: 'Service ticket', OB: 'OMS bill', MAN: 'Manifest', PK: 'Shipping package'
+  AST: 'Asset', ACT: 'Asset count', FA: 'Asset tag', SM: 'Stock location move', TKT: 'Service ticket', OB: 'OMS bill', MAN: 'Manifest', PK: 'Shipping package'
 };
 // Stage 117.2: a series named after a record type reads as that record's
 // plain name - "Design", not "ProductFamily". Others fall back to the record
@@ -195,7 +195,7 @@ const SERIES_GROUPS = {
   POS: ['POSBILL'],
   Inventory: ['TO', 'TI', 'PI', 'GP', 'ADJ', 'DMG', 'KIT', 'MI', 'MR', 'CE', 'SM'],
   Manufacturing: ['PRO', 'JO', 'JR', 'BackflushRule'],
-  Finance: ['JV', 'AST', 'CostCenter'],
+  Finance: ['JV', 'AST', 'ACT', 'FA', 'CostCenter'],
   HR: ['ATT', 'LV', 'LOAN', 'GRV', 'EXP', 'Payslip', 'Employee'],
   'Products & barcodes': ['ProductFamily', 'Item', 'ItemName', 'Category', 'ProductType', 'MRPRule', 'Brand', 'ItemAttribute', 'PIMBarcodeSeq', 'PIMDatedBarcodeSeq', 'PieceCode']
 };

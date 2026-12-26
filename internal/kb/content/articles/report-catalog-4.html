@@ -1,7 +1,7 @@
 <h1 id="report-catalog-part-4">Report catalog (part 4)</h1>
-<p>This page continues the <a href="/help/report-catalog">report catalog</a>, which lists every category and explains how to run a report. It holds <strong>88</strong> reports, from OMS to Procurement.</p>
+<p>This page continues the <a href="/help/report-catalog">report catalog</a>, which lists every category and explains how to run a report. It holds <strong>89</strong> reports, from OMS to Procurement.</p>
 <h2 id="contents">Contents</h2>
-<ul><li><a href="#oms">OMS</a> - 27 reports</li><li><a href="#pim">PIM</a> - 9 reports</li><li><a href="#pim-pims">PIM / PIMS</a> - 16 reports</li><li><a href="#procurement">Procurement</a> - 36 reports</li></ul>
+<ul><li><a href="#oms">OMS</a> - 27 reports</li><li><a href="#pim">PIM</a> - 9 reports</li><li><a href="#pim-pims">PIM / PIMS</a> - 16 reports</li><li><a href="#procurement">Procurement</a> - 37 reports</li></ul>
 <h2 id="oms">OMS</h2>
 <h3 id="r6023-atp-promise-inventory-report">R6023 ATP / Promise Inventory Report</h3>
 <p><strong>Report id:</strong> <code>cat-atp-promise-inventory-report</code></p>
@@ -410,7 +410,7 @@
 <p><strong>Report id:</strong> <code>grni</code></p>
 <p><strong>Parameters:</strong></p>
 <ul><li><strong>From</strong> (<code>from</code>) - date, optional</li><li><strong>To</strong> (<code>to</code>) - date, optional</li></ul>
-<p><strong>Columns:</strong> Goods receipt · Date · Vendor · Store · Accepted value · Invoiced · Not invoiced · Price difference · Vendor invoices · AP hold</p>
+<p><strong>Columns:</strong> Goods receipt · Date · Vendor · Store · Type · Accepted value · Invoiced · Not invoiced · Price difference · Vendor invoices · AP hold</p>
 <p><strong>Drill-down:</strong> no.</p>
 <h3 id="r2033-invoice-vs-grn-differences">R2033 Invoice vs GRN Differences</h3>
 <p><strong>Report id:</strong> <code>grn-invoice-differences</code></p>
@@ -475,6 +475,12 @@
 <ul><li><strong>From</strong> (<code>from</code>) - date, optional</li><li><strong>To</strong> (<code>to</code>) - date, optional</li><li><strong>Vendor (blank = all)</strong> (<code>vendor</code>) - text, optional</li><li><strong>Type</strong> (<code>po_kind</code>) - select, optional, one of: Trading,Company use,All</li></ul>
 <p><strong>Columns:</strong> What · Reason code · Reason · Vendor · Documents · Qty</p>
 <p><strong>Drill-down:</strong> no.</p>
+<h3 id="r2070-sold-before-the-bill-was-due">R2070 Sold before the bill was due</h3>
+<p><strong>Report id:</strong> <code>sold-before-due</code></p>
+<p><strong>Parameters:</strong></p>
+<ul><li><strong>Received from (blank: 180 days)</strong> (<code>from</code>) - date, optional</li><li><strong>Received to</strong> (<code>to</code>) - date, optional</li><li><strong>Vendor</strong> (<code>vendor</code>) - text, optional</li><li><strong>Store</strong> (<code>location</code>) - text, optional</li><li><strong>Check (optional)</strong> (<code>check</code>) - select, optional, one of: Overdue, not sold,Due soon, not sold,Paid before it sold,Selling,Paid for by sales</li><li><strong>Due soon (days)</strong> (<code>days</code>) - text, optional</li></ul>
+<p><strong>Columns:</strong> Receipt · Received · Vendor · Store · Units · Cost <em>(sensitive)</em> · Units sold · Sold % · Sales without GST <em>(sensitive)</em> · Still to earn <em>(sensitive)</em> · Bill · Due · Payment · Check · Traced</p>
+<p><strong>Drill-down:</strong> yes - a row&#39;s <strong>View Details</strong> opens the transactions behind it.</p>
 <h3 id="r2044-vendor-ledger">R2044 Vendor Ledger</h3>
 <p><strong>Report id:</strong> <code>vendor-ledger</code></p>
 <p><strong>Parameters:</strong></p>

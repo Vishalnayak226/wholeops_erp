@@ -371,7 +371,7 @@ dockQueue();
 // or HSN number is neither. The table carries the column numbers (data-num)
 // and shell-steady.css aligns them, so rows added later need no work.
 // ---------------------------------------------------------------------------
-const FIGURE_HEAD = /\b(amount|amt|total|value|debit|credit|balance|price|rate|cost|gross|net|paid|payable|receivable|taxable|tax|cgst|sgst|igst|cess|discount|deductions?|mrp|qty|quantity|units?|pcs|pieces|stock|on hand|reserved|available|received|ordered|accepted|rejected|spend|due|outstanding|limit|budget|actual|variance|salary|commission|points|lines|items|count|bills|days|free|opening|closing|in|out)\b/i;
+const FIGURE_HEAD = /\b(amount|amt|total|value|debit|credit|balance|price|rate|cost|gross|net|paid|payable|receivable|taxable|tax|cgst|sgst|igst|cess|discount|deductions?|mrp|qty|quantity|units?|pcs|pieces|stock|on hand|reserved|available|received|ordered|accepted|rejected|spend|due|outstanding|limit|budget|actual|variance|salary|commission|points|lines|items|count|bills|days|hours?|mins|free|opening|closing|in|out)\b/i;
 const FIGURE_NOT = /\b(no|number|code|id|phone|mobile|pin|pincode|hsn|sac|barcode|year|date|status|type|name|by|on)\b|no\./i;
 const FIGURE = /^[₹$€£]?\s?[(−-]?[₹$€£]?\s?\d[\d,]*(\.\d+)?\)?\s?(%|cr|dr)?$/i;
 

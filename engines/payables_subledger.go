@@ -66,6 +66,12 @@ func pgTextArray(ids []string) string {
 // that have cleared to exactly zero are dropped; an over-cleared receipt stays
 // in, negative, because the ledger carries it.
 func payablesOpenItems(q queryRower, schema string, cut time.Time) ([]PayableOpenItem, error) {
+	return payablesItems(q, schema, cut, false)
+}
+
+// payablesItems is payablesOpenItems, with the fully cleared items too when
+// settled is set (647.2 asks which receipts are paid).
+func payablesItems(q queryRower, schema string, cut time.Time, settled bool) ([]PayableOpenItem, error) {
 	var cutArg interface{}
 	if !cut.IsZero() {
 		cutArg = cut
@@ -192,7 +198,7 @@ func payablesOpenItems(q queryRower, schema string, cut time.Time) ([]PayableOpe
 	for _, key := range order {
 		it := items[key]
 		it.Outstanding = it.Received - it.Cleared
-		if it.Outstanding == 0 {
+		if it.Outstanding == 0 && !settled {
 			continue
 		}
 		ageFrom := it.ReceivedOn

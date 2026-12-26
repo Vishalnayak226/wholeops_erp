@@ -18,8 +18,6 @@ engines/ai_access_stage148_37.go SubmitAssistantDraft 4
 engines/api_access_extras.go deleteKeyWebhook 1
 engines/approval_reminders.go RunApprovalReminders 1
 engines/asset_adjustment.go AdjustAsset 1
-engines/asset_depreciation.go DisposeAssetWithProceeds 1
-engines/assets.go CapitalizeAssetWithLife 1
 engines/b2b_pricing.go ApplyPriceListEndings 1
 engines/b2b_pricing.go flagOpenLinesForPriceChange 2
 engines/bank_reconciliation_workbench.go patchBankLine 1
@@ -193,8 +191,6 @@ engines/marketplace.go evaluateOrderShipmentClosure 1
 engines/master_merge.go RequestMasterMerge 1
 engines/master_merge.go executeMasterMerge 1
 engines/master_recode.go recodeInSchemaTx 1
-engines/material_issue.go IssueMaterial 1
-engines/material_issue.go ReturnMaterial 1
 engines/moving_cost.go ReverseVendorBillDifference 1
 engines/moving_cost.go raisePieceCostsTx 2
 engines/notes.go PostCreditNote 1

@@ -68,6 +68,7 @@ var routesWithoutARecordRight = map[string]string{
 	"POST /api/v1/integration/shopify/order":                     "the sender's signature",
 	"POST /api/v1/integration/shopify/product/map":               "the sender's signature",
 	"POST /api/v1/logs/browser-error":                            "a browser's error line",
+	"POST /api/v1/unusual-values/answer":                         "only the person who was asked, once",
 	"/api/v1/debug/panic":                                        "registered only outside production",
 }
 

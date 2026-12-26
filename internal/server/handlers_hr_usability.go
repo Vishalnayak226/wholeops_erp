@@ -5,6 +5,7 @@ package server
 import (
 	"encoding/json"
 	"net/http"
+	"strconv"
 	"time"
 	"wholeops_erp/engines"
 )
@@ -32,7 +33,8 @@ func handleLeaveBalance(w http.ResponseWriter, r *http.Request) {
 // Stage 55.16: GET /api/v1/assets/{id}/lifecycle - one asset's source,
 // schedule, GL lines and transfers.
 func handleAssetLifecycle(w http.ResponseWriter, r *http.Request) {
-	lc, err := engines.GetAssetLifecycle(r.Header.Get("Resolved-Tenant-ID"), r.PathValue("id"))
+	cost, _ := strconv.ParseFloat(r.URL.Query().Get("cost"), 64) // blank: the cost on the asset
+	lc, err := engines.GetAssetLifecycleAt(r.Header.Get("Resolved-Tenant-ID"), r.PathValue("id"), cost)
 	if err != nil {
 		writeEngineError(w, r, err, http.StatusNotFound)
 		return

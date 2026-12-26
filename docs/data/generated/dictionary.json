@@ -17592,6 +17592,90 @@
       "number": "R5180"
     },
     {
+      "id": "advice-score",
+      "label": "Advice score",
+      "category": "Admin",
+      "module_key": "reports",
+      "columns": [
+        {
+          "key": "advice",
+          "label": "Advice",
+          "sensitive": false
+        },
+        {
+          "key": "shown",
+          "label": "Shown",
+          "sensitive": false,
+          "total": true
+        },
+        {
+          "key": "waiting",
+          "label": "Waiting",
+          "sensitive": false,
+          "total": true
+        },
+        {
+          "key": "taken",
+          "label": "Taken",
+          "sensitive": false,
+          "total": true
+        },
+        {
+          "key": "ignored",
+          "label": "Ignored",
+          "sensitive": false,
+          "total": true
+        },
+        {
+          "key": "right",
+          "label": "Right",
+          "sensitive": false,
+          "total": true
+        },
+        {
+          "key": "wrong",
+          "label": "Wrong",
+          "sensitive": false,
+          "total": true
+        },
+        {
+          "key": "early",
+          "label": "Too early",
+          "sensitive": false,
+          "total": true
+        },
+        {
+          "key": "right_pct",
+          "label": "Right %",
+          "sensitive": false
+        },
+        {
+          "key": "less",
+          "label": "Shown less",
+          "sensitive": false
+        }
+      ],
+      "params": [
+        {
+          "key": "from",
+          "label": "Shown from (blank: last 180 days)",
+          "type": "date",
+          "required": false
+        },
+        {
+          "key": "to",
+          "label": "To",
+          "type": "date",
+          "required": false
+        }
+      ],
+      "has_drill_down": true,
+      "has_control_totals": false,
+      "question": "Is the ERP's advice taken, and is it right?",
+      "description": "Reorders, transfers, markdowns, repeated corrections and save warnings: how many were shown, taken and ignored, and how many turned out right.",
+      "number": "R9070"
+    },
+    {
       "id": "own-approval-decisions",
       "label": "Own approval decisions",
       "category": "Admin",
@@ -17655,6 +17739,530 @@
       "has_drill_down": false,
       "has_control_totals": false,
       "number": "R9062"
+    },
+    {
+      "id": "asset-roll-forward",
+      "label": "Fixed asset roll-forward",
+      "category": "Finance",
+      "module_key": "finance",
+      "columns": [
+        {
+          "key": "category",
+          "label": "Category",
+          "sensitive": false
+        },
+        {
+          "key": "opening",
+          "label": "Opening cost",
+          "sensitive": true,
+          "total": true
+        },
+        {
+          "key": "bought",
+          "label": "Bought",
+          "sensitive": true,
+          "total": true
+        },
+        {
+          "key": "from_cwip",
+          "label": "From work in progress",
+          "sensitive": true,
+          "total": true
+        },
+        {
+          "key": "revalued",
+          "label": "Revalued",
+          "sensitive": true,
+          "total": true
+        },
+        {
+          "key": "disposed",
+          "label": "Disposed",
+          "sensitive": true,
+          "total": true
+        },
+        {
+          "key": "other",
+          "label": "Other",
+          "sensitive": true,
+          "total": true
+        },
+        {
+          "key": "closing",
+          "label": "Closing cost",
+          "sensitive": true,
+          "total": true
+        },
+        {
+          "key": "dep_opening",
+          "label": "Opening depreciation",
+          "sensitive": true,
+          "total": true
+        },
+        {
+          "key": "dep_charge",
+          "label": "Charge",
+          "sensitive": true,
+          "total": true
+        },
+        {
+          "key": "dep_impaired",
+          "label": "Impaired",
+          "sensitive": true,
+          "total": true
+        },
+        {
+          "key": "dep_disposed",
+          "label": "Off on disposal",
+          "sensitive": true,
+          "total": true
+        },
+        {
+          "key": "dep_other",
+          "label": "Other depreciation",
+          "sensitive": true,
+          "total": true
+        },
+        {
+          "key": "dep_closing",
+          "label": "Closing depreciation",
+          "sensitive": true,
+          "total": true
+        },
+        {
+          "key": "net",
+          "label": "Net block",
+          "sensitive": true,
+          "total": true
+        },
+        {
+          "key": "register_gap",
+          "label": "Register less ledger",
+          "sensitive": true,
+          "total": true
+        }
+      ],
+      "params": [
+        {
+          "key": "from",
+          "label": "From",
+          "type": "date",
+          "required": false
+        },
+        {
+          "key": "to",
+          "label": "To",
+          "type": "date",
+          "required": false
+        }
+      ],
+      "has_drill_down": true,
+      "has_control_totals": false,
+      "question": "How did our assets get from the opening to the closing balance?",
+      "description": "By category: opening, additions, revaluation, disposals and closing, for cost and for depreciation, tied to accounts 1400 and 1410.",
+      "number": "R5182"
+    },
+    {
+      "id": "cwip-ageing",
+      "label": "Capital work in progress by age",
+      "category": "Finance",
+      "module_key": "finance",
+      "columns": [
+        {
+          "key": "asset",
+          "label": "Asset",
+          "sensitive": false,
+          "type": "doclink"
+        },
+        {
+          "key": "category",
+          "label": "Category",
+          "sensitive": false
+        },
+        {
+          "key": "department",
+          "label": "Department",
+          "sensitive": false
+        },
+        {
+          "key": "status",
+          "label": "Status",
+          "sensitive": false
+        },
+        {
+          "key": "since",
+          "label": "Since",
+          "sensitive": false
+        },
+        {
+          "key": "days",
+          "label": "Days",
+          "sensitive": false
+        },
+        {
+          "key": "opening",
+          "label": "Opening",
+          "sensitive": true,
+          "total": true
+        },
+        {
+          "key": "added",
+          "label": "Added",
+          "sensitive": true,
+          "total": true
+        },
+        {
+          "key": "capitalised",
+          "label": "Capitalised",
+          "sensitive": true,
+          "total": true
+        },
+        {
+          "key": "closing",
+          "label": "Closing",
+          "sensitive": true,
+          "total": true
+        },
+        {
+          "key": "under_1",
+          "label": "Under 1 year",
+          "sensitive": true,
+          "total": true
+        },
+        {
+          "key": "y1_2",
+          "label": "1-2 years",
+          "sensitive": true,
+          "total": true
+        },
+        {
+          "key": "y2_3",
+          "label": "2-3 years",
+          "sensitive": true,
+          "total": true
+        },
+        {
+          "key": "over_3",
+          "label": "Over 3 years",
+          "sensitive": true,
+          "total": true
+        },
+        {
+          "key": "budget",
+          "label": "Budget",
+          "sensitive": true,
+          "total": true
+        },
+        {
+          "key": "over_budget",
+          "label": "Over budget",
+          "sensitive": true,
+          "total": true
+        }
+      ],
+      "params": [
+        {
+          "key": "from",
+          "label": "From",
+          "type": "date",
+          "required": false
+        },
+        {
+          "key": "to",
+          "label": "To",
+          "type": "date",
+          "required": false
+        },
+        {
+          "key": "department",
+          "label": "Department",
+          "type": "link",
+          "options": "Department",
+          "required": false
+        }
+      ],
+      "has_drill_down": false,
+      "has_control_totals": false,
+      "question": "What has not been capitalised yet, and how old is it?",
+      "description": "Each asset in progress: opening, added, capitalised and closing, with the closing cost by age, tied to account 1450.",
+      "number": "R5183"
+    },
+    {
+      "id": "grni-by-type",
+      "label": "Goods received not billed by type",
+      "category": "Finance",
+      "module_key": "finance",
+      "columns": [
+        {
+          "key": "type",
+          "label": "Type",
+          "sensitive": false
+        },
+        {
+          "key": "receipts",
+          "label": "Receipts",
+          "sensitive": false,
+          "total": true
+        },
+        {
+          "key": "d30",
+          "label": "0-30 days",
+          "sensitive": true,
+          "total": true
+        },
+        {
+          "key": "d60",
+          "label": "31-60",
+          "sensitive": true,
+          "total": true
+        },
+        {
+          "key": "d90",
+          "label": "61-90",
+          "sensitive": true,
+          "total": true
+        },
+        {
+          "key": "older",
+          "label": "Over 90",
+          "sensitive": true,
+          "total": true
+        },
+        {
+          "key": "open",
+          "label": "Not billed",
+          "sensitive": true,
+          "total": true
+        },
+        {
+          "key": "oldest",
+          "label": "Oldest",
+          "sensitive": false
+        },
+        {
+          "key": "assets",
+          "label": "Assets to capitalise",
+          "sensitive": true,
+          "total": true
+        }
+      ],
+      "params": [
+        {
+          "key": "as_on",
+          "label": "As on",
+          "type": "date",
+          "required": false
+        }
+      ],
+      "has_drill_down": true,
+      "has_control_totals": false,
+      "question": "What have we received, for sale or for ourselves, and not been billed for?",
+      "description": "Open receipts by what they were bought for and by age, tied to account 2120. Assets received and not capitalised are not in the ledger yet, so they show beside it.",
+      "number": "R5184"
+    },
+    {
+      "id": "low-value-assets",
+      "label": "Low-value assets written off",
+      "category": "Finance",
+      "module_key": "finance",
+      "columns": [
+        {
+          "key": "asset",
+          "label": "Asset",
+          "sensitive": false,
+          "type": "doclink"
+        },
+        {
+          "key": "tag_no",
+          "label": "Tag",
+          "sensitive": false
+        },
+        {
+          "key": "name",
+          "label": "Item",
+          "sensitive": false
+        },
+        {
+          "key": "category",
+          "label": "Category",
+          "sensitive": false
+        },
+        {
+          "key": "department",
+          "label": "Department",
+          "sensitive": false
+        },
+        {
+          "key": "custodian",
+          "label": "Custodian",
+          "sensitive": false
+        },
+        {
+          "key": "location",
+          "label": "Store",
+          "sensitive": false
+        },
+        {
+          "key": "date",
+          "label": "Capitalised",
+          "sensitive": false
+        },
+        {
+          "key": "cost",
+          "label": "Cost",
+          "sensitive": true,
+          "total": true
+        },
+        {
+          "key": "written_off",
+          "label": "Written off",
+          "sensitive": true,
+          "total": true
+        },
+        {
+          "key": "to_write_off",
+          "label": "Still to write off",
+          "sensitive": true,
+          "total": true
+        },
+        {
+          "key": "vendor",
+          "label": "Vendor",
+          "sensitive": false
+        },
+        {
+          "key": "po",
+          "label": "PO",
+          "sensitive": false
+        },
+        {
+          "key": "status",
+          "label": "Status",
+          "sensitive": false
+        }
+      ],
+      "params": [
+        {
+          "key": "from",
+          "label": "From",
+          "type": "date",
+          "required": false
+        },
+        {
+          "key": "to",
+          "label": "To",
+          "type": "date",
+          "required": false
+        },
+        {
+          "key": "department",
+          "label": "Department",
+          "type": "link",
+          "options": "Department",
+          "required": false
+        }
+      ],
+      "has_drill_down": false,
+      "has_control_totals": false,
+      "question": "Which small assets did we expense, and who has them?",
+      "description": "Assets under the low-value limit: fully depreciated in their first month, still held and still counted.",
+      "number": "R5185"
+    },
+    {
+      "id": "income-tax-depreciation",
+      "label": "Income-tax depreciation",
+      "category": "Finance",
+      "module_key": "finance",
+      "columns": [
+        {
+          "key": "block",
+          "label": "Block",
+          "sensitive": false
+        },
+        {
+          "key": "year",
+          "label": "Year",
+          "sensitive": false
+        },
+        {
+          "key": "rate",
+          "label": "Rate %",
+          "sensitive": false
+        },
+        {
+          "key": "opening",
+          "label": "Opening",
+          "sensitive": true,
+          "total": true
+        },
+        {
+          "key": "added",
+          "label": "Added, 180 days or more",
+          "sensitive": true,
+          "total": true
+        },
+        {
+          "key": "added_late",
+          "label": "Added, under 180 days",
+          "sensitive": true,
+          "total": true
+        },
+        {
+          "key": "received",
+          "label": "Sold for",
+          "sensitive": true,
+          "total": true
+        },
+        {
+          "key": "depreciation",
+          "label": "Depreciation",
+          "sensitive": true,
+          "total": true
+        },
+        {
+          "key": "closing",
+          "label": "Closing",
+          "sensitive": true,
+          "total": true
+        },
+        {
+          "key": "gain",
+          "label": "Short-term gain",
+          "sensitive": true,
+          "total": true
+        },
+        {
+          "key": "loss",
+          "label": "Short-term loss",
+          "sensitive": true,
+          "total": true
+        },
+        {
+          "key": "book_net",
+          "label": "Companies Act net",
+          "sensitive": true,
+          "total": true
+        },
+        {
+          "key": "difference",
+          "label": "Books less tax",
+          "sensitive": true,
+          "total": true
+        }
+      ],
+      "params": [
+        {
+          "key": "as_on",
+          "label": "Year of",
+          "type": "date",
+          "required": false
+        }
+      ],
+      "has_drill_down": true,
+      "has_control_totals": false,
+      "question": "What depreciation does the Income-tax Act allow this year?",
+      "description": "Each block for the year to 31 March: opening, additions, money received, depreciation and closing, beside the Companies Act net block. Nothing is posted.",
+      "number": "R5186"
     },
     {
       "id": "audit-trail",
@@ -24602,6 +25210,11 @@
           "sensitive": false
         },
         {
+          "key": "use",
+          "label": "Use",
+          "sensitive": false
+        },
+        {
           "key": "status",
           "label": "Status",
           "sensitive": false
@@ -27275,6 +27888,11 @@
           "sensitive": false
         },
         {
+          "key": "type",
+          "label": "Type",
+          "sensitive": false
+        },
+        {
           "key": "accepted_value",
           "label": "Accepted value",
           "sensitive": false
@@ -27666,6 +28284,146 @@
       "number": "R5072"
     },
     {
+      "id": "why-sales-changed",
+      "label": "Why sales changed",
+      "category": "Sales",
+      "module_key": "sales",
+      "columns": [
+        {
+          "key": "store",
+          "label": "Store",
+          "sensitive": false
+        },
+        {
+          "key": "category",
+          "label": "Category",
+          "sensitive": false
+        },
+        {
+          "key": "before",
+          "label": "Sales before",
+          "sensitive": false,
+          "total": true
+        },
+        {
+          "key": "now",
+          "label": "Sales now",
+          "sensitive": false,
+          "total": true
+        },
+        {
+          "key": "change",
+          "label": "Change",
+          "sensitive": false,
+          "total": true
+        },
+        {
+          "key": "change_pct",
+          "label": "Change %",
+          "sensitive": false
+        },
+        {
+          "key": "main",
+          "label": "Main reason",
+          "sensitive": false
+        },
+        {
+          "key": "bills",
+          "label": "Bills",
+          "sensitive": false,
+          "total": true
+        },
+        {
+          "key": "units",
+          "label": "Units a bill",
+          "sensitive": false,
+          "total": true
+        },
+        {
+          "key": "price",
+          "label": "Price",
+          "sensitive": false,
+          "total": true
+        },
+        {
+          "key": "mix",
+          "label": "Items sold",
+          "sensitive": false,
+          "total": true
+        },
+        {
+          "key": "discount",
+          "label": "Discount",
+          "sensitive": false,
+          "total": true
+        },
+        {
+          "key": "returns",
+          "label": "Returns",
+          "sensitive": false,
+          "total": true
+        },
+        {
+          "key": "bills_before",
+          "label": "Bills before",
+          "sensitive": false,
+          "total": true
+        },
+        {
+          "key": "bills_now",
+          "label": "Bills now",
+          "sensitive": false,
+          "total": true
+        },
+        {
+          "key": "asked",
+          "label": "Asked, not in stock",
+          "sensitive": false,
+          "total": true
+        }
+      ],
+      "params": [
+        {
+          "key": "from",
+          "label": "From (blank: last 7 days)",
+          "type": "date",
+          "required": false
+        },
+        {
+          "key": "to",
+          "label": "To (blank: yesterday)",
+          "type": "date",
+          "required": false
+        },
+        {
+          "key": "compare",
+          "label": "Against",
+          "type": "select",
+          "options": "Previous period,Same days last year",
+          "required": false
+        },
+        {
+          "key": "show",
+          "label": "Show",
+          "type": "select",
+          "options": "Stores,Categories",
+          "required": false
+        },
+        {
+          "key": "location",
+          "label": "Store",
+          "type": "text",
+          "required": false,
+          "multi": true
+        }
+      ],
+      "has_drill_down": true,
+      "has_control_totals": false,
+      "question": "Why did sales go up or down?",
+      "description": "Each store's till sales against an earlier period, with the change split into bills, units a bill, price, items sold, discount and returns. The parts add up to the change.",
+      "number": "R1038"
+    },
+    {
       "id": "store-sales-vs-usual",
       "label": "Store sales vs the usual weekday",
       "category": "Sales",
@@ -27733,6 +28491,110 @@
       "has_drill_down": false,
       "has_control_totals": false,
       "number": "R1037"
+    },
+    {
+      "id": "till-patterns",
+      "label": "Till patterns",
+      "category": "Sales",
+      "module_key": "sales",
+      "columns": [
+        {
+          "key": "pattern",
+          "label": "Pattern",
+          "sensitive": false
+        },
+        {
+          "key": "store",
+          "label": "Store",
+          "sensitive": false
+        },
+        {
+          "key": "cashier",
+          "label": "Cashier",
+          "sensitive": false
+        },
+        {
+          "key": "count",
+          "label": "Count",
+          "sensitive": false
+        },
+        {
+          "key": "of",
+          "label": "Out of",
+          "sensitive": false
+        },
+        {
+          "key": "rate",
+          "label": "Per 100",
+          "sensitive": false
+        },
+        {
+          "key": "others",
+          "label": "Others per 100",
+          "sensitive": false
+        },
+        {
+          "key": "against",
+          "label": "Compared with",
+          "sensitive": false
+        },
+        {
+          "key": "weeks",
+          "label": "Weeks seen",
+          "sensitive": false
+        },
+        {
+          "key": "value",
+          "label": "Value",
+          "sensitive": false,
+          "total": true
+        },
+        {
+          "key": "note",
+          "label": "Note",
+          "sensitive": false
+        }
+      ],
+      "params": [
+        {
+          "key": "from",
+          "label": "From (blank: last 8 weeks)",
+          "type": "date",
+          "required": false
+        },
+        {
+          "key": "to",
+          "label": "To (blank: yesterday)",
+          "type": "date",
+          "required": false
+        },
+        {
+          "key": "show",
+          "label": "Show",
+          "type": "select",
+          "options": "Look at these bills,Everyone",
+          "required": false
+        },
+        {
+          "key": "check",
+          "label": "Check (optional)",
+          "type": "select",
+          "options": "Cancelled bills,Returns,Manual discounts,Price changes,Drawer differences",
+          "required": false
+        },
+        {
+          "key": "location",
+          "label": "Store",
+          "type": "text",
+          "required": false,
+          "multi": true
+        }
+      ],
+      "has_drill_down": true,
+      "has_control_totals": false,
+      "question": "Which till bills should a manager look at?",
+      "description": "Cancelled bills, returns, manual discounts, price changes and drawer differences for each cashier, against the other cashiers over the same weeks.",
+      "number": "R1039"
     },
     {
       "id": "print-template-coverage",
@@ -28471,6 +29333,140 @@
       "number": "R2062"
     },
     {
+      "id": "sold-before-due",
+      "label": "Sold before the bill was due",
+      "category": "Procurement",
+      "module_key": "procurement",
+      "columns": [
+        {
+          "key": "grn",
+          "label": "Receipt",
+          "sensitive": false,
+          "type": "doclink"
+        },
+        {
+          "key": "date",
+          "label": "Received",
+          "sensitive": false
+        },
+        {
+          "key": "vendor",
+          "label": "Vendor",
+          "sensitive": false
+        },
+        {
+          "key": "store",
+          "label": "Store",
+          "sensitive": false
+        },
+        {
+          "key": "qty",
+          "label": "Units",
+          "sensitive": false,
+          "total": true
+        },
+        {
+          "key": "cost",
+          "label": "Cost",
+          "sensitive": true,
+          "total": true
+        },
+        {
+          "key": "sold",
+          "label": "Units sold",
+          "sensitive": false,
+          "total": true
+        },
+        {
+          "key": "sold_pct",
+          "label": "Sold %",
+          "sensitive": false
+        },
+        {
+          "key": "sales",
+          "label": "Sales without GST",
+          "sensitive": true,
+          "total": true
+        },
+        {
+          "key": "to_recover",
+          "label": "Still to earn",
+          "sensitive": true,
+          "total": true
+        },
+        {
+          "key": "bill",
+          "label": "Bill",
+          "sensitive": false
+        },
+        {
+          "key": "due",
+          "label": "Due",
+          "sensitive": false
+        },
+        {
+          "key": "paid",
+          "label": "Payment",
+          "sensitive": false
+        },
+        {
+          "key": "check",
+          "label": "Check",
+          "sensitive": false
+        },
+        {
+          "key": "traced",
+          "label": "Traced",
+          "sensitive": false
+        }
+      ],
+      "params": [
+        {
+          "key": "from",
+          "label": "Received from (blank: 180 days)",
+          "type": "date",
+          "required": false
+        },
+        {
+          "key": "to",
+          "label": "Received to",
+          "type": "date",
+          "required": false
+        },
+        {
+          "key": "vendor",
+          "label": "Vendor",
+          "type": "text",
+          "required": false
+        },
+        {
+          "key": "location",
+          "label": "Store",
+          "type": "text",
+          "required": false,
+          "multi": true
+        },
+        {
+          "key": "check",
+          "label": "Check (optional)",
+          "type": "select",
+          "options": "Overdue, not sold,Due soon, not sold,Paid before it sold,Selling,Paid for by sales",
+          "required": false
+        },
+        {
+          "key": "days",
+          "label": "Due soon (days)",
+          "type": "text",
+          "required": false
+        }
+      ],
+      "has_drill_down": true,
+      "has_control_totals": false,
+      "question": "Did the goods sell before the bill fell due?",
+      "description": "Each receipt's cost against what its goods have sold for without GST, with the bill's due date. Items received more than once are shared out oldest first.",
+      "number": "R2070"
+    },
+    {
       "id": "vendor-lead-time",
       "label": "Vendor lead time, measured",
       "category": "Procurement",
@@ -29068,6 +30064,101 @@
       "question": "Which invoices disagree with the receivables ledger?",
       "description": "Each posted customer invoice's amount still owed beside its 1300 balance, and every 1300 posting no invoice accounts for, with what each difference suggests.",
       "number": "R5086"
+    },
+    {
+      "id": "repeated-corrections",
+      "label": "Repeated corrections",
+      "category": "Admin",
+      "module_key": "reports",
+      "columns": [
+        {
+          "key": "correction",
+          "label": "Correction",
+          "sensitive": false
+        },
+        {
+          "key": "what",
+          "label": "Field",
+          "sensitive": false
+        },
+        {
+          "key": "party",
+          "label": "Vendor, customer or store",
+          "sensitive": false
+        },
+        {
+          "key": "item",
+          "label": "Item",
+          "sensitive": false
+        },
+        {
+          "key": "cases",
+          "label": "Documents",
+          "sensitive": false
+        },
+        {
+          "key": "opposite",
+          "label": "Other way",
+          "sensitive": false
+        },
+        {
+          "key": "people",
+          "label": "People",
+          "sensitive": false
+        },
+        {
+          "key": "usual",
+          "label": "Usual change",
+          "sensitive": false
+        },
+        {
+          "key": "last",
+          "label": "Last",
+          "sensitive": false
+        },
+        {
+          "key": "fix",
+          "label": "Fix in",
+          "sensitive": false,
+          "type": "doclink"
+        },
+        {
+          "key": "do",
+          "label": "Change",
+          "sensitive": false
+        },
+        {
+          "key": "state",
+          "label": "Status",
+          "sensitive": false
+        }
+      ],
+      "params": [
+        {
+          "key": "from",
+          "label": "From (blank: last 90 days)",
+          "type": "date",
+          "required": false
+        },
+        {
+          "key": "to",
+          "label": "To",
+          "type": "date",
+          "required": false
+        },
+        {
+          "key": "show",
+          "label": "Show",
+          "type": "select",
+          "options": "To do,Fixed,Left alone,All",
+          "required": false
+        }
+      ],
+      "has_drill_down": true,
+      "has_control_totals": false,
+      "question": "What do people keep correcting, and what ends it?",
+      "description": "The same correction made on four or more documents - a due date, a payment term, a rate, a suggested quantity - with the one record to change.",
+      "number": "R9069"
     },
     {
       "id": "cat-sales-register",
@@ -44374,7 +45465,7 @@
           "key": "status",
           "label": "Status (optional)",
           "type": "select",
-          "options": ",Draft,Active,Capitalised,Disposed,Retired",
+          "options": ",Draft,CWIP,Active,Capitalised,Disposed,Retired,Cancelled",
           "required": false
         }
       ],
@@ -44456,7 +45547,7 @@
           "key": "status",
           "label": "Status (optional)",
           "type": "select",
-          "options": ",Draft,Active,Capitalised,Disposed,Retired",
+          "options": ",Draft,CWIP,Active,Capitalised,Disposed,Retired,Cancelled",
           "required": false
         }
       ],

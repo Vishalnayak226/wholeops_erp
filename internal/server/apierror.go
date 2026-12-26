@@ -322,7 +322,8 @@ func writeEngineError(w http.ResponseWriter, r *http.Request, err error, fallbac
 	if writeLeftOrTimedOut(w, r, err) {
 		return
 	}
-	if verr, ok := err.(*engines.ValidationError); ok && verr.Code != "" {
+	var verr *engines.ValidationError
+	if errors.As(err, &verr) && verr.Code != "" {
 		// Stage 30.2.4: verr.Message - the engine's own specific reason - used
 		// to be discarded here in favour of the catalog's generic wording. It
 		// now rides along as `detail`. These messages are written by this

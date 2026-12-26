@@ -45,7 +45,7 @@ func init() {
 	printShapes["ProductionOrder"] = printShape{title: "Material Issue Slip", lines: productionIssueSlipLines, columns: []genericPrintColumn{
 		{Key: "sku", Label: "Component"}, {Key: "item_name", Label: "Item"}, {Key: "per_unit", Label: "Per unit"}, {Key: "qty", Label: "To issue"}, {Key: "issued_by", Label: "Issued by"}}}
 	printShapes[MaterialIssueDoctype] = printShape{title: "Material Issue Slip", partyTitle: "Department", lines: materialIssueSlipLines, columns: []genericPrintColumn{
-		{Key: "sku", Label: "SKU"}, {Key: "item_name", Label: "Item"}, {Key: "qty", Label: "Asked"}, {Key: "issued_qty", Label: "Issued"}, {Key: "returned_qty", Label: "Returned"}}}
+		{Key: "sku", Label: "SKU"}, {Key: "item_name", Label: "Item"}, {Key: "qty", Label: "Asked"}, {Key: "issued_qty", Label: "Issued"}, {Key: "returned_qty", Label: "Returned"}, {Key: "serials", Label: "Serials"}}}
 	printShapes["PhysicalInventory"] = printShape{title: "Count Sheet", lines: countSheetLines, columns: []genericPrintColumn{
 		{Key: "bin", Label: "Bin"}, {Key: "sku", Label: "SKU"}, {Key: "item_name", Label: "Item"}, {Key: "counted", Label: "Counted"}, {Key: "counter", Label: "Counted by"}}}
 	printShapes["PurchaseRequisition"] = printShape{title: "Purchase Requisition", hide: []string{"description", "quantity"}, lines: requisitionLines, columns: []genericPrintColumn{
@@ -126,7 +126,8 @@ func materialIssueSlipLines(_, _ string, data map[string]interface{}) []map[stri
 	var out []map[string]interface{}
 	for _, l := range jsonLines(data["items"]) {
 		out = append(out, map[string]interface{}{"sku": strField(l, "sku"), "item_name": strField(l, "item_name"), "qty": numFromInterface(l["qty"]),
-			"issued_qty": numFromInterface(l["issued_qty"]), "returned_qty": numFromInterface(l["returned_qty"])})
+			"issued_qty": numFromInterface(l["issued_qty"]), "returned_qty": numFromInterface(l["returned_qty"]),
+			"serials": strings.Join(materialSerials(l), ", ")})
 	}
 	return out
 }

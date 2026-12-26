@@ -374,6 +374,9 @@ func validateItemMasterRules(tenantID, docID string, payload map[string]interfac
 		return &ValidationError{Code: "GLOBAL-0002", SubFor: "Item Code (SKU)", Message: fmt.Sprintf(
 			"Item Code (SKU) %q may only contain letters, numbers, spaces, and . _ - / - no HTML or script characters", code)}
 	}
+	if err := checkCodeIsNoAssetTag(tenantID, payload); err != nil { // 646.12
+		return err
+	}
 
 	// Stage 130.9 (72.D b): a scheduled tax change is complete and well-formed.
 	if err := validateScheduledTaxChange(payload); err != nil {

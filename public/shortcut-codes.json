@@ -160,6 +160,8 @@
     { "code": "BR", "name": "Bank Reconciliation", "area": "Money", "menu": "menu-bank-reconciliation" },
     { "code": "EXP", "name": "Expense Claim", "area": "Money", "menu": "menu-expenses", "doctype": "ExpenseClaim" },
     { "code": "FA", "name": "Fixed Assets", "area": "Money", "menu": "menu-assets", "doctype": "Asset" },
+    { "code": "ASL", "name": "Asset Lookup", "area": "Money", "menu": "menu-asset-lookup" },
+    { "code": "ACT", "name": "Asset Counts", "area": "Money", "menu": "menu-asset-counts", "doctype": "AssetCount" },
     { "code": "LSE", "name": "Leases", "area": "Money", "menu": "menu-asset-leases", "doctype": "Lease" },
 
     { "code": "PRO", "name": "Production Order", "area": "Making", "menu": "menu-manufacturing", "doctype": "ProductionOrder" },

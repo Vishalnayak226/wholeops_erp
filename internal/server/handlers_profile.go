@@ -26,9 +26,13 @@ import (
 // in engines/auth.go's tokenTTL(), not a client-side inactivity timer).
 var allowedIdleTimeouts = map[int]bool{0: true, 15: true, 30: true, 60: true, 120: true, 720: true}
 
-// allowedThemes (Stage 28.2) mirrors the frontend's theme selector. 'system'
-// defers to the OS via the CSS prefers-color-scheme media query.
-var allowedThemes = map[string]bool{"light": true, "dark": true, "system": true}
+// allowedThemes (Stage 28.2, 667.1) mirrors VALID_THEMES in public/app.js: the
+// light looks and dark, plus the two older choices people may still have saved
+// ('light' shows Soft grey, 'system' follows the computer).
+var allowedThemes = map[string]bool{
+	"soft": true, "ink": true, "porcelain": true, "indigo": true, "dark": true,
+	"light": true, "system": true,
+}
 
 func handleGetProfile(w http.ResponseWriter, r *http.Request) {
 	tenantID := r.Header.Get("Resolved-Tenant-ID")
@@ -290,7 +294,7 @@ func handleUpdateProfile(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if req.ThemePreference != nil && !allowedThemes[*req.ThemePreference] {
-		writeAPIErrorGeneric(w, r, http.StatusUnprocessableEntity, "theme_preference must be one of light, dark, system")
+		writeAPIErrorGeneric(w, r, http.StatusUnprocessableEntity, "theme_preference must be one of soft, ink, porcelain, indigo, dark, light, system")
 		return
 	}
 

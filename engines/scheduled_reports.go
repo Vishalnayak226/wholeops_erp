@@ -9,6 +9,7 @@ import (
 	"errors"
 	"fmt"
 	"log"
+	"strings"
 	"time"
 	"wholeops_erp/db"
 )
@@ -181,13 +182,31 @@ func runScheduledReport(ctx context.Context, schema, tenantID, id, runBy string,
 	var def *ReportDefinition
 	var resultRows []map[string]interface{}
 	var err error
+	// 666.1: an alert reads the report as an export does, since only the lines
+	// that match go out.
+	alert, alertLabel, alertSent := reportAlertOf(data), "", ""
+	if alert.on() {
+		ctx = withReportExport(ctx)
+		if alert.op != alertAnyRow {
+			alertLabel, err = alertColumnLabel(tenantID, role, reportRegistry[reportID], alert.column)
+		}
+		if err == nil {
+			err = alertMailProblem(data)
+		}
+	}
 	if scheduledExportFrozen(tenantID, runBy, "ScheduledReport "+id) {
 		// 170.43: the export freeze stops a scheduled report too. err keeps
 		// last_run_rows blank below.
 		runStatus = exportsPausedRunStatus
 		err = errors.New(exportsPausedRunStatus)
+	} else if err != nil {
+		runStatus = "Failed: " + err.Error()
 	} else if def, resultRows, _, err = RunReportContext(ctx, tenantID, reportID, role, runBy, params); err != nil {
 		runStatus = "Failed: " + err.Error()
+	} else if resultRows, alertSent, err = alertRows(tenantID, data, def, resultRows); err != nil {
+		runStatus = "Failed: " + err.Error()
+	} else if alert.on() && len(resultRows) == 0 {
+		runStatus = scheduleNothingStatus
 	} else if csvText, cerr := reportRowsToCSV(*def, resultRows); cerr != nil {
 		runStatus = "Failed: " + cerr.Error()
 	} else {
@@ -196,13 +215,20 @@ func runScheduledReport(ctx context.Context, schema, tenantID, id, runBy string,
 		tx, terr := db.DB.Begin()
 		if terr == nil {
 			_ = db.SetSearchPath(tx, schema)
-			if perr := PublishEvent(tx, schema, "report.scheduled_delivery", map[string]interface{}{
+			payload := map[string]interface{}{
 				"schedule_id": id, "report_id": reportID, "row_count": len(resultRows),
 				"recipient_email": recipientEmail, "webhook_url": webhookURL, "csv": csvText,
-			}); perr == nil {
-				_ = tx.Commit()
+			}
+			if alert.on() {
+				payload["alert"] = alert.text(alertLabel)
+			}
+			perr := PublishEvent(tx, schema, "report.scheduled_delivery", payload)
+			if perr == nil {
+				perr = tx.Commit()
 			} else {
 				_ = tx.Rollback()
+			}
+			if perr != nil {
 				runStatus = "Failed: " + perr.Error()
 			}
 		} else {
@@ -216,6 +242,10 @@ func runScheduledReport(ctx context.Context, schema, tenantID, id, runBy string,
 	delete(data, "last_run_rows")
 	if err == nil {
 		data["last_run_rows"] = len(resultRows)
+	}
+	// 666.1: lines count as sent only once they have gone.
+	if alert.on() && !strings.HasPrefix(runStatus, "Failed") && runStatus != exportsPausedRunStatus {
+		data[alertSentField] = alertSent
 	}
 	if nextRun, _ := data["next_run_date"].(string); nextRun != "" {
 		frequency, _ := data["frequency"].(string)

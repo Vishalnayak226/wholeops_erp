@@ -71,7 +71,8 @@ func IsActionOnlyStatus(doctype, s string) bool {
 // which names the action that makes them (vendor_advance.go).
 var ownScreenRecords = map[string]bool{"StockMove": true, "OMSBill": true, "MRPChange": true,
 	"InventoryAdjustment": true, "TradeChargeEntry": true,
-	CustomOrderQuoteDoctype: true, "ReturnRequest": true, "RefundRequest": true}
+	CustomOrderQuoteDoctype: true, "ReturnRequest": true, "RefundRequest": true,
+	AssetCountDoctype: true, AssetCountScanDoctype: true} // 646.13
 
 // OwnScreenRecord (660.7) reports a type the plain save and the import refuse.
 func OwnScreenRecord(doctype string) bool { return ownScreenRecords[doctype] }

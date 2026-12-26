@@ -33,7 +33,7 @@ func TestStage7611EngineDocumentNumbers(t *testing.T) {
 	}
 
 	for doctype, key := range map[string]string{"SalesOrder": "SO", "ReturnRequest": "SR", "RefundRequest": "RF", "JournalVoucher": "JV",
-		"PhysicalInventory": "PI", "GatePass": "GP", "ConsumptionEntry": "CE", "BundleAssembly": "KIT", "LandedCostVoucher": "LCV"} {
+		"PhysicalInventory": "PI", "AssetCount": "ACT", "GatePass": "GP", "ConsumptionEntry": "CE", "BundleAssembly": "KIT", "LandedCostVoucher": "LCV"} {
 		s, ok := documentNumberSeriesByDoctype[doctype]
 		if !ok || s.SeriesKey != key || !s.KeepID {
 			t.Fatalf("%s: want series %s with its id kept, got %+v (registered %v)", doctype, key, s, ok)

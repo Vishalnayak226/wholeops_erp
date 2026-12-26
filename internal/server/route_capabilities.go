@@ -234,9 +234,11 @@ var routeCapabilities = map[string]RouteClassification{
 	"GET /api/v1/admin/users":                                          {LevelAdmin, "admin.users"},
 	"GET /api/v1/admin/users/stores":                                   {LevelAdmin, "admin.users"},
 	"GET /api/v1/approval/log":                                         {LevelAuthenticated, "approval.default"},
+	"GET /api/v1/approval/impact":                                      {LevelAuthenticated, "approval.default"}, // 647.3
 	"GET /api/v1/finance/dry-run":                                      {LevelAuthenticated, "approval.default"}, // 340.16
 	"GET /api/v1/approval/pending":                                     {LevelAuthenticated, "approval.default"},
 	"GET /api/v1/assets/register":                                      {LevelAuthenticated, "assets.manage"},
+	"GET /api/v1/assets/lookup":                                        {LevelAuthenticated, "assets.manage"},
 	"GET /api/v1/assets/{id}/lifecycle":                                {LevelAuthenticated, "assets.manage"},
 	"GET /api/v1/assets/{id}/disposal-preview":                         {LevelAuthenticated, "assets.manage"},
 	"GET /api/v1/assets/{id}/cwip":                                     {LevelAuthenticated, "assets.manage"},
@@ -287,6 +289,7 @@ var routeCapabilities = map[string]RouteClassification{
 	"GET /api/v1/dashboards/home":                                      {LevelAuthenticated, "reports.default"},
 	"GET /api/v1/doc/{doctype}/meta":                                   {LevelAuthenticated, "doc.default"},
 	"POST /api/v1/unusual-values/check":                                {LevelAuthenticated, "doc.default"}, // 496.6
+	"POST /api/v1/unusual-values/answer":                               {LevelAuthenticated, "doc.default"}, // 647.6: only the person asked
 	"GET /api/v1/cities":                                               {LevelAuthenticated, "doc.default"}, // 563.1: place names; the client's own need the City read right on its screen
 	"GET /api/v1/hsn/suggest":                                          {LevelAuthenticated, "doc.default"}, // Stage 66
 	"GET /api/v1/finance/fx-revaluation":                               {LevelAuthenticated, "finance.default"},
@@ -703,6 +706,15 @@ var routeCapabilities = map[string]RouteClassification{
 	"POST /api/v1/assets/depreciation/run":                       {LevelAuthenticated, "assets.manage"},
 	"POST /api/v1/assets/dispose":                                {LevelAuthenticated, "assets.manage"},
 	"POST /api/v1/assets/transfer":                               {LevelAuthenticated, "assets.manage"},
+	"POST /api/v1/assets/tags":                                   {LevelAuthenticated, "assets.manage"},
+	"POST /api/v1/assets/{id}/retag":                             {LevelAuthenticated, "assets.manage"},
+	"GET /api/v1/asset-counts":                                   {LevelAuthenticated, "assets.manage"},
+	"POST /api/v1/asset-counts":                                  {LevelAuthenticated, "assets.manage"},
+	"GET /api/v1/asset-counts/{id}":                              {LevelAuthenticated, "assets.manage"},
+	"POST /api/v1/asset-counts/{id}/scan":                        {LevelAuthenticated, "assets.manage"},
+	"POST /api/v1/asset-counts/{id}/finish":                      {LevelAuthenticated, "assets.manage"},
+	"POST /api/v1/asset-counts/{id}/decide":                      {LevelAuthenticated, "assets.manage"},
+	"POST /api/v1/asset-counts/{id}/cancel":                      {LevelAuthenticated, "assets.manage"},
 	"POST /api/v1/auth/forgot-password":                          {LevelPublic, "auth.default"},
 	"POST /api/v1/auth/logout":                                   {LevelAuthenticated, "auth.default"},
 	"POST /api/v1/auth/mfa/activate":                             {LevelAuthenticated, "auth.default"},
@@ -876,6 +888,7 @@ var routeCapabilities = map[string]RouteClassification{
 	"POST /api/v1/gst/calculate":                                    {LevelAuthenticated, "gst.default"},
 	"POST /api/v1/hr/disburse-loan":                                 {LevelAuthenticated, "hr.payroll"},
 	"POST /api/v1/hr/appraisals/{id}/calibrate":                     {LevelAuthenticated, "hr.default"},
+	"GET /api/v1/hr/onboarding/{id}/assets":                         {LevelAuthenticated, "hr.default"},
 	"POST /api/v1/hr/onboarding/{id}/steps":                         {LevelAuthenticated, "hr.default"},
 	"POST /api/v1/hr/employees/{id}/create-login":                   {LevelAdmin, "hr.default"},         // 556.9
 	"POST /api/v1/hr/onboarding/{id}/create-login":                  {LevelAdmin, "hr.default"},         // 170.19
@@ -1195,6 +1208,10 @@ var routeCapabilities = map[string]RouteClassification{
 	"POST /api/v1/procurement/expense-bills":                        {LevelAuthenticated, "finance.post"},
 	"POST /api/v1/procurement/expense-bills/{id}/link-po":           {LevelAuthenticated, "finance.post"},
 	"GET /api/v1/procurement/expense-bills":                         {LevelAuthenticated, "procurement.default"},
+	"GET /api/v1/procurement/vendor-bills/open-receipts":            {LevelAuthenticated, "procurement.default"},
+	"POST /api/v1/procurement/vendor-bills":                         {LevelAuthenticated, "finance.post"},
+	"POST /api/v1/procurement/vendor-bills/match":                   {LevelAuthenticated, "procurement.default"},
+	"POST /api/v1/procurement/vendor-bills/pay":                     {LevelAuthenticated, "finance.post"},
 	"GET /api/v1/finance/summary-invoices/preview":                  {LevelAuthenticated, "finance.default"},
 	"POST /api/v1/finance/summary-invoices":                         {LevelAuthenticated, "finance.post"},
 	"GET /api/v1/procurement/dropship-lines":                        {LevelAuthenticated, "wholesale.default"},

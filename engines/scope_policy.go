@@ -152,6 +152,8 @@ var doctypeScopes = map[string]DoctypeScope{
 	// --- location mandatory: a missing value is an anomaly, deny --------
 	"ASN":                    locScope("location", true),
 	"Asset":                  locScope("location", true),
+	"AssetCount":             locScope("location", true),
+	"AssetCountScan":         locScope("location", true),
 	"Bin":                    locScope("location", true),
 	"BundleAssembly":         locScope("location_code", true),
 	"CycleCountLine":         locScope("location", true),

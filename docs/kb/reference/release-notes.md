@@ -19,9 +19,21 @@ applies_to: source registries; not release acceptance
 
 # Release notes
 
-Generated from `docs/project_ledger.md`'s own Stage sections - the newest **233** of **607** entries as of this build. Each excerpt is that section's own opening paragraph, not a rewritten summary, so it reads like an engineering build log because that is what it is. Older entries, and the full detail behind any entry, including what was verified and how, are in the ledger itself.
+Generated from `docs/project_ledger.md`'s own Stage sections - the newest **235** of **612** entries as of this build. Each excerpt is that section's own opening paragraph, not a rewritten summary, so it reads like an engineering build log because that is what it is. Older entries, and the full detail behind any entry, including what was verified and how, are in the ledger itself.
+
+## 2026-12-26
+
+**"The normal is too bright" - Softer light themes** *(ask 667, item 667.1; public/styles.css, app.js, theme-boot.js, index.html, handlers_profile.go)*
+
+**"check the screens you haven't looked at" - Go-live checks fit phones** *(ask 668, items 668.1-668.4; view-control-panel.js, view-ewaybill.js, shell-steady.css, shell-steady.js, ewaybill.go, delivery_challan.go, golive.go)*
+
+**"next industry standard function" - Alerts on any report** *(ask 666, item 666.1; engines/report_alerts.go, scheduled_reports.go, report_schedule_form.go, report_schedule_view.go, outbox.go, outbox_email.go, public/view-reports.js)*
 
 ## 2026-12-25
+
+**"Build all open items" - asset counts, tags and smarter checks; one bill over many receipts** *(ask 658, items 646.10-646.15, 646.17 and 647.1-647.6; engines/vendor_bill_group.go, asset_count.go, asset_tags.go, procurement_approval_impact.go, public/view-asset-count.js)*
+
+**"oNCE ALL DONE PUSH & RELEASE" - 0.65.0 live on app and minn** *(ask 662; 662.1, engines/capability_maturity.go, release/guard-tests.txt)*
 
 **"Company buying apart" - Own page for company buying** *(ask 658, items 646.4-646.9; engines/procurement_company_charge.go, department_budget.go, public/view-company-buying.js)*
 
@@ -552,12 +564,4 @@ After 521.1 the owner asked to clean what it had kept but nothing needs. Two scr
 **"348.4 approved as recommended, build it" - Inventory Valuation and Stock Ageing get a Store filter and keep a store-limited user to their stores; Ask passes the store** *(engines + guides, ask 360, first numbered 356; 348.4 Done; not committed, ships with ask 347)*
 
 **"Need to download pdf and share ... all doc and individual module wise. & Our api module should work seamlessly. Never failing" - API docs as a PDF, one module per section, and a test that every documented call works** *(server + frontend + docs, ask 341; 341.1-341.3 Done; not committed)*
-
-**"build next 10 open items" - the goods receipt line finds an item typed by name; seven open items verified and closed** *(frontend + tracker, ask 356; 356.1 Done, 356.2 Not started; not committed)*
-
-**Wholeops improvement roadmap** *(ask 359)*
-
-The roadmap records the POS cancellation retry and legacy-bin Heal attribution findings, both awaiting isolated runtime checks. It proposes a compact-screen pilot on POS, GRN and Returns, faster browser and server paths, measured operating cost, guided admin setup and an isolated developer sandbox. The first partner add-on uses the existing API and event foundations to attach an inspection note to a GRN. The roadmap specifies measurable acceptance and assigns the existing load, finance and release work to its current owners. This ask covers the plan.
-
-**"see if thing we can use or already using" - an Instagram reel and Anthropic's "Prompting 101" talk, checked against the ERP: nothing to build** *(docs only, ask 357; 357.1)*
 

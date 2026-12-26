@@ -54,7 +54,7 @@ var idempotencyQuestionSegments = []string{"search", "preview", "validate", "che
 
 // idempotencyMoneySegments: the command moves money (a posting, a payment, a
 // settlement, a payroll run).
-var idempotencyMoneySegments = []string{"payment", "payments", "checkout", "settle", "settlement", "settlements", "invoice", "invoices",
+var idempotencyMoneySegments = []string{"payment", "payments", "checkout", "settle", "settlement", "settlements", "invoice", "invoices", "vendor-bills",
 	"sales-invoice", "vendor-invoice", "journal-voucher", "refund", "refunds", "credit-note", "vendor-credit-note", "payroll", "run-payroll",
 	"disburse-loan", "gl", "voucher", "vouchers", "receipt", "receipts", "pay", "tender", "cash", "cash-movements", "advance", "advances",
 	"tds", "einvoice", "ewaybills", "bank-reconcile", "bank-reconciliation", "loan", "deposit", "petty-cash", "payout", "write-off",

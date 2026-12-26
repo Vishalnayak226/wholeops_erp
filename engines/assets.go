@@ -3,6 +3,7 @@
 package engines
 
 import (
+	"database/sql"
 	"encoding/json"
 	"fmt"
 	"log"
@@ -30,10 +31,17 @@ type AssetRegisterEntry struct {
 	Status                  string  `json:"status"`
 	ItemCode                string  `json:"item_code,omitempty"`
 	SourceGRN               string  `json:"source_grn,omitempty"`
+	SourceIssue             string  `json:"source_issue,omitempty"` // 646.11: raised from stock
+	TagNo                   string  `json:"tag_no,omitempty"`       // 646.12
 	AccumulatedDepreciation float64 `json:"accumulated_depreciation"`
 	CalculatedDepreciation  float64 `json:"calculated_depreciation"`
 	NetBlock                float64 `json:"net_block"`
 	CwipCollected           float64 `json:"cwip_collected,omitempty"` // 170.6: status CWIP only
+	ITC                     string  `json:"itc,omitempty"`            // 646.15: Eligible or Blocked
+	GSTAmount               float64 `json:"gst_amount,omitempty"`
+	GSTRate                 float64 `json:"gst_rate,omitempty"`
+	ITCDate                 string  `json:"itc_date,omitempty"`
+	TaxDepreciationOnGST    string  `json:"tax_depreciation_on_gst,omitempty"`
 }
 
 // GetAssetRegister lists every Asset document with its posted and calculated
@@ -48,7 +56,7 @@ func GetAssetRegister(tenantID string) ([]AssetRegisterEntry, error) {
 		return nil, err
 	}
 	now := time.Now()
-	rows, err := db.DB.Query(fmt.Sprintf(`SELECT id, data, status FROM %s.documents WHERE doctype = 'Asset' ORDER BY id`, schema))
+	rows, err := db.DB.Query(fmt.Sprintf(`SELECT id, data, status FROM %s.documents WHERE doctype = 'Asset' AND deleted_at IS NULL ORDER BY id`, schema))
 	if err != nil {
 		return nil, err
 	}
@@ -86,6 +94,10 @@ func GetAssetRegister(tenantID string) ([]AssetRegisterEntry, error) {
 		}
 		entry.ItemCode, _ = data["item_code"].(string)
 		entry.SourceGRN, _ = data["source_grn"].(string)
+		entry.SourceIssue = strField(data, "source_issue")
+		entry.TagNo = strField(data, "tag_no")
+		entry.ITC, entry.ITCDate, entry.TaxDepreciationOnGST = strField(data, "itc"), strField(data, "itc_date"), strField(data, "tax_depreciation_on_gst")
+		entry.GSTAmount, entry.GSTRate = numFromInterface(data["gst_amount"]), numFromInterface(data["gst_rate"])
 		data["status"] = status
 		cost := assetCostPaise(data)
 		entry.Cost = PaiseToRupees(cost)
@@ -119,6 +131,8 @@ func GetAssetRegister(tenantID string) ([]AssetRegisterEntry, error) {
 				cwipTotals, _ = cwipCollectedByAsset(schema)
 			}
 			entry.CwipCollected = PaiseToRupees(cwipTotals[id])
+			entry.NetBlock = 0
+		case "Cancelled": // 646.11: its piece went back to stock
 			entry.NetBlock = 0
 		default: // Draft
 			entry.NetBlock = entry.Cost
@@ -158,6 +172,12 @@ func CapitalizeAsset(tenantID, assetID string) error {
 // one, and the Fixed Assets screen asks for it on Capitalise. A positive
 // usefulLifeYears is stored on the asset; zero keeps what the asset has.
 func CapitalizeAssetWithLife(tenantID, assetID string, usefulLifeYears float64) error {
+	return CapitalizeAssetWithGST(tenantID, assetID, usefulLifeYears, AssetGSTInput{})
+}
+
+// CapitalizeAssetWithGST is CapitalizeAssetWithLife with the asset's GST
+// claimed as credit or kept in its cost (646.15).
+func CapitalizeAssetWithGST(tenantID, assetID string, usefulLifeYears float64, gst AssetGSTInput) error {
 	schema, err := db.GetTenantSchema(tenantID)
 	if err != nil {
 		return err
@@ -171,6 +191,9 @@ func CapitalizeAssetWithLife(tenantID, assetID string, usefulLifeYears float64) 
 		return err
 	}
 	defer tx.Rollback()
+	if err := SetAuditActorTx(tx, gst.Actor); err != nil {
+		return err
+	}
 	var dataStr, status string
 	if err := tx.QueryRow(fmt.Sprintf(`SELECT data, status FROM %s.documents WHERE doctype = 'Asset' AND id = $1 FOR UPDATE`, schema), assetID).Scan(&dataStr, &status); err != nil {
 		return fmt.Errorf("asset not found: %v", err)
@@ -183,8 +206,25 @@ func CapitalizeAssetWithLife(tenantID, assetID string, usefulLifeYears float64) 
 		return fmt.Errorf("only a Draft asset can be capitalised (current status: %s)", status)
 	}
 	cost := assetCostPaise(data) // a Draft: the cost to the paisa
+	clearing := "2100"
+	if strField(data, "source_issue") != "" {
+		// 646.11: raised from stock, its cost waits in 1450 exactly as it left stock.
+		cost, clearing = int64(numFromInterface(data["source_cost_paise"])), cwipAccount
+		data["cost"] = PaiseToRupees(cost)
+	}
 	if cost <= 0 {
 		return fmt.Errorf("asset cost must be a positive number to capitalise")
+	}
+	debits, credits := map[string]int64{assetAccFixed: cost}, map[string]int64{clearing: cost}
+	total, gstDebits, gstCredits, err := applyAssetGST(data, cost, gst)
+	if err != nil {
+		return err
+	}
+	addPaise(debits, gstDebits)
+	addPaise(credits, gstCredits)
+	if total != cost {
+		cost = total
+		data["cost"] = PaiseToRupees(cost)
 	}
 	data["capitalised_paise"] = cost
 	// ASSET-0271: useful_life_years drives the depreciation plan - without
@@ -203,7 +243,7 @@ func CapitalizeAssetWithLife(tenantID, assetID string, usefulLifeYears float64) 
 	}
 	stampAssetDepreciationMethod(tenantID, data, cost) // 618.3, 618.4
 
-	if err := PostDoubleEntryTx(tx, tenantID, schema, "Asset", assetID, map[string]int64{"1400": cost}, map[string]int64{"2100": cost}, "", fmt.Sprintf("Asset:%s:CAPITALIZE", assetID)); err != nil {
+	if err := PostDoubleEntryTx(tx, tenantID, schema, "Asset", assetID, debits, credits, "", fmt.Sprintf("Asset:%s:CAPITALIZE", assetID)); err != nil {
 		return fmt.Errorf("failed to post capitalisation GL entry: %v", err)
 	}
 	data["status"] = "Capitalised"
@@ -227,6 +267,47 @@ func TransferAsset(tenantID, assetID, newLocation, newCustodian, actorUsername s
 	return TransferAssetTo(tenantID, assetID, newLocation, newCustodian, "", actorUsername)
 }
 
+// assetLocatedFormat writes an asset's located_at, when it last came to its
+// place. It sorts as text, and is the clock documents.created_at uses.
+const assetLocatedFormat = `YYYY-MM-DD"T"HH24:MI:SS.US`
+
+// assetMove is where an asset goes. A blank Department keeps the one it has;
+// AnyLive also moves one not capitalised yet (a count found it elsewhere).
+// Actor is who moves it, for the audit row.
+type assetMove struct {
+	Location, Custodian, Department, Actor string
+	KeepCustodian, AnyLive                 bool
+}
+
+// moveAssetTx is the one place an asset changes its place (646.13), so
+// located_at is always stamped. It returns where the asset was.
+func moveAssetTx(tx *sql.Tx, schema, assetID string, m assetMove) (assetMove, error) {
+	var was assetMove
+	if err := SetAuditActorTx(tx, m.Actor); err != nil {
+		return was, err
+	}
+	var dataStr, status string
+	if err := tx.QueryRow(fmt.Sprintf(`SELECT data, status FROM %s.documents WHERE doctype = 'Asset' AND id = $1 FOR UPDATE`, schema), assetID).Scan(&dataStr, &status); err != nil {
+		return was, fmt.Errorf("asset not found: %v", err)
+	}
+	if status != "Capitalised" && !(m.AnyLive && assetIsLive(status)) {
+		return was, &ValidationError{Code: "ASSET-0270", Message: fmt.Sprintf("only a Capitalised asset can be transferred (current status: %s)", status)}
+	}
+	var data map[string]interface{}
+	if err := json.Unmarshal([]byte(dataStr), &data); err != nil {
+		return was, err
+	}
+	was = assetMove{Location: strField(data, "location"), Custodian: strField(data, "custodian"), Department: strField(data, "department")}
+	if m.KeepCustodian {
+		m.Custodian = was.Custodian
+	}
+	_, err := tx.Exec(fmt.Sprintf(`UPDATE %s.documents SET data = data || jsonb_build_object('location', $1::text, 'custodian', $2::text, 'department', $4::text,
+		'located_at', CASE WHEN data->>'location' = $1::text AND data ? 'located_at' THEN data->>'located_at' ELSE to_char(CURRENT_TIMESTAMP::timestamp, $5::text) END),
+		updated_at = CURRENT_TIMESTAMP WHERE doctype = 'Asset' AND id = $3`, schema),
+		m.Location, m.Custodian, assetID, firstNonEmpty(m.Department, was.Department), assetLocatedFormat)
+	return was, err
+}
+
 // TransferAssetTo is TransferAsset with the department the asset moves to
 // (646.4), blank to keep the one it has.
 func TransferAssetTo(tenantID, assetID, newLocation, newCustodian, newDepartment, actorUsername string) error {
@@ -242,33 +323,15 @@ func TransferAssetTo(tenantID, assetID, newLocation, newCustodian, newDepartment
 		return err
 	}
 	defer tx.Rollback()
-	var dataStr, status string
-	if err := tx.QueryRow(fmt.Sprintf(`SELECT data, status FROM %s.documents WHERE doctype = 'Asset' AND id = $1 FOR UPDATE`, schema), assetID).Scan(&dataStr, &status); err != nil {
-		return fmt.Errorf("asset not found: %v", err)
-	}
-	if status != "Capitalised" {
-		return &ValidationError{Code: "ASSET-0270", Message: fmt.Sprintf("only a Capitalised asset can be transferred (current status: %s)", status)}
-	}
-	var data map[string]interface{}
-	if err := json.Unmarshal([]byte(dataStr), &data); err != nil {
-		return err
-	}
-	oldLocation, _ := data["location"].(string)
-	oldCustodian, _ := data["custodian"].(string)
-	oldDepartment := strField(data, "department")
-	newDepartment = firstNonEmpty(newDepartment, oldDepartment)
-	if err := SetAuditActorTx(tx, actorUsername); err != nil {
-		return err
-	}
-	if _, err := tx.Exec(fmt.Sprintf(`UPDATE %s.documents SET data = data || jsonb_build_object('location', $1::text, 'custodian', $2::text, 'department', $4::text), updated_at = CURRENT_TIMESTAMP WHERE doctype = 'Asset' AND id = $3`, schema),
-		newLocation, newCustodian, assetID, newDepartment); err != nil {
+	was, err := moveAssetTx(tx, schema, assetID, assetMove{Location: newLocation, Custodian: newCustodian, Department: newDepartment, Actor: actorUsername})
+	if err != nil {
 		return err
 	}
 	if err := tx.Commit(); err != nil {
 		return err
 	}
 	LogAuditEvent(tenantID, actorUsername, "ASSET_TRANSFER", "SUCCESS",
-		fmt.Sprintf("Asset %s transferred: location %s -> %s, custodian %s -> %s, department %s -> %s", assetID, oldLocation, newLocation, oldCustodian, newCustodian, oldDepartment, newDepartment))
+		fmt.Sprintf("Asset %s transferred: location %s -> %s, custodian %s -> %s, department %s -> %s", assetID, was.Location, newLocation, was.Custodian, newCustodian, was.Department, firstNonEmpty(newDepartment, was.Department)))
 	return nil
 }
 

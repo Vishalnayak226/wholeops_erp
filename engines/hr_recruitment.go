@@ -109,7 +109,7 @@ func AcceptJobOffer(tenantID, offerRef, actor string) (*AcceptJobOfferResult, er
 
 	emp := map[string]interface{}{
 		"name": strField(app, "applicant_name"), "status": "Inactive",
-		"joining_date": strField(offer, "joining_date"), "source_offer": offerID, "source_applicant": appID,
+		"joining_date": strField(offer, "joining_date"), "date_of_joining": strField(offer, "joining_date"), "source_offer": offerID, "source_applicant": appID,
 	}
 	if opening != nil {
 		emp["location"] = strField(opening, "location")
@@ -230,7 +230,7 @@ func CheckExitClearance(tenantID, employeeRef string) error {
 	if err != nil || emp == nil {
 		return err
 	}
-	if !EmployeeHasLeft(strField(emp, "status"), strField(emp, "exit_date"), time.Now()) {
+	if !EmployeeHasLeft(strField(emp, "status"), employeeExitDate(emp), time.Now()) {
 		return nil
 	}
 	var open int
@@ -243,5 +243,23 @@ func CheckExitClearance(tenantID, employeeRef string) error {
 	if open > 0 {
 		return &ValidationError{Code: "HR-1720", Message: "the exit checklist is still open - finish it before the final pay"}
 	}
+	held, err := AssetsHeldBy(tenantID, empID) // 646.13
+	if err != nil {
+		return err
+	}
+	if len(held) > 0 {
+		return &ValidationError{Code: "HR-1721", Message: fmt.Sprintf("%s still holds %d asset(s), such as %s", firstNonEmpty(strField(emp, "name"), empID), len(held), held[0].Code)}
+	}
 	return nil
+}
+
+// employeeExitDate and employeeJoinDate read an employee's dates under both
+// names they are stored by: the form's (date_of_exit, date_of_joining) and the
+// older exit_date and joining_date.
+func employeeExitDate(emp map[string]interface{}) string {
+	return firstNonEmpty(strField(emp, "exit_date"), strField(emp, "date_of_exit"))
+}
+
+func employeeJoinDate(emp map[string]interface{}) string {
+	return firstNonEmpty(strField(emp, "date_of_joining"), strField(emp, "joining_date"))
 }

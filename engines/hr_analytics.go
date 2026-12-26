@@ -78,8 +78,8 @@ func PeopleAnalytics(tenantID string, session SessionScope, groupBy, from, to st
 			a = &analyticsAcc{}
 			acc[key] = a
 		}
-		join := dateHead(strField(d, "joining_date"))
-		exit := dateHead(strField(d, "exit_date"))
+		join := dateHead(employeeJoinDate(d))
+		exit := dateHead(employeeExitDate(d))
 		if (join == "" || join <= to) && (exit == "" || exit > to) {
 			a.head++
 		}

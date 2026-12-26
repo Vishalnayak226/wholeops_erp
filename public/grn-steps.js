@@ -267,6 +267,7 @@ function receiveHTML(v) {
       <div class="form-group"><label class="form-label" for="gs-inv-no">Vendor invoice no</label><input id="gs-inv-no" class="form-input" value="${esc(v.vendor_invoice_no)}"></div>
       <div class="form-group"><label class="form-label" for="gs-inv-date">Invoice date</label><input id="gs-inv-date" type="date" class="form-input" value="${esc(v.vendor_invoice_date)}"></div>
       <div class="form-group"><label class="form-label" for="gs-inv-total">Invoice total (incl. GST)</label><input id="gs-inv-total" type="number" step="0.01" min="0" class="form-input num${c ? ' gs-fix' : ''}" value="${esc(v.vendor_invoice_amount)}"></div>
+      <div class="form-group"><label class="form-label" for="gs-inv-shared">Bill covers other receipts</label><select id="gs-inv-shared" class="form-select"><option value="">No</option><option value="Yes"${v.bill_shared === 'Yes' ? ' selected' : ''}>Yes</option></select></div>
       ${logisticsHTML(v.logistics || {})}
     </div>
     <div class="txn-grid"><table>
@@ -628,6 +629,7 @@ async function onClick(e) {
           vendor_invoice_no: document.getElementById('gs-inv-no').value,
           vendor_invoice_date: document.getElementById('gs-inv-date').value,
           vendor_invoice_amount: num(document.getElementById('gs-inv-total').value) ?? 0,
+          bill_shared: document.getElementById('gs-inv-shared').value,
           logistics: Object.fromEntries([...document.querySelectorAll('[data-gs-log]')].map(el => [el.dataset.gsLog, el.value.trim()])),
           lines, reason: 'Receive corrected'
         }, 'Receive saved - verify it again.');

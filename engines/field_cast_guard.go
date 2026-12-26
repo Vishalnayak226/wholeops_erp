@@ -30,13 +30,13 @@ var castFields = buildCastFields(map[string]string{
 		pct pick_sequence planned_amount points points_value priority processed progress_done progress_total
 		putaway_sequence qty quantity quoted_price rate reading receipt_cost_paise received_qty recognized_months
 		resulting_available round row_count safety_stock_qty sale_price sample_size scanned_carton_count sequence
-		settled_amount shipping_charge shortfall_qty slot_no sort_order spread_paise standard_cost
+		settled_amount shipping_charge shortfall_qty slot_no sort_order source_cost_paise spread_paise standard_cost
 		storage_rate_per_unit_per_day success_rows suggested_qty system_qty tax_rate tds_deduction term_months
 		total_amount total_refund_eligible total_sale_price total_tax unit_price used_count variance variance_amount
 		version_no volume weight weight_kg`,
-	"date": `business_date date_of_anniversary date_of_birth due_date expense_date expiry_date sla_due_date
-		txn_date valid_from valid_to`,
-	"time": `accepted_at applied_at commit_lease_until decided_at dispatched_at due_at last_run_at received_at`,
+	"date": `business_date date_of_anniversary date_of_birth due_date end_date expense_date expiry_date sla_due_date
+		start_date txn_date valid_from valid_to`,
+	"time": `accepted_at applied_at commit_lease_until decided_at dispatched_at due_at last_run_at received_at reviewed_at`,
 	"bool": `applied each`,
 })
 

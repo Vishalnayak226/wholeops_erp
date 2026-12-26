@@ -62,6 +62,12 @@ type AssetLifecycle struct {
 
 // GetAssetLifecycle reads one asset's lifecycle.
 func GetAssetLifecycle(tenantID, assetID string) (*AssetLifecycle, error) {
+	return GetAssetLifecycleAt(tenantID, assetID, 0)
+}
+
+// GetAssetLifecycleAt plans a Draft asset at draftCost when it is given: the
+// cost with blocked GST in it, before it is capitalised (646.15).
+func GetAssetLifecycleAt(tenantID, assetID string, draftCost float64) (*AssetLifecycle, error) {
 	register, err := GetAssetRegister(tenantID)
 	if err != nil {
 		return nil, err
@@ -85,12 +91,15 @@ func GetAssetLifecycle(tenantID, assetID string) (*AssetLifecycle, error) {
 		return nil, err
 	}
 	lc := &AssetLifecycle{Asset: *entry, Acquisition: map[string]interface{}{
-		"acquisition_date": data["acquisition_date"], "source_grn": entry.SourceGRN, "item_code": entry.ItemCode,
-		"source":        map[bool]string{true: "Goods receipt " + entry.SourceGRN, false: "Entered by hand"}[entry.SourceGRN != ""],
+		"acquisition_date": data["acquisition_date"], "source_grn": entry.SourceGRN, "source_issue": entry.SourceIssue, "item_code": entry.ItemCode,
+		"source":        assetSourceText(entry),
 		"disposal_type": data["disposal_type"], "disposal_date": data["disposal_date"],
 		"disposal_proceeds": data["disposal_proceeds"], "disposal_received_into": data["disposal_received_into"],
 		"disposal_book_value": data["disposal_book_value"], "disposal_gain_loss": data["disposal_gain_loss"],
 		"disposal_reserve_released": data["disposal_reserve_released"],
+		"itc":                       entry.ITC, "gst_amount": entry.GSTAmount, "gst_rate": entry.GSTRate,
+		"disposal_gst":        round2(numFromInterface(data["disposal_cgst"]) + numFromInterface(data["disposal_sgst"]) + numFromInterface(data["disposal_igst"])),
+		"disposal_invoice_no": strField(data, "disposal_invoice_no"),
 	}}
 
 	if entry.UsefulLifeYears > 0 && entry.Cost > 0 {
@@ -113,6 +122,9 @@ func GetAssetLifecycle(tenantID, assetID string) (*AssetLifecycle, error) {
 		planData = make(map[string]interface{}, len(data))
 		for k, v := range data {
 			planData[k] = v
+		}
+		if draftCost > 0 {
+			planData["cost"] = draftCost
 		}
 		stampAssetDepreciationMethod(tenantID, planData, assetCostPaise(planData))
 	}
@@ -294,4 +306,15 @@ func GetAssetLifecycle(tenantID, assetID string) (*AssetLifecycle, error) {
 		lc.Gaps = []string{}
 	}
 	return lc, nil
+}
+
+// assetSourceText says where an asset came from.
+func assetSourceText(a *AssetRegisterEntry) string {
+	switch {
+	case a.SourceGRN != "":
+		return "Goods receipt " + a.SourceGRN
+	case a.SourceIssue != "":
+		return "Stock issue " + a.SourceIssue
+	}
+	return "Entered by hand"
 }

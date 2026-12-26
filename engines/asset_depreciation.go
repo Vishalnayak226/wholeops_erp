@@ -475,6 +475,13 @@ type AssetDisposal struct {
 	DepreciationSkipped     []AssetDepreciationSkip `json:"depreciation_skipped"`
 	ReceiptAccounts         []AssetReceiptAccount   `json:"receipt_accounts,omitempty"`
 	ReserveReleased         float64                 `json:"reserve_released,omitempty"` // ask 176: Dr 3500 / Cr 3100
+	GSTRate                 float64                 `json:"gst_rate"`                   // 646.15: the tax inside the proceeds
+	TaxableValue            float64                 `json:"taxable_value"`
+	CGST                    float64                 `json:"cgst"`
+	SGST                    float64                 `json:"sgst"`
+	IGST                    float64                 `json:"igst"`
+	GSTTotal                float64                 `json:"gst_total"`
+	GSTFromCredit           bool                    `json:"gst_from_credit,omitempty"` // section 18(6): the credit left is more than the tax on the price
 }
 
 // assetReceiptAccounts is 1100 Cash/Bank plus every BankAccount's GL code
@@ -517,14 +524,20 @@ func validateAssetDisposalInputs(schema string, proceeds float64, receivedInto s
 	return "", &ValidationError{Code: "ASSET-0538", SubFor: "Received Into", Message: fmt.Sprintf("account '%s' is not 1100 Cash/Bank or a bank account's GL account", receivedInto)}
 }
 
-// assetDisposalEntry builds the disposal entry in paise.
-func assetDisposalEntry(costPaise, accumulatedPaise, proceedsPaise int64, receivedInto string) (debits, credits map[string]int64, gainLoss int64) {
+// assetDisposalEntry builds the disposal entry in paise. The proceeds include
+// the tax, which is owed and never part of the gain (646.15).
+func assetDisposalEntry(costPaise, accumulatedPaise, proceedsPaise int64, receivedInto string, tax assetSaleTax) (debits, credits map[string]int64, gainLoss int64) {
 	debits = map[string]int64{assetAccAccumulated: accumulatedPaise}
 	credits = map[string]int64{assetAccFixed: costPaise}
+	for account, paise := range tax.credits() {
+		if paise > 0 {
+			credits[account] = paise
+		}
+	}
 	if proceedsPaise > 0 {
 		debits[receivedInto] += proceedsPaise
 	}
-	gainLoss = proceedsPaise - (costPaise - accumulatedPaise)
+	gainLoss = proceedsPaise - tax.total() - (costPaise - accumulatedPaise)
 	if gainLoss < 0 {
 		debits[assetAccLoss] += -gainLoss
 	} else if gainLoss > 0 {
@@ -534,11 +547,11 @@ func assetDisposalEntry(costPaise, accumulatedPaise, proceedsPaise int64, receiv
 }
 
 // assetDisposalLines lists the entry in reading order: 1410, the cash/bank
-// account, a loss, then 1400 and a gain.
+// account, a loss, then 1400, output GST and a gain.
 func assetDisposalLines(schema, receivedInto string, debits, credits map[string]int64) []AssetDisposalLine {
 	names := map[string]string{}
-	if rows, err := db.DB.Query(fmt.Sprintf(`SELECT account_code, account_name FROM %s.gl_accounts WHERE account_code IN ($1, $2, $3, $4, $5)`, schema),
-		assetAccAccumulated, receivedInto, assetAccLoss, assetAccFixed, assetAccGain); err == nil {
+	if rows, err := db.DB.Query(fmt.Sprintf(`SELECT account_code, account_name FROM %s.gl_accounts WHERE account_code IN ($1, $2, $3, $4, $5, $6, $7, $8)`, schema),
+		assetAccAccumulated, receivedInto, assetAccLoss, assetAccFixed, assetAccGain, assetOutputCGST, assetOutputSGST, assetOutputIGST); err == nil {
 		for rows.Next() {
 			var code, name string
 			if rows.Scan(&code, &name) == nil {
@@ -556,7 +569,7 @@ func assetDisposalLines(schema, receivedInto string, debits, credits map[string]
 			lines = append(lines, AssetDisposalLine{Account: code, Name: names[code], Debit: PaiseToRupees(debits[code])})
 		}
 	}
-	for _, code := range []string{assetAccFixed, assetAccGain} {
+	for _, code := range []string{assetAccFixed, assetOutputCGST, assetOutputSGST, assetOutputIGST, assetAccGain} {
 		if credits[code] > 0 {
 			lines = append(lines, AssetDisposalLine{Account: code, Name: names[code], Credit: PaiseToRupees(credits[code])})
 		}
@@ -576,6 +589,11 @@ func assetReserveReleaseLines(reserve int64) []AssetDisposalLine {
 // PreviewAssetDisposal works out what disposing now would post, without
 // posting anything - including the depreciation that would be posted first.
 func PreviewAssetDisposal(tenantID, assetID string, proceeds float64, receivedInto string) (*AssetDisposal, error) {
+	return PreviewAssetSale(tenantID, assetID, proceeds, receivedInto, AssetSaleGST{})
+}
+
+// PreviewAssetSale is PreviewAssetDisposal with the sale's GST (646.15).
+func PreviewAssetSale(tenantID, assetID string, proceeds float64, receivedInto string, sale AssetSaleGST) (*AssetDisposal, error) {
 	schema, err := db.GetTenantSchema(tenantID)
 	if err != nil {
 		return nil, err
@@ -627,7 +645,12 @@ func PreviewAssetDisposal(tenantID, assetID string, proceeds float64, receivedIn
 		}
 	}
 	costPaise := assetCostPaise(data)
-	debits, credits, gainLoss := assetDisposalEntry(costPaise, accumulated, RupeesToPaise(proceeds), receivedInto)
+	tax, err := assetSaleGST(db.DB, tenantID, schema, assetID, data, RupeesToPaise(proceeds), sale, false)
+	if err != nil {
+		return nil, err
+	}
+	tax.show(preview)
+	debits, credits, gainLoss := assetDisposalEntry(costPaise, accumulated, RupeesToPaise(proceeds), receivedInto, tax)
 	preview.Cost = PaiseToRupees(costPaise)
 	preview.AccumulatedDepreciation = PaiseToRupees(accumulated)
 	preview.BookValue = PaiseToRupees(costPaise - accumulated)
@@ -649,6 +672,11 @@ func PreviewAssetDisposal(tenantID, assetID string, proceeds float64, receivedIn
 // depreciation due up to the disposal month, then the disposal entry with
 // its proceeds and gain or loss, and closes the asset.
 func DisposeAssetWithProceeds(tenantID, assetID, disposalType string, proceeds float64, receivedInto string) (*AssetDisposal, error) {
+	return DisposeAssetWithGST(tenantID, assetID, disposalType, proceeds, receivedInto, AssetSaleGST{})
+}
+
+// DisposeAssetWithGST is DisposeAssetWithProceeds with the sale's GST (646.15).
+func DisposeAssetWithGST(tenantID, assetID, disposalType string, proceeds float64, receivedInto string, sale AssetSaleGST) (*AssetDisposal, error) {
 	schema, err := db.GetTenantSchema(tenantID)
 	if err != nil {
 		return nil, err
@@ -664,6 +692,14 @@ func DisposeAssetWithProceeds(tenantID, assetID, disposalType string, proceeds f
 	if status != "Capitalised" {
 		return nil, &ValidationError{Code: "ASSET-0270", Message: fmt.Sprintf("only a Capitalised asset can be disposed (current status: %s)", status)}
 	}
+	if err := assetUnderInvestigation(schema, assetID); err != nil { // 646.13
+		return nil, err
+	}
+	proceedsPaise := RupeesToPaise(proceeds)
+	// Checked before any depreciation posts, and again below under the locks.
+	if _, err := assetSaleGST(db.DB, tenantID, schema, assetID, data, proceedsPaise, sale, true); err != nil {
+		return nil, err
+	}
 	outcome, err := depreciateAsset(tenantID, schema, assetID, data, time.Now())
 	if err != nil {
 		LogSystemError(tenantID, "", "ERROR", "DisposeAssetWithProceeds", err.Error(), "")
@@ -675,6 +711,9 @@ func DisposeAssetWithProceeds(tenantID, assetID, disposalType string, proceeds f
 		return nil, err
 	}
 	defer tx.Rollback()
+	if err := SetAuditActorTx(tx, sale.Actor); err != nil {
+		return nil, err
+	}
 	var dataStr string
 	if err := tx.QueryRow(fmt.Sprintf(`SELECT data, status FROM %s.documents WHERE doctype = 'Asset' AND id = $1 FOR UPDATE`, schema), assetID).Scan(&dataStr, &status); err != nil {
 		return nil, fmt.Errorf("asset not found: %v", err)
@@ -695,8 +734,14 @@ func DisposeAssetWithProceeds(tenantID, assetID, disposalType string, proceeds f
 	}
 	accumulated += assetAdjustmentAccumulated(data) // 170.7
 	costPaise := assetCostPaise(data)
-	proceedsPaise := RupeesToPaise(proceeds)
-	debits, credits, gainLoss := assetDisposalEntry(costPaise, accumulated, proceedsPaise, receivedInto)
+	if err := lockAssetInvoiceNo(tx, schema, sale.InvoiceNo); err != nil {
+		return nil, err
+	}
+	tax, err := assetSaleGST(tx, tenantID, schema, assetID, data, proceedsPaise, sale, true)
+	if err != nil {
+		return nil, err
+	}
+	debits, credits, gainLoss := assetDisposalEntry(costPaise, accumulated, proceedsPaise, receivedInto, tax)
 	if err := PostDoubleEntryTx(tx, tenantID, schema, "Asset-Disposal", assetID, debits, credits, "", fmt.Sprintf("Asset:%s:DISPOSE", assetID)); err != nil {
 		return nil, err
 	}
@@ -724,6 +769,7 @@ func DisposeAssetWithProceeds(tenantID, assetID, disposalType string, proceeds f
 	data["disposal_received_into"] = receivedInto
 	data["disposal_book_value"] = PaiseToRupees(costPaise - accumulated)
 	data["disposal_gain_loss"] = PaiseToRupees(gainLoss)
+	tax.stamp(data)
 	data["status"] = "Disposed"
 	marshaled, err := json.Marshal(data)
 	if err != nil {
@@ -745,6 +791,7 @@ func DisposeAssetWithProceeds(tenantID, assetID, disposalType string, proceeds f
 	if reserveReleased > 0 {
 		result.Lines = append(result.Lines, assetReserveReleaseLines(reserveReleased)...)
 	}
+	tax.show(result)
 	result.Code, _ = data["code"].(string)
 	return result, nil
 }

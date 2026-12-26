@@ -5,6 +5,7 @@ import (
 	"net/http"
 	"testing"
 	"wholeops_erp/db"
+	"wholeops_erp/engines"
 )
 
 // 424.6 / 424.7: the Reports ▸ Schedules form saves through the generic doc
@@ -48,6 +49,7 @@ func TestScheduledReportFormSave(t *testing.T) {
 	doc["expected_version"] = doc["version"]
 	delete(doc, "version")
 	doc["end_date"] = "2999-03-31"
+	doc["alert_op"], doc["alert_column"], doc["alert_value"] = "Contains", "waiting_for", "a" // 666.1
 	if rec := doRequest(t, handler, http.MethodPost, "/api/v1/doc/ScheduledReport/"+id, token, doc); rec.Code != http.StatusOK {
 		t.Fatalf("edit: %d %s", rec.Code, rec.Body.String())
 	}
@@ -56,6 +58,33 @@ func TestScheduledReportFormSave(t *testing.T) {
 	if status != "Inactive" || lastRun != "2026-12-01 08:00" || end != "2999-03-31" {
 		t.Errorf("after an edit: status %q, last run %q, end %q", status, lastRun, end)
 	}
+
+	// 666.1: the condition is kept, the list says it, and a column the report
+	// does not have is refused.
+	var op, column, value string
+	db.DB.QueryRow(`SELECT data->>'alert_op', data->>'alert_column', data->>'alert_value' FROM tenant_default.documents WHERE id = $1`, id).Scan(&op, &column, &value)
+	if op != "Contains" || column != "waiting_for" || value != "a" {
+		t.Errorf("the alert was saved as %q %q %q", column, op, value)
+	}
+	list, err := engines.ListReportSchedules("default", owner, "Store Manager")
+	if err != nil {
+		t.Fatal(err)
+	}
+	said := ""
+	for _, s := range list {
+		if s.ID == id {
+			said = s.Alert
+		}
+	}
+	if said != "Waiting for contains a" {
+		t.Errorf("the list says %q", said)
+	}
+	delete(doc, "expected_version")
+	doc["alert_column"] = "no_such_column"
+	if rec := doRequest(t, handler, http.MethodPost, "/api/v1/doc/ScheduledReport/"+id, token, doc); rec.Code != http.StatusUnprocessableEntity {
+		t.Errorf("an alert on no column was saved: %d %s", rec.Code, rec.Body.String())
+	}
+	doc["alert_column"] = "waiting_for"
 
 	doc["end_date"] = "2998-12-31"
 	delete(doc, "expected_version")

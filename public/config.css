@@ -10,7 +10,7 @@
 .config-card {
   display: flex; flex-direction: column; align-items: flex-start; gap: 4px;
   padding: 14px 16px; text-align: left; font: inherit; color: var(--text-main);
-  background: var(--panel-bg); border: 1px solid var(--border-color); border-radius: 8px;
+  background: var(--panel-bg); border: 1px solid var(--border-color); border-radius: var(--card-radius);
   box-shadow: var(--shadow-sm); cursor: pointer;
   transition: border-color var(--transition-med) var(--ease-out);
 }

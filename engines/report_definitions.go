@@ -565,6 +565,17 @@ func gstReturnDrillDown(tenantID, startDate, endDate string) ([]map[string]inter
 	if err := rows.Err(); err != nil {
 		return nil, err
 	}
+	// 646.15: a used asset's taxable value is not a posting of its own.
+	assets, err := assetSalesBetween(schema, startDate, endDate)
+	if err != nil {
+		return nil, err
+	}
+	for _, a := range assets {
+		results = append(results, map[string]interface{}{
+			"account_code": "Asset sale value", "document_type": "Asset", "document_id": a.ID,
+			"debit": 0, "credit": int(a.Taxable), "created_at": a.Date,
+		})
+	}
 	if results == nil {
 		results = []map[string]interface{}{}
 	}

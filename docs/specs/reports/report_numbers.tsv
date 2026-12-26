@@ -544,3 +544,13 @@ R2066	company-spend	Company spend by department and account	Procurement
 R2067	company-budget	Department budget against actual	Procurement
 R2068	company-assets	Assets by department and custodian	Procurement
 R2069	company-depreciation	Depreciation by department	Procurement
+R5182	asset-roll-forward	Fixed asset roll-forward	Finance
+R5183	cwip-ageing	Capital work in progress by age	Finance
+R5184	grni-by-type	Goods received not billed by type	Finance
+R5185	low-value-assets	Low-value assets written off	Finance
+R5186	income-tax-depreciation	Income-tax depreciation	Finance
+R1038	why-sales-changed	Why sales changed	Sales & POS
+R2070	sold-before-due	Sold before the bill was due	Procurement
+R1039	till-patterns	Till patterns	Sales & POS
+R9069	repeated-corrections	Repeated corrections	Admin
+R9070	advice-score	Advice score	Admin

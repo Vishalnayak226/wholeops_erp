@@ -702,6 +702,7 @@ async function renderGSTReturnSummaryReport(panel) {
     resultEl.innerHTML = `
       <div class="dashboard-stats-row">
         <div class="stat-card"><span class="stat-label">Taxable Value</span><span class="stat-val">${formatNumber(s.taxable_value)}</span></div>
+        ${s.asset_sales_value ? `<div class="stat-card"><span class="stat-label">Of which assets</span><span class="stat-val">${formatNumber(s.asset_sales_value)}</span></div>` : ''}
         <div class="stat-card"><span class="stat-label">Output CGST</span><span class="stat-val">${formatNumber(s.output_cgst)}</span></div>
         <div class="stat-card"><span class="stat-label">Output SGST</span><span class="stat-val">${formatNumber(s.output_sgst)}</span></div>
         <div class="stat-card"><span class="stat-label">Output IGST</span><span class="stat-val">${formatNumber(s.output_igst)}</span></div>
@@ -1306,6 +1307,7 @@ function scheduleNextRunHTML(s) {
 
 function scheduleResultHTML(s) {
   if (s.last_result === 'ok') return `<span class="badge badge-success">Delivered</span>${s.last_rows !== undefined ? `<br><small>${escapeHTMLText(String(s.last_rows))} row${s.last_rows === 1 ? '' : 's'}</small>` : ''}`;
+  if (s.last_result === 'none') return '<span class="badge badge-secondary">Nothing to send</span>';
   if (s.last_result === 'running') return '<span class="badge badge-secondary">Running</span>';
   if (s.last_result === 'error') return `<span class="badge badge-danger">Failed</span><br><small>${escapeHTMLText(s.last_error || '')}</small>`;
   return '<span class="s-5872de">Not run yet</span>';
@@ -1338,7 +1340,7 @@ async function renderReportSchedulesPanel(panel) {
     ${schedules.length === 0 ? `<p class="s-5872de">${empty}</p>` : `
       <table><thead><tr><th>Schedule</th><th>Owner</th><th>Frequency</th><th>Next run</th><th>Last run</th><th>Result</th><th>Recipients</th><th>Status</th><th class="row-actions-cell"></th></tr></thead><tbody>
       ${schedules.map(s => `<tr>
-        <td><b>${escapeHTMLText(s.target_label || s.target || '-')}</b><br><small>${s.kind === 'digest' ? 'Dashboard digest' : 'Report'}${s.run_as_role ? ` · runs as ${escapeHTMLText(s.run_as_role)}` : ''}</small></td>
+        <td><b>${escapeHTMLText(s.target_label || s.target || '-')}</b><br><small>${s.kind === 'digest' ? 'Dashboard digest' : 'Report'}${s.run_as_role ? ` · runs as ${escapeHTMLText(s.run_as_role)}` : ''}</small>${s.alert ? `<br><small>Alert · ${escapeHTMLText(s.alert)}</small>` : ''}</td>
         <td>${escapeHTMLText(s.owner)}</td>
         <td>${escapeHTMLText(s.frequency)}</td>
         <td>${scheduleNextRunHTML(s)}</td>
@@ -1425,6 +1427,24 @@ async function renderReportScheduleForm(panel, id = '') {
     <div class="s-c7c7bb"><div id="sf-params" class="s-608a43"></div></div>
     <div class="s-c7c7bb">
       <div class="form-group s-50435f">
+        <label class="form-label" for="sf-send">Send</label>
+        <select id="sf-send" class="form-select">${opt('', 'Every time', !doc.alert_op)}${opt('any', 'Only new rows', doc.alert_op === 'Any row')}${opt('match', 'Only when', !!doc.alert_op && doc.alert_op !== 'Any row')}</select>
+      </div>
+      <div class="form-group s-50435f" data-sf-alert="1">
+        <label class="form-label" for="sf-alert-column">Column</label>
+        <select id="sf-alert-column" class="form-select"></select>
+      </div>
+      <div class="form-group s-50435f" data-sf-alert="1">
+        <label class="form-label" for="sf-alert-op">Condition</label>
+        <select id="sf-alert-op" class="form-select">${['Over', 'Under', 'Is', 'Is not', 'Contains'].map(o => opt(o, o, doc.alert_op === o)).join('')}</select>
+      </div>
+      <div class="form-group s-50435f" data-sf-alert="1">
+        <label class="form-label" for="sf-alert-value">Value</label>
+        <input id="sf-alert-value" class="form-input" type="text" autocomplete="off" value="${escapeHTMLText(doc.alert_value || '')}">
+      </div>
+    </div>
+    <div class="s-c7c7bb">
+      <div class="form-group s-50435f">
         <label class="form-label" for="sf-frequency">Repeats</label>
         <select id="sf-frequency" class="form-select">${['Daily', 'Weekly', 'Monthly'].map(f => opt(f, f, (doc.frequency || 'Daily') === f)).join('')}</select>
       </div>
@@ -1481,6 +1501,16 @@ async function renderReportScheduleForm(panel, id = '') {
       sel.dispatchEvent(new Event('change'));
     });
   };
+  // 666.1: an alert watches one column of the chosen report.
+  const showAlert = () => {
+    const def = defOf(q('#sf-report').value);
+    const was = q('#sf-alert-column').value || doc.alert_column || '';
+    const cols = ((def && def.columns) || []).filter(c => c.type !== 'image');
+    // A saved column this user does not see stays chosen, never swapped for another.
+    if (def && doc.alert_column && doc.report_id === def.id && !cols.some(c => c.key === doc.alert_column)) cols.push({ key: doc.alert_column, label: doc.alert_column });
+    q('#sf-alert-column').innerHTML = cols.map(c => opt(c.key, c.label, c.key === was)).join('');
+    panel.querySelectorAll('[data-sf-alert]').forEach(el => el.classList.toggle('hidden', q('#sf-send').value !== 'match'));
+  };
   const showNext = () => {
     const ends = q('#sf-ends').value === 'on' ? q('#sf-end').value : '';
     const next = scheduleNextRunPreview(q('#sf-start').value, q('#sf-time').value, q('#sf-frequency').value);
@@ -1488,7 +1518,9 @@ async function renderReportScheduleForm(panel, id = '') {
   };
   drawParams(Object.keys(saved).length ? saved : null);
   showNext();
-  q('#sf-report').addEventListener('change', () => drawParams(null));
+  showAlert();
+  q('#sf-send').addEventListener('change', showAlert);
+  q('#sf-report').addEventListener('change', () => { drawParams(null); showAlert(); });
   q('#sf-search').addEventListener('input', (e) => {
     const words = e.target.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
     const select = q('#sf-report');
@@ -1500,7 +1532,7 @@ async function renderReportScheduleForm(panel, id = '') {
       if (!o.hidden && !first) first = o;
     });
     select.querySelectorAll('optgroup').forEach(g => { g.hidden = ![...g.querySelectorAll('option')].some(o => !o.hidden); });
-    if (first && select.selectedOptions[0]?.hidden) { select.value = first.value; drawParams(null); }
+    if (first && select.selectedOptions[0]?.hidden) { select.value = first.value; drawParams(null); showAlert(); }
   });
   ['#sf-frequency', '#sf-start', '#sf-time', '#sf-end'].forEach(sel => q(sel).addEventListener('change', showNext));
   q('#sf-ends').addEventListener('change', () => { q('#sf-end-group').classList.toggle('hidden', q('#sf-ends').value !== 'on'); showNext(); });
@@ -1524,6 +1556,8 @@ async function renderReportScheduleForm(panel, id = '') {
       }
     }
     if (q('#sf-ends').value === 'on' && !q('#sf-end').value) { await showCustomAlert('Choose the end date, or Ends: Never.'); return; }
+    const send = q('#sf-send').value;
+    if (send === 'match' && !q('#sf-alert-value').value.trim()) { await showCustomAlert('Fill in the value.'); return; }
     // An edit saves the whole record: what the form does not show (Paused,
     // the last run and its result) is sent back as it was loaded.
     const kept = id ? { ...doc, expected_version: doc.version } : {};
@@ -1534,6 +1568,9 @@ async function renderReportScheduleForm(panel, id = '') {
       requested_role: q('#sf-role').value, recipient_email: q('#sf-email').value.trim(), webhook_url: q('#sf-webhook').value.trim(),
       start_date: q('#sf-start').value, run_time: q('#sf-time').value,
       end_date: q('#sf-ends').value === 'on' ? q('#sf-end').value : '',
+      alert_op: send === 'match' ? q('#sf-alert-op').value : send === 'any' ? 'Any row' : '',
+      alert_column: send === 'match' ? q('#sf-alert-column').value : '',
+      alert_value: send === 'match' ? q('#sf-alert-value').value.trim() : '',
     };
     if (!id) Object.assign(body, { id: `SR-${Date.now()}`, status: 'Active' });
     e.target.disabled = true;

@@ -1,8 +1,9 @@
 // Item 340.15 (ask 340): what an approver decides, before they decide it.
 // Opened from a waiting document's reference on Home and on Approvals: its
 // fields (GET /doc/{doctype}/meta for the labels), its files (the attachments
-// panel), the ledger lines it will post (GET /finance/dry-run, 340.16) and
-// its approval history (GET /approval/log). Approve, Send back and Reject
+// panel), what a purchase order does to cash, budgets and stock (GET
+// /approval/impact, 647.3), the ledger lines it will post (GET
+// /finance/dry-run, 340.16) and its approval history (GET /approval/log). Approve, Send back and Reject
 // use the one decision path Home and Approvals share (view-home-approvals.js).
 // Send back shows only where the server says a person sent it
 // (_approval.send_back_ok, engines/approval_send_back.go).
@@ -30,6 +31,21 @@ function fieldsHTML(item, meta) {
   if (!rows.length) return '';
   return `<dl class="approval-drawer-fields">${rows.map(([label, v]) =>
     `<dt>${esc(label)}</dt><dd>${typeof v === 'number' ? formatNumber(v) : esc(v)}</dd>`).join('')}</dl>`;
+}
+
+// 647.3: what the order does, one short row a figure. A row that needs a
+// second look says so in words as well as colour.
+function impactValue(r) {
+  if (r.text) return esc(r.text);
+  const f = (v) => r.unit === 'money' ? formatMoney(v) : `${formatNumber(v)} days`;
+  if (r.from != null) return `${esc(f(r.from))} &rarr; ${esc(f(r.to))}`;
+  return r.to < 0 ? `Over by ${esc(f(-r.to))}` : `${esc(f(r.to))} left of ${esc(f(r.of))}`;
+}
+function impactHTML(impact) {
+  const rows = (impact && impact.rows) || [];
+  if (!rows.length) return '';
+  return `<h4>What this order does</h4><dl class="approval-drawer-fields" data-ad-impact>${rows.map(r =>
+    `<dt>${esc(r.label)}${r.day ? ` on ${esc(formatDay(r.day))}` : ''}</dt><dd${r.warn ? ' class="text-danger"' : ''}>${impactValue(r)}${r.warn ? ' <span class="badge badge-danger">Check</span>' : ''}</dd>`).join('')}</dl>`;
 }
 
 function ledgerHTML(dry) {
@@ -102,8 +118,9 @@ export async function openApprovalDrawer(item, onDone) {
   }));
 
   const q = `doctype=${encodeURIComponent(item.doctype)}&document_id=${encodeURIComponent(item.id)}`;
-  const [meta, dry, log, files] = await Promise.all([
+  const [meta, impact, dry, log, files] = await Promise.all([
     getJSON(`/api/v1/doc/${encodeURIComponent(item.doctype)}/meta`),
+    item.doctype === 'PurchaseOrder' ? getJSON(`/api/v1/approval/impact?${q}`) : null,
     getJSON(`/api/v1/finance/dry-run?${q}`),
     getJSON(`/api/v1/approval/log?${q}`),
     getJSON(`/api/v1/attachments/${encodeURIComponent(item.doctype)}/${encodeURIComponent(item.id)}`)
@@ -111,7 +128,7 @@ export async function openApprovalDrawer(item, onDone) {
   if (!drawer.isConnected) return;
   const hasFiles = !!(files && (files.attachments || []).length);
   const body = drawer.querySelector('[data-ad-body]');
-  body.innerHTML = [fieldsHTML(item, meta), hasFiles ? '<div data-ad-files></div>' : '', ledgerHTML(dry), historyHTML(log)].join('')
+  body.innerHTML = [fieldsHTML(item, meta), impactHTML(impact), hasFiles ? '<div data-ad-files></div>' : '', ledgerHTML(dry), historyHTML(log)].join('')
     || '<p class="text-muted">Nothing more to show.</p>';
   if (hasFiles) {
     const { renderAttachmentsPanel } = await import('./attachments-panel.js' + VERSION);

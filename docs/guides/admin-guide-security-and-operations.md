@@ -560,6 +560,8 @@ Two operator tasks have their own page, [docs/operations/install-and-sandbox.md]
 2. Click **Edit** on a row, or **New**. Change *Keep for*, *Unit* or *Then* and click **Save rule**.
 3. The audit-log and sign-in addresses cannot be set below 180 days (SEC-1701). A *clear field* rule needs a field name (SEC-1700).
    The books are kept 8 years after their financial year ends (Companies Act s.128, item 340.21). A rule on a voucher (sales and purchase invoices, notes, returns, journals, payments, settlements, bank lines, TDS, fixed assets), on any document the ledger names, on the ledger itself or on attachments must keep it at least 9 years (108 months, 3,288 days), because a rule counts from the day the record was made; otherwise it is refused (SEC-1702). Keep for 0 still switches a *clear field* rule off. A shorter row saved before this release is read as 9 years.
+   Answers to **Save anyway?** are kept 400 days (**Settings → Platform → Keep answers to save warnings**; 0 keeps them all). They hold the record type, field, person and answer, never the value (647.6).
+
 4. *Keep for* 0 means the sweep does nothing for that row. The integration-log windows keep their own settings.
 
 **Masked copy of a client.** Data governance -> *Masked copy of client* makes a NEW sandbox client holding that client's documents with every personal and protected field replaced by a stable fake (names, phones, emails, addresses, tax and bank ids). It never writes to the source and never copies users, passwords, sessions or credentials. From a terminal: `tenantctl sandbox-masked-copy -from <client> [-ttl-days N] -yes` (without `-yes` it only reports).

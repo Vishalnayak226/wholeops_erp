@@ -48,12 +48,14 @@ func handleCapitalizeAsset(w http.ResponseWriter, r *http.Request) {
 	var req struct {
 		AssetID         string  `json:"asset_id"`
 		UsefulLifeYears float64 `json:"useful_life_years"`
+		engines.AssetGSTInput
 	}
 	if err := json.NewDecoder(r.Body).Decode(&req); err != nil || req.AssetID == "" {
 		writeAPIErrorGeneric(w, r, http.StatusUnprocessableEntity, "Field 'asset_id' is required")
 		return
 	}
-	if err := engines.CapitalizeAssetWithLife(tenantID, req.AssetID, req.UsefulLifeYears); err != nil {
+	req.AssetGSTInput.Actor = userID
+	if err := engines.CapitalizeAssetWithGST(tenantID, req.AssetID, req.UsefulLifeYears, req.AssetGSTInput); err != nil {
 		writeEngineError(w, r, err, http.StatusUnprocessableEntity)
 		return
 	}
@@ -100,12 +102,14 @@ func handleDisposeAsset(w http.ResponseWriter, r *http.Request) {
 		DisposalType string  `json:"disposal_type"`
 		Proceeds     float64 `json:"proceeds"`
 		ReceivedInto string  `json:"received_into"`
+		engines.AssetSaleGST
 	}
 	if err := json.NewDecoder(r.Body).Decode(&req); err != nil || req.AssetID == "" || req.DisposalType == "" {
 		writeAPIErrorGeneric(w, r, http.StatusUnprocessableEntity, "Fields 'asset_id' and 'disposal_type' are required")
 		return
 	}
-	result, err := engines.DisposeAssetWithProceeds(tenantID, req.AssetID, req.DisposalType, req.Proceeds, req.ReceivedInto)
+	req.AssetSaleGST.Actor = userID
+	result, err := engines.DisposeAssetWithGST(tenantID, req.AssetID, req.DisposalType, req.Proceeds, req.ReceivedInto, req.AssetSaleGST)
 	if err != nil {
 		writeEngineError(w, r, err, http.StatusUnprocessableEntity)
 		return

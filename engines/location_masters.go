@@ -19,6 +19,8 @@ var LocationReferenceFields = map[string][]string{
 	"TransferOrder":   {"from_warehouse", "to_warehouse"},
 	"Attendance":      {"location"},
 	"Asset":           {"location"},
+	"AssetCount":      {"location"},
+	"AssetCountScan":  {"location"},
 	"ExpenseClaim":    {"location"},
 	"ProductionOrder": {"location"},
 	// Stage 93.9: an employee's home store is picked, so their store (and so

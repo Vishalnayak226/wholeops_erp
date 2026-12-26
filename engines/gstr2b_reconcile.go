@@ -178,6 +178,7 @@ func loadBooksForMonth(schema, month string) ([]*gstr2bBook, error) {
 	}
 	defer rows.Close()
 	var out []*gstr2bBook
+	groups := map[string]*gstr2bBook{} // 646.10: the parts of one supplier bill are one invoice to the GST portal
 	for rows.Next() {
 		var id, gstin string
 		var raw []byte
@@ -194,6 +195,15 @@ func loadBooksForMonth(schema, month string) ([]*gstr2bBook, error) {
 				b.tax, b.hasTax = v, true
 				break
 			}
+		}
+		if group := strField(m, "bill_group"); group != "" {
+			if first := groups[group]; first != nil {
+				first.total = round2(first.total + b.total)
+				first.tax = round2(first.tax + b.tax)
+				first.hasTax = first.hasTax || b.hasTax
+				continue
+			}
+			groups[group] = b
 		}
 		out = append(out, b)
 	}

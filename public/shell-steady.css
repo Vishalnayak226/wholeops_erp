@@ -83,6 +83,15 @@
 .row-menu-btn { min-width: 28px; font-size: 18px; font-weight: 700; line-height: 1; }
 .row-menu-btn:has(+ .row-menu:popover-open) { color: var(--text-main); background-color: var(--surface-subtle); }
 td.row-actions-cell, .po-row-actions { white-space: nowrap; }
+/* 668.2: on a phone the pinned next step and its "⋯" stand one above the other,
+   so they do not cover half of every row. The 1px keeps that column at its
+   narrowest; a percentage would stretch the whole table, which is as wide as
+   its longest line there (styles.css, .table-panel > table). The Go-live
+   checks (view-golive.js) are sentences, so they wrap to the screen instead. */
+@media (max-width: 560px) {
+  #view-root td.po-row-actions.row-actions-cell { width: 1px; white-space: normal; padding-left: 6px; padding-right: 6px; }
+  #view-root .table-panel > table:has([data-gl-line]) { min-width: 0; }
+}
 
 /* 276.8: a short value (a code, name, date, amount or status) stays on one
    line; long text still wraps. So do list headers (the shared list and each

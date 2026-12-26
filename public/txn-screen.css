@@ -38,7 +38,7 @@
   padding: 10px 14px 0;
   background-color: var(--panel-bg);
   border: 1px solid var(--border-color);
-  border-radius: 8px;
+  border-radius: var(--card-radius);
   box-shadow: var(--shadow-sm);
   overflow: hidden;
 }

@@ -92,7 +92,7 @@ func resolveItemBySKUHops(tenantID, sku string, hops int) (*ResolvedItem, error)
 			}
 			return resolved, errReg
 		}
-		return nil, ErrItemNotFound
+		return nil, assetCodeError(schema, sku) // 646.12: ErrItemNotFound, or "Store equipment"
 	}
 	if err != nil {
 		return nil, err

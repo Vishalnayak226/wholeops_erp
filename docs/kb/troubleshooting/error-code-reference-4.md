@@ -20,7 +20,7 @@ applies_to: source registries; not release acceptance
 # Error code reference (part 4)
 
 This page continues the [error code reference](error-code-reference.md), which
-lists every area and explains how to read a code. It holds **313** codes, from
+lists every area and explains how to read a code. It holds **318** codes, from
 POS / Offline & Cash Drawer to WMS / Logistics.
 
 ## Contents
@@ -49,7 +49,7 @@ POS / Offline & Cash Drawer to WMS / Logistics.
 - [Stock Transfer](#stock-transfer) - 18 codes
 - [Tax / GST / E-Invoice](#tax-gst-e-invoice) - 15 codes
 - [User Access & Security](#user-access-security) - 9 codes
-- [Vendor Invoice / AP](#vendor-invoice-ap) - 17 codes
+- [Vendor Invoice / AP](#vendor-invoice-ap) - 22 codes
 - [WMS](#wms) - 5 codes
 - [WMS / Logistics](#wms-logistics) - 3 codes
 
@@ -482,6 +482,11 @@ POS / Offline & Cash Drawer to WMS / Logistics.
 | `VENDOR-0310` | Supplier notice for an order that is not open | A notice can only be sent for an open order. | Pick an order that is still open. | Medium | 422 |
 | `VENDOR-0311` | Supplier notice quantity above what is still open | That is more than the order still has open. | Lower the quantity to the open amount. | Medium | 422 |
 | `VENDOR-0312` | Supplier notice with a bad line or date | Check the lines and the date. | Give each line an item and a quantity, and the date as YYYY-MM-DD. | Medium | 422 |
+| `VENDOR-0313` | Vendor bill over several receipts saved with something missing | Something is missing on this bill. | Fill the field named in the message, then save again. | Medium | 422 |
+| `VENDOR-0314` | Vendor bill names a receipt or item it cannot bill | This receipt cannot go on the bill. | Untick the receipt named in the message, or load the vendor's receipts again. | Medium | 422 |
+| `VENDOR-0315` | Vendor bill total does not equal its lines | The lines do not add up to the bill total. | Correct a quantity, a rate or the total, so they match the vendor's bill. | Medium | 422 |
+| `VENDOR-0316` | Vendor bill number entered a second time | This bill number is already entered for this vendor. | Open the record named in the message instead of entering the bill again. | Medium | 422 |
+| `VENDOR-0317` | Payment of a vendor bill with a held part | Part of this bill cannot be paid yet. | Clear the receipt named in the message, then pay the bill. | Medium | 422 |
 
 ## WMS
 

@@ -101,13 +101,13 @@ func contrastRatio(fg, bg rgb) float64 {
 	return (l1 + 0.05) / (l2 + 0.05)
 }
 
-var tokenDeclRe = regexp.MustCompile(`(--[a-z0-9-]+)\s*:\s*(#[0-9a-fA-F]{3,6})\s*;`)
+var tokenDeclRe = regexp.MustCompile(`(--[a-z0-9-]+)\s*:\s*(#[0-9a-fA-F]{3,6}|var\(--[a-z0-9-]+\))\s*;`)
 
-// tokenBlock pulls the token values out of one `:root`-ish declaration block.
-// Blocks are located by their opening selector text so the light block and the
-// explicit-dark block are read separately - a token that is only correct in one
-// theme is exactly the kind of regression this catches.
-func tokenBlock(t *testing.T, css, startMarker string) map[string]rgb {
+// tokenBlock pulls the colour tokens out of one `:root`-ish declaration block,
+// as written: a hex value or another token's var(). Blocks are located by
+// their opening selector text so each theme is read separately - a token that
+// is only correct in one theme is exactly the kind of regression this catches.
+func tokenBlock(t *testing.T, css, startMarker string) map[string]string {
 	t.Helper()
 	i := strings.Index(css, startMarker)
 	if i < 0 {
@@ -117,11 +117,9 @@ func tokenBlock(t *testing.T, css, startMarker string) map[string]rgb {
 	if end < 0 {
 		t.Fatalf("token block %q is not closed", startMarker)
 	}
-	out := map[string]rgb{}
+	out := map[string]string{}
 	for _, m := range tokenDeclRe.FindAllStringSubmatch(css[i:i+end], -1) {
-		if c, ok := parseHex(m[2]); ok {
-			out[m[1]] = c
-		}
+		out[m[1]] = m[2]
 	}
 	if len(out) == 0 {
 		t.Fatalf("token block %q yielded no colours", startMarker)
@@ -129,8 +127,29 @@ func tokenBlock(t *testing.T, css, startMarker string) map[string]rgb {
 	return out
 }
 
+// themeColours lays the blocks over each other as the browser does, the last
+// one winning, then follows every var() to its colour.
+func themeColours(blocks ...map[string]string) map[string]rgb {
+	merged := map[string]string{}
+	for _, b := range blocks {
+		for k, v := range b {
+			merged[k] = v
+		}
+	}
+	out := map[string]rgb{}
+	for k, v := range merged {
+		for hops := 0; hops < 5 && strings.HasPrefix(v, "var("); hops++ {
+			v = merged[v[len("var("):len(v)-1]]
+		}
+		if c, ok := parseHex(v); ok {
+			out[k] = c
+		}
+	}
+	return out
+}
+
 // TestDesignTokenContrastMeetsAA checks every foreground/background pairing the
-// status vocabulary actually uses, in BOTH themes.
+// status vocabulary actually uses, in every light look and in dark.
 //
 // These pairings are not hypothetical: they are what the RF status line, the
 // POS price cells and every toast render with, and an operator reads them on a
@@ -139,14 +158,20 @@ func tokenBlock(t *testing.T, css, startMarker string) map[string]rgb {
 func TestDesignTokenContrastMeetsAA(t *testing.T) {
 	css := readPublicAsset(t, "styles.css")
 
-	// All three blocks, not two. "system" is the default setting - no
-	// data-theme attribute is stamped at all - so a token that is correct in
-	// the explicit dark block and wrong in the media block is wrong for every
-	// user who never touched the theme toggle, which is most of them.
+	// Both dark blocks, not one. "system" is the default setting, so a token
+	// that is correct in the explicit dark block and wrong in the media block
+	// is wrong for every user who never opened the Theme list.
+	soft := tokenBlock(t, css, ":root {")
+	dark := tokenBlock(t, css, `:root[data-theme="dark"] {`)
+	systemDark := tokenBlock(t, css, `:root:not([data-theme="light"]) {`)
+	flat := tokenBlock(t, css, `:root:where([data-look="porcelain"], [data-look="indigo"]) {`)
 	themes := map[string]map[string]rgb{
-		"light":       tokenBlock(t, css, ":root {"),
-		"dark":        tokenBlock(t, css, `:root[data-theme="dark"] {`),
-		"system-dark": tokenBlock(t, css, `:root:not([data-theme="light"]) {`),
+		"soft":        themeColours(soft),
+		"ink":         themeColours(soft, tokenBlock(t, css, `:root:where([data-look="ink"]) {`)),
+		"porcelain":   themeColours(soft, tokenBlock(t, css, `:root:where([data-look="porcelain"]) {`), flat),
+		"indigo":      themeColours(soft, tokenBlock(t, css, `:root:where([data-look="indigo"]) {`), flat),
+		"dark":        themeColours(soft, dark),
+		"system-dark": themeColours(soft, systemDark),
 	}
 
 	// fg -> bg pairs that real rules put together. Normal-size text, so the
@@ -174,6 +199,36 @@ func TestDesignTokenContrastMeetsAA(t *testing.T) {
 		{"--danger-color", "--panel-raised"},
 		{"--text-main", "--hover-bg"},
 		{"--text-muted", "--hover-bg"},
+		// 667.1: the page and the subtle surface are grey now, not near white,
+		// so words drawn straight on them are checked too.
+		{"--text-muted", "--bg-color"},
+		{"--text-muted", "--surface-subtle"},
+		{"--accent-text", "--bg-color"},
+		{"--accent-text", "--surface-subtle"},
+		{"--danger-color", "--bg-color"},
+		{"--warning-color", "--bg-color"},
+		{"--warning-color", "--surface-subtle"},
+		{"--success-color", "--bg-color"},
+		{"--success-color", "--surface-subtle"},
+		{"--text-main", "--nav-bg"},
+		{"--text-muted", "--nav-bg"},
+		{"--nav-active-text", "--nav-active-bg"},
+		{"--text-main", "--header-bg"},
+		{"--text-main", "--input-bg"},
+		{"--text-placeholder", "--input-bg"},
+		{"--text-placeholder", "--search-bg"},
+	}
+
+	// A dark block that leaves out a light colour shows that light colour, so
+	// for every token paired above both blocks name their own.
+	for _, p := range pairs {
+		for _, token := range []string{p.fg, p.bg} {
+			for theme, block := range map[string]map[string]string{"dark": dark, "system-dark": systemDark} {
+				if strings.HasPrefix(soft[token], "#") && block[token] == "" {
+					t.Errorf("[%s] %s is not set, so dark shows the light theme's %s", theme, token, soft[token])
+				}
+			}
+		}
 	}
 
 	for theme, tokens := range themes {
@@ -193,6 +248,50 @@ func TestDesignTokenContrastMeetsAA(t *testing.T) {
 					theme, p.fg, p.bg, ratio)
 			}
 		}
+	}
+}
+
+// TestThemeChoicesAgree (667.1): the Theme list in index.html, app.js,
+// theme-boot.js, the server and styles.css each name the looks. One missing
+// from any of them would be refused on save, or flash another look on load.
+func TestThemeChoicesAgree(t *testing.T) {
+	css, app := readPublicAsset(t, "styles.css"), readPublicAsset(t, "app.js")
+	boot, html := readPublicAsset(t, "theme-boot.js"), readPublicAsset(t, "index.html")
+
+	looks := regexp.MustCompile(`LIGHT_LOOKS = \[([^\]]+)\]`).FindStringSubmatch(app)
+	if looks == nil {
+		t.Fatal("app.js no longer declares LIGHT_LOOKS")
+	}
+	names := regexp.MustCompile(`[a-z]+`).FindAllString(looks[1], -1)
+
+	if want := "/^(" + strings.Join(names, "|") + ")$/"; !strings.Contains(boot, want) {
+		t.Errorf("theme-boot.js does not test for %s, so a look app.js offers flashes another one on load", want)
+	}
+	var listed []string
+	for _, m := range regexp.MustCompile(`data-theme-choice="([a-z]+)"`).FindAllStringSubmatch(html, -1) {
+		listed = append(listed, m[1])
+	}
+	if got, want := strings.Join(listed, " "), strings.Join(append(append([]string{}, names...), "dark"), " "); got != want {
+		t.Errorf("the Theme list in index.html offers %q, app.js knows %q", got, want)
+	}
+	for _, name := range append([]string{"dark", "light", "system"}, names...) {
+		if !allowedThemes[name] {
+			t.Errorf("the server refuses to save the theme %q", name)
+		}
+	}
+	if len(allowedThemes) != len(names)+3 {
+		t.Errorf("the server allows %d themes, app.js knows %d", len(allowedThemes), len(names)+3)
+	}
+	// The first look is :root itself; every other one has its own block.
+	for _, name := range names[1:] {
+		if !strings.Contains(css, `:root:where([data-look="`+name+`"]) {`) {
+			t.Errorf("styles.css has no colours for the look %q", name)
+		}
+	}
+	// With "reduce motion" on, any transition longer than 0s left the menu icons
+	// painted in the old theme's colour after 5 of 24 switches in Edge.
+	if !strings.Contains(css, "transition-duration: 0s !important") {
+		t.Error("styles.css no longer turns transitions off for reduced motion, so a switch can leave the old theme's icons on screen")
 	}
 }
 

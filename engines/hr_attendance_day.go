@@ -39,7 +39,7 @@ type dayPerson struct {
 // those who left on or after that date.
 func peopleOnBooks(schema, location string, stores []string, cut bool, leftSince string) ([]dayPerson, error) {
 	rows, err := db.DB.Query(fmt.Sprintf(`
-		SELECT id, COALESCE(data->>'name', ''), COALESCE(data->>'location', ''), COALESCE(data->>'date_of_joining', ''),
+		SELECT id, COALESCE(data->>'name', ''), COALESCE(data->>'location', ''), COALESCE(NULLIF(data->>'date_of_joining', ''), data->>'joining_date', ''),
 		       COALESCE(NULLIF(data->>'exit_date', ''), data->>'date_of_exit', '')
 		  FROM %s.documents
 		 WHERE doctype = 'Employee' AND deleted_at IS NULL
@@ -67,7 +67,7 @@ func peopleOnBooks(schema, location string, stores []string, cut bool, leftSince
 func personOnRecord(schema, id string) (dayPerson, error) {
 	p := dayPerson{ID: id}
 	err := db.DB.QueryRow(fmt.Sprintf(`
-		SELECT COALESCE(data->>'name', ''), COALESCE(data->>'location', ''), COALESCE(data->>'date_of_joining', ''),
+		SELECT COALESCE(data->>'name', ''), COALESCE(data->>'location', ''), COALESCE(NULLIF(data->>'date_of_joining', ''), data->>'joining_date', ''),
 		       COALESCE(NULLIF(data->>'exit_date', ''), data->>'date_of_exit', '')
 		  FROM %s.documents WHERE doctype = 'Employee' AND id = $1 AND deleted_at IS NULL`, schema), id).Scan(&p.Name, &p.Location, &p.Joined, &p.Left)
 	if err != nil && err != sql.ErrNoRows {

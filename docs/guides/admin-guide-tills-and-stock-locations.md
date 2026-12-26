@@ -95,7 +95,7 @@ Support calls go wrong when these two are treated as the same button at two stre
 **Three deliberate non-actions**, each of which has been asked about:
 
 - **It does not sign the user out.** The token, role and username in localStorage are untouched. Resetting a screen must not eject a cashier mid-shift; that is what Sign Out is for.
-- **It does not reset the theme.** A personal preference is not stale data.
+- **It does not reset the theme.** A personal preference is not stale data. Each user picks their own (Soft grey, Ink, Porcelain, Indigo or Dark, item 667.1) and it is saved on their user record, not only in the browser. A client's own accent colour (App branding) still colours the buttons in every theme.
 - **It refuses to run while offline POS sales are queued.** `erp_pos_offline_queue` holds *completed sales that have not reached the server*. They are not cache, and clearing them would destroy them, so Reset blocks with a message naming the count rather than proceeding — the same posture `closePOSSessionFlow` already takes. Let them sync, then Reset.
 
 > **Deploy note.** Lazy view modules are versioned by `VIEW_MODULE_VERSION` in `public/app.js`, which must be kept **in step with `index.html`'s `app.js?v=N` and `db.js?v=N`** on every release. Release gate G4 bumps all three. Before Stage 53.17 the lazy modules had no cache-busting at all, so the shell could update while the screens a user actually looks at kept running the previous deploy's code. A module loads another with its own `?v=` (`import('./x.js' + new URL(import.meta.url).search)`), never a static `import`, and a test fails on any unstamped script (297.1). Open tabs then reload themselves at the next safe moment (admin guide C.2.1).

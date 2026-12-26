@@ -57,9 +57,15 @@ func TestAssetCWIPCollectsBillsAndCapitalisesOnce(t *testing.T) {
 		t.Fatalf("a cancelled bill still counted: %d", n)
 	}
 
+	if err := CheckAssetDelete(e.tenant, asset); validationCode(err) != "ASSET-1723" {
+		t.Errorf("an asset with costs charged to it may be deleted: %v", err)
+	}
 	res, err := CapitalizeCWIPAsset(e.tenant, asset, "t", 0, "2026-10-01")
 	if err != nil || res.Amount != 1590 {
 		t.Fatalf("capitalise: %+v %v", res, err)
+	}
+	if err := CheckAssetDelete(e.tenant, asset); validationCode(err) != "ASSET-1723" {
+		t.Errorf("a capitalised asset may be deleted: %v", err)
 	}
 	gl := assetGLNet(t, e.schema, asset)
 	if gl["1400"][0] != 159000 || gl["1450"][1] != 159000 {
@@ -93,6 +99,9 @@ func TestAssetCWIPRefusesAChargeToAnAssetNotInCWIP(t *testing.T) {
 		t.Fatalf("a Draft asset: %v", err)
 	}
 	empty := e.cwipAsset(0)
+	if err := CheckAssetDelete(e.tenant, empty); err != nil {
+		t.Errorf("an asset nothing was charged to cannot be deleted: %v", err)
+	}
 	if _, err := CapitalizeCWIPAsset(e.tenant, empty, "t", 0, ""); validationCode(err) != "ASSET-1723" {
 		t.Fatalf("nothing collected: %v", err)
 	}

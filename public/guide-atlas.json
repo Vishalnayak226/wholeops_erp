@@ -148,7 +148,7 @@
 {"id":"menu-place-hold","page":["Place Hold"]},
 {"id":"menu-planning-events","page":["Bulk Import"]},
 {"id":"menu-planning-policies","page":["Bulk Import"]},
-{"id":"menu-pos","page":["Add to Cart","Close Session","Complete Sale","Customer details","Gift Card","New Customer","Open Session","Redeem Points","Reset Terminal","Walk-in"],"tabs":[{"name":"Return","page":["Find Bill","Raise Return","Return all","Upload"]},{"name":"Advance","page":["Take Advance"]}]},
+{"id":"menu-pos","page":["Add to Cart","Close Session","Complete Sale","Customer details","Gift Card","Open Session","Redeem Points","Reset Terminal","Walk-in"],"tabs":[{"name":"Return","page":["Find Bill","Raise Return","Return all","Upload"]},{"name":"Advance","page":["Take Advance"]}]},
 {"id":"menu-pos-offline-gaps","page":["Bulk Import"]},
 {"id":"menu-pos-offline-sync","page":["Bulk Import"]},
 {"id":"menu-pos-profiles","page":["Bulk Import"]},

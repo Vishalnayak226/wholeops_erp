@@ -63,6 +63,7 @@ type SupplyProposal struct {
 	DecidedBy     string  `json:"decided_by,omitempty"`
 	DecidedAt     string  `json:"decided_at,omitempty"`
 	Reason        string  `json:"reason,omitempty"`
+	Doubts        int     `json:"doubts,omitempty"` // times this advice was refused or proved wrong (647.6)
 	GeneratedAt   string  `json:"generated_at,omitempty"`
 }
 
@@ -233,7 +234,16 @@ func ListSupplyProposals(tenantID, location, status string) ([]SupplyProposal, e
 		_ = json.Unmarshal([]byte(raw), &d)
 		out = append(out, proposalFromData(id, st, d))
 	}
-	return out, rows.Err()
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	props := make([]*SupplyProposal, len(out))
+	for i := range out {
+		props[i] = &out[i]
+	}
+	markDoubts(schema, props)
+	sort.SliceStable(out, func(i, j int) bool { return out[i].Doubts == 0 && out[j].Doubts > 0 })
+	return out, nil
 }
 
 // ApproveProposalsInput is one approval: which proposals, into what.

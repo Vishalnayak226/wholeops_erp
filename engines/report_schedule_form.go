@@ -85,6 +85,9 @@ func prepareScheduledReport(tenantID string, data map[string]interface{}) error 
 			}
 		}
 	}
+	if err := prepareReportAlert(tenantID, data); err != nil { // 666.1
+		return err
+	}
 	order := ""
 	isoDate := func(field, label string) (string, error) {
 		v := strings.TrimSpace(strField(data, field))

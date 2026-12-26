@@ -3330,6 +3330,10 @@ async function renderGRNWorkbenchView(container) {
         <label class="form-label" for="grn-inv-amount">Invoice Total (incl. GST)<span class="required">*</span></label>
         <input type="number" id="grn-inv-amount" class="form-input num" min="0" step="0.01">
       </div>
+      <div class="form-group hidden" id="grn-shared-box" data-compact="Details">
+        <label class="form-label" for="grn-shared">Bill covers other receipts</label>
+        <select id="grn-shared" class="form-select"><option value="">No</option><option value="Yes">Yes</option></select>
+      </div>
       <div class="form-group hidden" id="grn-memo-box" data-compact="Details">
         <label class="form-label" for="grn-memo">Memo stock</label>
         <select id="grn-memo" class="form-select"><option value="">No</option><option value="Yes">Yes</option></select>
@@ -3479,6 +3483,11 @@ async function renderGRNWorkbenchView(container) {
   // 446.2: the no-PO reason box is drawn later; a kept reason goes back in then.
   attachGRNBeforePOBox().then(() => { if (kept && kept.fields) restoreGRNFields(screen, kept.fields); }).catch(() => {});
   // Stage 148.16: the server hides this field until the Memo stock module is on.
+  docHasField('GRN', 'bill_shared').then(on => document.getElementById('grn-shared-box')?.classList.toggle('hidden', !on));
+  // 646.10: on a shared bill the total typed is this receipt's part of it.
+  document.getElementById('grn-shared').addEventListener('change', e => {
+    document.querySelector('label[for="grn-inv-amount"]').firstChild.textContent = e.target.value ? "This receipt's share (incl. GST)" : 'Invoice Total (incl. GST)';
+  });
   docHasField('GRN', 'memo_stock').then(on => document.getElementById('grn-memo-box')?.classList.toggle('hidden', !on));
   mountChargeRows('grn-charges', kept?.charges || '');
   txnPopGroups(screen); // 410.1: the challan and transport open in a popup
@@ -4647,6 +4656,7 @@ async function createGRNInner() {
       ...grnLogisticsPayload(),
       received_items: JSON.stringify(grnLineItems.map(l => ({ ...l, po_id: l.po_id || poIds[0] }))),
       ...(document.getElementById('grn-memo')?.value ? { memo_stock: 'Yes' } : {}),
+      ...(document.getElementById('grn-shared')?.value ? { bill_shared: 'Yes' } : {}),
       ...readStockFromTo(document.getElementById('grn-screen'))
     })
   });
@@ -4661,6 +4671,8 @@ async function createGRNInner() {
   showToast(`Goods receipt saved - nothing is in stock yet. Verify it next.`, { variant: 'success' });
   const memoBox = document.getElementById('grn-memo');
   if (memoBox) memoBox.value = ''; // never carried to the next receipt: it changes who owns the goods
+  const sharedBox = document.getElementById('grn-shared');
+  if (sharedBox) { sharedBox.value = ''; sharedBox.dispatchEvent(new Event('change')); }
   grnLineItems = [];
   grnPOs = [];
   grnListStale = true;

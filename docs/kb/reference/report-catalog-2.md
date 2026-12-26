@@ -21,12 +21,12 @@ screens: [reports]
 # Report catalog (part 2)
 
 This page continues the [report catalog](report-catalog.md), which lists
-every category and explains how to run a report. It holds **76** reports, from
+every category and explains how to run a report. It holds **81** reports, from
 Finance to HRMS.
 
 ## Contents
 
-- [Finance](#finance) - 50 reports
+- [Finance](#finance) - 55 reports
 - [GST & Compliance](#gst-compliance) - 8 reports
 - [HR](#hr) - 3 reports
 - [HRMS](#hrms) - 15 reports
@@ -82,6 +82,20 @@ Finance to HRMS.
 - **To** (`end`) - date, **required**
 
 **Columns:** Cost Center · Account · Planned *(sensitive)* · Actual *(sensitive)* · Variance *(sensitive)*
+
+**Drill-down:** no.
+
+### R5183 Capital work in progress by age
+
+**Report id:** `cwip-ageing`
+
+**Parameters:**
+
+- **From** (`from`) - date, optional
+- **To** (`to`) - date, optional
+- **Department** (`department`) - link, optional, one of: Department
+
+**Columns:** Asset · Category · Department · Status · Since · Days · Opening *(sensitive)* · Added *(sensitive)* · Capitalised *(sensitive)* · Closing *(sensitive)* · Under 1 year *(sensitive)* · 1-2 years *(sensitive)* · 2-3 years *(sensitive)* · Over 3 years *(sensitive)* · Budget *(sensitive)* · Over budget *(sensitive)*
 
 **Drill-down:** no.
 
@@ -274,6 +288,19 @@ Finance to HRMS.
 
 **Drill-down:** no.
 
+### R5182 Fixed asset roll-forward
+
+**Report id:** `asset-roll-forward`
+
+**Parameters:**
+
+- **From** (`from`) - date, optional
+- **To** (`to`) - date, optional
+
+**Columns:** Category · Opening cost *(sensitive)* · Bought *(sensitive)* · From work in progress *(sensitive)* · Revalued *(sensitive)* · Disposed *(sensitive)* · Other *(sensitive)* · Closing cost *(sensitive)* · Opening depreciation *(sensitive)* · Charge *(sensitive)* · Impaired *(sensitive)* · Off on disposal *(sensitive)* · Other depreciation *(sensitive)* · Closing depreciation *(sensitive)* · Net block *(sensitive)* · Register less ledger *(sensitive)*
+
+**Drill-down:** yes - a row's **View Details** opens the transactions behind it.
+
 ### R5176 Form 140 (TDS on vendors)
 
 **Report id:** `tds-form-140`
@@ -393,6 +420,18 @@ Finance to HRMS.
 
 **Drill-down:** no.
 
+### R5184 Goods received not billed by type
+
+**Report id:** `grni-by-type`
+
+**Parameters:**
+
+- **As on** (`as_on`) - date, optional
+
+**Columns:** Type · Receipts · 0-30 days *(sensitive)* · 31-60 *(sensitive)* · 61-90 *(sensitive)* · Over 90 *(sensitive)* · Not billed *(sensitive)* · Oldest · Assets to capitalise *(sensitive)*
+
+**Drill-down:** yes - a row's **View Details** opens the transactions behind it.
+
 ### R5058 IRN Portal Manual Upload Report
 
 **Report id:** `einvoice-manual-upload`
@@ -406,6 +445,18 @@ Finance to HRMS.
 **Columns:** Date · Type · Number · Seller GSTIN · IRN state · Why · IRN (when entered)
 
 **Drill-down:** no.
+
+### R5186 Income-tax depreciation
+
+**Report id:** `income-tax-depreciation`
+
+**Parameters:**
+
+- **Year of** (`as_on`) - date, optional
+
+**Columns:** Block · Year · Rate % · Opening *(sensitive)* · Added, 180 days or more *(sensitive)* · Added, under 180 days *(sensitive)* · Sold for *(sensitive)* · Depreciation *(sensitive)* · Closing *(sensitive)* · Short-term gain *(sensitive)* · Short-term loss *(sensitive)* · Companies Act net *(sensitive)* · Books less tax *(sensitive)*
+
+**Drill-down:** yes - a row's **View Details** opens the transactions behind it.
 
 ### R5053 Input credit past its deadline
 
@@ -426,6 +477,20 @@ Finance to HRMS.
 - **As Of** (`as_of`) - date, **required**
 
 **Columns:** From Entity · To Entity · IC Ledger Amount *(sensitive)* · From Entity 1700 Balance *(sensitive)* · To Entity 2500 Balance *(sensitive)* · Variance *(sensitive)* · In Balance
+
+**Drill-down:** no.
+
+### R5185 Low-value assets written off
+
+**Report id:** `low-value-assets`
+
+**Parameters:**
+
+- **From** (`from`) - date, optional
+- **To** (`to`) - date, optional
+- **Department** (`department`) - link, optional, one of: Department
+
+**Columns:** Asset · Tag · Item · Category · Department · Custodian · Store · Capitalised · Cost *(sensitive)* · Written off *(sensitive)* · Still to write off *(sensitive)* · Vendor · PO · Status
 
 **Drill-down:** no.
 

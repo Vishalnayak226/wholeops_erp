@@ -1096,7 +1096,14 @@ async function openPOSExchange() {
 // is refused: costing it as the first would be wrong.
 export async function posNamedScan(t, term, addToCart) {
   const res = await apiFetch(`/api/v1/store-app/item?code=${encodeURIComponent(term)}`);
-  const found = res && res.ok ? await res.json() : null;
+  const found = res ? await res.json().catch(() => null) : null;
+  if (found?.code === 'ASSET-1731') { // 646.12: an asset's tag; nothing is added
+    const errorEl = document.getElementById('pos-scan-error');
+    errorEl.textContent = found.detail || found.error;
+    errorEl.classList.remove('hidden');
+    return true;
+  }
+  if (!res?.ok) return false;
   if (found?.matched_on !== 'serial' && found?.matched_on !== 'batch') return false;
   const sku = found.code;
   const serial = found.serial_no || '';

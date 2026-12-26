@@ -208,7 +208,8 @@ func releaseStaleOutbox(schema string) {
 	if _, err := db.DB.Exec(fmt.Sprintf(`
 		WITH stale AS (
 			UPDATE %[1]s.integration_event_outbox
-			   SET status = CASE WHEN event_name IN ('email.send', 'pim.export.scheduled_delivery') THEN 'Unconfirmed' ELSE 'Failed' END
+			   SET status = CASE WHEN event_name IN ('email.send', 'pim.export.scheduled_delivery')
+			                   OR (event_name = 'report.scheduled_delivery' AND COALESCE(payload->>'alert', '') <> '') THEN 'Unconfirmed' ELSE 'Failed' END
 			 WHERE `+outboxStaleWhere+` RETURNING id, status)
 		INSERT INTO %[1]s.integration_event_log (event_id, channel, status, error_message)
 		SELECT id, CASE status WHEN 'Unconfirmed' THEN 'Email' ELSE 'WMS' END, status, 'The server stopped while sending it.' FROM stale`, schema)); err != nil {
@@ -282,7 +283,7 @@ func processOutbox(schema string) {
 				recipientEmail, _ := payloadMap["recipient_email"].(string)
 				webhookURL, _ := payloadMap["webhook_url"].(string)
 				rowCount, _ := payloadMap["row_count"].(float64)
-				if recipientEmail != "" {
+				if recipientEmail != "" && pimString(payloadMap["alert"]) == "" { // 666.1: an alert's mail is logged as it is sent
 					// Stage 73.D.9: masked - a log is no place for an address
 					// or a webhook URL's token (the Schedules tab masks the same).
 					log.Printf("[OUTBOX] [SCHEDULED_REPORT] Emailed report %q (%.0f rows) to %s", reportID, rowCount, maskEmailAddress(recipientEmail))

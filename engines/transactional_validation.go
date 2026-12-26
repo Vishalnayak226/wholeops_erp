@@ -86,6 +86,9 @@ func ValidateTransactionalRules(tenantID, doctype, docID, priorStatus string, pr
 	case "ASN":
 		return validateASNRules(tenantID, payload)
 	case "VendorInvoice":
+		if err := validateBillNumberNotGrouped(tenantID, docID, payload); err != nil {
+			return err
+		}
 		return validateVendorInvoiceCreateRules(tenantID, payload)
 	case PurchaseContractDoctype:
 		return validatePurchaseContractSave(tenantID, docID, priorStatus, priorData, payload)
@@ -184,6 +187,9 @@ func ValidateTransactionalRules(tenantID, doctype, docID, priorStatus string, pr
 // capitalised or written off with nothing in the books behind it.
 func validateAssetStatusWrite(priorStatus string, payload map[string]interface{}) error {
 	to := resolveWrittenStatus(payload)
+	if to != "" && to != priorStatus && (to == "Cancelled" || priorStatus == "Cancelled") { // 646.11
+		return &ValidationError{Code: "ASSET-0843", Message: "an asset raised from stock is cancelled by returning it on its Material Issue; delete a draft entered by hand"}
+	}
 	if to == "" || to == priorStatus || (to != "Capitalised" && to != "Disposed") {
 		return nil
 	}
@@ -806,6 +812,33 @@ func validateASNRules(tenantID string, payload map[string]interface{}) error {
 		}
 	}
 	return nil
+}
+
+// validateBillNumberNotGrouped (646.10) keeps a number already entered as one
+// bill over several receipts from being entered again by a plain save. The
+// unique index covers every other repeat.
+func validateBillNumberNotGrouped(tenantID, docID string, payload map[string]interface{}) error {
+	number, vendor := strings.TrimSpace(strField(payload, "invoice_number")), strField(payload, "vendor_id")
+	if number == "" || vendor == "" {
+		return nil
+	}
+	schema, err := db.GetTenantSchema(tenantID)
+	if err != nil {
+		return err
+	}
+	var other string
+	err = db.DB.QueryRow(fmt.Sprintf(`SELECT id FROM %[1]s.documents
+		WHERE doctype = 'VendorInvoice' AND deleted_at IS NULL AND status <> 'Cancelled' AND id <> $1
+		  AND data->>'vendor_id' = $2 AND lower(trim(data->>'invoice_number')) = lower($3) AND COALESCE(data->>'bill_group', '') <> ''
+		  AND NOT EXISTS (SELECT 1 FROM %[1]s.documents me WHERE me.doctype = 'VendorInvoice' AND me.id = $1 AND COALESCE(me.data->>'bill_group', '') <> '')
+		LIMIT 1`, schema), docID, vendor, number).Scan(&other)
+	if err == sql.ErrNoRows {
+		return nil
+	}
+	if err != nil {
+		return err
+	}
+	return &ValidationError{Code: "VENDOR-0316", SubFor: "Bill No", Message: fmt.Sprintf("bill %s of this vendor is already entered on vendor bill %s", number, other)}
 }
 
 // validateVendorInvoiceCreateRules covers GOODSR-0095: grn_id's own

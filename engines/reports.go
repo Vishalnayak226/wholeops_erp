@@ -510,6 +510,9 @@ type GSTReturnSummary struct {
 	// after setting it off. Negative means credit carried forward.
 	InputTaxCredit float64 `json:"input_tax_credit"`
 	NetTaxPayable  float64 `json:"net_tax_payable"`
+	// AssetSalesValue is the part of TaxableValue from used assets sold with
+	// GST (646.15). It is not sales income, so it is never in 4100.
+	AssetSalesValue float64 `json:"asset_sales_value"`
 }
 
 // glAccountNetBalance returns rupees. gl_postings.debit/credit store paise
@@ -591,13 +594,22 @@ func GetGSTReturnSummary(tenantID, startDate, endDate string) (*GSTReturnSummary
 		return nil, err
 	}
 
+	assets, err := assetSalesBetween(schema, startDate, endDate)
+	if err != nil {
+		return nil, err
+	}
+	var assetPaise int64
+	for _, a := range assets {
+		assetPaise += a.Taxable
+	}
+
 	return &GSTReturnSummary{
-		StartDate: startDate, EndDate: endDate,
-		TaxableValue: taxableValue, OutputCGST: cgst, OutputSGST: sgst, OutputIGST: igst,
+		StartDate: startDate, EndDate: endDate, AssetSalesValue: PaiseToRupees(assetPaise),
+		TaxableValue: round2(taxableValue + PaiseToRupees(assetPaise)), OutputCGST: cgst, OutputSGST: sgst, OutputIGST: igst,
 		TotalTaxLiability: cgst + sgst + igst,
 		ExemptValue:       exemptValue, NilRatedValue: nilRatedValue, ZeroRatedValue: zeroRatedValue,
 		NonTaxableValue:  exemptValue + nilRatedValue + zeroRatedValue,
-		TransactionCount: txnCount,
+		TransactionCount: txnCount + len(assets),
 		InputTaxCredit:   inputTaxCredit,
 		NetTaxPayable:    cgst + sgst + igst - inputTaxCredit,
 	}, nil

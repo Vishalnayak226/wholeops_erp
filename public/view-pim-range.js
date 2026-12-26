@@ -174,9 +174,10 @@ async function renderMarkdown(container) {
     if (!res.ok) { await showApiError(res, 'No plans were drafted.'); return; }
     const out = await res.json();
     const drafts = out.drafts || [];
-    await showCustomAlert(drafts.length
+    const refused = out.refused ? `\n${out.refused} left out: refused before` : '';
+    await showCustomAlert((drafts.length
       ? drafts.map(d => `${d.store}: ${d.items} item${d.items === 1 ? '' : 's'}${d.left_out ? ` (${d.left_out} more left out)` : ''}`).join('\n')
-      : `No aged stock to mark down (no GRN for ${out.days} days and weak sales).`, drafts.length ? 'Draft plans' : 'From aged stock');
+      : `No aged stock to mark down (no GRN for ${out.days} days and weak sales).`) + refused, drafts.length ? 'Draft plans' : 'From aged stock');
     if (drafts.length) await rerender('markdown')();
   });
 }

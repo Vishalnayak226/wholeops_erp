@@ -93,6 +93,9 @@ func validateOrderChain(tenantID string, shippingAddress, paymentStatus string, 
 	// a barcode or the internal id isn't held as an unmapped SKU.
 	for _, l := range lines {
 		item, err := ResolveItemBySKU(tenantID, l.SKU)
+		if tag := AssetTagRefusal(err); tag != nil {
+			return "", tag // 646.12: store equipment, refused like a fixed asset below
+		}
 		if errors.Is(err, ErrItemNotFound) || (err == nil && item.Status != "Active") {
 			return HoldSKUMappingFailed, nil
 		} else if err != nil {

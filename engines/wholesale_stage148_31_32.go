@@ -6,6 +6,8 @@ import (
 	"fmt"
 	"strings"
 	"time"
+
+	"wholeops_erp/db"
 )
 
 // Stages 148.31 / 148.32: wholesale selling (module wholesale, off by default,
@@ -56,6 +58,10 @@ var engineOnlyFields = map[string][]string{
 	"SalesOrderLine": {"dropship", "vendor_id", "po_id", "po_line", "dropship_confirmed_at", "dropship_confirmed_by"},
 	"SalesOrder":     {"dropship", "made_by_assistant", "assistant_user", "assistant_client", "submitted_from_draft", "submitted_order", "submitted_by"},
 	"SalesInvoice":   {"summary_order_ids", "summary_order_amounts", "summary_lines", "delivery_challans"},
+	"VendorInvoice":  {"bill_group", "hold_owner"}, // 646.10
+	"Asset": {"source_issue", "source_cost_paise", "tag_no", "old_tags", "located_at", "gst_in_bill", "disposal_gst_rate", "disposal_taxable_value",
+		"disposal_cgst", "disposal_sgst", "disposal_igst", "disposal_buyer_gstin", "disposal_buyer_state", "disposal_invoice_no"},
+	"MaterialIssue": {"use_as", "unreviewed"}, // 646.11
 }
 
 // KeepEngineOnlyFields is the generic save's guard for engineOnlyFields (beside
@@ -73,6 +79,13 @@ func KeepEngineOnlyFields(tenantID, doctype, id string, payload map[string]inter
 		delete(payload, k)
 		if v, ok := prior[k]; ok {
 			payload[k] = v
+		}
+	}
+	// 646.13: a new place typed on the asset's form is a move like any other.
+	if doctype == "Asset" && prior != nil && payload["location"] != nil && strField(payload, "location") != strField(prior, "location") {
+		var now string
+		if err := db.DB.QueryRow(`SELECT to_char(CURRENT_TIMESTAMP::timestamp, $1::text)`, assetLocatedFormat).Scan(&now); err == nil {
+			payload["located_at"] = now
 		}
 	}
 }

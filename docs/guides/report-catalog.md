@@ -7,7 +7,7 @@
 > **Generated 2026-09-10.** This page is produced from `engines`' report registry (`report_definitions.go`), for this source revision.
 > It is not release or tenant assurance. Hand edits are lost on the next run - change the source instead.
 
-Every report reachable from **Sales & Marketplace -> Reports**. There are **504**
+Every report reachable from **Sales & Marketplace -> Reports**. There are **514**
 across **28** categories.
 
 Pick one from the catalog list on that screen, fill in any parameter marked
@@ -22,7 +22,7 @@ table has the same shape whoever runs it.
 ## Contents
 
 - [Accounting](#accounting) - 26 reports
-- [Admin](#admin) - 12 reports
+- [Admin](#admin) - 14 reports
 - [Assets](#assets) - 1 reports
 - [BI](#bi) - 2 reports
 - [CRM](#crm) - 39 reports
@@ -30,7 +30,7 @@ table has the same shape whoever runs it.
 - [Exceptions](#exceptions) - 6 reports
 - [Expense Management](#expense-management) - 11 reports
 - [Expenses](#expenses) - 3 reports
-- [Finance](#finance) - 50 reports
+- [Finance](#finance) - 55 reports
 - [GST & Compliance](#gst--compliance) - 8 reports
 - [HR](#hr) - 3 reports
 - [HRMS](#hrms) - 15 reports
@@ -41,10 +41,10 @@ table has the same shape whoever runs it.
 - [OMS](#oms) - 27 reports
 - [PIM](#pim) - 9 reports
 - [PIM / PIMS](#pim--pims) - 16 reports
-- [Procurement](#procurement) - 36 reports
+- [Procurement](#procurement) - 37 reports
 - [Procurement & GRN](#procurement--grn) - 27 reports
 - [Quality](#quality) - 4 reports
-- [Sales](#sales) - 17 reports
+- [Sales](#sales) - 19 reports
 - [Sales & POS](#sales--pos) - 22 reports
 - [Service](#service) - 1 reports
 - [Stock Transfer](#stock-transfer) - 9 reports
@@ -193,7 +193,7 @@ table has the same shape whoever runs it.
 - **From** (`from`) - date, optional
 - **To** (`to`) - date, optional
 - **Store** (`location`) - text, optional
-- **Status (optional)** (`status`) - select, optional, one of: ,Draft,Active,Capitalised,Disposed,Retired
+- **Status (optional)** (`status`) - select, optional, one of: ,Draft,CWIP,Active,Capitalised,Disposed,Retired,Cancelled
 
 **Columns:** From Date · To Date · Item Code · Item Name · Purchase Price *(sensitive)* · Debit Amount · Balance · Status
 
@@ -220,7 +220,7 @@ table has the same shape whoever runs it.
 - **From** (`from`) - date, optional
 - **To** (`to`) - date, optional
 - **Store** (`location`) - text, optional
-- **Status (optional)** (`status`) - select, optional, one of: ,Draft,Active,Capitalised,Disposed,Retired
+- **Status (optional)** (`status`) - select, optional, one of: ,Draft,CWIP,Active,Capitalised,Disposed,Retired,Cancelled
 
 **Columns:** Document Date · Document No · Item Code · Item Name · Store Code · Cost Center *(sensitive)* · Purchase Price *(sensitive)* · Status · Created At
 
@@ -410,6 +410,19 @@ table has the same shape whoever runs it.
 
 ## Admin
 
+### Advice score
+
+**Report id:** `advice-score`
+
+**Parameters:**
+
+- **Shown from (blank: last 180 days)** (`from`) - date, optional
+- **To** (`to`) - date, optional
+
+**Columns:** Advice · Shown · Waiting · Taken · Ignored · Right · Wrong · Too early · Right % · Shown less
+
+**Drill-down:** yes - a row's **View Details** opens the transactions behind it.
+
 ### Audit trail
 
 **Report id:** `audit-trail`
@@ -542,6 +555,20 @@ table has the same shape whoever runs it.
 **Columns:** Print · Record · Templates · Default template · Profiles · Copies · Printed (30 days) · Changes awaiting approval
 
 **Drill-down:** no.
+
+### Repeated corrections
+
+**Report id:** `repeated-corrections`
+
+**Parameters:**
+
+- **From (blank: last 90 days)** (`from`) - date, optional
+- **To** (`to`) - date, optional
+- **Show** (`show`) - select, optional, one of: To do,Fixed,Left alone,All
+
+**Columns:** Correction · Field · Vendor, customer or store · Item · Documents · Other way · People · Usual change · Last · Fix in · Change · Status
+
+**Drill-down:** yes - a row's **View Details** opens the transactions behind it.
 
 ### Where work waits
 
@@ -1556,6 +1583,20 @@ table has the same shape whoever runs it.
 
 **Drill-down:** no.
 
+### Capital work in progress by age
+
+**Report id:** `cwip-ageing`
+
+**Parameters:**
+
+- **From** (`from`) - date, optional
+- **To** (`to`) - date, optional
+- **Department** (`department`) - link, optional, one of: Department
+
+**Columns:** Asset · Category · Department · Status · Since · Days · Opening *(sensitive)* · Added *(sensitive)* · Capitalised *(sensitive)* · Closing *(sensitive)* · Under 1 year *(sensitive)* · 1-2 years *(sensitive)* · 2-3 years *(sensitive)* · Over 3 years *(sensitive)* · Budget *(sensitive)* · Over budget *(sensitive)*
+
+**Drill-down:** no.
+
 ### Cash Book
 
 **Report id:** `cash-book`
@@ -1745,6 +1786,19 @@ table has the same shape whoever runs it.
 
 **Drill-down:** no.
 
+### Fixed asset roll-forward
+
+**Report id:** `asset-roll-forward`
+
+**Parameters:**
+
+- **From** (`from`) - date, optional
+- **To** (`to`) - date, optional
+
+**Columns:** Category · Opening cost *(sensitive)* · Bought *(sensitive)* · From work in progress *(sensitive)* · Revalued *(sensitive)* · Disposed *(sensitive)* · Other *(sensitive)* · Closing cost *(sensitive)* · Opening depreciation *(sensitive)* · Charge *(sensitive)* · Impaired *(sensitive)* · Off on disposal *(sensitive)* · Other depreciation *(sensitive)* · Closing depreciation *(sensitive)* · Net block *(sensitive)* · Register less ledger *(sensitive)*
+
+**Drill-down:** yes - a row's **View Details** opens the transactions behind it.
+
 ### Form 140 (TDS on vendors)
 
 **Report id:** `tds-form-140`
@@ -1864,6 +1918,18 @@ table has the same shape whoever runs it.
 
 **Drill-down:** no.
 
+### Goods received not billed by type
+
+**Report id:** `grni-by-type`
+
+**Parameters:**
+
+- **As on** (`as_on`) - date, optional
+
+**Columns:** Type · Receipts · 0-30 days *(sensitive)* · 31-60 *(sensitive)* · 61-90 *(sensitive)* · Over 90 *(sensitive)* · Not billed *(sensitive)* · Oldest · Assets to capitalise *(sensitive)*
+
+**Drill-down:** yes - a row's **View Details** opens the transactions behind it.
+
 ### IRN Portal Manual Upload Report
 
 **Report id:** `einvoice-manual-upload`
@@ -1877,6 +1943,18 @@ table has the same shape whoever runs it.
 **Columns:** Date · Type · Number · Seller GSTIN · IRN state · Why · IRN (when entered)
 
 **Drill-down:** no.
+
+### Income-tax depreciation
+
+**Report id:** `income-tax-depreciation`
+
+**Parameters:**
+
+- **Year of** (`as_on`) - date, optional
+
+**Columns:** Block · Year · Rate % · Opening *(sensitive)* · Added, 180 days or more *(sensitive)* · Added, under 180 days *(sensitive)* · Sold for *(sensitive)* · Depreciation *(sensitive)* · Closing *(sensitive)* · Short-term gain *(sensitive)* · Short-term loss *(sensitive)* · Companies Act net *(sensitive)* · Books less tax *(sensitive)*
+
+**Drill-down:** yes - a row's **View Details** opens the transactions behind it.
 
 ### Input credit past its deadline
 
@@ -1897,6 +1975,20 @@ table has the same shape whoever runs it.
 - **As Of** (`as_of`) - date, **required**
 
 **Columns:** From Entity · To Entity · IC Ledger Amount *(sensitive)* · From Entity 1700 Balance *(sensitive)* · To Entity 2500 Balance *(sensitive)* · Variance *(sensitive)* · In Balance
+
+**Drill-down:** no.
+
+### Low-value assets written off
+
+**Report id:** `low-value-assets`
+
+**Parameters:**
+
+- **From** (`from`) - date, optional
+- **To** (`to`) - date, optional
+- **Department** (`department`) - link, optional, one of: Department
+
+**Columns:** Asset · Tag · Item · Category · Department · Custodian · Store · Capitalised · Cost *(sensitive)* · Written off *(sensitive)* · Still to write off *(sensitive)* · Vendor · PO · Status
 
 **Drill-down:** no.
 
@@ -2827,7 +2919,7 @@ table has the same shape whoever runs it.
 - **From** (`from`) - date, optional
 - **To** (`to`) - date, optional
 
-**Columns:** Date · Document · Type · Store · Department · Cost centre · Item · Qty · Value · Status
+**Columns:** Date · Document · Type · Store · Department · Cost centre · Item · Qty · Value · Use · Status
 
 **Drill-down:** no.
 
@@ -4688,7 +4780,7 @@ table has the same shape whoever runs it.
 - **From** (`from`) - date, optional
 - **To** (`to`) - date, optional
 
-**Columns:** Goods receipt · Date · Vendor · Store · Accepted value · Invoiced · Not invoiced · Price difference · Vendor invoices · AP hold
+**Columns:** Goods receipt · Date · Vendor · Store · Type · Accepted value · Invoiced · Not invoiced · Price difference · Vendor invoices · AP hold
 
 **Drill-down:** no.
 
@@ -4832,6 +4924,23 @@ table has the same shape whoever runs it.
 **Columns:** What · Reason code · Reason · Vendor · Documents · Qty
 
 **Drill-down:** no.
+
+### Sold before the bill was due
+
+**Report id:** `sold-before-due`
+
+**Parameters:**
+
+- **Received from (blank: 180 days)** (`from`) - date, optional
+- **Received to** (`to`) - date, optional
+- **Vendor** (`vendor`) - text, optional
+- **Store** (`location`) - text, optional
+- **Check (optional)** (`check`) - select, optional, one of: Overdue, not sold,Due soon, not sold,Paid before it sold,Selling,Paid for by sales
+- **Due soon (days)** (`days`) - text, optional
+
+**Columns:** Receipt · Received · Vendor · Store · Units · Cost *(sensitive)* · Units sold · Sold % · Sales without GST *(sensitive)* · Still to earn *(sensitive)* · Bill · Due · Payment · Check · Traced
+
+**Drill-down:** yes - a row's **View Details** opens the transactions behind it.
 
 ### Vendor Ledger
 
@@ -5573,6 +5682,38 @@ table has the same shape whoever runs it.
 **Columns:** Store · Tender · Amount
 
 **Drill-down:** no.
+
+### Till patterns
+
+**Report id:** `till-patterns`
+
+**Parameters:**
+
+- **From (blank: last 8 weeks)** (`from`) - date, optional
+- **To (blank: yesterday)** (`to`) - date, optional
+- **Show** (`show`) - select, optional, one of: Look at these bills,Everyone
+- **Check (optional)** (`check`) - select, optional, one of: Cancelled bills,Returns,Manual discounts,Price changes,Drawer differences
+- **Store** (`location`) - text, optional
+
+**Columns:** Pattern · Store · Cashier · Count · Out of · Per 100 · Others per 100 · Compared with · Weeks seen · Value · Note
+
+**Drill-down:** yes - a row's **View Details** opens the transactions behind it.
+
+### Why sales changed
+
+**Report id:** `why-sales-changed`
+
+**Parameters:**
+
+- **From (blank: last 7 days)** (`from`) - date, optional
+- **To (blank: yesterday)** (`to`) - date, optional
+- **Against** (`compare`) - select, optional, one of: Previous period,Same days last year
+- **Show** (`show`) - select, optional, one of: Stores,Categories
+- **Store** (`location`) - text, optional
+
+**Columns:** Store · Category · Sales before · Sales now · Change · Change % · Main reason · Bills · Units a bill · Price · Items sold · Discount · Returns · Bills before · Bills now · Asked, not in stock
+
+**Drill-down:** yes - a row's **View Details** opens the transactions behind it.
 
 ### Z-report (till close)
 

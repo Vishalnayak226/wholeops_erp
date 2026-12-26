@@ -30,6 +30,7 @@ var integrationLogTables = []struct{ table, column, keep, setting string }{
 	{"pim_publish_log", "created_at", "", "platform.integration_log_retention_days"},
 	{"system_error_logs", "created_at", "", "platform.error_log_retention_days"},
 	{"guide_signals", "created_at", "", "platform.guide_signal_days"}, // 648.5
+	{"unusual_warnings", "shown_at", "", SettingUnusualWarningDays},   // 647.6
 }
 
 // SweepIntegrationLogRetention deletes rows older than each table's retention

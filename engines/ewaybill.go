@@ -393,6 +393,21 @@ func ewbSalesLineValue(tenantID string, l map[string]interface{}) float64 {
 // does not need one. Both decision points (documents and challans) use it.
 func ewbValueNeedsBill(value, threshold float64) bool { return value > threshold }
 
+// ewbValueReason says why the value does or does not need a bill, its amounts
+// grouped like every other amount: "goods worth 9,77,199.02, over 50,000.00".
+func ewbValueReason(value, threshold float64) string {
+	word := "not over"
+	if ewbValueNeedsBill(value, threshold) {
+		word = "over"
+	}
+	return fmt.Sprintf("goods worth %s, %s %s", FormatIndianCurrency(round2(value)), word, FormatIndianCurrency(round2(threshold)))
+}
+
+// ewbStateName is a stored GST state code (27) as its name, for the register.
+func ewbStateName(code string) string {
+	return firstNonEmpty(indianStateNames[code], code)
+}
+
 // EWBDecisionFor works out whether a document needs an e-way bill.
 func EWBDecisionFor(tenantID, doctype, docID string) (map[string]interface{}, *ewbFacts, error) {
 	f, _, err := ewbFactsFor(tenantID, doctype, docID)
@@ -410,9 +425,9 @@ func EWBDecisionFor(tenantID, doctype, docID string) (map[string]interface{}, *e
 	case f.purpose == "Job work" && interstate:
 		d["required"], d["reason"] = true, "job work sent to another state needs an e-way bill whatever the value"
 	case ewbValueNeedsBill(f.value, threshold):
-		d["required"], d["reason"] = true, fmt.Sprintf("goods worth %.2f, over %.2f", f.value, threshold)
+		d["required"], d["reason"] = true, ewbValueReason(f.value, threshold)
 	default:
-		d["reason"] = fmt.Sprintf("goods worth %.2f, not over %.2f", f.value, threshold)
+		d["reason"] = ewbValueReason(f.value, threshold)
 	}
 	return d, f, nil
 }
@@ -848,7 +863,7 @@ func ewbRegister(tenantID string, p map[string]string) ([]map[string]interface{}
 		if err != nil {
 			return nil, err
 		}
-		row := map[string]interface{}{"date": r.CreatedAt.Format("2006-01-02"), "document": r.DocNumber, "doctype": r.Doctype, "from": r.FromState, "to": r.ToState,
+		row := map[string]interface{}{"date": r.CreatedAt.Format("2006-01-02"), "document": r.DocNumber, "doctype": r.Doctype, "from": ewbStateName(r.FromState), "to": ewbStateName(r.ToState),
 			"value": r.Value, "status": r.Status, "ewb_no": r.EWBNo, "vehicle_no": r.VehicleNo, "reason": strField(r.Decision, "reason"), "valid_upto": ""}
 		if r.ValidUpto != nil {
 			row["valid_upto"] = r.ValidUpto.Local().Format("2006-01-02 15:04")

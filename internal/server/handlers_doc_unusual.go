@@ -63,5 +63,33 @@ func handleDocUnusualCheck(w http.ResponseWriter, r *http.Request) {
 	if warnings == nil {
 		warnings = []engines.UnusualValue{}
 	}
-	writeJSON(w, http.StatusOK, map[string]interface{}{"warnings": warnings})
+	// 647.6: keep that it was asked, so the answer can be scored. A failed
+	// write only loses the score.
+	asked, err := engines.RecordUnusualWarnings(tenantID, r.Header.Get("Resolved-User-ID"), doctype, strings.TrimSpace(body.ID), warnings)
+	if err != nil {
+		asked = ""
+	}
+	writeJSON(w, http.StatusOK, map[string]interface{}{"warnings": warnings, "asked": asked})
+}
+
+// handleDocUnusualAnswer keeps what the person answered to "Save anyway?"
+// (647.6). Only their own ask, once, within a day; anything else changes nothing.
+func handleDocUnusualAnswer(w http.ResponseWriter, r *http.Request) {
+	if r.Header.Get("Resolved-Purpose") == "extension" { // extension tokens skip the route check (middleware.go)
+		writeAPIErrorGeneric(w, r, http.StatusForbidden, "Extension tokens cannot answer save warnings")
+		return
+	}
+	var body struct {
+		Asked string `json:"asked"`
+		Saved bool   `json:"saved"`
+	}
+	if err := json.NewDecoder(r.Body).Decode(&body); err != nil || strings.TrimSpace(body.Asked) == "" {
+		writeAPIErrorGeneric(w, r, http.StatusUnprocessableEntity, "Invalid payload")
+		return
+	}
+	if err := engines.AnswerUnusualWarnings(r.Header.Get("Resolved-Tenant-ID"), r.Header.Get("Resolved-User-ID"), body.Asked, body.Saved); err != nil {
+		writeAPIErrorGeneric(w, r, http.StatusInternalServerError, err.Error())
+		return
+	}
+	writeJSON(w, http.StatusOK, map[string]interface{}{"ok": true})
 }

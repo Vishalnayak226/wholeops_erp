@@ -1272,6 +1272,7 @@ ${employeePickerField('hr-onb-employee', '220px')}
         <div class="form-group s-ef0b7a"><label class="form-label" for="hr-onb-newstep">Add a step</label>
         <input type="text" id="hr-onb-newstep" class="form-input s-83d1d8" autocomplete="off"></div>
         <button class="btn btn-outline" id="hr-onb-newstep-btn">Add step</button></div>` : ''}
+      ${r.checklist_type === 'Offboarding' ? '<h3 class="s-e583f8">Still holds</h3><div data-held role="status"></div>' : ''}
       <h3 class="s-e583f8">Documents</h3>
       ${docs.length ? `<ul class="s-b71f2e">${docs.map(d => `<li>${docLink(d)}</li>`).join('')}</ul>` : `<p class="hr-muted">No documents attached.</p>`}
       ${canUpdate ? `<div class="s-e42572">
@@ -1281,6 +1282,15 @@ ${employeePickerField('hr-onb-employee', '220px')}
         <input type="text" id="hr-onb-docurl" data-field-format="url" class="form-input s-981459" autocomplete="off"></div>
         <button class="btn btn-outline" id="hr-onb-doc-btn">Add document</button></div>` : ''}
       <div id="hr-onb-open-error" class="login-error hidden s-56f435"></div></div>`;
+
+    // 646.13: the assets in the leaver's name.
+    const heldBox = open.querySelector('[data-held]');
+    if (heldBox) apiFetch(`/api/v1/hr/onboarding/${encodeURIComponent(r.id)}/assets`).then(async res => {
+      if (!res) return;
+      if (!res.ok) { heldBox.textContent = await getErrorMessage(res, 'Could not load the assets.'); return; }
+      const held = await res.json();
+      heldBox.innerHTML = held.length ? `<ul class="s-b71f2e">${held.map(a => `<li>${hrEsc([a.code, a.tag_no, a.name, a.location].filter(Boolean).join(' · '))}</li>`).join('')}</ul>` : '<p class="hr-muted">Nothing.</p>';
+    });
 
     open.querySelectorAll('[data-hr-onb-tick]').forEach(box => box.addEventListener('change', async () => {
       const done = box.checked;

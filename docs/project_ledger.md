@@ -49,6 +49,37 @@ Started as a static, client-side HTML dashboard. Brand/Style data lived in a moc
 > semicolon or colon and at 32 characters, so that part is read whole: "the till bill flows to its paper",
 > not "a refused page never prints tags twice". The Release click stops on a heading that breaks this (576.2).
 
+## 775. "The normal is too bright" - Softer light themes (2026-12-26, ask 667, item 667.1; public/styles.css, app.js, theme-boot.js, index.html, handlers_profile.go)
+
+- **667.1** The Theme menu (your name, bottom of the left menu) offers Soft grey, Ink, Porcelain, Indigo and Dark. Soft grey is the light theme people start with; the four light ones use a soft grey page in place of white.
+- People who had Light now see Soft grey. People who had System still follow their computer until they pick a theme. No stored choice was changed, and there is no migration.
+- With the computer's reduce-motion setting on, menu icons could keep Dark's colour after a switch to a light theme; the shared reduced-motion rule in styles.css now changes colours at once.
+- Checked: contrast of 65,740 texts on 77 screens in all five themes, none under WCAG AA; each theme saved on a server built from this tree and shown in a fresh browser.
+- Test: TestThemeChoicesAgree (menu, server, first paint and stylesheet name the same themes), in release/guard-tests.txt.
+
+## 774. "check the screens you haven't looked at" - Go-live checks fit phones (2026-12-26, ask 668, items 668.1-668.4; view-control-panel.js, view-ewaybill.js, shell-steady.css, shell-steady.js, ewaybill.go, delivery_challan.go, golive.go)
+
+- **668.1** Control Panel › Clients: Status, Errors (24h) and Backup come first, so the pinned buttons no longer hide them on a laptop; "your client" sits under the name.
+- **668.2** On a phone the row buttons stack and the Go-live checks (Cutover, Go-live gate, Finance start) wrap to the screen, so the state and buttons show. Hours and minutes columns line up on the right.
+- **668.3** E-way bills name the state and group the amounts, in the list, the register report and the delivery challan's reason. Bills decided earlier keep their old reason text; no stored data was changed.
+- **668.4** Cutover and Finance start group the amounts in the tie-out line.
+- Looked at with nothing to fix: exports, PIM workflow runs (sample rows), WMS home, purchase orders, vendor invoices. PIM tasks opened with no tasks in the local data, so its filled list is still unseen.
+- Tests: TestEWBReasonAndStateReadPlainly, TestLedgerDiffSummaryGroupsAmounts, TestClientsListLeadsWithHealth. No migration, no route.
+
+## 773. "next industry standard function" - Alerts on any report (2026-12-26, ask 666, item 666.1; engines/report_alerts.go, scheduled_reports.go, report_schedule_form.go, report_schedule_view.go, outbox.go, outbox_email.go, public/view-reports.js)
+
+- A scheduled report has a Send choice: every time, only new lines, or only lines where a chosen column meets a condition (over, under, is, is not, contains). An alert mails only the matching lines, and a line already sent is not sent again until it clears and comes back. The Schedules list shows the condition, and a run with no match says Nothing to send.
+- One additive migration (migrations_stage666_1_report_alerts.sql: three fields on ScheduledReport). Schedules saved before this keep running as they did.
+- Ordinary scheduled reports and dashboard digests are still only logged, not mailed: 666.2 waits for the owner.
+
+## 772. "Build all open items" - asset counts, tags and smarter checks; one bill over many receipts (2026-12-25, ask 658, items 646.10-646.15, 646.17 and 647.1-647.6; engines/vendor_bill_group.go, asset_count.go, asset_tags.go, procurement_approval_impact.go, public/view-asset-count.js)
+
+- One vendor bill can cover several receipts, trading and company ones together. Stock can move to company use, and people ask for material on a form (646.10, 646.11).
+- Assets get their own tag numbers, an Asset Lookup and Asset Counts: scan blind, count again, settle each difference; nothing is written off by itself (646.12, 646.13).
+- New asset reports: control reports, blocked GST and an income-tax book that posts nothing (646.14, 646.15, 646.17).
+- Smarter checks: why sales changed, goods sold before the supplier is due, what an approval does, till patterns, repeated corrections and how often advice was right (647.1-647.6).
+- Also fixed: receipts saved as Approved were missing from the not-billed report, the bill list and the day limits; Tally Opening kept the old form on screen after Send. A test now finds a screen that uses a shared helper without importing it.
+
 ## 771. "oNCE ALL DONE PUSH & RELEASE" - 0.65.0 live on app and minn (2026-12-25, ask 662; 662.1, engines/capability_maturity.go, release/guard-tests.txt)
 
 - Asked to push and release once all work was done. Waited until no session was still building: ask 658 cut at 646.4-646.9 (646.10 onward and 647 go in a later release), 659, 660 (660.1-660.13) and 661; 646.1-646.3 shipped with them.
