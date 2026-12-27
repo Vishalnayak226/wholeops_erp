@@ -7,7 +7,7 @@
 > **Generated 2026-09-10.** This page is produced from `docs/micro_checklist.md` open items, `docs/product/erp-build-checklist.md` JRN table, for this source revision.
 > It is not release or tenant assurance. Hand edits are lost on the next run - change the source instead.
 
-BLD-002: the 150 open checklist items reconciled into the business journeys they serve. Acceptance environment for every journey: Chromium at three viewports, en-IN, tenant tiers Small / Mid / Large (BLD-002 §9). Reference configurations: REF-RETAIL-IN (PIM, OMS, CRM) and REF-WAREHOUSE-IN (WMS, procurement, OMS); a journey in neither is deferred until a customer needs it, which is its exclusion rationale. Item IDs are kept as they are in the checklist.
+BLD-002: the 146 open checklist items reconciled into the business journeys they serve. Acceptance environment for every journey: Chromium at three viewports, en-IN, tenant tiers Small / Mid / Large (BLD-002 §9). Reference configurations: REF-RETAIL-IN (PIM, OMS, CRM) and REF-WAREHOUSE-IN (WMS, procurement, OMS); a journey in neither is deferred until a customer needs it, which is its exclusion rationale. Item IDs are kept as they are in the checklist.
 
 | Journey | Reference configuration | Owner | Open | Needs decision | Blocked |
 |---|---|---|---:|---:|---:|
@@ -36,9 +36,9 @@ BLD-002: the 150 open checklist items reconciled into the business journeys they
 | JRN-23 knowledge/implementation | REF-RETAIL-IN, REF-WAREHOUSE-IN | Documentation/implementation; Stage 39/47.15/48.7 | 5 | 0 | 5 |
 | Cross-journey acceptance and audits | - | - | 30 | 1 | 25 |
 | Engineering housekeeping | - | - | 1 | 0 | 1 |
-| Unmapped - place these stages | - | - | 62 | 5 | 30 |
+| Unmapped - place these stages | - | - | 58 | 4 | 30 |
 
-**Unmapped:** Stage 143 (1), Stage 146 (2), Stage 154 (1), Stage 176 (1), Stage 184 (1), Stage 185 (1), Stage 194 (1), Stage 203 (2), Stage 213 (2), Stage 214 (1), Stage 251 (1), Stage 254 (1), Stage 258 (1), Stage 267 (4), Stage 269 (1), Stage 286 (1), Stage 289 (1), Stage 290 (1), Stage 313 (1), Stage 323 (1), Stage 332 (1), Stage 340 (1), Stage 348 (1), Stage 352 (1), Stage 370 (2), Stage 384 (1), Stage 390 (1), Stage 398 (1), Stage 402 (2), Stage 405 (1), Stage 409 (1), Stage 412 (1), Stage 415 (1), Stage 442 (2), Stage 450 (1), Stage 453 (1), Stage 530 (1), Stage 537 (1), Stage 556 (1), Stage 575 (1), Stage 615 (2), Stage 619 (1), Stage 621 (1), Stage 669 (1), Stage 678 (1), Stage 684 (1), Stage 685 (1), Stage 686 (5) - add each to `stageJourney` in `cmd/gendocs/journeys.go`.
+**Unmapped:** Stage 143 (1), Stage 146 (2), Stage 154 (1), Stage 176 (1), Stage 184 (1), Stage 185 (1), Stage 194 (1), Stage 203 (2), Stage 213 (2), Stage 214 (1), Stage 251 (1), Stage 254 (1), Stage 258 (1), Stage 267 (4), Stage 269 (1), Stage 286 (1), Stage 289 (1), Stage 290 (1), Stage 313 (1), Stage 323 (1), Stage 332 (1), Stage 340 (1), Stage 348 (1), Stage 352 (1), Stage 370 (2), Stage 384 (1), Stage 390 (1), Stage 398 (1), Stage 402 (2), Stage 405 (1), Stage 409 (1), Stage 412 (1), Stage 415 (1), Stage 442 (2), Stage 450 (1), Stage 453 (1), Stage 530 (1), Stage 537 (1), Stage 556 (1), Stage 575 (1), Stage 615 (2), Stage 619 (1), Stage 621 (1), Stage 669 (1), Stage 684 (1), Stage 688 (1), Stage 689 (1), Stage 691 (1) - add each to `stageJourney` in `cmd/gendocs/journeys.go`.
 
 ## JRN-01 POS/store
 
@@ -193,19 +193,13 @@ BLD-002: the 150 open checklist items reconciled into the business journeys they
 - **185.3** Razorpay payment links *(blocked)*
 - **384.2** BharatPe live API (BharatPeX) *(blocked)*
 - **332.18** Hops reach the channel
-- **686.1** Staff roles may ask for leave and claim expenses
-- **686.2** A Heal gives existing clients' staff roles the same two rights
-- **686.3** The My Requests screen tick lends Expense Claim too
-- **686.4** Staff cannot approve or reject their own request
-- **686.5** Reports, dashboards and workflows need sight of everyone's records
 - **669.5** New is offered where the save is refused
 - **267.7** Keep speed while the 267 items land
 - **313.4** Grow the server only where the load test points *(blocked)*
 - **621.4** minn's traffic takes the short road to Bangalore *(decision)*
-- **678.4** The live server gets more memory *(decision)*
 - **370.6** Role Home lists assigned actions; Back restores where you were *(blocked)*
 - **450.3** The release commit names a held ask as held
-- **685.1** Release asks 681, 682 and 683 once they finish
+- **691.1** Release and verify all pending work
 - **267.6** One evidence pack for what runs where *(blocked)*
 - **290.2** Point-in-time recovery: archive the write-ahead log *(blocked)*
 - **370.15** System health page an admin can act on
@@ -222,3 +216,5 @@ BLD-002: the 150 open checklist items reconciled into the business journeys they
 - **575.9** For the owner: what would prove the rest *(blocked)*
 - **267.4** One organisation cycle through the screens, by real roles *(blocked)*
 - **390.1** ERP training for the owner, live in chat
+- **688.1** The offers lesson is chapter 4.5 of the SOP videos
+- **689.1** The offer steps in words go with the videos

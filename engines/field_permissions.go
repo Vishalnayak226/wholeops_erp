@@ -221,6 +221,17 @@ func FilterFieldMetaForRole(tenantID, role, doctype string, fields []FieldMeta) 
 	return out, nil
 }
 
+// RoleReadsEveryRecord (686.5) is the read check for what shows many people's
+// records at once - a report, a dashboard's figures, a workflow. A role that
+// may read a type but sees only its own records of it (a cashier's own leave)
+// passes RoleMayOnDoctype and not this.
+func RoleReadsEveryRecord(tenantID, role, doctype string) (bool, error) {
+	if OwnRecordsReach(tenantID, role, doctype) != "" {
+		return false, nil
+	}
+	return RoleMayOnDoctype(tenantID, role, doctype, "read")
+}
+
 // RoleMayOnDoctype is the record-type permission check (role_permissions):
 // may this role read, create, update or delete this doctype at all. A role
 // with full access may; a role with no row may not. The HTTP layer's

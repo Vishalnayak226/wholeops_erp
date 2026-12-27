@@ -366,18 +366,21 @@ function expenseStatusBadge(status) {
   return 'badge-secondary';
 }
 
+// 686.4: the server pays and verifies only for Manage expenses.
+const paysClaims = () => state.permissions.isAdmin || state.permissions.capabilities.has('expenses.manage');
+
 function renderExpenseActions(claim) {
   if (claim.status === 'Draft') {
-    return `<button class="action-btn" ${actionAttrs('submitExpenseForApproval', [claim.id])}>Submit for Approval</button>`;
+    return `<button class="action-btn" data-does="update ExpenseClaim" ${actionAttrs('submitExpenseForApproval', [claim.id])}>Submit for Approval</button>`;
   }
-  if (claim.status === 'Approved') {
+  if (claim.status === 'Approved' && paysClaims()) {
     return `<button class="action-btn" ${actionAttrs('payExpenseClaim', [claim.id, true])}>Check and pay</button> <button class="action-btn" ${actionAttrs('verifyExpenseClaim', [claim.id])}>Finance Verify</button>`;
   }
-  if (claim.status === 'Verified') {
+  if (claim.status === 'Verified' && paysClaims()) {
     return `<button class="action-btn" ${actionAttrs('payExpenseClaim', [claim.id])}>Mark Paid</button>`;
   }
   if (claim.status === 'Rejected') {
-    return `<button class="action-btn" data-exp-correct="${escapeHTMLText(claim.id)}">Correct and resubmit</button>`;
+    return `<button class="action-btn" data-does="update ExpenseClaim" data-exp-correct="${escapeHTMLText(claim.id)}">Correct and resubmit</button>`;
   }
   return '';
 }

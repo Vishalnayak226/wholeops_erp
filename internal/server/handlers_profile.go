@@ -218,6 +218,14 @@ func handleMyPermissions(w http.ResponseWriter, r *http.Request) {
 		add("update", g.Update, doctype)
 		add("delete", g.Delete, doctype)
 	}
+	// 686.4: the types this role reads only its own (or its team's) records of,
+	// so a screen offers no decision on them that the save refuses.
+	reach := map[string]string{}
+	for _, d := range mine["read"] {
+		if far := engines.OwnRecordsReach(tenantID, role, d); far != "" {
+			reach[d] = far
+		}
+	}
 	_ = json.NewEncoder(w).Encode(map[string]interface{}{
 		"role":         role,
 		"is_admin":     false,
@@ -228,6 +236,7 @@ func handleMyPermissions(w http.ResponseWriter, r *http.Request) {
 		"capabilities": access.Rights,
 		"own_screen":   madeOnOwnScreen,
 		"access":       access,
+		"own_only":     reach,
 		// 675.1: the steps this role is refused, so their buttons do not show.
 		"refused": refusedSteps(tenantID, role, func(doctype, action string) bool { return slices.Contains(mine[action], doctype) }),
 	})

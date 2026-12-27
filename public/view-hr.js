@@ -275,6 +275,10 @@ async function saveAttendance() {
 async function renderLeaveTab(container) {
   const list = await hrList('Leave', [['all', 'All'], ['applied', 'To decide', { status: 'Applied' }], ['approved', 'Approved', { status: 'Approved' }], ['rejected', 'Rejected', { status: 'Rejected' }]]);
   const records = list.rows;
+  // 686.4: your manager or HR decides your leave, never you.
+  const reach = (state.permissions.ownOnly || {}).Leave;
+  const me = reach ? (await hrGetJSON('/api/v1/hr/my-employee', {})).employee || {} : {};
+  const mayDecide = r => r.status === 'Applied' && reach !== 'own' && !(reach && [me.code, me.id].includes(r.employee_id));
 
   const formPanel = document.createElement('div');
   formPanel.className = 'table-panel';
@@ -329,7 +333,7 @@ ${employeePickerField('leave-employee', '200px')}
           <td>${hrEsc(r.to_date)}</td>
           <td>${r.days ?? ''}</td>
           <td><span class="badge ${r.status === 'Approved' ? 'badge-success' : r.status === 'Rejected' ? 'badge-danger' : 'badge-warning'}">${hrEsc(r.status)}</span></td>
-          <td>${r.status === 'Applied' ? `
+          <td>${mayDecide(r) ? `
             <button class="action-btn" data-does="update Leave" ${actionAttrs('decideLeave', [r.id, 'Approved'])}>Approve</button>
             <button class="action-btn action-btn-danger" data-does="update Leave" ${actionAttrs('decideLeave', [r.id, 'Rejected'])}>Reject</button>
           ` : ''}</td>
@@ -343,6 +347,7 @@ ${employeePickerField('leave-employee', '200px')}
 
   document.getElementById('leave-save-btn').addEventListener('click', saveLeave);
   attachEmployeePicker('leave-employee');
+  if (reach === 'own') document.getElementById('leave-employee').value = me.code || me.id || ''; // theirs is the only leave they may ask for
   const refreshLeaveHelp = wireLeaveHelp({ employee: () => document.getElementById('leave-employee').value.trim(),
     typeId: 'leave-type', fromId: 'leave-from', toId: 'leave-to', daysId: 'leave-days', infoId: 'leave-info' });
   document.getElementById('leave-employee').addEventListener('change', refreshLeaveHelp);
@@ -879,7 +884,7 @@ async function renderMyRequestsTab(container) {
         <label class="form-label" for="myreq-griev-desc">Description</label>
         <input type="text" id="myreq-griev-desc" class="form-input">
       </div>
-      <button class="btn btn-primary" id="myreq-griev-btn">Submit Grievance</button>
+      <button class="btn btn-primary" id="myreq-griev-btn" data-does="create Grievance">Submit Grievance</button>
     </div>
     <div id="myreq-griev-access" class="page-subtitle s-4bb900"></div>
     <div id="myreq-griev-error" class="login-error hidden s-4c0544"></div>
@@ -906,7 +911,7 @@ async function renderMyRequestsTab(container) {
   // request is its own New page.
   container.appendChild(txnPagedSection({ id: 'hr-myreq', title: 'My Requests', heading: 'h2', list: historyPanel,
     count: myLeaves.length + myExpenses.length + myGrievances.length,
-    forms: { leave: ['Request Leave', formPanel, 'create Leave'], expense: ['Expense Claim', expensePanel, 'create ExpenseClaim'], grievance: ['Grievance', grievancePanel] } }));
+    forms: { leave: ['Request Leave', formPanel, 'create Leave'], expense: ['Expense Claim', expensePanel, 'create ExpenseClaim'], grievance: ['Grievance', grievancePanel, 'create Grievance'] } }));
   txnRestorePane('hr-myreq');
 
   document.getElementById('myreq-leave-btn').addEventListener('click', () => submitMyLeaveRequest(employee));

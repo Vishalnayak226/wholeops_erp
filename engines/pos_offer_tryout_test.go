@@ -100,6 +100,7 @@ func TestOfferWords(t *testing.T) {
 		{map[string]interface{}{"offer_type": offerTypeFlat, "discount_amount": 200.0, "scope": offerScopeBill, "stackable": "No"}, "Rs 200 off the bill · not with other offers"},
 		{map[string]interface{}{"offer_type": offerTypeBuyXGetY, "buy_qty": 2.0, "get_qty": 1.0, "scope": offerScopeSKUList, "scope_value": "A,B"}, "Buy 2 get 1 free on 2 listed items"},
 		{map[string]interface{}{"offer_type": offerTypeBuyAGetB, "buy_qty": 1.0, "get_qty": 1.0, "get_discount_pct": 50.0, "get_list": "C", "scope": offerScopeItem, "scope_value": "A"}, "Buy 1 of item A, get 1 of 1 listed item at 50% off"},
+		{map[string]interface{}{"offer_type": offerTypeItemSlabs, "slabs": "0-5000=300", "scope": offerScopeItem}, "By the price of each item in the bill: Rs 0 to 5000 Rs 300 off"},
 		{map[string]interface{}{"offer_type": offerTypeBundlePrice, "bundle_qty": 3.0, "bundle_price": 999.0, "scope": offerScopeCategory, "scope_value": "Tees"}, "Any 3 of category Tees for Rs 999"},
 		{map[string]interface{}{"offer_type": offerTypeSpendSlabs, "slabs": "2000=200; 5000=10%", "scope": offerScopeBill}, "On the bill: from Rs 2000 Rs 200 off, from Rs 5000 10% off"},
 		{map[string]interface{}{"offer_type": offerTypeQtySlabs, "slabs": "2=5%; 3=10%", "scope": offerScopeBill}, "On the bill: from 2 items 5% off, from 3 items 10% off"},

@@ -136,7 +136,7 @@ var readsWithoutARecordRight = map[string]string{
 // device is bound to one person and store.
 var ownRecordRoutes = regexp.MustCompile(` /api/v1/(me|auth|store-app|import-batches)(/|$)`)
 
-var roleCheck = regexp.MustCompile(`require(HRAdmin|SuperAdmin|AdminCap|AdminGate|Create|Update|Doctype|StoreManager|TreatmentAdmin|Import|Doc|Transfer|Any|Attach|Platform)\w*\(|hrPermitted|checkPermission|HasFullAccess|RoleMay|IsSuperAdmin|routeAllowed`)
+var roleCheck = regexp.MustCompile(`require(HRAdmin|SuperAdmin|AdminCap|AdminGate|Create|Update|Doctype|StoreManager|TreatmentAdmin|Import|Doc|Transfer|Any|Attach|Platform)\w*\(|hrPermitted|checkPermission|HasFullAccess|RoleMay|RoleReadsEveryRecord|IsSuperAdmin|routeAllowed`)
 
 // Reads too since 664.1; the name stays the one release/guard-tests.txt lists.
 func TestEveryActionRouteAsksForARight(t *testing.T) {

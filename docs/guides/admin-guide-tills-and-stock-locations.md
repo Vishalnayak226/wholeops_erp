@@ -50,7 +50,9 @@ In **Slabs**, steps are separated by `;` or new lines, each `from=value`; a valu
 - **Slab by** *Each piece* (the usual) judges one piece's price: two pieces of ₹300 are 5% each. *Whole line* judges price × quantity: the same two make ₹600, so 10%.
 - Slabs that overlap are refused on save. A gap is allowed, and a price in the gap gets nothing; the form says so.
 
-**Try it** (under the offer form) prices a sample bill with what is on the form, before you save it: type an item and a price on each line, press **Try**, and it shows what each line gets, or why nothing is off. Other offers are left out.
+**Try it** (under the offer form) prices a sample bill with what is on the form, before you save it: type an item and a price on each line, press **Try**, and it shows what each line gets, or why nothing is off. An offer you are editing counts once, as the form has it now. Other offers that are running are shown beside it, and **to pay** takes them off too.
+
+**Pause and Resume.** On the offer list, press **Pause** on a running offer, or tick several and press **Pause** above the list. A paused offer shows *Inactive* and stops at the till from the next bill; nothing else on it changes. **Resume** starts it again. Neither needs a new approval when offer approval is on, as long as the terms are the same.
 
 **Applies To** decides which part of the sale the offer works on, and the **Scope Value** box changes to match as soon as you pick it:
 

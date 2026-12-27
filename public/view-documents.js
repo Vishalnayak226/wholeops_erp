@@ -241,6 +241,7 @@ async function renderDocTableView(container) {
       <button class="btn btn-outline btn-sm" data-doc-bulk="export">Export</button>
       ${GENERIC_SUBMIT_DOCTYPES.has(currentDoctype) && canUpdateDoctype(currentDoctype) ? '<button class="btn btn-outline btn-sm" data-doc-bulk="submit">Submit for approval</button>' : ''}
       ${!['TradeChargeEntry', 'VendorAdvance', 'VendorRebateClaim'].includes(currentDoctype) && canDeleteDoctype(currentDoctype) ? '<button class="btn btn-outline btn-sm" data-doc-bulk="delete">Delete</button>' : ''}
+      ${currentDoctype === 'Offer' ? Object.entries(OFFER_SWITCHES).map(([kind, s]) => `<button class="btn btn-outline btn-sm" data-does="update Offer" data-doc-bulk="${kind}" data-from-status="${s.from}">${s.label}</button>`).join('') : ''}
     </div>` : ''}
     <div class="table-wrapper" id="doc-table-wrapper"></div>
     <div class="pagination" id="doc-table-pagination"></div>
@@ -636,6 +637,9 @@ function renderDocTable() {
         // Stage 36.4.4: mint/rotate this catalog's share link and show it
         // once - the same one-time-reveal posture Stage 36.3.4's import
         // hook token and Stage 38.2a's API keys both already take.
+        // 690.2: Pause on an offer the till gives, Resume on one it does not.
+        : currentDoctype === 'Offer' && offerSwitchOf(row)
+        ? `<button class="btn btn-outline btn-sm s-c6b76b" data-does="update Offer" data-doc-action="offer-switch" data-kind="${offerSwitchOf(row)}" data-doc-id="${escapeHTMLText(row.id)}">${OFFER_SWITCHES[offerSwitchOf(row)].label}</button>`
         // Stage 99.2.1: a Shopify channel's own setup page.
         : currentDoctype === 'Channel' && String(row.platform || '').toLowerCase() === 'shopify'
         ? `<button class="btn btn-outline btn-sm s-c6b76b" data-doc-action="shopify-setup" data-doc-id="${escapeHTMLText(row.id)}">Shopify</button>`
@@ -727,6 +731,7 @@ function renderDocTable() {
         case 'service-ticket': runServiceTicketStep(id, button.dataset.step, button); break;
         case 'staff-advance-pay': runProjectOrAdvanceAction('/api/v1/expenses/advance/pay', { advance_id: id }, 'Pay this advance? It posts to the ledger once.', 'Pay advance', button); break;
         case 'milestone-complete': runProjectOrAdvanceAction('/api/v1/projects/milestone/complete', { milestone_id: id }, 'Complete this milestone? A billable one raises a draft sales invoice.', 'Complete milestone', button); break;
+        case 'offer-switch': switchOfferRow(id, button.dataset.kind, button); break;
         case 'submit-document': submitGenericDocForApproval(button.dataset.doctype, id, button); break;
         case 'run-pim-import': loadViewModule('/view-pim.js?v=1').then(() => window.openPIMImportTemplateRun?.(id)).catch(() => showToast('Import tools could not load. Refresh and try again.', { variant: 'error' })); break;
         case 'run-pim-export': window.runPIMExportTemplateRow?.(id); break;
@@ -801,6 +806,9 @@ function updatePIMBulkEditBar() {
   if (generic) {
     generic.classList.toggle('hidden', bulkSelectedDocIDs.size === 0);
     document.getElementById('doc-bulk-count').textContent = `${bulkSelectedDocIDs.size} ticked`;
+    // 690.2: Pause shows while a running offer is ticked, Resume while a paused one is.
+    generic.querySelectorAll('[data-from-status]').forEach(b =>
+      b.classList.toggle('hidden', ![...bulkSelectedDocIDs].some(id => bulkSelectedRows.get(id)?.status === b.dataset.fromStatus)));
   }
   const bar = document.getElementById('pim-bulk-edit-bar');
   const count = document.getElementById('pim-bulk-selection-count');
@@ -872,8 +880,42 @@ window.togglePIMBulkPageSelection = function(selected) {
 const GENERIC_SUBMIT_DOCTYPES = new Set(['Appraisal', 'Grievance', 'HoldReleaseRequest', 'SupplierSubmission', 'QualityInspection', 'PurchaseRequisition', 'MediaRuleException', 'DeclarationPack']);
 const bulkSelectedRows = new Map();
 const BULK_RUN_LIMIT = 40;
+
+// 690.2: the till gives only Active offers, so a paused one is Inactive. The
+// save is the form's own, with the row as it was read: nothing else changes,
+// so an approved offer needs no second approval, and a row someone has changed
+// since is refused rather than put back.
+const OFFER_SWITCHES = {
+  pause: { label: 'Pause', from: 'Active', to: 'Inactive', did: 'paused' },
+  resume: { label: 'Resume', from: 'Inactive', to: 'Active', did: 'resumed' },
+};
+const offerSwitchOf = row => Object.keys(OFFER_SWITCHES).find(kind => OFFER_SWITCHES[kind].from === row.status);
+function saveOfferSwitch(row, kind) {
+  const { version, updated_at, ...offer } = row;
+  return apiFetch(`/api/v1/doc/Offer/${encodeURIComponent(row.id)}`, {
+    method: 'POST',
+    body: JSON.stringify({ ...offer, status: OFFER_SWITCHES[kind].to, expected_version: version })
+  });
+}
+async function switchOfferRow(id, kind, button) {
+  const row = visibleDocTableItems().find(r => r.id === id);
+  if (!row || button.disabled) return;
+  button.disabled = true;
+  try {
+    const res = await saveOfferSwitch(row, kind);
+    if (!res) return;
+    if (!res.ok) { await showApiError(res, `The offer was not ${OFFER_SWITCHES[kind].did}.`); return; }
+    showToast(`${row.name || id} ${OFFER_SWITCHES[kind].did}.`, { variant: 'success' });
+    if (currentView === 'doctype-table' && currentDoctype === 'Offer') renderView('doctype-table');
+  } finally {
+    button.disabled = false;
+  }
+}
+
 async function runDocBulk(kind, button) {
-  const ids = [...bulkSelectedDocIDs];
+  const offerSwitch = OFFER_SWITCHES[kind];
+  // Pause takes the running offers among the ticked ones, Resume the paused ones.
+  const ids = [...bulkSelectedDocIDs].filter(id => !offerSwitch || bulkSelectedRows.get(id)?.status === offerSwitch.from);
   if (!ids.length) return;
   const doctype = currentDoctype; // the user may open another list while this one is worked through
   const label = getDoctypeLabel(doctype);
@@ -901,17 +943,17 @@ async function runDocBulk(kind, button) {
     return;
   }
   const todo = ids.slice(0, BULK_RUN_LIMIT);
-  const verb = kind === 'delete' ? 'Delete' : 'Submit for approval';
+  const verb = offerSwitch ? offerSwitch.label : kind === 'delete' ? 'Delete' : 'Submit for approval';
   const rest = ids.length - todo.length;
   if (!await showCustomConfirm(`${verb}: ${todo.length} ticked ${label} record${todo.length === 1 ? '' : 's'}?${rest ? ` The other ${rest} can be done in a second run.` : ''}`, verb)) return;
   button.disabled = true;
   let done = 0;
   const failed = [];
   const tp = await loadViewModule('/task-progress.js').catch(() => null);
-  const job = tp?.tabTask(`${kind === 'delete' ? 'Delete' : 'Submit'} · ${label}`, '', todo.length); // 577.2
+  const job = tp?.tabTask(`${offerSwitch || kind === 'delete' ? verb : 'Submit'} · ${label}`, '', todo.length); // 577.2
   try {
     for (const id of todo) {
-      const res = kind === 'delete'
+      const res = offerSwitch ? await saveOfferSwitch(bulkSelectedRows.get(id), kind) : kind === 'delete'
         ? await apiFetch(`/api/v1/doc/${encodeURIComponent(doctype)}/${encodeURIComponent(id)}`, { method: 'DELETE' })
         : await apiFetch('/api/v1/approval/submit', { method: 'POST', body: JSON.stringify({ doctype, document_id: id }) });
       if (res && res.ok) done++;
@@ -922,7 +964,7 @@ async function runDocBulk(kind, button) {
     job?.end(done, failed.length);
     button.disabled = false;
   }
-  const did = kind === 'delete' ? 'deleted' : 'submitted for approval';
+  const did = offerSwitch ? offerSwitch.did : kind === 'delete' ? 'deleted' : 'submitted for approval';
   showToast(failed.length
     ? `${done} ${did}. Not done: ${failed.slice(0, 5).join(', ')}${failed.length > 5 ? '…' : ''} - open one to see why.`
     : `${done} ${did}.`, { variant: failed.length ? 'warning' : 'success', ms: 8000 });
@@ -2272,6 +2314,7 @@ const OFFER_NO_CAP = new Set(['Gift With Purchase', 'Bonus Points']);
 function wireOfferTypeFields(body) {
   const typeEl = body.querySelector('[name="offer_type"]');
   if (!typeEl) return;
+  const savedID = editingDocID; // 690.1: read now, as another form may be open once the module loads
   const groupOf = name => body.querySelector(`[name="${name}"]`)?.closest('.form-group');
   const asTextarea = (name, placeholder) => {
     const el = body.querySelector(`input[name="${name}"]`);
@@ -2343,7 +2386,7 @@ function wireOfferTypeFields(body) {
   loadViewModule('/view-offer-form.js').then(m => {
     if (slabs) slabRows = m.attachSlabRows(slabs);
     paint();
-    m.attachOfferTry(body);
+    m.attachOfferTry(body, savedID);
   }).catch(() => {});
   typeEl.addEventListener('change', paint);
 }

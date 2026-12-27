@@ -198,7 +198,7 @@ var roleScreens = map[string]RoleScreen{
 	"menu-sortation":                    {Types: []string{"SortSlot"}, Reads: []string{"FulfillmentTask", "Item"}},                                                           // Sortation / Put-Wall
 	"menu-loading":                      {Types: []string{"LoadingTask"}, Reads: []string{"FulfillmentTask", "Item", "Manifest"}},                                            // Loading
 	"menu-hr-home":                      {Rights: []string{"expenses.manage"}},                                                                                               // Home
-	"menu-hr":                           {Types: []string{"Leave", "Grievance"}},                                                                                             // My Requests
+	"menu-hr":                           {Types: []string{"Leave", "ExpenseClaim", "Grievance"}},                                                                             // My Requests
 	"menu-hr-attendance":                {Types: []string{"Attendance"}, Reads: []string{"Department", "Employee"}},                                                          // Attendance
 	"menu-hr-leave":                     {Types: []string{"Leave"}, Reads: []string{"Department", "Employee"}},                                                               // Leave
 	"menu-hr-roster":                    {Types: []string{"ShiftAssignment"}, Reads: []string{"Department", "Employee", "Shift"}},                                            // Shift Roster

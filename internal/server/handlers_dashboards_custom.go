@@ -13,8 +13,9 @@ import (
 // Stage 100: custom dashboards' HTTP surface (engines/dashboard_datasets.go,
 // dashboard_custom.go). Every read is cut by the viewer's stores and money
 // rule inside the engine; here a dataset is offered and run only when the
-// role may read its record type, and building needs Create on Dashboard
-// Layout ("Build dashboards", set per role in Roles).
+// role may read its record type and sees everyone's records of it (686.5),
+// and building needs Create on Dashboard Layout ("Build dashboards", set per
+// role in Roles).
 
 func datasetReadable(r *http.Request) func(string) bool {
 	tenantID, role := r.Header.Get("Resolved-Tenant-ID"), r.Header.Get("Resolved-Role")
@@ -23,7 +24,7 @@ func datasetReadable(r *http.Request) func(string) bool {
 		if v, ok := seen[doctype]; ok {
 			return v
 		}
-		ok, err := checkPermission(tenantID, role, doctype, "read")
+		ok, err := engines.RoleReadsEveryRecord(tenantID, role, doctype)
 		seen[doctype] = err == nil && ok
 		return seen[doctype]
 	}

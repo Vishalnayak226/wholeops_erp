@@ -415,12 +415,13 @@ func ListWorkflows(tenantID string) ([]Workflow, error) {
 }
 
 // workflowWriter is nil when this person may have a workflow on this record
-// type. A workflow sees every store's records, so its writer must too.
+// type. A workflow sees every store's and every person's records, so its
+// writer must too.
 func workflowWriter(tenantID, userID, role, doctype string) error {
 	if !workflowMayUse(doctype) {
 		return &RuleProblem{Part: "doctype", Message: "Choose the record."}
 	}
-	ok, err := RoleMayOnDoctype(tenantID, role, doctype, "read")
+	ok, err := RoleReadsEveryRecord(tenantID, role, doctype)
 	if err != nil {
 		return err
 	}
@@ -634,7 +635,7 @@ func LoadWorkflowHelp(tenantID, userID, role, doctype string) (*WorkflowHelp, er
 		kept := out.Types[:0]
 		modules := map[string]bool{}
 		for _, t := range out.Types {
-			ok, err := RoleMayOnDoctype(tenantID, role, t.Doctype, "read")
+			ok, err := RoleReadsEveryRecord(tenantID, role, t.Doctype)
 			if err != nil {
 				return nil, err
 			}

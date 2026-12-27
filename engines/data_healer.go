@@ -111,7 +111,8 @@ func dataHeals() []healDef {
 		masterIDsHeal(),        // 517.1: old Master ids move to their codes, by choice
 		mrpBatchesHeal(),       // 638.2: MRP changes applied before they reached the stock's batches
 		buyingTypeHeal(),       // 646.5: Company use receipts and bills made before they carried the type
-		companyItemsHeal()},    // 672.6: Fixed Asset items move to the Company item master
+		companyItemsHeal(),     // 672.6: Fixed Asset items move to the Company item master
+		staffRequestsHeal()},   // 686.2: staff roles ask for leave and claim expenses
 		masterNameCaseHeals()...) // 380.3
 }
 

@@ -233,7 +233,10 @@ const NO_MONEY_OFF = new Set(['Gift With Purchase', 'Bonus Points']);
 // attachOfferTry shows only the limits this type of offer can keep, and puts
 // Try it at the end of the form: sample lines priced by the server with the
 // form's values as they are, nothing saved (663.4).
-export function attachOfferTry(body) {
+//
+// savedID is the offer being edited, blank for a new one (690.1): the server
+// then prices the form's offer instead of its saved copy, not on top of it.
+export function attachOfferTry(body, savedID) {
   const type = body.querySelector('[name="offer_type"]');
   if (!type || body.querySelector('[data-offer-try]')) return;
   const groupOf = name => body.querySelector(`[name="${name}"]`)?.closest('.form-group');
@@ -302,7 +305,7 @@ export function attachOfferTry(body) {
       cells.forEach((c, i) => row.append(make(tag, { textContent: c }, i ? { textAlign: 'right' } : {})));
       return row;
     };
-    const other = d.lines.some(l => l.other_off);
+    const other = d.lines.reduce((sum, l) => sum + (l.other_off || 0), 0);
     const head = make('thead'), rows = make('tbody');
     head.append(tr(['Item', 'Price', 'Qty', 'This offer', ...(other ? ['Other offers'] : []), 'To pay'], 'th'));
     for (const l of d.lines) {
@@ -311,7 +314,7 @@ export function attachOfferTry(body) {
     table.append(head, rows);
     const scroll = make('div', {}, { overflowX: 'auto' });
     scroll.append(table);
-    lines.push(scroll, make('div', { textContent: `Total ${rs(d.gross_amount)} · off ${rs(d.discount)} · to pay ${rs(d.net_amount)}` }));
+    lines.push(scroll, make('div', { textContent: `Total ${rs(d.gross_amount)} · off ${rs(d.discount)}${other ? ` · other offers ${rs(other)}` : ''} · to pay ${rs(d.net_amount)}` }));
     if (d.gift) lines.push(make('div', { textContent: `Gift: ${d.gift}` }));
     if (d.charged) lines.push(make('div', { textContent: `Charged, not free (not a promo-only item): ${d.charged.join(', ')}` }));
     if (d.why) lines.push(make('div', { textContent: `Nothing off: ${d.why}` }));
@@ -321,7 +324,7 @@ export function attachOfferTry(body) {
     out.replaceChildren(...lines);
   };
   go.addEventListener('click', async () => {
-    const offer = {};
+    const offer = savedID ? { id: savedID } : {};
     for (const el of body.querySelectorAll('[name]')) {
       offer[el.name] = el.type === 'checkbox' ? el.checked : el.type === 'number' ? (el.value === '' ? null : Number(el.value)) : el.value;
     }

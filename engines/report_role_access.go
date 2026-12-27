@@ -23,6 +23,8 @@
 //     ticked for in practice (reportLedgerTypes: the till's bills, the stock
 //     ledger) count as read once the role reads a document of their module -
 //     on minn the Store Manager reads 297 record types but neither ledger.
+//   - 686.5: a record type the role sees only its own records of (its own leave,
+//     payslip or expense claim) is not a read here: a report lists everyone's.
 //   - Any other report needs a read on one of its module's documents. A master
 //     list alone does not count: the Item tick a till uses must not open every
 //     Inventory report (the same trap 609.2 found in the sidebar).
@@ -109,6 +111,7 @@ func ReportAccessFor(tenantID, role string) (ReportAccess, error) {
 		return a, err
 	}
 	defer rows.Close()
+	kinds := map[string]string{}
 	for rows.Next() {
 		var name, module, kind string
 		var read bool
@@ -116,15 +119,25 @@ func ReportAccessFor(tenantID, role string) (ReportAccess, error) {
 			return a, err
 		}
 		a.moduleOf[name] = module
-		if !read {
+		if read {
+			kinds[name] = kind
+		}
+	}
+	if err := rows.Err(); err != nil {
+		return a, err
+	}
+	for name, kind := range kinds {
+		// 686.5: a type the role sees only its own records of (a cashier's own
+		// leave) does not open a report, which lists everyone's.
+		if OwnRecordsReach(tenantID, role, name) != "" {
 			continue
 		}
 		a.reads[name] = true
 		if kind != "Master" {
-			a.documents[module] = true
+			a.documents[a.moduleOf[name]] = true
 		}
 	}
-	return a, rows.Err()
+	return a, nil
 }
 
 // ReportReadTypes is the record types a report is checked against, or nil when

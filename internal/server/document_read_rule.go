@@ -5,68 +5,26 @@ package server
 import (
 	"fmt"
 	"net/http"
-	"strings"
 
 	"wholeops_erp/db"
 	"wholeops_erp/engines"
 )
 
-// selfScopeWriteAllowed is the write half of self scope (Stage 73.D.7). A
-// session confined to its own records of a doctype (a self dimension in
-// ScopeConstraints - Employee Self-Service, Cashier; not a role holding the
-// global self scope) writes only its own: a new record is filed under its own
-// employee code (one naming another employee is refused, a blank one is
-// filled in), and an update must target a record already its own. Same shape
-// as the supplier write scope. target is the record being written, "" for a
-// create.
-func selfScopeWriteAllowed(schema, doctype, target string, scope engines.SessionScope, payload map[string]interface{}) selfScopeVerdict {
-	constraints, known := engines.ScopeConstraints(doctype, scope)
-	if !known {
-		return selfScopeOK
-	}
-	for _, c := range constraints {
-		if c.Dimension != engines.ScopeSelf || len(c.Fields) == 0 {
-			continue
-		}
-		field := c.Fields[0]
-		if target != "" {
-			// Stage 49.4.7: a stored record that is not theirs (a colleague's,
-			// or any record when no Employee is linked) is a record they cannot
-			// reach - the caller answers it as "not found".
-			var stored string
-			if err := db.DB.QueryRow(fmt.Sprintf(`SELECT COALESCE(data->>'%s', '') FROM %s.documents WHERE id = $1 AND doctype = $2 AND deleted_at IS NULL`, field, schema),
-				target, doctype).Scan(&stored); err == nil && (c.Value == "" || stored != c.Value) {
-				return selfScopeOtherRecord
-			}
-		}
-		if c.Value == "" {
-			return selfScopeRefused // no linked Employee: no record of this kind is theirs
-		}
-		given := ""
-		if v, ok := payload[field]; ok && v != nil {
-			given = strings.TrimSpace(fmt.Sprintf("%v", v))
-		}
-		if given != "" && given != c.Value {
-			return selfScopeRefused
-		}
-		if given == "" {
-			payload[field] = c.Value
+// selfScopeWriteAllowed is the write half of self scope for a save on screen
+// (Stage 73.D.7): engines.HoldToOwnRecord with the stored record's employee,
+// which an import has already loaded. target is the record being written, ""
+// for a create.
+func selfScopeWriteAllowed(schema, doctype, target string, scope engines.SessionScope, payload map[string]interface{}) engines.OwnRecordVerdict {
+	var stored *string
+	if field := engines.OwnRecordField(doctype, scope); field != "" && target != "" {
+		var value string
+		if err := db.DB.QueryRow(fmt.Sprintf(`SELECT COALESCE(data->>'%s', '') FROM %s.documents WHERE id = $1 AND doctype = $2 AND deleted_at IS NULL`, field, schema),
+			target, doctype).Scan(&value); err == nil {
+			stored = &value
 		}
 	}
-	return selfScopeOK
+	return engines.HoldToOwnRecord(doctype, scope, stored, payload)
 }
-
-// selfScopeVerdict is what selfScopeWriteAllowed decided. selfScopeRefused
-// is a new record filed under someone else's code (403: nothing to
-// disclose); selfScopeOtherRecord is a stored record that is not theirs
-// (404, Stage 49.4.7's disclosure rule, like a read).
-type selfScopeVerdict int
-
-const (
-	selfScopeOK selfScopeVerdict = iota
-	selfScopeRefused
-	selfScopeOtherRecord
-)
 
 // documentReadRule is the one object-level read rule (Stage 73.D.20): may this
 // session see this one document. It used to exist three times - inline in

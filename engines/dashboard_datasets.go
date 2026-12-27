@@ -584,7 +584,7 @@ func RunDatasetQuery(tenantID string, v DatasetViewer, q DatasetQuery) (DatasetR
 		if r, seen := readable[doctype]; seen {
 			return r
 		}
-		ok, err := RoleMayOnDoctype(tenantID, v.Role, doctype, "read")
+		ok, err := RoleReadsEveryRecord(tenantID, v.Role, doctype) // 686.5
 		readable[doctype] = err == nil && ok
 		return readable[doctype]
 	}

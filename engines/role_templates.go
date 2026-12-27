@@ -203,6 +203,9 @@ var roleTemplates = []RoleTemplate{
 			"WarehouseTask": AccessOperate, "FulfillmentTask": AccessOperate,
 			"TaskCompletionLog": AccessOperate, "SerialNumber": AccessOperate,
 			"Batch": AccessOperate, "CycleCountLine": AccessOperate,
+			// 686.1: every staff role asks for its own leave and claims its own
+			// expenses (My Requests); scope confines both to the person signed in.
+			"Leave": AccessOperate, "ExpenseClaim": AccessOperate,
 		},
 	},
 	{
@@ -217,7 +220,8 @@ var roleTemplates = []RoleTemplate{
 		// 370.23: receiving is this role's job, so it does the GRN (receive,
 		// verify, price, post); the rest of Procurement stays Read, and Pay
 		// still needs VendorInvoice update, which it does not hold.
-		Doctypes:     map[string]AccessLevel{"GRN": AccessOperate},
+		Doctypes: map[string]AccessLevel{"GRN": AccessOperate,
+			"Leave": AccessOperate, "ExpenseClaim": AccessOperate}, // 686.1: their own
 		GlobalScopes: []ScopeDimension{ScopeOwner},
 	},
 	{
@@ -233,6 +237,7 @@ var roleTemplates = []RoleTemplate{
 			"TDSDeposit": AccessOperate, "TDSCertificate": AccessOperate, // 340.8
 			"DebitNote": AccessOperate, "VendorCreditNote": AccessOperate, "ExpenseClaim": AccessOperate,
 			"LandedCostVoucher": AccessOperate,
+			"Leave":             AccessOperate, // 686.1: their own
 			// A payables clerk must not also create the vendor being paid -
 			// that is the vendor-create + payment SoD conflict, enforced as
 			// an absent grant rather than only as a warning.
@@ -252,6 +257,7 @@ var roleTemplates = []RoleTemplate{
 		},
 		Doctypes: map[string]AccessLevel{
 			"CreditNote": AccessOperate, "RecurringSalesContract": AccessOperate,
+			"Leave": AccessOperate, "ExpenseClaim": AccessOperate, // 686.1: their own
 		},
 		Capabilities: []string{"finance.statements", "finance.post"},
 		GlobalScopes: []ScopeDimension{ScopeLocation},
@@ -275,6 +281,7 @@ var roleTemplates = []RoleTemplate{
 			"TradeChargeCode": AccessOperate, "TradeChargeRule": AccessOperate,
 			"ReturnDispositionRule": AccessOperate, "ReprintRequest": AccessOperate,
 			"InspectionLot": AccessRead,
+			"Leave":         AccessOperate, // 686.1: their own (Finance covers the claim)
 		},
 		Capabilities: []string{"finance.statements", "assets.manage", "expenses.manage", "finance.post"},
 		GlobalScopes: []ScopeDimension{ScopeLocation},
@@ -287,6 +294,9 @@ var roleTemplates = []RoleTemplate{
 			"HR": AccessManage, "Master Data": AccessRead, "Reports": AccessOperate,
 			"Core": AccessRead,
 		},
+		// 686.1: its own claims, and - by the global self scope below - everyone's,
+		// which expenses.manage already lets it verify and pay.
+		Doctypes:     map[string]AccessLevel{"ExpenseClaim": AccessOperate},
 		Capabilities: []string{"hr.payroll", "expenses.manage"},
 		// Global self scope is the whole job - HR works on other people's
 		// records by definition.
@@ -335,6 +345,7 @@ var roleTemplates = []RoleTemplate{
 			"Inventory": AccessRead, "Master Data": AccessRead, "Core": AccessRead,
 			"Sales": AccessRead,
 		},
+		Doctypes:     map[string]AccessLevel{"Leave": AccessOperate, "ExpenseClaim": AccessOperate}, // 686.1: their own
 		GlobalScopes: []ScopeDimension{ScopeLocation},
 	},
 	{
@@ -405,7 +416,8 @@ var roleTemplates = []RoleTemplate{
 			"PIM": AccessManage, "Master Data": AccessOperate, "Reports": AccessOperate,
 			"Core": AccessRead, "Inventory": AccessRead, "Sales": AccessRead, "OMS": AccessRead,
 		},
-		Doctypes:     map[string]AccessLevel{"Item": AccessOperate},
+		Doctypes: map[string]AccessLevel{"Item": AccessOperate,
+			"Leave": AccessOperate, "ExpenseClaim": AccessOperate}, // 686.1: their own
 		GlobalScopes: []ScopeDimension{ScopeLocation},
 	},
 }

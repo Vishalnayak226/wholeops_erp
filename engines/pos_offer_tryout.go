@@ -320,6 +320,9 @@ func (s offerItemSlab) words() string {
 }
 
 func offerScopeWords(r offerRule) string {
+	if r.scopeValue == "" && (r.scope == offerScopeItem || r.scope == offerScopeCategory) {
+		return "the bill" // 690.1: none named is the whole bill (offerWholeBill)
+	}
 	switch r.scope {
 	case offerScopeItem:
 		return "item " + r.scopeValue

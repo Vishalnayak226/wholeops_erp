@@ -936,11 +936,11 @@ func handleGenericDocInner(w http.ResponseWriter, r *http.Request) {
 			}
 		}
 		switch selfScopeWriteAllowed(schema, doctype, writeTarget, docScope, payload) {
-		case selfScopeOtherRecord:
+		case engines.OwnRecordOfAnother:
 			// Stage 49.4.7: a colleague's record is "not found", as on a read.
 			refuseAsNotFound(w, r, tenantID, userID, "update", doctype, writeTarget)
 			return
-		case selfScopeRefused:
+		case engines.OwnRecordRefused:
 			writeAPIError(w, r, "GLOBAL-0011", "")
 			return
 		}
@@ -1597,9 +1597,20 @@ func handleGenericDocInner(w http.ResponseWriter, r *http.Request) {
 		// PUT sent the whole object back" pattern) still falls through here
 		// exactly as before - the existing wasApproved/ResetToPendingOnEdit
 		// logic below still forces it back to Pending Approval regardless.
-		if isApprovalOnlyStatus(statusVal) && statusVal != priorStatus {
-			if gated, errGate := engines.IsApprovalGated(tenantID, doctype); errGate == nil && gated {
+		//
+		// 686.4: with no approval rule (Leave has none) a plain save does
+		// decide, and then never the person's own request - whoever sees only
+		// their own records could otherwise save their leave as Approved, or
+		// change the dates of leave already approved.
+		if ownDecision := engines.DecidesOwnRecord(doctype, docScope, payload); isApprovalOnlyStatus(statusVal) && (ownDecision || statusVal != priorStatus) {
+			gated, errGate := engines.IsApprovalGated(tenantID, doctype)
+			gated = errGate == nil && gated
+			if gated && statusVal != priorStatus {
 				writeAPIErrorDetail(w, r, "GLOBAL-0019", "", fmt.Sprintf("Status %s is set only by the approval flow - save as Draft, then send it for approval.", statusVal))
+				return
+			}
+			if !gated && ownDecision {
+				writeAPIErrorDetail(w, r, "GLOBAL-0019", "", engines.OwnDecisionMessage(statusVal))
 				return
 			}
 		}
@@ -2494,7 +2505,8 @@ func handleGetDocTypeMeta(w http.ResponseWriter, r *http.Request) {
 	// a status only the document's own action sets (the GLOBAL-0019 guards in
 	// handleGenericDoc), so the form must not offer them.
 	gated, errGate := engines.IsApprovalGated(tenantID, doctype)
-	gated = errGate == nil && gated
+	// 686.4: nor on a doctype where this role writes only its own records.
+	gated = errGate == nil && gated || engines.OwnRecordsReach(tenantID, role, doctype) == engines.ReachOwn
 	if gated || len(actionOnlyStatuses[doctype]) > 0 {
 		for i := range fields {
 			if fields[i].Fieldname == "status" {

@@ -407,7 +407,7 @@ const loadedViewModules = new Map();
 const viewModuleLoadAttempts = new Map();
 // 53.17: VIEW_MODULE_VERSION busts lazy view modules' cache after a deploy (the release bumps it
 // with index.html's app.js?v=); viewModuleCacheBust is set by Reset so it re-fetches them too.
-const VIEW_MODULE_VERSION = '153';
+const VIEW_MODULE_VERSION = '154';
 let viewModuleCacheBust = '';
 function loadViewModule(src) {
   // 573.8: a screen that loads another passes its own query on (import.meta.url);
@@ -1339,7 +1339,7 @@ function noteAccessStamp(stamp) {
 }
 const accessKey = () => {
   const p = state.permissions;
-  return JSON.stringify([p.isAdmin, p.screens, ...[p, p.own || p].flatMap(x => ['doctypes', 'create', 'update', 'delete', 'capabilities', 'refused'].map(k => [...(x[k] || [])].sort()))]);
+  return JSON.stringify([p.isAdmin, p.screens, p.ownOnly, ...[p, p.own || p].flatMap(x => ['doctypes', 'create', 'update', 'delete', 'capabilities', 'refused'].map(k => [...(x[k] || [])].sort()))]);
 };
 async function refreshAccess() {
   if (accessBusy) { accessAgain = true; return; }
@@ -5997,6 +5997,7 @@ async function fetchAndApplyPermissions() {
         // Stage 47.2.3: capability-gated actions show from this, not a role name.
         capabilities: new Set(data.capabilities || []),
         refused: new Set(data.refused || []),
+        ownOnly: data.own_only || {}, // 686.4: record types seen only for oneself ('own') or one's team ('team')
         loaded: true
       };
       const hide = (data.refused || []).map(s => `[data-does="${s}"]`);

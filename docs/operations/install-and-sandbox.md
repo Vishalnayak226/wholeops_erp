@@ -28,7 +28,7 @@ Every step a new server needs, in day-1 order. It is what app.wholeops.in was gi
 
 ### The server
 
-1. **Create it.** Ubuntu 22.04 LTS or newer, 64-bit, at least 10 GB of disk. 1 GB of memory is comfortable; app.wholeops.in runs on 512 MB with a 512 MB swap file. Add your SSH key when you create it, so password login stays off.
+1. **Create it.** Ubuntu 22.04 LTS or newer, 64-bit, at least 10 GB of disk. Use at least 1 GB of memory: app.wholeops.in runs on 1 GB with a 512 MB swap file, moved up from 512 MB on 2026-12-27 because it was short of memory. Add your SSH key when you create it, so password login stays off.
 2. **Harden it and keep it light** (as root):
 
    ```bash

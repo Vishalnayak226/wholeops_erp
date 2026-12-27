@@ -5,6 +5,7 @@ package engines
 import (
 	"context"
 	"fmt"
+	"slices"
 	"sort"
 	"strings"
 )
@@ -514,6 +515,116 @@ func ScopeConstraints(doctype string, session SessionScope) ([]ScopeConstraint, 
 		})
 	}
 	return out, true
+}
+
+// selfConstraint is what confines this session to its own records of a
+// doctype; false when it sees everyone's (or the doctype has no self field).
+func selfConstraint(doctype string, session SessionScope) (ScopeConstraint, bool) {
+	constraints, _ := ScopeConstraints(doctype, session)
+	for _, c := range constraints {
+		if c.Dimension == ScopeSelf && len(c.Fields) > 0 {
+			return c, true
+		}
+	}
+	return ScopeConstraint{}, false
+}
+
+// OwnRecordField is the field that says whose record it is, "" for a session
+// that is not confined to its own records of the doctype.
+func OwnRecordField(doctype string, session SessionScope) string {
+	if c, confined := selfConstraint(doctype, session); confined {
+		return c.Fields[0]
+	}
+	return ""
+}
+
+// Covers (686.4) is Matches for a write: value is exactly this session's own
+// employee code or one of its team's. One reader of several on a disciplinary
+// case matches it for reading and does not cover it.
+func (c ScopeConstraint) Covers(value string) bool {
+	return value != "" && slices.Contains(c.candidates(), value)
+}
+
+// OwnRecordVerdict is what HoldToOwnRecord decided. OwnRecordRefused is a new
+// record filed under someone else's code (nothing to disclose);
+// OwnRecordOfAnother is a stored record that is not theirs, which a screen
+// answers as "not found", like a read (Stage 49.4.7).
+type OwnRecordVerdict int
+
+const (
+	OwnRecordOK OwnRecordVerdict = iota
+	OwnRecordRefused
+	OwnRecordOfAnother
+)
+
+// HoldToOwnRecord is the write half of self scope (Stage 73.D.7), the one rule
+// a save on screen and an imported row both follow (686.4). A session confined
+// to its own records of a doctype writes only its own: a new record naming
+// another employee is refused and a blank one is filled in, and an update must
+// target a record already its own. For a manager on team scope (170.26) their
+// team's records count as theirs. stored is the record's employee as saved,
+// nil for a new record.
+func HoldToOwnRecord(doctype string, session SessionScope, stored *string, data map[string]interface{}) OwnRecordVerdict {
+	c, confined := selfConstraint(doctype, session)
+	if !confined {
+		return OwnRecordOK
+	}
+	if stored != nil && !c.Covers(*stored) {
+		return OwnRecordOfAnother
+	}
+	if c.Value == "" {
+		return OwnRecordRefused // no linked Employee: no record of this kind is theirs
+	}
+	field := c.Fields[0]
+	given := strings.TrimSpace(scopeFieldValue(data, field))
+	switch {
+	case given != "" && !c.Covers(given):
+		return OwnRecordRefused
+	case given == "" && stored != nil:
+		data[field] = *stored // an edit that left the box out keeps its owner
+	case given == "":
+		data[field] = c.Value
+	}
+	return OwnRecordOK
+}
+
+// DecidesOwnRecord (686.4): this session is confined to its own records and
+// the record is about the person signed in, so approving or rejecting it would
+// be deciding their own request. A manager on team scope still decides their
+// team's.
+func DecidesOwnRecord(doctype string, session SessionScope, data map[string]interface{}) bool {
+	c, confined := selfConstraint(doctype, session)
+	return confined && !c.Contains && c.Value != "" && strings.TrimSpace(scopeFieldValue(data, c.Fields[0])) == c.Value
+}
+
+// OwnDecisionMessage is what a save or an imported row that DecidesOwnRecord
+// is told.
+func OwnDecisionMessage(status string) string {
+	return fmt.Sprintf("Status %s is set by your manager or HR, not by you.", status)
+}
+
+// What a role that may read a doctype reaches of it (OwnRecordsReach).
+const (
+	ReachOwn  = "own"  // the signed-in person's records
+	ReachTeam = "team" // theirs and their direct reports' (170.26)
+)
+
+// OwnRecordsReach (686.5) is how far a role sees into a doctype whose records
+// belong to one employee: ReachOwn, ReachTeam, or "" when it sees everyone's.
+func OwnRecordsReach(tenantID, role, doctype string) string {
+	scope, _ := ScopeForDoctype(doctype)
+	if scope.SelfField == "" {
+		return ""
+	}
+	session := SessionScope{Role: role}
+	session.TeamMode = teamModeApplies(tenantID, doctype, session)
+	switch {
+	case session.HasGlobalScope(ScopeSelf, doctype):
+		return ""
+	case session.TeamMode:
+		return ReachTeam
+	}
+	return ReachOwn
 }
 
 // DocumentMatchesScope applies the constraints to one already-loaded

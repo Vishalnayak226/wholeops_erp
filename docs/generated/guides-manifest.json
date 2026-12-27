@@ -2,7 +2,7 @@
   "schema_version": 1,
   "generator": "cmd/gendocs",
   "generator_version": "stage48-v1",
-  "release": "0.69.0",
+  "release": "0.70.0",
   "scope": "repository registries; not deployed-release or tenant assurance",
   "schema": "source registries",
   "tenant": "none",
@@ -88,7 +88,7 @@
     },
     {
       "path": "docs/kb/reference/release-notes.md",
-      "sha256": "6172701070be4cf1c85e6fe86f7352baa4fd5d163d60fc1a9e58bd3c862bca4b",
+      "sha256": "b4b915f38f28144af295d1de49610924fbd3951ee803a7021f2935ffb22f8a56",
       "sources": [
         "cmd/gendocs/*.go",
         "engines/*.go",
@@ -257,7 +257,7 @@
     },
     {
       "path": "docs/qa/generated/backlog-journey-map.md",
-      "sha256": "b8f92c30fc684e0114b310864588afad3afb04641d89a0c4620e2235222bf35a",
+      "sha256": "bb549604c1ffcd8f5d422927f6430f4378100bd14a697d29dda50e9815e3cf9b",
       "sources": [
         "cmd/gendocs/*.go",
         "engines/*.go",
@@ -270,7 +270,7 @@
     },
     {
       "path": "docs/qa/generated/page-inventory.md",
-      "sha256": "06dd5e2a10033bb8772759893d5b44633ce9d238dfa8e93daa0e820e334be263",
+      "sha256": "ae348b2396c9e7cf541bf4357a8fced6a105ba4b8056a9652f40d3d511037afa",
       "sources": [
         "cmd/gendocs/*.go",
         "engines/*.go",
@@ -283,7 +283,7 @@
     },
     {
       "path": "docs/qa/generated/security-assurance-statement.md",
-      "sha256": "2c5f4f6f4f027c0615727c883427644c4b7f597ae3024fde9e117a801b8f0d6d",
+      "sha256": "4d8d8c7325acd29dc40a9eade269bfd94e0bb22707830becf909f6c549397cd3",
       "sources": [
         "cmd/gendocs/*.go",
         "engines/*.go",

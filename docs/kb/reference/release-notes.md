@@ -19,9 +19,19 @@ applies_to: source registries; not release acceptance
 
 # Release notes
 
-Generated from `docs/project_ledger.md`'s own Stage sections - the newest **242** of **630** entries as of this build. Each excerpt is that section's own opening paragraph, not a rewritten summary, so it reads like an engineering build log because that is what it is. Older entries, and the full detail behind any entry, including what was verified and how, are in the ledger itself.
+Generated from `docs/project_ledger.md`'s own Stage sections - the newest **245** of **635** entries as of this build. Each excerpt is that section's own opening paragraph, not a rewritten summary, so it reads like an engineering build log because that is what it is. Older entries, and the full detail behind any entry, including what was verified and how, are in the ledger itself.
 
 ## 2026-12-27
+
+**"Why it showing two offer? It should get 300 of on 2000 / Need option to pause or stop button" - Pause and resume offers** *(ask 690; public/view-documents.js, public/view-offer-form.js, engines/pos_offer_tryout.go)*
+
+**"continue until the ready check is green" - Leave and claims for staff** *(ask 686; engines/role_templates.go, data_healer_staff_requests.go, scope_policy.go)*
+
+**"resize now" - Live server has 1 GB memory** *(ask 678; 678.4, docs/operations/install-and-sandbox.md)*
+
+**"Guide run heal on minn" - Company items checked on minn** *(ask 687; 687.1)*
+
+**"once 681, 682 and 683 finish, release it all" - 0.69.0 live on app and minn** *(ask 685; 685.1-685.3)*
 
 **"need bulk or In POS, generate in click" - Referral codes in one click** *(ask 683, items 683.1-683.4; engines/crm_referral_codes.go, engines/print_documents.go, public/view-crm-service.js, public/view-pos-customer.js)*
 
@@ -572,10 +582,4 @@ After 521.1 the owner asked to clean what it had kept but nothing needs. Two scr
 **"Build this" - the four small items nobody held: allocator gap, Ask's own model, PrintBridge beside QZ Tray, the LD0801 line** *(engines + public + PrintBridge agent + guides, ask 379, erp-f0; all four Blocked on the owner or real runs; not committed)*
 
 **"Where is the doc for this. I think what is required from me a simple doc required step by step" - the owner checklist as numbered steps** *(docs only, ask 381, erp-c3)*
-
-**"Build this" - the four items called decisions: 276.20 look preview, 51.1a one-paste runner** *(preview page + local script, no app code, ask 383, erp-0a; 276.20 Needs decision, 51.1a Blocked on the owner)*
-
-## 2026-11-30
-
-**"Build all" - the items left open after 0.34.0: stock in transit in the books, the order-dependent finance test, the till's Savings and More… panels, sticker lines to their roll's printer, the last long number series on app, and a live trial of the stop and resume commands** *(engines + server + public + guides, ask 367; 340.17, 365.8, 358.1-358.4, 362.2, 337.6, 352.5 Done; 352.3, 352.4 Built, not verified)*
 

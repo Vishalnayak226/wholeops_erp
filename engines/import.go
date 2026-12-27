@@ -12,6 +12,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"slices"
 	"strconv"
 	"strings"
 	"time"
@@ -348,7 +349,8 @@ func runDocDataImportOn(ctx context.Context, shared *sql.Tx, tenantID, doctype, 
 	// role) have no store to hold them to.
 	if role != "" {
 		lk.session = &SessionScope{Role: role, UserID: userID, LocationCode: SessionStoreFromContext(ctx)}
-		if doctype == "PurchaseRequisition" { // 646.1: and its department
+		// 646.1: and its department; 686.4: and its own records.
+		if scope, _ := ScopeForDoctype(doctype); scope.SelfField != "" || doctype == "PurchaseRequisition" {
 			resolved, err := ResolveSessionScope(tenantID, doctype, *lk.session)
 			if err != nil {
 				return nil, err
@@ -917,6 +919,21 @@ func importBatch(shared *sql.Tx, tenantID, schema, doctype, userID, role string,
 			}
 			if named != "" {
 				recordImportError(result, rowNumber, LocationOutOfScopeMessage(named, lk.session.LocationCode))
+				continue
+			}
+			// 686.4: whoever sees only their own records imports only their
+			// own, and never decides them - both as on screen.
+			var owner *string
+			if field := OwnRecordField(doctype, *lk.session); field != "" && priorRows[i] != nil {
+				stored := scopeFieldValue(priorRows[i], field)
+				owner = &stored
+			}
+			if HoldToOwnRecord(doctype, *lk.session, owner, docData) != OwnRecordOK {
+				recordImportError(result, rowNumber, "You may add or change only your own "+doctype+" records.")
+				continue
+			}
+			if status := strings.TrimSpace(strField(docData, "status")); !lk.rules.gated && slices.Contains(ApprovalDecidedStatuses, status) && DecidesOwnRecord(doctype, *lk.session, docData) {
+				recordImportError(result, rowNumber, OwnDecisionMessage(status))
 				continue
 			}
 			if doctype == "PurchaseRequisition" { // 646.1: as on screen

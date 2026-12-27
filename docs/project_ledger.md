@@ -49,6 +49,31 @@ Started as a static, client-side HTML dashboard. Brand/Style data lived in a moc
 > semicolon or colon and at 32 characters, so that part is read whole: "the till bill flows to its paper",
 > not "a refused page never prints tags twice". The Release click stops on a heading that breaks this (576.2).
 
+## 798. "Why it showing two offer? It should get 300 of on 2000 / Need option to pause or stop button" - Pause and resume offers (2026-12-27, ask 690; public/view-documents.js, public/view-offer-form.js, engines/pos_offer_tryout.go)
+
+- Try it counts the edited offer once. It shows other discounts separately (690.1).
+- Pause or resume an offer from its row or the ticked list. A stale edit is refused (690.2). The offer tests passed on the development and fresh databases in ready check 691.
+
+## 797. "continue until the ready check is green" - Leave and claims for staff (2026-12-27, ask 686; engines/role_templates.go, data_healer_staff_requests.go, scope_policy.go)
+
+- Staff roles may ask for leave and claim expenses again (686.1): Picker, Warehouse Manager, Accounts Receivable, Accounts Payable, Accountant, Merchandiser, Integrator and HR Manager. Cashier, Store Manager and the others that already had both are unchanged. Auditor, Supplier, Privacy Approver and Setup Operator are left out on purpose.
+- Existing clients catch up from Settings > Data Healer, which lists the roles first; a role whose leave or claim rights a client set is left alone (686.2). The My Requests screen tick lends Expense Claim too (686.3).
+- Staff cannot approve or reject their own request, on save, bulk change or import (686.4). HR, admins and a store manager without team scope decide as before.
+- Reports, dashboards and workflows need sight of everyone's records (686.5): a Cashier no longer opens the leave register or the expenses figures of all staff.
+- Nothing is changed at deploy: no migration, no new route, no client record touched.
+
+## 796. "resize now" - Live server has 1 GB memory (2026-12-27, ask 678; 678.4, docs/operations/install-and-sandbox.md)
+
+- The owner moved the live server from 512 MB to 1 GB of memory (678.4). app and minn were off from 12:32 to 12:36 IST; no code or data changed.
+- The disk grew with it, from 10 GB to 25 GB, so the server cannot go back to the smaller plan. The cost is $6 a month instead of $4.
+- Bill times before the move are in 678.4; compare them with a day of real bills after it.
+
+## 795. "Guide run heal on minn" - Company items checked on minn (2026-12-27, ask 687; 687.1)
+
+- Asked to run the waiting company-items Heal (672.6) on minn through Guide. Guide opened minn from app's Control Panel with writes blocked and read the Data Healer.
+- Nothing to move: 1,766 items, none a Fixed Asset, no asset, no Company use order. The Heal recorded itself Done (0 changed, by system) when its list was read; no item changed.
+- All 19 Heals on minn read Done. The advice in the 0.68.0 and 0.69.0 reports to run it there was given without checking minn's data first.
+
 ## 794. "once 681, 682 and 683 finish, release it all" - 0.69.0 live on app and minn (2026-12-27, ask 685; 685.1-685.3)
 
 - Asked to release asks 681, 682 and 683 as soon as they were finished, every step approved. Shipped: 682 (ledger 792), 683 (ledger 793), and two fixes to our own checks (685.2, 685.3). 681 is a Guide lesson kept outside the repository, so it ships records only.
