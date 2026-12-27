@@ -49,6 +49,16 @@ Started as a static, client-side HTML dashboard. Brand/Style data lived in a moc
 > semicolon or colon and at 32 characters, so that part is read whole: "the till bill flows to its paper",
 > not "a refused page never prints tags twice". The Release click stops on a heading that breaks this (576.2).
 
+## 794. "once 681, 682 and 683 finish, release it all" - 0.69.0 live on app and minn (2026-12-27, ask 685; 685.1-685.3)
+
+- Asked to release asks 681, 682 and 683 as soon as they were finished, every step approved. Shipped: 682 (ledger 792), 683 (ledger 793), and two fixes to our own checks (685.2, 685.3). 681 is a Guide lesson kept outside the repository, so it ships records only.
+- The combined ready check for 682 and 683 was green (46 min, HEAD plus the files, also on a fresh database). Every release gate and GitHub's run passed in one round; main moved to dc960348.
+- Deployed dc960348 to app and minn: both answer 0.69.0, no error in the live log after the restart. No migration, no heal, no stored data changed. Rollback copy /opt/erp/rollback_20261227_112231.
+- Security: two new routes, /api/v1/crm/referral-codes and /api/v1/crm/referral-codes/send, both signed-in only and behind the loyalty module; signed out, the first answers 401 on both live sites. No new dependency or outbound call.
+- To know: a customer who already has a referral code now gets one line at the foot of the bill, reprints included (setting Referral code on the bill, default When the customer has one). Nothing is sent by SMS or WhatsApp until someone clicks Send, and approval, consent and quiet hours still apply.
+- 685.2: the screen-open load test opens its database connections first, so a slow laptop no longer fails it. 685.3: a ready check stopped while starting no longer blocks the next one.
+- Not in it: ask 686 (staff leave and expense rights) and 684 (offers video). The server is still on 454 MB; the resize (678.4) is approved and waits for the owner to do it.
+
 ## 793. "need bulk or In POS, generate in click" - Referral codes in one click (2026-12-27, ask 683, items 683.1-683.4; engines/crm_referral_codes.go, engines/print_documents.go, public/view-crm-service.js, public/view-pos-customer.js)
 
 - Items 683.1 to 683.4. The friend's number is never asked for: a code belongs to the customer who gives it out, and works for anyone.
