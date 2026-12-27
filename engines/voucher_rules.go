@@ -126,6 +126,12 @@ func validateVoucherSave(tenantID, docID string, priorData, payload map[string]i
 		return err
 	}
 	if code := strField(payload, "code"); code != "" && code != "PENDING-NUMBER" {
+		if priorData == nil { // 682.2: a new coupon's code may be typed
+			if err := couponCodeTypable("code", code); err != nil {
+				return err
+			}
+			payload["code"] = code // without the spaces around it
+		}
 		schema, err := db.GetTenantSchema(tenantID)
 		if err != nil {
 			return err
@@ -352,6 +358,11 @@ func ImportVoucherRow(tenantID string, isCreate bool, prior, docData map[string]
 			return couponErr("code", "code %s appears twice in this file", code)
 		}
 		seen[code] = true
+		if prior == nil { // 682.2
+			if err := couponCodeTypable("code", code); err != nil {
+				return err
+			}
+		}
 		if prior == nil || !strings.EqualFold(strField(prior, "code"), code) {
 			schema, err := db.GetTenantSchema(tenantID)
 			if err != nil {

@@ -351,6 +351,21 @@ export function posClearCustomer() {
 // the receipt.
 export function posCustomerIsB2B() { return !!(b2b && b2b.gstin) || !!(attached && attached.gstin && !attached.walk_in); }
 
+// posReferrerID (683.2): the bill's customer when they can have a referral
+// code - a real customer, with referrals switched on - or "".
+export function posReferrerID() { return attached && !attached.walk_in && isMenuModuleVisible('crm_loyalty') ? attached.id : ''; }
+
+// posGiveReferralCode makes the customer's code, or finds the one they have:
+// { customer_id } or { bill }. Returns { code, line }, or null when refused.
+export async function posGiveReferralCode(who) {
+  const res = await apiFetch('/api/v1/crm/referral-codes', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(who) });
+  if (!res) return null;
+  if (!res.ok) { await showApiError(res, 'No referral code was made.'); return null; }
+  const row = await res.json();
+  showToast(`Referral code ${row.code}${row.line ? ' - it prints on the bill' : ''}.`, { variant: 'success' });
+  return row;
+}
+
 // --- Ask 215.2/215.3: the B2B bill -------------------------------------------
 //
 // A GSTIN in the till's GSTIN box makes the bill a B2B tax invoice. The

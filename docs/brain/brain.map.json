@@ -990,6 +990,7 @@
         "engines/voucher_rules.go",
         "internal/server/handlers_crm_platform.go",
         "internal/server/handlers_crm_meta_ads.go",
+        "internal/server/handlers_crm_referral_codes.go",
         "public/crm.css",
         "public/p/*",
         "public/f/*",

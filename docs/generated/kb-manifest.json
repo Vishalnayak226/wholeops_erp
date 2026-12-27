@@ -2,7 +2,7 @@
   "schema_version": 1,
   "generator": "cmd/genkb",
   "generator_version": "stage48-v1",
-  "release": "0.68.0",
+  "release": "0.69.0",
   "scope": "repository registries; not deployed-release or tenant assurance",
   "schema": "source registries",
   "tenant": "none",
@@ -91,7 +91,7 @@
     },
     {
       "path": "internal/kb/content/articles/crm-loyalty.html",
-      "sha256": "44c8a1e123d991fdd75582ed498c0f6820ce4e54911207c2e10f30e5b56b559f",
+      "sha256": "d0bd1e2e4d23058917bfbe992af74efecc603b576c9313a51cfccd84f5999282",
       "sources": [
         "docs/kb/**/*.md",
         "internal/kb/*.go",
@@ -127,7 +127,7 @@
     },
     {
       "path": "internal/kb/content/articles/easy-customers.html",
-      "sha256": "338e5e26dd2144250f887c316ca13322bb39804eaab1db88bbee569be78ff4bf",
+      "sha256": "20d4b144b7b2f49c25398eab648e0bc86f133fd07235b0f45fe57421d77190f2",
       "sources": [
         "docs/kb/**/*.md",
         "internal/kb/*.go",
@@ -667,7 +667,7 @@
     },
     {
       "path": "internal/kb/content/articles/release-notes.html",
-      "sha256": "0848beca260d80365d9f6c5282507f9a514ecfe6590be55b2c3e4e47ad0b2f7e",
+      "sha256": "1d55d97d43d68132c5c516b2568ce821d2ef8235fe1b3cc74337c384df24df5a",
       "sources": [
         "docs/kb/**/*.md",
         "internal/kb/*.go",
@@ -1063,7 +1063,7 @@
     },
     {
       "path": "internal/kb/content/search.json",
-      "sha256": "fcfe63a92f4b01946ef4c3651d6a478224a0af1c868f8f77bfd2571ef95d38ba",
+      "sha256": "bb513399afa01a0ef5b46c812083795201b5f215a16b6f352664ac7ad71902bb",
       "sources": [
         "docs/kb/**/*.md",
         "internal/kb/*.go",

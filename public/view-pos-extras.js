@@ -1945,7 +1945,7 @@ export function printPOSReceipt(t, cartNumber, location, paymentMode, items, sal
       <div class="receipt-line receipt-total"><span>Total (${cfgEsc(paymentMode)})</span><span>${amountDue.toFixed(2)}</span></div>
       ${returnLine}
       ${remarks ? `<div>Remarks: ${cfgEsc(remarks)}</div>` : ''}
-      ${nextCoupon ? `<div><b>${cfgEsc(nextCoupon)}</b></div>` : ''}
+      ${nextCoupon ? `<div data-css="white-space:pre-line"><b>${cfgEsc(nextCoupon)}</b></div>` : ''}
     </div>
   `;
   applyDataCss(area); // 49.4.3: before print(), which runs in this task

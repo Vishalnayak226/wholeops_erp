@@ -314,6 +314,7 @@ function billHTML(r, lines) {
       ${edit && edit.can ? '<button type="button" class="btn btn-outline" data-slh-do="editbill">Edit bill</button>' : ''}
       ${canFix ? '<button type="button" class="btn btn-outline" data-slh-do="fix">Fix items or discount</button>' : ''}
       ${canAgain ? '<button type="button" class="btn btn-outline" data-slh-do="again">Bill again</button>' : ''}
+      ${r.kind === 'Sale' && r.source === 'Store' && r.customer && !(edit && edit.cancelled) && isMenuModuleVisible('crm_loyalty') ? '<button type="button" class="btn btn-outline" data-slh-do="refer">Referral code</button>' : ''}
       ${pending ? `<span class="text-muted">Cancel waiting for approval (${esc(edit.cancel.request_id)})</span>` : ''}
       ${isReturn ? '<button type="button" class="btn btn-outline" data-slh-do="returns">Open in Returns</button>' : ''}
       ${isReturn && r.against_id ? '<button type="button" class="btn btn-outline" data-slh-do="original">Original bill</button>' : ''}
@@ -357,6 +358,12 @@ async function onBillClick(e) {
     const [doctype, txn] = r.kind === 'Return' ? ['ReturnRequest', 'SalesReturn']
       : r.source === 'Online' ? ['SalesInvoice', 'SalesInvoice'] : ['POSCart', 'POSTaxInvoice'];
     (await import('./trade-docs.js' + V)).printTransactionDocument(doctype, r.id, { txn });
+    return;
+  }
+  // 683.2: the code of the customer on this bill; a reprint then carries it.
+  if (act === 'refer') {
+    const row = await (await import('./view-pos-customer.js' + V)).posGiveReferralCode({ bill: r.id });
+    if (row) btn.outerHTML = `<span class="s-3330ed">Referral code ${copyableCell(row.code, row.code)}</span>`;
     return;
   }
   // Ask 476.2 / 595.3-595.4: a store bill or return while its till is open;

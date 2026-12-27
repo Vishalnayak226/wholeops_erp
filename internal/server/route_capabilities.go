@@ -772,6 +772,8 @@ var routeCapabilities = map[string]RouteClassification{
 	"POST /api/v1/crm/voucher-holds/{action}":      {LevelAuthenticated, "crm_loyalty.default"},
 	"/api/v1/crm/referrals":                        {LevelAuthenticated, "crm_loyalty.default"},
 	"/api/v1/crm/referrals/{id}/{part}":            {LevelAuthenticated, "crm_loyalty.default"},
+	"/api/v1/crm/referral-codes":                   {LevelAuthenticated, "crm_loyalty.default"},
+	"/api/v1/crm/referral-codes/send":              {LevelAuthenticated, "crm_loyalty.default"},
 	"/api/v1/crm/tasks":                            {LevelAuthenticated, "crm_loyalty.default"},
 	"/api/v1/crm/tasks/{id}":                       {LevelAuthenticated, "crm_loyalty.default"},
 	"/api/v1/crm/tasks/{id}/{action}":              {LevelAuthenticated, "crm_loyalty.default"},

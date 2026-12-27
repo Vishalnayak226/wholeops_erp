@@ -1,6 +1,8 @@
 package server
 
 import (
+	"context"
+	"database/sql"
 	"fmt"
 	"net/http"
 	"net/http/httptest"
@@ -42,6 +44,32 @@ func screenMux() *http.ServeMux {
 	return mux
 }
 
+// openPool opens n database connections and hands them back to the pool, so
+// what follows meets the pool a running server has. InitDB leaves one open,
+// and a new one takes about 0.4 s on Windows, where 15 at once outlast the
+// 1.5 s a read waits for its slot (lightAdmissionWait). (685.2)
+func openPool(t *testing.T, n int) {
+	t.Helper()
+	conns := make([]*sql.Conn, n)
+	errs := make([]error, n)
+	var wg sync.WaitGroup
+	for i := range conns {
+		wg.Add(1)
+		go func(i int) {
+			defer wg.Done()
+			conns[i], errs[i] = db.DB.Conn(context.Background())
+		}(i)
+	}
+	wg.Wait()
+	for i, c := range conns {
+		if errs[i] != nil {
+			t.Errorf("open a database connection: %v", errs[i])
+			continue
+		}
+		c.Close()
+	}
+}
+
 // 47.11.3: the load test of the normal-screen burst that once failed 8 of
 // 30. One signed-in user, the tenant's default concurrency cap, the reads a
 // record list makes on open fired twice over at the same instant plus two
@@ -50,6 +78,7 @@ func screenMux() *http.ServeMux {
 // wait, and only with a Retry-After.
 func TestStage47113NormalScreenBurstIsNotTurnedAway(t *testing.T) {
 	db.InitDB(testConnStr())
+	openPool(t, 2*perTenantMaxConcurrentRequestsFor("default")) // a read may hold two
 	mux := screenMux()
 	token := engines.SignToken("admin", "admin", engines.RoleSuperAdmin, "default", "HO", currentCredentialVersion("admin"))
 	var burst []string

@@ -1,4 +1,4 @@
-// engines: generates a batch of coupons with the same terms and unguessable codes.
+// engines: makes a batch of coupons with the same terms, on unguessable codes or on a pasted list of own codes.
 
 package engines
 
@@ -8,12 +8,18 @@ package engines
 // list they are masked for a role that does not see coupon codes, because a
 // generated code is private (voucherCodePrivate). With approval on (403.4)
 // they are made as Draft and each goes to the approver.
+//
+// 682.1: the codes may be the shop's own instead (a list a printer or a partner
+// supplied). Everything else about the batch is the same.
 
 import (
+	"database/sql"
 	"encoding/json"
 	"fmt"
 	"strings"
 	"wholeops_erp/db"
+
+	"github.com/lib/pq"
 )
 
 const couponBatchMax = 500
@@ -26,12 +32,86 @@ type CouponBatchInput struct {
 	// random characters follow. Blank means C and 10.
 	Prefix string `json:"prefix"`
 	Length int    `json:"length"`
+	// 682.1: the shop's own codes, one coupon each. Sent (even empty), they
+	// decide the count, and Prefix and Length are not used.
+	Codes []string `json:"codes"`
 }
 
 const (
 	couponCodeMinLength = 6
 	couponCodeMaxLength = 16
+	couponOwnCodeMax    = 40
 )
+
+// couponCodeTypable holds a new code to what the till can take: its box splits
+// what is typed on spaces and commas, so a code with one could never be used.
+func couponCodeTypable(field, code string) error {
+	if len(code) > couponOwnCodeMax || strings.IndexFunc(code, func(r rune) bool { return r <= ' ' || r > '~' || r == ',' }) >= 0 {
+		return couponErr(field, "code %q: up to %d letters, digits or signs, with no space or comma", code, couponOwnCodeMax)
+	}
+	return nil
+}
+
+// ownCouponCodes reads a pasted list: blank lines dropped, and each code once
+// in any letter case, because the till looks a code up without case.
+func ownCouponCodes(list []string) ([]string, error) {
+	out, seen := []string{}, map[string]bool{}
+	for _, c := range list {
+		if c = strings.TrimSpace(c); c == "" {
+			continue
+		}
+		if err := couponCodeTypable("codes", c); err != nil {
+			return nil, err
+		}
+		k := strings.ToUpper(c)
+		if seen[k] {
+			return nil, couponErr("codes", "code %s is in the list twice", c)
+		}
+		seen[k] = true
+		out = append(out, c)
+	}
+	if len(out) == 0 {
+		return nil, couponErr("codes", "paste at least one code")
+	}
+	return out, nil
+}
+
+// ownCouponCodesFree holds the list to codes no coupon or offer uses, naming
+// the first few that are taken. The lock keeps two lists sent at the same
+// moment from both finding a code free.
+func ownCouponCodesFree(tx *sql.Tx, schema string, codes []string) error {
+	if _, err := tx.Exec(`SELECT pg_advisory_xact_lock(hashtext($1))`, schema+":coupon-own-codes"); err != nil {
+		return err
+	}
+	upper := make([]string, len(codes))
+	for i, c := range codes {
+		upper[i] = strings.ToUpper(c)
+	}
+	rows, err := tx.Query(fmt.Sprintf(`SELECT DISTINCT UPPER(CASE doctype WHEN 'Offer' THEN data->>'coupon_code' ELSE data->>'code' END) AS code
+		FROM %s.documents WHERE deleted_at IS NULL
+		AND ((doctype = 'Voucher' AND UPPER(data->>'code') = ANY($1)) OR (doctype = 'Offer' AND UPPER(data->>'coupon_code') = ANY($1)))
+		ORDER BY 1`, schema), pq.Array(upper))
+	if err != nil {
+		return err
+	}
+	defer rows.Close()
+	taken := []string{}
+	for rows.Next() {
+		var c string
+		if err := rows.Scan(&c); err != nil {
+			return err
+		}
+		taken = append(taken, c)
+	}
+	if err := rows.Err(); err != nil || len(taken) == 0 {
+		return err
+	}
+	shown, more := taken, ""
+	if len(taken) > 5 {
+		shown, more = taken[:5], fmt.Sprintf(" and %d more", len(taken)-5)
+	}
+	return couponErr("codes", "already used by another coupon or an offer: %s%s", strings.Join(shown, ", "), more)
+}
 
 // couponCodeShape reads a batch's code settings.
 func couponCodeShape(in CouponBatchInput) (string, int, error) {
@@ -85,6 +165,14 @@ func couponBatchTerms(in map[string]interface{}) map[string]interface{} {
 // GenerateCoupons makes the batch. The role must be able to create coupons
 // and see full codes; the caller checks the first, this checks the second.
 func GenerateCoupons(tenantID, userID, username, role string, in CouponBatchInput) (*CouponBatch, error) {
+	own := in.Codes != nil
+	if own {
+		codes, err := ownCouponCodes(in.Codes)
+		if err != nil {
+			return nil, err
+		}
+		in.Codes, in.Count = codes, len(codes)
+	}
 	if in.Count < 1 || in.Count > couponBatchMax {
 		return nil, couponErr("count", "make 1 to %d coupons at a time", couponBatchMax)
 	}
@@ -127,11 +215,19 @@ func GenerateCoupons(tenantID, userID, username, role string, in CouponBatchInpu
 		return nil, err
 	}
 	defer tx.Rollback()
+	if own {
+		if err := ownCouponCodesFree(tx, schema, in.Codes); err != nil {
+			return nil, err
+		}
+	}
 	seen := map[string]bool{}
 	for i := 0; i < in.Count; i++ {
 		TaskProgress(i, in.Count)
 		var code string
-		for try := 0; ; try++ {
+		if own {
+			code = in.Codes[i]
+		}
+		for try := 0; !own; try++ {
 			if try == 20 {
 				return nil, fmt.Errorf("could not find a free coupon code")
 			}
@@ -165,7 +261,11 @@ func GenerateCoupons(tenantID, userID, username, role string, in CouponBatchInpu
 	if err := tx.Commit(); err != nil {
 		return nil, err
 	}
-	LogAuditEvent(tenantID, userID, "COUPON_BATCH_GENERATED", "SUCCESS", fmt.Sprintf("%d coupons, batch %s, %s", in.Count, batch, status))
+	kind := "coupons"
+	if own {
+		kind = "coupons on own codes"
+	}
+	LogAuditEvent(tenantID, userID, "COUPON_BATCH_GENERATED", "SUCCESS", fmt.Sprintf("%d %s, batch %s, %s", in.Count, kind, batch, status))
 	if approval {
 		failed := 0
 		for _, c := range out.Coupons {

@@ -543,12 +543,20 @@ func crmDecide(tx *sql.Tx, schema string, s *crmSendRow) (crmDecision, error) {
 		if s.Channel == CRMChannelSMS {
 			d.dispatch.DLTTemplateID = v.DLTTemplateID
 		}
+		if vals[referralCodeVar] == "" && crmTextUses(v, referralCodeVar) { // 683.4: the code is made as its message goes
+			code, err := crmReferralCodeFor(schema, c)
+			var refused *ValidationError
+			if err != nil && !errors.As(err, &refused) {
+				return crmDecision{}, err
+			}
+			vals[referralCodeVar] = code
+		}
 		r := crmRender(v, vals)
 		if len(r.Missing) > 0 {
 			detail := "blank: " + strings.Join(r.Missing, ", ")
 			for _, m := range r.Missing {
 				if strings.HasPrefix(m, "link.") {
-					detail += " (links need the client's web address: Configuration > CRM > Web address for customer links)"
+					detail += " (" + crmLinkNeedsAddress + ")"
 					break
 				}
 			}

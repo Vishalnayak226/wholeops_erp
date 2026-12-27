@@ -1411,6 +1411,8 @@ func registerRoutes() {
 	http.HandleFunc("POST /api/v1/crm/voucher-holds/{action}", apiMiddleware(moduleGate("crm_loyalty", handleCRMVoucherHold)))
 	http.HandleFunc("/api/v1/crm/referrals", apiMiddleware(moduleGate("crm_loyalty", handleCRMReferrals)))
 	http.HandleFunc("/api/v1/crm/referrals/{id}/{part}", apiMiddleware(moduleGate("crm_loyalty", handleCRMReferrals)))
+	http.HandleFunc("/api/v1/crm/referral-codes", apiMiddleware(moduleGate("crm_loyalty", handleCRMReferralCodes)))
+	http.HandleFunc("/api/v1/crm/referral-codes/send", apiMiddleware(moduleGate("crm_loyalty", handleCRMReferralCodesSend)))
 	http.HandleFunc("/api/v1/crm/tasks", apiMiddleware(moduleGate("crm_loyalty", handleCRMTasks)))
 	http.HandleFunc("/api/v1/crm/tasks/{id}", apiMiddleware(moduleGate("crm_loyalty", handleCRMTasks)))
 	http.HandleFunc("/api/v1/crm/tasks/{id}/{action}", apiMiddleware(moduleGate("crm_loyalty", handleCRMTasks)))

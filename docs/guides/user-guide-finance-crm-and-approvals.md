@@ -393,6 +393,23 @@ To stop or restart a survey, click its switch under **On** in the list. New bill
 
 **At the till** (663.3), nobody has to open this page: the cashier types the friend's code in **Coupon code**, presses **Use**, and the referral is recorded with the friend's coupon already on the bill (User Guide §4.2).
 
+**A customer's own code** (683). Every customer can have one referral code. They give it to anyone, as often as they like: you never enter the friend's number. Make it wherever you are:
+
+- **On the till:** the share button beside the customer's name (§4.2).
+- **Forgot it?** **Referral code** on the finished bill, or on the bill in **POS → Sales History**.
+- **CRM → Referrals → Codes:** type a **name, mobile, bill or code** in **Find** and click **Make code**. A bill with no customer on it says so: a code always belongs to a customer.
+- **Many at once:** on the same page pick **Who** (*Everyone*, or a segment) and click **Make codes**. Only customers without a code get one, so nobody's code ever changes. It needs the right to change customers.
+
+Asking again always shows the same code. The bill prints it at the foot, as *Refer a friend: R1234567*, on the first copy after it was made (§4.3).
+
+**Send codes** (683.4) sends each customer their own code by SMS, WhatsApp or both:
+
+1. **CRM → Referrals → Send codes.**
+2. Pick **Who**, and leave the tick on **SMS**, **WhatsApp** or both. Each says how many will get it and why the others will not.
+3. Click **Send**. Each channel goes out as a normal campaign: it waits for its approver if your business set one, and quiet hours and consent apply. A customer without a code gets one as their message goes. Follow it on **CRM → Campaigns**.
+
+*The first time only:* a channel with no message yet shows a ready-made one. Click **Use this message**, add its DLT template ID (SMS) or approved WhatsApp name, and save. A channel that cannot send yet is not ticked and says what is missing. The same message cannot go to the same people twice while the first is still waiting or going out.
+
 **Referrals → Rewards** (663.10) sets what each side gets, for example 15% off up to Rs 1500 for both. **Friend** and **Referrer** each take *Rs off*, *% off* with a most, or *Offers*, a minimum bill and the days it is valid. The referrer can get points, a coupon or both, after the return window or with the friend's first bill, up to so many a month or in all. If the friend returns the whole first bill, a reward not yet used is taken back.
 
 ### 9D.11 Worklist: tasks, appointments, holds

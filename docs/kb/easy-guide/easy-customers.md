@@ -71,11 +71,31 @@ click **Adjust points**. You must pick a reason.
 A coupon is a code that takes money off a bill.
 
 1. Open **CRM → Generate coupons**.
-2. Say how many, how much off, and from which date until which date.
-3. Click **Generate**, then print them.
+2. In **Codes**, pick **Auto** and say how many. Or pick **My own** and paste
+   your codes, one per line.
+3. Say how much off, and from which date until which date.
+4. Click **Generate**, then print them.
+
+Need just one? Open **CRM → Coupons**, click **New Coupon** and type your own
+code, such as *SAVE15*.
 
 The cashier types the code in **Coupon code** on the till. The ERP checks if it
 is still good. **CRM → Coupon use** shows which ones were used.
+
+## Refer a friend
+
+Every customer can have their own code. They give it to any friend. The friend
+says it at the till on their first bill, and both can get a gift.
+
+- **At the till:** put the customer on the bill and click the share button
+  beside their name. The code prints at the end of the bill.
+- **Forgot?** Click **Referral code** on the finished bill, then print again.
+- **Later:** open **CRM → Referrals**, click **Codes**, type a name, mobile or
+  bill number, and click **Make code**.
+- **Send it to many:** open **CRM → Referrals**, click **Send codes**, pick who,
+  and click **Send**. A manager may have to say yes first.
+
+You do not need the friend's number.
 
 ## Send a message to many people
 

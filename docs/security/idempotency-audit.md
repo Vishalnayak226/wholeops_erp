@@ -50,7 +50,7 @@ loyalty and voucher redemption - through `commandKeyed` in routes.go
 `idempotency_key` body field. The findings left are commands that move an
 existing record on, guarded by that record's status.
 
-Routes audited: **841**; keyed: **57**; findings (money / stock without a key): **169**.
+Routes audited: **843**; keyed: **57**; findings (money / stock without a key): **169**.
 
 ## Findings
 
@@ -270,6 +270,8 @@ A retry of any of these can repeat its effect. Each is either given a key throug
 | `ANY /api/v1/crm/pipeline/{part}` | `handleCRMPipelineConfig` | no | - | document |
 | `ANY /api/v1/crm/public/feedback` | `handleCRMPublicFeedback` | no | - | document |
 | `ANY /api/v1/crm/public/preferences` | `handleCRMPublicPreferences` | no | - | document |
+| `ANY /api/v1/crm/referral-codes` | `handleCRMReferralCodes` | no | - | document |
+| `ANY /api/v1/crm/referral-codes/send` | `handleCRMReferralCodesSend` | no | - | document |
 | `ANY /api/v1/crm/referrals` | `handleCRMReferrals` | no | - | document |
 | `ANY /api/v1/crm/referrals/{id}/{part}` | `handleCRMReferrals` | no | - | document |
 | `ANY /api/v1/crm/segments` | `handleCRMSegments` | no | - | document |

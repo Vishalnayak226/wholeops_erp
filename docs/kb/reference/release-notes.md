@@ -19,9 +19,15 @@ applies_to: source registries; not release acceptance
 
 # Release notes
 
-Generated from `docs/project_ledger.md`'s own Stage sections - the newest **241** of **627** entries as of this build. Each excerpt is that section's own opening paragraph, not a rewritten summary, so it reads like an engineering build log because that is what it is. Older entries, and the full detail behind any entry, including what was verified and how, are in the ledger itself.
+Generated from `docs/project_ledger.md`'s own Stage sections - the newest **242** of **630** entries as of this build. Each excerpt is that section's own opening paragraph, not a rewritten summary, so it reads like an engineering build log because that is what it is. Older entries, and the full detail behind any entry, including what was verified and how, are in the ledger itself.
 
 ## 2026-12-27
+
+**"need bulk or In POS, generate in click" - Referral codes in one click** *(ask 683, items 683.1-683.4; engines/crm_referral_codes.go, engines/print_documents.go, public/view-crm-service.js, public/view-pos-customer.js)*
+
+**"I want in bulk auto copon code & manual code" - Your own coupon codes in bulk** *(ask 682, items 682.1-682.2; engines/crm_coupon_batch.go, engines/voucher_rules.go, public/view-loyalty.js)*
+
+**"once all done push & release" - 0.68.0 live on app and minn** *(ask 680; 680.1)*
 
 **"continue" - Buttons follow your role** *(ask 675, items 675.1-675.10; internal/server/route_permissions.go, engines/field_number_range.go, public/app.js)*
 
@@ -572,8 +578,4 @@ After 521.1 the owner asked to clean what it had kept but nothing needs. Two scr
 ## 2026-11-30
 
 **"Build all" - the items left open after 0.34.0: stock in transit in the books, the order-dependent finance test, the till's Savings and More… panels, sticker lines to their roll's printer, the last long number series on app, and a live trial of the stop and resume commands** *(engines + server + public + guides, ask 367; 340.17, 365.8, 358.1-358.4, 362.2, 337.6, 352.5 Done; 352.3, 352.4 Built, not verified)*
-
-**"All approved recommened one" / "Continue" - the five open points after 0.34.0: GitHub's browser budgets as one job per run, the report catalog split, the heals checked on both clients, alerts to Telegram** *(release scripts + KB + ops docs, ask 366; 365.5 and 366.1 Done, 365.7 Built, not verified, 366.2 Needs decision, 26.2.2 Blocked; not committed)*
-
-**"Reduce the barcode length to 6 in app and minn guide" / "Earring will be 6 and other will be 8" / "If not build it" - barcode length per client and per category, and a heal that shortens existing barcodes** *(engines + server + public + guides, ask 368; 368.1, 368.3 Done; 368.2 waits on release, deploy and the owner's OK per site)*
 

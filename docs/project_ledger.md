@@ -49,6 +49,26 @@ Started as a static, client-side HTML dashboard. Brand/Style data lived in a moc
 > semicolon or colon and at 32 characters, so that part is read whole: "the till bill flows to its paper",
 > not "a refused page never prints tags twice". The Release click stops on a heading that breaks this (576.2).
 
+## 793. "need bulk or In POS, generate in click" - Referral codes in one click (2026-12-27, ask 683, items 683.1-683.4; engines/crm_referral_codes.go, engines/print_documents.go, public/view-crm-service.js, public/view-pos-customer.js)
+
+- Items 683.1 to 683.4. The friend's number is never asked for: a code belongs to the customer who gives it out, and works for anyone.
+- **At the till:** one click beside the customer's name, on the finished bill, or on a past bill in Sales History.
+- **CRM > Referrals > Codes:** find a name, mobile, bill or code and click Make code, or make codes for everyone or a segment. A customer keeps the code they have.
+- **On the bill:** one small line at the foot, read when it prints, so a copy printed later carries a code made after the sale.
+- **Send codes:** pick who, SMS or WhatsApp, Send. It is a normal campaign, so approval, consent, quiet hours, limits and approved templates still apply.
+- **To know:** the new setting Referral code on the bill starts at "When the customer has one", so a customer who already has a code sees the line after the release. "Every customer" is a choice, and nobody gets a new code until someone clicks or picks it.
+- Two new routes, /api/v1/crm/referral-codes and /api/v1/crm/referral-codes/send. No migration and no stored data changed.
+- **Verified:** engine tests, 54 checks in Edge on a local practice copy, ready check green 2026-12-27 10:34 on 8b8e1d56. The lesson of ask 681 (Guide suite offerteach, outside the repo) walks all of it.
+
+## 792. "I want in bulk auto copon code & manual code" - Your own coupon codes in bulk (2026-12-27, ask 682, items 682.1-682.2; engines/crm_coupon_batch.go, engines/voucher_rules.go, public/view-loyalty.js)
+
+- Items 682.1 and 682.2.
+- **Generate coupons** has a Codes choice. Auto makes them as before. My own takes a pasted list, one code per line, up to 500 at a time, and gives every code the same terms.
+- **New Coupon** takes a code typed by hand, such as SAVE15. Blank still takes the next number. The code is fixed once saved.
+- One rule for a typed code everywhere (New Coupon, Bulk Import, My own): up to 40 characters, no spaces or commas, and not already used by a coupon or an offer.
+- **Verified:** engine tests, Edge on a local practice copy, ready check green 2026-12-27 10:34 on 8b8e1d56.
+- No migration, no new route or setting, no stored data changed.
+
 ## 791. "once all done push & release" - 0.68.0 live on app and minn (2026-12-27, ask 680; 680.1)
 
 - Asked to release everything open after 0.67.0 once it was done, every step approved ("once done go ahead"). Shipped: 666.2 (ledger 787), 672 (789), 675 (790), 676 (786), 678.1-678.3 (785) and 679 (788). Asks 681-683 were not ready at the cut-off and wait for the next release.

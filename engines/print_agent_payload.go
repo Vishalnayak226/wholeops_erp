@@ -640,7 +640,7 @@ func BuildReceiptPayload(tenantID, cartNumber string, printer AgentPrinter) (*Ag
 		}
 		return c
 	}, pimString(data["remarks"])))
-	nextCoupon := issuedCouponFromCart(data).Line(tenantID) // 397.4: the coupon this bill earned
+	nextVisit := billNextVisitText(tenantID, data) // 397.4, 683.3: the coupon this bill earned, the referral code
 	// 643.1: the store's terms and closing lines, as the bill's template prints them.
 	terms, closing := ReceiptLines(GetSettingString(tenantID, SettingReceiptReturnPolicy)), receiptClosing(tenantID)
 
@@ -855,8 +855,10 @@ func BuildReceiptPayload(tenantID, cartNumber string, printer AgentPrinter) (*Ag
 		if remarks != "" {
 			b.WriteString(escposWrap("Remarks: "+remarks, cols))
 		}
-		if nextCoupon != "" {
-			b.WriteString(escposWrap(nextCoupon, cols))
+		for _, l := range strings.Split(nextVisit, "\n") {
+			if l != "" {
+				b.WriteString(escposWrap(l, cols))
+			}
 		}
 		b.WriteString(strings.Repeat("-", cols) + "\n")
 		b.WriteString(escAlignCenter)
@@ -970,10 +972,10 @@ table{width:100%;border-collapse:collapse;} td{padding:1px 0;} td.r{text-align:r
 				}
 				return `<div>Remarks: ` + html.EscapeString(remarks) + `</div>`
 			}() + func() string {
-				if nextCoupon == "" {
+				if nextVisit == "" {
 					return ""
 				}
-				return `<div><b>` + html.EscapeString(nextCoupon) + `</b></div>`
+				return `<div><b>` + strings.ReplaceAll(html.EscapeString(nextVisit), "\n", "<br>") + `</b></div>`
 			}() + `<hr>
 ` + receiptHTMLLines(terms, "") + receiptHTMLLines(closing, "c") + `</body></html>`,
 		}},

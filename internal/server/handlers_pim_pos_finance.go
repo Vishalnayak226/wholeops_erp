@@ -1600,6 +1600,7 @@ func handleCheckout(w http.ResponseWriter, r *http.Request) {
 	if outcome.NextCoupon != nil { // 397.4: the coupon this bill earned
 		response["next_coupon"] = outcome.NextCoupon
 	}
+	response["referral_line"] = engines.BillReferralLine(tenantID, req.CustomerID)                                                                                                     // 683.3
 	response["amount_due"] = engines.PaiseToRupees(engines.RupeesToPaise(outcome.SaleTotal - outcome.LoyaltyDiscount - quote.OfferDiscount + quote.RoundOff - giftPaid - exchangeUse)) // 94.15: to the rupee
 	response["round_off"] = quote.RoundOff
 	response["gift_card_paid"] = giftPaid

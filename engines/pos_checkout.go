@@ -584,6 +584,7 @@ func finalizePOSCheckoutTx(tenantID, schema, cartNumber, correlationID string, t
 	// Stage 101.4: journeys, feedback and referrals react to the bill.
 	if cart.CustomerID != "" && !IsWalkInCustomer(tenantID, cart.CustomerID) {
 		RecordCRMEventForTenant(tenantID, cart.CustomerID, CRMEventBillPaid, cartNumber, map[string]interface{}{"store": cart.Location, "amount": outcome.SaleTotal})
+		giveReferralCodeAfterSale(tenantID, cart.CustomerID) // 683.3
 	}
 	for _, ev := range consumptionNegative {
 		RecordItemException(tenantID, ItemExceptionInput{

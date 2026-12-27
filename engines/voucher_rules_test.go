@@ -190,6 +190,70 @@ func TestVoucherRulesTenant(t *testing.T) {
 	}
 	first := batch.Coupons[0]
 
+	// --- 682.1 the shop's own codes, in bulk -------------------------------------------
+	ownBatch := func(codes ...string) (*CouponBatch, error) {
+		return GenerateCoupons(tenantID, "u1", "manager", RoleStoreManager, CouponBatchInput{Count: 9, Prefix: "ZZ", Codes: codes, Terms: terms})
+	}
+	stored := func(code string) (n int) {
+		_ = db.DB.QueryRow(`SELECT COUNT(*) FROM `+schemaName+`.documents WHERE doctype = 'Voucher' AND data->>'code' = $1`, code).Scan(&n)
+		return n
+	}
+	mine, err := ownBatch(" DIW-001 ", "", "diw-002", "DIW@3")
+	if err != nil || len(mine.Coupons) != 3 || mine.Coupons[0].Code != "DIW-001" || mine.Coupons[1].Code != "diw-002" || mine.Coupons[2].Code != "DIW@3" {
+		t.Fatalf("own codes: %v %+v, want the three as given, in order", err, mine)
+	}
+	_ = db.DB.QueryRow(`SELECT COUNT(*) FROM `+schemaName+`.documents WHERE doctype = 'Voucher' AND data->>'batch' = $1 AND status = 'Active'
+		AND data->>'discount_type' = 'Flat' AND (data->>'discount_value')::numeric = 100 AND (data->>'min_bill')::numeric = 500 AND (data->>'max_uses')::numeric = 1`, mine.Batch).Scan(&n)
+	if n != 3 {
+		t.Errorf("own codes with the batch's terms = %d, want 3", n)
+	}
+	if v, off, err := ValidateVoucher(tenantID, "DIW-002", "", 1000); err != nil || off != 100 || v.Code != "diw-002" {
+		t.Errorf("an own code works in any letter case: %v off %d %+v", err, off, v)
+	}
+	insert("OFFER-OWN", "Offer", map[string]interface{}{"code": "OFFER-OWN", "coupon_code": "OFRCODE"})
+	long := strings.Repeat("A", couponOwnCodeMax+1)
+	tooMany := make([]string, couponBatchMax+1)
+	for i := range tooMany {
+		tooMany[i] = fmt.Sprintf("BULK-%d", i)
+	}
+	for name, c := range map[string]struct {
+		codes []string
+		field string
+	}{
+		"nothing pasted":     {[]string{"", "  "}, "codes"},
+		"twice in any case":  {[]string{"NEW-1", "new-1"}, "codes"},
+		"a space inside":     {[]string{"NEW 1"}, "codes"},
+		"a comma inside":     {[]string{"NEW,1"}, "codes"},
+		"too long":           {[]string{long}, "codes"},
+		"taken by a coupon":  {[]string{"NEW-1", "DIW-002"}, "codes"},
+		"taken by an offer":  {[]string{"NEW-1", "ofrcode"}, "codes"},
+		"over the batch cap": {tooMany, "count"},
+	} {
+		if _, err := ownBatch(c.codes...); verr(err).SubFor != c.field {
+			t.Errorf("own codes, %s: %v, want a %q error", name, err, c.field)
+		}
+	}
+	if _, err := GenerateCoupons(tenantID, "u1", "manager", RoleStoreManager, CouponBatchInput{Count: 2, Codes: []string{}, Terms: terms}); verr(err).SubFor != "codes" {
+		t.Errorf("an empty own list must not fall back to made codes: %v", err)
+	}
+	if stored("NEW-1") != 0 {
+		t.Error("a refused list must make none of its coupons")
+	}
+	// The same list sent twice at the same moment makes one set.
+	made := make(chan bool, 4)
+	for i := 0; i < cap(made); i++ {
+		go func() { _, err := ownBatch("RACE-1", "RACE-2"); made <- err == nil }()
+	}
+	wins := 0
+	for i := 0; i < cap(made); i++ {
+		if <-made {
+			wins++
+		}
+	}
+	if wins != 1 || stored("RACE-1") != 1 || stored("RACE-2") != 1 {
+		t.Errorf("one list sent four times at once: %d made it, %d and %d stored, want 1 each", wins, stored("RACE-1"), stored("RACE-2"))
+	}
+
 	// --- 403.6 masked codes, Print ---------------------------------------------------
 	data := map[string]interface{}{"code": first.Code, "generated": true}
 	MaskVoucherCodes(tenantID, RoleCashier, data)
@@ -211,6 +275,23 @@ func TestVoucherRulesTenant(t *testing.T) {
 	// --- 403.1 one code in any case; 403.5 a real code is not a wrong one -----------
 	if err := validateVoucherSave(tenantID, "", nil, map[string]interface{}{"code": strings.ToLower(first.Code)}); verr(err).SubFor != "code" {
 		t.Errorf("a second coupon with the same code in lower case: %v", err)
+	}
+	// 682.2: New Coupon and a CSV row take a typed code the till can take.
+	typed := map[string]interface{}{"code": "  SAVE15 "}
+	if err := validateVoucherSave(tenantID, "", nil, typed); err != nil || typed["code"] != "SAVE15" {
+		t.Errorf("a typed code: %v, kept as %q, want SAVE15", err, typed["code"])
+	}
+	for _, code := range []string{"SAVE 15", "SAVE,15", long} {
+		if err := validateVoucherSave(tenantID, "", nil, map[string]interface{}{"code": code}); verr(err).SubFor != "code" {
+			t.Errorf("typed code %q: %v, want refused", code, err)
+		}
+		if err := ImportVoucherRow(tenantID, true, nil, map[string]interface{}{"code": code}, map[string]bool{}); verr(err).SubFor != "code" {
+			t.Errorf("imported code %q: %v, want refused", code, err)
+		}
+	}
+	old := map[string]interface{}{"code": "OLD CODE"}
+	if err := validateVoucherSave(tenantID, "OLD", old, map[string]interface{}{"code": "OLD CODE"}); err != nil {
+		t.Errorf("a coupon that already has a space in its code still saves: %v", err)
 	}
 	if wrong := WrongCouponCodes(tenantID, []string{strings.ToLower(first.Code), "NOPE123"}, nil); len(wrong) != 1 || wrong[0] != "NOPE123" {
 		t.Errorf("wrong codes = %v, want [NOPE123]", wrong)

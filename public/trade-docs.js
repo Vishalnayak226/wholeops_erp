@@ -288,7 +288,10 @@ export function defaultLayout(txn, doc) {
   // its header rows, line columns and totals (engines/print_generic.go).
   const G = !TXN_COLUMNS[txn] && doc && doc.fields && doc.fields.generic_print;
   const info = G ? (G.header || []).slice(0, 16).map((h, i) => [`${h.label}: {fields.${h.key}}`, i % 2, Math.floor(i / 2)]) : (TXN_INFO[txn] || []);
-  const infoRows = info.reduce((n, i) => Math.max(n, i[2] + 1), 0);
+  // 683.3: the coupon a till bill earned and its customer's referral code, a
+  // row each under the header - no row, and nothing moves, when it has neither.
+  const visitRows = txn === 'POSTaxInvoice' ? String((doc && doc.fields && doc.fields.next_coupon) || '').split('\n').filter(Boolean).length : 0;
+  const infoRows = info.reduce((n, i) => Math.max(n, i[2] + 1), 0) + visitRows;
   const tableY = 63 + infoRows * 5 + 2;
   const noMoney = G ? !(G.columns || []).some(c => c.key === 'amount') : !!QTY_ONLY[txn];
   const genericColumns = () => {
@@ -315,6 +318,7 @@ export function defaultLayout(txn, doc) {
       E({ type: 'block', block: 'store', title: blockTitle, x: 10, y: 30, w: 93, h: 30, border: true }),
       E({ type: 'block', block: 'party', title: '{party_title}', x: 107, y: 30, w: 93, h: 30, border: true }),
       ...info.map(([text, c, r]) => E({ type: 'text', text, x: c === 1 ? 107 : 10, y: 62 + r * 5, w: c === 2 ? 190 : 93, h: 5, fontSize: 8 })),
+      ...(visitRows ? [E({ type: 'text', text: '{fields.next_coupon}', x: 10, y: 62 + (infoRows - visitRows) * 5, w: 190, h: visitRows * 5, fontSize: 8, bold: true })] : []),
       E({ type: 'table', x: 10, y: tableY, w: 190, h: 218 - tableY, columns: G ? genericColumns() : withAttributeColumns(TXN_COLUMNS[txn] || TXN_COLUMNS.PurchaseOrder, txn, doc), fontSize: 8, headerBg: '#f1f3f5', imageSize: 14, pages: 'all' }),
       ...(noMoney || G ? [] : [E({ type: 'taxSummary', x: 10, y: 222, w: 112, h: 30, fontSize: 8, pages: 'last' })]),
       ...(G && !(G.totals || []).length ? [] : [E({ type: 'totals', x: 128, y: 222, w: 72, h: 32, fontSize: 9, pages: 'last', rows: G ? G.totals.map(t => ({ key: t.key, label: t.label, format: t.format })) : (TXN_TOTALS[txn] || TXN_TOTALS.PurchaseOrder) })]),
@@ -432,7 +436,7 @@ export function rollBillLayout(txn, paper = '') {
       E({ type: 'text', text: '{fields.return_policy}', x: X, y: 126.5, w: W, h: 8, fontSize: 6.5, italic: true, align: 'center', pages: 'last' }),
       E({ type: 'text', text: 'Remarks: {fields.remarks}', x: X, y: 134.5, w: W, h: 8, align: 'center', pages: 'last' }), // ask 260.3
       E({ type: 'text', text: '{fields.thank_you}', x: X, y: 142.5, w: W, h: 12, bold: true, align: 'center', pages: 'last' }),
-      E({ type: 'text', text: '{fields.next_coupon}', x: X, y: 155, w: W, h: 10, bold: true, align: 'center', pages: 'last' }) // 397.4: the coupon this bill earned
+      E({ type: 'text', text: '{fields.next_coupon}', x: X, y: 155, w: W, h: 14, bold: true, align: 'center', pages: 'last' }) // 397.4: the coupon this bill earned; 683.3: the referral code
     ]
   };
 }

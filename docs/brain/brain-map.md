@@ -12,7 +12,7 @@ Every part of this system, grouped into brain regions, wired by the call graph g
 | Graph built from commit | `68cac788` |
 | Brain redrawn | source graph 68cac788 |
 | Regions / lobes | 38 / 8 |
-| Files in the working tree | 4179 (3261 of them parsed into the graph) |
+| Files in the working tree | 4182 (3261 of them parsed into the graph) |
 | Files claimed by a region | **100.0%** |
 | Symbols in the graph | 38992 |
 | Cross-region relationships | 16910 extracted (95% inferred) + 8 declared by hand |
@@ -36,12 +36,12 @@ Every part of this system, grouped into brain regions, wired by the call graph g
 flowchart LR
   n_cortex["Cortex — Interface<br/><small>264 files · 4302 symbols</small>"]
   n_brainstem["Brainstem — Kernel<br/><small>888 files · 3326 symbols</small>"]
-  n_business["Functional Lobes — Business Operations<br/><small>883 files · 11200 symbols</small>"]
+  n_business["Functional Lobes — Business Operations<br/><small>885 files · 11200 symbols</small>"]
   n_peripheral["Peripheral Nerves — Integrations<br/><small>134 files · 2414 symbols</small>"]
   n_autonomic["Autonomic — Background & Reflexes<br/><small>45 files · 692 symbols</small>"]
   n_memory["Hippocampus — Written Memory<br/><small>609 files · 7336 symbols</small>"]
   n_motor["Motor Cortex — Build & Delivery<br/><small>93 files · 496 symbols</small>"]
-  n_verification["Cerebellum — Verification<br/><small>1263 files · 6193 symbols</small>"]
+  n_verification["Cerebellum — Verification<br/><small>1264 files · 6193 symbols</small>"]
   n_business -->|5473| n_brainstem
   n_business -->|1212| n_autonomic
   n_brainstem -->|776| n_business
@@ -104,12 +104,12 @@ flowchart LR
 |---|---|---:|---:|---:|---:|
 | **Cortex — Interface** | What the user sees and touches. Every business intent enters here. | 4 | 264 | 4302 | 7 |
 | **Brainstem — Kernel** | Involuntary and non-negotiable. Every single request passes through here, whatever it is asking for. | 9 | 888 | 3326 | 1210 |
-| **Functional Lobes — Business Operations** | The specialised areas. Each one owns a domain and can be licensed on its own. | 16 | 883 | 11200 | 4622 |
+| **Functional Lobes — Business Operations** | The specialised areas. Each one owns a domain and can be licensed on its own. | 16 | 885 | 11200 | 4622 |
 | **Peripheral Nerves — Integrations** | Contact with the outside world: storefronts, payment terminals, marketing clouds, third-party extensions. | 3 | 134 | 2414 | 20 |
 | **Autonomic — Background & Reflexes** | Runs without anyone asking it to: outbox drain, pollers, alerting, scheduled sweeps. | 2 | 45 | 692 | 62 |
 | **Hippocampus — Written Memory** | What this project knows about itself: the backlog, the ledger, the guides, the handover note. | 2 | 609 | 7336 | 353 |
 | **Motor Cortex — Build & Delivery** | How the system actually moves: build, migrate, promote, back up, restore. | 1 | 93 | 496 | 0 |
-| **Cerebellum — Verification** | Balance and correction. Kept out of the wiring diagrams on purpose — tests touch everything, so drawing them would grey out every real edge. | 1 | 1263 | 6193 | 0 |
+| **Cerebellum — Verification** | Balance and correction. Kept out of the wiring diagrams on purpose — tests touch everything, so drawing them would grey out every real edge. | 1 | 1264 | 6193 | 0 |
 
 ## 2. Region map
 
@@ -146,7 +146,7 @@ flowchart LR
     n_oms["Orders & Fulfillment (OMS)<br/><small>63 files · 633 symbols</small>"]
     n_pos["Point of Sale<br/><small>75 files · 818 symbols</small>"]
     n_pim["Product Information (PIM)<br/><small>107 files · 1279 symbols</small>"]
-    n_crm["CRM & Loyalty<br/><small>72 files · 912 symbols</small>"]
+    n_crm["CRM & Loyalty<br/><small>74 files · 912 symbols</small>"]
     n_hr["HR & Payroll<br/><small>24 files · 209 symbols</small>"]
     n_manufacturing["Manufacturing & MRP<br/><small>9 files · 133 symbols</small>"]
     n_assets["Fixed Assets, Service & Quality Management<br/><small>40 files · 479 symbols</small>"]
@@ -564,7 +564,7 @@ flowchart LR
     n_oms["Orders & Fulfillment (OMS)<br/><small>63 files · 633 symbols</small>"]
     n_pos["Point of Sale<br/><small>75 files · 818 symbols</small>"]
     n_pim["Product Information (PIM)<br/><small>107 files · 1279 symbols</small>"]
-    n_crm["CRM & Loyalty<br/><small>72 files · 912 symbols</small>"]
+    n_crm["CRM & Loyalty<br/><small>74 files · 912 symbols</small>"]
     n_hr["HR & Payroll<br/><small>24 files · 209 symbols</small>"]
     n_manufacturing["Manufacturing & MRP<br/><small>9 files · 133 symbols</small>"]
     n_assets["Fixed Assets, Service & Quality Management<br/><small>40 files · 479 symbols</small>"]
@@ -1211,7 +1211,7 @@ flowchart LR
 | [Orders & Fulfillment (OMS)](#orders--fulfillment-oms) | Functional Lobes — Business Operations | 63 | 633 | → Document Kernel (123) |
 | [Point of Sale](#point-of-sale) | Functional Lobes — Business Operations | 75 | 818 | → Finance & General Ledger (198) |
 | [Product Information (PIM)](#product-information-pim) | Functional Lobes — Business Operations | 107 | 1279 | → Persistence & Migrations (210) |
-| [CRM & Loyalty](#crm--loyalty) | Functional Lobes — Business Operations | 72 | 912 | → Document Kernel (125) |
+| [CRM & Loyalty](#crm--loyalty) | Functional Lobes — Business Operations | 74 | 912 | → Document Kernel (125) |
 | [HR & Payroll](#hr--payroll) | Functional Lobes — Business Operations | 24 | 209 | → Persistence & Migrations (49) |
 | [Manufacturing & MRP](#manufacturing--mrp) | Functional Lobes — Business Operations | 9 | 133 | → Finance & General Ledger (34) |
 | [Fixed Assets, Service & Quality Management](#fixed-assets-service--quality-management) | Functional Lobes — Business Operations | 40 | 479 | → Procurement & Vendors (107) |
@@ -1228,7 +1228,7 @@ flowchart LR
 | [The Brain Map (this)](#the-brain-map-this) | Hippocampus — Written Memory | 7 | 120 | → Project Documentation (350) |
 | [Build, Deploy & Operate](#build-deploy--operate) | Motor Cortex — Build & Delivery | 93 | 496 | → Identity, RBAC & MFA (16) |
 | [Security Baseline & Attack Surface](#security-baseline--attack-surface) | Brainstem — Kernel | 59 | 525 | → Logging, Alerting & Notifications (60) |
-| [Test Suite](#test-suite) | Cerebellum — Verification | 1263 | 6193 | — |
+| [Test Suite](#test-suite) | Cerebellum — Verification | 1264 | 6193 | — |
 
 ## 5. Region detail
 
@@ -3765,7 +3765,7 @@ Append-only loyalty points ledger with tiering, expiry and pending points, redem
 - ← **Identity, RBAC & MFA** — 5 relationships, 5 inferred
 - ← **Cross-module API Handlers** — 5 relationships, 5 inferred
 
-<details><summary>72 files</summary>
+<details><summary>74 files</summary>
 
 - [engines/campaign.go](../../engines/campaign.go)
 - [engines/crm_analytics.go](../../engines/crm_analytics.go)
@@ -3796,6 +3796,7 @@ Append-only loyalty points ledger with tiering, expiry and pending points, redem
 - [engines/crm_pipeline.go](../../engines/crm_pipeline.go)
 - [engines/crm_providers.go](../../engines/crm_providers.go)
 - [engines/crm_readiness.go](../../engines/crm_readiness.go)
+- [engines/crm_referral_codes.go](../../engines/crm_referral_codes.go)
 - [engines/crm_referral_till.go](../../engines/crm_referral_till.go)
 - [engines/crm_reports.go](../../engines/crm_reports.go)
 - [engines/crm_segments.go](../../engines/crm_segments.go)
@@ -3828,6 +3829,7 @@ Append-only loyalty points ledger with tiering, expiry and pending points, redem
 - [internal/server/handlers_crm_analytics.go](../../internal/server/handlers_crm_analytics.go)
 - [internal/server/handlers_crm_meta_ads.go](../../internal/server/handlers_crm_meta_ads.go)
 - [internal/server/handlers_crm_platform.go](../../internal/server/handlers_crm_platform.go)
+- [internal/server/handlers_crm_referral_codes.go](../../internal/server/handlers_crm_referral_codes.go)
 - [internal/server/handlers_loyalty_admin.go](../../internal/server/handlers_loyalty_admin.go)
 - [public/crm.css](../../public/crm.css)
 - [public/f/f.js](../../public/f/f.js)
@@ -5497,7 +5499,7 @@ Every *_test.go in the tree plus the shared test-DB fixture. Deliberately exclud
 - `newMC1481()` — [engines/moving_cost_test.go](../../engines/moving_cost_test.go#L26) · degree 132
 - `stage140Tenant()` — [engines/guide_enhancement_till_close_test.go](../../engines/guide_enhancement_till_close_test.go#L12) · degree 81
 
-<details><summary>1263 files</summary>
+<details><summary>1264 files</summary>
 
 - [cmd/doclint/capabilities_test.go](../../cmd/doclint/capabilities_test.go)
 - [cmd/doclint/external_test.go](../../cmd/doclint/external_test.go)
@@ -5671,6 +5673,7 @@ Every *_test.go in the tree plus the shared test-DB fixture. Deliberately exclud
 - [engines/crm_meta_campaign_sales_test.go](../../engines/crm_meta_campaign_sales_test.go)
 - [engines/crm_meta_lead_journey_test.go](../../engines/crm_meta_lead_journey_test.go)
 - [engines/crm_meta_leads_test.go](../../engines/crm_meta_leads_test.go)
+- [engines/crm_referral_codes_test.go](../../engines/crm_referral_codes_test.go)
 - [engines/crm_referral_till_test.go](../../engines/crm_referral_till_test.go)
 - [engines/crm_test.go](../../engines/crm_test.go)
 - [engines/csv_safety_test.go](../../engines/csv_safety_test.go)
@@ -6767,10 +6770,10 @@ Every *_test.go in the tree plus the shared test-DB fixture. Deliberately exclud
 
 ## 6. What the brain does not know yet
 
-Nothing — every one of the 4179 files in the working tree is claimed by a region (100.0% coverage). When that stops being true, the unclaimed files get listed here and `update-brain.ps1 -Check` fails, which is the signal to add a `match` pattern (or a whole new region) to `brain.map.json`.
+Nothing — every one of the 4182 files in the working tree is claimed by a region (100.0% coverage). When that stops being true, the unclaimed files get listed here and `update-brain.ps1 -Check` fails, which is the signal to add a `match` pattern (or a whole new region) to `brain.map.json`.
 
 Two other things the brain is honest about not seeing:
 
-- **3261 of 4179 files are parsed into the call graph.** The rest — `.sql` migrations, JSON industry profiles, PowerShell, CI config, Markdown — are filed into regions by path, but contribute no symbols or edges, because graphify has no extractor for them. A region can therefore be substantial and still show few symbols.
+- **3261 of 4182 files are parsed into the call graph.** The rest — `.sql` migrations, JSON industry profiles, PowerShell, CI config, Markdown — are filed into regions by path, but contribute no symbols or edges, because graphify has no extractor for them. A region can therefore be substantial and still show few symbols.
 - **3033 graph nodes are external type references** (`sql.Tx`, `context.Context` and friends) with no source file of their own. They belong to no region by design.
 

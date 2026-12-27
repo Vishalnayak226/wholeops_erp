@@ -177,6 +177,10 @@ func IssuedPrint(tenantID string, fresh PrintDocument, userName string) (PrintDo
 		} else {
 			delete(frozen.Fields, "print_profile")
 		}
+		// 683.3: a referral code made after the first print shows on the next copy.
+		if fresh.Transaction == PrintTxnPOSTaxInvoice {
+			frozen.Fields["next_coupon"] = fresh.Fields["next_coupon"]
+		}
 		out = frozen
 		issue.Reprint, issue.Revision, issue.Checksum = true, snap.Revision, snap.Checksum
 		issue.FirstPrintedAt, issue.FirstPrintedBy = printStamp(schema, snap.FrozenAt), snap.FrozenBy

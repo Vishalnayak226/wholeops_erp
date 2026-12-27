@@ -170,9 +170,12 @@ async function crmFeedback(host, st) {
 // 288.2: referrals are their own page (crm:referrals), no longer under Feedback.
 async function crmReferrals(host, st) {
   if (st.page === 'rewards') return crmReferralRewards(host);
+  if (st.page === 'codes') return crmReferralCodes(host, st.params);
+  if (st.page === 'send') return crmReferralSend(host);
   const settings = state.permissions.isAdmin || state.permissions.capabilities.has('admin.settings');
-  const body = crmFrame(host, { title: 'Referrals', actions: settings ? '<button class="btn btn-outline" type="button" id="rf-rewards">Rewards</button>' : '' });
-  host.querySelector('#rf-rewards')?.addEventListener('click', () => crmGo('referrals', 'rewards', {}));
+  const go = (page, label, main) => `<button class="btn ${main ? 'btn-primary' : 'btn-outline'}" type="button" data-rf-go="${page}">${label}</button>`;
+  const body = crmFrame(host, { title: 'Referrals', actions: (settings ? go('rewards', 'Rewards') : '') + (canUpdateDoctype('Campaign') ? go('send', 'Send codes') : '') + go('codes', 'Codes', true) });
+  host.querySelectorAll('[data-rf-go]').forEach(b => b.addEventListener('click', () => crmGo('referrals', b.dataset.rfGo, {})));
   const refs = await crmApi('referrals');
   if (!refs) return;
   // 397.5: the reward is points or a coupon; a welcome coupon shows once one was given.
@@ -182,7 +185,7 @@ async function crmReferrals(host, st) {
       { label: 'Status', html: x => crmStatus(x.status) + (x.flag_reason ? `<small class="crm-reason">${crmEsc(x.flag_reason)}</small>` : '') },
       { label: 'Reward on', html: x => x.qualifies_on ? crmDate(x.qualifies_on) : 'after the first bill' }, { label: 'Reward', html: x => crmEsc(x.reward || '-') }, ...welcomeCol,
       { label: '', html: x => x.status === 'Flagged' && crmMeta.can_manage ? `<button class="action-btn" data-rf="${crmEsc(x.id)}" data-ok="1">Allow</button> <button class="action-btn" data-rf="${crmEsc(x.id)}" data-ok="0">Cancel</button>` : '' }],
-      refs.referrals || [], { empty: 'No referrals yet. A customer\'s code is on their customer page.' })}`;
+      refs.referrals || [], { empty: 'No referrals yet.' })}`;
   crmWireCust(body);
   const friend = crmCustomerPicker(body.querySelector('#rf-f'));
   body.querySelector('#rf-form').addEventListener('submit', async (e) => {
@@ -193,6 +196,107 @@ async function crmReferrals(host, st) {
   body.querySelectorAll('[data-rf]').forEach(b => b.addEventListener('click', async () => {
     if (await crmApi(`referrals/${encodeURIComponent(b.dataset.rf)}/decide`, { method: 'POST', body: { approve: b.dataset.ok === '1' } })) crmReferrals(host, st);
   }));
+}
+
+// referralWho is the audience box of the two bulk pages: everyone, or a segment.
+async function referralWho(id) {
+  const segs = ((await crmApi('segments')) || {}).segments || [];
+  return crmField(id, 'Who', crmSelect(id, [['', 'Everyone'], ...segs.filter(s => ((s.definition || {}).rules || []).length).map(s => [s.id, s.name])]));
+}
+
+// 683.1: customers and their codes. Search finds a customer by name, mobile,
+// bill or code; Make codes gives one to everyone, or a segment, who has none.
+async function crmReferralCodes(host, p) {
+  const bulk = canUpdateDoctype('Customer');
+  const body = crmFrame(host, { title: 'Referral codes', back: () => crmGo('referrals'), backLabel: 'Referrals',
+    actions: canUpdateDoctype('Campaign') ? '<button class="btn btn-outline" type="button" id="rc-send">Send codes</button>' : '' });
+  host.querySelector('#rc-send')?.addEventListener('click', () => crmGo('referrals', 'send', {}));
+  body.innerHTML = `<div class="crm-filters">${crmField('rc-q', 'Find', crmInput('rc-q', p.q || '', 'placeholder="Name, mobile, bill or code" autocomplete="off"'))}
+      ${bulk ? await referralWho('rc-who') + '<button class="btn btn-primary" type="button" id="rc-bulk">Make codes</button>' : ''}</div><div id="rc-list"></div>`;
+  const list = body.querySelector('#rc-list');
+  let page = 1, turn = 0;
+  const load = async () => {
+    const mine = ++turn, q = crmVal(body, 'rc-q');
+    const r = await crmApi(`referral-codes?q=${encodeURIComponent(q)}&page=${page}&page_size=50`);
+    if (!r || mine !== turn) return;
+    const pages = Math.max(1, Math.ceil(r.total / r.page_size));
+    list.innerHTML = (r.note ? `<div class="crm-note">${crmEsc(r.note)}</div>` : '') + crmTable([
+      { label: 'Customer', html: x => crmCustLink(x.customer_id, x.name) }, { label: 'Mobile', key: 'phone' }, ...(r.rows.some(x => x.bill) ? [{ label: 'Bill', key: 'bill' }] : []),
+      { label: 'Code', html: x => x.code ? copyableCell(x.code, x.code) : `<button class="action-btn" data-rc="${crmEsc(x.customer_id)}">Make code</button>` },
+      { label: 'Made on', html: x => crmDate(x.made_at) }], r.rows, { empty: q ? 'No customer matches.' : 'No codes yet.' }) +
+      `<div class="crm-pager"><span>${r.total} ${q ? 'found' : 'codes'}${r.masked ? ' · mobiles are masked for your role' : ''}</span>
+       ${pages > 1 ? `<button class="btn btn-outline btn-sm" data-pg="-1" ${page <= 1 ? 'disabled' : ''}>Previous</button><span>Page ${page} of ${pages}</span><button class="btn btn-outline btn-sm" data-pg="1" ${page >= pages ? 'disabled' : ''}>Next</button>` : ''}</div>`;
+    crmWireCust(list);
+    list.querySelectorAll('[data-pg]').forEach(b => b.addEventListener('click', () => { page += Number(b.dataset.pg); load(); }));
+    list.querySelectorAll('[data-rc]').forEach(b => b.addEventListener('click', async () => {
+      const row = await crmApi('referral-codes', { method: 'POST', body: { customer_id: b.dataset.rc } });
+      if (row) { showToast(`Referral code ${row.code}.`, { variant: 'success' }); load(); }
+    }));
+  };
+  let t = 0;
+  body.querySelector('#rc-q').addEventListener('input', () => { clearTimeout(t); t = setTimeout(() => { page = 1; load(); }, 300); });
+  body.querySelector('#rc-bulk')?.addEventListener('click', async e => {
+    const btn = e.currentTarget;
+    btn.disabled = true;
+    const r = await crmApi('referral-codes', { method: 'POST', body: { bulk: true, segment_id: crmVal(body, 'rc-who') } });
+    btn.disabled = false;
+    if (!r) return;
+    showToast(r.made ? `${r.made} ${r.made === 1 ? 'code' : 'codes'} made.` : 'Everyone has a code.', { variant: 'success' });
+    page = 1; load();
+  });
+  await load();
+}
+
+// 683.4: who, how, Send. Each channel goes out as an ordinary campaign, so the
+// approver, consent and quiet hours still decide. A customer with no code gets
+// one as their message goes.
+async function crmReferralSend(host) {
+  const body = crmFrame(host, { title: 'Send codes', back: () => crmGo('referrals'), backLabel: 'Referrals' });
+  body.innerHTML = `<form class="crm-form" id="rs-form"><div class="crm-form-row">${await referralWho('rs-who')}</div><div class="crm-grid" id="rs-ch"></div>
+    <div class="crm-form-actions"><button class="btn btn-primary" type="submit" id="rs-go" data-does="update Campaign">Send</button></div></form>`;
+  const box = body.querySelector('#rs-ch'), btn = body.querySelector('#rs-go');
+  let o = null, turn = 0;
+  const picked = channel => box.querySelector(`[data-rs-tpl="${channel}"]`)?.value || o.channels.find(x => x.channel === channel).picked;
+  const chosen = () => [...box.querySelectorAll('[data-rs-on]:checked')].map(c => ({ channel: c.dataset.rsOn, template_id: picked(c.dataset.rsOn) }));
+  const paint = () => { btn.disabled = !o || !chosen().length; };
+  const load = async () => {
+    const mine = ++turn;
+    const r = await crmApi('referral-codes/send?segment_id=' + encodeURIComponent(crmVal(body, 'rs-who')));
+    if (!r || mine !== turn) return;
+    o = r;
+    box.innerHTML = o.channels.map(ch => {
+      const ready = ch.templates.length && !ch.problems.length && ch.will_get > 0, tpl = ch.templates.find(x => x.id === ch.picked);
+      return `<section><label class="crm-check"><input type="checkbox" data-rs-on="${ch.channel}" ${ready ? 'checked' : 'disabled'}> <b>${ch.channel}</b> ${ch.will_get} of ${ch.matched} customers</label>
+        ${ch.no_consent || ch.no_contact ? `<small class="crm-reason">${[ch.no_consent ? ch.no_consent + ' have not agreed to offers' : '', ch.no_contact ? ch.no_contact + ' have no number' : ''].filter(Boolean).join(' · ')}</small>` : ''}
+        ${ch.templates.length > 1 ? crmSelect('rs-t-' + ch.channel, ch.templates.map(x => [x.id, x.name]), ch.picked, `data-rs-tpl="${ch.channel}" aria-label="Message"`) : ''}
+        <p class="crm-bubble" data-rs-body="${ch.channel}">${crmEsc(tpl ? tpl.body : o.starter)}</p>
+        ${ch.problems.map(x => `<small class="crm-reason">${crmEsc(x)}</small>`).join('')}
+        ${tpl ? `<button class="btn btn-outline btn-sm" type="button" data-rs-open="${ch.channel}">Open message</button>` : `<button class="btn btn-outline btn-sm" type="button" data-does="update Campaign" data-rs-new="${ch.channel}">Use this message</button>`}</section>`;
+    }).join('');
+    paint();
+  };
+  body.querySelector('#rs-who').addEventListener('change', load);
+  box.addEventListener('change', e => {
+    const ch = e.target.dataset.rsTpl;
+    if (ch) box.querySelector(`[data-rs-body="${ch}"]`).textContent = o.channels.find(x => x.channel === ch).templates.find(x => x.id === e.target.value).body;
+    paint();
+  });
+  box.addEventListener('click', async e => {
+    const { rsOpen, rsNew } = e.target.dataset;
+    if (rsOpen) crmGo('templates', 'edit', { id: picked(rsOpen) });
+    if (!rsNew) return;
+    const t = await crmApi('templates', { method: 'POST', body: { name: `Referral code · ${rsNew}`, channel: rsNew, purpose: 'marketing', language: 'en', status: 'Active', body: o.starter } });
+    if (t) { showToast(rsNew === 'SMS' ? 'Saved. Add its DLT template ID.' : 'Saved. Add its approved WhatsApp name.', { variant: 'success' }); crmGo('templates', 'edit', { id: t.id }); }
+  });
+  body.querySelector('#rs-form').addEventListener('submit', async e => {
+    e.preventDefault();
+    btn.disabled = true;
+    const r = await crmApi('referral-codes/send', { method: 'POST', body: { segment_id: crmVal(body, 'rs-who'), sends: chosen() } });
+    if (!r) { paint(); return; }
+    showToast(r.campaigns.some(c => c.status === 'Pending Approval') ? 'Waiting for approval.' : 'Sending.', { variant: 'success' });
+    crmGo('campaigns');
+  });
+  await load();
 }
 
 // 663.10: what a referral gives each side. Every box is one CRM setting, so

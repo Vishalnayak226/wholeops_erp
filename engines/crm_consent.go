@@ -459,6 +459,10 @@ func crmIssuePrefToken(schema, customerID, sendID string) (string, error) {
 	return token, err
 }
 
+// crmLinkNeedsAddress is what a held message, and the check before a campaign,
+// say when a message has a link and customers have no address to reach.
+const crmLinkNeedsAddress = "links need the client's web address: Configuration > CRM > Web address for customer links"
+
 // crmPublicLink is a customer-facing link: the configured base, else the
 // client's own host when this server knows one. tenant_id rides along so the
 // page's call reaches the right client on a shared host.

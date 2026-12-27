@@ -147,6 +147,9 @@ that reaches its max use count flips to **Exhausted** automatically.
 sent them, the cashier presses **Use**, and the friend's welcome coupon goes on
 that first bill. The referrer gets points, a coupon or both. **CRM → Referrals →
 Rewards** sets what each side gets, for example 15% off up to ₹1,500 for both.
+The customer's own code is made with one click at the till, on a past bill or on
+**CRM → Referrals → Codes**, prints at the foot of the bill, and goes to many
+customers from **Send codes** (Admin Guide, *Referral codes*).
 
 This is a **separate mechanism from the Offer engine** documented in
 [Point of Sale](pos-operations.md) — Offers are head-office rules that apply

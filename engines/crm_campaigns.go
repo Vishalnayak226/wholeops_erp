@@ -230,15 +230,22 @@ func crmCampaignHash(d map[string]interface{}) string {
 // crmCampaignProblems is what stops a campaign from being submitted.
 func crmCampaignProblems(schema string, d map[string]interface{}) []string {
 	var p []string
-	channel := strField(d, "channel")
 	if strField(d, "segment_id") == "" {
-		p = append(p, "choose a segment")
+		p = append(p, "Choose a segment")
 	} else if _, err := crmGetSegment(schema, strField(d, "segment_id"), 0); err != nil {
-		p = append(p, "the segment no longer exists")
+		p = append(p, "The segment no longer exists")
 	}
-	if strField(d, "template_id") == "" {
+	return append(p, crmMessageProblems(schema, strField(d, "channel"), strField(d, "template_id"))...)
+}
+
+// crmMessageProblems is what stops an offer message from going out on a
+// channel: the template and the sender. The Send codes page asks it before
+// there is a campaign (683.4).
+func crmMessageProblems(schema, channel, templateID string) []string {
+	var p []string
+	if templateID == "" {
 		p = append(p, "choose a template")
-	} else if t, err := crmGetTemplate(schema, strField(d, "template_id")); err != nil {
+	} else if t, err := crmGetTemplate(schema, templateID); err != nil {
 		p = append(p, "the template no longer exists")
 	} else {
 		if t.Channel != channel {
@@ -253,6 +260,14 @@ func crmCampaignProblems(schema string, d map[string]interface{}) []string {
 			}
 		} else if t.Status != "Active" {
 			p = append(p, "the template is switched off")
+		}
+		if t.Current != nil && crmPublicBase(schema) == "" { // else every message would be held one by one
+			for _, m := range crmRender(t.Current, nil).Missing {
+				if strings.HasPrefix(m, "link.") {
+					p = append(p, crmLinkNeedsAddress)
+					break
+				}
+			}
 		}
 	}
 	if s, err := crmActiveSender(schema, channel); err != nil || s == nil {

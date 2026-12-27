@@ -274,26 +274,7 @@ func CRMReferralCode(tenantID, customerID string) (string, error) {
 	if err != nil {
 		return "", crmNotFound("customer", customerID)
 	}
-	var code string
-	if err := db.DB.QueryRow(fmt.Sprintf(`SELECT code FROM %s.crm_referral_codes WHERE customer_id = $1`, schema), c.ID).Scan(&code); err == nil {
-		return code, nil
-	}
-	for i := 0; i < 5; i++ {
-		if code, err = crmCode("R", 7); err != nil {
-			return "", err
-		}
-		res, err := db.DB.Exec(fmt.Sprintf(`INSERT INTO %s.crm_referral_codes (code, customer_id) VALUES ($1, $2) ON CONFLICT DO NOTHING`, schema), code, c.ID)
-		if err != nil {
-			return "", err
-		}
-		if n, _ := res.RowsAffected(); n == 1 {
-			return code, nil
-		}
-		if err := db.DB.QueryRow(fmt.Sprintf(`SELECT code FROM %s.crm_referral_codes WHERE customer_id = $1`, schema), c.ID).Scan(&code); err == nil {
-			return code, nil
-		}
-	}
-	return "", crmErr(CRMCodeReferral, "could not make a referral code - try again")
+	return crmReferralCodeFor(schema, c)
 }
 
 // CRMReferral is one referral.

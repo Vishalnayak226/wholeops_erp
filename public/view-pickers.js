@@ -1149,7 +1149,7 @@ function masterCodeSetupRow(series, label, codeInput) {
     prefix.value = prefix.value.toUpperCase().replace(/[^A-Z0-9]/g, '').replace(/^[0-9]+/, '').slice(0, 6);
     const code = `${prefix.value}${'1'.padStart(Number(length.value), '0')}`;
     preview.textContent = code;
-    if (codeInput) codeInput.placeholder = `${code} (first code)`;
+    if (codeInput) codeInput.placeholder = codeInput.readOnly ? `${code} (first code)` : `${code}, or type your own`; // 682.2
   };
   prefix.addEventListener('input', paint);
   length.addEventListener('change', paint);

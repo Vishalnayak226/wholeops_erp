@@ -191,8 +191,10 @@ function New-ReadyWorktree([string]$name, [string]$commit) {
     }
     if (Test-Path -LiteralPath $path) { $path = "$path-$PID" }   # a killed run's process still holds a file
     & git -C $repo worktree prune 2>$null | Out-Null
-    & git -C $repo -c core.autocrlf=false worktree add --detach $path $commit 2>&1 | Out-Null
-    if ($LASTEXITCODE -ne 0) { throw "git worktree add failed for $path" }
+    # --force twice (685.3): a check stopped during this add leaves the folder listed as locked, with
+    # nothing on disk; prune skips it, and every later check died here. Files on disk are still refused.
+    $added = & git -C $repo -c core.autocrlf=false worktree add --force --force --detach $path $commit 2>&1
+    if ($LASTEXITCODE -ne 0) { throw "git worktree add failed for ${path}: $(@($added)[-1])" }
     return $path
 }
 function Get-HeadWorktree([string]$commit) {

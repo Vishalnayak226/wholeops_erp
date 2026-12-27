@@ -115,6 +115,8 @@ export async function renderLoyaltyView(root) {
       </section>
       <section data-loy-pane="generate" class="hidden">
         <div class="s-e42572">
+          <div class="form-group"><label class="form-label" for="cpn-codes">Codes</label><select id="cpn-codes" class="form-input"><option value="">Auto</option><option value="own">My own</option></select></div>
+          <div class="form-group" hidden><label class="form-label" for="cpn-own">My codes</label><textarea id="cpn-own" class="form-input" rows="6" placeholder="One per line" spellcheck="false"></textarea></div>
           <div class="form-group"><label class="form-label" for="cpn-count">How many</label><input type="number" id="cpn-count" class="form-input" min="1" max="500" value="10"></div>
           <div class="form-group"><label class="form-label" for="cpn-type">Type</label><select id="cpn-type" name="discount_type" class="form-input"><option value="Percentage">% off</option><option value="Flat">Rs off</option><option value="Offer">Offers</option></select></div>
           <div class="form-group" hidden><label class="form-label" for="cpn-offers">Offers</label><input type="text" id="cpn-offers" name="offers" class="form-input"></div>
@@ -156,6 +158,12 @@ export async function renderLoyaltyView(root) {
     if (open) { currentDoctype = open; currentSearchQuery = ''; currentTablePage = 1; renderView('doctype-table'); }
     const one = e.target.dataset.cpnPrint;
     if (one) guardAgainstDoubleSubmit(e.target, 'Printing...', () => printCouponFromList(one));
+  });
+  // 682.1: own codes need no count, start or length.
+  q('cpn-codes').addEventListener('change', e => {
+    const own = e.target.value === 'own';
+    q('cpn-own').closest('.form-group').hidden = !own;
+    ['cpn-count', 'cpn-prefix', 'cpn-length'].forEach(id => { q(id).closest('.form-group').hidden = own; });
   });
   q('cpn-make').addEventListener('click', e => guardAgainstDoubleSubmit(e.currentTarget, 'Generating...', () => generateCoupons(panel)));
   loadViewModule('/view-offer-form.js').then(m => m.wireCouponForm(panel.querySelector('[data-loy-pane="generate"]'))).catch(() => {});
@@ -414,6 +422,9 @@ async function loadCampaigns(panel) {
 
 // generateCoupons (397.3): POST /api/v1/loyalty/coupons/generate with the
 // form's terms. The codes come back this once, so the result offers Print all.
+// 682.1: My own sends the pasted list instead of a count. It splits on lines,
+// tabs, commas and semicolons, never on a space: the server refuses "DIWALI 10"
+// rather than make DIWALI and 10.
 async function generateCoupons(panel) {
   const q = id => panel.querySelector('#' + id);
   const num = id => q(id).value === '' ? undefined : Number(q(id).value);
@@ -424,7 +435,10 @@ async function generateCoupons(panel) {
     categories: q('cpn-categories').value.trim(), not_with_offers: q('cpn-nwo').checked
   };
   Object.keys(terms).forEach(k => { if (terms[k] === undefined || terms[k] === '' || terms[k] === false) delete terms[k]; });
-  const res = await apiFetch('/api/v1/loyalty/coupons/generate', { method: 'POST', body: JSON.stringify({ count: Number(q('cpn-count').value), prefix: q('cpn-prefix').value.trim(), length: num('cpn-length'), terms }) });
+  const codes = q('cpn-codes').value === 'own'
+    ? { codes: q('cpn-own').value.split(/[\r\n\t,;]+/).map(c => c.trim()).filter(Boolean) }
+    : { count: Number(q('cpn-count').value), prefix: q('cpn-prefix').value.trim(), length: num('cpn-length') };
+  const res = await apiFetch('/api/v1/loyalty/coupons/generate', { method: 'POST', body: JSON.stringify({ ...codes, terms }) });
   if (!res || !res.ok) { await showApiError(res, 'The coupons were not made.'); return; }
   const b = await res.json();
   const box = q('cpn-result');
@@ -433,7 +447,7 @@ async function generateCoupons(panel) {
     <div class="table-wrapper s-8a77e5"><table><thead><tr><th>Code</th></tr></thead>
       <tbody>${b.coupons.map(c => `<tr><td class="s-eed0f8">${loyEsc(c.code)}</td></tr>`).join('')}</tbody></table></div>`;
   box.querySelector('[data-cpn-all]').addEventListener('click', e => guardAgainstDoubleSubmit(e.currentTarget, 'Printing...', () => printCoupons(b)));
-  showToast(`${b.coupons.length} coupons made.`, { variant: 'success' });
+  showToast(`${b.coupons.length} ${b.coupons.length === 1 ? 'coupon' : 'coupons'} made.`, { variant: 'success' });
 }
 
 // printCouponFromList prints one coupon again from Coupon use (its slip

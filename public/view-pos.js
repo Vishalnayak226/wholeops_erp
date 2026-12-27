@@ -25,6 +25,7 @@ let posReplacesBill = '';
 // 595.2: Walk-in and New / Edit customer are icons at the end of the Name box.
 const POS_ICON_WALKIN = '<circle cx="12" cy="4.5" r="2"/><path d="m11 8-1 6"/><path d="m10 14 2 3v4"/><path d="m10 14-2 3-2 4"/><path d="m11 8 3 3h2"/><path d="m11 8-3 3"/>';
 const POS_ICON_NEW = '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M19 8v6"/><path d="M22 11h-6"/>';
+const POS_ICON_REFER = '<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4"/><path d="m15.4 6.5-6.8 4"/>';
 const POS_ICON_EDIT = '<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/>';
 
 // Stage 85.E6: the GST split of the last server quote, for the bar.
@@ -168,6 +169,7 @@ function renderPOSView(container) {
             <input type="text" id="pos-customer-display" class="form-input" placeholder="Search" autocomplete="off">
             <button class="btn btn-outline btn-sm pos-icon-btn" id="pos-customer-walkin-btn" type="button" title="Walk-in: the customer will not give a number" aria-label="Walk-in"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${POS_ICON_WALKIN}</svg></button>
             <button class="btn btn-outline btn-sm pos-icon-btn" id="pos-customer-new-btn" data-does="create Customer" type="button" title="New customer" aria-label="New customer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${POS_ICON_NEW}</svg></button>
+            <button class="btn btn-outline btn-sm pos-icon-btn hidden" id="pos-refer-btn" type="button" title="Referral code" aria-label="Referral code"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${POS_ICON_REFER}</svg></button>
           </div>
           <input type="hidden" id="pos-customer" value="">
         </div>
@@ -305,6 +307,8 @@ function renderPOSView(container) {
   // With a customer on the bill this is Edit Customer (renderPOSCustomerNote).
   document.getElementById('pos-customer-new-btn').addEventListener('click', () => posCustomerMod().then(m =>
     m.openPOSCustomerForm({ id: (document.getElementById('pos-customer') || {}).value || '' })));
+  // 683.2: the customer's referral code, before the bill is paid.
+  document.getElementById('pos-refer-btn').addEventListener('click', () => posCustomerMod().then(m => m.posGiveReferralCode({ customer_id: m.posReferrerID() })));
   document.getElementById('pos-customer-walkin-btn').addEventListener('click', () => posCustomerMod().then(m => m.posAttachWalkIn()));
   document.getElementById('pos-customer-display').addEventListener('keydown', (e) => {
     if (e.key === 'Enter' && /\d{6}/.test(e.target.value)) { e.preventDefault(); posCustomerMod().then(m => m.posCustomerFind(e.target)); }
@@ -475,6 +479,7 @@ function renderPOSCustomerNote() {
     newBtn.setAttribute('aria-label', want);
     newBtn.querySelector('svg').innerHTML = code ? POS_ICON_EDIT : POS_ICON_NEW;
   }
+  document.getElementById('pos-refer-btn')?.classList.toggle('hidden', !(code && posCustomerRef && posCustomerRef.posReferrerID()));
   // Stage 85.C5: one line - who, their number, GST bill when it is one. 644.1:
   // it is the customer button beside the scan box; the whole line is its tip.
   note.textContent = posCustomerRef ? posCustomerRef.posCustomerSummary(code, shown)
@@ -1718,7 +1723,9 @@ async function submitPOSCheckoutInner() {
       giftCards: posGiftCardTenders.map(g => ({ card: g.card, amount: g.amount })),
       advanceUsed: (checkoutPayload.advances || []).reduce((sum, a) => sum + a.amount, 0),
       remarks: checkoutPayload.remarks,
-      nextCoupon: posCouponLine(data.next_coupon), // 397.4: the coupon this bill earned
+      // 397.4: the coupon this bill earned; 683.3: the customer's referral code.
+      nextCoupon: [posCouponLine(data.next_coupon), data.referral_line].filter(Boolean).join('\n'),
+      referrer: !data.referral_line && posCustomerRef ? posCustomerRef.posReferrerID() : '',
       tendered: isNaN(tendered) ? null : tendered,
       changeDue: isNaN(tendered) ? null : tendered - rest,
       canPrint: true
@@ -1798,7 +1805,7 @@ function freezePOSTill(sale) {
     </div>
     ${sale.note ? `<div class="s-afa980">${cfgEsc(sale.note)}</div>` : ''}
     ${sale.remarks ? `<div class="s-b14cdc">Remarks: ${cfgEsc(sale.remarks)}</div>` : ''}
-    ${sale.nextCoupon ? `<div><b>${cfgEsc(sale.nextCoupon)}</b></div>` : ''}
+    <div id="pos-done-coupon" data-css="white-space:pre-line"><b>${cfgEsc(sale.nextCoupon || '')}</b></div>
     <div class="s-0fd874">
       ${lines}
       <!-- 641.2: the same breakdown the till showed (pos-bill-summary.js). -->
@@ -1813,6 +1820,7 @@ function freezePOSTill(sale) {
       ${sale.canPrint ? '<button class="btn btn-outline" id="pos-print-receipt-btn" type="button">Print Receipt</button>' : ''}
       ${sale.gstBill && sale.status === 'paid' ? '<button class="btn btn-outline" id="pos-print-gst-btn" type="button">Print GST Invoice</button>' : ''}
       ${sale.status === 'paid' ? '<button class="btn btn-outline" id="pos-edit-pay-btn" type="button">Edit bill</button>' : ''}
+      ${sale.referrer && sale.status === 'paid' ? '<button class="btn btn-outline" id="pos-done-refer-btn" type="button">Referral code</button>' : ''}
     </div>
   `;
   panel.classList.remove('hidden');
@@ -1833,6 +1841,19 @@ function freezePOSTill(sale) {
     document.getElementById('pos-done-cash')?.remove();
     posPrintDocs().then(d => d.warmTillBill(sale.cartNumber, posLocation)).catch(() => {}); // the bill changed
   })));
+  // 683.2: the customer's referral code, forgotten before the bill was paid.
+  document.getElementById('pos-done-refer-btn')?.addEventListener('click', async e => {
+    const btn = e.currentTarget;
+    const row = await posCustomerMod().then(m => m.posGiveReferralCode({ customer_id: sale.referrer }));
+    if (!row) return;
+    sale.referrer = '';
+    btn.remove();
+    if (!row.line) return; // the setting keeps it off the bill
+    sale.nextCoupon = [sale.nextCoupon, row.line].filter(Boolean).join('\n');
+    const box = document.querySelector('#pos-done-coupon b');
+    if (box) box.textContent = sale.nextCoupon;
+    posPrintDocs().then(d => d.warmTillBill(sale.cartNumber, posLocation)).catch(() => {}); // the bill changed
+  });
   // Stage 143.4: Print Receipt shows the bill first; Print there prints.
   // 213.3: in the print dialog - paper, template and printer for this bill,
   // the print profile's (or the roll) first; the plain receipt when the bill

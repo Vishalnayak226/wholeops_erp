@@ -1858,9 +1858,14 @@ window.openDynamicModal = async function(existingRecord, createDefaults = {}) {
         // On edit the code already exists and must not be regenerated -
         // show it read-only same as the create-mode placeholder behavior,
         // just with the real value instead of "auto-generated" text.
-        input.readOnly = true;
+        // 682.2: a new coupon's code may be typed (SAVE15); left blank it is numbered.
+        const typeable = currentDoctype === 'Voucher' && !isEdit;
+        input.readOnly = !typeable;
         input.required = false;
-        if (isEdit) {
+        if (typeable) {
+          input.maxLength = 40;
+          input.placeholder = masterSeries && masterSeries.configured && masterSeries.next ? `${masterSeries.next}, or type your own` : 'Type your own, or leave blank';
+        } else if (isEdit) {
           input.value = existingVal ?? '';
         } else if (f.auto_generated || isPurchaseRequisition) {
           input.placeholder = 'Auto-generated from Prefix Configs on save';
