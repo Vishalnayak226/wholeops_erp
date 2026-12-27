@@ -41,6 +41,7 @@ substitute for checking the current source and worktree.
   long-form handoff; follow the live sources above where it is stale.
 
 ## 6. Version Control
+- **2026-12-27 ask 680 (release 0.68.0): Done** (ledger, 'once all done push & release'). 0.68.0 (efb06cd) is live on app and minn with 666.2, 672, 675, 676, 678.1-678.3 and 679; one additive migration (672_1), no client record changed, company-items Heal left to each client. Asks 681-683 are in the tree for the next release.
 - **2026-12-27 ask 675 (continue: hide refused buttons, finish the break testing): Done, not live** (ledger, "Buttons follow your role"). Buttons a role is refused no longer show; saves refuse numbers out of range; big numbers cannot tie up the server. No migration, no new route, no data change. In the working tree, uncommitted, for the next release (ask 680).
 - **2026-12-27 ask 672 (company items): Done, not released** (ledger, ask 672). Own master `CompanyItem`, series CI, receipts post assets by themselves, monthly depreciation and appreciation. One additive migration (672_1). Heal `company-items` waits for each client; minn needs the owner's OK.
 - **2026-12-27 ask 679 (short codes typed on the page): Done, not committed** (ledger §788). SLH, PO or PO+ typed anywhere outside a box opens the screen. Ready check green on 68cac788. public/shortcuts.js also holds three lines of ask 675 that need its mayStep in public/app.js.

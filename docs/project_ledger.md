@@ -49,6 +49,15 @@ Started as a static, client-side HTML dashboard. Brand/Style data lived in a moc
 > semicolon or colon and at 32 characters, so that part is read whole: "the till bill flows to its paper",
 > not "a refused page never prints tags twice". The Release click stops on a heading that breaks this (576.2).
 
+## 791. "once all done push & release" - 0.68.0 live on app and minn (2026-12-27, ask 680; 680.1)
+
+- Asked to release everything open after 0.67.0 once it was done, every step approved ("once done go ahead"). Shipped: 666.2 (ledger 787), 672 (789), 675 (790), 676 (786), 678.1-678.3 (785) and 679 (788). Asks 681-683 were not ready at the cut-off and wait for the next release.
+- Every gate passed in one round, GitHub's run included; main moved to efb06cd.
+- Deployed efb06cd to app and minn: both answer 0.68.0. One migration (672_1) adds the company item record type, its fields and role rights; no client record changed. Old items move only when a client runs the company-items Heal in Settings › Data Healer; it was not run on minn. Rollback copy /opt/erp/rollback_20261227_082041.
+- To know: a scheduled report or digest saved before this release shows Not emailed until its owner saves it again, and production has no mail account yet (619.3), so runs show "Not emailed: mail is not set up on this server".
+- No new route, setting or dependency. Access narrows: buttons follow the role (675), approval reports follow it (676), and Leave and Expense Claim buttons in My Requests are gone for roles without Create.
+- Server still on 454 MB: the resize (678.4) has not started.
+
 ## 790. "continue" - Buttons follow your role (2026-12-27, ask 675, items 675.1-675.10; internal/server/route_permissions.go, engines/field_number_range.go, public/app.js)
 
 - Items 675.1 to 675.10. This finishes asks 660 and 664.
