@@ -41,6 +41,7 @@ substitute for checking the current source and worktree.
   long-form handoff; follow the live sources above where it is stale.
 
 ## 6. Version Control
+- **2026-12-27 ask 691 (push all pending work): Done** (ledger, Release 0.70.0). f62c9971 live on app and minn; GitHub 52143388086 green. All 35 files included (686, 690 and records). No migrations or client Heals run. Staff roles catch up via Settings > Data Healer. Tutorial requests 688 and 689 remain open.
 - **2026-12-27 ask 690 (offer preview and pause): Done, not committed** (ledger, Pause and resume offers). Ready check 691 covered the pending offer files. No migration or new route. Ask 691 is releasing these with 686 and the pending records.
 - **2026-12-27 ask 686 (leave and claims for staff roles): Done, not committed** (ledger, "Leave and claims for staff"). Eight standard roles get Create on Leave and Expense Claim; staff cannot decide their own request; reports and dashboards need sight of everyone's records. No migration, no new route. Heal `staff-ask-leave-and-claims` waits for each client (app and minn list only Accountant). In the shared tree for the next release.
 - **2026-12-27 item 678.4 ("resize now"): Done** (ledger §796). The live server has 1 GB of memory and a 25 GB disk; both sites are up on 0.69.0. Next: compare minn's bill times after a day of real bills.

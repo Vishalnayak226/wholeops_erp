@@ -59,10 +59,10 @@ Every checkbox counts, sub-items included. Built = done here plus archived.
 | [SEC — Identity, Access & Security](#sec--identity-access--security) | 43 | 298 | Sign-in, sessions & MFA 2 · Roles, permissions & store access 3 · Security hardening & findings 14 · Security program & compliance evidence 24 |
 | [PLAT — Platform & Workflow](#plat--platform--workflow) | 10 | 234 | Document framework & custom fields 1 · Performance & scale 9 |
 | [UI — UI Shell & Usability](#ui--ui-shell--usability) | 3 | 283 | Navigation, menus & shortcuts 1 · Wording, dialogs & help text 1 · Accessibility & theming 1 |
-| [OPS — Release, Hosting & Operations](#ops--release-hosting--operations) | 18 | 305 | Release pipeline & gates 4 · Deploy & servers 1 · Backups & disaster recovery 5 · Monitoring, logs & alerts 1 · Repository & developer tooling 7 |
+| [OPS — Release, Hosting & Operations](#ops--release-hosting--operations) | 17 | 306 | Release pipeline & gates 3 · Deploy & servers 1 · Backups & disaster recovery 5 · Monitoring, logs & alerts 1 · Repository & developer tooling 7 |
 | [QA — Testing & QA](#qa--testing--qa) | 18 | 131 | Automated tests 2 · Guide bug inspector & live walks 5 · Audits, reviews & QA sweeps 11 |
 | [DOC — Documentation & Help](#doc--documentation--help) | 13 | 304 | User & admin guides 6 · Docs governance & generated docs 5 · Engineering docs & trackers 2 |
-| **All modules** | **182** | **3827** | |
+| **All modules** | **181** | **3828** | |
 <!-- module-map:end -->
 
 ## PIM — Products & Item Master
@@ -1109,7 +1109,7 @@ Every checkbox counts, sub-items included. Built = done here plus archived.
 - [x] **611.2 The ready check runs the ask's own tests on a fresh database too.** For ask 611. Found in 0.54.0: TestCompanyUsePO passed the ready check on the shared database, where store HO has a State, and failed on GitHub, where the seeded HO has none; it cost a GitHub round (about 45 minutes). The ready check already migrates a copy of HEAD's database from empty for the guard tests. [needs decision: also run the ask's touched tests on that copy (recommended: yes; it adds about a minute per ask and catches a test that leans on old rows of the shared database).] Approved 2026-12-23 as recommended (ask 634). Built 2026-12-23: the touched tests run again on a fresh database (a copy of HEAD's, or from empty when migrations change); step tests, release/README.md. Verified by this ask's own ready check. Verified 2026-12-23: ask 635's ready check printed 'tests again on a fresh database (a copy of HEAD's database)' and passed. *Status: Done*
 - [x] **636.1 Release asks 631, 633, 634 and 635 to app and minn.** For ask 636. Invoke-Release then Invoke-Deploy, in the background. No migration; no client data change. 0.59.0 = de5d94e live on app and minn 2026-12-23 10:04: GitHub run 51244266258 green, both hosts answer 200 with 0.59.0, 0 migrations, no client data change. Shipped asks 631, 633, 634 (573.9, 611.2) and 635. *Status: Done*
 - [x] **658.1 A ready check no longer dies when it follows another one.** For ask 658. Found during ask 658: its check stopped at once with 'The system cannot find the file specified', because the check before it freed the heavy-job lock and only then deleted the shared worktree folder. Invoke-ReadyCheck.ps1 now deletes the folder first, frees the lock last (also when the delete fails), and a starting check waits up to 20 s for a folder still being deleted. Verified 2026-12-26: ask 658's 04:44 and 05:05 checks both got past the step where the 03:55 one died, and left no lock or folder behind. *Status: Done*
-- [ ] **691.1 Release and verify all pending work.** For ask 691. Include the shared tree, run the release and deployment gates for both sites, then push the records and check origin/main. *Status: Building*
+- [x] **691.1 Release and verify all pending work.** For ask 691. Include the shared tree, run the release and deployment gates for both sites, then push the records and check origin/main. Verified: ready check 691 green, release 0.70.0, GitHub run 52143388086 promoted f62c9971 to main, backup verified, both sites returned 200 with that version. *Status: Done*
 
 ### OPS › Deploy & servers
 
@@ -2499,4 +2499,4 @@ Run headers, oldest first; a new one goes at the end. Entries before 2026-11-10 
 
 **2026-12-27 - "Why it showing two offer? It should get 300 of on 2000 / Need option to pause or stop button"** (ask 690). Taken as: Try it on an open offer counts that offer once; an offer can be paused and resumed from the Offer list, one or many ticked. Items: 690.1 (POS › Discounts, promotions & salesmen), 690.2 (POS › Discounts, promotions & salesmen). Ready check 691 covered 690.1 and 690.2. *Status: Done*
 
-**2026-12-27 - "Can you push all pending worl"** (ask 691; codex-release). Taken as: Review all pending changes in the shared tree, run the release gates, push and verify the release on app and minn, then push its records. No client Heals. Items: 691.1 (OPS › Release pipeline & gates). *Status: Building*
+**2026-12-27 - "Can you push all pending worl"** (ask 691; codex-release). Taken as: Review all pending changes in the shared tree, run the release gates, push and verify the release on app and minn, then push its records. No client Heals. Items: 691.1 (OPS › Release pipeline & gates). All 35 pending files included; 0.70.0 live on app and minn. *Status: Done*

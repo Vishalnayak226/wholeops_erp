@@ -19,9 +19,11 @@ applies_to: source registries; not release acceptance
 
 # Release notes
 
-Generated from `docs/project_ledger.md`'s own Stage sections - the newest **245** of **635** entries as of this build. Each excerpt is that section's own opening paragraph, not a rewritten summary, so it reads like an engineering build log because that is what it is. Older entries, and the full detail behind any entry, including what was verified and how, are in the ledger itself.
+Generated from `docs/project_ledger.md`'s own Stage sections - the newest **246** of **636** entries as of this build. Each excerpt is that section's own opening paragraph, not a rewritten summary, so it reads like an engineering build log because that is what it is. Older entries, and the full detail behind any entry, including what was verified and how, are in the ledger itself.
 
 ## 2026-12-27
+
+**"Can you push all pending worl" - Release 0.70.0** *(ask 691; 691.1, f62c9971)*
 
 **"Why it showing two offer? It should get 300 of on 2000 / Need option to pause or stop button" - Pause and resume offers** *(ask 690; public/view-documents.js, public/view-offer-form.js, engines/pos_offer_tryout.go)*
 

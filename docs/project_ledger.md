@@ -49,6 +49,12 @@ Started as a static, client-side HTML dashboard. Brand/Style data lived in a moc
 > semicolon or colon and at 32 characters, so that part is read whole: "the till bill flows to its paper",
 > not "a refused page never prints tags twice". The Release click stops on a heading that breaks this (576.2).
 
+## 799. "Can you push all pending worl" - Release 0.70.0 (2026-12-27, ask 691; 691.1, f62c9971)
+
+- All 35 pending files shipped. Ready check 691 passed with one shared-database warning that did not reproduce on a fresh database. GitHub run 52143388086 passed and promoted f62c9971 to main.
+- Offer preview, pause and resume (690); scoped staff requests, self-decision limits and stricter report, dashboard and workflow access (686); records for 678.4 and 687. No migration, new route or automatic change to client business records. The staff permissions Heal remains a client choice.
+- Encrypted backup checksum verified and rollback copy made. Both app and minn returned HTTP 200 on 0.70.0 at 23:35 IST. The candidate gate had no current evidence for the worker, rollback, race and dynamic security drills.
+
 ## 798. "Why it showing two offer? It should get 300 of on 2000 / Need option to pause or stop button" - Pause and resume offers (2026-12-27, ask 690; public/view-documents.js, public/view-offer-form.js, engines/pos_offer_tryout.go)
 
 - Try it counts the edited offer once. It shows other discounts separately (690.1).
