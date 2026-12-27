@@ -102,7 +102,7 @@ func handleUnicommerceOrder(w http.ResponseWriter, r *http.Request) {
 	}
 	orderID, err := engines.ImportUnicommerceSalesOrder(tenantID, req.ChannelOrderID, req.StoreCode, lines)
 	if err != nil {
-		writeAPIErrorGeneric(w, r, http.StatusUnprocessableEntity, err.Error())
+		writeEngineError(w, r, err, http.StatusUnprocessableEntity)
 		return
 	}
 	_ = json.NewEncoder(w).Encode(map[string]string{"status": "imported", "order_id": orderID})

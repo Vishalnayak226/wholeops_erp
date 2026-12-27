@@ -767,8 +767,9 @@ func maxFloat(a, b float64) float64 {
 
 func irpPartyFrom(p PrintStore) IRPParty {
 	party := IRPParty{Gstin: strings.ToUpper(strings.TrimSpace(p.GSTIN)), LglNm: firstNonEmpty(p.LegalName, p.Name), Addr1: p.Address, Loc: firstNonEmpty(p.City, p.State)}
-	if len(party.Addr1) > 100 {
-		party.Addr1, party.Addr2 = party.Addr1[:100], party.Addr1[100:]
+	if addr := storableText(party.Addr1); len(addr) > 100 {
+		party.Addr1 = CutText(addr, 100)
+		party.Addr2 = addr[len(party.Addr1):]
 	}
 	fmt.Sscanf(strings.TrimSpace(p.Pincode), "%d", &party.Pin)
 	if len(party.Gstin) >= 2 {

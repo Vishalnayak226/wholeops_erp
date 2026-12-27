@@ -391,6 +391,7 @@
             <!-- 646.9: what the business buys for itself, apart from goods to sell. -->
             <li class="has-subflyout"><a class="menu-item submenu-parent">Company buying</a><ul class="menu-subflyout">
               <li><a class="menu-item" id="menu-company-buying" data-go="company-buying:home" data-like="menu-purchase-orders"><span>Company buying Home</span></a></li>
+              <li><a class="menu-item" id="menu-company-items" data-go="doctype-table" data-doctype="CompanyItem"><span>Company items</span></a></li>
               <li><a class="menu-item" id="menu-company-requisitions" data-go="company-buying:requisitions" data-like="menu-purchase-requisitions"><span>Company requisitions</span></a></li>
               <li><a class="menu-item" id="menu-company-purchase-orders" data-go="company-purchase-orders" data-like="menu-purchase-orders"><span>Company use POs</span></a></li>
               <li><a class="menu-item" id="menu-company-receipts" data-go="company-buying:receipts" data-like="menu-grn"><span>Company receipts</span></a></li>
@@ -1072,11 +1073,11 @@
   <div id="bol-print-area"></div>
 
   <!-- 297.1: db.js carries the view-module version, bumped with app.js?v= at release (G4). -->
-  <script src="/db.js?v=151"></script>
+  <script src="/db.js?v=152"></script>
   <!-- 21.14: this app's first Web Component - plain <script>, no build
        step, registers <erp-typeahead> globally before app.js runs. -->
   <script src="/components/erp-typeahead.js?v=2"></script>
-  <script src="/app.js?v=151"></script>
+  <script src="/app.js?v=152"></script>
   <!-- 234.5: print-agent.js loads from app.js -->
 </body>
 </html>

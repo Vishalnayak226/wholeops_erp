@@ -131,9 +131,7 @@ func RegisterStoreAppDevice(tenantID, userID, username, role, store, label strin
 	if label == "" {
 		label = "Store phone"
 	}
-	if len(label) > 160 {
-		label = label[:160]
-	}
+	label = CutText(label, 160)
 	access, err := UserStoreAccess(tenantID, userID)
 	if err != nil {
 		return nil, "", err

@@ -339,9 +339,9 @@ type hsnCandidate struct {
 	sources     int
 }
 
-// hsnHistoryDoctypes keeps the history query to the two record types that
+// hsnHistoryDoctypes keeps the history query to the record types that
 // carry an item's HSN, whatever a caller passes.
-var hsnHistoryDoctypes = map[string]bool{"Item": true, "ItemName": true}
+var hsnHistoryDoctypes = map[string]bool{"Item": true, "ItemName": true, CompanyItemDoctype: true}
 
 // SuggestHSN ranks HSN/SAC codes for an item - see the comment at the top of
 // this file.

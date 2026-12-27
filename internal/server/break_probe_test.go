@@ -7,6 +7,7 @@ import (
 	"go/ast"
 	"go/parser"
 	"go/token"
+	"hash/fnv"
 	"net/http"
 	"net/http/httptest"
 	"net/url"
@@ -574,9 +575,19 @@ func TestBreakProbe(t *testing.T) {
 	default:
 		t.Fatalf("unknown BREAK_PART %q", part)
 	}
+	// BREAK_SHARD=2/6 runs the second sixth. A case's share comes from its own name, so the
+	// shares hold still while the run changes the records the cases are made from.
+	share, shares := uint32(1), uint32(1)
+	if v := os.Getenv("BREAK_SHARD"); v != "" {
+		if _, err := fmt.Sscanf(v, "%d/%d", &share, &shares); err != nil || share < 1 || share > shares {
+			t.Fatalf("BREAK_SHARD %q: want 2/6", v)
+		}
+	}
 	kept := jobs[:0]
 	for _, j := range jobs {
-		if only.MatchString(j.route) {
+		h := fnv.New32a()
+		_, _ = h.Write([]byte(j.route + "|" + j.name))
+		if only.MatchString(j.route) && h.Sum32()%shares == share-1 {
 			kept = append(kept, j)
 		}
 	}
@@ -632,7 +643,7 @@ func TestBreakProbe(t *testing.T) {
 				took, body := time.Since(began), rec.Body.String()
 				kind := ""
 				switch {
-				case panicked != "" || strings.Contains(body, "GLOBAL-0302"):
+				case panicked != "" || strings.Contains(body, "GLOBAL-0302") && !strings.Contains(req.URL.Path, "/logs/"): // a log list quotes old errors
 					kind = "panic"
 				case rec.Code >= 500:
 					kind = "5xx"

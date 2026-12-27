@@ -183,7 +183,7 @@ func postSaleEditReport(tenantID string, params map[string]string) ([]map[string
 	}
 	rows, err := db.DB.Query(fmt.Sprintf(`SELECT data, to_char(created_at, 'YYYY-MM-DD HH24:MI') FROM %s.documents
 		WHERE doctype = 'DocumentEditHistory' AND created_at >= public.erp_day_start($1::date) AND created_at < public.erp_day_start($2::date + 1)
-		  AND ($3 = '' OR data->>'document_type' = $3) AND ($4 = '' OR data->>'document_id' = $4 OR data->>'document_number' ILIKE $4)
+		  AND ($3 = '' OR data->>'document_type' = $3) AND ($4 = '' OR data->>'document_id' = $4 OR lower(data->>'document_number') = lower($4))
 		ORDER BY created_at DESC LIMIT 2000`, schema), from, to, docType, strings.TrimSpace(params["document_id"]))
 	if err != nil {
 		return nil, err
@@ -238,7 +238,7 @@ func editValueText(v interface{}) string {
 	}
 	raw, _ := json.Marshal(v)
 	if len(raw) > 200 {
-		return string(raw[:200]) + "..."
+		return CutText(string(raw), 200) + "..."
 	}
 	return string(raw)
 }

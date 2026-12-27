@@ -69,7 +69,18 @@ type assetDepPlan struct {
 	lowValue bool
 	wdvRate  float64
 	wdv      []int64
+	// 672.4 (asset_appreciation.go): the asset is not depreciated. Its months
+	// are gains of gainRate % a year, or nothing when that is 0.
+	holds    bool
+	gainRate float64
 }
+
+// gains reports whether the plan's months are appreciation.
+func (p assetDepPlan) gains() bool { return p.holds && p.gainRate > 0 }
+
+// moves reports whether the plan posts anything: an asset that stays the same
+// posts nothing.
+func (p assetDepPlan) moves() bool { return !p.holds || p.gainRate > 0 }
 
 // assetDepRebase is one reset of the depreciation base (170.7): from month idx
 // the charge is per, and the last month of the life takes last. book is the
@@ -95,9 +106,48 @@ func assetCostPaise(data map[string]interface{}) int64 {
 	return int64(int(cost)) * 100
 }
 
+// maxAssetLifeYears is the longest useful life an asset may have (675.3). The
+// longest in Schedule II of the Companies Act is 60 years. The plan holds one
+// charge a month, so a mistyped life would use up the server's memory.
+const maxAssetLifeYears = 200
+
+// checkAssetLife is the capitalise check on an asset's useful life. An asset
+// that gains or holds its value has none and needs none (672.4).
+func checkAssetLife(data map[string]interface{}) error {
+	if assetHoldsValue(data) {
+		return nil
+	}
+	life, _ := data["useful_life_years"].(float64)
+	if life <= 0 {
+		return &ValidationError{Code: "ASSET-0271", Message: "useful_life_years must be a positive number to capitalise - depreciation cannot be calculated without it"}
+	}
+	if life > maxAssetLifeYears {
+		return &ValidationError{Code: "GLOBAL-0002", SubFor: "Useful life", Message: fmt.Sprintf("the useful life can be at most %d years", maxAssetLifeYears)}
+	}
+	return nil
+}
+
+// assetRebases reads the resets an asset's adjustments left on it (170.7).
+func assetRebases(data map[string]interface{}) []assetDepRebase {
+	var out []assetDepRebase
+	list, _ := data["dep_rebases"].([]interface{})
+	for _, raw := range list {
+		m, _ := raw.(map[string]interface{})
+		idx, per, last := int(numFromInterface(m["idx"])), int64(numFromInterface(m["per"])), int64(numFromInterface(m["last"]))
+		if idx > 0 {
+			out = append(out, assetDepRebase{idx: idx, per: per, last: last, book: int64(numFromInterface(m["book"]))})
+		}
+	}
+	return out
+}
+
 // assetDepreciationPlan reads the plan from an asset's data. capDate
-// overrides the stored capitalisation date (a Draft's preview).
+// overrides the stored capitalisation date (a Draft's preview). An asset that
+// gains or holds its value has none (assetValuePlan plans every asset).
 func assetDepreciationPlan(data map[string]interface{}, capDate string) (assetDepPlan, bool) {
+	if assetHoldsValue(data) {
+		return assetDepPlan{holds: true}, false
+	}
 	life, _ := data["useful_life_years"].(float64)
 	if capDate == "" {
 		capDate, _ = data["capitalisation_date"].(string)
@@ -107,22 +157,14 @@ func assetDepreciationPlan(data map[string]interface{}, capDate string) (assetDe
 	if o, ok := data["original_cost_paise"].(float64); ok && o > 0 {
 		plan.baseCost = int64(o)
 	}
-	if list, ok := data["dep_rebases"].([]interface{}); ok {
-		for _, raw := range list {
-			m, _ := raw.(map[string]interface{})
-			idx, per, last := int(numFromInterface(m["idx"])), int64(numFromInterface(m["per"])), int64(numFromInterface(m["last"]))
-			if idx > 0 {
-				plan.rebases = append(plan.rebases, assetDepRebase{idx: idx, per: per, last: last, book: int64(numFromInterface(m["book"]))})
-			}
-		}
-	}
+	plan.rebases = assetRebases(data)
 	if data["low_value_writeoff"] == true {
 		plan.lowValue, plan.months = true, 1
 	} else if r := numFromInterface(data["wdv_rate"]); strField(data, "depreciation_method") == assetMethodWDV && r > 0 && r < 100 {
 		plan.wdvRate = r
 	}
 	t, err := time.Parse("2006-01-02", capDate)
-	if err != nil || plan.months <= 0 || plan.costPaise <= 0 {
+	if err != nil || plan.months <= 0 || plan.months > maxAssetLifeYears*12 || plan.costPaise <= 0 {
 		return plan, false
 	}
 	plan.start = time.Date(t.Year(), t.Month(), 1, 0, 0, 0, 0, time.UTC)
@@ -192,11 +234,17 @@ type assetRowsQuerier interface {
 // loadAssetDepreciationPostings returns the asset's posted months
 // (YYYY-MM -> its 1410 credit).
 func loadAssetDepreciationPostings(q assetRowsQuerier, schema, assetID string) (map[string]assetDepPosting, error) {
+	return loadAssetMonthPostings(q, schema, assetID, assetAccAccumulated, ":DEP:")
+}
+
+// loadAssetMonthPostings returns what the asset's monthly postings credited to
+// account, by month. mark is what their keys carry before the month.
+func loadAssetMonthPostings(q assetRowsQuerier, schema, assetID, account, mark string) (map[string]assetDepPosting, error) {
 	rows, err := q.Query(fmt.Sprintf(`
 		SELECT idempotency_key, credit - debit, to_char(created_at, 'YYYY-MM-DD'), COALESCE(posted_by, '')
 		FROM %s.gl_postings
-		WHERE document_type = 'Asset' AND document_id = $1 AND account_code = '%s' AND idempotency_key IS NOT NULL`,
-		schema, assetAccAccumulated), assetID)
+		WHERE document_type = 'Asset' AND document_id = $1 AND account_code = $2 AND idempotency_key IS NOT NULL`,
+		schema), assetID, account)
 	if err != nil {
 		return nil, err
 	}
@@ -208,8 +256,8 @@ func loadAssetDepreciationPostings(q assetRowsQuerier, schema, assetID string) (
 		if err := rows.Scan(&key, &amount, &at, &by); err != nil {
 			return nil, err
 		}
-		if i := strings.LastIndex(key, ":DEP:"); i >= 0 {
-			month := key[i+len(":DEP:"):]
+		if i := strings.LastIndex(key, mark); i >= 0 {
+			month := key[i+len(mark):]
 			prev := posted[month]
 			posted[month] = assetDepPosting{amount: prev.amount + amount, postedAt: at, postedBy: by}
 		}
@@ -253,6 +301,8 @@ type AssetDepreciationOutcome struct {
 	AmountPosted float64                 `json:"amount_posted"`
 	Skipped      []AssetDepreciationSkip `json:"months_skipped"`
 	Note         string                  `json:"note,omitempty"`
+	// 672.4: for an asset that gains value, what its months added.
+	AppreciationPosted float64 `json:"appreciation_posted,omitempty"`
 }
 
 // AssetDepreciationRunResult is what one run did.
@@ -263,6 +313,8 @@ type AssetDepreciationRunResult struct {
 	MonthsSkipped int                        `json:"months_skipped"`
 	AmountPosted  float64                    `json:"amount_posted"`
 	Assets        []AssetDepreciationOutcome `json:"assets"`
+
+	AppreciationPosted float64 `json:"appreciation_posted,omitempty"` // 672.4
 }
 
 func closedPeriodReason(err error) (string, bool) {
@@ -340,13 +392,17 @@ func postAssetDepreciationMonth(tenantID, schema, assetID string, plan assetDepP
 	return true, tx.Commit()
 }
 
-// depreciateAsset posts every ended, unposted month of one Capitalised asset.
-// A month in a closed period is skipped and reported; any other failure stops
-// this asset and is returned.
+// depreciateAsset posts every ended, unposted month of one Capitalised asset:
+// its depreciation, or the gain of an asset that appreciates (672.4). A month
+// in a closed period is skipped and reported; any other failure stops this
+// asset and is returned.
 func depreciateAsset(tenantID, schema, assetID string, data map[string]interface{}, now time.Time) (AssetDepreciationOutcome, error) {
 	out := AssetDepreciationOutcome{AssetID: assetID, MonthsPosted: []string{}, Skipped: []AssetDepreciationSkip{}}
 	out.Code, _ = data["code"].(string)
-	plan, ok := assetDepreciationPlan(data, "")
+	plan, ok := assetValuePlan(data, "", now)
+	if !plan.moves() {
+		return out, nil // it stays the same: nothing to post
+	}
 	if !ok {
 		out.Note = "no useful life, cost or capitalisation date - depreciation cannot be worked out"
 		return out, nil
@@ -355,16 +411,20 @@ func depreciateAsset(tenantID, schema, assetID string, data map[string]interface
 	if due == 0 {
 		return out, nil
 	}
-	posted, err := loadAssetDepreciationPostings(db.DB, schema, assetID)
+	load, post, total := loadAssetDepreciationPostings, postAssetDepreciationMonth, &out.AmountPosted
+	if plan.gains() {
+		load, post, total = loadAssetAppreciationPostings, postAssetAppreciationMonth, &out.AppreciationPosted
+	}
+	posted, err := load(db.DB, schema, assetID)
 	if err != nil {
 		return out, err
 	}
 	for i := 1; i <= due; i++ {
 		month := plan.monthKey(i)
-		if _, done := posted[month]; done {
+		if _, done := posted[month]; done || (plan.gains() && plan.amount(i) <= 0) {
 			continue
 		}
-		didPost, err := postAssetDepreciationMonth(tenantID, schema, assetID, plan, i)
+		didPost, err := post(tenantID, schema, assetID, plan, i)
 		if reason, closed := closedPeriodReason(err); closed {
 			out.Skipped = append(out.Skipped, AssetDepreciationSkip{Month: month, Reason: reason})
 			continue
@@ -375,10 +435,10 @@ func depreciateAsset(tenantID, schema, assetID string, data map[string]interface
 		}
 		if didPost {
 			out.MonthsPosted = append(out.MonthsPosted, month)
-			out.AmountPosted += PaiseToRupees(plan.amount(i))
+			*total += PaiseToRupees(plan.amount(i))
 		}
 	}
-	out.AmountPosted = math.Round(out.AmountPosted*100) / 100
+	*total = math.Round(*total*100) / 100
 	return out, nil
 }
 
@@ -387,9 +447,14 @@ func lastCompletedMonth(now time.Time) string {
 }
 
 // RunAssetDepreciation posts every Capitalised asset's ended, unposted
-// months. Safe to run any number of times.
+// months, after putting on the books any received company asset its receipt
+// could not (672.3). Safe to run any number of times.
 func RunAssetDepreciation(ctx context.Context, tenantID string) (*AssetDepreciationRunResult, error) {
 	schema, err := db.GetTenantSchema(tenantID)
+	if err != nil {
+		return nil, err
+	}
+	waiting, err := capitaliseReceivedCompanyAssets(tenantID, schema)
 	if err != nil {
 		return nil, err
 	}
@@ -413,7 +478,7 @@ func RunAssetDepreciation(ctx context.Context, tenantID string) (*AssetDepreciat
 	rows.Close()
 
 	now := time.Now()
-	result := &AssetDepreciationRunResult{ThroughMonth: lastCompletedMonth(now), Assets: []AssetDepreciationOutcome{}}
+	result := &AssetDepreciationRunResult{ThroughMonth: lastCompletedMonth(now), Assets: append([]AssetDepreciationOutcome{}, waiting...)}
 	for taskAt, a := range assets {
 		TaskProgress(taskAt, len(assets))
 		if err := ctx.Err(); err != nil {
@@ -432,11 +497,13 @@ func RunAssetDepreciation(ctx context.Context, tenantID string) (*AssetDepreciat
 		result.MonthsPosted += len(outcome.MonthsPosted)
 		result.MonthsSkipped += len(outcome.Skipped)
 		result.AmountPosted += outcome.AmountPosted
+		result.AppreciationPosted += outcome.AppreciationPosted
 		if len(outcome.MonthsPosted) > 0 || len(outcome.Skipped) > 0 || outcome.Note != "" {
 			result.Assets = append(result.Assets, outcome)
 		}
 	}
 	result.AmountPosted = math.Round(result.AmountPosted*100) / 100
+	result.AppreciationPosted = math.Round(result.AppreciationPosted*100) / 100
 	return result, nil
 }
 
@@ -473,6 +540,7 @@ type AssetDisposal struct {
 	Lines                   []AssetDisposalLine     `json:"lines"`
 	DepreciationFirst       []string                `json:"depreciation_first"`
 	DepreciationSkipped     []AssetDepreciationSkip `json:"depreciation_skipped"`
+	Appreciation            bool                    `json:"appreciation,omitempty"` // 672.4: those months are gains
 	ReceiptAccounts         []AssetReceiptAccount   `json:"receipt_accounts,omitempty"`
 	ReserveReleased         float64                 `json:"reserve_released,omitempty"` // ask 176: Dr 3500 / Cr 3100
 	GSTRate                 float64                 `json:"gst_rate"`                   // 646.15: the tax inside the proceeds
@@ -620,7 +688,13 @@ func PreviewAssetSale(tenantID, assetID string, proceeds float64, receivedInto s
 	accumulated += assetAdjustmentAccumulated(data) // 170.7: impairment and revaluation-down credits to 1410
 	preview := &AssetDisposal{AssetID: assetID, DepreciationFirst: []string{}, DepreciationSkipped: []AssetDepreciationSkip{}}
 	preview.Code, _ = data["code"].(string)
-	if plan, ok := assetDepreciationPlan(data, ""); ok {
+	var gained int64 // 672.4: appreciation due, which adds to the cost and the reserve
+	if plan, ok := assetValuePlan(data, "", time.Now()); ok && plan.moves() {
+		if preview.Appreciation = plan.gains(); preview.Appreciation {
+			if posted, err = loadAssetAppreciationPostings(db.DB, schema, assetID); err != nil {
+				return nil, err
+			}
+		}
 		var unposted []string
 		for i := 1; i <= plan.monthsDue(time.Now()); i++ {
 			if _, done := posted[plan.monthKey(i)]; !done {
@@ -633,7 +707,7 @@ func PreviewAssetSale(tenantID, assetID string, proceeds float64, receivedInto s
 		}
 		for i := 1; i <= plan.monthsDue(time.Now()); i++ {
 			month := plan.monthKey(i)
-			if _, done := posted[month]; done {
+			if _, done := posted[month]; done || (preview.Appreciation && plan.amount(i) <= 0) {
 				continue
 			}
 			if reason, isClosed := closed[month]; isClosed {
@@ -641,10 +715,14 @@ func PreviewAssetSale(tenantID, assetID string, proceeds float64, receivedInto s
 				continue
 			}
 			preview.DepreciationFirst = append(preview.DepreciationFirst, month)
-			accumulated += plan.amount(i)
+			if preview.Appreciation {
+				gained += plan.amount(i)
+			} else {
+				accumulated += plan.amount(i)
+			}
 		}
 	}
-	costPaise := assetCostPaise(data)
+	costPaise := assetCostPaise(data) + gained
 	tax, err := assetSaleGST(db.DB, tenantID, schema, assetID, data, RupeesToPaise(proceeds), sale, false)
 	if err != nil {
 		return nil, err
@@ -658,7 +736,7 @@ func PreviewAssetSale(tenantID, assetID string, proceeds float64, receivedInto s
 	preview.ReceivedInto = receivedInto
 	preview.GainLoss = PaiseToRupees(gainLoss)
 	preview.Lines = assetDisposalLines(schema, receivedInto, debits, credits)
-	if reserve := int64(numFromInterface(data["revaluation_reserve_paise"])); reserve > 0 {
+	if reserve := int64(numFromInterface(data["revaluation_reserve_paise"])) + gained; reserve > 0 {
 		preview.ReserveReleased = PaiseToRupees(reserve)
 		preview.Lines = append(preview.Lines, assetReserveReleaseLines(reserve)...)
 	}
@@ -786,7 +864,7 @@ func DisposeAssetWithGST(tenantID, assetID, disposalType string, proceeds float6
 		AccumulatedDepreciation: PaiseToRupees(accumulated), BookValue: PaiseToRupees(costPaise - accumulated),
 		Proceeds: PaiseToRupees(proceedsPaise), ReceivedInto: receivedInto, GainLoss: PaiseToRupees(gainLoss),
 		Lines: assetDisposalLines(schema, receivedInto, debits, credits), DepreciationFirst: outcome.MonthsPosted, DepreciationSkipped: outcome.Skipped,
-		ReserveReleased: PaiseToRupees(reserveReleased),
+		ReserveReleased: PaiseToRupees(reserveReleased), Appreciation: strField(data, "value_change") == valueGains,
 	}
 	if reserveReleased > 0 {
 		result.Lines = append(result.Lines, assetReserveReleaseLines(reserveReleased)...)

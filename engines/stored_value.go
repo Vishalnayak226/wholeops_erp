@@ -154,6 +154,10 @@ type RegisterCardsResult struct {
 	Masked     []string `json:"masked"`
 }
 
+// maxGeneratedCardLength bounds the number a profile asks for (675.3); printed
+// gift cards carry 8 to 24 characters.
+const maxGeneratedCardLength = 64
+
 // RegisterStoredValueCards creates Inactive cards. A number already known -
 // in any state - is refused (blueprint 7.3: duplicate stored-value numbers
 // are rejected globally).
@@ -173,6 +177,10 @@ func RegisterStoredValueCards(tenantID, user string, req RegisterCardsRequest) (
 	case generated:
 		if req.Generate > 1000 {
 			return nil, &ValidationError{Code: "POSOFF-0431", Message: "generate at most 1,000 cards at a time"}
+		}
+		if p.NumberLength > maxGeneratedCardLength {
+			return nil, &ValidationError{Code: "GLOBAL-0002", SubFor: "Card number length", Message: fmt.Sprintf(
+				"profile %s asks for %d characters, at most %d", p.ID, p.NumberLength, maxGeneratedCardLength)}
 		}
 		for len(numbers) < req.Generate {
 			numbers = append(numbers, generateCardNumber(p))

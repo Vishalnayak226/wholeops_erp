@@ -225,9 +225,7 @@ func SaveWebPushSubscription(tenantID, userID, store, userAgent string, in WebPu
 	if in.LowStock != nil {
 		lowStock = *in.LowStock
 	}
-	if len(userAgent) > 300 {
-		userAgent = userAgent[:300]
-	}
+	userAgent = CutText(userAgent, 300)
 	if _, err := db.DB.Exec(fmt.Sprintf(`
 		INSERT INTO %s.web_push_subscriptions (user_id, endpoint, p256dh, auth, store, alert_approvals, alert_low_stock, user_agent)
 		VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
@@ -404,9 +402,7 @@ func recordWebPushOutcome(schema string, subID int64, sent bool, detail string) 
 		_, _ = db.DB.Exec(fmt.Sprintf(`UPDATE %s.web_push_subscriptions SET last_sent_at = NOW(), failures = 0, last_error = NULL WHERE id = $1`, schema), subID)
 		return
 	}
-	if len(detail) > 300 {
-		detail = detail[:300]
-	}
+	detail = CutText(detail, 300)
 	_, _ = db.DB.Exec(fmt.Sprintf(`UPDATE %s.web_push_subscriptions SET failures = failures + 1, last_error = $2 WHERE id = $1`, schema), subID, detail)
 }
 

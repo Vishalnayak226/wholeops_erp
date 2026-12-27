@@ -49,6 +49,9 @@ func CreateLoadingTask(tenantID, dockDoor, trailerNo, manifestID string, expecte
 	if dockDoor == "" || trailerNo == "" {
 		return "", errors.New("dock_door and trailer_no are required")
 	}
+	if expectedCartonCount < 0 {
+		return "", errors.New("the expected carton count cannot be below 0")
+	}
 	schema, err := db.GetTenantSchema(tenantID)
 	if err != nil {
 		return "", err

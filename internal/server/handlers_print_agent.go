@@ -108,6 +108,7 @@ func handleAgentPrintPayload(w http.ResponseWriter, r *http.Request) {
 		SKUs           []string                       `json:"skus"`
 		Reprint        string                         `json:"reprint_reason"`
 		DataBase64     string                         `json:"data_base64"`
+		DataHeld       bool                           `json:"data_held"` // 678.2: the page keeps the file
 		DocFormat      string                         `json:"doc_format"`
 		SourceDoctype  string                         `json:"source_doctype"`
 		SourceDocID    string                         `json:"source_doc_id"`
@@ -195,6 +196,14 @@ func handleAgentPrintPayload(w http.ResponseWriter, r *http.Request) {
 		}
 
 	case "Document":
+		// 678.2: a file the page already holds is not sent here and back - the
+		// 15 KB of a bill's PDF took up to 2 s on a slow line. The page puts its
+		// own copy in the item (print-agent-flow.js); a page opened before this
+		// still sends the file.
+		if req.DataHeld && req.DataBase64 == "" {
+			payload = engines.BuildPassThroughPayload("", req.DocFormat, printer)
+			break
+		}
 		if req.DataBase64 == "" {
 			writeAPIErrorGeneric(w, r, http.StatusUnprocessableEntity, "Field 'data_base64' is required for a document print")
 			return

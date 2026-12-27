@@ -139,8 +139,6 @@ func DeviceSummary(userAgent string) string {
 		return client
 	}
 	out := client + " on " + platform
-	if len(out) > maxDeviceBytes {
-		out = out[:maxDeviceBytes]
-	}
+	out = CutText(out, maxDeviceBytes)
 	return out
 }

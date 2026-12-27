@@ -198,9 +198,6 @@ func CapitalizeCWIPAssetWithGST(tenantID, assetID, userID string, usefulLifeYear
 	if usefulLifeYears > 0 {
 		data["useful_life_years"] = usefulLifeYears
 	}
-	if life, _ := data["useful_life_years"].(float64); life <= 0 {
-		return nil, &ValidationError{Code: "ASSET-0271", Message: "useful_life_years must be a positive number to capitalise - depreciation cannot be calculated without it"}
-	}
 	claimed, lastBill, err := cwipGST(tx, schema, assetID)
 	if err != nil {
 		return nil, err
@@ -224,7 +221,12 @@ func CapitalizeCWIPAssetWithGST(tenantID, assetID, userID string, usefulLifeYear
 	data["capitalised_paise"] = total
 	data["cost"] = PaiseToRupees(total)
 	data["capitalisation_date"] = date
-	stampAssetDepreciationMethod(tenantID, data, total) // 618.3, 618.4
+	if err := stampAssetDepreciationMethod(tenantID, data, total); err != nil { // 618.3, 618.4, 672.4
+		return nil, err
+	}
+	if err := checkAssetLife(data); err != nil {
+		return nil, err
+	}
 	if err := PostDoubleEntryTx(tx, tenantID, schema, "Asset", assetID,
 		debits, credits, date,
 		fmt.Sprintf("Asset:%s:CWIP-CAPITALIZE", assetID)); err != nil {

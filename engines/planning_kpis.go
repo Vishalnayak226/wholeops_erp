@@ -70,7 +70,7 @@ func PlanningKPIs(tenantID, location string, days int) ([]PlanningKPIRow, error)
 	if location != "" {
 		l := locs.get(location)
 		if l == nil {
-			return nil, fmt.Errorf("no location %q", location)
+			return nil, &ValidationError{Code: "GLOBAL-0002", SubFor: "Location", Message: fmt.Sprintf("%q is not a location", location)}
 		}
 		want, label = l.ID, locRef(l)
 		refs = []string{l.ID}

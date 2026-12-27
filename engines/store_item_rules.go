@@ -79,6 +79,9 @@ func storeStockGate(tenantID, location string, skus []string) error {
 	for _, sku := range skus {
 		var item map[string]interface{}
 		if r, err := ResolveItemBySKU(tenantID, sku); err == nil {
+			if r.Company { // 672.1: the list is of stock, not of what the store uses
+				continue
+			}
 			item = r.Data
 		}
 		if storeListNames(list, sku, item) {

@@ -68,6 +68,7 @@ func ListOwnApprovalDecisions(tenantID, from, to string) ([]OwnApprovalDecision,
 
 func init() {
 	RegisterReport(ReportDefinition{ID: "own-approval-decisions", Label: "Own approval decisions", Category: "Admin",
+		RowTypeKey: "doctype", // 676.1: a role sees the decisions on types it reads
 		Columns: []ReportColumn{
 			{Key: "decided_at", Label: "Decided"}, {Key: "doctype", Label: "Document type"},
 			{Key: "document_id", Label: "Document"}, {Key: "decision", Label: "Decision"},

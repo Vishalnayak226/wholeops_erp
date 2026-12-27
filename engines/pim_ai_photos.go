@@ -547,9 +547,7 @@ func aiPortalDo(ctx context.Context, tenantID, method, rawURL, key string, body 
 		if msg == "" {
 			msg = resp.Status
 		}
-		if len(msg) > 300 {
-			msg = msg[:300]
-		}
+		msg = CutText(msg, 300)
 		return nil, &openRouterError{Status: resp.StatusCode, Message: msg}
 	}
 	return raw, nil

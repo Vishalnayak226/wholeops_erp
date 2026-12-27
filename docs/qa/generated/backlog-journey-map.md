@@ -7,7 +7,7 @@
 > **Generated 2026-09-10.** This page is produced from `docs/micro_checklist.md` open items, `docs/product/erp-build-checklist.md` JRN table, for this source revision.
 > It is not release or tenant assurance. Hand edits are lost on the next run - change the source instead.
 
-BLD-002: the 158 open checklist items reconciled into the business journeys they serve. Acceptance environment for every journey: Chromium at three viewports, en-IN, tenant tiers Small / Mid / Large (BLD-002 §9). Reference configurations: REF-RETAIL-IN (PIM, OMS, CRM) and REF-WAREHOUSE-IN (WMS, procurement, OMS); a journey in neither is deferred until a customer needs it, which is its exclusion rationale. Item IDs are kept as they are in the checklist.
+BLD-002: the 151 open checklist items reconciled into the business journeys they serve. Acceptance environment for every journey: Chromium at three viewports, en-IN, tenant tiers Small / Mid / Large (BLD-002 §9). Reference configurations: REF-RETAIL-IN (PIM, OMS, CRM) and REF-WAREHOUSE-IN (WMS, procurement, OMS); a journey in neither is deferred until a customer needs it, which is its exclusion rationale. Item IDs are kept as they are in the checklist.
 
 | Journey | Reference configuration | Owner | Open | Needs decision | Blocked |
 |---|---|---|---:|---:|---:|
@@ -36,9 +36,9 @@ BLD-002: the 158 open checklist items reconciled into the business journeys they
 | JRN-23 knowledge/implementation | REF-RETAIL-IN, REF-WAREHOUSE-IN | Documentation/implementation; Stage 39/47.15/48.7 | 5 | 0 | 5 |
 | Cross-journey acceptance and audits | - | - | 30 | 1 | 25 |
 | Engineering housekeeping | - | - | 1 | 0 | 1 |
-| Unmapped - place these stages | - | - | 70 | 5 | 30 |
+| Unmapped - place these stages | - | - | 63 | 5 | 30 |
 
-**Unmapped:** Stage 143 (1), Stage 146 (2), Stage 154 (1), Stage 176 (1), Stage 184 (1), Stage 185 (1), Stage 194 (1), Stage 203 (2), Stage 213 (2), Stage 214 (1), Stage 251 (1), Stage 254 (1), Stage 258 (1), Stage 267 (4), Stage 269 (1), Stage 286 (1), Stage 289 (1), Stage 290 (1), Stage 313 (1), Stage 323 (1), Stage 332 (1), Stage 340 (1), Stage 348 (1), Stage 352 (1), Stage 370 (2), Stage 384 (1), Stage 390 (1), Stage 398 (1), Stage 402 (2), Stage 405 (1), Stage 409 (1), Stage 412 (1), Stage 415 (1), Stage 442 (2), Stage 450 (1), Stage 453 (1), Stage 530 (1), Stage 537 (1), Stage 556 (1), Stage 575 (1), Stage 615 (2), Stage 619 (1), Stage 621 (1), Stage 666 (1), Stage 669 (1), Stage 670 (1), Stage 672 (6), Stage 675 (2), Stage 676 (1), Stage 678 (3), Stage 679 (1), Stage 680 (1) - add each to `stageJourney` in `cmd/gendocs/journeys.go`.
+**Unmapped:** Stage 143 (1), Stage 146 (2), Stage 154 (1), Stage 176 (1), Stage 184 (1), Stage 185 (1), Stage 194 (1), Stage 203 (2), Stage 213 (2), Stage 214 (1), Stage 251 (1), Stage 254 (1), Stage 258 (1), Stage 267 (4), Stage 269 (1), Stage 286 (1), Stage 289 (1), Stage 290 (1), Stage 313 (1), Stage 323 (1), Stage 332 (1), Stage 340 (1), Stage 348 (1), Stage 352 (1), Stage 370 (2), Stage 384 (1), Stage 390 (1), Stage 398 (1), Stage 402 (2), Stage 405 (1), Stage 409 (1), Stage 412 (1), Stage 415 (1), Stage 442 (2), Stage 450 (1), Stage 453 (1), Stage 530 (1), Stage 537 (1), Stage 556 (1), Stage 575 (1), Stage 615 (2), Stage 619 (1), Stage 621 (1), Stage 669 (1), Stage 678 (1), Stage 680 (1), Stage 681 (1), Stage 682 (2), Stage 683 (4) - add each to `stageJourney` in `cmd/gendocs/journeys.go`.
 
 ## JRN-01 POS/store
 
@@ -162,22 +162,20 @@ BLD-002: the 158 open checklist items reconciled into the business journeys they
 
 - **409.3** minn's items carry no colour, polish, size or weight, so the tag prints none *(blocked)*
 - **415.2** Set up on app, test, then disassociate
-- **672.1** Company items: their own master and number series
-- **672.2** Company use PO and requisition pick only company items
-- **672.5** Every report, print and export names a company item
-- **672.3** A received company asset goes on the books by itself
 - **323.30** Optimal allocator, only if measured *(blocked)*
 - **146.3.9** Weighing scale at pack *(blocked)*
-- **678.2** A bill prints without sending its PDF to the server and back
-- **678.3** Taking payment and loading items need fewer database reads
+- **681.1** Guide lesson: set up offers, coupons and referral rewards
+- **683.4** Send referral codes by SMS or WhatsApp in three clicks
+- **682.1** Generate coupons takes your own codes too
+- **682.2** Type your own code on one new coupon
+- **683.1** Referral codes page: one customer, one bill or many
+- **683.2** One-click referral code at the till
+- **683.3** Referral code printed on the bill
 - **398.2** Owner: webhook in Razorpay, then one test payment *(blocked)*
 - **556.15** Past GSTR-1 files are compared with the corrected one *(blocked)*
 - **340.9** File GSTR-1 and GSTR-3B through a GSP, and fetch GSTR-2B *(blocked)*
 - **176.7** Finite capacity scheduling *(blocked)*
-- **672.4** Depreciation and appreciation post each month from the item
-- **672.6** Heal: move old Fixed Asset items to Company items
 - **348.3** Optional open-source AI brain *(blocked)*
-- **666.2** Really email ordinary scheduled reports *(decision)*
 - **286.1** Premium print on the LD0801: darker, crisper strokes *(blocked)*
 - **267.5** Device and provider acceptance round *(blocked)*
 - **154.2** Fix: roll held straight, then Printer preset on Jewellery *(blocked)*
@@ -201,17 +199,13 @@ BLD-002: the 158 open checklist items reconciled into the business journeys they
 - **185.3** Razorpay payment links *(blocked)*
 - **384.2** BharatPe live API (BharatPeX) *(blocked)*
 - **332.18** Hops reach the channel
-- **675.1** A button the role may not use does not show
-- **678.1** A long text with a special character no longer loses its audit entry
 - **669.5** New is offered where the save is refused
-- **676.1** Approval reports show only the record types the role reads
 - **267.7** Keep speed while the 267 items land
 - **313.4** Grow the server only where the load test points *(blocked)*
 - **621.4** minn's traffic takes the short road to Bangalore *(decision)*
+- **678.4** The live server gets more memory *(decision)*
 - **370.6** Role Home lists assigned actions; Back restores where you were *(blocked)*
-- **679.1** A short code typed on the page opens its screen
 - **450.3** The release commit names a held ask as held
-- **670.1** Release asks 663, 664 and 669 together, nothing left unpushed
 - **680.1** Release everything open after 0.67.0 once it is done
 - **267.6** One evidence pack for what runs where *(blocked)*
 - **290.2** Point-in-time recovery: archive the write-ahead log *(blocked)*
@@ -223,7 +217,6 @@ BLD-002: the 158 open checklist items reconciled into the business journeys they
 - **453.4** Read production logs and tables without a permission stop
 - **615.4** No hand-written file too big to open
 - **615.5** Maintenance mode at development end
-- **675.2** The rest of the break probe
 - **254.1** Guide presses Sign In itself when Edge filled the saved login
 - **214.1** Guide `journey`: the whole store journey, watched and recorded at human speed
 - **143.3** The same file on minn *(decision)*

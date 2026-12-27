@@ -157,7 +157,7 @@ It also keeps the screen itself, the way an app on a phone does (item 513). The 
 | **OMS** | Home (§9A) · Orders (§9A) · Pending Orders · On hold · Unsent answers (§9A.8) · Channels · Online selling (§9A.17) · Returns, then two groups that each open beside it: **Fulfilment** (Pick (§9A.9) · Pack (§9A.10) · Ship · Make manifest · Manifests · On the way (§9A.11) · Store pickup (§9A.11a)) · **Settlements & freight** (Settlements · Settlement reconciliation (§9A.12) · Carrier claims · Freight invoices (§9A.12a)). OMS's own configuration — channel connectors, SKU mapping, bundles and its lists — is **Setup → OMS → OMS settings** (§9A.13). |
 | **CRM** | Home · Customers · Worklist · Pipeline · Inbox, then three groups: **Marketing** (Segments · Templates · Campaigns · Journeys · Messages · Ready to send) · **Service** (Tickets · Feedback · Service desk · Service Tickets) · **Loyalty** (Customer Points · Tiers · Points Movement · Coupon use · Campaign results · Generate coupons · Coupons · Referrals), then Settings |
 | **Reports** | **Home** (live figures), then one entry per area — Sales, Procurement, Inventory, WMS, OMS, CRM, Finance, Manufacturing, PIM, HR and the rest. Point at an area and its reports open beside it (§9). **Schedules** is last. |
-| **Procurement** | Four groups. One per buying stage: **Plan & source** (Purchase Requisitions · Re-order · RFQ / Quotes · Contracts) · **Orders** (Purchase Order (§6) · Purchase to Store · Service Entry · Product Photos) · **Receiving** (ASN · Gate Entry · **Goods Receipt** · **Purchase Return** (§6.5)); and **Company buying** (Company buying Home · Company requisitions · Company use POs · Company receipts · Company re-order · Company reports) (§6.7, 646.9). Then Vendors · Progress (654.1) |
+| **Procurement** | Four groups. One per buying stage: **Plan & source** (Purchase Requisitions · Re-order · RFQ / Quotes · Contracts) · **Orders** (Purchase Order (§6) · Purchase to Store · Service Entry · Product Photos) · **Receiving** (ASN · Gate Entry · **Goods Receipt** · **Purchase Return** (§6.5)); and **Company buying** (Company buying Home · Company items · Company requisitions · Company use POs · Company receipts · Company re-order · Company reports) (§6.7, 646.9). Then Vendors · Progress (654.1) |
 | **Inventory** | Home (§5.3) · Stock on Hand (§5) · Inventory Ledger (§5.4), then four groups: **Transfers** (Stock Movement (§7) · Allocation · Stock Requests · Requests to Fulfil) (654.2) · **Planning** (Planning · Planning Proposals · Planning Runs · Planning Readiness · Planning Policies · Planning Events · Forecast Overrides) · **Adjust & issue** (Stock Adjustment (§5.5) · MRP Change (§5.6) · Material Issue · Delivery Challans) · **Locations** (Move Stock · Stock Locations · Locations by Store · Locations by Transaction), then Sticker Printing (§7A) |
 | **WMS** | Home · Labour plan · Labour standards · Warehouse Billing, then three groups that each open beside it: **Inbound** (Appointment Calendar · Dock Doors · Yard Board · Trailers · RF Receiving · Putaway · Cross-Dock Plans) · **Storage & Control** (Bin · Bin Conditions · Bin Generator · LPN / Cartons / Pallets · Look up an LPN · Bin Replenishment · Location Movement · Cycle Count · ABC count plan · Count lines · RF Lot & Serial · Holds · Place Hold · Hold Release Requests) · **Outbound** (Waves · Wave / Batch Picking · Mobile Picking · Sortation / Put-Wall · Loading) |
 | **HRM** | Home (expense claim counts) · My Requests · Attendance · Leave · Shift Roster, then three groups: **Payroll** (Payroll · Payroll Export · Tax & Benefits · PF ECR · Form 24Q · Salary arrears · Loans/Advances) · **Onboarding** (New joiner · Onboarding/Offboarding · Accept offer · Login from onboarding) · **Performance** (Appraisals · Calibration · Rating spread · Training), then Grievances · People analytics · Certificates expiring · Expenses |
@@ -171,7 +171,7 @@ A group (**Planning**, **Fulfilment**, **Marketing**, ...) opens beside its row 
 
 ![The sidebar, showing its top-level entries](img/sidebar.png)
 
-**You only see what your role can use.** If a module or a screen isn't in your menu, your role doesn't have access to it — that's the system working, not something missing. Ask your administrator if you need it. **Home** is there for everyone, and **Reports** and the **Knowledge Center** unless your administrator took them out of your role; if you approve documents, your queue is on **Home** ("waiting on you") even when you have no Finance menu. What is inside them follows your role too (617.1, 617.2). Your role may also hold a single screen: you then see Home and that screen, with the lists it picks from ready inside it (617.3). **Reports** lists only the reports built on records your role can read. The **Knowledge Center** lists only the articles about screens you can open, plus the general ones (how a sale works, the glossary, error codes). **Guide** answers from those same reports and articles.
+**You only see what your role can use.** If a module or a screen isn't in your menu, your role doesn't have access to it — that's the system working, not something missing. Ask your administrator if you need it. **Home** is there for everyone, and **Reports** and the **Knowledge Center** unless your administrator took them out of your role; if you approve documents, your queue is on **Home** ("waiting on you") even when you have no Finance menu. What is inside them follows your role too (617.1, 617.2). Your role may also hold a single screen: you then see Home and that screen, with the lists it picks from ready inside it (617.3). **Reports** lists only the reports built on records your role can read. A report that covers many kinds of record, such as the approval history or stale approvals, shows only the rows for the kinds you can read (676.1). The **Knowledge Center** lists only the articles about screens you can open, plus the general ones (how a sale works, the glossary, error codes). **Guide** answers from those same reports and articles.
 
 **Back and Forward.** The browser's **Back** and **Forward** buttons move between the screens you opened, as on any website — Back from **Reports** returns to the screen you came from, it does not close the system. Moving to another page of a list, or searching it, does not add a step, so one Back press is one screen.
 
@@ -346,6 +346,7 @@ A code, number or document opens only if your role can open it from the menu; on
 | Key | Does |
 |---|---|
 | Ctrl+K or / | Search box |
+| PO, PO+ | Open that screen, or a new record |
 | ? | The list of keys and codes |
 | Alt+N | New record on this screen |
 | Alt+1 … Alt+9 | Open favourite 1 to 9 (also from the till) |
@@ -379,6 +380,8 @@ A code, number or document opens only if your role can open it from the menu; on
 The same codes work for every company. A code shows only if your role has the screen.
 
 The sidebar menus show each screen's code in a small grey column left of its name (**GRN** Goods Receipt), so you can learn them as you go.
+
+**Type a code anywhere on the page** and its screen opens, with no Ctrl+K first: `SLH` opens Sales History, `PO+` a new purchase order. It opens a moment after the last letter, or at once with **Enter**. While you are typing in a box, or a dialog is open, letters stay letters. On **POS / Billing** the cursor sits in the scan box after a scan, so click an empty part of the page first; the bill stays on the till. A code with a number (`PO 42`), report numbers and document numbers go in the Ctrl+K box.
 
 Your administrator can switch codes off for the company (**Configuration ▸ Navigation ▸ Short codes**); screens are then found by name, and keys, favourites and report numbers still work.
 
@@ -452,6 +455,7 @@ Your administrator can switch codes off for the company (**Configuration ▸ Nav
 | Buying | `PST` | Purchase to Store |
 | Buying | `SES` | Service Entry |
 | Buying | `CBH` | Company buying Home |
+| Buying | `CIT` | Company items |
 | Buying | `CRQ` | Company requisitions |
 | Buying | `CPO` | Company use POs |
 | Buying | `CGR` | Company receipts |
@@ -728,3 +732,5 @@ Just before a save, the ERP compares a few values with their own history. When o
 - **Journal voucher:** an account you have not used in any of your journals, once you have made five.
 
 Your administrator can switch it off or change how far is far (admin guide B.3.0).
+
+**Numbers a save refuses (675.7).** A percentage such as GST, a discount or a sales incentive must be from 0 to 100. A price, cost, credit limit, pay amount or number of days cannot be below 0. The message names the box, for example *GST Rate must be from 0 to 100*. A CSV import follows the same rule. So does an order line, whichever channel sends the order (675.9), and a wave pick needs a quantity of 1 or more (675.10).

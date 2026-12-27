@@ -414,6 +414,9 @@ const poRoute = () => (poMode === PO_COMPANY_USE ? 'company-purchase-orders' : '
 const poCurList = () => (poMode === PO_COMPANY_USE ? cpoList : poList);
 const poKindFilter = () => (poMode === PO_COMPANY_USE ? { po_kind: PO_COMPANY_USE } : { po_kind__not: PO_COMPANY_USE });
 
+// 672.2: a Company use PO picks company items (their own master), never the items for sale.
+const poBuysForUse = d => (d && d.po_kind) === PO_COMPANY_USE;
+
 async function renderPurchaseOrdersView(container) {
   poMode = '';
   return renderPOScreen(container);
@@ -1008,8 +1011,8 @@ function renderPOComposer(panel) {
 
     <div class="txn-entry" id="po-entry">
       <div class="form-group txn-entry-main">
-        <label class="form-label" for="po-entry-sku">Item name or SKU</label>
-        <input type="text" id="po-entry-sku" class="form-input" autocomplete="off" placeholder="Type an item name to choose its colour, size... or scan / search a SKU">
+        <label class="form-label" for="po-entry-sku">${poBuysForUse(d) ? 'Company item' : 'Item name or SKU'}</label>
+        <input type="text" id="po-entry-sku" class="form-input" autocomplete="off" placeholder="${poBuysForUse(d) ? 'Name or code' : 'Type an item name to choose its colour, size... or scan / search a SKU'}">
       </div>
       <div class="form-group txn-entry-wide pod-dno-group hidden" id="po-entry-dno-group">
         <label class="form-label" for="pod-dno">Design number</label>
@@ -1029,7 +1032,7 @@ function renderPOComposer(panel) {
         <input type="number" id="po-entry-mrp" class="form-input num" min="0" step="1" placeholder="&mdash;">
       </div>
       <button class="btn btn-primary btn-sm" id="po-entry-add" type="button" title="Add to the PO (Enter)">Add</button>
-      <button class="btn btn-outline btn-sm" id="po-entry-upload" type="button" title="Design Number, Combination, Qty, Purchase Price, MRP">Upload lines</button>
+      <button class="btn btn-outline btn-sm" id="po-entry-upload" type="button" title="${poBuysForUse(d) ? 'Code, Qty, Purchase Price' : 'Design Number, Combination, Qty, Purchase Price, MRP'}">Upload lines</button>
     </div>
     <div id="po-entry-error" class="po-line-error hidden"></div>
     <div id="po-entry-attrs" class="po-entry-attrs hidden"></div>
@@ -1118,8 +1121,15 @@ function renderPOComposer(panel) {
   });
   // Stage 130.10 (78.3 a): the date reminders and late receipts are judged by.
   document.getElementById('po-kind')?.addEventListener('change', (e) => {
+    const wasForUse = poBuysForUse(d);
     d.po_kind = e.target.value;
     document.getElementById('po-department-box')?.classList.toggle('hidden', d.po_kind !== PO_COMPANY_USE);
+    // 672.2: the item boxes now pick from the other list.
+    if (wasForUse !== poBuysForUse(d)) {
+      d.entry = newPOEntry();
+      renderPOComposer(panel);
+      document.getElementById('po-kind')?.focus();
+    }
   });
   const deptEl = document.getElementById('po-department'); // 646.4
   if (deptEl) {
@@ -1145,7 +1155,7 @@ function renderPOComposer(panel) {
   if (!d.entry) d.entry = newPOEntry();
   if (poDesign) { poDesign = null; d.entry.text = ''; } // not kept across a re-render
   const skuEl = document.getElementById('po-entry-sku');
-  attachLinkTypeahead(skuEl, 'ItemName', { source: poEntrySearch, groupBy: '_group', onPick: pickPOEntry, noSetupHint: true });
+  attachLinkTypeahead(skuEl, poBuysForUse(d) ? 'CompanyItem' : 'ItemName', { source: poEntrySearch, groupBy: '_group', onPick: pickPOEntry, noSetupHint: true });
   skuEl.value = d.entry.text || d.entry.sku || '';
   skuEl.addEventListener('input', () => {
     d.entry.text = skuEl.value;
@@ -1251,6 +1261,7 @@ window.editPOStore = function(code) {
 // item name, asking its Category, Product Type, HSN and GST once.
 const PO_ENTRY_NAMES = 'Item names - choose colour, size...';
 const PO_ENTRY_ITEMS = 'Items (SKU)';
+const PO_ENTRY_COMPANY = 'Company items';
 async function poEntrySearch(q) {
   if (!q) return null;
   // Only the name / code (and an item's barcode) are matched - "a" finds the
@@ -1260,6 +1271,9 @@ async function poEntrySearch(q) {
     const rows = res && res.ok ? await res.json() : [];
     return Array.isArray(rows) ? rows : [];
   };
+  if (poBuysForUse(poDraft)) { // 672.2: a Company use PO buys company items, nothing else
+    return (await list('CompanyItem', 'name,code&status=Active', 12)).map(doc => ({ ...doc, _group: PO_ENTRY_COMPANY }));
+  }
   const [names, items] = await Promise.all([list('ItemName', 'name,code', 5), list('Item', 'name,code,barcode,parent_product_code,family', 8)]);
   return [...names.map(doc => ({ ...doc, _group: PO_ENTRY_NAMES })), ...items.map(doc => ({ ...doc, _group: PO_ENTRY_ITEMS }))];
 }
@@ -1285,7 +1299,7 @@ async function pickPOEntry(doc) {
       errEl.classList.remove('hidden');
     }
   }
-  if (doc._group === PO_ENTRY_ITEMS) {
+  if (doc._group === PO_ENTRY_ITEMS || poBuysForUse(poDraft)) {
     if (poDesign) leavePODesignMode();
     poDraft.entry.sku = doc.code || doc.id;
     poDraft.entry.text = skuEl.value = doc.name || poDraft.entry.sku;
@@ -1336,7 +1350,8 @@ async function poAgreementPrice(d, line) {
 // (one preview for the lot), else with the price blank to fill in.
 async function uploadPOLines() {
   const pickers = await loadViewModule('/view-pickers.js?v=1');
-  pickers.openLineUpload({ title: 'Upload PO lines', template: 'purchase-order', design: true, prices: true, onRows: async (rows) => {
+  const company = poBuysForUse(poDraft); // 672.2: its codes are company items, which have no design
+  pickers.openLineUpload({ title: 'Upload PO lines', template: 'purchase-order', design: !company, company, prices: true, onRows: async (rows) => {
     const d = poDraft;
     const lines = rows.map(r => ({ sku: r.sku, qty: String(r.qty), rate: Number(r.rate) > 0 ? String(r.rate) : '', mrp: Number(r.mrp) > 0 ? String(r.mrp) : '' }));
     const unpriced = lines.filter(l => !l.rate);
@@ -1418,7 +1433,8 @@ async function addPOEntryLine() {
 // resolvePOEntrySKU returns the code of the item whose SKU or barcode is
 // exactly the typed text, or '' when none is.
 async function resolvePOEntrySKU(text) {
-  const res = await apiFetch(`/api/v1/doc/Item?q=${encodeURIComponent(text)}&q_fields=code,barcode&limit=20`).catch(() => null);
+  const from = poBuysForUse(poDraft) ? ['CompanyItem', 'code'] : ['Item', 'code,barcode'];
+  const res = await apiFetch(`/api/v1/doc/${from[0]}?q=${encodeURIComponent(text)}&q_fields=${from[1]}&limit=20`).catch(() => null);
   const rows = res && res.ok ? await res.json() : [];
   if (!Array.isArray(rows)) return '';
   const same = (v) => String(v || '').toLowerCase() === text.toLowerCase();
@@ -1577,7 +1593,8 @@ function renderPOLines() {
   body.querySelectorAll('[data-po-line]').forEach(tr => {
     const i = Number(tr.getAttribute('data-po-line'));
     const skuInput = tr.querySelector('[data-po-field="sku"]');
-    attachLinkTypeahead(skuInput, 'Item', { filters: { q_fields: 'name,code,barcode,parent_product_code,family' } }); // 147.2: the PO also by name
+    if (poBuysForUse(d)) attachLinkTypeahead(skuInput, 'CompanyItem', { filters: { q_fields: 'name,code' } }); // 672.2
+    else attachLinkTypeahead(skuInput, 'Item', { filters: { q_fields: 'name,code,barcode,parent_product_code,family' } }); // 147.2: the PO also by name
     tr.querySelectorAll('[data-po-field]').forEach(input => {
       const field = input.getAttribute('data-po-field');
       const commit = () => {
@@ -3266,7 +3283,7 @@ async function renderGRNWorkbenchView(container) {
     <div class="txn-bar">
       ${txnPageTitle({ screen: 'grn-screen', title: 'Goods Receipt', page: 'New goods receipt', count: grns.length })}
       ${txnContext()}${txnStockFromTo('Goods Receipt', 'txn-main-only')}
-      ${txnNewButton({ screen: 'grn-screen', label: 'New Goods Receipt' })}
+      ${txnNewButton({ screen: 'grn-screen', label: 'New Goods Receipt', does: 'create GRN' })}
       <div id="grn-totals" class="txn-sum txn-main-only"></div>
       <!-- 410.1: the charges and the vendor's challan and transport open in
            popups from the bar; the head keeps one shape. -->
@@ -3287,7 +3304,7 @@ async function renderGRNWorkbenchView(container) {
       </div>
       <div class="txn-actions txn-main-only">
         <div id="grn-form-error" class="login-error hidden"></div>
-        <button class="btn btn-primary" id="grn-create-btn">Save receipt</button>
+        <button class="btn btn-primary" id="grn-create-btn" data-does="create GRN">Save receipt</button>
       </div>
     </div>
 
@@ -3508,7 +3525,7 @@ async function renderGRNWorkbenchView(container) {
   document.getElementById('grn-location').addEventListener('change', syncGRNStockTo);
   syncGRNStockTo();
   attachLinkTypeahead(document.getElementById('grn-asn'), 'ASN');
-  attachLinkTypeahead(document.getElementById('grn-line-sku'), 'Item');
+  attachReceiptItemPicker('grn-line-sku', grnPOs[0]);
 
   // Stage 42.1.4: the batch row follows whatever SKU is in the line field, so
   // the clerk is asked for a lot number exactly when the item needs one and
@@ -4030,6 +4047,7 @@ function renderGRNPOChips() {
     if (grnPOs.length && grnPOs[0].vendor) vendorEl.value = grnPOs[0].vendor;
     if (grnPOs.length) vendorEl.readOnly = true;
   }
+  attachReceiptItemPicker('grn-line-sku', grnPOs[0]); // 672.5
 }
 
 window.removeGRNPO = function(i) {
@@ -4058,8 +4076,9 @@ async function lookupGRNBarcode(sku) {
 async function findGRNItem(text) {
   const t = String(text || '').trim();
   if (!t) return null;
-  for (const field of ['code', 'name', 'barcode']) {
-    const res = await apiFetch(`/api/v1/doc/Item?${field}=${encodeURIComponent(t)}&limit=2`).catch(() => null);
+  // 672.2: a company item too, asked last - an item for sale wins its code.
+  for (const [doctype, field] of [['Item', 'code'], ['Item', 'name'], ['Item', 'barcode'], ['CompanyItem', 'code'], ['CompanyItem', 'name']]) {
+    const res = await apiFetch(`/api/v1/doc/${doctype}?${field}=${encodeURIComponent(t)}&limit=2`).catch(() => null);
     const rows = res && res.ok ? await res.json().catch(() => null) : null;
     if (Array.isArray(rows) && rows.length === 1) return rows[0];
     if (Array.isArray(rows) && rows.length > 1) return null;
@@ -4375,6 +4394,16 @@ window.removeGRNLine = function(idx) {
 // every line. Caught live while verifying this screen (Playwright triggered
 // exactly this sequence), not a theoretical case.
 let grnPOLoadInFlight = false;
+// attachReceiptItemPicker (672.5): the item box of a receipt or an ASN searches
+// the master its PO buys from - company items on a Company use PO.
+function attachReceiptItemPicker(id, po) {
+  const el = document.getElementById(id), type = poBuysForUse(po) ? 'CompanyItem' : 'Item';
+  if (el.dataset.linkDoctype === type) return; // the same PO read again leaves a search under way alone
+  attachLinkTypeahead(el, type);
+  // Typed while the PO was still loading: search again, in the right master.
+  if (document.activeElement === el && el.value.trim() && !el._nameDisplay?.picked()) el.dispatchEvent(new Event('input', { bubbles: true }));
+}
+
 async function loadGRNItemsFromPO() {
   if (grnPOLoadInFlight) return;
   grnPOLoadInFlight = true;
@@ -4534,7 +4563,7 @@ async function loadGRNItemsFromPOInner() {
     if (await showCustomConfirm(`PO ${poLabel} is received in full${on ? ` on ${on}` : ''}. Open its balance?`, 'Nothing to receive')) window.showPOBalance(poKey);
     return;
   }
-  grnPOs.push({ id: poKey, label: poLabel, vendor: poVendor });
+  grnPOs.push({ id: poKey, label: poLabel, vendor: poVendor, po_kind: po.po_kind });
   grnLoadedASNId = '';
   document.getElementById('grn-po').value = '';
   noteEl.textContent = `Loaded ${added} open line(s) from PO ${poLabel}${closed ? ` (${closed} already fully received)` : ''}. Add another PO of the same vendor, or adjust quantities and invoice rates, then Save receipt.`;
@@ -4564,7 +4593,10 @@ async function loadGRNItemsFromASN() {
   if (!poEl.value && asn.po_id) {
     poEl.value = asn.po_id;
     const po = await fetchGRNSourcePO(asn.po_id);
-    if (po) showGRNPOInBox(po.id || asn.po_id, po.po_number || po.code || asn.po_id);
+    if (po) {
+      showGRNPOInBox(po.id || asn.po_id, po.po_number || po.code || asn.po_id);
+      attachReceiptItemPicker('grn-line-sku', po);
+    }
   }
 
   let items = [];
@@ -4751,7 +4783,7 @@ async function renderASNView(container) {
     </div>
     <div id="asn-lines-list" class="s-53321a"></div>
     <div id="asn-form-error" class="login-error hidden s-5beb8f"></div>
-    <button class="btn btn-primary" id="asn-create-btn">Save ASN</button>
+    <button class="btn btn-primary" id="asn-create-btn" data-does="create ASN">Save ASN</button>
   `;
 
   const listPanel = document.createElement('div');
@@ -4785,13 +4817,16 @@ async function renderASNView(container) {
   // Stage 69: the ASN list is the page; + New ASN opens the form as a page of
   // its own (txn-screen.js, the standard ERP shape).
   container.appendChild(txnPagedSection({ id: 'asn-screen', title: 'Advance Shipment Notices (ASN)', page: 'New ASN',
-    count: asns.length, newLabel: 'New ASN', form: formPanel, list: listPanel }));
+    count: asns.length, newLabel: 'New ASN', does: 'create ASN', form: formPanel, list: listPanel }));
   txnRestorePane('asn-screen');
 
   attachLinkTypeahead(document.getElementById('asn-po'), 'PurchaseOrder', { valueFields: ['po_number', 'code', 'id'] });
   attachLinkTypeahead(document.getElementById('asn-location'), 'Location');
   attachLinkTypeahead(document.getElementById('asn-vendor'), 'Vendor');
-  attachLinkTypeahead(document.getElementById('asn-line-sku'), 'Item');
+  attachReceiptItemPicker('asn-line-sku');
+  document.getElementById('asn-po').addEventListener('change', async e => {
+    attachReceiptItemPicker('asn-line-sku', await fetchGRNSourcePO(e.target.value.trim()));
+  });
   document.getElementById('asn-add-line-btn').addEventListener('click', addASNLine);
   document.getElementById('asn-create-btn').addEventListener('click', createASN);
   renderASNLinesList();
@@ -4917,7 +4952,7 @@ async function renderPurchaseReturnsView(container) {
       out.push(`<button class="action-btn" ${actionAttrs('submitPurchaseReturnForApproval', [r.id])}>Submit for approval</button>`);
     }
     if (r.status === 'Draft' || r.status === 'Rejected') {
-      out.push(`<button class="action-btn" ${actionAttrs('cancelPurchaseReturn', [r.id])}>Cancel</button>`);
+      out.push(`<button class="action-btn" data-does="update PurchaseReturn" ${actionAttrs('cancelPurchaseReturn', [r.id])}>Cancel</button>`);
     }
     // Stage 71: the Return to Vendor print (trade-docs.js).
     if (r.status !== 'Cancelled') {
@@ -4937,11 +4972,11 @@ async function renderPurchaseReturnsView(container) {
     <div class="txn-bar">
       ${txnPageTitle({ screen: 'prt-screen', title: 'Purchase Return', page: 'New purchase return', count: returns.length })}
       ${txnContext()}${txnStockFromTo('Purchase Return', 'txn-main-only')}
-      ${txnNewButton({ screen: 'prt-screen', label: 'New Purchase Return' })}
+      ${txnNewButton({ screen: 'prt-screen', label: 'New Purchase Return', does: 'create PurchaseReturn' })}
       <div id="prt-sum" class="txn-sum txn-main-only"><span>Choose a GRN to see what can be returned.</span></div>
       <div class="txn-actions txn-main-only">
         <div id="prt-form-error" class="login-error hidden"></div>
-        <button class="btn btn-primary" id="prt-save-btn" disabled title="${approvalRequired
+        <button class="btn btn-primary" id="prt-save-btn" data-does="create PurchaseReturn" disabled title="${approvalRequired
           ? 'Returns need approval before they can be posted.'
           : 'Saved as a Draft; nothing moves until you Post it.'}">Save Return</button>
       </div>

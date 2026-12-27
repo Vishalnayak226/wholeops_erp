@@ -30,13 +30,7 @@ func handleHSNSuggest(w http.ResponseWriter, r *http.Request) {
 		writeAPIError(w, r, "GLOBAL-0011", "")
 		return
 	}
-	clip := func(s string) string {
-		s = strings.TrimSpace(s)
-		if len(s) > 300 {
-			s = s[:300]
-		}
-		return s
-	}
+	clip := func(s string) string { return engines.CutText(strings.TrimSpace(s), 300) }
 	q := engines.HSNSuggestQuery{
 		Name:  clip(r.URL.Query().Get("name")),
 		Query: clip(r.URL.Query().Get("q")),

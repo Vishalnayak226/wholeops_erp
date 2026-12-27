@@ -49,6 +49,54 @@ Started as a static, client-side HTML dashboard. Brand/Style data lived in a moc
 > semicolon or colon and at 32 characters, so that part is read whole: "the till bill flows to its paper",
 > not "a refused page never prints tags twice". The Release click stops on a heading that breaks this (576.2).
 
+## 790. "continue" - Buttons follow your role (2026-12-27, ask 675, items 675.1-675.10; internal/server/route_permissions.go, engines/field_number_range.go, public/app.js)
+
+- Items 675.1 to 675.10. This finishes asks 660 and 664.
+- **Buttons follow the role:** since 660.11 the server refuses a step the role has no right for, but the button still showed and answered with a refusal. The server now sends the steps this role is refused, from the same table it refuses by, and the button is not there. The same holds for the new, edit and delete buttons on a module's own screen. A new button that names no step fails a test. An admin sees what they saw before.
+- **My Requests:** most standard roles do not have Create on Leave and Expense Claim, so those two buttons are gone for them. They were refused before. Tick Create in Roles, Set access to give them.
+- **Numbers a save refuses:** a percentage outside 0 to 100, and a price, limit, pay amount or day count below 0, on the form, the API and a CSV import alike. A sales order line below zero is refused on every channel, and a wave pick needs a quantity of 1 or more.
+- **One big number cannot tie up the server:** sort slots, carton suggestions, piece codes, gift card length, an asset's life and a planning event's dates each have a limit, refused before any work starts.
+- **Clear answers:** a delivery update for an unknown booking, a backslash in a report filter and an unknown store said "service down". They now say what is wrong.
+- **Screens ask only for what the role can read,** so a buyer or store keeper no longer meets an error for a panel that is not theirs.
+- **Verified:** a probe sent 6,238 bad request bodies and 34,413 bad report filters to a throwaway copy: no server error and no crash. Accountant, buyer, store keeper, cashier and admin walked in Edge; ready check green (2026-12-27 07:24, all guard tests on a new database).
+- No migration, no new route, no stored data changed.
+
+## 789. "Compnany PO item master is completey diff" - Own master for company items (2026-12-27, ask 672, items 672.1-672.6; engines/company_item.go, engines/asset_appreciation.go, public/view-item-form.js)
+
+- **What changed.** What a business buys to use is no longer picked from the items it sells. **Company items** (Procurement > Company buying) is its own master with its own numbers (`CI00001`). Each is an Asset or Used up. An asset loses value, gains value or stays the same.
+- **Posting.** The receipt puts an asset on the books at once (Dr 1400 / Cr 2100). Each monthly run then posts depreciation (Dr 5310 / Cr 1410) or appreciation (Dr 1400 / Cr 3500, never profit). One that cannot post stays Draft and is tried again.
+- **Everywhere.** About 30 readers of item names (reports, prints, exports, RFQ, ASN, GRN, barcode, HSN, e-way bill) find a company item through the shared lookup; guard `TestEveryReaderNamesACompanyItem`.
+- **Data.** One additive migration (`migrations_stage672_1_company_item.sql`). Old Fixed Asset items stay where they are and keep working until each client runs the `company-items` heal.
+
+## 788. "the shorcut should in browser without search" - Short codes open from anywhere (2026-12-27, ask 679, item 679.1; public/shortcuts.js)
+
+- A screen's short code typed on the page itself opens that screen, with no Ctrl+K first: SLH, PO, or PO+ for a new one. It opens about half a second after the last letter, a little later when a longer code starts the same way (PO, POS), and at once on Enter.
+- Letters typed in a box stay text. Words, numbers, scans, a click, another key, an open dialog or a code the role cannot open never open a screen. PO 42, report numbers and document numbers stay in the Ctrl+K box. Switching codes off for the company switches this off too.
+- Each key is timed by when it was pressed, so a page that freezes between two letters still gets the whole code (a slowed browser missed 4 of 263 codes before that).
+- The ? card, the help article, the user guide and the admin guide say so. Tests: public/shortcuts.test.mjs.
+
+## 787. "next industry standard function" - Scheduled reports really email (2026-12-27, ask 666, item 666.2, approved in ask 677; engines/scheduled_reports.go, engines/outbox_email.go, engines/dashboard.go)
+
+- A scheduled report or a layout dashboard digest saved from this release on emails its file (CSV attached) through the server's mail account; before, a plain schedule only queued a webhook event and its run still said Delivered.
+- A schedule saved before this release keeps quiet until its owner opens it and clicks Save: its run says 'Not emailed: save the schedule to send it' and Reports > Schedules marks the row Not emailed. With no mail account on the server a run says 'Not emailed: mail is not set up on this server'. A webhook still gets the file either way.
+- No migration, route or stored-data change; the mark (email_on) is set on save by ValidateDocument and prepareScheduledReport, so the form, a CSV import and the API all set it. Item 666.2; guides: admin finance and go-live (Scheduled reports), user reports and orders (Schedules).
+
+## 786. "fix all approval" - Approval reports respect roles (2026-12-27, ask 676, item 676.1; engines/report_role_access.go, engines/report_registry.go, engines/report_catalog.go)
+
+- 676.1: **Approval History Report**, **Own approval decisions** and **Stale Approvals** (also a dashboard tile) listed the approvals of every record type to any role that opens Reports. Each now shows a role only the rows for record types it can read, the rule the Approvals list follows since 664.1. Admin and a role with the audit log right (audit.logs) still see every row.
+- The cut sits in the one report run (RunReportContext) that screens, exports, schedules and dashboards share: a report that lists many types names its type column (RowTypeKey). TestRowTypedReportsCutEveryRow keeps such a report off the SQL paging paths; TestApprovalReportsShowOnlyTheTypesARoleReads checks all three reports for a buyer, Admin and the Auditor.
+- Not changed, for the owner: the User Activity Log also covers every record type and opens to every role. POSCart approvals on app go to Store Manager, a role without Read on POSCart, so that decider sees no history in the drawer.
+- No migration, new route or stored-data change. Guides: admin guide B.4b, user guide Reports.
+
+## 785. "sometimes pos is slow as well" - Faster bill printing and search (2026-12-26, ask 678, items 678.1-678.3; engines/text_cut.go, engines/field_permissions.go, public/print-agent-flow.js)
+
+- Read minn's production log and its access log for 22 to 26 Dec, read only. Every error in it was checked: one was a live bug (678.1); the others were already fixed by 610.2, 637.1 and 669.2, or came from our own test runs.
+- 678.1: a long text cut in the middle of a special character made the database refuse the whole audit entry (minn, 23 Dec). All free text is now cut at a whole character, through one shared function, with a guard test.
+- 678.2: the till sent each bill's PDF to the server and got the same PDF back before printing: 0.41 s in the middle, up to 2.0 s. It now keeps the PDF and asks only for the printer and page size.
+- 678.3: every list and search read the role's field rights again for each row. It now reads them once for the page, with a guard test.
+- Checkout's code is unchanged. Of 30 minn bills, 7 took 0.77 to 1.38 s on the server against 0.47 s in the middle. Low server memory is the likely cause, not proven: 678.4 waits for the owner.
+- No migration, new route, setting or stored-data change. No guide step changed: the screens work as before.
+
 ## 784. "make it 0 pending push" - 0.67.0 live on app and minn (2026-12-26, ask 670; 670.1)
 
 - Asked to finish ask 663 and release everything with nothing left unpushed, every step approved, after every session had finished its pending work. Shipped: asks 663, 664, 669, 671, 673, 674 and item 658.2.
@@ -84,11 +132,11 @@ Started as a static, client-side HTML dashboard. Brand/Style data lived in a moc
 
 ## 780. "continue with the read routes" - Reading follows the role too (2026-12-26, ask 664, items 664.1-664.3; internal/server/route_permissions.go, engines/task_inbox_batch.go, public/app.js)
 
-- Items 664.1, 664.2 and 664.3. Until now a signed-in role could read some records its role does not open, by calling the page's address directly. Every read route now asks the shared 2026-12-26 14:38, all 54 guard tests of 660.11 for the right on the record it shows, or has a written reason to be open; a new route that asks for nothing fails TestEveryActionRouteAsksForARight.
+- Items 664.1, 664.2 and 664.3. Until now a signed-in role could read some records its role does not open, by calling the page's address directly. Every read route now asks the shared check of 660.11 for the right on the record it shows, or has a written reason to be open; a new route that asks for nothing fails TestEveryActionRouteAsksForARight.
 - **Approvals:** the list of documents waiting for approval showed every signed-in role its store's pending records with amounts. It now shows a row only to who may read that type, who sent it and who decides it, by the same rule as My work and the Approve step.
 - **API keys:** a key's call skipped the record right. It now does no more than its owner may. The one live key belongs to a Super Admin, so nothing changes for it.
-- **Menus** (default grants; Roles, Set access gives a screen back): Accountant no longer shows Orders, Order Home, Pending, On hold, Unsent, Pick, Channels, Online selling and Sticker Printing; Cashier no longer shows Accounting Periods, Channels, Online selling, ABC count plan, Product Content Home and Media Library; Buyer no longer shows Inventory Ledger and 2026-12-26 14:38, all 54 guard testslists; Store Keeper no longer shows Inventory Ledger; Accounts now shows Sticker Printing. Store Manager and Privacy Approver are unchanged. A bank payment file needs the right to change payment proposals or to post finance entries.
-- **Verified:** the tests above on a migrated scratch database; eight roles walked in Edge, 91 steps, no refusal from this change; ready 2026-12-26 14:38, all 54 guard tests green (2026-12-26 14:38, all 54 guard tests).
+- **Menus** (default grants; Roles, Set access gives a screen back): Accountant no longer shows Orders, Order Home, Pending, On hold, Unsent, Pick, Channels, Online selling and Sticker Printing; Cashier no longer shows Accounting Periods, Channels, Online selling, ABC count plan, Product Content Home and Media Library; Buyer no longer shows Inventory Ledger and checklists; Store Keeper no longer shows Inventory Ledger; Accounts now shows Sticker Printing. Store Manager and Privacy Approver are unchanged. A bank payment file needs the right to change payment proposals or to post finance entries.
+- **Verified:** the tests above on a migrated scratch database; eight roles walked in Edge, 91 steps, no refusal from this change; ready check green (2026-12-26 14:38, all 54 guard tests).
 - No migration, no stored data changed.
 
 ## 779. "Build all open items" - Asset panels show the code (2026-12-26, ask 658, item 658.2; public/view-assets.js)

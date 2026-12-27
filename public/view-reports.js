@@ -407,6 +407,7 @@ async function loadStockColumnPrefs() {
 }
 
 async function saveStockColumnPrefs(prefs) {
+  if (!mayStep('create UserShortcut')) return; // 675.6: they hold until the page is left
   const body = { kind: 'List view', name: 'Stock on Hand columns', target: STOCK_COLUMNS_TARGET, params: JSON.stringify({ cols: prefs.cols }),
     owner: localStorage.getItem('erp_username') || '', status: 'Active' };
   const res = await apiFetch(prefs.id ? `/api/v1/doc/UserShortcut/${encodeURIComponent(prefs.id)}` : '/api/v1/doc/UserShortcut', { method: 'POST', body: JSON.stringify(body) });
@@ -778,7 +779,7 @@ async function renderReportCatalogPanel(panel) {
       </div>
       <button class="btn btn-primary" id="rc-run-btn">Run</button>
       <button class="btn btn-outline" id="rc-columns-btn">Columns</button>
-      <button class="btn btn-outline" id="rc-save-filter-btn">Save Filter</button>
+      <button class="btn btn-outline" id="rc-save-filter-btn" data-does="create ReportFilterPreset">Save Filter</button>
       <button class="btn btn-outline" id="rc-export-btn">Export in Background</button>
     </div>
     <div id="rc-columns-panel" class="hidden s-fdeaf5"></div>
@@ -955,7 +956,7 @@ function renderReportColumnsPanel() {
       ${rows || '<p class="page-subtitle s-116966">This report has no columns.</p>'}
       <div class="s-132391">
         <button class="btn btn-primary rc-sm" id="rc-col-apply">Apply</button>
-        <button class="btn btn-outline rc-sm" id="rc-col-save">Save as Profile&hellip;</button>
+        <button class="btn btn-outline rc-sm" id="rc-col-save" data-does="create ReportColumnProfile">Save as Profile&hellip;</button>
         <button class="btn btn-outline rc-sm" id="rc-col-reset">Reset to default</button>
       </div>
     </div>`;
@@ -1309,6 +1310,8 @@ function scheduleResultHTML(s) {
   if (s.last_result === 'ok') return `<span class="badge badge-success">Delivered</span>${s.last_rows !== undefined ? `<br><small>${escapeHTMLText(String(s.last_rows))} row${s.last_rows === 1 ? '' : 's'}</small>` : ''}`;
   if (s.last_result === 'none') return '<span class="badge badge-secondary">Nothing to send</span>';
   if (s.last_result === 'running') return '<span class="badge badge-secondary">Running</span>';
+  // 666.2: it ran, but its email did not leave (saved before emails went out, or no mail account)
+  if (s.last_result === 'notemailed') return `<span class="badge badge-warning">Not emailed</span><br><small>${escapeHTMLText(s.last_error || '')}</small>`;
   if (s.last_result === 'error') return `<span class="badge badge-danger">Failed</span><br><small>${escapeHTMLText(s.last_error || '')}</small>`;
   return '<span class="s-5872de">Not run yet</span>';
 }
@@ -1316,6 +1319,7 @@ function scheduleResultHTML(s) {
 function scheduleRecipientsHTML(s) {
   const parts = [];
   if (s.recipient_count > 0) parts.push(`${s.recipient_count} email${s.recipient_count === 1 ? '' : 's'}<br><small>${escapeHTMLText(s.recipients.join(', '))}</small>`);
+  if (s.not_emailed) parts.push('<span class="badge badge-warning">Not emailed</span><br><small>Save it to send</small>'); // 666.2
   if (s.webhook_host) parts.push(`<small>Webhook: ${escapeHTMLText(s.webhook_host)}</small>`);
   return parts.length ? parts.join('<br>') : '<span class="s-5872de">None set</span>';
 }

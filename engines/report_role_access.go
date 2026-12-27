@@ -185,6 +185,27 @@ func (a ReportAccess) readsType(t string) bool {
 	return a.reads[t] || (reportLedgerTypes[t] && a.documents[a.moduleOf[t]])
 }
 
+// filterReportRowsByType (676.1) keeps the rows of a report that lists many
+// record types (RowTypeKey) whose type the role reads - the rule the Approvals
+// list follows (664.1). A full-access role, and a holder of the audit log
+// right who reads the Audit trail of every record, see every row.
+func filterReportRowsByType(tenantID, role, key string, rows []map[string]interface{}) ([]map[string]interface{}, error) {
+	if HasFullAccess(role) || RoleOwnsRight(tenantID, role, "audit.logs") {
+		return rows, nil
+	}
+	access, err := ReportAccessFor(tenantID, role)
+	if err != nil {
+		return nil, err
+	}
+	kept := make([]map[string]interface{}, 0, len(rows))
+	for _, row := range rows {
+		if t, _ := row[key].(string); t != "" && access.readsType(t) {
+			kept = append(kept, row)
+		}
+	}
+	return kept, nil
+}
+
 // reportCarriesRight: the reports reportRightAllows gates by a right.
 func reportCarriesRight(def ReportDefinition) bool {
 	return reportNeedsAuditRight(def) || def.ModuleKey == "finance"

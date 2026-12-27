@@ -51,14 +51,15 @@ export async function runAssetExtra(action, asset, ctx) {
     const r = await apiFetch(`/api/v1/assets/${encodeURIComponent(asset.id)}/cwip`);
     const cwip = r && r.ok ? await r.json() : {};
     const collected = cwip.collected || 0;
+    const held = ['Gains value', 'Stays the same'].includes(asset.value_change); // 672.4: it has no life
     openPanel(`Capitalise: ${asset.code || asset.id}`,
       `<div class="form-group s-50435f"><div class="form-label">Collected</div><b>${money(collected)}</b></div>` +
-      field('cwip-life', 'Life (yrs)', `<input type="number" id="cwip-life" class="form-input" value="${Number(asset.useful_life_years) || ''}">`) +
+      (held ? '' : field('cwip-life', 'Life (yrs)', `<input type="number" id="cwip-life" class="form-input" value="${Number(asset.useful_life_years) || ''}">`)) +
       field('cwip-date', 'From', `<input type="date" id="cwip-date" class="form-input" value="${localISODate(new Date())}">`) +
       assetGSTFields({ ...asset, gst_amount: cwip.gst, itc_date: cwip.gst_date }), async () => {
         const out = await send('/api/v1/assets/cwip/capitalize', { asset_id: asset.id, ...assetGSTBody(),
-          useful_life_years: parseFloat(document.getElementById('cwip-life').value) || 0, date: document.getElementById('cwip-date').value });
-        if (out) { showToast('Capitalised. Depreciation starts from that date.', { variant: 'success' }); reload(); }
+          useful_life_years: parseFloat(document.getElementById('cwip-life')?.value) || 0, date: document.getElementById('cwip-date').value });
+        if (out) { showToast(held ? 'Capitalised.' : 'Capitalised. Depreciation starts from that date.', { variant: 'success' }); reload(); }
       });
   } else if (action === 'adjust') {
     openPanel(`Adjust: ${asset.code || asset.id}`,
@@ -117,7 +118,7 @@ export async function renderLeaseSection(container) {
     ${field('ls-pay', 'Payment a month', '<input type="number" id="ls-pay" class="form-input">')}
     ${field('ls-rate', 'Rate % a year', '<input type="number" id="ls-rate" class="form-input">')}
     ${field('ls-timing', 'Paid', '<select id="ls-timing" class="form-input"><option>Arrears</option><option>Advance</option></select>')}
-    <button class="btn btn-primary" id="ls-save" type="button">Save</button>
+    <button class="btn btn-primary" id="ls-save" data-does="create Lease" type="button">Save</button>
   </div><div id="ls-error" class="login-error hidden s-4c0544"></div>`;
 
   const list = document.createElement('div');
@@ -133,7 +134,7 @@ export async function renderLeaseSection(container) {
   </tbody></table>`;
 
   const extra = '<button class="btn btn-outline" type="button" id="ls-run">Post due</button>';
-  container.appendChild(txnPagedSection({ id: 'lease-screen', title: 'Leases', page: 'New lease', count: leases.length, newLabel: 'New Lease', form, list, extra }));
+  container.appendChild(txnPagedSection({ id: 'lease-screen', title: 'Leases', page: 'New lease', count: leases.length, newLabel: 'New Lease', does: 'create Lease', form, list, extra }));
   txnRestorePane('lease-screen');
 
   const syncType = () => {

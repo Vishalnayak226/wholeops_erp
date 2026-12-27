@@ -76,13 +76,7 @@ func RecordDocumentPrint(tenantID, printedBy string, p DocumentPrint) error {
 	if p.Copies < 1 {
 		p.Copies = 1
 	}
-	clip := func(s string, n int) string {
-		s = strings.TrimSpace(s)
-		if len(s) > n {
-			return s[:n]
-		}
-		return s
-	}
+	clip := func(s string, n int) string { return CutText(strings.TrimSpace(s), n) }
 	_, err = db.DB.Exec(fmt.Sprintf(`
 		INSERT INTO %s.print_job_log
 		  (job_type, document_ref, os_printer_name, copies, printed_by, status, txn, doctype, doc_id, doc_number, doc_title, store, print_action, reprint_reason,

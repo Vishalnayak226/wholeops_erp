@@ -115,7 +115,7 @@ func handleUpdateSettings(w http.ResponseWriter, r *http.Request) {
 		// 47.18.3: the audit line names what changed, so a retention hold (a
 		// setting at 0) is on record as such, not as "1 setting".
 		if len(value) > 60 {
-			value = value[:60] + "..."
+			value = engines.CutText(value, 60) + "..."
 		}
 		changed = append(changed, key+"="+value)
 	}

@@ -91,7 +91,7 @@ func ValidateScheduledItemChangeDocument(tenantID string, payload map[string]int
 	if field != schedChangeAttribute && attr != "" {
 		return schedFail("Attribute", "leave Attribute empty unless the field is attribute")
 	}
-	if _, err := ResolveItemBySKU(tenantID, strField(payload, "item")); err != nil {
+	if _, err := ResolveCatalogueItem(tenantID, strField(payload, "item")); err != nil {
 		return schedFail("Item", "item %q was not found", strField(payload, "item"))
 	}
 	val := strings.TrimSpace(fmt.Sprint(payload["new_value"]))
@@ -210,15 +210,12 @@ func ApplyDueItemChanges(tenantID, today string) (applied, failed int, err error
 }
 
 func truncateText(s string, n int) string {
-	if len(s) <= n {
-		return s
-	}
-	return s[:n]
+	return CutText(s, n)
 }
 
 // applyOneItemChange writes the change through the normal update path.
 func applyOneItemChange(tenantID string, c map[string]interface{}) error {
-	item, err := ResolveItemBySKU(tenantID, strField(c, "item"))
+	item, err := ResolveCatalogueItem(tenantID, strField(c, "item"))
 	if err != nil {
 		return fmt.Errorf("item %q was not found", strField(c, "item"))
 	}

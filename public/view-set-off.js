@@ -36,7 +36,7 @@ async function openSetOffSuggestions() {
   if (!out) return;
   const list = out.suggestions || [];
   const rows = list.length ? list.map((s, i) => `<tr><td>${soParty(s.customer_name, s.customer_id)}</td><td>${soParty(s.vendor_name, s.vendor_id)}</td>
-      <td>${escapeHTMLText(s.basis)} ${escapeHTMLText(s.tax_id)}</td><td><button type="button" class="btn btn-outline btn-sm" data-so-pair="${i}">Pair</button></td></tr>`).join('')
+      <td>${escapeHTMLText(s.basis)} ${escapeHTMLText(s.tax_id)}</td><td><button type="button" class="btn btn-outline btn-sm" data-does="create PartyPair" data-so-pair="${i}">Pair</button></td></tr>`).join('')
     : '<tr><td colspan="4" class="s-306094">No matches</td></tr>';
   const overlay = soDialog('so-suggest', 'Suggested pairs', `<table><thead><tr><th>Customer</th><th>Vendor</th><th>Matched on</th><th></th></tr></thead><tbody>${rows}</tbody></table>`);
   overlay.querySelectorAll('[data-so-pair]').forEach(btn => btn.addEventListener('click', async () => {

@@ -42,6 +42,7 @@ function lsSet(k, v) {
 // The key list "?" shows, the Help article mirrors and the guide documents.
 export const SHORTCUT_KEYS = [
   ['Anywhere', [[`${MOD}+K`, 'Search box: screens, codes, reports, documents'], ['/', 'Search box (when you are not typing)'],
+    ['PO, PO+', 'Open that screen, or a new record'],
     ['?', 'These keys and codes'], ['Alt+N', 'New record on this screen'], ['Alt+1 … 9', 'Open favourite 1 to 9'],
     ['Esc', 'Close a dialog, menu or this list']]],
   ['Lists', [['↑ ↓', 'Move between rows'], ['Enter', 'Open the row'], ['Space', 'Tick the row']]],
@@ -760,7 +761,63 @@ function nextField(from, scope) {
 // Outside any field that is a document to open (D: scan to open).
 let scanBuf = '', scanLast = 0;
 
+// 679.1: a code typed on the page itself, outside any box, opens its screen:
+// SLH, or PO+ for a new one. It opens a moment after the last letter (longer
+// when a longer code starts the same way: PO, POS), or at once on Enter. A word,
+// a number or a scan stops being a code at its first wrong key, and stays
+// stopped until the keys rest, so its last letters never open a screen.
+const CODE_REST = 1500, CODE_WAIT = 500, CODE_WAIT_LONGER = 850;
+function codeTyper({ starts, isOpen, longer, open }) {
+  const DEAD = '-';
+  let buf = '', last = 0, timer = 0;
+  const stop = () => { clearTimeout(timer); timer = 0; buf = ''; };
+  const openIn = ms => {
+    clearTimeout(timer);
+    timer = setTimeout(() => { const code = buf; stop(); open(code); }, ms);
+  };
+  // True when the key was used up here.
+  function key(k, now) {
+    if (k === 'Shift' && timer) openIn(CODE_WAIT_LONGER); // the + may be next
+    if (k === 'Shift' || k === 'CapsLock') return false;
+    const code = timer ? buf : '';
+    clearTimeout(timer);
+    timer = 0;
+    if (code && (k === 'Enter' || k === '+')) { stop(); return open(k === '+' ? `${code}+` : code); }
+    if (k.length !== 1) { buf = ''; return false; }
+    if (now - last > CODE_REST) buf = '';
+    last = now;
+    buf = buf !== DEAD && /[a-z]/i.test(k) && starts(buf + k.toUpperCase()) ? buf + k.toUpperCase() : DEAD;
+    if (buf !== DEAD && isOpen(buf)) openIn(longer(buf) ? CODE_WAIT_LONGER : CODE_WAIT);
+    return false;
+  }
+  return { key, stop };
+}
+// Boxes that take letters; a ticked box or a pressed button keeps the focus but takes none.
+const takesText = t => typing(t) && !(t.tagName === 'INPUT' && /^(checkbox|radio|button|submit|reset|file|range|color|image)$/.test(t.type));
+// A dialog, drawer or studio is over the page: its keys are its own.
+function pageCovered() {
+  if (openDialog() || keysOpen()) return true;
+  if ([...document.querySelectorAll('[aria-modal="true"]')].some(d => shown(d) && !d.closest('.modal-overlay:not(.open)'))) return true;
+  const top = document.elementFromPoint(innerWidth / 2, innerHeight / 2);
+  return !!top && top !== document.body && top !== document.documentElement && !document.getElementById('app-root')?.contains(top);
+}
+const openByCode = c => !!c && codesOn() && codeOpen(c);
+const typedCode = codeTyper({
+  starts: s => codes.some(c => c.code.startsWith(s)),
+  isOpen: s => openByCode(codeFor(s)),
+  longer: s => codes.some(c => c.code.length > s.length && c.code.startsWith(s) && openByCode(c)),
+  open: text => {
+    const go = !takesText(document.activeElement) && !pageCovered() && commandEntries(text)[0];
+    if (go) go.run();
+    return !!go;
+  },
+});
+window.addEventListener('pointerdown', typedCode.stop, true);
+
 function onKey(e) {
+  if (e.defaultPrevented || e.isComposing || e.repeat || e.ctrlKey || e.metaKey || e.altKey || takesText(e.target)) typedCode.stop();
+  // The time it was pressed, not handled: a slow page hands over late what was typed in one go.
+  else if (typedCode.key(e.key || '', e.timeStamp)) { e.preventDefault(); scanBuf = ''; return; }
   if (e.defaultPrevented || e.isComposing) return;
   const t = e.target;
   const ctrl = e.ctrlKey || e.metaKey;
@@ -866,8 +923,8 @@ function openKeys() {
   const on = codesOn();
   const visibleCodes = on ? codes.filter(codeOpen) : [];
   const areas = [...new Set(visibleCodes.map(c => c.area))];
-  // Off: drop the typed-code rows (PO, PO+, PO 42), keep report and document numbers.
-  const codeKeys = new Set(['PO', 'PO+', 'PO 42']);
+  // Off: drop the typed-code rows (PO, PO+, PO 42, here or in the search box), keep report and document numbers.
+  const codeKeys = new Set(['PO, PO+', 'PO', 'PO+', 'PO 42']);
   const keyGroups = on ? SHORTCUT_KEYS : SHORTCUT_KEYS.map(([area, rows]) => [area, rows.filter(([key]) => !codeKeys.has(key))
     .map(([key, what]) => [key, what.replace('screens, codes,', 'screens,').replace('keys and codes', 'keys')])]);
   box.innerHTML = `<div class="sc-keys-panel">
@@ -983,6 +1040,7 @@ function placeStar() {
   const star = document.createElement('button');
   star.type = 'button';
   star.className = `sc-star${on ? ' on' : ''}`;
+  star.dataset.does = 'create UserShortcut'; // 675.6
   star.dataset.dest = destKey(d); // the kept star must be this screen's (its click is bound to d)
   star.textContent = on ? '★' : '☆';
   star.title = on ? 'Remove from favourites' : 'Add to favourites';
@@ -1193,8 +1251,8 @@ async function placeViews(fresh = false) {
     + (current ? '<option value="@all">All records</option>' : '')
     + views.filter(v => v !== current).map(v => `<option value="${esc(v.id)}">${esc(v.name)}</option>`).join('')
     + shared.filter(s => s !== current).map(s => `<option value="s:${esc(s.id)}">${esc(sharedName(s))}</option>`).join('')
-    + (q && !current ? '<option value="@save">Save this search as a view…</option>' : '')
-    + (q && !current && manager ? `<optgroup label="Save this search for">${['', ...roles].map(r => `<option value="@share:${esc(r)}">${esc(r || 'Everyone')}</option>`).join('')}</optgroup>` : '')
+    + (q && !current && window.mayStep('create UserShortcut') ? '<option value="@save">Save this search as a view…</option>' : '')
+    + (q && !current && manager && window.mayStep('create ReportColumnProfile') ? `<optgroup label="Save this search for">${['', ...roles].map(r => `<option value="@share:${esc(r)}">${esc(r || 'Everyone')}</option>`).join('')}</optgroup>` : '')
     + (current && (!currentShared || manager) ? '<option value="@delete">Delete this view</option>' : '');
   // 162.5: the same select is already there (the 300 ms after-render pass and the
   // immediate one both land here) - leave the DOM alone.

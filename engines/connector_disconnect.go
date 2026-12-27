@@ -143,7 +143,7 @@ func deregisterShopifyWebhooks(ctx context.Context, tenantID, channel string) (d
 	}
 	notRemoved := func(reason string) string {
 		if len(reason) > 200 { // a provider's answer, bounded for the screen and the audit row
-			reason = reason[:200] + "..."
+			reason = CutText(reason, 200) + "..."
 		}
 		return fmt.Sprintf("Shopify's webhooks were not removed (%s) - remove them in the Shopify admin (Settings > Notifications > Webhooks); until then each one is refused, as the secret is gone", reason)
 	}

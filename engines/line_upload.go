@@ -28,6 +28,7 @@ type ResolvedLineCode struct {
 	Found        bool   `json:"found"`
 	Design       string `json:"design,omitempty"`
 	DesignNumber string `json:"design_number,omitempty"`
+	Company      bool   `json:"company,omitempty"` // a company item (672.2): only a Company use PO takes it
 }
 
 // lostZeroCodes is what an all-digit code may have been before Excel dropped
@@ -85,7 +86,8 @@ func ResolveLineCodes(tenantID string, codes []string) ([]ResolvedLineCode, erro
 	if len(clean) > 0 {
 		rows, err := db.DB.Query(fmt.Sprintf(`
 			SELECT i.id, COALESCE(NULLIF(i.data->>'code', ''), i.id), COALESCE(i.data->>'barcode', ''), COALESCE(i.data->>'name', ''),
-			       COALESCE(f.id, f.ref, ''), COALESCE(NULLIF(f.data->>'design_number', ''), NULLIF(f.data->>'code', ''), f.ref, '')
+			       COALESCE(f.id, f.ref, ''), COALESCE(NULLIF(f.data->>'design_number', ''), NULLIF(f.data->>'code', ''), f.ref, ''),
+			       i.doctype <> 'Item'
 			  FROM %[1]s.documents i
 			  LEFT JOIN LATERAL (
 			       SELECT r.ref, d.id, d.data
@@ -94,18 +96,20 @@ func ResolveLineCodes(tenantID string, codes []string) ([]ResolvedLineCode, erro
 			              AND (d.id = r.ref OR d.data->>'code' = r.ref)
 			        ORDER BY (d.id = r.ref) DESC NULLS LAST
 			        LIMIT 1) f ON true
-			 WHERE i.doctype = 'Item' AND i.deleted_at IS NULL
-			   AND (i.id = ANY($1) OR i.data->>'code' = ANY($1) OR i.data->>'barcode' = ANY($1))`, schema), pq.Array(clean))
+			 WHERE i.doctype IN ('Item', $2) AND i.deleted_at IS NULL
+			   AND (i.id = ANY($1) OR i.data->>'code' = ANY($1) OR i.data->>'barcode' = ANY($1))
+			 ORDER BY i.doctype <> 'Item'`, schema), pq.Array(clean), CompanyItemDoctype)
 		if err != nil {
 			return nil, err
 		}
 		defer rows.Close()
 		for rows.Next() {
 			var id, code, barcode, name, design, designNo string
-			if err := rows.Scan(&id, &code, &barcode, &name, &design, &designNo); err != nil {
+			var company bool
+			if err := rows.Scan(&id, &code, &barcode, &name, &design, &designNo, &company); err != nil {
 				return nil, err
 			}
-			r := ResolvedLineCode{SKU: code, Name: name, Found: true, Design: design, DesignNumber: designNo}
+			r := ResolvedLineCode{SKU: code, Name: name, Found: true, Design: design, DesignNumber: designNo, Company: company}
 			for _, k := range []string{id, code, barcode} {
 				if k != "" {
 					if _, taken := found[k]; !taken {

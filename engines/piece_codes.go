@@ -59,9 +59,18 @@ func PieceCodesOn(tenantID, sku, locationCode string) bool {
 	return ItemRules(tenantID, resolved.Data).PieceCodes
 }
 
+// maxPieceCodesAtOnce is the most codes one receipt line may draw (675.3).
+// Each code is a step of the series, so a mistyped quantity would keep the
+// receipt running for hours.
+const maxPieceCodesAtOnce = 10000
+
 // MintPieceCodes draws n codes from the PieceCode series. Used by the receipt
 // and by the handheld's "mint" button.
 func MintPieceCodes(tenantID string, n int) ([]string, error) {
+	if n > maxPieceCodesAtOnce {
+		return nil, &ValidationError{Code: "GLOBAL-0002", SubFor: "Quantity", Message: fmt.Sprintf(
+			"%d pieces need a code each, at most %d at a time - check the quantity or split the line", n, maxPieceCodesAtOnce)}
+	}
 	out := make([]string, 0, n)
 	for i := 0; i < n; i++ {
 		code, err := GenerateSequence(tenantID, PieceCodeSeries, "", "")
@@ -264,7 +273,7 @@ func grnPiecesView(tenantID string, g *stepGRN) *GRNPieces {
 		if !PieceCodesOn(tenantID, sku, loc) {
 			continue
 		}
-		item, _, _ := fetchDocData(tenantID, "Item", sku)
+		item, _, _ := fetchItemData(tenantID, sku)
 		v.Lines = append(v.Lines, GRNPieceLine{
 			LineNo: grnLineNo(l), SKU: sku, ItemName: strField(item, "name"),
 			Pieces: int(grnStepAccepted(l) + 0.5), Codes: pieceLineCodes(l),

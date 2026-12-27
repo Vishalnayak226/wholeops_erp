@@ -82,7 +82,7 @@ async function renderStockAgeSection(container, helpers) {
         `<tr><td class="s-355794">${copyableCell(r.id, r.id)}</td><td>${esc(r.location)}</td><td>${esc(r.rule_ref)}</td>
           <td>${esc(r.age_band)}${r.age_source ? `<div class="s-428d6b">${esc(r.age_source)}</div>` : ''}</td>
           <td>${esc(r.due_date)}</td><td class="num">${esc(r.days_left)}</td>
-          <td><button class="action-btn" data-sai="${esc(r.id)}">Decide</button></td></tr>`).join('')}</tbody></table></div>`);
+          <td><button class="action-btn" data-does="stock-age-inspections" data-sai="${esc(r.id)}">Decide</button></td></tr>`).join('')}</tbody></table></div>`);
     sec.querySelectorAll('[data-sai]').forEach(b => b.addEventListener('click', () => decide(helpers, rows.find(x => x.id === b.dataset.sai), draw)));
   };
   await draw();

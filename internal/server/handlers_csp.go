@@ -8,6 +8,7 @@ import (
 	"log"
 	"net/http"
 	"strings"
+	"wholeops_erp/engines"
 )
 
 const maxCSPReportBytes = 16 * 1024
@@ -74,9 +75,7 @@ func decodeCSPViolations(body []byte) []cspViolation {
 
 func safeCSPToken(value string) string {
 	value = strings.ToLower(strings.TrimSpace(value))
-	if len(value) > 80 {
-		value = value[:80]
-	}
+	value = engines.CutText(value, 80)
 	var out strings.Builder
 	for _, r := range value {
 		if (r >= 'a' && r <= 'z') || (r >= '0' && r <= '9') || r == '-' || r == '_' || r == ' ' {

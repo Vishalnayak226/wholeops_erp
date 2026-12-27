@@ -31,6 +31,11 @@ type SortSlotInfo struct {
 	Status            string `json:"status"`
 }
 
+// maxSortSlots is the most slots one sort station may have (675.3): far above
+// any real wall, and low enough that one mistyped number cannot fill the
+// client's database.
+const maxSortSlots = 1000
+
 // ProvisionSortSlots (42.4.3) creates any missing SortSlot rows 1..numSlots
 // for a station - idempotent, so re-running after raising a station's
 // num_slots only adds the new ones. This is the one place SortSlot
@@ -39,6 +44,9 @@ type SortSlotInfo struct {
 func ProvisionSortSlots(tenantID, station string, numSlots int, userID string) (int, error) {
 	if station == "" || numSlots <= 0 {
 		return 0, errors.New("station and a positive num_slots are required")
+	}
+	if numSlots > maxSortSlots {
+		return 0, &ValidationError{Code: "GLOBAL-0002", SubFor: "Slots", Message: fmt.Sprintf("a station can have at most %d slots", maxSortSlots)}
 	}
 	schema, err := db.GetTenantSchema(tenantID)
 	if err != nil {

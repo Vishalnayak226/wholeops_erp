@@ -228,6 +228,8 @@ func handleMyPermissions(w http.ResponseWriter, r *http.Request) {
 		"capabilities": access.Rights,
 		"own_screen":   madeOnOwnScreen,
 		"access":       access,
+		// 675.1: the steps this role is refused, so their buttons do not show.
+		"refused": refusedSteps(tenantID, role, func(doctype, action string) bool { return slices.Contains(mine[action], doctype) }),
 	})
 }
 

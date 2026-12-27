@@ -113,9 +113,7 @@ func xlsxSheetName(name string, i int) string {
 	for _, bad := range []string{"/", "\\", "?", "*", "[", "]", ":"} {
 		name = strings.ReplaceAll(name, bad, "-")
 	}
-	if len(name) > 31 {
-		name = name[:31]
-	}
+	name = CutText(name, 31)
 	return name
 }
 

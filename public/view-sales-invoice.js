@@ -55,7 +55,7 @@ export async function renderSalesInvoiceEntry(container, onDone) {
     <div class="s-918f5b"><input class="form-input s-3521b3" data-si="add" aria-label="Add an item" placeholder="Add by Design, Combination ID or barcode" autocomplete="off"><input class="form-input s-a5d7a0" data-si="free" aria-label="Add a line by description" placeholder="Add a line by description" autocomplete="off"></div>
     <div data-si="totals" class="s-140432"></div>
     <div class="login-error hidden s-56f435" data-si="error"></div>
-    <div class="s-1b0f49"><button type="button" class="btn btn-primary" data-si="save">Save as draft</button></div>`;
+    <div class="s-1b0f49"><button type="button" class="btn btn-primary" data-si="save" data-does="create SalesInvoice">Save as draft</button></div>`;
   container.appendChild(panel);
   const q = (k) => panel.querySelector(`[data-si="${k}"]`);
   const v = (id) => panel.querySelector(id).value.trim();

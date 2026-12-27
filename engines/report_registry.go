@@ -109,6 +109,12 @@ type ReportDefinition struct {
 	// every one to see or run it (report_role_access.go). Empty = its module
 	// decides. A catalog report fills it from its document sources.
 	ReadTypes []string `json:"-"`
+	// RowTypeKey (676.1) is the row field naming each row's record type, for a
+	// report that lists many types (the approval history, stale approvals): a
+	// role sees only the rows of types it reads (filterReportRowsByType). Not
+	// with RunPage or EachRow, which page or total in SQL
+	// (TestRowTypedReportsCutEveryRow).
+	RowTypeKey string `json:"-"`
 }
 
 // ReportEachRowFunc reads every row of a report once, handing each to fn.
@@ -598,6 +604,11 @@ func RunReportContext(ctx context.Context, tenantID, reportID, role, userID stri
 	}
 	if storeKey != "" && d.RunPage == nil {
 		rows = filterReportRowsByStore(rows, storeKey, storeAccess)
+	}
+	if d.RowTypeKey != "" {
+		if rows, err = filterReportRowsByType(tenantID, role, d.RowTypeKey, rows); err != nil {
+			return nil, nil, false, err
+		}
 	}
 	if reportID != "report-performance" {
 		ranRows := len(rows)

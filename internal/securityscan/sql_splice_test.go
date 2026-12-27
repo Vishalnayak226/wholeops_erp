@@ -21,7 +21,7 @@ var reviewedSQLSplices = map[string]struct {
 }{
 	"engines/approval_reminders.go":                {1, "step.stamp is approval_reminded_at or approval_escalated_at, from the loop's own table"},
 	"engines/approval_send_back.go":                {1, "the approval action constant ApprovalSentBack; the schema is the checked tenant schema"},
-	"engines/asset_depreciation.go":                {2, "the account constant assetAccAccumulated (1410)"},
+	"engines/asset_depreciation.go":                {1, "the account constant assetAccAccumulated (1410)"},
 	"engines/budgeting.go":                         {1, "amountField is total_amount or invoice_amount, literals at both callers"},
 	"engines/connector_disconnect.go":              {1, "k is one of the job's payload keys, a list in code"},
 	"engines/credit_control.go":                    {2, "the constants AcceptanceRejected and HoldCredit"},

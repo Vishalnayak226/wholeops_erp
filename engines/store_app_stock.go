@@ -669,9 +669,7 @@ func StoreAppRequestLabels(tenantID, userID, username, store string, lines []Sto
 	by := firstNonEmpty(username, userID)
 	id := "LBL-" + store + "-" + strings.ToUpper(strconv.FormatInt(time.Now().UnixMilli(), 36))
 	note = strings.TrimSpace(note)
-	if len(note) > 200 {
-		note = note[:200]
-	}
+	note = CutText(note, 200)
 	data, _ := json.Marshal(map[string]interface{}{
 		"code": id, "location": store, "requested_by": by, "items": items, "line_count": len(items), "note": note, "status": "Requested",
 	})

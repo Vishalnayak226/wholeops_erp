@@ -55,7 +55,7 @@ func init() {
 }
 
 func printItemName(tenantID, sku string) string {
-	if item, _, err := fetchDocData(tenantID, "Item", sku); err == nil && item != nil {
+	if item, _, err := fetchItemData(tenantID, sku); err == nil && item != nil {
 		return firstNonEmpty(strField(item, "name"), strField(item, "item_name"))
 	}
 	return ""

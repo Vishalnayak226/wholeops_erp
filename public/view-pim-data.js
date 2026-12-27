@@ -96,8 +96,8 @@ async function renderFeeds(container) {
     <label>Format<select class="form-select" id="pf-fmt"><option value="csv">CSV</option><option value="xlsx">XLSX</option></select></label>
     <label>Goes to<select class="form-select" id="pf-dest"><option>Download</option><option>Email</option></select></label>
     <label>Email to<input class="form-input" id="pf-mail"></label>
-    <div><button type="button" class="btn btn-primary" id="pf-save">Save</button></div><div id="pf-err" class="login-error hidden"></div></div>`);
-  container.appendChild(txnPagedSection({ id: 'pim-feeds', title: 'Feeds', page: 'New feed', count: feeds.length, newLabel: 'New Feed', form, list, heading: 'h2' }));
+    <div><button type="button" class="btn btn-primary" id="pf-save" data-does="create PIMFeed">Save</button></div><div id="pf-err" class="login-error hidden"></div></div>`);
+  container.appendChild(txnPagedSection({ id: 'pim-feeds', title: 'Feeds', page: 'New feed', count: feeds.length, newLabel: 'New Feed', does: 'create PIMFeed', form, list, heading: 'h2' }));
   txnRestorePane('pim-feeds');
 
   form.querySelector('#pf-save').addEventListener('click', async (e) => {

@@ -40,6 +40,11 @@ func ConfirmWavePickLine(tenantID, waveID, lineKey string, qty int, user string)
 	if waveID == "" || lineKey == "" {
 		return &ValidationError{Code: "WMS-1311", Message: "say which wave and which line was picked"}
 	}
+	// 675.10: the first confirmation is the one kept, so a pick of nothing would close the
+	// line with no stock picked and no way to pick it again.
+	if err := checkScanQty(qty, ""); err != nil {
+		return &ValidationError{Code: "GLOBAL-0002", Message: err.Error()}
+	}
 	schema, err := db.GetTenantSchema(tenantID)
 	if err != nil {
 		return err

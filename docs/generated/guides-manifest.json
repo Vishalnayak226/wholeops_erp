@@ -2,7 +2,7 @@
   "schema_version": 1,
   "generator": "cmd/gendocs",
   "generator_version": "stage48-v1",
-  "release": "0.67.0",
+  "release": "0.68.0",
   "scope": "repository registries; not deployed-release or tenant assurance",
   "schema": "source registries",
   "tenant": "none",
@@ -49,7 +49,7 @@
     },
     {
       "path": "docs/guides/error-codes.md",
-      "sha256": "0f3f5ba6b2ddbdd04cb65fa6f764b7683c3327d9034fa64b5d010f210843cb4a",
+      "sha256": "4c6778b348ba501e7e54354875410f971d8a7db96b0d59aa8ec92fde36e7a152",
       "sources": [
         "cmd/gendocs/*.go",
         "engines/*.go",
@@ -88,7 +88,7 @@
     },
     {
       "path": "docs/kb/reference/release-notes.md",
-      "sha256": "e521ef7eea092c02f701ed0e9f901b2b7591cc20537e50bb97877d0668d22cc6",
+      "sha256": "7d39a31040f1571a9f09708524d6a1b9c4041e14c42c28e18278f48c215aa8f9",
       "sources": [
         "cmd/gendocs/*.go",
         "engines/*.go",
@@ -179,7 +179,7 @@
     },
     {
       "path": "docs/kb/troubleshooting/error-code-reference-2.md",
-      "sha256": "a8ee2d9fb0144bf0c92140ba9b52a54cce788ed98c55e3ad5d2bc0cc324de2f7",
+      "sha256": "da98f0c79ece95bd325a47d0ba72a441705a9eb918ba9c98e0c16ed0800f216e",
       "sources": [
         "cmd/gendocs/*.go",
         "engines/*.go",
@@ -192,7 +192,7 @@
     },
     {
       "path": "docs/kb/troubleshooting/error-code-reference-3.md",
-      "sha256": "2f75776830362b7619f92979b998c86016cf65fdc68820f424979597c2c544e9",
+      "sha256": "a9224c85ebcd410b5385127598bd5f1dfa5303ec65904f6572e682261beca9b5",
       "sources": [
         "cmd/gendocs/*.go",
         "engines/*.go",
@@ -205,7 +205,20 @@
     },
     {
       "path": "docs/kb/troubleshooting/error-code-reference-4.md",
-      "sha256": "695a7bc5ac9465ffb2f911c04f9b1eeed5b570b58706e2d485b306df6dc8e1f8",
+      "sha256": "f8210ee57c28da02466a742915328b4f0e2617ae7c2e13e2f357b97c4236365c",
+      "sources": [
+        "cmd/gendocs/*.go",
+        "engines/*.go",
+        "internal/server/*.go",
+        "docs/project_ledger.md",
+        "docs/governance/generation.json",
+        "docs/data/registry-snapshot.json",
+        "docs/data/business-definitions.json"
+      ]
+    },
+    {
+      "path": "docs/kb/troubleshooting/error-code-reference-5.md",
+      "sha256": "f8ca33cd6107007085947f95cc6f19f7d071580092d9e9e1f584a2e5a2e1ecac",
       "sources": [
         "cmd/gendocs/*.go",
         "engines/*.go",
@@ -218,7 +231,7 @@
     },
     {
       "path": "docs/kb/troubleshooting/error-code-reference.md",
-      "sha256": "0c4c0449684b13a516a2e7dcb6056df264f70d30870d755fa5f829438fe90746",
+      "sha256": "d2e6aa501e5beac7f3a73781c727e43dce2efe5f5b2fd658c91b8ff93033e7b9",
       "sources": [
         "cmd/gendocs/*.go",
         "engines/*.go",
@@ -244,7 +257,7 @@
     },
     {
       "path": "docs/qa/generated/backlog-journey-map.md",
-      "sha256": "ad5317cca3090b2e99b2aa1ada0b920466f41de107c2242859798b32a433c448",
+      "sha256": "63619229cf9f2a8ef487136742c7f3e965b51fb0696478819fd3ecaaf8b2c4c8",
       "sources": [
         "cmd/gendocs/*.go",
         "engines/*.go",
@@ -257,7 +270,7 @@
     },
     {
       "path": "docs/qa/generated/page-inventory.md",
-      "sha256": "11b396a6db665c0d338a636d58a4d62854635f165e3227e2c50cd1cb2666957d",
+      "sha256": "a285fff5b8ec3f2bb68a750d19ae993cf59b2cfd2cadd18b8eb6b7c5d5b55e20",
       "sources": [
         "cmd/gendocs/*.go",
         "engines/*.go",
@@ -270,7 +283,7 @@
     },
     {
       "path": "docs/qa/generated/security-assurance-statement.md",
-      "sha256": "360553f780a76b339c06e120569405835decd5b342d779510a98bbd60ff7a5b3",
+      "sha256": "3fa023cba41b37f6ca7ff89705959bf9c5631cb7d83bce2f3cb1996e2492783d",
       "sources": [
         "cmd/gendocs/*.go",
         "engines/*.go",
@@ -283,7 +296,7 @@
     },
     {
       "path": "docs/qa/generated/security-scorecard.md",
-      "sha256": "96baf97ab27eb4ca527d7f01364708f5537440bb209583c7a1510089cb6bb8ce",
+      "sha256": "b4d43622f078e5087c087649ff18e63adcf7410704692675b25e656af28a0872",
       "sources": [
         "cmd/gendocs/*.go",
         "engines/*.go",

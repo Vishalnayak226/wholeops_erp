@@ -186,11 +186,7 @@ func attemptReason(err error) string {
 	if err == nil {
 		return ""
 	}
-	s := err.Error()
-	if len(s) > 300 {
-		s = s[:300]
-	}
-	return s
+	return CutText(err.Error(), 300)
 }
 
 // AIPhotoUnknown is a design's or item's photo whose call was cut off: it

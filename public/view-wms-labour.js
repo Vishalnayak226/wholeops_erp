@@ -229,8 +229,8 @@ async function loadBillingReview(panel) {
       <tbody>${b.storage.map(s => `<tr><td>${esc(s.rate_code)}${s.item ? muted(esc(s.item)) : ''}</td><td>${esc(s.location_code)}</td><td class="num">${s.snapshot_days} / ${s.period_days}</td>
         <td class="s-11fcdc">${esc(s.explanation)}</td><td class="num">${esc(num(s.total_amount))}</td></tr>`).join('')}</tbody></table></div>`}
     <div class="s-1ff3a4">
-      <button class="btn btn-outline" id="bl-capture" type="button" ${b.storage.length ? '' : 'disabled'}>Capture storage charges for the period</button>
-      <button class="btn btn-primary" id="bl-invoice" type="button" ${b.not_invoiced_total > 0 ? '' : 'disabled'}>Raise invoice for ${esc(num(b.not_invoiced_total))}</button>
+      <button class="btn btn-outline" data-does="wms/billing/storage/capture" id="bl-capture" type="button" ${b.storage.length ? '' : 'disabled'}>Capture storage charges for the period</button>
+      <button class="btn btn-primary" data-does="wms/billing/invoices" id="bl-invoice" type="button" ${b.not_invoiced_total > 0 ? '' : 'disabled'}>Raise invoice for ${esc(num(b.not_invoiced_total))}</button>
     </div>`;
   el.querySelector('#bl-capture').addEventListener('click', async () => {
     if (!await showCustomConfirm(`Capture the storage charges for ${owner}, ${start} to ${end}? Each rate is captured once for this period.`, 'Capture storage')) return;

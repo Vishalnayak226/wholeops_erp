@@ -76,8 +76,8 @@ func TestExportFreezeStopsDigestsScheduledReportsAndTheirWebhooks(t *testing.T) 
 	}
 	report["next_run_date"] = "2026-01-01"
 	runScheduledReport(ctx, schema, tenantID, "SR-FREEZE-170", "", report)
-	if report["last_run_status"] != "Delivered" {
-		t.Errorf("after unfreezing: last_run_status = %v, want Delivered", report["last_run_status"])
+	if report["last_run_status"] != scheduleOldRunStatus { // saved before emails went out (666.2)
+		t.Errorf("after unfreezing: last_run_status = %v, want %q", report["last_run_status"], scheduleOldRunStatus)
 	}
 	if n := outbox("report.scheduled_delivery", "schedule_id", "SR-FREEZE-170"); n != 1 {
 		t.Errorf("after unfreezing: %d deliveries queued, want 1", n)

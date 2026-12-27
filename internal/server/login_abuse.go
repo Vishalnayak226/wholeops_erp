@@ -70,14 +70,8 @@ var loginAbuse = struct {
 const loginNameMax = 100
 
 func loginNameKey(tenantID, username string) string {
-	name := strings.TrimSpace(username)
-	if len(name) > loginNameMax {
-		name = name[:loginNameMax]
-	}
-	name = strings.ToLower(name)
-	if len(name) > loginNameMax {
-		name = name[:loginNameMax] // lower-casing can lengthen a few letters
-	}
+	name := strings.ToLower(engines.CutText(strings.TrimSpace(username), loginNameMax))
+	name = engines.CutText(name, loginNameMax) // lower-casing can lengthen a few letters
 	return tenantID + "\x00" + name
 }
 

@@ -158,15 +158,33 @@ func dispatchOutboxEmailEvent(tenantID, eventName string, payload map[string]int
 			Body:       fmt.Sprintf("The scheduled feed %s is attached (%v lines).", pimString(payload["export_template"]), payload["line_count"]),
 			AttachName: pimString(payload["export_template"]) + ".csv", AttachType: "text/csv", Attach: []byte(pimString(payload["csv"]))}
 	case "report.scheduled_delivery":
-		// 666.1: an alert is really mailed. A plain schedule is not (666.2).
-		alert, isAlert := alertEmail(payload)
-		if !isAlert {
+		// 666.1: an alert is really mailed; 666.2: so is a plain schedule
+		// saved since (scheduleMailPlan).
+		mail, isMail := alertEmail(payload)
+		if !isMail {
+			mail, isMail = scheduledReportEmail(payload)
+		}
+		if !isMail {
 			return false, "", ""
 		}
 		if GetSettingBool(tenantID, SettingFreezeExports) {
 			return true, EmailNotSent, "exports are paused for this business"
 		}
-		m = alert
+		m = mail
+	case "dashboard.digest_delivery":
+		// 666.2: a dashboard's digest saved since is really mailed. A custom
+		// dashboard's digest mails itself (dashboard_digest_html.go) and never
+		// carries the mail mark.
+		if on, _ := payload[scheduleMailField].(bool); !on {
+			return false, "", ""
+		}
+		if GetSettingBool(tenantID, SettingFreezeExports) {
+			return true, EmailNotSent, "exports are paused for this business"
+		}
+		name := firstNonEmpty(pimString(payload["dashboard_name"]), "Dashboard")
+		m = OutboxEmail{To: pimString(payload["recipient_email"]), Subject: "Dashboard: " + name,
+			Body:       fmt.Sprintf("%s: %v rows, attached.", name, payload["row_count"]),
+			AttachName: "dashboard.csv", AttachType: "text/csv", Attach: []byte(pimString(payload["csv"]))}
 	default:
 		return false, "", ""
 	}

@@ -65,8 +65,8 @@ async function renderAssetsView(container) {
         <label class="form-label" for="asset-acquisition-date">Acquisition Date</label>
         <input type="date" id="asset-acquisition-date" class="form-input">
       </div>
-      <button class="btn btn-outline" id="asset-create-btn">Save draft</button>
-      <button class="btn btn-primary" id="asset-create-cap-btn">Create and capitalise</button>
+      <button class="btn btn-outline" id="asset-create-btn" data-does="create Asset">Save draft</button>
+      <button class="btn btn-primary" id="asset-create-cap-btn" data-does="create Asset">Create and capitalise</button>
     </div>
     <div id="asset-form-error" class="login-error hidden s-4c0544"></div>
   `;
@@ -109,7 +109,7 @@ async function renderAssetsView(container) {
     ? '<button class="btn btn-outline" type="button" data-asset-run-depreciation="1">Run depreciation</button>' : '';
   const tagButton = assets.some(a => !a.tag_no && isLiveAsset(a)) ? '<button class="btn btn-outline" type="button" data-asset-print-tags="1">Print new tags</button>' : '';
   container.appendChild(txnPagedSection({ id: 'asset-screen', title: 'Fixed Assets', page: 'New asset', count: assets.length,
-    newLabel: 'New Asset', form: formPanel, list: listPanel, extra: tagButton + runButton }));
+    newLabel: 'New Asset', does: 'create Asset', form: formPanel, list: listPanel, extra: tagButton + runButton }));
   txnRestorePane('asset-screen');
   attachSuggestList(formPanel.querySelector('#asset-category'), [...new Set(assets.map(a => a.category).filter(Boolean))].sort()); // 294.1
   const runBtn = document.querySelector('#asset-screen [data-asset-run-depreciation]');
@@ -215,20 +215,27 @@ export {
 // Stage 57.8, 646.15: the life depreciation needs and the asset's GST, then
 // the exact entry before it posts.
 async function capitalizeAsset(assetId, usefulLifeYears, asset = {}) {
+  // 672.4: its company item says whether it loses value, gains it or keeps it.
+  const now = await apiFetch(`/api/v1/assets/${encodeURIComponent(assetId)}/lifecycle`);
+  const known = now && now.ok ? ((await now.json().catch(() => ({}))).asset || {}) : {};
+  const held = assetHoldsValue(known);
   const panel = openAssetActionPanel(`Capitalise: ${asset.code || assetId}`, `
-    <div class="form-group s-50435f">
+    ${held ? '' : `<div class="form-group s-50435f">
       <label class="form-label" for="asset-cap-life">Life (yrs)<span class="required">*</span></label>
-      <input type="number" id="asset-cap-life" class="form-input s-21b277" min="0" value="${Number(usefulLifeYears) || 5}">
-    </div>
+      <input type="number" id="asset-cap-life" class="form-input s-21b277" min="0" value="${Number(usefulLifeYears) || Number(known.useful_life_years) || 5}">
+    </div>`}
     ${assetExtras.assetGSTFields(asset)}
   `, async () => {
-    const life = Number(document.getElementById('asset-cap-life').value);
-    if (!(life > 0)) { assetActionError('Enter the life in years, for example 5.'); return; }
+    const life = held ? 0 : Number(document.getElementById('asset-cap-life').value);
+    if (!held && !(life > 0)) { assetActionError('Enter the life in years, for example 5.'); return; }
     const gst = assetExtras.assetGSTBody();
     if (await postAssetCapitalise(assetId, asset, life, gst)) renderView('assets');
   });
-  panel.querySelector('#asset-cap-life').focus();
+  panel.querySelector(held ? 'input, select' : '#asset-cap-life')?.focus();
 }
+
+// assetHoldsValue: no life and no depreciation (672.4).
+const assetHoldsValue = a => a.value_change === 'Gains value' || a.value_change === 'Stays the same';
 
 // postAssetCapitalise confirms and posts. true once it is capitalised.
 async function postAssetCapitalise(assetId, asset, life, gst) {
@@ -242,6 +249,10 @@ async function postAssetCapitalise(assetId, asset, life, gst) {
   const pre = cost > 0 ? await apiFetch(`/api/v1/assets/${encodeURIComponent(assetId)}/lifecycle?cost=${cost}`) : null;
   if (pre && pre.ok) plan = ((await pre.json().catch(() => ({}))).depreciation) || {};
   const from = asset.capitalisation_date || 'today';
+  const monthly = plan.method === 'Stays the same' ? 'Its value stays the same: nothing posts monthly.'
+    : plan.method === 'Appreciation'
+      ? `Appreciation: ${plan.appreciation_rate}% a year, ${assetMoney(plan.monthly_amount)} in month 1 - posted monthly, Dr 1400 Fixed Assets / Cr 3500 Revaluation Reserve.`
+      : '';
   const how = plan.method === 'Low value'
     ? `low value, all ${fmt(cost)} in the month of ${from}`
     : plan.method === 'WDV'
@@ -251,7 +262,7 @@ async function postAssetCapitalise(assetId, asset, life, gst) {
     ? `\nGST ${fmt(gst.gst_amount)} is in the cost. No credit is claimed.`
     : `\nGST ${fmt(gst.gst_amount)} is claimed as credit, 1500 GST Input Credit. It is not in the cost.`;
   if (cost > 0 && !await showCustomConfirm(
-    `Capitalise ${asset.code || assetId}?\n\nPosts: Dr 1400 Fixed Assets ${fmt(cost)} / Cr ${asset.source_issue ? '1450 Capital Work in Progress' : '2100 GRN Suspense'} ${fmt(base)}${cost > base ? ` and GST ${fmt(gst.gst_amount)}` : ''}.${gstText}\nDepreciation: ${how} - posted monthly, Dr 5310 Depreciation Expense / Cr 1410 Accumulated Depreciation.`,
+    `Capitalise ${asset.code || assetId}?\n\nPosts: Dr 1400 Fixed Assets ${fmt(cost)} / Cr ${asset.source_issue ? '1450 Capital Work in Progress' : '2100 GRN Suspense'} ${fmt(base)}${cost > base ? ` and GST ${fmt(gst.gst_amount)}` : ''}.${gstText}\n${monthly || `Depreciation: ${how} - posted monthly, Dr 5310 Depreciation Expense / Cr 1410 Accumulated Depreciation.`}`,
     'Capitalise asset')) return false;
   const res = await apiFetch('/api/v1/assets/capitalize', {
     method: 'POST',
@@ -399,10 +410,11 @@ async function promptDisposeAsset(assetId, asset = {}) {
     if (!pres.ok) { assetActionError(await getErrorMessage(pres, 'Could not work out the disposal.')); return; }
     const p = await pres.json();
     const lines = (p.lines || []).map(l => `${l.debit ? 'Dr' : 'Cr'} ${l.account_code} ${l.account_name || ''} ${assetMoney(l.debit || l.credit)}`).join('\n');
+    const change = p.appreciation ? 'Appreciation' : 'Depreciation';
     const first = (p.depreciation_first || []).length
-      ? `\nDepreciation posted first: ${p.depreciation_first.length} month(s), ${p.depreciation_first[0]} to ${p.depreciation_first[p.depreciation_first.length - 1]}.` : '';
+      ? `\n${change} posted first: ${p.depreciation_first.length} month(s), ${p.depreciation_first[0]} to ${p.depreciation_first[p.depreciation_first.length - 1]}.` : '';
     const skipped = (p.depreciation_skipped || []).length
-      ? `\nNot posted (closed period): ${p.depreciation_skipped.map(s => s.month).join(', ')} - that depreciation becomes part of the ${p.gain_loss >= 0 ? 'gain' : 'loss'}.` : '';
+      ? `\nNot posted (closed period): ${p.depreciation_skipped.map(s => s.month).join(', ')} - that ${change.toLowerCase()} becomes part of the ${p.gain_loss >= 0 ? 'gain' : 'loss'}.` : '';
     if (!await showCustomConfirm(
       `Dispose of ${p.code || assetId}? This cannot be undone.${first}${skipped}\n\nBook value ${assetMoney(p.book_value)}, proceeds ${assetMoney(p.proceeds)}${assetSaleGSTText(p)}: ${assetGainLossText(p.gain_loss)}.\n\nPosts:\n${lines}`,
       'Dispose asset')) return;
@@ -439,7 +451,7 @@ async function promptDisposeAsset(assetId, asset = {}) {
     const p = await pres.json();
     if (mine !== asked) return;
     const due = (base.depreciation_first || []).length;
-    status.textContent = `Book value ${assetMoney(base.book_value)} (cost ${assetMoney(base.cost)} less depreciation ${assetMoney(base.accumulated_depreciation)}`
+    status.textContent = `Book value ${assetMoney(base.book_value)} (${base.appreciation ? 'cost with its gain' : 'cost'} ${assetMoney(base.cost)}${base.appreciation && !base.accumulated_depreciation ? '' : ` less depreciation ${assetMoney(base.accumulated_depreciation)}`}`
       + `${due ? `, including ${due} month(s) still to post` : ''}). Proceeds ${assetMoney(proceeds)}${assetSaleGSTText(p)}: ${assetGainLossText(p.gain_loss)}.`;
   };
   ['asset-dispose-proceeds', 'asset-dispose-gst', 'asset-dispose-gstin', 'asset-dispose-state', 'asset-dispose-invoice']
@@ -475,6 +487,7 @@ async function runAssetDepreciation() {
   if (!await showCustomConfirm(
     'Post depreciation for every capitalised asset, for each month that has ended and is not posted yet?\n\n'
     + 'Each month posts Dr 5310 Depreciation Expense / Cr 1410 Accumulated Depreciation, dated at its month-end. '
+    + 'An asset that gains value posts Dr 1400 Fixed Assets / Cr 3500 Revaluation Reserve instead. '
     + 'A month inside a closed accounting period is skipped and posts once that period is reopened. '
     + 'Running it again never posts a month twice.',
     'Run depreciation')) return;
@@ -484,10 +497,10 @@ async function runAssetDepreciation() {
   const r = await res.json();
   const box = document.createElement('div');
   const line = text => { const d = document.createElement('div'); d.textContent = text; box.appendChild(d); return d; };
-  line(`Through ${r.through_month}: ${r.months_posted} month(s) posted, ${assetMoney(r.amount_posted)} in all, across ${r.assets_checked} capitalised asset(s).`);
+  line(`Through ${r.through_month}: ${r.months_posted} month(s) posted, ${assetMoney(r.amount_posted)} depreciation${r.appreciation_posted ? ` and ${assetMoney(r.appreciation_posted)} appreciation` : ''}, across ${r.assets_checked} capitalised asset(s).`);
   (r.assets || []).forEach(a => {
     const parts = [];
-    if (a.months_posted.length) parts.push(`${a.months_posted.length} month(s) posted (${assetMoney(a.amount_posted)})`);
+    if (a.months_posted.length) parts.push(`${a.months_posted.length} month(s) posted (${a.appreciation_posted ? `${assetMoney(a.appreciation_posted)} appreciation` : assetMoney(a.amount_posted)})`);
     a.months_skipped.forEach(s => parts.push(`${s.month} not posted: ${s.reason}`));
     if (a.note) parts.push(a.note);
     line(`${a.code || a.asset_id}: ${parts.join('; ')}`).style.marginTop = '6px';
@@ -517,20 +530,22 @@ async function toggleAssetLifecycle(assetId) {
   const acq = lc.acquisition || {};
   const dep = lc.depreciation || {};
   const adjusted = lc.schedule.some(s => s.adjustment); // ask 176: impairment / revaluation by year
+  const held = assetHoldsValue(a), gains = a.value_change === 'Gains value'; // 672.4
+  const change = gains ? 'Appreciation' : 'Depreciation';
   cell.innerHTML = `
     <div class="s-914395">
       <div><b>Source:</b> ${escapeHTMLText(acq.source || '')}${acq.item_code ? ` (item ${escapeHTMLText(acq.item_code)})` : ''}${acq.gst_amount ? ` &middot; GST ${assetMoney(acq.gst_amount)} ${escapeHTMLText(acq.itc || '')}` : ''}
         ${acq.acquisition_date ? ` &middot; acquired ${escapeHTMLText(acq.acquisition_date)}` : ''}
-        &middot; cost ${fmt(a.cost)} &middot; useful life ${a.useful_life_years || 'not set'} yr
+        &middot; cost ${fmt(a.cost)} ${held ? `&middot; ${escapeHTMLText(a.value_change.toLowerCase())}` : `&middot; useful life ${a.useful_life_years || 'not set'} yr`}
         ${a.capitalisation_date ? ` &middot; capitalised ${escapeHTMLText(a.capitalisation_date)}` : ''}
         ${acq.disposal_type ? ` &middot; disposed (${escapeHTMLText(acq.disposal_type)})` : ''}
         ${acq.disposal_proceeds != null ? ` on ${escapeHTMLText(acq.disposal_date || '')}: proceeds ${assetMoney(acq.disposal_proceeds)} into ${escapeHTMLText(acq.disposal_received_into || '')}${acq.disposal_gst ? `, GST ${assetMoney(acq.disposal_gst)}` : ''}${acq.disposal_invoice_no ? `, invoice ${escapeHTMLText(acq.disposal_invoice_no)}` : ''}, book value ${assetMoney(acq.disposal_book_value)}, ${escapeHTMLText(assetGainLossText(acq.disposal_gain_loss))}` : ''}${acq.disposal_reserve_released ? ` &middot; reserve ${assetMoney(acq.disposal_reserve_released)} to retained earnings` : ''}</div>
-      ${lc.schedule.length ? `<table><thead><tr><th>Year</th><th>From</th><th>To</th><th>Opening</th>${adjusted ? '<th>Adjusted</th>' : ''}<th>Depreciation</th><th>Posted</th><th>To come</th><th>Closing</th></tr></thead><tbody>
-        ${lc.schedule.map(s => `<tr class="${s.current ? 'u-fw7' : ''}"><td>${s.year}${s.current ? ' (now)' : ''}</td><td>${escapeHTMLText(s.from)}</td><td>${escapeHTMLText(s.to)}</td><td>${assetMoney(s.opening)}</td>${adjusted ? `<td>${s.adjustment ? assetMoney(s.adjustment) : ''}</td>` : ''}<td>${assetMoney(s.depreciation)}</td><td>${assetMoney(s.posted)}${s.months_posted ? ` (${s.months_posted} of ${s.months} mo)` : ''}</td><td>${assetMoney(s.to_come)}</td><td>${assetMoney(s.closing)}</td></tr>`).join('')}
-        </tbody></table>` : '<div class="s-5872de">No schedule until a useful life is set.</div>'}
-      ${dep.total_months ? `<div><b>Depreciation:</b> ${dep.method === 'Low value' ? `low value, all ${assetMoney(dep.monthly_amount)} in its first month` : dep.method === 'WDV' ? `written down value, ${dep.wdv_rate}% a year, ${assetMoney(dep.monthly_amount)} in month 1, over ${dep.total_months} months` : `${assetMoney(dep.monthly_amount)} a month for ${dep.total_months} months`} &middot; ${dep.months_posted} month(s) posted, ${assetMoney(dep.posted)}${a.status === 'Capitalised' ? ` &middot; ${dep.months_due} month(s) ended so far, ${assetMoney(dep.due)} due` : ''}</div>` : ''}
-      ${(dep.postings || []).length ? `<details><summary>Depreciation posted (${dep.postings.length} month${dep.postings.length === 1 ? '' : 's'})</summary>
-        <table><thead><tr><th>Month</th><th>Dr 5310 / Cr 1410</th><th>Dated</th><th>Posted by</th></tr></thead><tbody>
+      ${lc.schedule.length ? `<table><thead><tr><th>Year</th><th>From</th><th>To</th><th>Opening</th>${adjusted ? '<th>Adjusted</th>' : ''}<th>${change}</th><th>Posted</th><th>To come</th><th>Closing</th></tr></thead><tbody>
+        ${lc.schedule.map(s => `<tr class="${s.current ? 'u-fw7' : ''}"><td>${s.year}${s.current ? ' (now)' : ''}</td><td>${escapeHTMLText(s.from)}</td><td>${escapeHTMLText(s.to)}</td><td>${assetMoney(s.opening)}</td>${adjusted ? `<td>${s.adjustment ? assetMoney(s.adjustment) : ''}</td>` : ''}<td>${assetMoney(gains ? s.appreciation : s.depreciation)}</td><td>${assetMoney(s.posted)}${s.months_posted ? ` (${s.months_posted} of ${s.months} mo)` : ''}</td><td>${assetMoney(s.to_come)}</td><td>${assetMoney(s.closing)}</td></tr>`).join('')}
+        </tbody></table>` : held ? '' : '<div class="s-5872de">No schedule until a useful life is set.</div>'}
+      ${dep.total_months || gains ? `<div><b>${change}:</b> ${gains ? `${dep.appreciation_rate}% a year, ${assetMoney(dep.monthly_amount)} a month now` : dep.method === 'Low value' ? `low value, all ${assetMoney(dep.monthly_amount)} in its first month` : dep.method === 'WDV' ? `written down value, ${dep.wdv_rate}% a year, ${assetMoney(dep.monthly_amount)} in month 1, over ${dep.total_months} months` : `${assetMoney(dep.monthly_amount)} a month for ${dep.total_months} months`} &middot; ${dep.months_posted} month(s) posted, ${assetMoney(dep.posted)}${a.status === 'Capitalised' ? ` &middot; ${dep.months_due} month(s) ended so far, ${assetMoney(dep.due)} due` : ''}</div>` : ''}
+      ${(dep.postings || []).length ? `<details><summary>${change} posted (${dep.postings.length} month${dep.postings.length === 1 ? '' : 's'})</summary>
+        <table><thead><tr><th>Month</th><th>${gains ? 'Dr 1400 / Cr 3500' : 'Dr 5310 / Cr 1410'}</th><th>Dated</th><th>Posted by</th></tr></thead><tbody>
         ${dep.postings.map(p => `<tr><td>${escapeHTMLText(p.month)}</td><td>${assetMoney(p.amount)}</td><td>${escapeHTMLText(p.dated)}</td><td>${escapeHTMLText(p.posted_by)}</td></tr>`).join('')}
         </tbody></table></details>` : ''}
       <div><b>Posted to the GL:</b> ${lc.gl_postings.length === 0 ? 'nothing yet' : ''}</div>

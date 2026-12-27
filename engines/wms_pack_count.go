@@ -42,6 +42,16 @@ type SuggestedCarton struct {
 	MaxCapacity  int                 `json:"max_capacity"`
 }
 
+// maxSuggestedCartons is the most cartons one suggestion returns (675.3).
+// Beyond it the quantity or the carton type is wrong, and packing on would
+// only use up the server's memory.
+const maxSuggestedCartons = 2000
+
+func tooManyCartons(cartonTypeCode string) error {
+	return &ValidationError{Code: "GLOBAL-0002", SubFor: "Quantity", Message: fmt.Sprintf(
+		"this needs more than %d cartons of type %s - check the quantities and the carton type", maxSuggestedCartons, cartonTypeCode)}
+}
+
 // SuggestCartonization (26.5.8) extends Stage 20.19's pack/dispatch mapping
 // (PackTransferOrder, engines/transfer_orders.go), which already accepts a
 // free-form boxes array but never suggested one - this fills that gap with
@@ -94,6 +104,9 @@ func SuggestCartonization(tenantID, cartonTypeCode string, items []Cartonization
 				}
 			}
 			if placedIdx == -1 {
+				if len(boxes) >= maxSuggestedCartons {
+					return nil, tooManyCartons(cartonTypeCode)
+				}
 				boxes = append(boxes, SuggestedCarton{
 					BoxID: fmt.Sprintf("BOX%d", len(boxes)+1), CartonType: cartonTypeCode, MaxCapacity: capacity,
 				})

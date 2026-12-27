@@ -5,6 +5,7 @@ package server
 import (
 	_ "embed"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"io"
 	"net/http"
@@ -769,6 +770,14 @@ func handlePayVendorInvoice(w http.ResponseWriter, r *http.Request) {
 	_ = json.NewEncoder(w).Encode(map[string]interface{}{"status": "Paid", "invoice_id": req.InvoiceID, "amount_paid": amountPaid})
 }
 
+// The most one load test may ask for (675.3): a sandbox client shares the
+// server with the live ones.
+const (
+	scaleTestMaxStores       = 200
+	scaleTestMaxWorkers      = 100
+	scaleTestMaxTransactions = 20000
+)
+
 func handleScaleTest(w http.ResponseWriter, r *http.Request) {
 	tenantID := r.Header.Get("Resolved-Tenant-ID")
 	if r.Method != http.MethodPost {
@@ -789,6 +798,11 @@ func handleScaleTest(w http.ResponseWriter, r *http.Request) {
 
 	if req.NumStores <= 0 || req.NumWorkers <= 0 || req.NumTransactions <= 0 {
 		writeAPIErrorGeneric(w, r, http.StatusUnprocessableEntity, "Parameters 'num_stores', 'num_workers', and 'num_transactions' must be positive integers")
+		return
+	}
+	if req.NumStores > scaleTestMaxStores || req.NumWorkers > scaleTestMaxWorkers || req.NumTransactions > scaleTestMaxTransactions {
+		writeAPIErrorGeneric(w, r, http.StatusUnprocessableEntity, fmt.Sprintf(
+			"At most %d stores, %d workers and %d transactions in one test", scaleTestMaxStores, scaleTestMaxWorkers, scaleTestMaxTransactions))
 		return
 	}
 
@@ -1042,6 +1056,13 @@ func handleShipmentTracking(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if err := engines.RecordDeliveryEvent(tenantID, req.BookingID, req.Status, userID); err != nil {
+		// 675.4: a wrong status, booking or order of steps is the caller's to
+		// correct; only a real fault says the status could not be updated.
+		var refused *engines.ValidationError
+		if errors.As(err, &refused) {
+			writeEngineError(w, r, err, http.StatusUnprocessableEntity)
+			return
+		}
 		writeAPIError(w, r, "WMSLOG-0139", "")
 		return
 	}

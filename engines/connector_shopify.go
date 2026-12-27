@@ -235,9 +235,7 @@ func shopifyTokenRefusal(status int, body []byte) string {
 		return "Shopify refused the client ID or secret - copy both again from the Dev Dashboard, the app's Settings"
 	}
 	snippet := strings.TrimSpace(string(body))
-	if len(snippet) > 200 {
-		snippet = snippet[:200]
-	}
+	snippet = CutText(snippet, 200)
 	return fmt.Sprintf("Shopify gave no token (HTTP %d): %s", status, snippet)
 }
 

@@ -24,6 +24,16 @@ let rfqCompare = null;
 // screen by the name too.
 const RFQ_ITEM_FIELDS = 'name,code,barcode,parent_product_code,family';
 
+// attachRFQItemPicker (672.5): a request raised from a Company use requisition
+// becomes a Company use PO, so its item boxes search the company items.
+async function attachRFQItemPicker(boxes, rfqId) {
+  const attach = master => boxes.forEach(el => attachLinkTypeahead(el, master, { filters: { q_fields: master === 'Item' ? RFQ_ITEM_FIELDS : 'name,code' } }));
+  attach('Item');
+  const rfq = rfqId && await lookupLinkDoc('RFQ', rfqId);
+  const req = rfq && rfq.source_requisition_id && await lookupLinkDoc('PurchaseRequisition', rfq.source_requisition_id);
+  if (req && req.po_kind === 'Company use') attach('CompanyItem');
+}
+
 const esc = v => escapeHTMLText(v == null ? '' : String(v));
 const parseList = s => { try { const v = typeof s === 'string' ? JSON.parse(s || '[]') : s; return Array.isArray(v) ? v : []; } catch (e) { return []; } };
 const money = v => formatMoney(Number(v) || 0);
@@ -106,7 +116,7 @@ async function renderRFQView(container) {
 
   attachLinkTypeahead(document.getElementById('rfq-location'), 'Location');
   const itemInput = document.getElementById('rfq-line-item');
-  attachLinkTypeahead(itemInput, 'Item', { filters: { q_fields: RFQ_ITEM_FIELDS } });
+  attachRFQItemPicker([itemInput], rfqEditingId);
   attachLinkTypeahead(document.getElementById('rfq-line-uom'), 'UOM', { keepCode: true, noSetupHint: true }); // 350.3
   document.getElementById('rfq-line-add').addEventListener('click', addRFQLine);
   document.getElementById('rfq-create-btn').addEventListener('click', () =>
@@ -232,8 +242,8 @@ async function renderRFQDetail(container, rfqId, rfqRow) {
     <div class="s-e469eb">
       <h2 class="s-51f449">RFQ ${esc(cmp.number)} <span class="badge ${cmp.status === 'Closed' ? 'badge-success' : cmp.status === 'Sent' ? 'badge-warning' : 'badge-secondary'}">${esc(cmp.status)}</span></h2>
       <div class="s-aea80b">
-        ${cmp.status === 'Draft' ? `<button class="action-btn" ${actionAttrs('editRFQLines', [rfqId])}>Edit lines</button><button class="action-btn" ${actionAttrs('setRFQStatus', [rfqId, 'Sent'])}>Mark as Sent</button>` : ''}
-        ${open && !cmp.awarded_po_id ? `<button class="action-btn" ${actionAttrs('setRFQStatus', [rfqId, 'Closed'])}>Close without award</button>` : ''}
+        ${cmp.status === 'Draft' ? `<button class="action-btn" ${actionAttrs('editRFQLines', [rfqId])}>Edit lines</button><button class="action-btn" data-does="update RFQ" ${actionAttrs('setRFQStatus', [rfqId, 'Sent'])}>Mark as Sent</button>` : ''}
+        ${open && !cmp.awarded_po_id ? `<button class="action-btn" data-does="update RFQ" ${actionAttrs('setRFQStatus', [rfqId, 'Closed'])}>Close without award</button>` : ''}
       </div>
     </div>
     <p class="s-7f1b2d">${cmp.location ? `Deliver to ${esc(cmp.location)}` : 'No deliver-to location yet'}${rfqRow && rfqRow.response_due_date ? ` · quotes due ${esc(rfqRow.response_due_date)}` : ''}</p>
@@ -417,7 +427,7 @@ async function awardRFQQuote(rfqId, quoteId) {
   const close = () => overlay.remove();
   overlay.querySelectorAll('[data-award-close]').forEach(b => b.addEventListener('click', close));
   attachLinkTypeahead(overlay.querySelector('#award-location'), 'Location');
-  overlay.querySelectorAll('.award-item').forEach(el => attachLinkTypeahead(el, 'Item', { filters: { q_fields: RFQ_ITEM_FIELDS } }));
+  attachRFQItemPicker(overlay.querySelectorAll('.award-item'), rfqId);
   requestAnimationFrame(() => overlay.classList.add('open'));
   const btn = overlay.querySelector('#award-submit');
   btn.addEventListener('click', () => guardAgainstDoubleSubmit(btn, 'Creating...', async () => {

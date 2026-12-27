@@ -615,6 +615,38 @@ async function wireItemTypeForm(body, record) {
   if (rec.id && setup.item_has_stock) lockTreatment(body, setup, { target: 'ItemType', ref: rec.id, label: rec.code || rec.id });
 }
 
+// The Company item form, full or quick-create (672.1): only the boxes its kind
+// and its value over time use are shown; the server clears the rest.
+function wireCompanyItemForm(body) {
+  const kind = body.querySelector('[name="kind"]');
+  if (!kind || body.dataset.companyItemForm) return;
+  body.dataset.companyItemForm = '1';
+  const change = body.querySelector('[name="value_change"]');
+  const paint = () => {
+    const asset = kind.value === 'Asset';
+    if (asset && change && !change.value) change.value = 'Loses value';
+    const loses = asset && change?.value === 'Loses value';
+    const show = {
+      value_change: asset,
+      useful_life_years: loses,
+      depreciation_rate: loses,
+      appreciation_rate: asset && change?.value === 'Gains value',
+      expense_account_code: kind.value === 'Used up'
+    };
+    for (const [name, on] of Object.entries(show)) {
+      const group = body.querySelector(`[name="${name}"]`)?.closest('.form-group');
+      if (group) group.hidden = !on;
+    }
+    // A section with nothing to ask is not shown either.
+    body.querySelectorAll('details.form-section').forEach(s => {
+      s.hidden = ![...s.querySelectorAll('.form-group')].some(g => !g.hidden);
+    });
+  };
+  kind.addEventListener('change', paint);
+  change?.addEventListener('change', paint);
+  paint();
+}
+
 // --- The New Item quick-create (from a PO or any picker) -------------------------
 
 async function wireItemQuickCreate(holder) {
@@ -814,4 +846,4 @@ async function renderConfigItemFields(outer) {
   });
 }
 
-export { wireItemForm, wireItemNameForm, wireItemQuickCreate, wireAttributeMapForm, wireItemTypeForm, renderConfigItemFields, loadItemSetup };
+export { wireItemForm, wireItemNameForm, wireItemQuickCreate, wireAttributeMapForm, wireItemTypeForm, wireCompanyItemForm, renderConfigItemFields, loadItemSetup };

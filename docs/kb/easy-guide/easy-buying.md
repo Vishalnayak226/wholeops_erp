@@ -137,6 +137,7 @@ The stock goes down, and you owe the vendor less.
 | **Purchase to Store** | Start from a file and follow the goods up to the shop |
 | **Service Entry** | Work a vendor did for you, like a repair |
 | **Company buying Home** | What is waiting, and what each department spent |
+| **Company items** | The list of things the business uses, not sells |
 | **Company requisitions** | Ask for something the business will use |
 | **Company use POs** | Buy things the business uses, like a laptop or a chair |
 | **Company receipts** | What came in for the business |

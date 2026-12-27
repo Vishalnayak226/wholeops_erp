@@ -147,8 +147,17 @@ func eventsFor(events []planningEvent, it planItem, loc *requestLocation) []plan
 // markEventDays marks the clean days an event covered, so the model does not
 // learn the lift as normal demand.
 func markEventDays(s *demandSeries, events []planningEvent) {
+	last := s.Start.AddDate(0, 0, len(s.Qty)-1)
 	for _, e := range events {
-		for d := e.From; !d.After(e.To); d = d.AddDate(0, 0, 1) {
+		// 675.3: only the days of the series, however long the event is.
+		from, to := e.From, e.To
+		if from.Before(s.Start) {
+			from = s.Start
+		}
+		if to.After(last) {
+			to = last
+		}
+		for d := from; !d.After(to); d = d.AddDate(0, 0, 1) {
 			if i := s.index(d); i >= 0 && s.Flag[i] == dayClean {
 				s.Flag[i] = dayEvent
 			}

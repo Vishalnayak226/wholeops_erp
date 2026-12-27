@@ -69,6 +69,7 @@
     { "code": "SES", "name": "Service Entry", "area": "Buying", "menu": "menu-service-entry" },
     { "code": "CPO", "name": "Company use POs", "area": "Buying", "menu": "menu-company-purchase-orders" },
     { "code": "CBH", "name": "Company buying Home", "area": "Buying", "menu": "menu-company-buying" },
+    { "code": "CIT", "name": "Company items", "area": "Buying", "menu": "menu-company-items", "doctype": "CompanyItem" },
     { "code": "CRQ", "name": "Company requisitions", "area": "Buying", "menu": "menu-company-requisitions" },
     { "code": "CGR", "name": "Company receipts", "area": "Buying", "menu": "menu-company-receipts" },
     { "code": "CRO", "name": "Company re-order", "area": "Buying", "menu": "menu-company-reorder" },

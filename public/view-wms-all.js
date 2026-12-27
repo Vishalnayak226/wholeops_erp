@@ -31,7 +31,7 @@ export function putawayBins(line) {
 export function addPutAllAway(host, lines, reload) {
   const ready = lines.filter(l => (l.parts || []).length);
   if (!ready.length) return;
-  const btn = bar(host, `<button type="button" class="btn btn-primary" id="putaway-all-btn">Put all ${ready.length} away</button>`).firstElementChild;
+  const btn = bar(host, `<button type="button" class="btn btn-primary" data-does="wms/putaway/all" id="putaway-all-btn">Put all ${ready.length} away</button>`).firstElementChild;
   btn.addEventListener('click', async () => {
     const out = await onePress(btn, 'Putting away…', '/api/v1/wms/putaway/all', { lines }, 'Putaway', { commandKey: 'wms.putaway.all' });
     if (!out) return;
@@ -44,7 +44,7 @@ export function addPutAllAway(host, lines, reload) {
 export function addRefillAll(host, location, suggestions, reload) {
   const ready = suggestions.filter(s => s.from_bin_code);
   if (!ready.length) return;
-  const btn = bar(host, `<button type="button" class="btn btn-primary" id="replen-all-btn">Refill all ${ready.length}</button>`).firstElementChild;
+  const btn = bar(host, `<button type="button" class="btn btn-primary" data-does="wms/bin-replenishment/all" id="replen-all-btn">Refill all ${ready.length}</button>`).firstElementChild;
   btn.addEventListener('click', async () => {
     const out = await onePress(btn, 'Refilling…', '/api/v1/wms/bin-replenishment/all', { location_code: location }, 'Refill', { commandKey: 'wms.refill.all' });
     if (!out) return;

@@ -233,9 +233,7 @@ func handleControlPanelQueryPlan(w http.ResponseWriter, r *http.Request) {
 		status = "refused"
 	}
 	shape := engines.NormalizeQuery(req.Statement)
-	if len(shape) > 500 {
-		shape = shape[:500]
-	}
+	shape = engines.CutText(shape, 500)
 	engines.LogAuditEventCtx(r.Context(), operatorTenant(r), r.Header.Get("Resolved-Username"), "platform.query_plan", status, "client="+target+" statement="+shape)
 	var refusal *engines.ExplainRefusal
 	if errors.As(err, &refusal) {

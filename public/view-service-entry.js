@@ -18,7 +18,7 @@ async function renderServiceEntryView(container) {
     </div>
     <div class="table-wrapper"><table><thead><tr><th>Item</th><th class="num">Ordered</th><th class="num">Accepted</th><th class="num">Left</th><th class="num">This entry</th></tr></thead>
       <tbody id="se-lines"><tr><td colspan="5" class="text-muted">Pick a service PO.</td></tr></tbody></table></div>
-    <div class="pc-actions"><button class="btn btn-primary" id="se-save" type="button">Save</button></div>`;
+    <div class="pc-actions"><button class="btn btn-primary" id="se-save" data-does="create ServiceEntrySheet" type="button">Save</button></div>`;
 
   const list = document.createElement('div');
   list.className = 'table-panel';
@@ -29,7 +29,7 @@ async function renderServiceEntryView(container) {
       <td>${r.status === 'Draft' ? `<button class="action-btn" data-se-accept="${escapeHTMLText(r.id)}">Accept</button>` : ''}</td></tr>`).join('')}</tbody></table>`;
 
   container.appendChild(txnPagedSection({ id: 'service-entry-screen', title: 'Service entries', page: 'New service entry', count: rows.length,
-    newLabel: 'New service entry', form, list }));
+    newLabel: 'New service entry', does: 'create ServiceEntrySheet', form, list }));
   txnRestorePane('service-entry-screen');
 
   const po = document.getElementById('se-po');

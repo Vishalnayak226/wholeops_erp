@@ -1,10 +1,12 @@
 // engines: tests of scheduled-report alerts (666.1) - which lines match, that a
-// line is told once, and that the mail really leaves.
+// line is told once, and that the mail really leaves - and of plain schedules
+// and digests really emailing once saved (666.2).
 
 package engines
 
 import (
 	"context"
+	"encoding/base64"
 	"encoding/json"
 	"fmt"
 	"strings"
@@ -192,7 +194,8 @@ func TestScheduledReportWithoutAlertUnchanged(t *testing.T) {
 	for i := 1; i <= 2; i++ {
 		data["next_run_date"] = "2026-01-01"
 		runScheduledReport(context.Background(), schema, tenantID, "SR-PLAIN-666", "", data)
-		if data["last_run_status"] != "Delivered" || data["last_run_rows"] != 2 {
+		// 666.2: saved before its emails went out, it says so rather than Delivered.
+		if data["last_run_status"] != scheduleOldRunStatus || data["last_run_rows"] != 2 {
 			t.Fatalf("run %d: %v, %v rows", i, data["last_run_status"], data["last_run_rows"])
 		}
 	}
@@ -252,7 +255,114 @@ func TestReportAlertLineIdentity(t *testing.T) {
 	step(0, map[string]interface{}{"qty": 6})
 }
 
-// The alert's mail really leaves; a plain schedule's does not (666.2).
+// 666.2: a plain schedule saved since emails its report for real; one saved
+// before, or on a server with no mail account, runs and says "Not emailed",
+// and the Schedules list shows which is which.
+func TestScheduledReportSavedIsEmailed(t *testing.T) {
+	tenantID, schema := outsideCallsTenant(t)
+	smtp := s14656StartSMTP(t)
+	rows := []map[string]interface{}{alertOrder("SO-1", 9), alertOrder("SO-2", 2)}
+	alertTestReport(t, "plain-mail-666", &rows)
+	saved := map[string]interface{}{"report_id": "plain-mail-666", "frequency": "Daily", "requested_role": "HR/Admin", "recipient_email": "ops@example.test"}
+	if err := prepareScheduledReport(tenantID, saved); err != nil {
+		t.Fatal(err)
+	}
+	if saved[scheduleEmailOnField] != true {
+		t.Fatalf("a save does not turn the email on: %v", saved)
+	}
+	saved["next_run_date"] = "2026-01-01"
+	runScheduledReport(context.Background(), schema, tenantID, "SR-MAIL-666", "", saved)
+	if saved["last_run_status"] != "Delivered" || saved["last_run_rows"] != 2 {
+		t.Fatalf("a saved schedule = %v, %v rows", saved["last_run_status"], saved["last_run_rows"])
+	}
+	var payload string
+	if err := db.DB.QueryRow(`SELECT payload::text FROM ` + schema + `.integration_event_outbox WHERE event_name = 'report.scheduled_delivery' AND payload->>'schedule_id' = 'SR-MAIL-666'`).Scan(&payload); err != nil {
+		t.Fatal(err)
+	}
+	var ev map[string]interface{}
+	_ = json.Unmarshal([]byte(payload), &ev)
+	if isEmail, status, why := dispatchOutboxEmailEvent(tenantID, "report.scheduled_delivery", ev); !isEmail || status != EmailSent {
+		t.Fatalf("the saved schedule's delivery = %v %q %s", isEmail, status, why)
+	}
+	msgs := smtp.messages()
+	if len(msgs) != 1 {
+		t.Fatalf("%d mails, want 1", len(msgs))
+	}
+	body := base64.StdEncoding.EncodeToString([]byte("Late orders: 2 lines, attached."))
+	for _, want := range []string{"Report: Late orders", body, "filename=plain-mail-666.csv"} {
+		if !strings.Contains(string(msgs[0]), want) {
+			t.Errorf("the mail does not say %q:\n%s", want, msgs[0])
+		}
+	}
+
+	t.Setenv("SMTP_HOST", "")
+	saved["next_run_date"] = "2026-01-01"
+	runScheduledReport(context.Background(), schema, tenantID, "SR-MAIL-666", "", saved)
+	if saved["last_run_status"] != scheduleNotEmailedStatus+": "+scheduleNoMailReason {
+		t.Errorf("no mail account = %v", saved["last_run_status"])
+	}
+
+	// The list: one saved since, one saved before.
+	for id, data := range map[string]map[string]interface{}{
+		"SR-LIST-NEW-666": {"report_id": "plain-mail-666", "recipient_email": "ops@example.test", scheduleEmailOnField: true, "last_run_status": "Delivered"},
+		"SR-LIST-OLD-666": {"report_id": "plain-mail-666", "recipient_email": "ops@example.test", "last_run_status": scheduleOldRunStatus},
+	} {
+		raw, _ := json.Marshal(data)
+		if _, err := db.DB.Exec(`INSERT INTO `+schema+`.documents (id, doctype, data, status, created_by) VALUES ($1, 'ScheduledReport', $2, 'Active', 'system')`, id, raw); err != nil {
+			t.Fatal(err)
+		}
+	}
+	list, err := ListReportSchedules(tenantID, "admin", "Super Admin")
+	if err != nil {
+		t.Fatal(err)
+	}
+	seen := 0
+	for _, v := range list {
+		switch v.ID {
+		case "SR-LIST-NEW-666":
+			seen++
+			if v.NotEmailed || v.LastResult != "ok" {
+				t.Errorf("saved since: not_emailed=%v last=%q", v.NotEmailed, v.LastResult)
+			}
+		case "SR-LIST-OLD-666":
+			seen++
+			if !v.NotEmailed || v.LastResult != "notemailed" || v.LastError != scheduleNotSavedReason {
+				t.Errorf("saved before: not_emailed=%v last=%q %q", v.NotEmailed, v.LastResult, v.LastError)
+			}
+		}
+	}
+	if seen != 2 {
+		t.Errorf("the list shows %d of the 2 schedules", seen)
+	}
+}
+
+// 666.2: a dashboard's digest saved since is mailed; a custom dashboard's
+// digest mails itself and its event never carries the mark.
+func TestDashboardDigestSavedIsEmailed(t *testing.T) {
+	tenantID, _ := outsideCallsTenant(t)
+	smtp := s14656StartSMTP(t)
+	ev := map[string]interface{}{"digest_id": "DD-666", "recipient_email": "ops@example.test", "row_count": float64(3), "csv": "## Sales\nA\n"}
+	if isEmail, _, _ := dispatchOutboxEmailEvent(tenantID, "dashboard.digest_delivery", ev); isEmail {
+		t.Error("a digest saved before is mailed")
+	}
+	ev[scheduleMailField], ev["dashboard_name"] = true, "Daily sales"
+	if isEmail, status, why := dispatchOutboxEmailEvent(tenantID, "dashboard.digest_delivery", ev); !isEmail || status != EmailSent {
+		t.Fatalf("a digest saved since = %v %q %s", isEmail, status, why)
+	}
+	if msgs := smtp.messages(); len(msgs) != 1 || !strings.Contains(string(msgs[0]), "Dashboard: Daily sales") {
+		t.Errorf("%d mails: %s", len(msgs), msgs)
+	}
+	data := map[string]interface{}{"dashboard_layout_id": "L-666", "frequency": "Daily", "requested_role": "Store Manager", "recipient_email": "ops@example.test", "next_run_date": "2026-01-01"}
+	if err := ValidateDocument(tenantID, "DashboardDigest", data); err != nil {
+		t.Fatalf("saving a digest: %v", err)
+	}
+	if data[scheduleEmailOnField] != true {
+		t.Error("saving a digest does not turn its email on")
+	}
+}
+
+// The alert's mail really leaves; a plain schedule's unmarked delivery does
+// not (666.2: only one saved since carries the mail mark).
 func TestScheduledReportAlertIsMailed(t *testing.T) {
 	tenantID, _ := outsideCallsTenant(t)
 	smtp := s14656StartSMTP(t)

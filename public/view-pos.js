@@ -111,7 +111,7 @@ function renderPOSView(container) {
       <div id="pos-session-bar" class="pos-session">
         <button type="button" id="pos-session-status" class="pos-session-chip" aria-expanded="false">Checking&hellip;</button>
         <span id="pos-offline-queue-badge" class="badge badge-secondary hidden s-74fa97" title="Click to try syncing now" ${actionAttrs('trySyncOfflineQueue')}></span>
-        <button class="btn btn-outline btn-sm" id="pos-session-open-btn" type="button">Open Session</button>
+        <button class="btn btn-outline btn-sm" data-does="pos/session/open" id="pos-session-open-btn" type="button">Open Session</button>
         <button class="btn btn-outline btn-sm pos-session-more hidden" id="pos-session-close-btn" type="button">Close Session</button>
         <button class="btn btn-outline btn-sm pos-session-more" id="pos-reset-terminal-btn" type="button" title="Unbind this till from its store and clear the cart">Reset Terminal</button>
       </div>
@@ -167,7 +167,7 @@ function renderPOSView(container) {
           <div class="pos-name-box">
             <input type="text" id="pos-customer-display" class="form-input" placeholder="Search" autocomplete="off">
             <button class="btn btn-outline btn-sm pos-icon-btn" id="pos-customer-walkin-btn" type="button" title="Walk-in: the customer will not give a number" aria-label="Walk-in"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${POS_ICON_WALKIN}</svg></button>
-            <button class="btn btn-outline btn-sm pos-icon-btn" id="pos-customer-new-btn" type="button" title="New customer" aria-label="New customer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${POS_ICON_NEW}</svg></button>
+            <button class="btn btn-outline btn-sm pos-icon-btn" id="pos-customer-new-btn" data-does="create Customer" type="button" title="New customer" aria-label="New customer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${POS_ICON_NEW}</svg></button>
           </div>
           <input type="hidden" id="pos-customer" value="">
         </div>
@@ -471,6 +471,7 @@ function renderPOSCustomerNote() {
   const want = code ? 'Edit customer' : 'New customer';
   if (newBtn && newBtn.title !== want) { // 595.2: the icon and its name
     newBtn.title = want;
+    newBtn.dataset.does = code && !mayStep('create Customer') ? 'update Customer' : 'create Customer'; // 675.6
     newBtn.setAttribute('aria-label', want);
     newBtn.querySelector('svg').innerHTML = code ? POS_ICON_EDIT : POS_ICON_NEW;
   }
@@ -1937,14 +1938,14 @@ async function loadPOSStoreProfile() {
   if (store) {
     Object.assign(profile, { name: store.name || code, type: store.type || '', sellable: !!store.sellable, registered: !!store.registered, entityName: store.entity_name || '', gstin: store.gstin || '', stateName: store.state || '' });
   }
-  const locRes = store ? null : await apiFetch(`/api/v1/doc/Location/${encodeURIComponent(code)}`);
+  const locRes = store || !canReadDoctype('Location') ? null : await apiFetch(`/api/v1/doc/Location/${encodeURIComponent(code)}`);
   if (locRes && locRes.ok) {
     const loc = await locRes.json();
     profile.registered = true;
     profile.name = loc.name || code;
     profile.type = loc.type || '';
     profile.sellable = loc.sellable ? loc.sellable === 'Yes' : profile.type === 'Store';
-    if (loc.legal_entity) {
+    if (loc.legal_entity && canReadDoctype('LegalEntity')) {
       const entRes = await apiFetch(`/api/v1/doc/LegalEntity/${encodeURIComponent(loc.legal_entity)}`);
       if (entRes && entRes.ok) {
         const ent = await entRes.json();

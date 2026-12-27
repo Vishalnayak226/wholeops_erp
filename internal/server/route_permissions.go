@@ -9,6 +9,7 @@
 package server
 
 import (
+	"slices"
 	"strings"
 
 	"wholeops_erp/engines"
@@ -409,8 +410,20 @@ var routeRecordRights = map[string][]string{
 // needs. A route with no row passes: it is a person's own record, it shows no
 // record, or it checks in its own handler (TestEveryActionRouteAsksForARight).
 func roleMayRunRoute(tenantID, pattern, role string) (bool, error) {
+	if engines.HasFullAccess(role) {
+		return true, nil
+	}
+	return holdsARight(tenantID, pattern, role, func(doctype, action string) (bool, error) {
+		return engines.RoleMayOnDoctype(tenantID, role, doctype, action)
+	})
+}
+
+// holdsARight is that rule for a role without full access: a screen lends it
+// the route, or it holds any one of the rights in the route's row. may answers
+// for a record type.
+func holdsARight(tenantID, pattern, role string, may func(doctype, action string) (bool, error)) (bool, error) {
 	needs := routeRecordRights[pattern]
-	if len(needs) == 0 || engines.HasFullAccess(role) || engines.RoleMayCallRoute(tenantID, role, pattern) {
+	if len(needs) == 0 || engines.RoleMayCallRoute(tenantID, role, pattern) {
 		return true, nil
 	}
 	for _, need := range needs {
@@ -421,10 +434,27 @@ func roleMayRunRoute(tenantID, pattern, role string) (bool, error) {
 			}
 			continue
 		}
-		ok, err := engines.RoleMayOnDoctype(tenantID, role, doctype, action)
-		if err != nil || ok {
+		if ok, err := may(doctype, action); err != nil || ok {
 			return ok, err
 		}
 	}
 	return false, nil
+}
+
+// refusedSteps lists the steps ("orders/{id}/cancel") the role is refused, for
+// the browser to hide their buttons (item 675.1). may is answered from the
+// grants the caller has read already, so the list costs no query.
+func refusedSteps(tenantID, role string, may func(doctype, action string) bool) []string {
+	refused := []string{}
+	for pattern := range routeRecordRights {
+		step, writes := strings.CutPrefix(pattern, "POST /api/v1/")
+		if !writes {
+			continue
+		}
+		if ok, _ := holdsARight(tenantID, pattern, role, func(d, a string) (bool, error) { return may(d, a), nil }); !ok {
+			refused = append(refused, step)
+		}
+	}
+	slices.Sort(refused)
+	return refused
 }

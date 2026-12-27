@@ -1497,7 +1497,7 @@ async function renderLogHubView(container) {
                   <td class="s-9a3fc7" title="${escapeHTMLText(JSON.stringify(l.payload || {}))}">${escapeHTMLText(JSON.stringify(l.payload || {}))}</td>
                   <td class="s-73e1c9">${escapeHTMLText(formatDateTime(l.created_at))}</td>
                   <td>
-                    ${l.status === 'Failed' || l.status === 'Unconfirmed' ? `<button class="btn btn-sm btn-outline" data-integration-retry-id="${escapeHTMLText(l.id)}">Retry</button>` : '<span class="s-adb23a">-</span>'}
+                    ${l.status === 'Failed' || l.status === 'Unconfirmed' ? `<button class="btn btn-sm btn-outline" data-does="integration/retry" data-integration-retry-id="${escapeHTMLText(l.id)}">Retry</button>` : '<span class="s-adb23a">-</span>'}
                   </td>
                 </tr>
               `).join('')}

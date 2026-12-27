@@ -165,7 +165,7 @@ func normalizeRFQLines(tenantID string, lines []RFQLine) ([]RFQLine, string, flo
 		l.LineNo = i + 1
 		l.Sku, l.Description, l.UOM = strings.TrimSpace(l.Sku), strings.TrimSpace(l.Description), strings.TrimSpace(l.UOM)
 		if l.Sku != "" {
-			item, _, err := fetchDocData(tenantID, "Item", l.Sku)
+			item, _, err := fetchItemData(tenantID, l.Sku)
 			if err != nil {
 				return nil, "", 0, rfqError("RFQ-0551", "line %d: item %s was not found", l.LineNo, l.Sku)
 			}
@@ -800,7 +800,7 @@ func AwardRFQ(tenantID, rfqID, quoteID, userID, storeCode string, opts AwardOpti
 		}
 		if l.Sku == "" {
 			if mapped := strings.TrimSpace(opts.LineItems[l.LineNo]); mapped != "" {
-				item, _, err := fetchDocData(tenantID, "Item", mapped)
+				item, _, err := fetchItemData(tenantID, mapped)
 				if err != nil {
 					return nil, rfqError("RFQ-0556", "line %d: item %s was not found", l.LineNo, mapped)
 				}

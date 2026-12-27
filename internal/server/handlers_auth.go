@@ -84,9 +84,7 @@ func handleLogin(w http.ResponseWriter, r *http.Request) {
 	}
 	loginFailure := func() {
 		name := req.Username
-		if len(name) > 80 {
-			name = name[:80]
-		}
+		name = engines.CutText(name, 80)
 		spray, distributed := loginFailed(tenantID, req.Username, addr)
 		if spray {
 			engines.LogAuditEventCtx(r.Context(), tenantID, "system", "LOGIN_ABUSE", "PASSWORD_SPRAY_SUSPECTED", fmt.Sprintf("address %s failed sign-ins for %d or more user names within 15 minutes", addr, loginWatchReport))

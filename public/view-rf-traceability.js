@@ -112,7 +112,7 @@ function renderRFTaskMenu() {
   document.getElementById('rf-instruction').textContent = '';
   setRFStatus('', '');
   body.innerHTML = RF_TASKS.map(t => `
-    <button class="rf-task-btn" type="button" ${actionAttrs('openRFTask', [t.key])}>
+    <button class="rf-task-btn" type="button" data-does="${t.endpoint.replace('/api/v1/', '')}" ${actionAttrs('openRFTask', [t.key])}>
       <span class="rf-task-label">${cfgEsc(t.label)}</span>
       <span class="rf-task-hint">${cfgEsc(t.instruction)}</span>
     </button>`).join('');
@@ -157,7 +157,7 @@ function openRFTask(key) {
     <form id="rf-form" autocomplete="off">${fields}
       <button class="rf-primary" type="submit" id="rf-submit">${cfgEsc(task.label)}</button>
       <button class="rf-secondary" type="button" ${actionAttrs('renderRFTaskMenu')}>Back to tasks</button>
-      <button class="rf-secondary" type="button" ${actionAttrs('requestRFSupervisor')}>Get a supervisor</button>
+      <button class="rf-secondary" type="button" data-does="create FloorAssistRequest" ${actionAttrs('requestRFSupervisor')}>Get a supervisor</button>
     </form>`;
 
   document.getElementById('rf-form').addEventListener('submit', (e) => {
@@ -413,7 +413,7 @@ async function rfQueueOffer() {
   const res = await rfQueueCall({ action: 'probe' }).catch(() => null);
   const on = res && res.ok && (await res.json().catch(() => ({}))).on;
   if (!on || !document.getElementById('rf-body')) return;
-  body.insertAdjacentHTML('afterbegin', `<button class="rf-task-btn" type="button" ${actionAttrs('rfQueueOpen', [])}><span class="rf-task-label">My next task</span></button>`);
+  body.insertAdjacentHTML('afterbegin', `<button class="rf-task-btn" type="button" data-does="wms/work-queue" ${actionAttrs('rfQueueOpen', [])}><span class="rf-task-label">My next task</span></button>`);
 }
 
 async function rfQueueOpen() {

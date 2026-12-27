@@ -103,7 +103,7 @@ func payslipPrintLines(_, _ string, data map[string]interface{}) []map[string]in
 // (Rule 55 challan), each item by its name.
 func jobWorkPrintLines(tenantID, _ string, data map[string]interface{}) []map[string]interface{} {
 	name := func(sku string) string {
-		if item, _, err := fetchDocData(tenantID, "Item", sku); err == nil {
+		if item, _, err := fetchItemData(tenantID, sku); err == nil {
 			return firstNonEmpty(strField(item, "name"), strField(item, "item_name"))
 		}
 		return ""

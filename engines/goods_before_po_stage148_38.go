@@ -69,7 +69,7 @@ func prepareGRNBeforePO(tenantID string, payload map[string]interface{}) error {
 			if lineNumberSet(l, "gst_rate") {
 				continue
 			}
-			if item, _, err := fetchDocData(tenantID, "Item", strField(l, "sku")); err == nil && lineNumberSet(item, "gst_rate") {
+			if item, _, err := fetchItemData(tenantID, strField(l, "sku")); err == nil && lineNumberSet(item, "gst_rate") {
 				l["gst_rate"] = numFromInterface(item["gst_rate"])
 			}
 		}

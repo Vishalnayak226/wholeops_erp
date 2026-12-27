@@ -264,8 +264,8 @@ func TestReportsStage26_10(t *testing.T) {
 		if err := json.Unmarshal([]byte(dataStr), &data); err != nil {
 			t.Fatalf("failed to unmarshal ScheduledReport data: %v", err)
 		}
-		if data["last_run_status"] != "Delivered" {
-			t.Errorf("expected last_run_status=Delivered, got %v", data["last_run_status"])
+		if data["last_run_status"] != scheduleOldRunStatus { // saved before emails went out (666.2)
+			t.Errorf("expected last_run_status=%q, got %v", scheduleOldRunStatus, data["last_run_status"])
 		}
 		nextRun, _ := data["next_run_date"].(string)
 		today := time.Now().Format("2006-01-02")

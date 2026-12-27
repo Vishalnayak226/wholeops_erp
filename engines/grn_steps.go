@@ -1733,7 +1733,7 @@ func GetGRNStepView(tenantID, grnID string) (*GRNStepView, error) {
 	vendorNames := map[string]string{v.Vendor: v.VendorName}
 	for _, l := range lines {
 		sku := strField(l, "sku")
-		item, _, _ := fetchDocData(tenantID, "Item", sku)
+		item, _, _ := fetchItemData(tenantID, sku)
 		lv := GRNStepLineView{
 			LineNo: grnLineNo(l), SKU: sku, ItemName: strField(item, "name"),
 			POID:        firstNonEmpty(strField(l, "po_id"), strField(data, "po_id")),

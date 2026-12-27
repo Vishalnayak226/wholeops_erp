@@ -208,7 +208,7 @@ ${employeePickerField('att-employee', '200px')}
           <option value="WeeklyOff">WeeklyOff</option>
         </select>
       </div>
-      <button class="btn btn-primary" id="att-save-btn">Save</button>
+      <button class="btn btn-primary" id="att-save-btn" data-does="create Attendance">Save</button>
     </div>
     <div id="att-form-error" class="login-error hidden s-4c0544"></div>
   `;
@@ -234,7 +234,7 @@ ${employeePickerField('att-employee', '200px')}
   html += `</tbody></table>`;
   list.draw(listPanel, html);
   container.appendChild(txnPagedSection({ id: 'hr-att', title: 'Attendance', count: list.count, list: listPanel, heading: 'h2',
-    forms: { new: ['Mark the day', (await hrDay()).attendanceDayForm(hrReload)], one: ['One person', formPanel] } }));
+    forms: { new: ['Mark the day', (await hrDay()).attendanceDayForm(hrReload)], one: ['One person', formPanel, 'create Attendance'] } }));
   txnRestorePane('hr-att');
 
   document.getElementById('att-save-btn').addEventListener('click', saveAttendance);
@@ -305,7 +305,7 @@ ${employeePickerField('leave-employee', '200px')}
         <label class="form-label" for="leave-days">Days</label>
         <input type="number" id="leave-days" class="form-input s-34deaa" min="1">
       </div>
-      <button class="btn btn-primary" id="leave-save-btn">Apply</button>
+      <button class="btn btn-primary" id="leave-save-btn" data-does="create Leave">Apply</button>
     </div>
     <div id="leave-info" class="page-subtitle s-4bb900"></div>
     <div id="leave-form-error" class="login-error hidden s-4c0544"></div>
@@ -330,15 +330,15 @@ ${employeePickerField('leave-employee', '200px')}
           <td>${r.days ?? ''}</td>
           <td><span class="badge ${r.status === 'Approved' ? 'badge-success' : r.status === 'Rejected' ? 'badge-danger' : 'badge-warning'}">${hrEsc(r.status)}</span></td>
           <td>${r.status === 'Applied' ? `
-            <button class="action-btn" ${actionAttrs('decideLeave', [r.id, 'Approved'])}>Approve</button>
-            <button class="action-btn action-btn-danger" ${actionAttrs('decideLeave', [r.id, 'Rejected'])}>Reject</button>
+            <button class="action-btn" data-does="update Leave" ${actionAttrs('decideLeave', [r.id, 'Approved'])}>Approve</button>
+            <button class="action-btn action-btn-danger" data-does="update Leave" ${actionAttrs('decideLeave', [r.id, 'Rejected'])}>Reject</button>
           ` : ''}</td>
         </tr>
       `).join('');
   html += `</tbody></table>`;
   list.draw(listPanel, html);
   container.appendChild(txnPagedSection({ id: 'hr-leave', title: 'Leave', page: 'Apply leave', count: list.count,
-    newLabel: 'Apply Leave', form: formPanel, list: listPanel, heading: 'h2' }));
+    newLabel: 'Apply Leave', does: 'create Leave', form: formPanel, list: listPanel, heading: 'h2' }));
   txnRestorePane('hr-leave');
 
   document.getElementById('leave-save-btn').addEventListener('click', saveLeave);
@@ -669,7 +669,7 @@ ${employeePickerField('loan-employee', '200px')}
         <label class="form-label" for="loan-monthly">Monthly Deduction</label>
         <input type="number" id="loan-monthly" class="form-input s-21b277">
       </div>
-      <button class="btn btn-primary" id="loan-create-btn">Create Loan</button>
+      <button class="btn btn-primary" id="loan-create-btn" data-does="create EmployeeLoan">Create Loan</button>
     </div>
     <div id="loan-form-error" class="login-error hidden s-4c0544"></div>
   `;
@@ -700,7 +700,7 @@ ${employeePickerField('loan-employee', '200px')}
   html += `</tbody></table>`;
   list.draw(listPanel, html);
   container.appendChild(txnPagedSection({ id: 'hr-loans', title: 'Loans/Advances', page: 'New loan/advance', count: list.count,
-    newLabel: 'New Loan/Advance', form: formPanel, list: listPanel, heading: 'h2' }));
+    newLabel: 'New Loan/Advance', does: 'create EmployeeLoan', form: formPanel, list: listPanel, heading: 'h2' }));
   txnRestorePane('hr-loans');
 
   document.getElementById('loan-create-btn').addEventListener('click', createEmployeeLoan);
@@ -807,7 +807,7 @@ async function renderMyRequestsTab(container) {
         <label class="form-label" for="myreq-leave-days">Days</label>
         <input type="number" id="myreq-leave-days" class="form-input s-dabaad">
       </div>
-      <button class="btn btn-primary" id="myreq-leave-btn">Submit Leave Request</button>
+      <button class="btn btn-primary" id="myreq-leave-btn" data-does="create Leave">Submit Leave Request</button>
     </div>
     <div id="myreq-leave-info" class="page-subtitle s-4bb900"></div>
     <div id="myreq-leave-error" class="login-error hidden s-4c0544"></div>
@@ -848,7 +848,7 @@ async function renderMyRequestsTab(container) {
         <label class="form-label" for="myreq-exp-purpose">Purpose</label>
         <input type="text" id="myreq-exp-purpose" class="form-input s-f9de92">
       </div>
-      <button class="btn btn-primary" id="myreq-exp-btn">Submit Expense Claim</button>
+      <button class="btn btn-primary" id="myreq-exp-btn" data-does="create ExpenseClaim">Submit Expense Claim</button>
     </div>
     <div id="myreq-exp-error" class="login-error hidden s-4c0544"></div>
   `;
@@ -906,7 +906,7 @@ async function renderMyRequestsTab(container) {
   // request is its own New page.
   container.appendChild(txnPagedSection({ id: 'hr-myreq', title: 'My Requests', heading: 'h2', list: historyPanel,
     count: myLeaves.length + myExpenses.length + myGrievances.length,
-    forms: { leave: ['Request Leave', formPanel], expense: ['Expense Claim', expensePanel], grievance: ['Grievance', grievancePanel] } }));
+    forms: { leave: ['Request Leave', formPanel, 'create Leave'], expense: ['Expense Claim', expensePanel, 'create ExpenseClaim'], grievance: ['Grievance', grievancePanel] } }));
   txnRestorePane('hr-myreq');
 
   document.getElementById('myreq-leave-btn').addEventListener('click', () => submitMyLeaveRequest(employee));

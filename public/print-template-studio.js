@@ -370,7 +370,7 @@ function renderTop() {
     <button type="button" class="btn btn-ghost btn-sm" data-ps="redo" ${S.redo.length ? '' : 'disabled'}>Redo</button>
     <button type="button" class="btn btn-outline btn-sm" data-ps="test">Test print</button>
     ${S.isNew ? '' : '<button type="button" class="btn btn-outline btn-sm" data-ps="versions">Versions</button>'}
-    <button type="button" class="btn btn-primary btn-sm" data-ps="save">Save</button>
+    <button type="button" class="btn btn-primary btn-sm" data-ps="save" data-does="${S.isNew ? 'create PrintTemplate' : 'update PrintTemplate'}">Save</button>
     <button type="button" class="btn btn-ghost btn-sm" data-ps="close">Close</button>`;
   const q = (k) => top.querySelector(`[data-ps="${k}"]`);
   q('name').addEventListener('input', () => { S.name = q('name').value; S.dirty = true; });
@@ -781,7 +781,7 @@ export async function renderPrintTemplateGallery(container, { only = null, title
       <div class="s-8a7d3a">
         <label class="form-label s-26bb04">New template for
           <select class="form-input" data-gal="txn">${txns.map(t => `<option value="${t.key}">${esc(t.label)}</option>`).join('')}</select></label>
-        <button type="button" class="btn btn-primary btn-sm" data-gal="new">+ New template</button>
+        <button type="button" class="btn btn-primary btn-sm" data-gal="new" data-does="create PrintTemplate">+ New template</button>
       </div>
     </div>
     ${txns.map(t => {
@@ -794,15 +794,15 @@ export async function renderPrintTemplateGallery(container, { only = null, title
               <div class="pts-card-meta">${esc([x.vendor ? `Vendor ${x.vendor}` : '', x.item_families ? `Designs ${x.item_families}` : '', x.item_categories ? `Categories ${x.item_categories}` : ''].filter(Boolean).join(' · ') || 'Any vendor, any product')}</div>
               <div class="pts-card-actions">
                 <button type="button" class="btn btn-outline btn-sm" data-gal-edit="${esc(x.id)}">Design</button>
-                <button type="button" class="btn btn-ghost btn-sm" data-gal-copy="${esc(x.id)}">Duplicate</button>
-                ${x.is_default === 'Yes' ? '' : `<button type="button" class="btn btn-ghost btn-sm" data-gal-default="${esc(x.id)}" data-txn="${t.key}">Make default</button>`}
-                <button type="button" class="btn btn-ghost btn-sm s-25f4ca" data-gal-del="${esc(x.id)}" data-name="${esc(x.name || x.code)}">Delete</button>
+                <button type="button" class="btn btn-ghost btn-sm" data-does="create PrintTemplate" data-gal-copy="${esc(x.id)}">Duplicate</button>
+                ${x.is_default === 'Yes' ? '' : `<button type="button" class="btn btn-ghost btn-sm" data-does="update PrintTemplate" data-gal-default="${esc(x.id)}" data-txn="${t.key}">Make default</button>`}
+                <button type="button" class="btn btn-ghost btn-sm s-25f4ca" data-does="delete PrintTemplate" data-gal-del="${esc(x.id)}" data-name="${esc(x.name || x.code)}">Delete</button>
               </div>
             </div>`).join('')}
           <div class="pts-card">
             <h3>Standard layout <span class="badge badge-secondary">Built-in</span></h3>
             <div class="pts-card-meta">${list.length ? 'Used when none above fits.' : 'In use - not customised yet.'}</div>
-            <div class="pts-card-actions"><button type="button" class="btn btn-outline btn-sm" data-gal-std="${t.key}">Customise</button></div>
+            <div class="pts-card-actions"><button type="button" class="btn btn-outline btn-sm" data-does="create PrintTemplate" data-gal-std="${t.key}">Customise</button></div>
           </div>
         </div>`;
     }).join('')}`;

@@ -63,9 +63,7 @@ func RecordItemException(tenantID string, in ItemExceptionInput) {
 		id = itemExceptionIDPrefix + strings.ToUpper(hex.EncodeToString(sum[:8]))
 	}
 	msg := in.Message
-	if len(msg) > itemExceptionMessageMaxLen {
-		msg = msg[:itemExceptionMessageMaxLen]
-	}
+	msg = CutText(msg, itemExceptionMessageMaxLen)
 	data, _ := json.Marshal(map[string]interface{}{
 		"process_type": in.ProcessType, "source_doctype": in.SourceDoctype, "source_id": in.SourceID,
 		"sku": in.SKU, "location": in.Location, "error_code": in.Code, "message": msg,

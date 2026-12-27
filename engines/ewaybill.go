@@ -309,7 +309,7 @@ func ewbFactsFor(tenantID, doctype, docID string) (*ewbFacts, string, error) {
 	f := &ewbFacts{servicesOnly: true}
 	addLine := func(sku, hsn string, value float64) {
 		if hsn == "" {
-			if item, _, err := fetchDocData(tenantID, "Item", sku); err == nil && item != nil {
+			if item, _, err := fetchItemData(tenantID, sku); err == nil && item != nil {
 				hsn = strField(item, "hsn_code")
 			}
 		}
@@ -379,7 +379,7 @@ func ewbSalesLineValue(tenantID string, l map[string]interface{}) float64 {
 	if tax == 0 {
 		gstRate := num("gst_rate")
 		if gstRate <= 0 {
-			if item, _, err := fetchDocData(tenantID, "Item", firstNonEmpty(strField(l, "sku"), strField(l, "item"), strField(l, "item_code"))); err == nil && item != nil {
+			if item, _, err := fetchItemData(tenantID, firstNonEmpty(strField(l, "sku"), strField(l, "item"), strField(l, "item_code"))); err == nil && item != nil {
 				gstRate = numFromInterface(item["gst_rate"])
 			}
 		}

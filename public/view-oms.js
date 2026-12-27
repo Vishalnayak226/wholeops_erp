@@ -72,7 +72,7 @@ async function renderOMSWorkbenchView(container) {
           <button class="btn btn-outline" id="oms-delete-view">Delete view</button>
         </span>
         <button class="btn btn-outline" id="oms-refresh">Refresh</button>
-        ${txnNewButton({ screen: 'oms-screen', label: 'New Order' })}
+        ${txnNewButton({ screen: 'oms-screen', label: 'New Order', does: 'orders' })}
       </span>
     </div>
     <div data-pane="list">
@@ -92,7 +92,7 @@ async function renderOMSWorkbenchView(container) {
         <div id="oms-facets" class="oms-facets"></div>
       </div>
       <div id="oms-search-results"></div>
-      <div class="bulk-edit-bar hidden" id="oms-bulk-bar">
+      <div class="bulk-edit-bar hidden" data-does="oms/orders/bulk" id="oms-bulk-bar">
         <span id="oms-selection-count">0 selected</span>
         <button class="btn btn-outline" id="oms-bulk-release">Release Hold</button>
         <button class="btn btn-outline" id="oms-bulk-hold">Hold</button>
@@ -285,7 +285,7 @@ async function openOMSExceptionQueue(queue, label) {
         <td>${escapeHTMLText(omsWhen(r.since))}</td>
         <td class="num">${escapeHTMLText(String(r.age_hours ?? ''))}</td>
         <td>${escapeHTMLText(r.next_action || '')}</td>
-        <td>${r.ref_id && r.ref_doctype !== 'SalesOrder' ? documentSearchLink(r.ref_doctype, r.ref_id) : ''}${queue === 'channel' ? `<button class="btn btn-outline btn-sm" data-channel-done="${escapeHTMLText(r.order_id)}">Done</button>` : ''}</td>
+        <td>${r.ref_id && r.ref_doctype !== 'SalesOrder' ? documentSearchLink(r.ref_doctype, r.ref_id) : ''}${queue === 'channel' ? `<button class="btn btn-outline btn-sm" data-does="oms/orders/{id}/channel-change-done" data-channel-done="${escapeHTMLText(r.order_id)}">Done</button>` : ''}</td>
       </tr>`).join('')}</tbody>
     </table></div>`;
   host.querySelectorAll('[data-open-queue-order]').forEach(btn => btn.addEventListener('click', () => openOMSOrderDetail(btn.dataset.openQueueOrder)));
@@ -318,7 +318,7 @@ async function loadOMSBundleOperations() {
     if (typeof components === 'string') { try { components = JSON.parse(components); } catch (_) { components = []; } }
     const ats = availability[index].length ? availability[index].map(row => `${escapeHTMLText(row.location_code)}: ${Number(row.ats || 0)}`).join('<br>') : '0';
     const stocked = bundle.fulfillment_mode === 'Stocked';
-    return `<tr><td><strong>${escapeHTMLText(bundle.name || sku)}</strong><div class="oms-channel-ref">${escapeHTMLText(sku)}</div></td><td><span class="badge ${stocked ? 'badge-warning' : 'badge-secondary'}">${escapeHTMLText(bundle.fulfillment_mode || '')}</span></td><td>${escapeHTMLText(bundle.pricing_mode || '')}</td><td>${components.map(c => `${escapeHTMLText(c.sku)} × ${Number(c.quantity || 0)}`).join('<br>')}</td><td>${ats}</td><td>${stocked ? `<div class="s-cf2d28"><input class="form-input s-607468" data-bundle-location="${index}" placeholder="Location"><input class="form-input s-ec6626" data-bundle-qty="${index}" type="number" min="1" value="1"><button class="btn btn-outline btn-sm" data-bundle-operation="assemble" data-bundle-index="${index}" data-bundle-sku="${escapeHTMLText(sku)}">Assemble</button><button class="btn btn-outline btn-sm" data-bundle-operation="disassemble" data-bundle-index="${index}" data-bundle-sku="${escapeHTMLText(sku)}">Disassemble</button></div>` : '<span class="text-muted">Explodes at order creation</span>'}</td></tr>`;
+    return `<tr><td><strong>${escapeHTMLText(bundle.name || sku)}</strong><div class="oms-channel-ref">${escapeHTMLText(sku)}</div></td><td><span class="badge ${stocked ? 'badge-warning' : 'badge-secondary'}">${escapeHTMLText(bundle.fulfillment_mode || '')}</span></td><td>${escapeHTMLText(bundle.pricing_mode || '')}</td><td>${components.map(c => `${escapeHTMLText(c.sku)} × ${Number(c.quantity || 0)}`).join('<br>')}</td><td>${ats}</td><td>${stocked ? `<div class="s-cf2d28"><input class="form-input s-607468" data-bundle-location="${index}" placeholder="Location"><input class="form-input s-ec6626" data-bundle-qty="${index}" type="number" min="1" value="1"><button class="btn btn-outline btn-sm" data-does="wms/bundles/{operation}" data-bundle-operation="assemble" data-bundle-index="${index}" data-bundle-sku="${escapeHTMLText(sku)}">Assemble</button><button class="btn btn-outline btn-sm" data-does="wms/bundles/{operation}" data-bundle-operation="disassemble" data-bundle-index="${index}" data-bundle-sku="${escapeHTMLText(sku)}">Disassemble</button></div>` : '<span class="text-muted">Explodes at order creation</span>'}</td></tr>`;
   }).join('')}</tbody></table>`;
   host.querySelectorAll('[data-bundle-operation]').forEach(button => button.addEventListener('click', () => runOMSBundleOperation(button)));
   host.querySelectorAll('[data-bundle-location]').forEach(el => attachLinkTypeahead(el, 'Location', { noSetupHint: true })); // 350.3
@@ -373,7 +373,7 @@ async function loadOMSConnectorOperations() {
     const { exceptions = [] } = await exceptionRes.json();
     exceptionHost.innerHTML = exceptions.length === 0 ? '<div class="text-muted">No open mapping exceptions.</div>' : `
       <table><thead><tr><th>Channel</th><th>Channel SKU</th><th>Latest order</th><th>Count</th><th>Map to ERP item</th><th>External product</th><th>Location</th><th></th></tr></thead><tbody>${exceptions.map((e, index) => `
-        <tr><td>${escapeHTMLText(e.channel)}</td><td class="s-72126d">${escapeHTMLText(e.channel_sku)}</td><td>${copyableCell(e.last_order_id || '—', e.last_order_id)}</td><td>${Number(e.occurrences || 1)}</td><td><input class="form-input" data-map-sku="${index}" placeholder="ERP SKU" aria-label="ERP SKU for ${escapeHTMLText(e.channel_sku)}"></td><td><input class="form-input" data-map-product="${index}" placeholder="Product ID" aria-label="Product ID for ${escapeHTMLText(e.channel_sku)}"></td><td><input class="form-input" data-map-location="${index}" placeholder="Location" aria-label="Location for ${escapeHTMLText(e.channel_sku)}"></td><td><button class="btn btn-primary btn-sm" data-map-exception="${index}" data-channel="${escapeHTMLText(e.channel)}" data-channel-sku="${escapeHTMLText(e.channel_sku)}">Map</button></td></tr>`).join('')}
+        <tr><td>${escapeHTMLText(e.channel)}</td><td class="s-72126d">${escapeHTMLText(e.channel_sku)}</td><td>${copyableCell(e.last_order_id || '—', e.last_order_id)}</td><td>${Number(e.occurrences || 1)}</td><td><input class="form-input" data-map-sku="${index}" placeholder="ERP SKU" aria-label="ERP SKU for ${escapeHTMLText(e.channel_sku)}"></td><td><input class="form-input" data-map-product="${index}" placeholder="Product ID" aria-label="Product ID for ${escapeHTMLText(e.channel_sku)}"></td><td><input class="form-input" data-map-location="${index}" placeholder="Location" aria-label="Location for ${escapeHTMLText(e.channel_sku)}"></td><td><button class="btn btn-primary btn-sm" data-does="marketplace/sku-mappings" data-map-exception="${index}" data-channel="${escapeHTMLText(e.channel)}" data-channel-sku="${escapeHTMLText(e.channel_sku)}">Map</button></td></tr>`).join('')}
       </tbody></table>`;
     exceptionHost.querySelectorAll('[data-map-exception]').forEach(button => button.addEventListener('click', () => resolveOMSChannelSKU(button)));
     exceptionHost.querySelectorAll('[data-map-sku]').forEach(el => attachLinkTypeahead(el, 'Item', { noSetupHint: true })); // 350.3
@@ -388,10 +388,10 @@ function channelActions(h) {
   const ch = escapeHTMLText(h.channel);
   const shopify = String(h.platform || '').toLowerCase() === 'shopify';
   return (!h.can_pull_orders && !h.can_push_ats ? '<span class="text-muted">Catalogue only</span> ' : '') + rowActions([
-    h.can_pull_orders && { label: 'Pull orders', cls, attrs: `data-channel-sync="pull-orders" data-channel="${ch}"` },
-    h.can_push_ats && { label: 'Push ATS', cls, attrs: `data-channel-sync="sync-inventory" data-channel="${ch}"` },
+    h.can_pull_orders && { label: 'Pull orders', does: 'marketplace/channels/{channel}/pull-orders', cls, attrs: `data-channel-sync="pull-orders" data-channel="${ch}"` },
+    h.can_push_ats && { label: 'Push ATS', does: 'marketplace/channels/{channel}/sync-inventory', cls, attrs: `data-channel-sync="sync-inventory" data-channel="${ch}"` },
     h.can_list_products && { label: 'Listings', cls, attrs: `data-channel-listings="${ch}"` },
-    !shopify && { label: 'Files', cls, attrs: `data-channel-files="${ch}"` },
+    !shopify && { label: 'Files', does: 'marketplace/channels/{channel}/order-file', cls, attrs: `data-channel-files="${ch}"` },
     { label: 'Check setup', cls, attrs: `data-channel-setup="${ch}"` },
     shopify && { label: 'Shopify', cls, attrs: `data-channel-shopify="${ch}"` },
   ]);
@@ -516,6 +516,13 @@ async function fillOMSOrders(host) {
   renderOMSFacets(result.facets || {});
   renderOMSOrderTable(result);
 }
+
+// The server step each order action runs: a role refused it has no button (675.1).
+const OMS_ACTION_STEPS = {
+  fulfil: 'oms/orders/bulk', convert: 'orders/{id}/convert-to-bill', book: 'marketplace/logistics/book', release: 'orders/{id}/release-hold',
+  hold: 'orders/{id}/hold', edit: 'orders/{id}/edit', lines: 'orders/{id}/lines', replace: 'orders/{id}/replacement', creditnote: 'orders/{id}/credit-notes',
+  reallocate: 'orders/{id}/switch-facility', switch: 'orders/{id}/switch-facility', priority: 'orders/{id}/priority', split: 'orders/{id}/split', cancel: 'orders/{id}/cancel',
+};
 
 const OMS_HOLD_WORDS = { CREDIT: 'Over credit limit', MARGIN: 'Below floor rate', FRAUD_RISK: 'Risk check', ALLOCATION_FAILED: 'Waiting for stock', BUYER_CANCEL: 'Buyer asked to cancel' }; // BUYER_CANCEL: 402.14
 
@@ -814,9 +821,9 @@ window.openOMSOrderDetail = async function(orderID) {
       <td>${omsStatusBadge(l.line_status, l.hold_reason)}</td>
       <td title="${escapeHTMLText(l.promise_reason || '')}">${escapeHTMLText(l.promise_date || '—')}${l.promise_reason ? `<div class="text-muted s-6cb285">${escapeHTMLText(l.promise_reason)}</div>` : ''}</td>
       <td>${l.line_status === 'On Hold'
-            ? `<button class="action-btn" data-line-release="${escapeHTMLText(l.line_id)}">Release line</button>`
-            : (['Dispatched', 'Cancelled', 'Returned'].includes(l.line_status) ? '' : `<button class="action-btn" data-line-hold="${escapeHTMLText(l.line_id)}">Hold line</button>`)}
-          ${l.substitute && ['Reserved', 'Pending', 'On Hold'].includes(l.line_status) ? `<button class="action-btn" data-line-sub="${escapeHTMLText(l.line_id)}" data-sub-sku="${escapeHTMLText(l.substitute)}" title="Swap for ${escapeHTMLText(l.substitute)}, same quantity and price">Substitute</button>` : ''}
+            ? `<button class="action-btn" data-does="order-lines/{lineId}/release-hold" data-line-release="${escapeHTMLText(l.line_id)}">Release line</button>`
+            : (['Dispatched', 'Cancelled', 'Returned'].includes(l.line_status) ? '' : `<button class="action-btn" data-does="order-lines/{lineId}/hold" data-line-hold="${escapeHTMLText(l.line_id)}">Hold line</button>`)}
+          ${l.substitute && ['Reserved', 'Pending', 'On Hold'].includes(l.line_status) ? `<button class="action-btn" data-does="orders/{id}/lines/{lineId}/substitute" data-line-sub="${escapeHTMLText(l.line_id)}" data-sub-sku="${escapeHTMLText(l.substitute)}" title="Swap for ${escapeHTMLText(l.substitute)}, same quantity and price">Substitute</button>` : ''}
           <label class="oms-split-pick"><input type="checkbox" class="oms-split-line" data-line="${escapeHTMLText(l.line_id)}"> split</label></td>
     </tr>`).join('');
 
@@ -930,6 +937,10 @@ window.openOMSOrderDetail = async function(orderID) {
     await omsPost(`/api/v1/order-lines/${encodeURIComponent(btn.getAttribute('data-line-release'))}/release-hold`, {}, 'Failed to release this line.', () => openOMSOrderDetail(orderID));
   }));
 
+  overlay.querySelectorAll('[data-action], [data-next-step]').forEach(btn => {
+    const step = OMS_ACTION_STEPS[btn.dataset.action || btn.dataset.nextStep];
+    if (step) (btn.closest('.btn-with-effect') || btn).dataset.does = step;
+  });
   overlay.querySelectorAll('[data-action]').forEach(btn => btn.addEventListener('click', async () => {
     const action = btn.getAttribute('data-action');
     const path = `/api/v1/orders/${encodeURIComponent(orderID)}`;
@@ -1426,7 +1437,7 @@ function renderManualOrderPanel(panel) {
     <div class="po-footer mo-footer">
       <div class="po-actions">
         <div id="mo-error" class="login-error hidden"></div>
-        <button class="btn btn-primary" id="mo-create">Create Order</button>
+        <button class="btn btn-primary" data-does="orders" id="mo-create">Create Order</button>
       </div>
     </div>
   `;
@@ -1726,7 +1737,7 @@ async function renderOMSSettlementsView(container) {
         <div class="s-13e0b9"><input type="text" id="mkt-order-pick" class="form-input" placeholder="Find a saved order"><button class="btn btn-outline" id="mkt-order-add" type="button">Add</button></div>
         <div id="mkt-order-selected" aria-live="polite"></div>
       </div>
-      <button class="btn btn-primary" id="mkt-reconcile-btn">Reconcile</button>
+      <button class="btn btn-primary" data-does="marketplace/settlement/reconcile" id="mkt-reconcile-btn">Reconcile</button>
     </div>
     <div id="mkt-settlement-error" class="login-error hidden s-29b798"></div>
   `;
@@ -1767,7 +1778,7 @@ async function renderOMSSettlementsView(container) {
     return;
   }
   container.appendChild(section(txnPagedSection({ id: 'mkt-settlements', title: 'Settlements', page: 'Reconcile a payout',
-    count: settlements.length, newLabel: 'Reconcile Payout', form: settlementPanel, list: settlementList, heading: 'h2' })));
+    count: settlements.length, newLabel: 'Reconcile Payout', does: 'marketplace/settlement/reconcile', form: settlementPanel, list: settlementList, heading: 'h2' })));
   txnRestorePane('mkt-settlements');
 
   document.getElementById('mkt-reconcile-btn').addEventListener('click', submitMarketplaceReconcile);
@@ -1834,7 +1845,7 @@ async function renderSettlementReconciliationPanel(container) {
       </div>
       <div class="s-b32917">
         <button class="btn btn-outline" id="stl-import-btn">Import / View Settlement Lines</button>
-        <button class="btn btn-primary" id="stl-reconcile-btn">Run Auto-Reconcile</button>
+        <button class="btn btn-primary" data-does="oms/settlements/reconcile" id="stl-reconcile-btn">Run Auto-Reconcile</button>
       </div>
     </div>
     <div id="stl-recon-summary" class="s-87c136"></div>
@@ -1885,9 +1896,9 @@ async function loadSettlementVarianceQueue() {
       <td>${formatNumber(r.variance_amount)}</td>
       <td><span class="badge ${r.match_status === 'Disputed' ? 'badge-warning' : 'badge-danger'}">${escapeHTMLText(r.match_status || '')}</span></td>
       <td class="s-86abda">
-        ${r.match_status === 'Variance' ? `<button class="action-btn" ${actionAttrs('raiseSettlementDisputeUI', [r.line_id])}>Dispute</button>` : ''}
-        ${r.match_status === 'Disputed' ? `<button class="action-btn" ${actionAttrs('resolveSettlementDisputeUI', [r.line_id])}>Resolve</button>` : ''}
-        <button class="action-btn" ${actionAttrs('writeOffSettlementVarianceUI', [r.line_id])}>Write Off</button>
+        ${r.match_status === 'Variance' ? `<button class="action-btn" data-does="oms/settlements/{id}/dispute" ${actionAttrs('raiseSettlementDisputeUI', [r.line_id])}>Dispute</button>` : ''}
+        ${r.match_status === 'Disputed' ? `<button class="action-btn" data-does="oms/settlements/{id}/resolve" ${actionAttrs('resolveSettlementDisputeUI', [r.line_id])}>Resolve</button>` : ''}
+        <button class="action-btn" data-does="oms/settlements/{id}/write-off" ${actionAttrs('writeOffSettlementVarianceUI', [r.line_id])}>Write Off</button>
       </td>
     </tr>
   `).join('');

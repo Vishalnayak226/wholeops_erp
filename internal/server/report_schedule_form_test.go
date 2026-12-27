@@ -38,6 +38,12 @@ func TestScheduledReportFormSave(t *testing.T) {
 	if next != "2999-01-01" || runTime != "07:15" || end != "" {
 		t.Errorf("next run %q, time %q, end %q", next, runTime, end)
 	}
+	// 666.2: a schedule saved through the form is marked to be emailed.
+	var emailOn string
+	db.DB.QueryRow(`SELECT COALESCE(data->>'email_on', '') FROM tenant_default.documents WHERE id = $1`, id).Scan(&emailOn)
+	if emailOn != "true" {
+		t.Errorf("a saved schedule is not marked to be emailed: %q", emailOn)
+	}
 
 	// Paused, after a run: the form loads it and sends it back with a new end.
 	db.DB.Exec(`UPDATE tenant_default.documents SET status = 'Inactive', data = data || '{"last_run_at":"2026-12-01 08:00","last_run_status":"Delivered"}' WHERE id = $1`, id)

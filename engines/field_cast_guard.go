@@ -90,7 +90,8 @@ func castable(kind, s string) bool {
 //   - a blank number is stored as no value, as the form sends it;
 //   - an undeclared key some query casts must hold that kind of value;
 //   - an identifier or a link is text: 8901234567890 sent as a JSON number
-//     keeps its digits, and a list or an object is refused.
+//     keeps its digits, and a list or an object is refused;
+//   - no text field holds an object (675.7); it showed as "[object Object]".
 func guardStoredShapes(doctype string, fields []FieldMeta, docData map[string]interface{}) error {
 	declared := make(map[string]bool, len(fields))
 	for _, f := range fields {
@@ -110,7 +111,7 @@ func guardStoredShapes(doctype string, fields []FieldMeta, docData map[string]in
 			if _, isText := val.(string); isText {
 				continue // already text; skips the name check on every import cell
 			}
-			if f.Fieldtype != "Link" && !IsIdentifierField(f.Fieldname) {
+			if _, isObject := val.(map[string]interface{}); !isObject && f.Fieldtype != "Link" && !IsIdentifierField(f.Fieldname) {
 				continue
 			}
 			switch val.(type) {

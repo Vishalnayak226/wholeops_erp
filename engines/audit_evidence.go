@@ -169,6 +169,11 @@ type AuditEvidence struct {
 // independent signatures there is nothing to read first, so the write is a
 // plain INSERT that costs the enclosing transaction almost nothing.
 func WriteAuditEvidenceTx(tx *sql.Tx, schema, tenantID string, ev AuditEvidence) error {
+	// 678.1: cleaned before signing. A character PostgreSQL refuses here would
+	// undo the business change the evidence belongs to.
+	for _, f := range []*string{&ev.UserID, &ev.Action, &ev.Status, &ev.Details, &ev.EntityType, &ev.EntityID, &ev.CorrelationID} {
+		*f = storableText(*f)
+	}
 	// Truncated to microseconds because that is the resolution Postgres
 	// TIMESTAMP actually stores. Signing the nanosecond value and storing the
 	// microsecond one made every freshly written row fail its own signature -

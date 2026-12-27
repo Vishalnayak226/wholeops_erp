@@ -306,7 +306,7 @@ func buildTreatmentPlans(tenantID string, ch TreatmentChange) (*TreatmentPreview
 	}
 	switch pv.Target {
 	case "Item":
-		item, err := ResolveItemBySKU(tenantID, pv.Ref)
+		item, err := ResolveCatalogueItem(tenantID, pv.Ref)
 		if err != nil || item == nil {
 			return nil, nil, nil, &ValidationError{Code: "MASTER-0894", Message: fmt.Sprintf("There is no item %q.", pv.Ref)}
 		}

@@ -112,13 +112,17 @@ func AdjustAsset(tenantID, assetID, userID string, in AssetAdjustmentInput) (*As
 		return nil, assetAdjRefused(assetAdjStateCode, "Asset", "Only a Capitalised asset can be adjusted (it is %s).", status)
 	}
 	// What is due is posted first, so the base resets from a book value that is up to date.
+	word := "Depreciation"
+	if strField(data, "value_change") == valueGains {
+		word = "Appreciation"
+	}
 	outcome, err := depreciateAsset(tenantID, schema, assetID, data, time.Now())
 	if err != nil {
 		LogSystemError(tenantID, "", "ERROR", "AdjustAsset", err.Error(), "")
-		return nil, assetAdjRefused(assetAdjStateCode, "Asset", "The depreciation due could not be posted, so nothing was adjusted.")
+		return nil, assetAdjRefused(assetAdjStateCode, "Asset", "The %s due could not be posted, so nothing was adjusted.", strings.ToLower(word))
 	}
 	if len(outcome.Skipped) > 0 {
-		return nil, assetAdjRefused(assetAdjStateCode, "Asset", "Depreciation for %s is still to post (closed period). Post it first.", outcome.Skipped[0].Month)
+		return nil, assetAdjRefused(assetAdjStateCode, "Asset", "%s for %s is still to post (closed period). Post it first.", word, outcome.Skipped[0].Month)
 	}
 
 	tx, err := db.DB.Begin()
@@ -150,7 +154,7 @@ func AdjustAsset(tenantID, assetID, userID string, in AssetAdjustmentInput) (*As
 		}
 	}
 
-	plan, ok := assetDepreciationPlan(data, "")
+	plan, ok := assetValuePlan(data, "", time.Now())
 	if !ok {
 		return nil, assetAdjRefused(assetAdjStateCode, "Asset", "This asset has no useful life, cost or capitalisation date to depreciate from.")
 	}
@@ -219,10 +223,13 @@ func AdjustAsset(tenantID, assetID, userID string, in AssetAdjustmentInput) (*As
 	remaining := int64(plan.months - idx + 1)
 	per := newCarrying / remaining
 	last := newCarrying - per*(remaining-1)
+	if plan.holds { // 672.4: nothing is written off; a gain restarts from the new book value
+		per, last = 0, 0
+	}
 	rebases, _ := data["dep_rebases"].([]interface{})
 	data["dep_rebases"] = append(rebases, map[string]interface{}{"idx": float64(idx), "per": float64(per), "last": float64(last), "book": float64(newCarrying)})
-	if plan.wdvRate > 0 { // 618.4: a WDV plan restarts from the new book value
-		if next, ok := assetDepreciationPlan(data, ""); ok {
+	if plan.wdvRate > 0 || plan.gains() { // 618.4, 672.4: the plan restarts from the new book value
+		if next, ok := assetValuePlan(data, "", time.Now()); ok {
 			per = next.amount(idx)
 		}
 	}

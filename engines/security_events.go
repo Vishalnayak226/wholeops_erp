@@ -52,7 +52,7 @@ func boundFilter(filter string) string {
 		return "-"
 	}
 	if len(filter) > maxSecurityEventFilterBytes {
-		filter = filter[:maxSecurityEventFilterBytes] + "..."
+		filter = CutText(filter, maxSecurityEventFilterBytes) + "..."
 	}
 	return filter
 }

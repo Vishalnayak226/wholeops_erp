@@ -127,7 +127,7 @@ func dsMoney(key, label, expr string) DatasetField {
 }
 
 const (
-	dsItemJoin     = ` LEFT JOIN %[1]s.documents it ON it.doctype = 'Item' AND it.id = %[2]s LEFT JOIN %[1]s.documents ca ON ca.doctype = 'Category' AND ca.id = it.data->>'category'`
+	dsItemJoin     = ` LEFT JOIN %[1]s.documents it ON it.doctype IN ` + itemMasters + ` AND it.id = %[2]s LEFT JOIN %[1]s.documents ca ON ca.doctype = 'Category' AND ca.id = it.data->>'category'`
 	dsItemName     = `COALESCE(NULLIF(it.data->>'name', ''), %s)`
 	dsCategoryName = `COALESCE(NULLIF(ca.data->>'name', ''), NULLIF(it.data->>'category', ''), '(none)')`
 	dsBrand        = `COALESCE(NULLIF(it.data->>'brand', ''), '(none)')`

@@ -22,6 +22,16 @@ var fieldHelp = map[string]map[string]string{
 		"item_type":           "The item type whose defaults this item follows",
 		"shelf_life_days":     "Days the goods stay sellable after they are made",
 	},
+	"CompanyItem": { // 672.1
+		"kind":                 "Asset: each piece becomes a fixed asset. Used up: an expense when received",
+		"hsn_code":             "Tax classification code, 4 to 8 digits; sets the GST rate",
+		"tax_treatment":        "Taxable, or exempt / nil-rated / zero-rated (then the rate must be 0)",
+		"value_change":         "Whether the asset is worth less, more or the same as years pass",
+		"useful_life_years":    "Years the cost is written off over; blank works it out from the yearly %",
+		"depreciation_rate":    "Yearly % of the value left; blank spreads the cost evenly over the life",
+		"appreciation_rate":    "Yearly % added to the value and to the revaluation reserve",
+		"expense_account_code": "Where its cost goes when received; blank uses 5180 Consumables Expense",
+	},
 	"Vendor": {
 		"gstin":     "15-character GST number; URP for a supplier not registered for GST",
 		"bank_ifsc": "11-character bank branch code, used when paying the supplier",

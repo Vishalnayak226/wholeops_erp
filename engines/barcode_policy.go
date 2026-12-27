@@ -131,7 +131,7 @@ func EnsureReceiptBarcodes(tenantID, grnID string, items []interface{}) {
 			continue
 		}
 		sku, _ := m["sku"].(string)
-		item, errItem := ResolveItemBySKU(tenantID, sku)
+		item, errItem := ResolveCatalogueItem(tenantID, sku)
 		if errItem != nil {
 			continue
 		}
@@ -165,7 +165,7 @@ func EnsureReceiptBarcodes(tenantID, grnID string, items []interface{}) {
 			continue
 		}
 		seen[sku] = true
-		resolved, errItem := ResolveItemBySKU(tenantID, sku)
+		resolved, errItem := ResolveCatalogueItem(tenantID, sku)
 		if errItem != nil {
 			continue
 		}

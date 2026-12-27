@@ -55,10 +55,7 @@ var (
 func privSessionKey(tenantID, jti string) string { return tenantID + "|" + jti }
 
 func clipText(s string, n int) string {
-	if len(s) > n {
-		return s[:n]
-	}
-	return s
+	return CutText(s, n)
 }
 
 // RecordPrivilegedSession stores the session a sign-in just opened. Only a

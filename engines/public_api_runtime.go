@@ -345,10 +345,7 @@ func nullIfEmpty(value string) interface{} {
 }
 
 func truncateForLog(value string, limit int) string {
-	if len(value) <= limit {
-		return value
-	}
-	return value[:limit]
+	return CutText(value, limit)
 }
 
 // ListPublicAPITraffic returns the most recent calls, optionally for one
@@ -542,9 +539,7 @@ func CompleteIdempotentRequest(tenantID, credentialID, key string, statusCode in
 		return err
 	}
 	const maxStoredBody = 256 << 10
-	if len(body) > maxStoredBody {
-		body = body[:maxStoredBody]
-	}
+	body = CutText(body, maxStoredBody)
 	_, err = db.DB.Exec(fmt.Sprintf(`UPDATE %s.api_idempotency_keys
 		SET state = 'Completed', response_status = $3, response_body = $4, completed_at = CURRENT_TIMESTAMP
 		WHERE credential_id = $1 AND idempotency_key = $2`, schema), credentialID, key, statusCode, body)

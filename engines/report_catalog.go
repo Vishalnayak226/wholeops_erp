@@ -109,6 +109,9 @@ type catReport struct {
 	// From / To for a point-in-time report.
 	Params  []ReportParam
 	NoDates bool
+	// RowType (676.1) is the column holding each row's record type, for a
+	// report across many types: a role sees only the rows of types it reads.
+	RowType string
 }
 
 func (w *catReport) sources() []*catSource {
@@ -233,7 +236,8 @@ func init() {
 		RegisterReport(ReportDefinition{
 			ID: spec.ID, Label: spec.Name, Category: spec.Module, ModuleKey: catalogModuleKeys[spec.Module],
 			Description: spec.Purpose + " (" + spec.Grain + ".)", Columns: cols, Params: params, StoreKey: storeKey,
-			ReadTypes: w.readTypes(), // 617.1
+			ReadTypes:  w.readTypes(),     // 617.1
+			RowTypeKey: catKey(w.RowType), // 676.1
 			Run: func(tenantID string, p map[string]string) ([]map[string]interface{}, error) {
 				return runCatalogReport(tenantID, spec, w, p)
 			},
@@ -299,6 +303,15 @@ func (l *catLookups) get(doctype, id string) map[string]interface{} {
 	return nil
 }
 
+// catMasterDoctypes are the record types a lookup of doctype reads: an item
+// named on a purchase line may be a company item (672.5).
+func catMasterDoctypes(doctype string) []string {
+	if doctype == "Item" {
+		return []string{"Item", CompanyItemDoctype}
+	}
+	return []string{doctype}
+}
+
 // load reads the missed ids; false when nothing was missed.
 func (l *catLookups) load() bool {
 	any := false
@@ -318,7 +331,7 @@ func (l *catLookups) load() bool {
 			l.data[doctype][id] = nil // a miss that stays a miss is not asked for again
 		}
 		// _created_at, _created_by and _status ride along for columns that need the record itself.
-		rows, err := db.DB.Query(fmt.Sprintf(`SELECT id, data, created_at, COALESCE(created_by, ''), COALESCE(status, '') FROM %s.documents WHERE doctype = $1 AND id = ANY($2)`, l.schema), doctype, pq.Array(list))
+		rows, err := db.DB.Query(fmt.Sprintf(`SELECT id, data, created_at, COALESCE(created_by, ''), COALESCE(status, '') FROM %s.documents WHERE doctype = ANY($1) AND id = ANY($2)`, l.schema), pq.Array(catMasterDoctypes(doctype)), pq.Array(list))
 		if err == nil {
 			for rows.Next() {
 				var id, by, status string

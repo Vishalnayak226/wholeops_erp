@@ -367,9 +367,11 @@ async function openQuickCreateDialog(doctype, seedText) {
   // Stage 89: a new Item is asked its kind and its item name first - the
   // item name fills HSN, GST and the name (view-item-form.js).
   const itemAsks = doctype === 'Item' ? ['item_type', 'item_name'] : [];
+  // 672.1: a company asset also says how its value moves.
+  const alsoAsks = doctype === 'CompanyItem' ? ['value_change', 'useful_life_years', 'depreciation_rate', 'appreciation_rate'] : [];
   const asked = fields.filter(f =>
     f.fieldname !== 'id' && !f.mirrored && !isCode(f) && !isDerivedCompanionField(f.fieldname) && !isStateCodeFieldName(f.fieldname) &&
-    (f.mandatory || f.fieldname === seedField || itemAsks.includes(f.fieldname)))
+    (f.mandatory || f.fieldname === seedField || itemAsks.includes(f.fieldname) || alsoAsks.includes(f.fieldname)))
     .map(f => (itemAsks.includes(f.fieldname) ? { ...f, mandatory: true } : f))
     .sort((a, b) => (itemAsks.includes(b.fieldname) ? 1 : 0) - (itemAsks.includes(a.fieldname) ? 1 : 0) || itemAsks.indexOf(a.fieldname) - itemAsks.indexOf(b.fieldname));
   // A required table/map field needs the full editor - hand over to the
@@ -473,6 +475,7 @@ async function openQuickCreateDialog(doctype, seedText) {
     const hsnBox = holder.querySelector('[name="hsn_code"]');
     if (hsnBox) attachSmartHSNPicker(hsnBox, gstBox);
     if (doctype === 'Item') loadViewModule('/view-item-form.js').then(m => m.wireItemQuickCreate(holder)); // Stage 89
+    if (doctype === 'CompanyItem') loadViewModule('/view-item-form.js').then(m => m.wireCompanyItemForm(holder)); // 672.1
     // A 0% rate is valid only with a non-taxable Tax Treatment (MASTER-0044),
     // which this dialog does not otherwise ask - so the choice appears the
     // moment the rate is 0, and is sent only then.
@@ -617,6 +620,7 @@ async function openCustomerForm({ id = '', phone = '', name = '', title = '', ne
   const isNew = !id;
   const walkIn = doc.walk_in === 'Yes'; // the store's walk-in: saving it makes a new customer
   const editing = !isNew && !walkIn;
+  if (!mayStep(editing ? 'update Customer' : 'create Customer')) { showToast(`Your role cannot ${editing ? 'edit' : 'add'} customers.`, { variant: 'error' }); return null; } // 675.6
   const series = isNew ? await loadMasterCodeSeries('Customer') : null;
   const planned = new Set(CUSTOMER_FORM_SECTIONS.flatMap(([, n]) => n));
   // 261.3/261.4: the till leaves out Sizes and More details - a new customer
@@ -1179,6 +1183,12 @@ const FORM_SECTIONS = {
     { title: 'Handling and storage', closed: true, fields: ['weight', 'volume', 'is_catch_weight', 'temperature_class', 'hazmat_class', 'country_of_origin', 'skip_cycle_count'] },
     { title: 'Selling and accounting', closed: true, fields: ['commercial_class', 'free_with', 'sellability', 'bill_mode', 'capture_method', 'consumption_method', 'stock_tracking', 'valuation', 'accounting_treatment', 'expense_account'] }
   ],
+  CompanyItem: [ // 672.1
+    { title: 'Basics', fields: ['code', 'name', 'kind', 'category', 'uom', 'status'] },
+    { title: 'Tax', fields: ['hsn_code', 'tax_treatment', 'gst_rate'] },
+    { title: 'Value over time', fields: ['value_change', 'useful_life_years', 'depreciation_rate', 'appreciation_rate'] },
+    { title: 'Accounting', fields: ['expense_account_code'] }
+  ],
   // 659.3: the other long forms, asked in the order the person filling them thinks.
   Customer: [
     { title: 'Contact', fields: ['code', 'name', 'phone', 'phone_country', 'email', 'status'] },
@@ -1513,7 +1523,7 @@ function parseNamedCSV(text, cols) {
 // template is that column and the value's, and the columns are found by name
 // (parseNamedCSV). resolveKeyed(rows, by) - rows [{ key, value }] - resolves
 // { ready, missing, notes } on the server's terms; Add gives onRows the ready.
-function openLineUpload({ title = 'Upload lines', template = 'lines', design = false, prices = false, onRows, keys = null, value = null, resolveKeyed = null }) {
+function openLineUpload({ title = 'Upload lines', template = 'lines', design = false, prices = false, company = false, onRows, keys = null, value = null, resolveKeyed = null }) {
   let by = keys ? keys[0] : null;
   let columns = keys ? `${by.column}, ${value.column}` : `${design ? 'Design Number, Combination, Qty' : 'Barcode, Qty'}${prices ? ', Purchase Price, MRP' : ''}`;
   document.getElementById('line-upload-dialog')?.remove();
@@ -1590,7 +1600,7 @@ function openLineUpload({ title = 'Upload lines', template = 'lines', design = f
     const otherDesign = [];
     const sameDesign = (want, r) => !want || [r.design_number, r.design].some(v => v && v.toLowerCase() === want.toLowerCase());
     resolved.forEach((r, i) => {
-      if (!r.found) missing.push(rows[i].code);
+      if (!r.found || !!r.company !== company) missing.push(rows[i].code); // 672.2: company items only where they are bought
       else if (design && !sameDesign(rows[i].design, r)) otherDesign.push(`${rows[i].code} (${r.design_number || 'no design'})`);
       else if (!(rows[i].qty > 0)) badQty.push(rows[i].code);
       else if (prices && (notPrice(rows[i].rate) || notPrice(rows[i].mrp))) badPrice.push(rows[i].code);

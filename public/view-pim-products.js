@@ -146,10 +146,10 @@ function fieldRow(f, i, total) {
       <label class="pp-lab">Short description<textarea class="form-input" data-pc="short_desc" rows="2"></textarea></label>
       <label class="pp-lab">Long description<textarea class="form-input" data-pc="long_desc" rows="4"></textarea></label>
       <label class="pp-lab">Tags<input class="form-input" data-pc="tags"></label>
-      <div class="pp-actions"><button type="button" class="btn btn-outline btn-sm" data-pp-draft>Save draft</button><button type="button" class="btn btn-primary btn-sm" data-pp-submit>Send for approval</button></div>
+      <div class="pp-actions"><button type="button" class="btn btn-outline btn-sm" data-pp-draft data-does="create ProductContent">Save draft</button><button type="button" class="btn btn-primary btn-sm" data-pp-submit data-does="create ProductContent">Send for approval</button></div>
     </div>`;
   } else if (f.attribute) {
-    control = `<div class="pp-inline">${valueControl(f)}<button type="button" class="btn btn-primary btn-sm" data-pp-save>Save</button></div>`;
+    control = `<div class="pp-inline">${valueControl(f)}<button type="button" class="btn btn-primary btn-sm" data-pp-save data-does="create ProductAttributeValue">Save</button></div>`;
   } else {
     control = `<div class="pp-inline">${f.items.map(c => `<button type="button" class="btn btn-outline btn-sm" data-pp-item="${esc(c)}">${esc(c)}</button>`).join('')}</div>`;
   }
@@ -218,7 +218,7 @@ async function wireContent(row, f, p) {
   await Promise.all(f.items.map(async item => {
     [drafts[item], saved[item]] = await Promise.all([
       getJSON(`/api/v1/pim/content-assist/${encodeURIComponent(item)}?language=${encodeURIComponent(language)}&shape=standard`),
-      getJSON(`/api/v1/doc/ProductContent/${encodeURIComponent(`${item}::${language}`)}`)
+      canReadDoctype('ProductContent') ? getJSON(`/api/v1/doc/ProductContent/${encodeURIComponent(`${item}::${language}`)}`) : null
     ]);
   }));
   if (!row.isConnected) return;
@@ -266,7 +266,7 @@ async function publishSection(p) {
   const channels = (await getJSON('/api/v1/doc/Channel?limit=all')) || [];
   if (!channels.length) { host.innerHTML = '<p class="pp-empty">No channel set up.</p>'; return s; }
   host.innerHTML = `<div class="pp-inline"><select class="form-select" data-pp-channel aria-label="Channel">${channels.map(c => `<option value="${esc(c.code || c.id)}">${esc(c.name || c.code || c.id)}</option>`).join('')}</select>
-    <button type="button" class="btn btn-primary btn-sm" data-pp-publish disabled>Publish</button></div><div class="pp-ready" role="status"></div>`;
+    <button type="button" class="btn btn-primary btn-sm" data-does="pim/publish" data-pp-publish disabled>Publish</button></div><div class="pp-ready" role="status"></div>`;
   const select = host.querySelector('[data-pp-channel]');
   const btn = host.querySelector('[data-pp-publish]');
   const out = host.querySelector('.pp-ready');

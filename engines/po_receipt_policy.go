@@ -124,7 +124,7 @@ func PurchaseOrderReconciliation(tenantID, poID string) (*POReconciliation, erro
 			return l
 		}
 		l := &POReconLine{Sku: sku, Rate: rates[sku].Rate}
-		if item, _, err := fetchDocData(tenantID, "Item", sku); err == nil {
+		if item, _, err := fetchItemData(tenantID, sku); err == nil {
 			l.Name, _ = item["name"].(string)
 		}
 		lines[sku] = l

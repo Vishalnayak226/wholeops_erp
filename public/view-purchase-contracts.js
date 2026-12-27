@@ -20,7 +20,7 @@ async function renderPurchaseContractsView(container) {
       <div class="form-group"><label class="form-label" for="pc-cap">Cap value</label><input id="pc-cap" type="number" min="0" step="any" class="form-input num"></div>
     </div>
     <div class="table-wrapper"><table><thead><tr><th>Item</th><th class="num">Rate</th><th class="num">Cap qty</th><th></th></tr></thead><tbody id="pc-lines"></tbody></table></div>
-    <div class="pc-actions"><button class="btn btn-outline" id="pc-add" type="button">Add item</button><button class="btn btn-primary" id="pc-save" type="button">Save</button></div>`;
+    <div class="pc-actions"><button class="btn btn-outline" id="pc-add" type="button">Add item</button><button class="btn btn-primary" id="pc-save" data-does="create PurchaseContract" type="button">Save</button></div>`;
 
   const detail = document.createElement('div');
   detail.className = 'table-panel pc-detail';
@@ -34,7 +34,7 @@ async function renderPurchaseContractsView(container) {
       <td>${escapeHTMLText(r.contract_kind || '')}</td><td>${escapeHTMLText(r.valid_from || '')} - ${escapeHTMLText(r.valid_to || '')}</td>
       <td class="num">${r.cap_value ? txnMoney(r.cap_value) : ''}</td><td>${badge(r.status || '')}</td></tr>`).join('')}</tbody></table>`;
 
-  const section = txnPagedSection({ id: SCREEN, title: 'Contracts', page: 'New contract', count: rows.length, newLabel: 'New contract', form, list });
+  const section = txnPagedSection({ id: SCREEN, title: 'Contracts', page: 'New contract', count: rows.length, newLabel: 'New contract', does: 'create PurchaseContract', form, list });
   const detailPane = document.createElement('div');
   detailPane.dataset.pane = 'open';
   detailPane.className = 'hidden';

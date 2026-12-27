@@ -35,16 +35,16 @@ async function renderRelations(container, itemCode) {
   list.className = 'table-panel';
   list.innerHTML = rows.length ? `<div class="table-wrapper"><table><thead><tr><th>Relation</th><th>Item</th><th></th></tr></thead><tbody>
     ${rows.map(x => `<tr><td>${esc(x.relation_type)}</td><td data-link-ref="${esc(x.related_item)}" data-link-doctype="Item">${esc(x.related_item)}</td>
-      <td><button type="button" class="btn btn-outline btn-sm" data-pr-del="${esc(x.id)}">Remove</button></td></tr>`).join('')}</tbody></table></div>`
+      <td><button type="button" class="btn btn-outline btn-sm" data-does="delete ProductRelation" data-pr-del="${esc(x.id)}">Remove</button></td></tr>`).join('')}</tbody></table></div>`
     : '<p class="text-muted">None yet.</p>';
   const form = document.createElement('div');
   form.className = 'table-panel';
   form.innerHTML = `<div class="form-row s-287f77">
     <label>Relation<select class="form-select" id="pr-type">${RELATION_TYPES.map(t => `<option>${esc(t)}</option>`).join('')}</select></label>
     <label>Item<input class="form-input" id="pr-item"></label>
-    <div><button type="button" class="btn btn-primary" id="pr-save">Save</button></div><div id="pr-err" class="login-error hidden"></div></div>`;
+    <div><button type="button" class="btn btn-primary" id="pr-save" data-does="create ProductRelation">Save</button></div><div id="pr-err" class="login-error hidden"></div></div>`;
   const id = 'pim-rel-' + itemCode.replace(/[^A-Za-z0-9]/g, '-');
-  const section = txnPagedSection({ id, title: 'Related items', page: 'New relation', count: rows.length, newLabel: 'New Relation', form, list, heading: 'h3' });
+  const section = txnPagedSection({ id, title: 'Related items', page: 'New relation', count: rows.length, newLabel: 'New Relation', does: 'create ProductRelation', form, list, heading: 'h3' });
   container.appendChild(section);
   txnRestorePane(id);
 
@@ -91,7 +91,7 @@ async function renderPIMItemChanges(container, itemCode) {
   list.innerHTML = rows.length ? `<div class="table-wrapper"><table><thead><tr><th>Day</th><th>Field</th><th>New value</th><th>Status</th><th></th></tr></thead><tbody>
     ${rows.map(x => `<tr><td>${esc(x.effective_date)}</td><td>${esc(fieldLabel(x.field))}${x.attribute ? ` · ${esc(x.attribute)}` : ''}</td><td>${esc(x.new_value)}</td>
       <td title="${esc(x.failure_reason)}">${esc(x.status)}</td>
-      <td>${x.status === 'Scheduled' ? `<button type="button" class="btn btn-outline btn-sm" data-sc-cancel="${esc(x.id)}">Cancel</button>` : ''}</td></tr>`).join('')}</tbody></table></div>`
+      <td>${x.status === 'Scheduled' ? `<button type="button" class="btn btn-outline btn-sm" data-does="update ScheduledItemChange" data-sc-cancel="${esc(x.id)}">Cancel</button>` : ''}</td></tr>`).join('')}</tbody></table></div>`
     : '<p class="text-muted">None yet.</p>';
   const form = document.createElement('div');
   form.className = 'table-panel';
@@ -100,9 +100,9 @@ async function renderPIMItemChanges(container, itemCode) {
     <label class="hidden" id="sc-attr-row">Attribute<select class="form-select" id="sc-attr">${attrs.map(a => `<option value="${esc(a.id)}">${esc(a.name || a.id)}</option>`).join('')}</select></label>
     <label>New value<input class="form-input" id="sc-value"></label>
     <label>Day<input class="form-input" type="date" id="sc-date"></label>
-    <div><button type="button" class="btn btn-primary" id="sc-save">Save</button></div><div id="sc-err" class="login-error hidden"></div></div>`;
+    <div><button type="button" class="btn btn-primary" id="sc-save" data-does="create ScheduledItemChange">Save</button></div><div id="sc-err" class="login-error hidden"></div></div>`;
   const id = 'pim-chg-' + itemCode.replace(/[^A-Za-z0-9]/g, '-');
-  container.appendChild(txnPagedSection({ id, title: 'Changes scheduled', page: 'New change', count: rows.length, newLabel: 'New Change', form, list, heading: 'h3' }));
+  container.appendChild(txnPagedSection({ id, title: 'Changes scheduled', page: 'New change', count: rows.length, newLabel: 'New Change', does: 'create ScheduledItemChange', form, list, heading: 'h3' }));
   txnRestorePane(id);
   const isAttr = () => form.querySelector('#sc-field').value === 'attribute';
   form.querySelector('#sc-field').addEventListener('change', () => form.querySelector('#sc-attr-row').classList.toggle('hidden', !isAttr()));

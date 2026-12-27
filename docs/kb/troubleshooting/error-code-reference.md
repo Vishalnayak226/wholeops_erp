@@ -19,7 +19,7 @@ applies_to: source registries; not release acceptance
 
 # Error code reference
 
-Every refusal in this application carries a code. There are **1114** of them,
+Every refusal in this application carries a code. There are **1116** of them,
 across **86** areas. This page is produced from the running catalog, so it
 cannot describe a code the application does not have, or miss one it does.
 
@@ -33,7 +33,7 @@ to read the dialog it appears in, start with
 > something you did. The detail line is deliberately withheld in that case -
 > give your administrator the correlation id shown in the dialog instead.
 
-The list runs over **4** pages. The contents below cover every area and
+The list runs over **5** pages. The contents below cover every area and
 open the right page.
 
 ## Contents
@@ -88,7 +88,7 @@ open the right page.
 - [Item Master](error-code-reference-3.md#item-master) - 4 codes
 - [Manufacturing](error-code-reference-3.md#manufacturing) - 7 codes
 - [Manufacturing / Production](error-code-reference-3.md#manufacturing-production) - 16 codes
-- [Master Data](error-code-reference-3.md#master-data) - 55 codes
+- [Master Data](error-code-reference-3.md#master-data) - 57 codes
 - [Mobile App / Device](error-code-reference-3.md#mobile-app-device) - 7 codes
 - [Notifications](error-code-reference-3.md#notifications) - 6 codes
 - [Observability / Incident](error-code-reference-3.md#observability-incident) - 3 codes
@@ -96,7 +96,7 @@ open the right page.
 - [Order Management](error-code-reference-3.md#order-management) - 12 codes
 - [PIM](error-code-reference-3.md#pim) - 68 codes
 - [PIM / Product Publishing](error-code-reference-3.md#pim-product-publishing) - 8 codes
-- [POS / Billing](error-code-reference-3.md#pos-billing) - 54 codes
+- [POS / Billing](error-code-reference-4.md#pos-billing) - 54 codes
 - [POS / Offline & Cash Drawer](error-code-reference-4.md#pos-offline-cash-drawer) - 8 codes
 - [Patch / Bug Governance](error-code-reference-4.md#patch-bug-governance) - 3 codes
 - [Payments](error-code-reference-4.md#payments) - 7 codes
@@ -118,12 +118,12 @@ open the right page.
 - [Security](error-code-reference-4.md#security) - 10 codes
 - [Security / AI assistant access](error-code-reference-4.md#security-ai-assistant-access) - 10 codes
 - [Security / Rate Limit](error-code-reference-4.md#security-rate-limit) - 6 codes
-- [Stock Transfer](error-code-reference-4.md#stock-transfer) - 18 codes
-- [Tax / GST / E-Invoice](error-code-reference-4.md#tax-gst-e-invoice) - 15 codes
-- [User Access & Security](error-code-reference-4.md#user-access-security) - 9 codes
-- [Vendor Invoice / AP](error-code-reference-4.md#vendor-invoice-ap) - 22 codes
-- [WMS](error-code-reference-4.md#wms) - 5 codes
-- [WMS / Logistics](error-code-reference-4.md#wms-logistics) - 3 codes
+- [Stock Transfer](error-code-reference-5.md#stock-transfer) - 18 codes
+- [Tax / GST / E-Invoice](error-code-reference-5.md#tax-gst-e-invoice) - 15 codes
+- [User Access & Security](error-code-reference-5.md#user-access-security) - 9 codes
+- [Vendor Invoice / AP](error-code-reference-5.md#vendor-invoice-ap) - 22 codes
+- [WMS](error-code-reference-5.md#wms) - 5 codes
+- [WMS / Logistics](error-code-reference-5.md#wms-logistics) - 3 codes
 
 ## API Access
 

@@ -121,6 +121,9 @@ func SuggestCartonizationV2(tenantID, cartonTypeCode string, items []Cartonizati
 				break
 			}
 			if placedIdx == -1 {
+				if len(boxes) >= maxSuggestedCartons {
+					return nil, tooManyCartons(cartonTypeCode)
+				}
 				boxes = append(boxes, SuggestedCarton{BoxID: fmt.Sprintf("BOX%d", len(boxes)+1), CartonType: cartonTypeCode, MaxCapacity: maxQty})
 				loads = append(loads, boxLoad{})
 				placedIdx = len(boxes) - 1

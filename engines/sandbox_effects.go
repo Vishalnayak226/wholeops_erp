@@ -141,9 +141,7 @@ func insertSandboxEffect(column, key, kind, effect, detail string) {
 	if db.DB == nil || key == "" || (column != "schema_name" && column != "tenant_id") {
 		return
 	}
-	if len(detail) > 300 {
-		detail = detail[:300]
-	}
+	detail = CutText(detail, 300)
 	log.Printf("[SANDBOX] %s %s suppressed (%s)", kind, effect, detail)
 	_, err := db.DB.Exec(`INSERT INTO public.sandbox_effect_log (tenant_id, kind, effect, detail)
 		SELECT t.tenant_id, $2, $3, $4 FROM public.tenants t

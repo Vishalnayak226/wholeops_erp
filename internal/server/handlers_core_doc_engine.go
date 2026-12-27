@@ -821,6 +821,11 @@ func handleGenericDocInner(w http.ResponseWriter, r *http.Request) {
 			var lastSyncAt time.Time
 			var lastSyncID string
 			own := engines.OwnRecordScope(tenantID, doctype, engines.SessionScope{Role: role, UserID: userID, LocationCode: location})
+			filter, err := engines.NewFieldFilter(tenantID, role, doctype, own) // 678.3: once for the page
+			if err != nil {
+				writeAPIErrorGeneric(w, r, http.StatusInternalServerError, err.Error())
+				return
+			}
 			for rows.Next() {
 				var docID string
 				var dataStr string
@@ -849,12 +854,7 @@ func handleGenericDocInner(w http.ResponseWriter, r *http.Request) {
 					dataMap["updated_at"] = updatedAt.Format(time.RFC3339)
 				}
 				lastSyncAt, lastSyncID = updatedAt, docID
-				if dataMap, err = engines.FilterFieldsForSession(tenantID, role, doctype, dataMap, own); err != nil {
-					writeAPIErrorGeneric(w, r, http.StatusInternalServerError, err.Error())
-					return
-				}
-
-				docs = append(docs, dataMap)
+				docs = append(docs, filter.Apply(dataMap))
 			}
 			if err := rows.Err(); err != nil {
 				log.Printf("handleGenericDocInner: rows: %v", err)
@@ -1911,7 +1911,7 @@ func handleGenericDocInner(w http.ResponseWriter, r *http.Request) {
 		// New Item can pick it. Here, after the save has succeeded, so a rejected
 		// Item never teaches it a code; and non-fatal - unlike the PR
 		// description, the catalogue is never a reason an Item save fails.
-		if doctype == "Item" {
+		if doctype == "Item" || doctype == engines.CompanyItemDoctype {
 			hsn, _ := payload["hsn_code"].(string)
 			rate, _ := strconv.ParseFloat(fmt.Sprintf("%v", payload["gst_rate"]), 64)
 			if errHSN := engines.EnsureHSNCode(tenantID, hsn, rate); errHSN != nil {

@@ -216,7 +216,7 @@ func TestStage73ReportSchedules(t *testing.T) {
 		}
 		run.Run(ctx)
 		d := readData(mgrSched)
-		if d["last_run_status"] != "Delivered" || d["last_run_rows"] == nil {
+		if d["last_run_status"] != scheduleOldRunStatus || d["last_run_rows"] == nil { // saved before emails went out (666.2)
 			t.Fatalf("run now should deliver and record rows: %v", d)
 		}
 		if d["next_run_date"] != nextBefore {
@@ -260,7 +260,7 @@ func TestStage73ReportSchedules(t *testing.T) {
 		}
 		digestRun.Run(ctx)
 		dd := readData(digestID)
-		if dd["last_run_status"] != "Delivered" || dd["last_run_rows"] == nil || dd["next_run_date"] != later {
+		if dd["last_run_status"] != scheduleOldRunStatus || dd["last_run_rows"] == nil || dd["next_run_date"] != later {
 			t.Fatalf("digest run now: %v", dd)
 		}
 	})

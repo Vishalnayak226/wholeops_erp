@@ -14,6 +14,19 @@ import (
 	"wholeops_erp/db"
 )
 
+// checkOrderLineNumbers refuses a line whose quantity or price could not be real.
+func checkOrderLineNumbers(l SalesOrderLineInput) error {
+	for _, n := range []struct {
+		field, label string
+		value        float64
+	}{{"qty", "Quantity", float64(l.Qty)}, {"unit_price", "Price", l.UnitPrice}} {
+		if err := checkNumberRange("SalesOrderLine", FieldMeta{Fieldname: n.field, Label: n.label + " of " + l.SKU}, n.value); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
 // SalesOrderLineInput is one requested line for CreateSalesOrder - qty/price
 // come from the caller (channel webhook payload, or a future manual-order
 // screen), everything else (location_code, line_status) is computed by the
@@ -103,7 +116,7 @@ func validateOrderChain(tenantID string, shippingAddress, paymentStatus string, 
 		}
 		// Stage 57.8: refused outright, not held - no hold release can make a
 		// fixed asset sellable.
-		if IsFixedAssetItem(tenantID, item.Data) {
+		if item.Company || IsFixedAssetItem(tenantID, item.Data) {
 			return "", RejectNonSellableItem(tenantID, l.SKU)
 		}
 		if _, err := lifecycleSale(tenantID, l.SKU, item.Data, BusinessToday()); err != nil { // 168.5
@@ -256,6 +269,13 @@ func CreateSalesOrder(tenantID string, in SalesOrderInput) (string, error) {
 	}
 	if len(lines) == 0 {
 		return "", errors.New("order must have at least one line")
+	}
+	// 675.9: every channel, screen and API order comes through here. A line of 0 is left
+	// alone: a marketplace may send a cancelled line that way.
+	for _, l := range lines {
+		if err := checkOrderLineNumbers(l); err != nil {
+			return "", err
+		}
 	}
 
 	// Idempotency: replaying the same channel+channel_order_id returns the

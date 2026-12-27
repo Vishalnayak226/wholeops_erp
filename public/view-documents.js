@@ -606,7 +606,7 @@ function renderDocTable() {
         // Stage 26.7.9: customer householding/merge - this row (the
         // duplicate) merges INTO another customer id the user provides.
         : currentDoctype === 'Customer' && (row.status !== 'Merged' || isMenuRuleVisible({ adminOnly: true }))
-        ? `${row.status !== 'Merged' ? `<button class="action-btn s-c6b76b" title="Merge Into Another Customer" aria-label="Merge ${escapeHTMLText(row.id)} into another customer" data-doc-action="merge-customer" data-doc-id="${escapeHTMLText(row.id)}">
+        ? `${row.status !== 'Merged' ? `<button class="action-btn s-c6b76b" title="Merge Into Another Customer" aria-label="Merge ${escapeHTMLText(row.id)} into another customer" data-does="crm/customer/merge" data-doc-action="merge-customer" data-doc-id="${escapeHTMLText(row.id)}">
              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 3h5v5"/><path d="M8 3H3v5"/><path d="M3 16v5h5"/><path d="M16 21h5v-5"/><line x1="3" y1="3" x2="21" y2="21"/></svg>
            </button>` : ''}${privacyRowButton(row)}`
         : currentDoctype === 'Employee' && isMenuRuleVisible({ adminOnly: true })
@@ -984,7 +984,7 @@ const SERVICE_TICKET_NEXT = {
 
 function serviceTicketActions(row) {
   const [step, label] = SERVICE_TICKET_NEXT[row.status];
-  const button = (s, l) => `<button class="action-btn s-c6b76b" title="${l}" aria-label="${l} service ticket ${escapeHTMLText(row.code || row.id)}" data-doc-action="service-ticket" data-step="${s}" data-doc-id="${escapeHTMLText(row.id)}">${l}</button>`;
+  const button = (s, l) => `<button class="action-btn s-c6b76b" title="${l}" aria-label="${l} service ticket ${escapeHTMLText(row.code || row.id)}" data-does="service/ticket/{id}/${s}" data-doc-action="service-ticket" data-step="${s}" data-doc-id="${escapeHTMLText(row.id)}">${l}</button>`;
   return button(step, label) +
     (row.status === 'Assigned' ? button('assign', 'Reassign') : '') +
     (row.status !== 'Resolved' ? button('cancel', 'Cancel') : '');
@@ -1975,6 +1975,14 @@ window.openDynamicModal = async function(existingRecord, createDefaults = {}) {
       });
     }
     if (departmentInput && !departmentInput.dataset.linkDoctype) attachLinkTypeahead(departmentInput, 'Department'); // 350.1 may have picked it
+    // 672.2: the lines pick from the list their type buys from.
+    const kindInput = body.querySelector('[name="po_kind"]');
+    const lines = body.querySelector('[name="items"]')?.closest('.form-group');
+    if (lines?._redrawLines) {
+      lines._lineLink = key => (key !== 'sku' ? '' : kindInput?.value === 'Company use' ? 'CompanyItem' : 'Item');
+      lines._redrawLines();
+      kindInput?.addEventListener('change', lines._redrawLines);
+    }
   }
 
   // Stage 57.3: "HSN Code* - ask to create the master in New Item". The HSN
@@ -2045,10 +2053,11 @@ window.openDynamicModal = async function(existingRecord, createDefaults = {}) {
   if (currentDoctype === 'ProductAttributeDef' || currentDoctype === 'ItemAttribute') wireAttributeDefForm(body); // Stage 81 / 86.3
   // Stage 89: the Item form asked the org's way (kind of item, item name,
   // defaults, attribute dropdowns); attributes per Product Type / Category.
-  if (['Item', 'ProductType', 'Category', 'ItemType', 'ItemName'].includes(currentDoctype)) {
+  if (['Item', 'ProductType', 'Category', 'ItemType', 'ItemName', 'CompanyItem'].includes(currentDoctype)) {
     const itemForm = await loadViewModule('/view-item-form.js');
     if (currentDoctype === 'Item') await itemForm.wireItemForm(body, { isEdit, record: isEdit ? existingRecord : createDefaults });
     else if (currentDoctype === 'ItemName') await itemForm.wireItemNameForm(body); // 201.2
+    else if (currentDoctype === 'CompanyItem') itemForm.wireCompanyItemForm(body); // 672.1
     else if (currentDoctype === 'ItemType') await itemForm.wireItemTypeForm(body, isEdit ? existingRecord : null);
     else await itemForm.wireAttributeMapForm(body, currentDoctype, isEdit ? existingRecord : null);
   }

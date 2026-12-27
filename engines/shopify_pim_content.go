@@ -53,18 +53,13 @@ func shopifyMetafieldKey(code string) string {
 	for len(key) < 3 && key != "" {
 		key += "_x"
 	}
-	if len(key) > 64 {
-		key = key[:64]
-	}
+	key = CutText(key, 64)
 	return key
 }
 
 func shopifyPlainText(s string, max int) string {
 	s = strings.Join(strings.Fields(html.UnescapeString(shopifyHTMLTag.ReplaceAllString(s, " "))), " ")
-	if len(s) > max {
-		s = strings.TrimSpace(s[:max])
-	}
-	return s
+	return strings.TrimSpace(CutText(s, max))
 }
 
 func shopifyTagList(csv string) []string {

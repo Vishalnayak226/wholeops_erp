@@ -322,7 +322,7 @@ async function renderHelpArticle(slug) {
     <div class="kb-body">${article.html}</div>
     <footer class="kb-footer">
       ${article.last_verified ? `<span class="text-muted">Last verified ${escapeHTMLText(formatDay(article.last_verified))}.</span>` : ''}
-      <div class="kb-feedback">${helpFeedbackAlreadyGiven(slug)
+      <div class="kb-feedback" data-does="create HelpArticleFeedback">${helpFeedbackAlreadyGiven(slug)
         ? '<span class="text-muted">Thanks for the feedback.</span>'
         : 'Was this helpful? <button type="button" class="btn btn-outline btn-sm" data-helpful="Yes">Yes</button> <button type="button" class="btn btn-outline btn-sm" data-helpful="No">No</button>'}</div>
       <div class="kb-pager">

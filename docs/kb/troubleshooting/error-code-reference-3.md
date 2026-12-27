@@ -2,7 +2,7 @@
 title: Error code reference (part 3)
 section: Troubleshooting
 order: 22
-summary: Error codes for Inventory to POS / Billing, continued from the error code reference.
+summary: Error codes for Inventory to PIM / Product Publishing, continued from the error code reference.
 audience: everyone
 last_verified: 2026-09-10
 owner: documentation-maintainer
@@ -20,8 +20,8 @@ applies_to: source registries; not release acceptance
 # Error code reference (part 3)
 
 This page continues the [error code reference](error-code-reference.md), which
-lists every area and explains how to read a code. It holds **299** codes, from
-Inventory to POS / Billing.
+lists every area and explains how to read a code. It holds **247** codes, from
+Inventory to PIM / Product Publishing.
 
 ## Contents
 
@@ -30,7 +30,7 @@ Inventory to POS / Billing.
 - [Item Master](#item-master) - 4 codes
 - [Manufacturing](#manufacturing) - 7 codes
 - [Manufacturing / Production](#manufacturing-production) - 16 codes
-- [Master Data](#master-data) - 55 codes
+- [Master Data](#master-data) - 57 codes
 - [Mobile App / Device](#mobile-app-device) - 7 codes
 - [Notifications](#notifications) - 6 codes
 - [Observability / Incident](#observability-incident) - 3 codes
@@ -38,7 +38,6 @@ Inventory to POS / Billing.
 - [Order Management](#order-management) - 12 codes
 - [PIM](#pim) - 68 codes
 - [PIM / Product Publishing](#pim-product-publishing) - 8 codes
-- [POS / Billing](#pos-billing) - 54 codes
 
 ## Inventory
 
@@ -205,6 +204,8 @@ Inventory to POS / Billing.
 | `MASTER-1709` | A category, brand, product type or location is given a name another live record of the same type already has, ignoring letter case and extra spaces | This name is already used. | Use that record, or pick another name. | Medium | 422 |
 | `MASTER-1710` | Own Design No file is not Excel (604.3) | The file is not an Excel (.xlsx) file. | Save it as .xlsx and choose it again. | Medium | 422 |
 | `MASTER-1711` | Own Design No file lacks the columns or the numbers (604.3) | The file needs Your Design No and one of ERP Design No, ERP Combination ID or Barcode. | Add the columns and choose the file again. | Medium | 422 |
+| `MASTER-1712` | A company item's own fields do not fit together: no kind, an asset that loses value with neither a life nor a depreciation %, one that gains value with no appreciation %, a figure out of range, or an account that is not an expense account | The company item is not complete. | Correct the field named in the reason and save again. | Medium | 422 |
+| `MASTER-1713` | A company item is given a code an item already has, or the other way round, or a company item is used where only an item you sell fits | Items and company items cannot share a code. | Use another code, or pick the record from its own list. | Medium | 422 |
 
 ## Mobile App / Device
 
@@ -349,63 +350,4 @@ Inventory to POS / Billing.
 | `PIM-0234` | Field edit permission denied | You cannot edit this product field. Please contact administrator. | Request access or ask authorized user. | High | 403 |
 | `PIM-0235` | Bulk edit partially failed | Some products could not be updated. Please download the error file. | Download error file and correct failed rows. | Medium | 200 |
 | `PIM-0236` | Product already queued or published | This product already has an active publish job. Current status: {status}. | Review existing publish job. | Medium | 200 |
-
-## POS / Billing
-
-| Code | When it happens | What you see | What to do | Severity | HTTP |
-|---|---|---|---|---|---|
-| `POSOFF-0245` | POS session or sale attempted at a location that is not a selling location | This location is not a selling location, so a till cannot sell from it. | Choose the store you are selling from, or ask an administrator to set Sellable = Yes on this Location. | High | 422 |
-| `POSOFF-0314` | Free-with-item product billed without its parent item | This item is free only with its parent item, which is not on the bill in the same quantity. | Add the parent item to the bill, or remove the free item. | Medium | 422 |
-| `POSOFF-0411` | Non-sellable item put on a bill (ITM-003) | This item is not sold at the till. | Remove it. Packaging is taken out of stock automatically with the sale - use Packaging to change the box. | Medium | 422 |
-| `POSOFF-0412` | Promotional item without an eligible promotion (ITM-004) | This promotional gift has not been earned by this bill. | Give it only when the till shows it as eligible (a Gift With Purchase offer), in that quantity. | Medium | 422 |
-| `POSOFF-0413` | Stored-value item scanned as merchandise | A gift card is issued, not sold as a bill line. | Use Gift Card -> Issue on the POS screen. | Medium | 422 |
-| `POSOFF-0414` | Packaging override reason is required (ITM-011) | Say why the packaging was changed. | Open Packaging and type a reason next to the changed choice. | Low | 422 |
-| `POSOFF-0415` | Packaging choice not allowed by its rule | That packaging choice is not allowed here. | Pick one of the options Packaging offers for this line, or keep the default. | Low | 422 |
-| `POSOFF-0416` | Insufficient component stock for automatic consumption (ITM-012) | The store is short of a component this sale uses. | Choose another option under Packaging, or receive the stock. Rules set to Allow or Warn let the sale go ahead and list the shortfall under Item Exceptions. | Medium | 422 |
-| `POSOFF-0431` | Gift card number not found or not valid | This gift card number is not recognised. | Check the number on the card and scan or type it again. | Medium | 422 |
-| `POSOFF-0432` | Gift card number already active or has history (ITM-014) | This gift card has already been issued. | Use a new, unissued card - or Add value, if this card allows reloading. | High | 422 |
-| `POSOFF-0433` | Gift card balance cannot become negative (ITM-015) | The gift card does not have that much balance. | Check the balance and take the rest by another payment mode. | High | 422 |
-| `POSOFF-0434` | Gift card not active (not issued, blocked, expired, cancelled) | This gift card cannot be used right now. | Check its status under Gift Card -> Balance; a blocked card is released by a manager. | High | 422 |
-| `POSOFF-0435` | Gift card amount outside the card's rules | That amount is not allowed for this gift card. | Use one of the card's denominations, or an amount between its minimum and maximum. | Medium | 422 |
-| `POSOFF-0436` | Gift card event already processed with different details (ITM-016) | This gift card action was already processed. | Check the card's history before trying again - do not issue or redeem twice. | High | 409 |
-| `POSOFF-0604` | Split payment adds up to more than the bill | The split payment is more than the bill. | Lower one of the amounts in the Payment step (or Edit bill) until the balance reads Paid in full. | Medium | 422 |
-| `POSOFF-0605` | Split payment names a payment mode the till does not take | A split payment can only be Cash, Card or UPI. | Use Cash, Card or UPI for each part; pay by gift card or points with their own buttons. | Low | 422 |
-| `POSOFF-0606` | Refund cannot go back onto a blocked or cancelled gift card | Part of this refund goes back to a gift card that is blocked or cancelled. | A manager releases the card (Gift Card -> Release a blocked card), then the refund is processed again. | High | 422 |
-| `POSOFF-0607` | Cash movement not valid (type, amount, reason, or more than the drawer holds) | This cash movement can't be recorded. | Choose Paid In, Paid Out or Safe Drop, an amount the drawer can cover, and a Cash Movement reason code. | Medium | 422 |
-| `POSOFF-0608` | Cash movement or takeover on a session that is not the cashier's open one | There is no open session here for you to use. | Open your own session, or take over the till from the cashier who has it open. | Medium | 422 |
-| `POSOFF-0609` | Bill cannot be held (empty, already held, or already being paid) | This bill can't be held. | Add items before holding a bill. A bill that is already held, or already being paid, stays as it is. | Low | 422 |
-| `POSOFF-0610` | Held bill already resumed, discarded, or held at another store | That bill is no longer held here. | Refresh the list of held bills - another till may have resumed it. | Low | 409 |
-| `POSOFF-0611` | Exchange cannot start (no bill, store or items, or nothing refundable coming back) | This exchange can't be started. | Look up the original bill, choose what is coming back and its condition - Missing, Wrong Item and Rejected items carry no credit. | Medium | 422 |
-| `POSOFF-0612` | Exchange credit used, missing, at another store, or offline | This exchange credit can't be used here. | An exchange credit is used once, at the store and online. Check it under Sales & Marketplace -> Returns, or start the exchange again. | High | 422 |
-| `POSOFF-0613` | Coupon or offer can no longer be used when the sale completes (used up, over its budget, expired, another customer's) | A coupon or offer on this bill can't be used any more. | Price the bill again. A used coupon code comes off in Savings; an offer at its limit drops off by itself. | Medium | 422 |
-| `POSOFF-0866` | High-value bill without the buyer's details | This bill needs the buyer's details. | Take the customer's mobile number and fill in their address (line 1, state and city or PIN) in Customer details, then complete the sale. | High | 422 |
-| `POSOFF-0867` | Bill above the PAN limit without PAN or Form 97 | This bill needs the buyer's PAN. | Add the PAN in Customer details, or tick Form 97 when the buyer has no PAN and has signed the declaration. | High | 422 |
-| `POSOFF-0868` | Cash on one bill at or above the legal cash limit | This much cash cannot be taken on one bill. | Take part of the payment by card or UPI in the Payment step (two amounts) so the cash stays under the limit. | High | 422 |
-| `POSOFF-0871` | Customer advance missing its customer, amount or a payment mode the till takes | The advance is not complete. | Take the customer's mobile number (not Walk-in), the amount, and Cash, Card or UPI. | Medium | 422 |
-| `POSOFF-0872` | Advance not found, used twice on a bill, larger than the bill, or used offline | This advance cannot be used on this bill. | Use the customer's own open advance, once, for no more than the bill - online at the till. | Medium | 422 |
-| `POSOFF-0873` | Advance used on another customer's bill | An advance can only be used by the customer who paid it. | Put the customer who paid the advance on the bill, or take another payment. | High | 422 |
-| `POSOFF-0874` | Advance refund without a reason or larger than what is left | The advance refund is not complete. | Say why it is refunded, and refund no more than is left on the advance. | Medium | 422 |
-| `POSOFF-0875` | Bill paid by a tender the store does not take | This store does not take that tender. | Pick one of the store's tenders, or add it in Setup -> Sales -> POS Tender (and the store to its Stores). | Medium | 422 |
-| `POSOFF-0876` | Bill without the salesman the store asks for, or with someone not its salesman | The bill needs one of the store's salesmen. | Pick the salesman on the till. Add or reactivate them in Setup -> Sales -> Salesman. | Medium | 422 |
-| `POSOFF-0877` | Bill discount or line price change above the reason limit without a reason | This discount needs a reason. | Say why the discount is given; above an approval slab a manager approves it too. | Medium | 422 |
-| `POSOFF-0878` | Saving a store or tender with a UPI ID that is not name@provider, or a UPI ID on a non-UPI tender | This UPI ID can't be used. | Type the UPI ID as name@provider (for example store@ybl), or leave it blank. Only a UPI tender takes one. | Medium | 422 |
-| `POSOFF-0879` | B2B bill without the buyer's legal name, address, city or a 6-digit PIN | This B2B bill needs the buyer's name and address. | Fill the buyer's legal name, address, city and PIN in the B2B panel, or clear the GSTIN for a B2C bill. | Medium | 422 |
-| `POSOFF-0880` | B2B bill without the buyer's PO number or date, or a PO date after today | This B2B bill needs the buyer's PO number and date. | Type the buyer's PO number and date (not after today). An admin can make the PO optional in Settings -> Point of Sale. | Medium | 422 |
-| `POSOFF-0881` | B2B bill marked Shipped without a full ship-to address | Shipped goods need the ship-to address. | Fill the ship-to address, city, PIN and state, or choose Collected if the buyer takes the goods at the counter. | Medium | 422 |
-| `POSOFF-0882` | Offer saved without what its type needs, or with days, times, slabs or limits that do not read | This offer is not complete. | Fill the field the message names. Slabs read 2000=200; 5000=10%, days Mon-Fri or Weekend, times 18:30. | Medium | 422 |
-| `POSOFF-0883` | Sales History or the till's bill search given a date, kind or source that does not read | This search could not be read. | Pick the dates from the calendar and search again. | Low | 422 |
-| `POSOFF-0884` | Sales History or the till's bill search ran past its time limit | This search is too wide to finish. | Pick fewer days or one store, or type the full bill number or mobile. | Low | 422 |
-| `POSOFF-0885` | A bill's digital copy link is wrong, over, or the QR is switched off (620.3) | This link is not valid or has expired. | Ask the store for the bill. | Low | 422 |
-| `POSOFF-1301` | Bill cannot be cancelled (not found, not today's, partly returned, nothing left, or no reason) | This bill can't be cancelled. | Only today's bill, with nothing returned yet, can be cancelled - give the reason. For an older bill, or one already partly returned, take a return instead. | Medium | 422 |
-| `POSOFF-1303` | Item not yet released (Draft, Pending Approval or Blocked) scanned at the till | This item can't be sold yet. | It is waiting for its release approval - ask a manager to approve it under Approvals, or sell another item. | Medium | 422 |
-| `POSOFF-1304` | Item listed under the store's Items not sold here | This store does not sell this item. | The store's record lists it under Items not sold here - sell it from another store, or ask an administrator to change the list. | Medium | 422 |
-| `POSOFF-1309` | Store credit cannot pay (no customer, none or not enough, more than due, above the manager limit, daily uses reached) | Store credit can't pay this. | Store credit is the bill's own customer's: take their number, use no more than they have and the bill needs. Above the limit a store manager switches in. | Medium | 422 |
-| `POSOFF-1361` | Offline sale validated with a line not scanned, or scanned with a code that is not that item's barcode | The scanned barcodes don't match. | Every line must have been scanned with one of the item's own barcodes. Check the goods with the cashier; if it can't be put right, reject the sale with the reason. | High | 422 |
-| `POSOFF-1362` | Offline sale cannot be decided (already validated or rejected, rung up by the person deciding, or a rejection with no reason) | This offline sale can't be decided. | Only a Pending sale is validated or rejected, by a manager other than the cashier who rang it up; a rejection needs the reason. | Medium | 422 |
-| `POSOFF-1363` | Duplicate tender - the same card / UPI / cheque reference and amount was taken at this store minutes ago | This payment was already taken on an earlier bill. | Check the earlier bill. If the customer really paid twice with the same reference, mark the tender as a second payment and try again. | High | 409 |
-| `POSOFF-1371` | Till series refused (not a store, all 99 tills taken) or an offline bill number refused at sync (not this store's till series, malformed, or already on a bill) | This offline bill number can't be used. | Check the number on the customer's receipt against the till that rang it up. If it is on another bill already, reject the sale with the reason and re-bill it online; a till gets its series when its screen opens online. | High | 422 |
-| `POSOFF-1372` | Sale below cost - an item's price after the cashier's price change and bill discount, without GST, is under its cost, and pos.below_cost_sale is Warn | An item on this bill is sold below cost. | Check the price and the bill discount. If the price is right, confirm and the bill goes through; it is listed in the Sold below cost report. | Medium | 409 |
-| `POSOFF-1373` | Sale below cost needs approval (pos.below_cost_sale) but no Point of Sale approval rule exists to send it to | A sale below cost needs approval, and no approver is set up. | Bill the item at or above cost, or ask an admin to add a POSCart rule (Settings > Approval Rules) or change Settings > Point of Sale > A sale below cost. | High | 409 |
-| `POSOFF-1380` | Saved bill's payment or salesman cannot be corrected (till closed, returned, cancelled, paid on the card terminal, or no reason) | This bill can't be corrected. | Correct a bill before its till is closed, and before anything on it is returned - give the reason. After that, take a return and bill it again. | Medium | 422 |
-| `STORE-0854` | Store switch while the user's till session is open at the current store | Your till session is still open at this store. | Close the session (POS -> More... -> Close Session), then switch store. | High | 422 |
 

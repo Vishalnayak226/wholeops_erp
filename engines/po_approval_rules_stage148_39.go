@@ -133,7 +133,7 @@ func poItemCategories(tenantID string, data map[string]interface{}) map[string]b
 		if l.SKU == "" {
 			continue
 		}
-		it, _, err := fetchDocData(tenantID, "Item", l.SKU)
+		it, _, err := fetchItemData(tenantID, l.SKU)
 		if err == nil && it != nil {
 			if c := strings.ToLower(strings.TrimSpace(strField(it, "category"))); c != "" {
 				out[c] = true

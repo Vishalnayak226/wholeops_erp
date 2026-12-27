@@ -592,14 +592,14 @@ When the change applies at once and any of the items is in stock, you are asked 
 1. **+ New Material Request**: choose the **Store** the items come from, the **Department** (from the Department list), and optionally the **Cost centre**, **Employee** and **Project**; say what it is for (**Purpose**). Add the items and how many are needed, then **Save request**. Only stock items can be asked for; a department or cost centre that is not on its list is refused when you save.
 2. **Approval.** When an approval rule covers *MaterialIssue* (Admin → Approvals), the request waits for approval, and the person who asked cannot approve it. With no rule it is ready to issue at once.
 3. **Issue.** The store presses **Issue** on an approved request. **Issue** and **Return unused** show only for the store: a role that may edit material issues or take material back (Store Manager, HR/Admin and full-access roles); a Cashier can ask for material but not issue it. On issue the stock leaves the store and its cost is booked to the department - Dr the item's consumables expense (5180 unless its item type says otherwise) / Cr Inventory 1200, on the request's cost centre and department. Pressing Issue again does nothing.
-4. **Return unused.** On an issued request, **Return unused** lists what can still come back. Enter how many of each and their **Condition**: *Good* goes back into sellable stock; *Damaged* comes back on hand but waits in **QC hold**. Each return is its own Material Return (MR number) and reverses the cost at the issue's price. No more can come back than was issued; once everything is back the request shows *Returned*.
+4. **Return unused.** On an issued request, **Return unused** lists what can still come back. Enter how many of each and their **Condition**: *Good* goes back into sellable stock; *Damaged* comes back on hand but waits in **QC hold**. Each return is its own Material Return (MR number) and reverses the cost at the issue's price. No more can come back than was issued; when all is back it shows *Returned*.
 
-**An item you sell, used by the store (646.11).** The same laptop can be bought for sale and then given to staff. Ask for it here and choose **Use as**:
+**An item you sell, used by the store (646.11).** A laptop bought for sale can be given to staff. Ask for it here and choose **Use as**:
 
 - **Store use**: its cost goes to the department's expense.
-- **Fixed asset**: each piece becomes a Draft asset and its cost waits in Capital Work in Progress (`1450`) until you **Capitalise** it on **Fixed Assets**.
+- **Fixed asset**: each piece becomes a Draft asset and its cost waits in Capital Work in Progress (`1450`) until you **Capitalise** it on **Fixed Assets**. (A company item is posted by its receipt: §6.7.)
 
-For items with serial numbers, enter the **Serials** being issued. Those pieces can no longer be sold. **Return unused** puts the same pieces back on sale while the asset is still a Draft.
+For items with serial numbers, enter the **Serials** being issued. They can no longer be sold. **Return unused** puts them back on sale while the asset is still a Draft.
 
 The list's **Show** picks *My requests*, *Ready to issue* (approved, waiting for the store) or *Return remaining* (issued, with something still out). A **Consumption Entry** does not take an item consumed by auto backflush either - each use is recorded once.
 

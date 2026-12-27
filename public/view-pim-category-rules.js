@@ -41,7 +41,7 @@ export async function renderCategoryRules(container) {
     <div class="form-group"><label class="form-label" for="pcr-default">Default value</label>
       <input id="pcr-default" class="form-input"></div>
     <div id="pcr-err" class="login-error hidden"></div>
-    <button class="btn btn-primary" id="pcr-save">Save</button>`;
+    <button class="btn btn-primary" id="pcr-save" data-does="create CategoryAttributeRule">Save</button>`;
 
   const list = document.createElement('div');
   list.className = 'table-panel';
@@ -53,7 +53,7 @@ export async function renderCategoryRules(container) {
       <tbody id="pcr-body"><tr><td colspan="6" class="text-muted">Loading…</td></tr></tbody>
     </table></div>`;
 
-  root.appendChild(txnPagedSection({ id: 'pim-cat-rules', title: 'Category rules', page: 'New rule', count: rules.length, newLabel: 'New rule', form, list }));
+  root.appendChild(txnPagedSection({ id: 'pim-cat-rules', title: 'Category rules', page: 'New rule', count: rules.length, newLabel: 'New rule', does: 'create CategoryAttributeRule', form, list }));
   txnRestorePane('pim-cat-rules');
 
   const body = root.querySelector('#pcr-body');
@@ -72,7 +72,7 @@ export async function renderCategoryRules(container) {
         const from = r.inherited ? `from ${escapeHTMLText(catName(catById[r.from] || { name: r.from }))}` : 'This category';
         return `<tr><td>${escapeHTMLText(r.label || attrLabel(r.attribute))}</td><td><span class="badge badge-secondary">${escapeHTMLText(r.rule)}</span></td>
           <td>${escapeHTMLText(r.default_value || '')}</td><td>${from}</td><td>${escapeHTMLText(goesTo(r.attribute)) || '-'}</td>
-          <td>${own ? `<button class="action-btn action-btn-danger" data-pcr-remove="${escapeHTMLText(idOf(own))}">Remove</button>` : ''}</td></tr>`;
+          <td>${own ? `<button class="action-btn action-btn-danger" data-does="delete CategoryAttributeRule" data-pcr-remove="${escapeHTMLText(idOf(own))}">Remove</button>` : ''}</td></tr>`;
       }).join('');
   };
   root.querySelector('#pcr-pick').addEventListener('change', refresh);

@@ -10563,6 +10563,209 @@
           "status": "measured"
         }
       }
+    },
+    {
+      "id": "release-0.68.0",
+      "label": "release 0.68.0",
+      "recorded_at": "2026-12-27T02:23:27Z",
+      "commit": "68cac7884abc96d62787c67fd371d0867fa99107",
+      "root": ".",
+      "metrics": {
+        "backup.seconds_to_verified_restore": {
+          "value": 0,
+          "unit": "",
+          "source": "",
+          "status": "not_measured",
+          "note": "no -journeys evidence given"
+        },
+        "backup.size_bytes": {
+          "value": 0,
+          "unit": "",
+          "source": "",
+          "status": "not_measured",
+          "note": "no -journeys evidence given"
+        },
+        "browser.boot_bytes_and_cpu": {
+          "value": 0,
+          "unit": "bytes",
+          "source": "",
+          "status": "not_measured",
+          "note": "needs a real browser; comes from the browser suite (47.9.4), not from this tool"
+        },
+        "budget.application_log_files_bytes": {
+          "value": 0,
+          "unit": "bytes",
+          "source": "",
+          "status": "not_measured",
+          "note": "directory does not exist in this environment"
+        },
+        "budget.backup_artifacts_bytes": {
+          "value": 0,
+          "unit": "bytes",
+          "source": "",
+          "status": "not_measured",
+          "note": "directory does not exist in this environment"
+        },
+        "budget.binary_stripped_bytes": {
+          "value": 49696928,
+          "unit": "bytes",
+          "source": "release budget report",
+          "status": "measured"
+        },
+        "budget.cold_core_gzip_bytes": {
+          "value": 141020,
+          "unit": "bytes",
+          "source": "release budget report",
+          "status": "measured"
+        },
+        "budget.embedded_kb_raw_bytes": {
+          "value": 1899038,
+          "unit": "bytes",
+          "source": "release budget report",
+          "status": "measured"
+        },
+        "budget.initial_js_gzip_bytes": {
+          "value": 84589,
+          "unit": "bytes",
+          "source": "release budget report",
+          "status": "measured"
+        },
+        "budget.initial_js_plus_first_screen_gzip_bytes": {
+          "value": 108398,
+          "unit": "bytes",
+          "source": "release budget report",
+          "status": "measured"
+        },
+        "budget.kb_images_raw_bytes": {
+          "value": 235050,
+          "unit": "bytes",
+          "source": "release budget report",
+          "status": "measured"
+        },
+        "budget.kb_largest_topic_raw_bytes": {
+          "value": 90572,
+          "unit": "bytes",
+          "source": "release budget report",
+          "status": "measured"
+        },
+        "budget.kb_search_index_raw_bytes": {
+          "value": 233660,
+          "unit": "bytes",
+          "source": "release budget report",
+          "status": "measured"
+        },
+        "budget.postgres_database_bytes": {
+          "value": 0,
+          "unit": "bytes",
+          "source": "",
+          "status": "not_measured",
+          "note": "DATABASE_URL not supplied"
+        },
+        "db.audit_rows_per_1k_tx": {
+          "value": 0,
+          "unit": "",
+          "source": "",
+          "status": "not_measured",
+          "note": "no -journeys evidence given"
+        },
+        "db.heap_bytes_per_1k_tx": {
+          "value": 0,
+          "unit": "",
+          "source": "",
+          "status": "not_measured",
+          "note": "no -journeys evidence given"
+        },
+        "db.index_bytes_per_1k_tx": {
+          "value": 0,
+          "unit": "",
+          "source": "",
+          "status": "not_measured",
+          "note": "no -journeys evidence given"
+        },
+        "db.wal_bytes_per_1k_tx": {
+          "value": 0,
+          "unit": "",
+          "source": "",
+          "status": "not_measured",
+          "note": "no -journeys evidence given"
+        },
+        "deps.go_modules": {
+          "value": 3,
+          "unit": "modules",
+          "source": "require lines in go.mod, direct and indirect",
+          "status": "measured"
+        },
+        "jobs.outbox_rows_per_1k_tx": {
+          "value": 0,
+          "unit": "",
+          "source": "",
+          "status": "not_measured",
+          "note": "no -journeys evidence given"
+        },
+        "memory.server_rss_after_journeys_kb": {
+          "value": 0,
+          "unit": "",
+          "source": "",
+          "status": "not_measured",
+          "note": "no -journeys evidence given"
+        },
+        "static.public_bytes": {
+          "value": 9991118,
+          "unit": "bytes",
+          "source": "files under public/",
+          "status": "measured"
+        },
+        "static.public_files": {
+          "value": 319,
+          "unit": "files",
+          "source": "files under public/",
+          "status": "measured"
+        },
+        "static.public_gzip_bytes": {
+          "value": 5049062,
+          "unit": "bytes",
+          "source": "each file gzipped on its own, summed (what a browser downloads)",
+          "status": "measured"
+        },
+        "static.server_binary_bytes": {
+          "value": 0,
+          "unit": "bytes",
+          "source": "",
+          "status": "not_measured",
+          "note": "no -binary given"
+        },
+        "support.cmd_tools": {
+          "value": 27,
+          "unit": "tools",
+          "source": "folders under cmd/",
+          "status": "measured"
+        },
+        "support.guide_and_kb_pages": {
+          "value": 129,
+          "unit": "pages",
+          "source": "markdown files under docs/guides and docs/kb",
+          "status": "measured"
+        },
+        "support.queue_categories": {
+          "value": 0,
+          "unit": "categories",
+          "source": "",
+          "status": "not_measured",
+          "note": "the product has no support queue, so there is nothing to count"
+        },
+        "support.routes_with_permission": {
+          "value": 1285,
+          "unit": "routes",
+          "source": "method-and-path entries in the route capability registry",
+          "status": "measured"
+        },
+        "support.runbooks": {
+          "value": 18,
+          "unit": "files",
+          "source": "markdown files under docs/operations",
+          "status": "measured"
+        }
+      }
     }
   ]
 }

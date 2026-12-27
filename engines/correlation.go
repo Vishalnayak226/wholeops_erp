@@ -70,9 +70,7 @@ func SafeCorrelationID(correlationID string) string {
 	if correlationID == "" {
 		return ""
 	}
-	if len(correlationID) > correlationIDMaxBytes {
-		correlationID = correlationID[:correlationIDMaxBytes]
-	}
+	correlationID = CutText(correlationID, correlationIDMaxBytes)
 	out := make([]rune, 0, len(correlationID))
 	for _, r := range correlationID {
 		switch {

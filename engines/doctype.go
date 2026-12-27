@@ -553,6 +553,9 @@ func validateDocumentWith(tenantID string, doctype string, docData map[string]in
 			return err
 		}
 	}
+	if doctype == "DashboardDigest" { // 666.2: saved from now on, it really emails
+		docData[scheduleEmailOnField] = true
+	}
 	if doctype == "SalesInvoice" { // Stage 148.3: a blank due date follows the customer's terms
 		defaultInvoiceDueDate(tenantID, docData)
 		if err := enforceInvoiceFloor(tenantID, docData); err != nil { // Stage 148.26 (setting off = no check)
@@ -810,6 +813,11 @@ func validateDocumentWith(tenantID string, doctype string, docData map[string]in
 	if err := validateSupplyStateDocument(tenantID, doctype, docData); err != nil {
 		return err
 	}
+	if doctype == CompanyItemDoctype { // 672.1: the form and a CSV import both stop here
+		if err := validateCompanyItemRules(tenantID, docData); err != nil {
+			return err
+		}
+	}
 	// 618.1: a new or Draft PO's lines fit its type (Company use or Goods).
 	if err := validateKindDocument(tenantID, doctype, docData); err != nil {
 		return err
@@ -822,6 +830,10 @@ func validateDocumentWith(tenantID string, doctype string, docData map[string]in
 	}
 	// Stage 148.8: a charge code's accounts are checked when it is saved, not at invoice.
 	if err := validateTradeChargeDocument(tenantID, doctype, docData); err != nil {
+		return err
+	}
+	// 675.7: after the record types' own checks, whose message says more.
+	if err := checkNumberRanges(doctype, fields, docData); err != nil {
 		return err
 	}
 

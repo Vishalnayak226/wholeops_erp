@@ -66,26 +66,45 @@ func parseWDVRates(s string) (m map[string]float64, bad string) {
 
 // stampAssetDepreciationMethod decides an asset's plan from this client's
 // settings as it is capitalised (and for a Draft's preview). costPaise is
-// what capitalisation posts to 1400.
-func stampAssetDepreciationMethod(tenantID string, data map[string]interface{}, costPaise int64) {
+// what capitalisation posts to 1400. 672.4: a company item decides first - an
+// asset of one that gains or holds its value has no depreciation at all, and
+// its own yearly % is a written-down-value rate.
+func stampAssetDepreciationMethod(tenantID string, data map[string]interface{}, costPaise int64) error {
 	delete(data, "low_value_writeoff")
 	delete(data, "depreciation_method")
 	delete(data, "wdv_rate")
+	itemRate, err := stampCompanyItemValue(tenantID, data)
+	if err != nil {
+		return fmt.Errorf("could not read the asset's company item: %w", err)
+	}
+	if assetHoldsValue(data) {
+		return nil
+	}
 	if limit := GetSettingFloat(tenantID, SettingAssetLowValue); limit > 0 && costPaise < RupeesToPaise(limit) {
 		data["low_value_writeoff"] = true
-		return
+		return nil
+	}
+	if itemRate > 0 {
+		data["depreciation_method"] = assetMethodWDV
+		data["wdv_rate"] = itemRate
+		return nil
 	}
 	rates, _ := parseWDVRates(GetSettingString(tenantID, SettingAssetWDVRates))
 	if r, ok := rates[strings.ToLower(strings.TrimSpace(strField(data, "category")))]; ok {
 		data["depreciation_method"] = assetMethodWDV
 		data["wdv_rate"] = r
 	}
+	return nil
 }
 
 // method names the plan for the asset screens: "Straight line",
-// "WDV" or "Low value".
+// "WDV", "Low value", "Appreciation" or "Stays the same" (672.4).
 func (p assetDepPlan) method() string {
 	switch {
+	case p.gains():
+		return "Appreciation"
+	case p.holds:
+		return valueSame
 	case p.lowValue:
 		return "Low value"
 	case p.wdvRate > 0:

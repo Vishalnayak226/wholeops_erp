@@ -19,7 +19,7 @@ async function renderGateEntryView(container) {
       <input id="${id}" class="form-input s-7c07cd" ${id === 'ge-parcels' ? 'type="number" min="0"' : ''} autocomplete="off"></div>`).join('')}
     <div class="form-group s-ef0b7a"><label class="form-label" for="ge-photo">Photo</label>
       <input id="ge-photo" type="file" class="form-input s-2acaf3" accept="image/jpeg,image/png,image/webp,application/pdf"></div>
-    <button class="btn btn-primary" id="ge-save">Save</button></div>`;
+    <button class="btn btn-primary" id="ge-save" data-does="create GateEntry">Save</button></div>`;
 
   const list = document.createElement('div');
   list.className = 'table-panel';
@@ -29,10 +29,10 @@ async function renderGateEntryView(container) {
       <td>${escapeHTMLText(r.location_code || '')}</td><td>${escapeHTMLText(r.parcels || '')}</td><td>${escapeHTMLText(r.transporter || '')}</td>
       <td>${copyableCell(r.lr_no, r.lr_no)}</td><td>${escapeHTMLText(r.vehicle_number || '')}</td><td>${escapeHTMLText(r.status || '')}</td>
       <td>${copyableCell(r.grn_id, r.grn_id)}</td>
-      <td>${r.status === 'Open' ? `<button class="action-btn" data-ge-grn="${escapeHTMLText(r.id)}">Start GRN</button>` : ''}</td></tr>`).join('')}</tbody></table>`;
+      <td>${r.status === 'Open' ? `<button class="action-btn" data-does="create GRN" data-ge-grn="${escapeHTMLText(r.id)}">Start GRN</button>` : ''}</td></tr>`).join('')}</tbody></table>`;
 
   container.appendChild(txnPagedSection({ id: 'gate-entry-screen', title: 'Gate entries', page: 'New gate entry', count: rows.length,
-    newLabel: 'New gate entry', form, list }));
+    newLabel: 'New gate entry', does: 'create GateEntry', form, list }));
   txnRestorePane('gate-entry-screen');
   attachLinkTypeahead(document.getElementById('ge-vendor'), 'Vendor');
   attachLinkTypeahead(document.getElementById('ge-location'), 'Location');

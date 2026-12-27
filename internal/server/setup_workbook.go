@@ -279,9 +279,7 @@ func swMessage(status int, body []byte) string {
 	if s == "" {
 		s = http.StatusText(status)
 	}
-	if len(s) > 300 {
-		s = s[:300]
-	}
+	s = engines.CutText(s, 300)
 	return s
 }
 

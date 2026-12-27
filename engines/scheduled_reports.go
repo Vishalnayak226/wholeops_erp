@@ -9,6 +9,7 @@ import (
 	"errors"
 	"fmt"
 	"log"
+	"os"
 	"strings"
 	"time"
 	"wholeops_erp/db"
@@ -160,6 +161,62 @@ const scheduleDueSQL = `status = 'Active' AND deleted_at IS NULL
 	AND data->>'next_run_date' || ' ' || COALESCE(NULLIF(data->>'run_time', ''), '00:00') <= $1
 	AND (COALESCE(data->>'end_date', '') = '' OR data->>'next_run_date' <= data->>'end_date')`
 
+// 666.2: a plain schedule or digest really emails its file once it has been
+// saved since this change (email_on, set on every save). One saved before
+// stays quiet, since its addresses were typed when nothing was sent, and its
+// run says "Not emailed" with the reason. The event still goes out, so a
+// webhook gets the file either way.
+const (
+	scheduleEmailOnField     = "email_on"
+	scheduleMailField        = "mail" // on the outbox event: this one is emailed
+	scheduleNotEmailedStatus = "Not emailed"
+	scheduleNotSavedReason   = "save the schedule to send it"
+	scheduleNoMailReason     = "mail is not set up on this server"
+	// scheduleOldRunStatus is a run of a schedule saved before emails went out.
+	scheduleOldRunStatus = scheduleNotEmailedStatus + ": " + scheduleNotSavedReason
+)
+
+// scheduleMailPlan says whether a plain run emails its file and, when it has
+// addresses but does not, why.
+func scheduleMailPlan(data map[string]interface{}) (mail bool, why string) {
+	if strings.TrimSpace(strField(data, "recipient_email")) == "" {
+		return false, ""
+	}
+	if on, _ := data[scheduleEmailOnField].(bool); !on {
+		return false, scheduleNotSavedReason
+	}
+	if os.Getenv("SMTP_HOST") == "" {
+		return false, scheduleNoMailReason
+	}
+	return true, ""
+}
+
+// scheduledReportEmail is the message a plain schedule sends; ok is false for
+// a delivery that is not emailed.
+func scheduledReportEmail(payload map[string]interface{}) (m OutboxEmail, ok bool) {
+	if on, _ := payload[scheduleMailField].(bool); !on {
+		return m, false
+	}
+	reportID := pimString(payload["report_id"])
+	label := reportID
+	if def, found := reportRegistry[reportID]; found {
+		label = def.Label
+	}
+	return OutboxEmail{
+		To: pimString(payload["recipient_email"]), Subject: "Report: " + label,
+		Body:       fmt.Sprintf("%s: %s, attached.", label, scheduleLineCount(payload["row_count"])),
+		AttachName: reportID + ".csv", AttachType: "text/csv", Attach: []byte(pimString(payload["csv"])),
+	}, true
+}
+
+// scheduleLineCount is "1 line" or "12 lines".
+func scheduleLineCount(n interface{}) string {
+	if s := fmt.Sprintf("%v", n); s != "1" {
+		return s + " lines"
+	}
+	return "1 line"
+}
+
 // runScheduledReport runs and delivers one ScheduledReport, then advances it.
 // It is the worker's per-schedule step and also what "Run now" calls
 // (report_schedule_view.go), so a manual run behaves exactly like a scheduled
@@ -219,8 +276,13 @@ func runScheduledReport(ctx context.Context, schema, tenantID, id, runBy string,
 				"schedule_id": id, "report_id": reportID, "row_count": len(resultRows),
 				"recipient_email": recipientEmail, "webhook_url": webhookURL, "csv": csvText,
 			}
+			quiet := ""
 			if alert.on() {
 				payload["alert"] = alert.text(alertLabel)
+			} else if mail, why := scheduleMailPlan(data); mail {
+				payload[scheduleMailField] = true // 666.2
+			} else {
+				quiet = why
 			}
 			perr := PublishEvent(tx, schema, "report.scheduled_delivery", payload)
 			if perr == nil {
@@ -230,6 +292,8 @@ func runScheduledReport(ctx context.Context, schema, tenantID, id, runBy string,
 			}
 			if perr != nil {
 				runStatus = "Failed: " + perr.Error()
+			} else if quiet != "" {
+				runStatus = scheduleNotEmailedStatus + ": " + quiet
 			}
 		} else {
 			runStatus = "Failed: " + terr.Error()

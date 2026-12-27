@@ -64,6 +64,7 @@ Hover over a button to see its key in the tooltip.
 | Key | Does |
 |---|---|
 | Ctrl+K or / | Search box |
+| PO, PO+ | Open that screen, or a new record |
 | ? | This list of keys and codes |
 | Alt+N | New record on this screen |
 | Alt+1 … Alt+9 | Open favourite 1 to 9 (the till too) |
@@ -101,6 +102,11 @@ screen.
 
 The sidebar menus show each screen's code in a small grey column left of its
 name (**GRN** Goods Receipt), so you can learn them as you go.
+
+**Type a code anywhere on the page** and its screen opens, with no Ctrl+K first: `SLH` opens Sales
+History, `PO+` a new purchase order. It opens a moment after the last letter, or at once with
+**Enter**. While you are typing in a box, or a dialog is open, letters stay letters. A code with a
+number (`PO 42`), report numbers and document numbers go in the Ctrl+K box.
 
 Your administrator can switch codes off for the company (**Configuration ▸ Navigation ▸ Short codes**); screens are then found by name, and keys, favourites and report numbers still work.
 
@@ -174,6 +180,7 @@ Your administrator can switch codes off for the company (**Configuration ▸ Nav
 | Buying | `PST` | Purchase to Store |
 | Buying | `SES` | Service Entry |
 | Buying | `CBH` | Company buying Home |
+| Buying | `CIT` | Company items |
 | Buying | `CRQ` | Company requisitions |
 | Buying | `CPO` | Company use POs |
 | Buying | `CGR` | Company receipts |

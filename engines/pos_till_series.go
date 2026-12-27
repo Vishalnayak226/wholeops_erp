@@ -52,9 +52,7 @@ func posTillError(format string, args ...interface{}) error {
 func RegisterPOSTill(tenantID, store, actor, label string) (*POSTillSeries, error) {
 	store = strings.TrimSpace(store)
 	label = strings.TrimSpace(label)
-	if len(label) > 60 {
-		label = label[:60]
-	}
+	label = CutText(label, 60)
 	if store == "" {
 		return nil, posTillError("Choose the store this till sells for.")
 	}

@@ -145,6 +145,9 @@ func itemsOutsideRange(tenantID, store, channel string, skus []string) (outside 
 		seen[sku] = true
 		var item map[string]interface{}
 		if r, rerr := ResolveItemBySKU(tenantID, sku); rerr == nil {
+			if r.Company { // 672.1: no store range covers what the company uses itself
+				continue
+			}
 			item = r.Data
 		}
 		in := false

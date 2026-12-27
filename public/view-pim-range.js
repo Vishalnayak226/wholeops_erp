@@ -206,7 +206,7 @@ async function renderDrift(container) {
     refresh.classList.toggle('hidden', !j.can_refresh);
     out.innerHTML = `<div class="table-wrapper"><table><thead><tr><th>Item</th><th>Differs</th><th>Listing</th><th>Item master</th><th></th></tr></thead><tbody>${
       rows.length ? rows.map(d => `<tr><td>${esc(d.sku)} ${esc(d.item_name)}</td><td>${esc(d.kind)}</td><td>${esc(d.listing)}</td><td>${esc(d.master)}</td>
-        <td>${d.can_publish ? `<button type="button" class="btn btn-outline btn-sm" data-dr-pub="${esc(d.sku)}">Republish</button>` : ''}</td></tr>`).join('')
+        <td>${d.can_publish ? `<button type="button" class="btn btn-outline btn-sm" data-does="pim/publish" data-dr-pub="${esc(d.sku)}">Republish</button>` : ''}</td></tr>`).join('')
         : '<tr><td colspan="5" class="text-muted">No drift.</td></tr>'}</tbody></table></div>`;
     out.querySelectorAll('[data-dr-pub]').forEach(b => b.addEventListener('click', async (e) => {
       const btn = e.currentTarget;

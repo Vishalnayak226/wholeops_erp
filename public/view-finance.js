@@ -709,6 +709,7 @@ async function renderVendorInvoicesView(container) {
     total: invoices.reduce((s, v) => s + (Number(v.invoice_amount) || 0), 0),
     newId: 'vi-new-btn',
     newLabel: '+ New Vendor Invoice',
+    newDoes: 'create VendorInvoice',
     table: `
     <table>
       <thead><tr><th>Invoice #</th><th>Vendor</th><th class="num">Amount</th><th class="num">Outstanding</th><th>Status</th><th>PO</th><th>GRN</th><th class="row-actions-cell">Actions</th></tr></thead>
@@ -1452,7 +1453,7 @@ async function postFinanceNote(doctype, id) {
 // financeListScreen (Stage 68) is a finance list as a frozen transaction
 // screen (txn-screen.css): title, who and where, the count and total, the New
 // button in one bar, a one-line hint, and the list as the only scroller.
-function financeListScreen(container, { title, hint, count, total, newId, newLabel, table, bar = '' }) {
+function financeListScreen(container, { title, hint, count, total, newId, newLabel, newDoes = '', table, bar = '' }) {
   const screen = document.createElement('div');
   screen.className = 'txn-screen';
   screen.innerHTML = `
@@ -1460,7 +1461,7 @@ function financeListScreen(container, { title, hint, count, total, newId, newLab
       <h1 class="page-title txn-title">${title}</h1>
       ${txnContext()}
       <div class="txn-sum"><span><b>${count}</b> document${count === 1 ? '' : 's'}</span>${total == null ? '' : `<span class="txn-total" title="Total of the documents listed">${txnMoney(total)}</span>`}</div>
-      <div class="txn-actions"><button class="btn btn-primary" id="${newId}">${newLabel}</button></div>
+      <div class="txn-actions"><button class="btn btn-primary" id="${newId}" data-does="${newDoes}">${newLabel}</button></div>
     </div>
     ${hint ? `<div class="txn-hint"><span>${hint}</span></div>` : ''}
     ${bar}<div class="txn-grid">${table}</div>`;
@@ -1484,6 +1485,7 @@ async function renderSalesInvoicesView(container) {
     total: page.total === invoices.length ? invoices.reduce((s, v) => s + (Number(v.total_amount) || 0), 0) : null, // one page of many is not the total
     bar: txnListBar(siList, page, [['all', 'All invoices'], ['draft', 'Not posted'], ['owed', 'Not paid'], ['paid', 'Paid']], 'Invoice number'),
     newId: 'si-new-btn',
+    newDoes: 'create SalesInvoice',
     newLabel: '+ New Sales Invoice',
     table: `
     <table>

@@ -9,7 +9,7 @@
 
 Every error dialog in the app shows a code like `GLOBAL-0001`. Look it up here.
 
-There are **1114** codes. Each row says what the user is shown, what to do about
+There are **1116** codes. Each row says what the user is shown, what to do about
 it, and how serious it is.
 
 **How to read an error dialog** - it has up to three lines: the *headline* (the
@@ -70,7 +70,7 @@ fix. See the [user guide, §12](user-guide-store-app-and-help.md#12-if-you-get-l
 - [Item Master](#item-master) - 4 codes
 - [Manufacturing](#manufacturing) - 7 codes
 - [Manufacturing / Production](#manufacturing--production) - 16 codes
-- [Master Data](#master-data) - 55 codes
+- [Master Data](#master-data) - 57 codes
 - [Mobile App / Device](#mobile-app--device) - 7 codes
 - [Notifications](#notifications) - 6 codes
 - [Observability / Incident](#observability--incident) - 3 codes
@@ -595,7 +595,7 @@ fix. See the [user guide, §12](user-guide-store-app-and-help.md#12-if-you-get-l
 | `ASSET-0270` | Asset not capitalized | Asset must be capitalized before depreciation, transfer, or disposal. | Capitalize asset first. | High | 422 |
 | `ASSET-0271` | Depreciation calculation missing | Depreciation cannot be calculated because useful life or capitalization date is missing. | Update asset financial details. | High | 422 |
 | `ASSET-0272` | Asset physical verification overdue | Asset physical verification is overdue. Please complete verification. | Complete verification or mark exception. | Medium | 200 |
-| `ASSET-0273` | A Fixed Asset item was put on a sale, order or invoice | This item is a fixed asset, not stock for sale, so it cannot be sold, ordered or invoiced. | Remove it from the sale. Fixed assets are managed under Financial Accounting -> Fixed Assets. | High | 422 |
+| `ASSET-0273` | A company item or a Fixed Asset item was put on a sale, order or invoice | This is a company item or a fixed asset, not stock for sale, so it cannot be sold, ordered or invoiced. | Remove it from the sale. Assets are managed under Financial Accounting -> Fixed Assets. | High | 422 |
 | `ASSET-0536` | Depreciation run by a role that does not own period close | Only an Accountant or a Super Admin can run depreciation. | Ask an Accountant to choose Run depreciation, or wait for the monthly run. | Medium | 403 |
 | `ASSET-0537` | Disposal proceeds below zero or not a number | The proceeds must be zero or more. | Enter what was received for the asset, or 0 if nothing was. | Low | 422 |
 | `ASSET-0538` | Disposal proceeds received into an account that is not cash or a bank account | Proceeds can only be received into Cash/Bank or a bank account. | Choose 1100 Cash/Bank or one of the bank accounts listed under Received into. | Low | 422 |
@@ -996,6 +996,8 @@ fix. See the [user guide, §12](user-guide-store-app-and-help.md#12-if-you-get-l
 | `MASTER-1709` | A category, brand, product type or location is given a name another live record of the same type already has, ignoring letter case and extra spaces | This name is already used. | Use that record, or pick another name. | Medium | 422 |
 | `MASTER-1710` | Own Design No file is not Excel (604.3) | The file is not an Excel (.xlsx) file. | Save it as .xlsx and choose it again. | Medium | 422 |
 | `MASTER-1711` | Own Design No file lacks the columns or the numbers (604.3) | The file needs Your Design No and one of ERP Design No, ERP Combination ID or Barcode. | Add the columns and choose the file again. | Medium | 422 |
+| `MASTER-1712` | A company item's own fields do not fit together: no kind, an asset that loses value with neither a life nor a depreciation %, one that gains value with no appreciation %, a figure out of range, or an account that is not an expense account | The company item is not complete. | Correct the field named in the reason and save again. | Medium | 422 |
+| `MASTER-1713` | A company item is given a code an item already has, or the other way round, or a company item is used where only an item you sell fits | Items and company items cannot share a code. | Use another code, or pick the record from its own list. | Medium | 422 |
 
 ## Mobile App / Device
 

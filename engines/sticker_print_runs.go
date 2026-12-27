@@ -74,13 +74,9 @@ func SaveStickerRunProgress(tenantID, userID string, p StickerRunProgress) (Stic
 		body = json.RawMessage(`{}`)
 	}
 	title := strings.TrimSpace(p.Title)
-	if len(title) > 200 {
-		title = title[:200]
-	}
+	title = CutText(title, 200)
 	printer := strings.TrimSpace(p.PrinterCode)
-	if len(printer) > 100 {
-		printer = printer[:100]
-	}
+	printer = CutText(printer, 100)
 	var raw []byte
 	var updated time.Time
 	err = db.DB.QueryRow(fmt.Sprintf(`

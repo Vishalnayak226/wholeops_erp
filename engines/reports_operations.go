@@ -76,6 +76,7 @@ func init() {
 
 	RegisterReport(ReportDefinition{
 		ID: "exception-stale-approvals", Label: "Stale Approvals", Category: "Exceptions",
+		RowTypeKey: "doctype", // 676.1: a role sees the waiting records of types it reads
 		Columns: []ReportColumn{
 			{Key: "doctype", Label: "Doctype"}, {Key: "id", Label: "Document"},
 			{Key: "submitted_at", Label: "Submitted"}, {Key: "hours_pending", Label: "Hours Pending"},

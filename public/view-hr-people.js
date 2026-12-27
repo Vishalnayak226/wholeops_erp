@@ -103,7 +103,7 @@ async function renderHRJoinerTab(container) {
         ${text('hrj-email', 'Email<span class="required">*</span>', 'type="email"')}
         ${text('hrj-username', 'Username', 'placeholder="Employee code"')}
       </fieldset>
-      <button type="submit" class="btn btn-primary" id="hrj-save">Save</button>
+      <button type="submit" class="btn btn-primary" id="hrj-save" data-does="create Employee">Save</button>
       <div id="hrj-say" role="status" class="hr-mt12"></div>
     </form>`);
   const value = id => $(id).value.trim();

@@ -255,7 +255,7 @@ func auditTrailPage(tenantID string, p map[string]string, page ReportPage) ([]ma
 		where("record_type ILIKE '%%' || $%d || '%%'", v)
 	}
 	if record != "" {
-		where("record ILIKE $%d", record)
+		where("lower(record) = lower($%d)", record)
 	}
 	if v := strings.TrimSpace(p["action"]); v != "" {
 		where("act = $%d", v)

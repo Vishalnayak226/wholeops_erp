@@ -468,9 +468,7 @@ func RecordNotificationDeliveryStatus(tenantID, logID, rawStatus, providerRef, d
 			Message: fmt.Sprintf("notification %s is %s and cannot be changed to %s", logID, current, target)}
 	}
 	detail = strings.TrimSpace(detail)
-	if len(detail) > 500 {
-		detail = detail[:500]
-	}
+	detail = CutText(detail, 500)
 	if detail == "" {
 		detail = "provider reported " + strings.ToLower(target)
 	}

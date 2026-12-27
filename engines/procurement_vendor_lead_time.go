@@ -227,7 +227,7 @@ func itemCategories(schema string, skus []string) map[string]string {
 	rows, err := db.DB.Query(fmt.Sprintf(`
 		SELECT id, COALESCE(data->>'code', ''), COALESCE(data->>'category', '')
 		  FROM %s.documents
-		 WHERE doctype = 'Item' AND deleted_at IS NULL AND (id = ANY($1) OR data->>'code' = ANY($1))`, schema), pq.Array(skus))
+		 WHERE doctype IN %s AND deleted_at IS NULL AND (id = ANY($1) OR data->>'code' = ANY($1))`, schema, itemMasters), pq.Array(skus))
 	if err != nil {
 		return out
 	}

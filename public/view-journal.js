@@ -69,7 +69,7 @@ async function renderJournalVouchersView(container) {
       </div>
       <div class="txn-actions txn-main-only">
         <button class="btn btn-outline btn-sm" id="jv-use-tpl" type="button">Use template</button>
-        <button class="btn btn-outline btn-sm" id="jv-save-tpl" type="button">Save as template</button>
+        <button class="btn btn-outline btn-sm" id="jv-save-tpl" data-does="create JournalTemplate" type="button">Save as template</button>
         <button class="btn btn-outline btn-sm" id="jv-copy-last" type="button">Copy last month</button>
         <div id="jv-error" class="login-error hidden"></div>
         <button class="btn btn-outline btn-sm" id="jv-cancel-btn" type="button" title="Clear this voucher and start again">Clear</button>

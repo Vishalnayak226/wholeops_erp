@@ -611,9 +611,7 @@ func finishJob(schema string, job Job, result map[string]interface{}, jobErr err
 	var stop JobStopError
 	if errors.As(jobErr, &stop) {
 		msg := stop.Error()
-		if len(msg) > 2000 {
-			msg = msg[:2000]
-		}
+		msg = CutText(msg, 2000)
 		if _, err := db.DB.Exec(fmt.Sprintf(`
 			UPDATE %s.async_jobs SET status = 'Failed', attempts = attempts + 1, last_error = $1, updated_at = CURRENT_TIMESTAMP, completed_at = CURRENT_TIMESTAMP
 			WHERE id = $2 AND status = 'Leased' AND leased_by = $3`, schema), msg, job.ID, job.lease); err != nil {
@@ -642,9 +640,7 @@ func finishJob(schema string, job Job, result map[string]interface{}, jobErr err
 
 	nextAttempts := job.Attempts + 1
 	errMsg := jobErr.Error()
-	if len(errMsg) > 2000 {
-		errMsg = errMsg[:2000]
-	}
+	errMsg = CutText(errMsg, 2000)
 	if nextAttempts >= job.MaxAttempts {
 		res, err := db.DB.Exec(fmt.Sprintf(`
 			UPDATE %s.async_jobs SET status = 'DeadLettered', attempts = $1, last_error = $2, updated_at = CURRENT_TIMESTAMP, completed_at = CURRENT_TIMESTAMP

@@ -282,8 +282,11 @@ func fetchLogisticsBooking(tenantID, bookingID string) (schema string, data map[
 	err = db.DB.QueryRow(fmt.Sprintf(
 		`SELECT data, status FROM %s.documents WHERE doctype = 'LogisticsBooking' AND id = $1 AND deleted_at IS NULL`, schema),
 		bookingID).Scan(&dataBytes, &status)
+	if errors.Is(err, sql.ErrNoRows) {
+		return "", nil, "", &ValidationError{Code: "GLOBAL-0004", Message: fmt.Sprintf("logistics booking %s not found", bookingID)}
+	}
 	if err != nil {
-		return "", nil, "", fmt.Errorf("logistics booking %s not found: %v", bookingID, err)
+		return "", nil, "", fmt.Errorf("logistics booking %s could not be read: %v", bookingID, err)
 	}
 	if err := json.Unmarshal(dataBytes, &data); err != nil {
 		return "", nil, "", err
@@ -720,7 +723,7 @@ var validShipmentTrackingProgress = map[string][]string{
 func RecordDeliveryEvent(tenantID, bookingID, newStatus, userID string) error {
 	allowedFrom, ok := validShipmentTrackingProgress[newStatus]
 	if !ok {
-		return fmt.Errorf("status %q is not a valid tracking update (must be In-Transit or Delivered)", newStatus)
+		return &ValidationError{Code: "GLOBAL-0002", SubFor: "Status", Message: fmt.Sprintf("status %q is not a valid tracking update (must be In-Transit or Delivered)", newStatus)}
 	}
 	schema, bookingData, currentStatus, err := fetchLogisticsBooking(tenantID, bookingID)
 	if err != nil {
@@ -734,7 +737,7 @@ func RecordDeliveryEvent(tenantID, bookingID, newStatus, userID string) error {
 		}
 	}
 	if !allowed {
-		return fmt.Errorf("booking %s cannot move to %q from its current status %q", bookingID, newStatus, currentStatus)
+		return &ValidationError{Code: "GLOBAL-0002", SubFor: "Status", Message: fmt.Sprintf("booking %s cannot move to %q from its current status %q", bookingID, newStatus, currentStatus)}
 	}
 	if _, err := db.DB.Exec(fmt.Sprintf(
 		`UPDATE %s.documents SET data = jsonb_set(data, '{status}', to_jsonb($1::text)), status = $1, updated_at = CURRENT_TIMESTAMP WHERE id = $2 AND doctype = 'LogisticsBooking'`, schema),

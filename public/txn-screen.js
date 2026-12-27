@@ -225,25 +225,27 @@ export function onePageTitle(host) {
   header.remove();
 }
 
-// txnNewButton is the list page's + New.
-export function txnNewButton({ screen, label, page = 'new', id = '', primary = true }) {
-  return `<button type="button" class="btn ${primary ? 'btn-primary' : 'btn-outline'} txn-landing-only"${id ? ` id="${id}"` : ''} ${window.actionAttrs('txnShowPane', [`${screen}:${page}`])}>+ ${label}</button>`;
+// txnNewButton is the list page's + New. does is the server step the new page
+// runs, so a role refused it sees no button (675.1).
+export function txnNewButton({ screen, label, page = 'new', id = '', primary = true, does = '' }) {
+  return `<button type="button" class="btn ${primary ? 'btn-primary' : 'btn-outline'} txn-landing-only"${id ? ` id="${id}"` : ''}${does ? ` data-does="${does}"` : ''} ${window.actionAttrs('txnShowPane', [`${screen}:${page}`])}>+ ${label}</button>`;
 }
 
 // txnPagedSection makes an ordinary page's form panel and list panel the two
 // pages of one record: the list (landing) under a bar with its count and
 // + New, the form as the New page under a breadcrumb back to the list.
-// forms maps further New pages ({ pane: [label, element] }) for a list fed by
-// several forms (My Requests). Call txnRestorePane(id) once it is attached.
-export function txnPagedSection({ id, title, page, count, newLabel, form, list, forms, heading = 'h1', extra = '' }) {
+// forms maps further New pages ({ pane: [label, element, does] }) for a list fed
+// by several forms (My Requests). does is what the form saves ("create Leave"):
+// a role that may not sees no + New (675.6). Call txnRestorePane(id) once it is attached.
+export function txnPagedSection({ id, title, page, count, newLabel, does, form, list, forms, heading = 'h1', extra = '' }) {
   const section = document.createElement('div');
   section.id = id;
   section.className = 'txn-paged txn-on-landing';
   section.dataset.landing = 'list';
-  const pages = forms || { new: [newLabel, form] };
+  const pages = forms || { new: [newLabel, form, does] };
   section.innerHTML = `<div class="page-section-bar">${txnPageTitle({ screen: id, title, page, count, landing: 'list', heading })}
-    <span class="page-section-actions txn-landing-only">${extra}${Object.entries(pages).map(([pane, [label]], i) =>
-      txnNewButton({ screen: id, label, page: pane, primary: i === 0 })).join('')}</span></div>`;
+    <span class="page-section-actions txn-landing-only">${extra}${Object.entries(pages).map(([pane, [label, , does]], i) =>
+      txnNewButton({ screen: id, label, page: pane, primary: i === 0, does })).join('')}</span></div>`;
   const listPane = document.createElement('div');
   listPane.dataset.pane = 'list';
   listPane.appendChild(list);

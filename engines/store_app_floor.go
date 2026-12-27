@@ -123,9 +123,7 @@ func StoreAppCreateOrder(tenantID, userID, username, store string, in StoreAppOr
 		return nil, err
 	}
 	note := strings.TrimSpace(in.Note)
-	if len(note) > 300 {
-		note = note[:300]
-	}
+	note = CutText(note, 300)
 	if schema, err := db.GetTenantSchema(tenantID); err == nil {
 		patch, _ := json.Marshal(map[string]interface{}{"booked_at_store": store, "booked_by": by, "store_app_note": note})
 		if _, err := db.DB.Exec(fmt.Sprintf(`UPDATE %s.documents SET data = data || $2::jsonb WHERE doctype = 'SalesOrder' AND id = $1`, schema), orderID, patch); err != nil {

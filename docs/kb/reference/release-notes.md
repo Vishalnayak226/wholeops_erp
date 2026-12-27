@@ -19,9 +19,25 @@ applies_to: source registries; not release acceptance
 
 # Release notes
 
-Generated from `docs/project_ledger.md`'s own Stage sections - the newest **238** of **620** entries as of this build. Each excerpt is that section's own opening paragraph, not a rewritten summary, so it reads like an engineering build log because that is what it is. Older entries, and the full detail behind any entry, including what was verified and how, are in the ledger itself.
+Generated from `docs/project_ledger.md`'s own Stage sections - the newest **241** of **627** entries as of this build. Each excerpt is that section's own opening paragraph, not a rewritten summary, so it reads like an engineering build log because that is what it is. Older entries, and the full detail behind any entry, including what was verified and how, are in the ledger itself.
+
+## 2026-12-27
+
+**"continue" - Buttons follow your role** *(ask 675, items 675.1-675.10; internal/server/route_permissions.go, engines/field_number_range.go, public/app.js)*
+
+**"Compnany PO item master is completey diff" - Own master for company items** *(ask 672, items 672.1-672.6; engines/company_item.go, engines/asset_appreciation.go, public/view-item-form.js)*
+
+**"the shorcut should in browser without search" - Short codes open from anywhere** *(ask 679, item 679.1; public/shortcuts.js)*
+
+**"next industry standard function" - Scheduled reports really email** *(ask 666, item 666.2, approved in ask 677; engines/scheduled_reports.go, engines/outbox_email.go, engines/dashboard.go)*
+
+**"fix all approval" - Approval reports respect roles** *(ask 676, item 676.1; engines/report_role_access.go, engines/report_registry.go, engines/report_catalog.go)*
 
 ## 2026-12-26
+
+**"sometimes pos is slow as well" - Faster bill printing and search** *(ask 678, items 678.1-678.3; engines/text_cut.go, engines/field_permissions.go, public/print-agent-flow.js)*
+
+**"make it 0 pending push" - 0.67.0 live on app and minn** *(ask 670; 670.1)*
 
 **"run next round" - Expenses works with HR off** *(ask 669, items 669.1-669.5; engines/modules.go, public/app.js, public/view-pim-products.js)*
 
@@ -560,14 +576,4 @@ After 521.1 the owner asked to clean what it had kept but nothing needs. Two scr
 **"All approved recommened one" / "Continue" - the five open points after 0.34.0: GitHub's browser budgets as one job per run, the report catalog split, the heals checked on both clients, alerts to Telegram** *(release scripts + KB + ops docs, ask 366; 365.5 and 366.1 Done, 365.7 Built, not verified, 366.2 Needs decision, 26.2.2 Blocked; not committed)*
 
 **"Reduce the barcode length to 6 in app and minn guide" / "Earring will be 6 and other will be 8" / "If not build it" - barcode length per client and per category, and a heal that shortens existing barcodes** *(engines + server + public + guides, ask 368; 368.1, 368.3 Done; 368.2 waits on release, deploy and the owner's OK per site)*
-
-**"Once all release and push done, Clean up c drive ... All approved ... but wait untill release" - C: from 35 GB to 112.8 GB free** *(outside the repo, ask 364; 364.1 Done)*
-
-**"Add design number and combination id in all erp's screen ... POS search should work with design and combination color polish size barcode everything" - Design No and Combination ID on every item table and the sticker page; the till's universal search and Search by** *(engines + server + screens + guides, ask 363; 363.1-363.5 Done and archived; not committed, held)*
-
-## 2026-11-29
-
-**"Build phase 3 and redraw what is required" - OMS hopping plan phase 3: store opening hours, and store pickup with ship-to-store** *(engines + server + screens + guides, ask 355; 332.15-332.16 Done and archived; not committed)*
-
-**"For earring need to buy square ring ... which printer I should buy cheap one ... I need two printer" - earring label stock and two sticker printers, checked against the PRN Square design** *(docs only, ask 362; 362.1 Done, 362.2 Needs decision)*
 

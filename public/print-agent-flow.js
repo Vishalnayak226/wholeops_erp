@@ -26,6 +26,9 @@ export async function agentLogJob(entry) {
   }
 }
 
+// PrintBridge wants the base64 bare: no data: prefix, no line breaks.
+const bareBase64 = (data) => String(data || '').replace(/^[^,]*;base64,/, '').replace(/\s+/g, '');
+
 /**
  * One-click print. Asks the server what to print (and on which printer),
  * hands it to PrintBridge, and records the outcome.
@@ -50,6 +53,10 @@ export async function agentTryPrint(jobType, opts = {}) {
   if (!await agentTryConnect()) return fail(agentLastError ? `PrintBridge is not reachable (${agentLastError}).` : 'PrintBridge is not reachable.');
   // Stage 98.4: this computer's own printer per kind of print (print-routing.js).
   const routing = await loadViewModule('./print-routing.js');
+  // 678.2: the file stays in this page. The server only names the printer and
+  // the page size; sent there and back, a bill's PDF took up to 2 s.
+  const held = bareBase64(opts.dataBase64);
+  if (opts.dataBase64 && !held) return fail('The file to print is empty.', 1);
 
   const res = await apiFetch('/api/v1/print/agent/payload', {
     method: 'POST',
@@ -60,7 +67,7 @@ export async function agentTryPrint(jobType, opts = {}) {
       copies: opts.copies || 1,
       skus: opts.skus || [],
       reprint_reason: opts.reprintReason || '',
-      data_base64: opts.dataBase64 || '',
+      data_held: held ? true : undefined,
       doc_format: opts.docFormat || '',
       // Stage 52: bulk print from a GRN/Transfer Order - source_doctype +
       // source_doc_id tell the server to resolve the document's own lines
@@ -86,6 +93,7 @@ export async function agentTryPrint(jobType, opts = {}) {
   }
 
   const payload = await res.json();
+  if (held && payload.items && payload.items[0]) payload.items[0].data = held;
 
   // A non-thermal sticker printer has no raw command form; the server says
   // so and the existing browser sheet renders it instead.

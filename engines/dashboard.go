@@ -299,11 +299,22 @@ func runDashboardDigest(ctx context.Context, schema, tenantID, id, runBy string,
 		tx, txErr := db.DB.Begin()
 		if txErr == nil {
 			_ = db.SetSearchPath(tx, schema)
-			if perr := PublishEvent(tx, schema, "dashboard.digest_delivery", map[string]interface{}{
+			payload := map[string]interface{}{
 				"digest_id": id, "dashboard_layout_id": layoutID, "tile_count": len(tiles), "row_count": totalRows,
 				"recipient_email": recipientEmail, "webhook_url": webhookURL, "csv": combinedCSV.String(),
-			}); perr == nil {
+			}
+			mail, quiet := scheduleMailPlan(data) // 666.2
+			if mail {
+				payload[scheduleMailField] = true
+				var layoutName string
+				_ = tx.QueryRow(fmt.Sprintf(`SELECT COALESCE(data->>'name', '') FROM %s.documents WHERE doctype = 'DashboardLayout' AND id = $1`, schema), layoutID).Scan(&layoutName)
+				payload["dashboard_name"] = layoutName
+			}
+			if perr := PublishEvent(tx, schema, "dashboard.digest_delivery", payload); perr == nil {
 				_ = tx.Commit()
+				if quiet != "" {
+					runStatus = scheduleNotEmailedStatus + ": " + quiet
+				}
 			} else {
 				_ = tx.Rollback()
 				runStatus = "Failed: " + perr.Error()

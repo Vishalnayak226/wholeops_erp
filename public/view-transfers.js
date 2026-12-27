@@ -57,14 +57,14 @@ async function renderTransfersView(container) {
       ${txnPageTitle({ screen: 'transfer-screen', title: 'Stock Movement', page: 'New transfer', count: txnListCount(listed) })}
       ${txnContext()}${txnStockFromTo('Transfer Out', 'txn-main-only')}
       <!-- 432.3: a TI by its TO number - scan or type it and its receipt opens. -->
-      <div class="txn-pair txn-landing-only"><input type="text" id="transfer-receive-doc" class="form-input" size="14" placeholder="TO number" aria-label="Receive by TO number" autocomplete="off"><button class="btn btn-outline" id="transfer-receive-btn" type="button">Receive</button></div>
-      ${txnNewButton({ screen: 'transfer-screen', label: 'New Transfer' })}
+      <div class="txn-pair txn-landing-only"><input type="text" id="transfer-receive-doc" class="form-input" size="14" placeholder="TO number" aria-label="Receive by TO number" autocomplete="off"><button class="btn btn-outline" data-does="transfer/receive" id="transfer-receive-btn" type="button">Receive</button></div>
+      ${txnNewButton({ screen: 'transfer-screen', label: 'New Transfer', does: 'create TransferOrder' })}
       <div id="transfer-sum" class="txn-sum txn-main-only"></div>
       <!-- 410.1: freight opens in a popup from the bar. -->
       <div class="txn-pops txn-main-only"><details id="transfer-charges" class="txn-pop" hidden><summary>Freight</summary></details></div>
       <div class="txn-actions txn-main-only">
         <div id="transfer-form-error" class="login-error hidden"></div>
-        <button class="btn btn-primary" id="transfer-create-btn">Create Transfer</button>
+        <button class="btn btn-primary" id="transfer-create-btn" data-does="create TransferOrder">Create Transfer</button>
       </div>
     </div>
 
@@ -422,8 +422,14 @@ function renderTransferActions(t) {
   return [stage, details, ...prints].filter(Boolean).join(' ');
 }
 
+// The server step behind each button that moves the goods (675.1).
+const TRANSFER_STEPS = {
+  packTransferOrder: 'wms/transfer/pack', packTransferOrderWithCartonization: 'wms/transfer/pack',
+  dispatchTransferOrder: 'transfer/dispatch', sendSimpleTransfer: 'transfer/dispatch', receiveTransferOrder: 'transfer/receive',
+};
+
 function transferBtn(fn, id, label, danger) {
-  return `<button class="action-btn${danger ? ' action-btn-danger' : ''}" ${actionAttrs(fn, [id])}>${label}</button>`;
+  return `<button class="action-btn${danger ? ' action-btn-danger' : ''}" data-does="${TRANSFER_STEPS[fn] || ''}" ${actionAttrs(fn, [id])}>${label}</button>`;
 }
 
 function renderTransferStageActions(t) {

@@ -2125,7 +2125,7 @@ export async function renderStickerTemplateRules(container) {
   if (!tRes.ok) { window.renderErrorPanel?.(container, 'Failed to load sticker templates.', () => window.renderView(currentView)); return; }
   let all = await tRes.json();
   let active = all.filter(t => (t.status || 'Active') === 'Active');
-  const designs = E.unsavedDesigns(all);
+  const designs = mayTemplate('create') ? E.unsavedDesigns(all) : []; // picking one saves it
   const types = typeRes && typeRes.ok ? await typeRes.json() : [];
   const productTypes = ptRes && ptRes.ok ? (await ptRes.json()).filter(p => (p.status || 'Active') === 'Active') : [];
   const masterCats = catRes && catRes.ok ? (await catRes.json()).filter(c => (c.status || 'Active') === 'Active').map(c => c.name || c.code) : [];

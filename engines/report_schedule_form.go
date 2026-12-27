@@ -137,6 +137,8 @@ func prepareScheduledReport(tenantID string, data map[string]interface{}) error 
 	}
 	data["end_date"] = end
 	data["next_run_date"] = advanceScheduleRun(start, runTime, strField(data, "frequency"))
+	// 666.2: a schedule saved from now on really emails its report.
+	data[scheduleEmailOnField] = true
 	return nil
 }
 

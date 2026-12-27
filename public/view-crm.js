@@ -241,7 +241,7 @@ async function crmCustomers(host, st) {
   const p = st.params;
   const body = crmFrame(host, { title: 'Customers', actions: `
     <button class="btn btn-outline" type="button" id="crm-dups">Possible duplicates</button>
-    <button class="btn btn-primary" type="button" id="crm-new-cust">+ New customer</button>` });
+    <button class="btn btn-primary" type="button" id="crm-new-cust" data-does="create Customer">+ New customer</button>` });
   body.innerHTML = `<div class="crm-filters">
       ${crmField('crm-cq', 'Find', crmInput('crm-cq', p.q || '', 'placeholder="Name, code, city, tag - or the whole phone number" autocomplete="off"'))}
       ${crmField('crm-cl', 'Lifecycle', crmSelect('crm-cl', [['', 'All']].concat((crmMeta.lifecycle_states || []).map(s => [s, s])), p.lifecycle || ''))}
@@ -294,7 +294,7 @@ export async function crmCustomerPage(host, id) {
       <button class="btn btn-outline" type="button" id="cp-msg">Send a message</button>
       <button class="btn btn-outline" type="button" id="cp-task">+ Task</button>
       <button class="btn btn-outline" type="button" id="cp-appt">+ Appointment</button>
-      <button class="btn btn-primary" type="button" id="cp-edit">Edit profile</button>` });
+      <button class="btn btn-primary" type="button" id="cp-edit" data-does="update Customer">Edit profile</button>` });
   const src = (f) => { const p = (c.profile_sources || {})[f]; return p ? `<span class="crm-src" title="Last changed ${crmEsc(p.at || '')} by ${crmEsc(p.by || '')}">${crmEsc(p.source || '')}</span>` : ''; };
   const kv = (label, f, value) => { const v = value != null && value !== '' ? value : (f && cu[f]) || ''; return `<dt>${crmEsc(label)}</dt><dd>${crmEsc(v === '' ? '-' : v)} ${f ? src(f) : ''}</dd>`; };
   const consentRow = (ch) => ['marketing', 'service'].map(p => {
@@ -400,7 +400,7 @@ async function crmProfileEdit(host, id) {
     ['preferred_salesman', 'Preferred salesman'], ['tags', 'Tags (comma-separated)'], ['city', 'City']];
   body.innerHTML = `<form class="crm-form" id="crm-prof">${fields.map(([k, l, t, opts]) => crmField('pf-' + k, l,
     t === 'select' ? crmSelect('pf-' + k, opts, doc[k] || '') : crmInput('pf-' + k, doc[k] || '', t === 'date' ? 'type="date"' : ''))).join('')}
-    <div class="crm-form-actions"><button class="btn btn-primary" type="submit">Save</button></div></form>`;
+    <div class="crm-form-actions"><button class="btn btn-primary" type="submit" data-does="update Customer">Save</button></div></form>`;
   crmRecordPicker(body.querySelector('#pf-preferred_store'), 'Location');
   body.querySelector('#crm-prof').addEventListener('submit', async (e) => {
     e.preventDefault();

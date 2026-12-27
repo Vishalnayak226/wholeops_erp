@@ -33,11 +33,10 @@ func posSellabilityGate(tenantID, cartNumber, location, sku string, item map[str
 	name := posLineLabel(item, sku)
 	switch policy.Sellability {
 	case SellNot:
-		// A fixed asset keeps its own, more specific refusal (ASSET-0273, Stage 57.8).
-		if policy.Class == ClassFixedAsset || policy.Accounting == AccountingFixedAsset {
-			if err := RejectNonSellableItem(tenantID, sku); err != nil {
-				return err
-			}
+		// A fixed asset or a company item (672.1) keeps its own, more specific
+		// refusal (ASSET-0273, Stage 57.8).
+		if err := RejectNonSellableItem(tenantID, sku); err != nil {
+			return err
 		}
 		code = "POSOFF-0411"
 		msg = fmt.Sprintf("%s is not sold at the till (%s, Sellability: Not sellable)", name, policyLabel(policy.Class))

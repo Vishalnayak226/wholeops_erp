@@ -277,13 +277,19 @@ function renderReturnsTable() {
   });
 }
 
+// The server step behind each return action (675.1).
+const RETURN_STEPS = {
+  approve: 'returns/{id}/approve', reject: 'returns/{id}/reject', receive: 'returns/{id}/receive',
+  qc: 'returns/{id}/qc', refund: 'refunds/{id}/process', 'reverse-pickup': 'returns/{id}/reverse-pickup',
+};
+
 function returnActionButton(returnID, action) {
   const labels = {
     'approve': 'Approve', 'reject': 'Reject', 'receive': 'Receive Goods',
     'qc': 'Inspect', 'refund': 'Refund', 'reverse-pickup': 'Book Pickup'
   };
   const cls = action === 'reject' ? 'action-btn action-btn-danger' : 'action-btn';
-  return `<button class="${cls}" ${actionAttrs('runReturnAction', [returnID, action])}>${labels[action] || action}</button>`;
+  return `<button class="${cls}" data-does="${RETURN_STEPS[action] || ''}" ${actionAttrs('runReturnAction', [returnID, action])}>${labels[action] || action}</button>`;
 }
 
 async function runReturnAction(returnID, action) {

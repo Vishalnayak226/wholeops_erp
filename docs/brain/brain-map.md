@@ -12,7 +12,7 @@ Every part of this system, grouped into brain regions, wired by the call graph g
 | Graph built from commit | `72478804` |
 | Brain redrawn | source graph 72478804 |
 | Regions / lobes | 38 / 8 |
-| Files in the working tree | 4156 (3240 of them parsed into the graph) |
+| Files in the working tree | 4179 (3240 of them parsed into the graph) |
 | Files claimed by a region | **100.0%** |
 | Symbols in the graph | 38811 |
 | Cross-region relationships | 16799 extracted (95% inferred) + 8 declared by hand |
@@ -34,14 +34,14 @@ Every part of this system, grouped into brain regions, wired by the call graph g
 
 ```mermaid
 flowchart LR
-  n_cortex["Cortex — Interface<br/><small>263 files · 4280 symbols</small>"]
-  n_brainstem["Brainstem — Kernel<br/><small>886 files · 3315 symbols</small>"]
-  n_business["Functional Lobes — Business Operations<br/><small>880 files · 11154 symbols</small>"]
-  n_peripheral["Peripheral Nerves — Integrations<br/><small>133 files · 2406 symbols</small>"]
-  n_autonomic["Autonomic — Background & Reflexes<br/><small>44 files · 689 symbols</small>"]
-  n_memory["Hippocampus — Written Memory<br/><small>607 files · 7326 symbols</small>"]
+  n_cortex["Cortex — Interface<br/><small>264 files · 4280 symbols</small>"]
+  n_brainstem["Brainstem — Kernel<br/><small>888 files · 3315 symbols</small>"]
+  n_business["Functional Lobes — Business Operations<br/><small>883 files · 11154 symbols</small>"]
+  n_peripheral["Peripheral Nerves — Integrations<br/><small>134 files · 2406 symbols</small>"]
+  n_autonomic["Autonomic — Background & Reflexes<br/><small>45 files · 689 symbols</small>"]
+  n_memory["Hippocampus — Written Memory<br/><small>609 files · 7326 symbols</small>"]
   n_motor["Motor Cortex — Build & Delivery<br/><small>93 files · 496 symbols</small>"]
-  n_verification["Cerebellum — Verification<br/><small>1250 files · 6136 symbols</small>"]
+  n_verification["Cerebellum — Verification<br/><small>1263 files · 6136 symbols</small>"]
   n_business -->|5451| n_brainstem
   n_business -->|1196| n_autonomic
   n_brainstem -->|773| n_business
@@ -102,14 +102,14 @@ flowchart LR
 
 | Lobe | What it is | Regions | Files | Symbols | Wiring inside the lobe |
 |---|---|---:|---:|---:|---:|
-| **Cortex — Interface** | What the user sees and touches. Every business intent enters here. | 4 | 263 | 4280 | 7 |
-| **Brainstem — Kernel** | Involuntary and non-negotiable. Every single request passes through here, whatever it is asking for. | 9 | 886 | 3315 | 1209 |
-| **Functional Lobes — Business Operations** | The specialised areas. Each one owns a domain and can be licensed on its own. | 16 | 880 | 11154 | 4584 |
-| **Peripheral Nerves — Integrations** | Contact with the outside world: storefronts, payment terminals, marketing clouds, third-party extensions. | 3 | 133 | 2406 | 20 |
-| **Autonomic — Background & Reflexes** | Runs without anyone asking it to: outbox drain, pollers, alerting, scheduled sweeps. | 2 | 44 | 689 | 61 |
-| **Hippocampus — Written Memory** | What this project knows about itself: the backlog, the ledger, the guides, the handover note. | 2 | 607 | 7326 | 352 |
+| **Cortex — Interface** | What the user sees and touches. Every business intent enters here. | 4 | 264 | 4280 | 7 |
+| **Brainstem — Kernel** | Involuntary and non-negotiable. Every single request passes through here, whatever it is asking for. | 9 | 888 | 3315 | 1209 |
+| **Functional Lobes — Business Operations** | The specialised areas. Each one owns a domain and can be licensed on its own. | 16 | 883 | 11154 | 4584 |
+| **Peripheral Nerves — Integrations** | Contact with the outside world: storefronts, payment terminals, marketing clouds, third-party extensions. | 3 | 134 | 2406 | 20 |
+| **Autonomic — Background & Reflexes** | Runs without anyone asking it to: outbox drain, pollers, alerting, scheduled sweeps. | 2 | 45 | 689 | 61 |
+| **Hippocampus — Written Memory** | What this project knows about itself: the backlog, the ledger, the guides, the handover note. | 2 | 609 | 7326 | 352 |
 | **Motor Cortex — Build & Delivery** | How the system actually moves: build, migrate, promote, back up, restore. | 1 | 93 | 496 | 0 |
-| **Cerebellum — Verification** | Balance and correction. Kept out of the wiring diagrams on purpose — tests touch everything, so drawing them would grey out every real edge. | 1 | 1250 | 6136 | 0 |
+| **Cerebellum — Verification** | Balance and correction. Kept out of the wiring diagrams on purpose — tests touch everything, so drawing them would grey out every real edge. | 1 | 1263 | 6136 | 0 |
 
 ## 2. Region map
 
@@ -119,7 +119,7 @@ Every region, grouped by lobe, with the connections of weight **12 or more**. Th
 flowchart LR
   subgraph n_g_cortex ["Cortex — Interface"]
     direction TB
-    n_ui_shell["SPA Shell<br/><small>228 files · 4034 symbols</small>"]
+    n_ui_shell["SPA Shell<br/><small>229 files · 4034 symbols</small>"]
     n_ui_offline["Offline Store & Device I/O<br/><small>1 file · 2 symbols</small>"]
     n_store_app["Store App (PWA)<br/><small>24 files · 244 symbols</small>"]
     n_industry_profiles["Industry Profiles<br/><small>10 files · 0 symbols</small>"]
@@ -128,11 +128,11 @@ flowchart LR
     direction TB
     n_http_edge["HTTP Edge & Middleware<br/><small>17 files · 154 symbols</small>"]
     n_api_errors["Error & Message Catalog<br/><small>7 files · 34 symbols</small>"]
-    n_doc_kernel["Document Kernel<br/><small>46 files · 472 symbols</small>"]
+    n_doc_kernel["Document Kernel<br/><small>47 files · 472 symbols</small>"]
     n_identity["Identity, RBAC & MFA<br/><small>57 files · 580 symbols</small>"]
     n_tenancy["Tenancy, Packaging & Settings<br/><small>102 files · 1233 symbols</small>"]
     n_approval["Approval Engine (maker-checker)<br/><small>13 files · 126 symbols</small>"]
-    n_persistence["Persistence & Migrations<br/><small>581 files · 60 symbols</small>"]
+    n_persistence["Persistence & Migrations<br/><small>582 files · 60 symbols</small>"]
     n_mixed_handlers["Cross-module API Handlers<br/><small>4 files · 131 symbols</small>"]
     n_security_program["Security Baseline & Attack Surface<br/><small>59 files · 525 symbols</small>"]
   end
@@ -140,7 +140,7 @@ flowchart LR
     direction TB
     n_finance["Finance & General Ledger<br/><small>98 files · 1245 symbols</small>"]
     n_tax["Tax & Statutory<br/><small>25 files · 425 symbols</small>"]
-    n_procurement["Procurement & Vendors<br/><small>80 files · 1167 symbols</small>"]
+    n_procurement["Procurement & Vendors<br/><small>81 files · 1167 symbols</small>"]
     n_inventory["Inventory & Planning<br/><small>92 files · 1190 symbols</small>"]
     n_wms["Warehouse Management (WMS)<br/><small>70 files · 714 symbols</small>"]
     n_oms["Orders & Fulfillment (OMS)<br/><small>63 files · 632 symbols</small>"]
@@ -149,26 +149,26 @@ flowchart LR
     n_crm["CRM & Loyalty<br/><small>72 files · 912 symbols</small>"]
     n_hr["HR & Payroll<br/><small>24 files · 209 symbols</small>"]
     n_manufacturing["Manufacturing & MRP<br/><small>9 files · 133 symbols</small>"]
-    n_assets["Fixed Assets, Service & Quality Management<br/><small>39 files · 464 symbols</small>"]
+    n_assets["Fixed Assets, Service & Quality Management<br/><small>40 files · 464 symbols</small>"]
     n_expenses["Expense Management<br/><small>10 files · 86 symbols</small>"]
     n_reports["Reporting Engine<br/><small>63 files · 972 symbols</small>"]
     n_logistics["Shipping & Logistics<br/><small>9 files · 171 symbols</small>"]
-    n_data_io["Bulk Data I/O<br/><small>44 files · 737 symbols</small>"]
+    n_data_io["Bulk Data I/O<br/><small>45 files · 737 symbols</small>"]
   end
   subgraph n_g_peripheral ["Peripheral Nerves — Integrations"]
     direction TB
     n_connectors["Channel Connectors<br/><small>45 files · 741 symbols</small>"]
-    n_printing["Device Printing (PrintBridge)<br/><small>41 files · 863 symbols</small>"]
+    n_printing["Device Printing (PrintBridge)<br/><small>42 files · 863 symbols</small>"]
     n_extensions["Extension Platform<br/><small>47 files · 802 symbols</small>"]
   end
   subgraph n_g_autonomic ["Autonomic — Background & Reflexes"]
     direction TB
     n_outbox["Event Outbox & Async Job Runner<br/><small>23 files · 410 symbols</small>"]
-    n_observability["Logging, Alerting & Notifications<br/><small>21 files · 279 symbols</small>"]
+    n_observability["Logging, Alerting & Notifications<br/><small>22 files · 279 symbols</small>"]
   end
   subgraph n_g_memory ["Hippocampus — Written Memory"]
     direction TB
-    n_docs_memory["Project Documentation<br/><small>600 files · 7206 symbols</small>"]
+    n_docs_memory["Project Documentation<br/><small>602 files · 7206 symbols</small>"]
     n_brain["The Brain Map (this)<br/><small>7 files · 120 symbols</small>"]
   end
   subgraph n_g_motor ["Motor Cortex — Build & Delivery"]
@@ -538,7 +538,7 @@ flowchart LR
 flowchart LR
   subgraph n_g_cortex ["Cortex — Interface"]
     direction TB
-    n_ui_shell["SPA Shell<br/><small>228 files · 4034 symbols</small>"]
+    n_ui_shell["SPA Shell<br/><small>229 files · 4034 symbols</small>"]
     n_ui_offline["Offline Store & Device I/O<br/><small>1 file · 2 symbols</small>"]
     n_store_app["Store App (PWA)<br/><small>24 files · 244 symbols</small>"]
     n_industry_profiles["Industry Profiles<br/><small>10 files · 0 symbols</small>"]
@@ -546,7 +546,7 @@ flowchart LR
   subgraph n_g_brainstem ["Brainstem — Kernel"]
     direction TB
     n_http_edge["HTTP Edge & Middleware<br/><small>17 files · 154 symbols</small>"]
-    n_doc_kernel["Document Kernel<br/><small>46 files · 472 symbols</small>"]
+    n_doc_kernel["Document Kernel<br/><small>47 files · 472 symbols</small>"]
     n_identity["Identity, RBAC & MFA<br/><small>57 files · 580 symbols</small>"]
     n_tenancy["Tenancy, Packaging & Settings<br/><small>102 files · 1233 symbols</small>"]
     n_approval["Approval Engine (maker-checker)<br/><small>13 files · 126 symbols</small>"]
@@ -557,7 +557,7 @@ flowchart LR
     direction TB
     n_finance["Finance & General Ledger<br/><small>98 files · 1245 symbols</small>"]
     n_tax["Tax & Statutory<br/><small>25 files · 425 symbols</small>"]
-    n_procurement["Procurement & Vendors<br/><small>80 files · 1167 symbols</small>"]
+    n_procurement["Procurement & Vendors<br/><small>81 files · 1167 symbols</small>"]
     n_inventory["Inventory & Planning<br/><small>92 files · 1190 symbols</small>"]
     n_wms["Warehouse Management (WMS)<br/><small>70 files · 714 symbols</small>"]
     n_oms["Orders & Fulfillment (OMS)<br/><small>63 files · 632 symbols</small>"]
@@ -566,16 +566,16 @@ flowchart LR
     n_crm["CRM & Loyalty<br/><small>72 files · 912 symbols</small>"]
     n_hr["HR & Payroll<br/><small>24 files · 209 symbols</small>"]
     n_manufacturing["Manufacturing & MRP<br/><small>9 files · 133 symbols</small>"]
-    n_assets["Fixed Assets, Service & Quality Management<br/><small>39 files · 464 symbols</small>"]
+    n_assets["Fixed Assets, Service & Quality Management<br/><small>40 files · 464 symbols</small>"]
     n_expenses["Expense Management<br/><small>10 files · 86 symbols</small>"]
     n_reports["Reporting Engine<br/><small>63 files · 972 symbols</small>"]
     n_logistics["Shipping & Logistics<br/><small>9 files · 171 symbols</small>"]
-    n_data_io["Bulk Data I/O<br/><small>44 files · 737 symbols</small>"]
+    n_data_io["Bulk Data I/O<br/><small>45 files · 737 symbols</small>"]
   end
   subgraph n_g_peripheral ["Peripheral Nerves — Integrations"]
     direction TB
     n_connectors["Channel Connectors<br/><small>45 files · 741 symbols</small>"]
-    n_printing["Device Printing (PrintBridge)<br/><small>41 files · 863 symbols</small>"]
+    n_printing["Device Printing (PrintBridge)<br/><small>42 files · 863 symbols</small>"]
     n_extensions["Extension Platform<br/><small>47 files · 802 symbols</small>"]
   end
   subgraph n_g_autonomic ["Autonomic — Background & Reflexes"]
@@ -584,7 +584,7 @@ flowchart LR
   end
   subgraph n_g_memory ["Hippocampus — Written Memory"]
     direction TB
-    n_docs_memory["Project Documentation<br/><small>600 files · 7206 symbols</small>"]
+    n_docs_memory["Project Documentation<br/><small>602 files · 7206 symbols</small>"]
     n_brain["The Brain Map (this)<br/><small>7 files · 120 symbols</small>"]
   end
   subgraph n_g_motor ["Motor Cortex — Build & Delivery"]
@@ -1189,21 +1189,21 @@ flowchart LR
 
 | Region | Lobe | Files | Symbols | Busiest connection |
 |---|---|---:|---:|---|
-| [SPA Shell](#spa-shell) | Cortex — Interface | 228 | 4034 | → Tenancy, Packaging & Settings (54) |
+| [SPA Shell](#spa-shell) | Cortex — Interface | 229 | 4034 | → Tenancy, Packaging & Settings (54) |
 | [Offline Store & Device I/O](#offline-store--device-io) | Cortex — Interface | 1 | 2 | — |
 | [Store App (PWA)](#store-app-pwa) | Cortex — Interface | 24 | 244 | → Error & Message Catalog (25) |
 | [Industry Profiles](#industry-profiles) | Cortex — Interface | 10 | 0 | — |
 | [HTTP Edge & Middleware](#http-edge--middleware) | Brainstem — Kernel | 17 | 154 | → Identity, RBAC & MFA (21) |
 | [Error & Message Catalog](#error--message-catalog) | Brainstem — Kernel | 7 | 34 | ← Inventory & Planning (148) |
-| [Document Kernel](#document-kernel) | Brainstem — Kernel | 46 | 472 | ← Procurement & Vendors (309) |
+| [Document Kernel](#document-kernel) | Brainstem — Kernel | 47 | 472 | ← Procurement & Vendors (309) |
 | [Identity, RBAC & MFA](#identity-rbac--mfa) | Brainstem — Kernel | 57 | 580 | → Persistence & Migrations (93) |
 | [Tenancy, Packaging & Settings](#tenancy-packaging--settings) | Brainstem — Kernel | 102 | 1233 | ← CRM & Loyalty (85) |
 | [Approval Engine (maker-checker)](#approval-engine-maker-checker) | Brainstem — Kernel | 13 | 126 | ← Inventory & Planning (29) |
-| [Persistence & Migrations](#persistence--migrations) | Brainstem — Kernel | 581 | 60 | ← Product Information (PIM) (210) |
+| [Persistence & Migrations](#persistence--migrations) | Brainstem — Kernel | 582 | 60 | ← Product Information (PIM) (210) |
 | [Cross-module API Handlers](#cross-module-api-handlers) | Brainstem — Kernel | 4 | 131 | → Error & Message Catalog (120) |
 | [Finance & General Ledger](#finance--general-ledger) | Functional Lobes — Business Operations | 98 | 1245 | → Persistence & Migrations (209) |
 | [Tax & Statutory](#tax--statutory) | Functional Lobes — Business Operations | 25 | 425 | ← Procurement & Vendors (127) |
-| [Procurement & Vendors](#procurement--vendors) | Functional Lobes — Business Operations | 80 | 1167 | → Document Kernel (309) |
+| [Procurement & Vendors](#procurement--vendors) | Functional Lobes — Business Operations | 81 | 1167 | → Document Kernel (309) |
 | [Inventory & Planning](#inventory--planning) | Functional Lobes — Business Operations | 92 | 1190 | → Procurement & Vendors (171) |
 | [Warehouse Management (WMS)](#warehouse-management-wms) | Functional Lobes — Business Operations | 70 | 714 | → Persistence & Migrations (210) |
 | [Orders & Fulfillment (OMS)](#orders--fulfillment-oms) | Functional Lobes — Business Operations | 63 | 632 | → Document Kernel (122) |
@@ -1212,21 +1212,21 @@ flowchart LR
 | [CRM & Loyalty](#crm--loyalty) | Functional Lobes — Business Operations | 72 | 912 | → Document Kernel (125) |
 | [HR & Payroll](#hr--payroll) | Functional Lobes — Business Operations | 24 | 209 | → Persistence & Migrations (49) |
 | [Manufacturing & MRP](#manufacturing--mrp) | Functional Lobes — Business Operations | 9 | 133 | → Finance & General Ledger (34) |
-| [Fixed Assets, Service & Quality Management](#fixed-assets-service--quality-management) | Functional Lobes — Business Operations | 39 | 464 | → Procurement & Vendors (104) |
+| [Fixed Assets, Service & Quality Management](#fixed-assets-service--quality-management) | Functional Lobes — Business Operations | 40 | 464 | → Procurement & Vendors (104) |
 | [Expense Management](#expense-management) | Functional Lobes — Business Operations | 10 | 86 | → Error & Message Catalog (19) |
 | [Reporting Engine](#reporting-engine) | Functional Lobes — Business Operations | 63 | 972 | → Persistence & Migrations (79) |
 | [Shipping & Logistics](#shipping--logistics) | Functional Lobes — Business Operations | 9 | 171 | → Channel Connectors (35) |
-| [Bulk Data I/O](#bulk-data-io) | Functional Lobes — Business Operations | 44 | 737 | → Document Kernel (104) |
+| [Bulk Data I/O](#bulk-data-io) | Functional Lobes — Business Operations | 45 | 737 | → Document Kernel (104) |
 | [Channel Connectors](#channel-connectors) | Peripheral Nerves — Integrations | 45 | 741 | → Error & Message Catalog (90) |
-| [Device Printing (PrintBridge)](#device-printing-printbridge) | Peripheral Nerves — Integrations | 41 | 863 | → Procurement & Vendors (79) |
+| [Device Printing (PrintBridge)](#device-printing-printbridge) | Peripheral Nerves — Integrations | 42 | 863 | → Procurement & Vendors (79) |
 | [Extension Platform](#extension-platform) | Peripheral Nerves — Integrations | 47 | 802 | → Error & Message Catalog (97) |
 | [Event Outbox & Async Job Runner](#event-outbox--async-job-runner) | Autonomic — Background & Reflexes | 23 | 410 | ← Product Information (PIM) (115) |
-| [Logging, Alerting & Notifications](#logging-alerting--notifications) | Autonomic — Background & Reflexes | 21 | 279 | ← Finance & General Ledger (99) |
-| [Project Documentation](#project-documentation) | Hippocampus — Written Memory | 600 | 7206 | ← The Brain Map (this) (349) |
+| [Logging, Alerting & Notifications](#logging-alerting--notifications) | Autonomic — Background & Reflexes | 22 | 279 | ← Finance & General Ledger (99) |
+| [Project Documentation](#project-documentation) | Hippocampus — Written Memory | 602 | 7206 | ← The Brain Map (this) (349) |
 | [The Brain Map (this)](#the-brain-map-this) | Hippocampus — Written Memory | 7 | 120 | → Project Documentation (349) |
 | [Build, Deploy & Operate](#build-deploy--operate) | Motor Cortex — Build & Delivery | 93 | 496 | → Identity, RBAC & MFA (16) |
 | [Security Baseline & Attack Surface](#security-baseline--attack-surface) | Brainstem — Kernel | 59 | 525 | → Logging, Alerting & Notifications (55) |
-| [Test Suite](#test-suite) | Cerebellum — Verification | 1250 | 6136 | — |
+| [Test Suite](#test-suite) | Cerebellum — Verification | 1263 | 6136 | — |
 
 ## 5. Region detail
 
@@ -1266,7 +1266,7 @@ The whole frontend: one hand-written vanilla-JS single-page app, no framework an
 - ← **Identity, RBAC & MFA** — 1 relationship, 1 inferred
 - ← **Tenancy, Packaging & Settings** — 1 relationship, 1 inferred
 
-<details><summary>228 files</summary>
+<details><summary>229 files</summary>
 
 - [engines/guide_learning.go](../../engines/guide_learning.go)
 - [engines/guide_reasons.go](../../engines/guide_reasons.go)
@@ -1331,6 +1331,7 @@ The whole frontend: one hand-written vanilla-JS single-page app, no framework an
 - [public/shortcut-codes.json](../../public/shortcut-codes.json)
 - [public/shortcuts.css](../../public/shortcuts.css)
 - [public/shortcuts.js](../../public/shortcuts.js)
+- [public/shortcuts.test.mjs](../../public/shortcuts.test.mjs)
 - [public/store.css](../../public/store.css)
 - [public/styles.css](../../public/styles.css)
 - [public/task-progress.js](../../public/task-progress.js)
@@ -1734,7 +1735,7 @@ The metadata-driven Record Type engine — one generic documents table per tenan
 - ← **Bulk Data I/O** — 104 relationships, 86 inferred
 - ← **Fixed Assets, Service & Quality Management** — 89 relationships, 88 inferred
 
-<details><summary>46 files</summary>
+<details><summary>47 files</summary>
 
 - [engines/action_only_status.go](../../engines/action_only_status.go)
 - [engines/doc_unusual_values.go](../../engines/doc_unusual_values.go)
@@ -1747,6 +1748,7 @@ The metadata-driven Record Type engine — one generic documents table per tenan
 - [engines/document_regions.go](../../engines/document_regions.go)
 - [engines/field_cast_guard.go](../../engines/field_cast_guard.go)
 - [engines/field_formats.go](../../engines/field_formats.go)
+- [engines/field_number_range.go](../../engines/field_number_range.go)
 - [engines/hsn_catalog.go](../../engines/hsn_catalog.go)
 - [engines/hsn_master.json](../../engines/hsn_master.json)
 - [engines/hsn_suggest.go](../../engines/hsn_suggest.go)
@@ -2094,7 +2096,7 @@ The Postgres connection, GetTenantSchema/SetSearchPath (the tenant boundary, enf
 - ← **Orders & Fulfillment (OMS)** — 114 relationships, 114 inferred
 - ← **Document Kernel** — 97 relationships, 97 inferred
 
-<details><summary>581 files</summary>
+<details><summary>582 files</summary>
 
 - [db/db.go](../../db/db.go)
 - [db/migrate.go](../../db/migrate.go)
@@ -2602,6 +2604,7 @@ The Postgres connection, GetTenantSchema/SetSearchPath (the tenant boundary, enf
 - [db/migrations/migrations_stage663_8_offer_pay_modes.sql](../../db/migrations/migrations_stage663_8_offer_pay_modes.sql)
 - [db/migrations/migrations_stage663_9_offer_vendor_pays.sql](../../db/migrations/migrations_stage663_9_offer_vendor_pays.sql)
 - [db/migrations/migrations_stage666_1_report_alerts.sql](../../db/migrations/migrations_stage666_1_report_alerts.sql)
+- [db/migrations/migrations_stage672_1_company_item.sql](../../db/migrations/migrations_stage672_1_company_item.sql)
 - [db/migrations/migrations_stage67_2_idle_timeout_12h.sql](../../db/migrations/migrations_stage67_2_idle_timeout_12h.sql)
 - [db/migrations/migrations_stage70_1_sticker_template_rules.sql](../../db/migrations/migrations_stage70_1_sticker_template_rules.sql)
 - [db/migrations/migrations_stage71_1_print_formats.sql](../../db/migrations/migrations_stage71_1_print_formats.sql)
@@ -3050,9 +3053,10 @@ Purchase Requisition → RFQ and vendor-quote comparison → Purchase Order → 
 - ← **Reporting Engine** — 62 relationships, 58 inferred
 - ← **Orders & Fulfillment (OMS)** — 60 relationships, 58 inferred
 
-<details><summary>80 files</summary>
+<details><summary>81 files</summary>
 
 - [engines/backorder_list.go](../../engines/backorder_list.go)
+- [engines/company_item.go](../../engines/company_item.go)
 - [engines/data_healer_buying_type.go](../../engines/data_healer_buying_type.go)
 - [engines/day_limits.go](../../engines/day_limits.go)
 - [engines/department_budget.go](../../engines/department_budget.go)
@@ -3975,9 +3979,10 @@ Capitalize → straight-line depreciate → transfer → dispose, with the asset
 - ← **Logging, Alerting & Notifications** — 7 relationships, 7 inferred
 - ← **HTTP Edge & Middleware** — 5 relationships, 5 inferred
 
-<details><summary>39 files</summary>
+<details><summary>40 files</summary>
 
 - [engines/asset_adjustment.go](../../engines/asset_adjustment.go)
+- [engines/asset_appreciation.go](../../engines/asset_appreciation.go)
 - [engines/asset_control_reports.go](../../engines/asset_control_reports.go)
 - [engines/asset_count.go](../../engines/asset_count.go)
 - [engines/asset_cwip.go](../../engines/asset_cwip.go)
@@ -4240,13 +4245,14 @@ BulkImportCSV — the shared CSV import path (validation, error rows, formula-in
 - ← **Point of Sale** — 6 relationships, 5 inferred
 - ← **Orders & Fulfillment (OMS)** — 5 relationships, 4 inferred
 
-<details><summary>44 files</summary>
+<details><summary>45 files</summary>
 
 - [engines/csv_safe_export.go](../../engines/csv_safe_export.go)
 - [engines/data_healer.go](../../engines/data_healer.go)
 - [engines/data_healer_barcode_length.go](../../engines/data_healer_barcode_length.go)
 - [engines/data_healer_bin_code.go](../../engines/data_healer_bin_code.go)
 - [engines/data_healer_cashier_customers.go](../../engines/data_healer_cashier_customers.go)
+- [engines/data_healer_company_items.go](../../engines/data_healer_company_items.go)
 - [engines/data_healer_discount_types.go](../../engines/data_healer_discount_types.go)
 - [engines/data_healer_grni.go](../../engines/data_healer_grni.go)
 - [engines/data_healer_item_alias.go](../../engines/data_healer_item_alias.go)
@@ -4407,7 +4413,7 @@ Silent one-click printing to named OS printers via PrintBridge, the print agent 
 - ← **CRM & Loyalty** — 14 relationships, 14 inferred
 - ← **Reporting Engine** — 11 relationships, 11 inferred
 
-<details><summary>41 files</summary>
+<details><summary>42 files</summary>
 
 - [cmd/printcert/main.go](../../cmd/printcert/main.go)
 - [engines/document_mail.go](../../engines/document_mail.go)
@@ -4431,6 +4437,7 @@ Silent one-click printing to named OS printers via PrintBridge, the print agent 
 - [public/downloads/printbridge-update.json](../../public/downloads/printbridge-update.json)
 - [public/downloads/printbridge-version.txt](../../public/downloads/printbridge-version.txt)
 - [public/print-agent-flow.js](../../public/print-agent-flow.js)
+- [public/print-agent-flow.test.mjs](../../public/print-agent-flow.test.mjs)
 - [public/print-agent.js](../../public/print-agent.js)
 - [public/print-agent.test.mjs](../../public/print-agent.test.mjs)
 - [public/print-align.js](../../public/print-align.js)
@@ -4633,7 +4640,7 @@ Audit log, system error log (a PANIC alerts immediately), the ops alert monitor 
 - ← **Orders & Fulfillment (OMS)** — 63 relationships, 63 inferred
 - ← **Security Baseline & Attack Surface** — 55 relationships, 54 inferred
 
-<details><summary>21 files</summary>
+<details><summary>22 files</summary>
 
 - [engines/advice_score.go](../../engines/advice_score.go)
 - [engines/alerting.go](../../engines/alerting.go)
@@ -4652,6 +4659,7 @@ Audit log, system error log (a PANIC alerts immediately), the ops alert monitor 
 - [engines/repeated_corrections.go](../../engines/repeated_corrections.go)
 - [engines/report_where_work_waits.go](../../engines/report_where_work_waits.go)
 - [engines/scale.go](../../engines/scale.go)
+- [engines/text_cut.go](../../engines/text_cut.go)
 - [internal/server/handlers_browser_errors.go](../../internal/server/handlers_browser_errors.go)
 - [internal/server/handlers_operations.go](../../internal/server/handlers_operations.go)
 - [internal/server/handlers_ops_status.go](../../internal/server/handlers_ops_status.go)
@@ -4695,7 +4703,7 @@ The big 3 (micro_checklist / project_ledger / ai_handover) plus the guides, SOPs
 - ← **Tenancy, Packaging & Settings** — 3 relationships, 3 inferred
 - ← **Extension Platform** — 2 relationships, 2 inferred
 
-<details><summary>600 files</summary>
+<details><summary>602 files</summary>
 
 - [AGENTS.md](../../AGENTS.md)
 - [CONTRIBUTING.md](../../CONTRIBUTING.md)
@@ -4958,6 +4966,7 @@ The big 3 (micro_checklist / project_ledger / ai_handover) plus the guides, SOPs
 - [docs/kb/troubleshooting/error-code-reference-2.md](../../docs/kb/troubleshooting/error-code-reference-2.md)
 - [docs/kb/troubleshooting/error-code-reference-3.md](../../docs/kb/troubleshooting/error-code-reference-3.md)
 - [docs/kb/troubleshooting/error-code-reference-4.md](../../docs/kb/troubleshooting/error-code-reference-4.md)
+- [docs/kb/troubleshooting/error-code-reference-5.md](../../docs/kb/troubleshooting/error-code-reference-5.md)
 - [docs/kb/troubleshooting/error-code-reference.md](../../docs/kb/troubleshooting/error-code-reference.md)
 - [docs/kb/troubleshooting/error-codes.md](../../docs/kb/troubleshooting/error-codes.md)
 - [docs/kb/troubleshooting/troubleshooting-index.md](../../docs/kb/troubleshooting/troubleshooting-index.md)
@@ -5205,6 +5214,7 @@ The big 3 (micro_checklist / project_ledger / ai_handover) plus the guides, SOPs
 - [internal/kb/content/articles/error-code-reference-2.html](../../internal/kb/content/articles/error-code-reference-2.html)
 - [internal/kb/content/articles/error-code-reference-3.html](../../internal/kb/content/articles/error-code-reference-3.html)
 - [internal/kb/content/articles/error-code-reference-4.html](../../internal/kb/content/articles/error-code-reference-4.html)
+- [internal/kb/content/articles/error-code-reference-5.html](../../internal/kb/content/articles/error-code-reference-5.html)
 - [internal/kb/content/articles/error-code-reference.html](../../internal/kb/content/articles/error-code-reference.html)
 - [internal/kb/content/articles/error-codes.html](../../internal/kb/content/articles/error-codes.html)
 - [internal/kb/content/articles/expenses.html](../../internal/kb/content/articles/expenses.html)
@@ -5485,7 +5495,7 @@ Every *_test.go in the tree plus the shared test-DB fixture. Deliberately exclud
 - `newMC1481()` — [engines/moving_cost_test.go](../../engines/moving_cost_test.go#L26) · degree 132
 - `stage140Tenant()` — [engines/guide_enhancement_till_close_test.go](../../engines/guide_enhancement_till_close_test.go#L12) · degree 80
 
-<details><summary>1250 files</summary>
+<details><summary>1263 files</summary>
 
 - [cmd/doclint/capabilities_test.go](../../cmd/doclint/capabilities_test.go)
 - [cmd/doclint/external_test.go](../../cmd/doclint/external_test.go)
@@ -5625,6 +5635,7 @@ Every *_test.go in the tree plus the shared test-DB fixture. Deliberately exclud
 - [engines/command_key_commit_gap_test.go](../../engines/command_key_commit_gap_test.go)
 - [engines/command_process_kill_test.go](../../engines/command_process_kill_test.go)
 - [engines/command_spine_test.go](../../engines/command_spine_test.go)
+- [engines/company_item_test.go](../../engines/company_item_test.go)
 - [engines/confused_deputy_test.go](../../engines/confused_deputy_test.go)
 - [engines/connector_amazon_listing_test.go](../../engines/connector_amazon_listing_test.go)
 - [engines/connector_credential_list_test.go](../../engines/connector_credential_list_test.go)
@@ -5676,6 +5687,7 @@ Every *_test.go in the tree plus the shared test-DB fixture. Deliberately exclud
 - [engines/data_classification_test.go](../../engines/data_classification_test.go)
 - [engines/data_healer_bin_code_test.go](../../engines/data_healer_bin_code_test.go)
 - [engines/data_healer_cashier_customers_test.go](../../engines/data_healer_cashier_customers_test.go)
+- [engines/data_healer_company_items_test.go](../../engines/data_healer_company_items_test.go)
 - [engines/data_healer_location_level_test.go](../../engines/data_healer_location_level_test.go)
 - [engines/data_healer_master_ids_test.go](../../engines/data_healer_master_ids_test.go)
 - [engines/data_healer_own_design_test.go](../../engines/data_healer_own_design_test.go)
@@ -5719,6 +5731,8 @@ Every *_test.go in the tree plus the shared test-DB fixture. Deliberately exclud
 - [engines/failure_modes_test.go](../../engines/failure_modes_test.go)
 - [engines/field_cast_guard_test.go](../../engines/field_cast_guard_test.go)
 - [engines/field_formats_test.go](../../engines/field_formats_test.go)
+- [engines/field_number_range_test.go](../../engines/field_number_range_test.go)
+- [engines/field_permissions_test.go](../../engines/field_permissions_test.go)
 - [engines/field_semantics_test.go](../../engines/field_semantics_test.go)
 - [engines/finance_bank_autopost_test.go](../../engines/finance_bank_autopost_test.go)
 - [engines/finance_bank_line_entry_test.go](../../engines/finance_bank_line_entry_test.go)
@@ -6202,6 +6216,7 @@ Every *_test.go in the tree plus the shared test-DB fixture. Deliberately exclud
 - [engines/report_catalog_wave_b_test.go](../../engines/report_catalog_wave_b_test.go)
 - [engines/report_catalog_wave_c_test.go](../../engines/report_catalog_wave_c_test.go)
 - [engines/report_column_filters_test.go](../../engines/report_column_filters_test.go)
+- [engines/report_company_item_name_test.go](../../engines/report_company_item_name_test.go)
 - [engines/report_export_excel_test.go](../../engines/report_export_excel_test.go)
 - [engines/report_export_freeze_test.go](../../engines/report_export_freeze_test.go)
 - [engines/report_export_test.go](../../engines/report_export_test.go)
@@ -6213,6 +6228,7 @@ Every *_test.go in the tree plus the shared test-DB fixture. Deliberately exclud
 - [engines/report_register_test.go](../../engines/report_register_test.go)
 - [engines/report_registry_runs_test.go](../../engines/report_registry_runs_test.go)
 - [engines/report_role_access_test.go](../../engines/report_role_access_test.go)
+- [engines/report_row_types_test.go](../../engines/report_row_types_test.go)
 - [engines/report_runs_test.go](../../engines/report_runs_test.go)
 - [engines/report_sales_store_column_test.go](../../engines/report_sales_store_column_test.go)
 - [engines/report_schedule_form_test.go](../../engines/report_schedule_form_test.go)
@@ -6243,6 +6259,7 @@ Every *_test.go in the tree plus the shared test-DB fixture. Deliberately exclud
 - [engines/role_landing_test.go](../../engines/role_landing_test.go)
 - [engines/role_templates_test.go](../../engines/role_templates_test.go)
 - [engines/rounding_test.go](../../engines/rounding_test.go)
+- [engines/runaway_number_limits_test.go](../../engines/runaway_number_limits_test.go)
 - [engines/s3_sigv4_test.go](../../engines/s3_sigv4_test.go)
 - [engines/saas_invoice_gst_test.go](../../engines/saas_invoice_gst_test.go)
 - [engines/saas_subscription_test.go](../../engines/saas_subscription_test.go)
@@ -6377,6 +6394,7 @@ Every *_test.go in the tree plus the shared test-DB fixture. Deliberately exclud
 - [engines/tenant_workers_bld028_test.go](../../engines/tenant_workers_bld028_test.go)
 - [engines/testdata/unnamed-document-updates.txt](../../engines/testdata/unnamed-document-updates.txt)
 - [engines/testdb_test.go](../../engines/testdb_test.go)
+- [engines/text_cut_test.go](../../engines/text_cut_test.go)
 - [engines/till_cash_test.go](../../engines/till_cash_test.go)
 - [engines/traceability_test.go](../../engines/traceability_test.go)
 - [engines/transaction_controls_test.go](../../engines/transaction_controls_test.go)
@@ -6470,6 +6488,8 @@ Every *_test.go in the tree plus the shared test-DB fixture. Deliberately exclud
 - [internal/releasegate/restore_drill_script_test.go](../../internal/releasegate/restore_drill_script_test.go)
 - [internal/repolayout/headers_test.go](../../internal/repolayout/headers_test.go)
 - [internal/repolayout/layout_test.go](../../internal/repolayout/layout_test.go)
+- [internal/repolayout/row_reads_test.go](../../internal/repolayout/row_reads_test.go)
+- [internal/repolayout/text_cut_test.go](../../internal/repolayout/text_cut_test.go)
 - [internal/securityscan/bypass_test.go](../../internal/securityscan/bypass_test.go)
 - [internal/securityscan/compliance_matrix_test.go](../../internal/securityscan/compliance_matrix_test.go)
 - [internal/securityscan/egress_test.go](../../internal/securityscan/egress_test.go)
@@ -6589,6 +6609,7 @@ Every *_test.go in the tree plus the shared test-DB fixture. Deliberately exclud
 - [internal/server/handlers_pim_markdown_aged_test.go](../../internal/server/handlers_pim_markdown_aged_test.go)
 - [internal/server/handlers_pos_bill_copy_test.go](../../internal/server/handlers_pos_bill_copy_test.go)
 - [internal/server/handlers_pos_bought_together_test.go](../../internal/server/handlers_pos_bought_together_test.go)
+- [internal/server/handlers_print_agent_test.go](../../internal/server/handlers_print_agent_test.go)
 - [internal/server/handlers_public_media_test.go](../../internal/server/handlers_public_media_test.go)
 - [internal/server/handlers_saas_billing_test.go](../../internal/server/handlers_saas_billing_test.go)
 - [internal/server/handlers_security_notify_test.go](../../internal/server/handlers_security_notify_test.go)
@@ -6655,6 +6676,7 @@ Every *_test.go in the tree plus the shared test-DB fixture. Deliberately exclud
 - [internal/server/redteam_helpers_test.go](../../internal/server/redteam_helpers_test.go)
 - [internal/server/redteam_price_tamper_test.go](../../internal/server/redteam_price_tamper_test.go)
 - [internal/server/refusal_hint_test.go](../../internal/server/refusal_hint_test.go)
+- [internal/server/refused_steps_test.go](../../internal/server/refused_steps_test.go)
 - [internal/server/regression_test.go](../../internal/server/regression_test.go)
 - [internal/server/remember_device_test.go](../../internal/server/remember_device_test.go)
 - [internal/server/report_contract_test.go](../../internal/server/report_contract_test.go)
@@ -6692,6 +6714,7 @@ Every *_test.go in the tree plus the shared test-DB fixture. Deliberately exclud
 - [internal/server/setup_workbook_test.go](../../internal/server/setup_workbook_test.go)
 - [internal/server/shared_ui_test.go](../../internal/server/shared_ui_test.go)
 - [internal/server/shell_ui_contract_test.go](../../internal/server/shell_ui_contract_test.go)
+- [internal/server/shipment_tracking_refusal_test.go](../../internal/server/shipment_tracking_refusal_test.go)
 - [internal/server/shortcuts_test.go](../../internal/server/shortcuts_test.go)
 - [internal/server/sign_in_address_test.go](../../internal/server/sign_in_address_test.go)
 - [internal/server/sign_in_test.go](../../internal/server/sign_in_test.go)
@@ -6742,10 +6765,10 @@ Every *_test.go in the tree plus the shared test-DB fixture. Deliberately exclud
 
 ## 6. What the brain does not know yet
 
-Nothing — every one of the 4156 files in the working tree is claimed by a region (100.0% coverage). When that stops being true, the unclaimed files get listed here and `update-brain.ps1 -Check` fails, which is the signal to add a `match` pattern (or a whole new region) to `brain.map.json`.
+Nothing — every one of the 4179 files in the working tree is claimed by a region (100.0% coverage). When that stops being true, the unclaimed files get listed here and `update-brain.ps1 -Check` fails, which is the signal to add a `match` pattern (or a whole new region) to `brain.map.json`.
 
 Two other things the brain is honest about not seeing:
 
-- **3240 of 4156 files are parsed into the call graph.** The rest — `.sql` migrations, JSON industry profiles, PowerShell, CI config, Markdown — are filed into regions by path, but contribute no symbols or edges, because graphify has no extractor for them. A region can therefore be substantial and still show few symbols.
+- **3240 of 4179 files are parsed into the call graph.** The rest — `.sql` migrations, JSON industry profiles, PowerShell, CI config, Markdown — are filed into regions by path, but contribute no symbols or edges, because graphify has no extractor for them. A region can therefore be substantial and still show few symbols.
 - **3009 graph nodes are external type references** (`sql.Tx`, `context.Context` and friends) with no source file of their own. They belong to no region by design.
 

@@ -169,9 +169,9 @@ async function renderPending(container) {
   host.innerHTML = `
     <div class="bulk-edit-bar hidden" data-pending-bulk>
       <span data-pending-count></span>
-      <button type="button" class="btn btn-primary btn-sm" data-pending-process title="Pick, pack, bill, courier and label">Process</button>
-      <button type="button" class="btn btn-outline btn-sm" data-pending-bulk-act="accept">Accept</button>
-      <button type="button" class="btn btn-outline btn-sm" data-pending-bulk-act="reject">Reject</button>
+      <button type="button" class="btn btn-primary btn-sm" data-does="oms/orders/process" data-pending-process title="Pick, pack, bill, courier and label">Process</button>
+      <button type="button" class="btn btn-outline btn-sm" data-does="oms/orders/bulk" data-pending-bulk-act="accept">Accept</button>
+      <button type="button" class="btn btn-outline btn-sm" data-does="oms/orders/bulk" data-pending-bulk-act="reject">Reject</button>
     </div>
     <div data-process-result></div>
     <div class="table-wrapper"><table>
@@ -187,11 +187,11 @@ async function renderPending(container) {
         <td title="${esc(o.created_at)}">${esc(ageText(o.created_at))}</td>
         <td class="num">${formatMoney(o.total_amount)}</td>
         <td class="po-row-actions row-actions-cell">${rowActions([
-          { label: 'Process', cls: 'btn btn-primary btn-sm', title: 'Pick, pack, bill, courier and label', attrs: `data-pending-act="process" data-id="${esc(o.order_id)}"` },
+          { label: 'Process', cls: 'btn btn-primary btn-sm', title: 'Pick, pack, bill, courier and label', does: 'oms/orders/process', attrs: `data-pending-act="process" data-id="${esc(o.order_id)}"` },
           { label: 'Open', attrs: `data-pending-act="open" data-id="${esc(o.order_id)}"` },
-          { label: 'Accept', attrs: `data-pending-act="accept" data-id="${esc(o.order_id)}"` },
+          { label: 'Accept', does: 'oms/orders/bulk', attrs: `data-pending-act="accept" data-id="${esc(o.order_id)}"` },
           owner && { label: 'Owner', title: 'The 3PL client whose stock this order is picked from', attrs: `data-pending-act="owner" data-id="${esc(o.order_id)}"` },
-          { label: 'Reject', danger: true, attrs: `data-pending-act="reject" data-id="${esc(o.order_id)}"` },
+          { label: 'Reject', danger: true, does: 'oms/orders/bulk', attrs: `data-pending-act="reject" data-id="${esc(o.order_id)}"` },
         ])}</td></tr>`).join('')}</tbody>
     </table></div>
     ${result.total > rows.length ? `<p class="text-muted oms-step-note">Showing the oldest ${rows.length} of ${result.total}; accept or reject these to see the rest.</p>` : ''}`;
@@ -267,7 +267,7 @@ function showProcessResult(host, step) {
     const noCourier = parcels.filter(p => p.note && p.note !== 'Store pickup');
     host.innerHTML = `<div class="oms-next-step">
       <strong>${t.state === 'done' ? `${num(res.done)} of ${num(res.orders)} done` : 'Process stopped'}</strong>
-      ${parcels.length ? '<button type="button" class="btn btn-primary btn-sm" data-process-print>Print all</button> <button type="button" class="btn btn-outline btn-sm" data-process-manifest>Make manifest</button>' : ''}
+      ${parcels.length ? '<button type="button" class="btn btn-primary btn-sm" data-does="oms/labels.pdf" data-process-print>Print all</button> <button type="button" class="btn btn-outline btn-sm" data-process-manifest>Make manifest</button>' : ''}
       <button type="button" class="btn btn-outline btn-sm" data-process-close>Close</button>
       ${t.state !== 'done' && t.error ? `<p class="oms-scan-bad">${esc(t.error)}</p>` : ''}
       ${left.length ? `<ul class="oms-pack-steps">${left.map(([id, why]) => `<li><button type="button" class="link-btn" data-process-open="${esc(id)}">${esc(id)}</button> ${esc(why)}</li>`).join('')}</ul>` : ''}
@@ -336,10 +336,10 @@ async function renderOnHold(container) {
         <td class="num">${formatMoney(o.total_amount)}</td>
         <td class="oms-step-actions">
           ${o.hold_reason === 'CREDIT' || o.hold_reason === 'MARGIN' ? '' : o.hold_reason === 'FRAUD_RISK'
-            ? `<button type="button" class="btn btn-outline btn-sm" data-hold-act="retry" data-risk="${esc(o.risk_reasons || '')}" data-id="${esc(o.order_id)}">Release</button>`
+            ? `<button type="button" class="btn btn-outline btn-sm" data-does="orders/{id}/release-hold" data-hold-act="retry" data-risk="${esc(o.risk_reasons || '')}" data-id="${esc(o.order_id)}">Release</button>`
             : o.hold_reason === 'BUYER_CANCEL' // 402.14: a person decides to ship it after all
-            ? `<button type="button" class="btn btn-outline btn-sm" data-hold-act="retry" data-buyer-cancel="${esc(o.buyer_cancel_reason || '')}" data-id="${esc(o.order_id)}">Release</button>`
-            : `<button type="button" class="btn btn-outline btn-sm" data-hold-act="retry" data-id="${esc(o.order_id)}" title="Try to reserve the stock again">Retry</button>`}
+            ? `<button type="button" class="btn btn-outline btn-sm" data-does="orders/{id}/release-hold" data-hold-act="retry" data-buyer-cancel="${esc(o.buyer_cancel_reason || '')}" data-id="${esc(o.order_id)}">Release</button>`
+            : `<button type="button" class="btn btn-outline btn-sm" data-does="orders/{id}/release-hold" data-hold-act="retry" data-id="${esc(o.order_id)}" title="Try to reserve the stock again">Retry</button>`}
           <button type="button" class="action-btn" data-hold-act="open" data-id="${esc(o.order_id)}">Open</button>
         </td></tr>`).join('')}</tbody>
     </table></div>`;
@@ -465,7 +465,7 @@ async function renderPushProblems(container) {
         <td>${esc(o.channel)}${o.channel_order_id ? `<div class="oms-channel-ref">${copyableCell(o.channel_order_id, o.channel_order_id)}</div>` : ''}</td>
         <td>${esc(o.push_decision)}</td><td><span class="badge badge-danger">${esc(o.push_status)}</span></td>
         <td class="oms-timeline-detail">${esc(o.push_error || '')}</td>
-        <td><button type="button" class="btn btn-outline btn-sm" data-push-retry="${esc(o.order_id)}">Retry</button></td></tr>`).join('')}</tbody>
+        <td><button type="button" class="btn btn-outline btn-sm" data-does="oms/orders/bulk" data-push-retry="${esc(o.order_id)}">Retry</button></td></tr>`).join('')}</tbody>
     </table></div>`);
   host.querySelectorAll('[data-push-retry]').forEach(btn => btn.addEventListener('click', async () => {
     const r = await post('/api/v1/oms/orders/bulk', { action: 'retry_push', order_ids: [btn.dataset.pushRetry] });
@@ -526,7 +526,7 @@ async function renderPick(container) {
   [...pickSelected].forEach(id => { if (!waiting.has(id)) pickSelected.delete(id); });
   host.innerHTML = `
     <div class="bulk-edit-bar hidden" data-pick-bulk><span data-pick-count></span>
-      <button type="button" class="btn btn-primary btn-sm" data-pick-process title="Pick, pack, bill, courier and label">Process</button></div>
+      <button type="button" class="btn btn-primary btn-sm" data-does="oms/orders/process" data-pick-process title="Pick, pack, bill, courier and label">Process</button></div>
     <div data-process-result></div>
     <div class="oms-facets">${locationFilter(open, stepLocation)}</div>
     <div class="table-wrapper"><table>
@@ -539,7 +539,7 @@ async function renderPick(container) {
           : rowActions([
             { label: 'Pick', cls: 'btn btn-primary btn-sm', attrs: `data-pick-act="scan" data-id="${esc(t.code)}"` },
             { label: 'Pick list', attrs: `data-pick-act="print" data-id="${esc(t.code)}"` },
-            { label: 'Reject', danger: true, attrs: `data-pick-act="reject" data-id="${esc(t.code)}"` },
+            { label: 'Reject', danger: true, does: 'fulfillment/task/transition', attrs: `data-pick-act="reject" data-id="${esc(t.code)}"` },
           ]);
         const tick = t.wave_id ? '' : `<input type="checkbox" data-pick-tick="${esc(t.order_id)}" aria-label="Select order ${esc(orders[t.order_id]?.code || t.order_id)}"${pickSelected.has(t.order_id) ? ' checked' : ''}>`;
         return `<tr><td>${tick}</td><td>${t.priority === 'Expedite' ? '<div class="badge badge-warning">Expedite</div>' : ''}${num(t.hop_no) > 0 ? `<div class="badge badge-secondary">Hop ${num(t.hop_no)}</div>` : ''}${t.routed_by === 'move' ? '<div class="badge badge-secondary">Moved</div>' : ''}${orderCell(t.order_id, orders[t.order_id], t.code)}</td><td>${taskItemsCell(t, it => num(it.qty))}</td><td>${esc(t.location_code || '—')}</td>
@@ -739,7 +739,7 @@ function paintScanLines(step, host, task, orders, say, bins, ids) {
       // 374.1: the line's own Pick / Pack button takes all it has left - no scan, nothing to type.
       return `<tr class="${left === 0 ? 'oms-line-done' : ''}">${matrix.row(it)}${showBins ? `<td>${where(it.sku) || '-'}</td>` : ''}<td class="num">${num(it.qty)}</td><td class="num">${num(it.picked_qty)}</td>
         <td class="num">${isPick ? num(it.short_qty) : num(it.packed_qty)}</td><td class="num">${left}</td>
-        <td>${left > 0 ? `<button type="button" class="action-btn" data-take="${esc(it.sku)}" title="${verb} all ${left} left">${verb}</button>${isPick ? ` <button type="button" class="action-btn" data-short="${esc(it.sku)}" title="The rest of this line cannot be found">Short-pick</button>` : ''}` : ''}</td></tr>`;
+        <td>${left > 0 ? `<button type="button" class="action-btn" data-take="${esc(it.sku)}" title="${verb} all ${left} left">${verb}</button>${isPick ? ` <button type="button" class="action-btn" data-does="wms/short-pick" data-short="${esc(it.sku)}" title="The rest of this line cannot be found">Short-pick</button>` : ''}` : ''}</td></tr>`;
     }).join('')}</tbody></table></div>`;
   host.querySelectorAll('[data-take]').forEach(btn => btn.addEventListener('click', () => guardAgainstDoubleSubmit(btn, isPick ? 'Picking...' : 'Packing...', async () => {
     const t = await loadTask(id);
@@ -822,7 +822,7 @@ async function renderPack(container) {
         const packed = t.status === 'Packed';
         return `<tr><td>${orderCell(t.order_id, orders[t.order_id], taskID(t))}</td><td>${taskItemsCell(t, it => num(it.picked_qty))}</td><td>${esc(t.location_code || '—')}</td>
           <td class="num">${units}</td><td><span class="badge ${packed ? 'badge-warning' : 'badge-secondary'}">${packed ? 'Packed - not booked' : 'Picked'}</span></td>
-          <td class="oms-step-actions"><button type="button" class="btn btn-primary btn-sm" data-pack-open="${esc(taskID(t))}">${packed ? 'Finish' : 'Pack'}</button></td></tr>`;
+          <td class="oms-step-actions"><button type="button" class="btn btn-primary btn-sm" data-does="wms/pack-complete" data-pack-open="${esc(taskID(t))}">${packed ? 'Finish' : 'Pack'}</button></td></tr>`;
       }).join('')}</tbody>
     </table></div>`;
   wireLocationFilter(host, 'pack');
@@ -842,7 +842,7 @@ function drawPackFinish(next, task, orders, say) {
     <label class="oms-facet"><span>Weight (kg)</span><input type="number" min="0" step="0.01" class="form-input" data-pack-weight></label>
     ${easyShipOrder(orders[task.order_id]) ? ['L', 'W', 'H'].map(d => `<label class="oms-facet"><span>${d} (cm)</span><input type="number" min="0" step="0.1" class="form-input" data-pack-dim="${d}"></label>`).join('') : ''}
     <label class="oms-pack-docs"><input type="checkbox" data-pack-docs> Bill and documents are in the box</label>
-    <button type="button" class="btn btn-primary" data-pack-finish>Pack, bill and label</button>
+    <button type="button" class="btn btn-primary" data-does="wms/pack-complete" data-pack-finish>Pack, bill and label</button>
     <div data-pack-result></div>
   </div>`;
   next.querySelector('[data-pack-finish]').addEventListener('click', async e => {
@@ -1014,12 +1014,12 @@ function courierStepCells(b) {
     + (pickupHeld(b) ? ' <span class="badge badge-warning">Unconfirmed pickup</span>' : '')
     + (cancelHeld(b) ? ' <span class="badge badge-warning">Unconfirmed cancel</span>' : '');
   if (b.courier_cancelled_at) return { badges, buttons: '' };
-  const buttons = (b.courier_send_error && !b.provider_awb && !courierUnconfirmed(b) && !easyShipUnbooked(b) ? ' <button type="button" class="action-btn" data-courier-send="' + id + '" title="' + esc(b.courier_send_error) + '">Send again</button>' : '')
-    + (easyShipUnbooked(b) ? ' <button type="button" class="action-btn" data-easyship-book="' + id + '">Book with Amazon</button>'
+  const buttons = (b.courier_send_error && !b.provider_awb && !courierUnconfirmed(b) && !easyShipUnbooked(b) ? ' <button type="button" class="action-btn" data-does="marketplace/couriers/{provider}/awb" data-courier-send="' + id + '" title="' + esc(b.courier_send_error) + '">Send again</button>' : '')
+    + (easyShipUnbooked(b) ? ' <button type="button" class="action-btn" data-does="marketplace/couriers/{provider}/awb" data-easyship-book="' + id + '">Book with Amazon</button>'
       : pickupHeld(b) ? ' <button type="button" class="action-btn" data-courier-step-resolve="pickup" data-booking="' + id + '">Resolve</button>'
-      : !b.pickup_reference && !cancelHeld(b) ? ' <button type="button" class="action-btn" data-courier-pickup="' + id + '">Pickup</button>' : '')
+      : !b.pickup_reference && !cancelHeld(b) ? ' <button type="button" class="action-btn" data-does="marketplace/couriers/{provider}/pickup" data-courier-pickup="' + id + '">Pickup</button>' : '')
     + (cancelHeld(b) ? ' <button type="button" class="action-btn" data-courier-step-resolve="cancel" data-booking="' + id + '">Resolve</button>'
-      : !pickupHeld(b) ? ' <button type="button" class="action-btn action-btn-danger" data-courier-cancel="' + id + '">Cancel</button>' : '');
+      : !pickupHeld(b) ? ' <button type="button" class="action-btn action-btn-danger" data-does="marketplace/couriers/{provider}/cancel" data-courier-cancel="' + id + '">Cancel</button>' : '');
   return { badges, buttons };
 }
 
@@ -1075,7 +1075,7 @@ async function renderShip(container, part = 'ship') {
             <td><input class="form-input oms-input-sm" data-book-pin value="${esc(pin)}" aria-label="Destination pincode for ${esc(id)}"></td>
             <td><input class="form-input oms-input-sm" data-book-carrier placeholder="Automatic" aria-label="Courier for ${esc(id)}"></td>
             <td><input class="form-input oms-input-sm" data-book-awb placeholder="Automatic" autocomplete="off" aria-label="AWB for ${esc(id)}" title="The courier's AWB, if you booked it on their site. Blank makes one here."></td>
-            <td><button type="button" class="btn btn-primary btn-sm" data-book="${esc(id)}" data-order="${esc(t.order_id)}">Book</button></td></tr>`;
+            <td><button type="button" class="btn btn-primary btn-sm" data-does="marketplace/logistics/book" data-book="${esc(id)}" data-order="${esc(t.order_id)}">Book</button></td></tr>`;
         }).join('')}</tbody></table></div>`);
     book.querySelectorAll('[data-book]').forEach(btn => btn.addEventListener('click', async () => {
       const row = btn.closest('tr');
@@ -1110,15 +1110,15 @@ async function renderShip(container, part = 'ship') {
       (groups[key] = groups[key] || { carrier: b.carrier, loc, rows: [] }).rows.push(b);
     });
     const manifestable = panel(container, `<h2 class="oms-step-heading">Booked - make the manifest <span class="text-muted">(${awaiting.length})</span></h2>
-      ${awaiting.length ? '<div class="oms-step-actions"><button type="button" class="btn btn-primary btn-sm" data-manifest-all>Manifest all</button> <button type="button" class="btn btn-outline btn-sm" data-labels-all>Print all labels</button></div>' : ''}
+      ${awaiting.length ? '<div class="oms-step-actions"><button type="button" class="btn btn-primary btn-sm" data-does="oms/manifests/all" data-manifest-all>Manifest all</button> <button type="button" class="btn btn-outline btn-sm" data-does="oms/labels.pdf" data-labels-all>Print all labels</button></div>' : ''}
       ${awaiting.length === 0 ? '<p class="oms-step-empty">No booked parcel is waiting for a manifest.</p>' : Object.values(groups).map(g => `
         <div class="oms-ship-group">
           <div class="oms-console-head"><h3>${esc(g.carrier || 'No courier')} at ${esc(g.loc || 'no location')} <span class="text-muted">(${g.rows.length})</span></h3>
-            ${g.loc ? `<button type="button" class="btn btn-primary btn-sm" data-manifest-carrier="${esc(g.carrier)}" data-manifest-loc="${esc(g.loc)}">Make manifest</button>` : '<span class="text-muted">Booked without a task - cannot be manifested</span>'}</div>
+            ${g.loc ? `<button type="button" class="btn btn-primary btn-sm" data-does="marketplace/logistics/manifest" data-manifest-carrier="${esc(g.carrier)}" data-manifest-loc="${esc(g.loc)}">Make manifest</button>` : '<span class="text-muted">Booked without a task - cannot be manifested</span>'}</div>
           <div class="table-wrapper"><table><thead><tr><th>Booking</th><th>Order</th><th>AWB</th><th>Label</th><th></th></tr></thead>
           <tbody>${g.rows.map(b => `<tr><td class="oms-mono">${copyableCell(b.code || b.id, b.code || b.id)}</td><td>${orderCell(b.order_id, orders[b.order_id])}</td><td class="oms-mono">${copyableCell(b.awb_number, b.awb_number)}${courierUnconfirmed(b) ? ' <span class="badge badge-warning">Unconfirmed</span>' : ''}${courierStepCells(b).badges}</td>
             <td>${b.label_generated_at ? '<span class="badge badge-success">Printed</span>' : '<span class="badge badge-warning">Not printed</span>'}</td>
-            <td class="oms-step-actions"><button type="button" class="action-btn" data-label-print="${esc(bookingID(b))}">Print label</button>${courierUnconfirmed(b) ? ` <button type="button" class="action-btn" data-courier-resolve="${esc(bookingID(b))}">Resolve</button>` : ''}${courierStepCells(b).buttons}</td></tr>`).join('')}</tbody></table></div>
+            <td class="oms-step-actions"><button type="button" class="action-btn" data-does="oms/labels.pdf" data-label-print="${esc(bookingID(b))}">Print label</button>${courierUnconfirmed(b) ? ` <button type="button" class="action-btn" data-courier-resolve="${esc(bookingID(b))}">Resolve</button>` : ''}${courierStepCells(b).buttons}</td></tr>`).join('')}</tbody></table></div>
         </div>`).join('')}`);
     manifestable.querySelectorAll('[data-label-print]').forEach(btn => btn.addEventListener('click', async () => { await window.printShippingLabel(btn.dataset.labelPrint); }));
     manifestable.querySelectorAll('[data-courier-resolve]').forEach(btn => btn.addEventListener('click', async () => {
@@ -1184,11 +1184,11 @@ async function renderShip(container, part = 'ship') {
     const handed = manifests.filter(m => m.status !== 'Open').slice(0, 20); // newest first
     const manifestRow = (m) => {
       const id = m.code || m.id, gp = passFor[id];
-      const pass = gp ? `${esc(gp.status)} · ${esc(gp.vehicle_number || 'no vehicle')}${gp.status === 'Draft' ? ` <button type="button" class="action-btn" data-gp-issue="${esc(gp.id)}">Issue</button>` : ''}`
-        : (m.status === 'Open' ? `<button type="button" class="action-btn" data-gp-new="${esc(id)}" data-gp-loc="${esc(m.location_code || '')}">Gate pass</button>` : '—');
+      const pass = gp ? `${esc(gp.status)} · ${esc(gp.vehicle_number || 'no vehicle')}${gp.status === 'Draft' ? ` <button type="button" class="action-btn" data-does="oms/gate-passes/{id}/issue" data-gp-issue="${esc(gp.id)}">Issue</button>` : ''}`
+        : (m.status === 'Open' ? `<button type="button" class="action-btn" data-does="oms/gate-passes" data-gp-new="${esc(id)}" data-gp-loc="${esc(m.location_code || '')}">Gate pass</button>` : '—');
       return `<tr><td class="oms-mono">${copyableCell(id, id)}</td><td>${esc(m.courier || '')}</td><td>${esc(m.location_code || '')}</td><td class="num">${num(m.shipment_count)}</td><td>${pass}</td>
         <td><span class="badge ${m.status === 'Open' ? 'badge-warning' : 'badge-success'}">${esc(m.status)}</span></td>
-        <td>${m.status === 'Open' ? `<button type="button" class="btn btn-primary btn-sm" data-handover="${esc(id)}">Hand over</button>` : ''}</td></tr>`;
+        <td>${m.status === 'Open' ? `<button type="button" class="btn btn-primary btn-sm" data-does="marketplace/logistics/manifest/handover" data-handover="${esc(id)}">Hand over</button>` : ''}</td></tr>`;
     };
     const head = '<thead><tr><th>Manifest</th><th>Courier</th><th>Location</th><th class="num">Parcels</th><th>Gate pass</th><th>Status</th><th></th></tr></thead>';
     const man = panel(container, `<h2 class="oms-step-heading">Manifests <span class="text-muted">(${openManifests.length} open)</span></h2>
@@ -1213,9 +1213,9 @@ async function renderShip(container, part = 'ship') {
     const thead = '<thead><tr><th>Booking</th><th>Order</th><th>Courier</th><th>AWB</th><th>Status</th><th></th></tr></thead>';
     const track = panel(container, `<h2 class="oms-step-heading">On the way <span class="text-muted">(${moving.length})</span></h2>
       <div class="table-wrapper"><table>${thead}<tbody>${moving.length === 0 ? emptyRow(6, 'Nothing is with a courier right now.') : moving.map(b => trackRow(b,
-        `${b.status === 'Handed Over' ? `<button type="button" class="action-btn" data-track="In-Transit" data-id="${esc(bookingID(b))}">In transit</button>` : ''}
-         <button type="button" class="action-btn" data-track="Delivered" data-id="${esc(bookingID(b))}">Delivered</button>
-         <button type="button" class="action-btn action-btn-danger" data-rto="${esc(bookingID(b))}" data-ref="${esc(b.code || b.id)}">RTO</button>`)).join('')}</tbody></table></div>
+        `${b.status === 'Handed Over' ? `<button type="button" class="action-btn" data-does="marketplace/logistics/tracking" data-track="In-Transit" data-id="${esc(bookingID(b))}">In transit</button>` : ''}
+         <button type="button" class="action-btn" data-does="marketplace/logistics/tracking" data-track="Delivered" data-id="${esc(bookingID(b))}">Delivered</button>
+         <button type="button" class="action-btn action-btn-danger" data-does="marketplace/logistics/rto" data-rto="${esc(bookingID(b))}" data-ref="${esc(b.code || b.id)}">RTO</button>`)).join('')}</tbody></table></div>
       ${closed.length ? `<details class="txn-pop oms-related-docs" data-pop-title="Delivered and returned"><summary>Delivered and returned (last ${closed.length})</summary><div class="table-wrapper"><table>${thead}<tbody>${closed.map(b => trackRow(b, '')).join('')}</tbody></table></div></details>` : ''}`);
     (await import('./txn-screen.js' + Q)).txnPopGroups(track);
     track.querySelectorAll('[data-track]').forEach(btn => btn.addEventListener('click', async () => {
@@ -1283,14 +1283,14 @@ async function renderStorePickup(container) {
       <thead><tr><th>Order</th><th>Store</th><th>Waiting</th><th>Actions</th></tr></thead>
       <tbody>${waiting.length === 0 ? emptyRow(4, 'Nothing to collect.') : waiting.map(o => `<tr><td>${orderCell(o.id, o)}${o.customer_phone ? `<div class="oms-channel-ref">${esc(o.customer_phone)}</div>` : ''}</td>
         <td>${esc(o.pickup_store)}</td><td>${esc(ageText(o.ready_at))}</td>
-        <td class="oms-step-actions"><button type="button" class="btn btn-primary btn-sm" data-collect="${esc(o.id)}">Collected</button></td></tr>`).join('')}</tbody>
+        <td class="oms-step-actions"><button type="button" class="btn btn-primary btn-sm" data-does="orders/{id}/pickup" data-collect="${esc(o.id)}">Collected</button></td></tr>`).join('')}</tbody>
     </table></div>`);
   wireLocationFilter(top, 'pickup');
   const way2 = panel(container, `<h2 class="oms-step-heading">Coming to the store <span class="text-muted">(${way.length})</span></h2>
     <div class="table-wrapper"><table>
       <thead><tr><th>Order</th><th>Store</th><th>Actions</th></tr></thead>
       <tbody>${way.length === 0 ? emptyRow(3, 'Nothing coming.') : way.map(o => `<tr><td>${orderCell(o.id, o)}</td><td>${esc(o.pickup_store)}</td>
-        <td class="oms-step-actions"><button type="button" class="btn btn-outline btn-sm" data-received="${esc(o.id)}">Received</button></td></tr>`).join('')}</tbody>
+        <td class="oms-step-actions"><button type="button" class="btn btn-outline btn-sm" data-does="orders/{id}/pickup" data-received="${esc(o.id)}">Received</button></td></tr>`).join('')}</tbody>
     </table></div>`);
   way2.querySelectorAll('[data-received]').forEach(btn => btn.addEventListener('click', async () => {
     btn.disabled = true;

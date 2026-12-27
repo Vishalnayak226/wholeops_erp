@@ -90,9 +90,9 @@ export async function renderJobWorkTab(container) {
       <input class="form-input s-3521b3" data-jw-add-input aria-label="Add an item" placeholder="Add by Design, Combination ID or barcode" autocomplete="off">
     </div>
     <div class="login-error hidden s-56f435" data-jw-error></div>
-    <div class="s-1b0f49"><button type="button" class="btn btn-primary" data-jw-save>Save order</button></div>`;
+    <div class="s-1b0f49"><button type="button" class="btn btn-primary" data-jw-save data-does="create SubcontractOrder">Save order</button></div>`;
 
-  container.appendChild(txnPagedSection({ id: 'jw-screen', title: 'Job Work', page: 'New job work order', count: txn.txnListCount(page, shown.length), newLabel: 'New Job Work Order', form, list }));
+  container.appendChild(txnPagedSection({ id: 'jw-screen', title: 'Job Work', page: 'New job work order', count: txn.txnListCount(page, shown.length), newLabel: 'New Job Work Order', does: 'create SubcontractOrder', form, list }));
   txnRestorePane('jw-screen');
   attachLinkTypeahead(form.querySelector('#jw-vendor'), 'Vendor', { keepCode: true });
   attachLinkTypeahead(form.querySelector('#jw-store'), 'Location', { keepCode: true });

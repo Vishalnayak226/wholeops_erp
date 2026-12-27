@@ -283,7 +283,7 @@ type rowsQuerier interface {
 func approvedVendorsForItem(q rowsQuerier, schema, sku string) (map[string]bool, []string, error) {
 	var category string
 	_ = q.QueryRow(fmt.Sprintf(`SELECT COALESCE(data->>'category', '') FROM %s.documents
-		WHERE doctype = 'Item' AND deleted_at IS NULL AND (id = $1 OR data->>'code' = $1) LIMIT 1`, schema), sku).Scan(&category)
+		WHERE doctype IN %s AND deleted_at IS NULL AND (id = $1 OR data->>'code' = $1) LIMIT 1`, schema, itemMasters), sku).Scan(&category)
 	rows, err := q.Query(fmt.Sprintf(`
 		SELECT a.data->>'vendor_id', COALESCE(NULLIF(v.data->>'name', ''), a.data->>'vendor_id')
 		  FROM %s.documents a LEFT JOIN %s.documents v ON v.doctype = 'Vendor' AND v.id = a.data->>'vendor_id'

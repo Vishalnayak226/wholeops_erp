@@ -61,7 +61,7 @@ func IsServerNumberedMaster(doctype string) bool { return serverNumberedMasters[
 // suggestedMasterPrefixes are the first suggestion where the doctype's own
 // initials would read wrong to a user (a ProductFamily is called a Design).
 var suggestedMasterPrefixes = map[string]string{
-	"Vendor": "V", "Customer": "C", "Item": "I", "Employee": "E",
+	"Vendor": "V", "Customer": "C", "Item": "I", "Employee": "E", "CompanyItem": "CI",
 	"ProductFamily": "D", "Location": "S", "LegalEntity": "LE",
 	"Category": "CAT", "ProductType": "PT", "ItemName": "IN", "Brand": "B", "ItemAttribute": "IA", "MRPRule": "MRP",
 }

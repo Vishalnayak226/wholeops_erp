@@ -76,6 +76,7 @@ var apiDoctypeClasses = map[string]string{
 	"ChargeGroup":                    APIDoctypeRW,
 	"ClientDataRemoval":              APIDoctypeNever,
 	"Color":                          APIDoctypeRW,
+	"CompanyItem":                    APIDoctypeRW,
 	"CompetitorPrice":                APIDoctypeRW,
 	"ConsumptionEntry":               APIDoctypeRW,
 	"ContentAssistLog":               APIDoctypeRO,

@@ -125,7 +125,7 @@ func OpsAlertDeliveryStatus() OpsAlertDelivery {
 func truncateForAlert(s string) string {
 	const maxLen = 300
 	if len(s) > maxLen {
-		return s[:maxLen] + "..."
+		return CutText(s, maxLen) + "..."
 	}
 	return s
 }

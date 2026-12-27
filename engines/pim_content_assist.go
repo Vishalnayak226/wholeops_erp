@@ -134,7 +134,7 @@ func truncateOnWord(s string, max int) string {
 	if len(s) <= max {
 		return s
 	}
-	cut := s[:max]
+	cut := CutText(s, max)
 	if i := strings.LastIndex(cut, " "); i > 0 {
 		return strings.TrimRight(cut[:i], " ,;-")
 	}

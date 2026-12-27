@@ -40,6 +40,16 @@ func TestWavePickConfirmIsAllOrNothing(t *testing.T) {
 	}
 	key := WavePickLineKey(sku, "BIN-250", "")
 
+	// 675.10: a pick of nothing is refused, and the line can still be picked.
+	for _, qty := range []int{0, -1} {
+		if err := ConfirmWavePickLine(tenantID, wave, key, qty, "picker1"); err == nil || !strings.Contains(err.Error(), "at least 1") {
+			t.Fatalf("a wave pick of %d returned %v, want a refusal", qty, err)
+		}
+	}
+	if c, _ := WavePickConfirmations(tenantID, wave); c[key] != "" {
+		t.Fatalf("a refused pick left the line confirmed by %q", c[key])
+	}
+
 	disarm := testfault.Arm(t, db.DB, schema, testfault.Step{Label: "second-order", Table: "documents", Doctype: "FulfillmentTask", On: "UPDATE"}, "FT-250B")
 	err := ConfirmWavePickLine(tenantID, wave, key, 4, "picker1")
 	if err == nil || !strings.Contains(err.Error(), "second-order") {

@@ -405,10 +405,7 @@ func unusualDocAmount(doctype string, doc map[string]interface{}) float64 {
 }
 
 func leftN(s string, n int) string {
-	if len(s) > n {
-		return s[:n]
-	}
-	return s
+	return CutText(s, n)
 }
 
 // unusualTillDiscount: a bill discount far above what this cashier gave on

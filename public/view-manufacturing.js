@@ -133,7 +133,7 @@ async function renderManufacturingOrdersTab(container) {
       </table></div>
       <div class="s-ca5a7e">
         <button type="button" class="btn btn-secondary" id="bom-add-line">+ Add component</button>
-        <button class="btn btn-primary" id="bom-create-btn">Create BOM</button>
+        <button class="btn btn-primary" id="bom-create-btn" data-does="create BOM">Create BOM</button>
       </div>
     </div>
     <div id="bom-form-error" class="login-error hidden s-4c0544"></div>
@@ -166,7 +166,7 @@ async function renderManufacturingOrdersTab(container) {
         <label class="form-label" for="po-mfg-customer">For customer</label>
         <input type="text" id="po-mfg-customer" class="form-input s-148b84" placeholder="Stock">
       </div>
-      <button class="btn btn-primary" id="po-mfg-create-btn">Create Order</button>
+      <button class="btn btn-primary" id="po-mfg-create-btn" data-does="create ProductionOrder">Create Order</button>
     </div>
     <div id="po-mfg-materials" class="s-4c0544"></div>
     <div id="po-mfg-form-error" class="login-error hidden s-4c0544"></div>
@@ -200,7 +200,7 @@ async function renderManufacturingOrdersTab(container) {
   html += `</tbody></table>`;
   listPanel.innerHTML = html;
   container.appendChild(txnPagedSection({ id: 'mfg-orders', title: 'Production Orders', heading: 'h2', list: listPanel,
-    count: orders.length, forms: { new: ['New Production Order', orderFormPanel], bom: ['New BOM', bomFormPanel] } }));
+    count: orders.length, forms: { new: ['New Production Order', orderFormPanel, 'create ProductionOrder'], bom: ['New BOM', bomFormPanel, 'create BOM'] } }));
   txnRestorePane('mfg-orders');
 
   document.getElementById('bom-create-btn').addEventListener('click', createBOM);

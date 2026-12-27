@@ -27,6 +27,10 @@ type ResolvedItem struct {
 	Status    string
 	Data      map[string]interface{}
 	MatchedOn string
+	// Company: a CompanyItem (company_item.go), seen as the item its kind
+	// means. It has no Item row: work that writes to one asks
+	// ResolveCatalogueItem instead.
+	Company bool
 }
 
 // ResolveItemBySKU is the shared Item lookup for every place a human-entered
@@ -91,6 +95,13 @@ func resolveItemBySKUHops(tenantID, sku string, hops int) (*ResolvedItem, error)
 				resolved.MatchedOn = "registered_barcode"
 			}
 			return resolved, errReg
+		}
+		// 672.1: what the company buys for itself, after every item. The merge
+		// (hops < 0) reads Items only.
+		if hops >= 0 {
+			if company, ok, errCompany := lookupCompanyItem(schema, sku); errCompany != nil || ok {
+				return company, errCompany
+			}
 		}
 		return nil, assetCodeError(schema, sku) // 646.12: ErrItemNotFound, or "Store equipment"
 	}

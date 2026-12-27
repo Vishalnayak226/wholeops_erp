@@ -239,7 +239,7 @@ func printItemFields(tenantID, sku string, cache map[string]map[string]interface
 		return f
 	}
 	out := map[string]interface{}{}
-	if it, _, err := fetchDocData(tenantID, "Item", sku); err == nil {
+	if it, _, err := fetchItemData(tenantID, sku); err == nil {
 		for k, v := range it {
 			switch v.(type) {
 			case string, float64, bool, int, int64:

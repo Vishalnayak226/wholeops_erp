@@ -42,6 +42,8 @@ type AssetRegisterEntry struct {
 	GSTRate                 float64 `json:"gst_rate,omitempty"`
 	ITCDate                 string  `json:"itc_date,omitempty"`
 	TaxDepreciationOnGST    string  `json:"tax_depreciation_on_gst,omitempty"`
+	ValueChange             string  `json:"value_change,omitempty"`      // 672.4: Gains value / Stays the same are not depreciated
+	AppreciationRate        float64 `json:"appreciation_rate,omitempty"` // % a year, a gaining asset only
 }
 
 // GetAssetRegister lists every Asset document with its posted and calculated
@@ -98,6 +100,7 @@ func GetAssetRegister(tenantID string) ([]AssetRegisterEntry, error) {
 		entry.TagNo = strField(data, "tag_no")
 		entry.ITC, entry.ITCDate, entry.TaxDepreciationOnGST = strField(data, "itc"), strField(data, "itc_date"), strField(data, "tax_depreciation_on_gst")
 		entry.GSTAmount, entry.GSTRate = numFromInterface(data["gst_amount"]), numFromInterface(data["gst_rate"])
+		entry.ValueChange, entry.AppreciationRate = strField(data, "value_change"), numFromInterface(data["appreciation_rate"])
 		data["status"] = status
 		cost := assetCostPaise(data)
 		entry.Cost = PaiseToRupees(cost)
@@ -227,21 +230,18 @@ func CapitalizeAssetWithGST(tenantID, assetID string, usefulLifeYears float64, g
 		data["cost"] = PaiseToRupees(cost)
 	}
 	data["capitalised_paise"] = cost
-	// ASSET-0271: useful_life_years drives the depreciation plan - without
-	// it, depreciation silently computes as zero forever (see
-	// assetDepreciationPlan's own months <= 0 short-circuit) rather than
-	// erroring where the missing input actually is.
 	if usefulLifeYears > 0 {
 		data["useful_life_years"] = usefulLifeYears
 	}
-	usefulLife, _ := data["useful_life_years"].(float64)
-	if usefulLife <= 0 {
-		return &ValidationError{Code: "ASSET-0271", Message: "useful_life_years must be a positive number to capitalise - depreciation cannot be calculated without it"}
+	if err := stampAssetDepreciationMethod(tenantID, data, cost); err != nil { // 618.3, 618.4, 672.4
+		return err
+	}
+	if err := checkAssetLife(data); err != nil {
+		return err
 	}
 	if _, ok := data["capitalisation_date"].(string); !ok || data["capitalisation_date"] == "" {
 		data["capitalisation_date"] = BusinessToday()
 	}
-	stampAssetDepreciationMethod(tenantID, data, cost) // 618.3, 618.4
 
 	if err := PostDoubleEntryTx(tx, tenantID, schema, "Asset", assetID, debits, credits, "", fmt.Sprintf("Asset:%s:CAPITALIZE", assetID)); err != nil {
 		return fmt.Errorf("failed to post capitalisation GL entry: %v", err)

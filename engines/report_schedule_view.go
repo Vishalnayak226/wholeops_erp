@@ -63,8 +63,9 @@ type ReportScheduleView struct {
 	Due            bool     `json:"due"`                  // the worker runs it on its next tick
 	FollowingRun   string   `json:"following_run,omitempty"`
 	LastRunAt      string   `json:"last_run_at"`
-	LastResult     string   `json:"last_result"`     // "ok", "none" (666.1: nothing to send), "error", "running", or "" when never run
-	Alert          string   `json:"alert,omitempty"` // 666.1: the condition, "Qty over 5"
+	LastResult     string   `json:"last_result"`           // "ok", "none" (666.1: nothing to send), "notemailed" (666.2), "error", "running", or "" when never run
+	NotEmailed     bool     `json:"not_emailed,omitempty"` // 666.2: has addresses, saved before its emails really went out
+	Alert          string   `json:"alert,omitempty"`       // 666.1: the condition, "Qty over 5"
 	LastError      string   `json:"last_error,omitempty"`
 	LastRows       *int     `json:"last_rows,omitempty"`
 	RecipientCount int      `json:"recipient_count"`
@@ -142,6 +143,8 @@ func ListReportSchedules(tenantID, userID, role string) ([]ReportScheduleView, e
 			v.LastResult = "ok"
 		case last == scheduleNothingStatus:
 			v.LastResult = "none"
+		case strings.HasPrefix(last, scheduleNotEmailedStatus):
+			v.LastResult, v.LastError = "notemailed", strings.TrimPrefix(strings.TrimPrefix(last, scheduleNotEmailedStatus), ": ")
 		case last == "Running":
 			v.LastResult = "running"
 		default:
@@ -156,6 +159,12 @@ func ListReportSchedules(tenantID, userID, role string) ([]ReportScheduleView, e
 			v.Recipients = append(v.Recipients, maskEmailAddress(addr))
 		}
 		v.RecipientCount = len(v.Recipients)
+		// 666.2: an alert always mails, and a custom dashboard's digest
+		// (no DashboardLayout behind it) mails itself.
+		if on, _ := data[scheduleEmailOnField].(bool); !on && v.RecipientCount > 0 && !reportAlertOf(data).on() &&
+			(doctype == "ScheduledReport" || layoutName != "") {
+			v.NotEmailed = true
+		}
 		v.WebhookHost = webhookHostOnly(str("webhook_url"))
 		out = append(out, v)
 	}

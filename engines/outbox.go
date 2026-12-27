@@ -202,14 +202,16 @@ func settleOutboxEvent(schema, id string, attempt int, status, channel, logStatu
 
 // releaseStaleOutbox settles events whose worker stopped part-way. An email may
 // already have reached its reader, and nothing on the mail server can be asked,
-// so it is held as Unconfirmed for a person to check and send again. Any other
+// so it is held as Unconfirmed for a person to check and send again (666.2: a
+// schedule's or digest's emailed file too). Any other
 // event only queues deliveries that carry their own key, so it runs again.
 func releaseStaleOutbox(schema string) {
 	if _, err := db.DB.Exec(fmt.Sprintf(`
 		WITH stale AS (
 			UPDATE %[1]s.integration_event_outbox
 			   SET status = CASE WHEN event_name IN ('email.send', 'pim.export.scheduled_delivery')
-			                   OR (event_name = 'report.scheduled_delivery' AND COALESCE(payload->>'alert', '') <> '') THEN 'Unconfirmed' ELSE 'Failed' END
+			                   OR (event_name = 'report.scheduled_delivery' AND COALESCE(payload->>'alert', '') <> '')
+			                   OR (event_name IN ('report.scheduled_delivery', 'dashboard.digest_delivery') AND COALESCE(payload->>'mail', '') = 'true') THEN 'Unconfirmed' ELSE 'Failed' END
 			 WHERE `+outboxStaleWhere+` RETURNING id, status)
 		INSERT INTO %[1]s.integration_event_log (event_id, channel, status, error_message)
 		SELECT id, CASE status WHEN 'Unconfirmed' THEN 'Email' ELSE 'WMS' END, status, 'The server stopped while sending it.' FROM stale`, schema)); err != nil {
@@ -283,10 +285,11 @@ func processOutbox(schema string) {
 				recipientEmail, _ := payloadMap["recipient_email"].(string)
 				webhookURL, _ := payloadMap["webhook_url"].(string)
 				rowCount, _ := payloadMap["row_count"].(float64)
-				if recipientEmail != "" && pimString(payloadMap["alert"]) == "" { // 666.1: an alert's mail is logged as it is sent
+				mailed := pimString(payloadMap["alert"]) != "" || payloadMap[scheduleMailField] == true
+				if recipientEmail != "" && !mailed { // 666.1/666.2: a mailed one is logged as it is sent
 					// Stage 73.D.9: masked - a log is no place for an address
 					// or a webhook URL's token (the Schedules tab masks the same).
-					log.Printf("[OUTBOX] [SCHEDULED_REPORT] Emailed report %q (%.0f rows) to %s", reportID, rowCount, maskEmailAddress(recipientEmail))
+					log.Printf("[OUTBOX] [SCHEDULED_REPORT] Report %q (%.0f rows) not emailed to %s", reportID, rowCount, maskEmailAddress(recipientEmail))
 				}
 				if webhookURL != "" {
 					log.Printf("[OUTBOX] [SCHEDULED_REPORT] Posted report %q (%.0f rows) to webhook %s", reportID, rowCount, webhookHostOnly(webhookURL))

@@ -16,6 +16,9 @@ import (
 //   - items whose stock carries no value (stationery, pantry, a cheap chair) -
 //     their cost books to the item's expense account at the goods receipt.
 //
+// Since 672.1 both are company items (company_item.go), a master of their own;
+// an Item of either sort made before that is still accepted.
+//
 // It draws its number from its own series, CPO (documentNumberSeriesByDoctype),
 // and has its own list page; the Purchase Orders list leaves it out.
 //
@@ -161,17 +164,25 @@ func validateKindLines(tenantID, kind, what string, lines []map[string]interface
 		}
 		seen[sku] = true
 		asset, _ := isFixedAssetSKU(tenantID, sku)
+		it, errItem := ResolveItemBySKU(tenantID, sku)
+		company := errItem == nil && it.Company // 672.2
+		if company && strings.EqualFold(it.Status, "Inactive") {
+			return &ValidationError{Code: codePOKindLine, Message: fmt.Sprintf("%s is switched off: make the company item Active to buy it", sku)}
+		}
 		if kind != poKindCompanyUse {
+			if company {
+				return &ValidationError{Code: codePOKindLine, Message: fmt.Sprintf("%s is a company item: buy it on a Company use %s", sku, what)}
+			}
 			if asset {
 				return &ValidationError{Code: codePOKindLine, Message: fmt.Sprintf("%s is a Fixed Asset item: buy it on a Company use %s", sku, what)}
 			}
 			continue
 		}
-		if asset {
+		if asset || company {
 			continue
 		}
 		if policy, _, known := ItemPolicyForSKU(tenantID, sku); known && policy.Valuated() {
-			return &ValidationError{Code: codePOKindLine, Message: fmt.Sprintf("%s is a stock item: buy it on a Goods %s, not a Company use one", sku, what)}
+			return &ValidationError{Code: codePOKindLine, Message: fmt.Sprintf("%s is an item you sell: buy it on a Goods %s, or pick a company item", sku, what)}
 		}
 	}
 	return nil

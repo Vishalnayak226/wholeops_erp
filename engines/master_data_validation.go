@@ -65,6 +65,8 @@ func ValidateMasterDataRules(tenantID, docID, doctype string, payload map[string
 		return validateLottableConstraintMasterRules(tenantID, docID, payload)
 	case CityDoctype: // 563.1
 		return validateCityRules(tenantID, docID, payload)
+	case CompanyItemDoctype: // 672.1: a record brought back may find its code taken
+		return companyItemCodeFree(tenantID, strField(payload, "code"))
 	case GuideWordDoctype: // 648.9
 		return validateGuideWordRules(tenantID, docID, payload)
 	case "UOMConversion":
@@ -375,6 +377,9 @@ func validateItemMasterRules(tenantID, docID string, payload map[string]interfac
 			"Item Code (SKU) %q may only contain letters, numbers, spaces, and . _ - / - no HTML or script characters", code)}
 	}
 	if err := checkCodeIsNoAssetTag(tenantID, payload); err != nil { // 646.12
+		return err
+	}
+	if err := itemCodeFreeOfCompanyItems(tenantID, payload); err != nil { // 672.1
 		return err
 	}
 

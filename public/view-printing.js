@@ -703,7 +703,7 @@ async function loadStickerTemplateChoices() {
   stickerEngineSync = E;
   return [
     ...docs.filter(t => (t.status || 'Active') === 'Active').map(t => ({ id: t.id, name: t.name || t.code || t.id, shape: E.rollShape(E.templateFromDoc(t)), is_default: t.is_default === true || t.is_default === 'true' })),
-    ...E.unsavedDesigns(docs).map(d => ({ id: `design:${d.id}`, name: `${d.label} (built-in)`, shape: E.rollShape(E.designTemplate(d)), design: d }))
+    ...(mayStep('create StickerTemplate') ? E.unsavedDesigns(docs) : []).map(d => ({ id: `design:${d.id}`, name: `${d.label} (built-in)`, shape: E.rollShape(E.designTemplate(d)), design: d }))
   ];
 }
 

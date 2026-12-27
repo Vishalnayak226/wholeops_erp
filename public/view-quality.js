@@ -296,9 +296,9 @@ async function renderCertificates(container) {
     <tbody>${coas.map(c => `<tr><td class="s-355794">${copyableCell(c.code || c.id, c.code || c.id)}</td><td>${esc(c.item)}</td><td>${esc(c.batch_no)}</td><td>${esc(c.inspection_plan || '')}</td>
       <td>${resultBadge(c.overall_result)}</td><td><span class="badge ${c.status === 'Released' ? 'badge-success' : c.status === 'Rejected' ? 'badge-danger' : 'badge-secondary'}">${esc(c.status)}</span></td>
       <td class="po-row-actions row-actions-cell">${rowActions([
-        c.status === 'Draft' && c.overall_result === 'Pass' && { label: 'Release', attrs: `data-coa-act="release" data-id="${esc(c.id)}"` },
+        c.status === 'Draft' && c.overall_result === 'Pass' && { label: 'Release', does: 'quality/coa/{id}/release', attrs: `data-coa-act="release" data-id="${esc(c.id)}"` },
         { label: 'Results', attrs: `data-coa-act="results" data-id="${esc(c.id)}"` },
-        c.status === 'Draft' && { label: 'Reject', danger: true, attrs: `data-coa-act="reject" data-id="${esc(c.id)}"` },
+        c.status === 'Draft' && { label: 'Reject', danger: true, does: 'quality/coa/{id}/reject', attrs: `data-coa-act="reject" data-id="${esc(c.id)}"` },
       ])}</td></tr>
       <tr class="hidden" id="coa-detail-${esc(c.id)}"><td colspan="7"></td></tr>`).join('')}</tbody></table></div>`;
 
@@ -314,10 +314,10 @@ async function renderCertificates(container) {
     </div>
     <div class="s-4c0544">${readingsTable('coa-results', false)}</div>
     <p class="s-817a95">Rejecting moves every bin of this lot to QC-Hold.</p>
-    <button class="btn btn-primary" id="coa-save">Save certificate</button>`;
+    <button class="btn btn-primary" data-does="quality/coa" id="coa-save">Save certificate</button>`;
 
   container.appendChild(txnPagedSection({ id: 'coa-screen', title: 'Certificates of Analysis', heading: 'h2', list, count: coas.length,
-    forms: { new: ['New Certificate', form] } }));
+    forms: { new: ['New Certificate', form, 'quality/coa'] } }));
   txnRestorePane('coa-screen');
   attachLinkTypeahead(form.querySelector('#coa-item'), 'Item');
   wireReadings(form, 'coa-results', false, form.querySelector('#coa-plan'));

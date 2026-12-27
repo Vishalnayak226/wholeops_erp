@@ -191,7 +191,7 @@ async function renderPIMMediaLibraryTab(container) {
         <label class="form-label" for="pim-medlib-bulk-zip">Bulk upload (.zip, files named ITEMCODE__role.ext or ITEMCODE.ext)</label>
         <input type="file" id="pim-medlib-bulk-zip" class="form-input" accept=".zip">
       </div>
-      <button class="btn btn-outline" id="pim-medlib-bulk-upload-btn">Upload ZIP</button>
+      <button class="btn btn-outline" data-does="pim/media/bulk-upload" id="pim-medlib-bulk-upload-btn">Upload ZIP</button>
       <div class="form-group s-ef0b7a">
         <label class="form-label" for="pim-medlib-bulk-items">Bulk download - item codes (comma-separated)</label>
         <input type="text" id="pim-medlib-bulk-items" class="form-input s-0fac91" placeholder="SKU-001, SKU-002">
@@ -237,8 +237,8 @@ async function renderPIMMediaLibraryTab(container) {
         <img data-medlib-thumb="${escapeHTMLText(m.id)}" class="s-2e6334" alt="${escapeHTMLText(m.alt_text || m.media_role)}">
         <div class="text-muted s-5c66c7">${escapeHTMLText(m.media_role)} &middot; ${escapeHTMLText(m.file_type)}</div>
         <div class="s-ae6463">${m.tags ? escapeHTMLText(m.tags) : '<span class="text-muted">No tags</span>'}</div>
-        <button class="btn btn-outline btn-sm s-313cf2" data-medlib-edit-tags="${escapeHTMLText(m.id)}" data-tags="${escapeHTMLText(m.tags || '')}">Edit Tags</button>
-        <button class="btn btn-outline btn-sm s-bb1ee8" data-medlib-deactivate="${escapeHTMLText(m.id)}">Deactivate</button>
+        <button class="btn btn-outline btn-sm s-313cf2" data-does="pim/media/{id}/metadata" data-medlib-edit-tags="${escapeHTMLText(m.id)}" data-tags="${escapeHTMLText(m.tags || '')}">Edit Tags</button>
+        <button class="btn btn-outline btn-sm s-bb1ee8" data-does="pim/media/{id}/deactivate" data-medlib-deactivate="${escapeHTMLText(m.id)}">Deactivate</button>
       </div>
     `).join('');
 
@@ -646,6 +646,7 @@ async function loadPIMTasks() {
 // server's whole-set tally; overdue is the total of an only-overdue query, so
 // both count every task, not one page of them. A card opens My work filtered.
 async function renderPIMDashboardTaskCards(grid) {
+  if (!canReadDoctype('PIMTask')) return; // 675.5
   const [allRes, overdueRes] = await Promise.all([
     apiFetch('/api/v1/pim/tasks?assignee=me&limit=1'),
     apiFetch('/api/v1/pim/tasks?assignee=me&only_overdue=1&limit=1')
@@ -1218,7 +1219,7 @@ async function renderPIMDetailPanel(container, itemCode) {
           ${channelsForOverride.map(c => `<option value="${escapeHTMLText(c.code || c.id)}">${escapeHTMLText(c.name || c.code || c.id)}</option>`).join('')}
         </select>
       </div>
-      <button class="btn btn-primary" id="pim-attr-save-btn">Save</button>
+      <button class="btn btn-primary" id="pim-attr-save-btn" data-does="create ProductAttributeValue">Save</button>
     </div>
     <div id="pim-attr-error" class="login-error hidden s-29b798"></div>
 
@@ -1274,8 +1275,8 @@ async function renderPIMDetailPanel(container, itemCode) {
         <label class="form-label" for="pim-content-sla">SLA Due Date</label>
         <input type="date" id="pim-content-sla" class="form-input s-56cae7">
       </div>
-      <button class="btn btn-outline" id="pim-content-save-btn">Save Draft</button>
-      <button class="btn btn-primary" id="pim-content-submit-btn">Submit for Approval</button>
+      <button class="btn btn-outline" id="pim-content-save-btn" data-does="create ProductContent">Save Draft</button>
+      <button class="btn btn-primary" id="pim-content-submit-btn" data-does="create ProductContent">Submit for Approval</button>
     </div>
     <div id="pim-content-error" class="login-error hidden s-4c0544"></div>
     <div id="pim-content-history" class="s-4c0544"></div>
@@ -1306,7 +1307,7 @@ async function renderPIMDetailPanel(container, itemCode) {
         <label class="form-label" for="pim-media-expiry">Expiry Date</label>
         <input type="date" id="pim-media-expiry" class="form-input s-56cae7">
       </div>
-      <button class="btn btn-primary" id="pim-media-upload-btn">Upload</button>
+      <button class="btn btn-primary" data-does="pim/media/upload" id="pim-media-upload-btn">Upload</button>
     </div>
     <div id="pim-media-error" class="login-error hidden s-5beb8f"></div>
     <div id="pim-media-gallery" class="s-beb40d"></div>
@@ -1318,7 +1319,7 @@ async function renderPIMDetailPanel(container, itemCode) {
         <select id="pim-publish-channel" class="form-input s-0fff9b"><option value="">Loading...</option></select>
       </div>
       <button class="btn btn-outline" id="pim-publish-preview-btn">Preview</button>
-      <button class="btn btn-primary" id="pim-publish-btn" disabled>Publish</button>
+      <button class="btn btn-primary" data-does="pim/publish" id="pim-publish-btn" disabled>Publish</button>
     </div>
     <div id="pim-publish-readiness" role="status" class="s-da12f2">Checking channel requirements…</div>
     <div id="pim-publish-error" class="login-error hidden s-5beb8f"></div>
@@ -1610,8 +1611,8 @@ async function renderPIMMediaGallery(itemCode) {
       <div class="s-d8d01b">${escapeHTMLText(m.media_role)} <span class="text-muted">v${escapeHTMLText(m.version_no || 1)}</span></div>
       <img data-media-thumb="${escapeHTMLText(m.id)}" class="s-9e6a15" alt="${escapeHTMLText(m.alt_text || m.media_role)}">
       <div class="text-muted s-57f567">${escapeHTMLText(m.alt_text || 'No alt text')}${m.expiry_date ? ` · expires ${escapeHTMLText(m.expiry_date)}` : ''}</div>
-      <button class="btn btn-outline btn-sm s-e63a63" data-edit-media="${escapeHTMLText(m.id)}" data-alt="${escapeHTMLText(m.alt_text || '')}" data-expiry="${escapeHTMLText(m.expiry_date || '')}">Edit Alt/Expiry</button>
-      <button class="btn btn-outline btn-sm s-13648a" data-deactivate-media="${escapeHTMLText(m.id)}">Deactivate</button>
+      <button class="btn btn-outline btn-sm s-e63a63" data-does="pim/media/{id}/metadata" data-edit-media="${escapeHTMLText(m.id)}" data-alt="${escapeHTMLText(m.alt_text || '')}" data-expiry="${escapeHTMLText(m.expiry_date || '')}">Edit Alt/Expiry</button>
+      <button class="btn btn-outline btn-sm s-13648a" data-does="pim/media/{id}/deactivate" data-deactivate-media="${escapeHTMLText(m.id)}">Deactivate</button>
     </div>
   `).join('');
 
@@ -1826,6 +1827,7 @@ async function loadPIMContentDraft(itemCode) {
   const submitButton = document.getElementById('pim-content-submit-btn');
   saveButton.disabled = true;
   submitButton.disabled = true;
+  if (!canReadDoctype('ProductContent')) { status.textContent = ''; return; } // 675.5
   status.textContent = 'Loading saved content…';
   const contentID = `${itemCode}::${language}`;
   const res = await apiFetch(`/api/v1/doc/ProductContent/${encodeURIComponent(contentID)}`);
@@ -1849,7 +1851,7 @@ async function loadPIMContentDraft(itemCode) {
 // determines the "<item>::<language>" composite id being edited.
 async function renderPIMContentHistory(itemCode) {
   const container = document.getElementById('pim-content-history');
-  if (!container) return;
+  if (!container || !canReadDoctype('ProductContent')) return; // 675.5
   const langInput = document.getElementById('pim-content-lang');
   const language = (langInput && langInput.value.trim()) || 'en';
   const contentID = `${itemCode}::${language}`;
@@ -1870,7 +1872,7 @@ async function renderPIMContentHistory(itemCode) {
   const versionsHTML = versions.length === 0
     ? `<div class="text-muted s-5e0faa">No approved versions yet.</div>`
     : `<table><thead><tr><th>Version</th><th>Title</th><th>Approved At</th><th></th></tr></thead><tbody>${
-        versions.map(v => `<tr><td>${escapeHTMLText(v.version_no)}</td><td>${escapeHTMLText((v.data && v.data.title) || '')}</td><td>${escapeHTMLText(v.created_at ? formatDateTime(v.created_at) : '')}</td><td><button class="btn btn-outline btn-sm" data-rollback-version="${escapeHTMLText(v.id)}">Restore</button></td></tr>`).join('')
+        versions.map(v => `<tr><td>${escapeHTMLText(v.version_no)}</td><td>${escapeHTMLText((v.data && v.data.title) || '')}</td><td>${escapeHTMLText(v.created_at ? formatDateTime(v.created_at) : '')}</td><td><button class="btn btn-outline btn-sm" data-does="pim/content/{id}/rollback" data-rollback-version="${escapeHTMLText(v.id)}">Restore</button></td></tr>`).join('')
       }</tbody></table>`;
 
   container.innerHTML = `

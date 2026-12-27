@@ -23,6 +23,11 @@ func TestStage47164bScaleTestRouteRefusesARealClient(t *testing.T) {
 	if rec.Code != http.StatusUnprocessableEntity || !strings.Contains(rec.Body.String(), "PLATFORM-0318") {
 		t.Fatalf("scale test on the default client: %d %s, want 422 PLATFORM-0318", rec.Code, rec.Body.String())
 	}
+	// 675.3: one big number would start that many workers on the shared server.
+	if rec := doRequest(t, mux.ServeHTTP, http.MethodPost, "/api/v1/admin/scale-test", token,
+		map[string]interface{}{"num_stores": 1, "num_workers": 2000000000, "num_transactions": 2}); rec.Code != http.StatusUnprocessableEntity || !strings.Contains(rec.Body.String(), "At most") {
+		t.Fatalf("a scale test with two thousand million workers: %d %s, want 422 naming the limit", rec.Code, rec.Body.String())
+	}
 	var after, seeded int
 	db.DB.QueryRow(`SELECT COUNT(*) FROM tenant_default.gl_postings`).Scan(&after)
 	db.DB.QueryRow(`SELECT COUNT(*) FROM tenant_default.inventory_availability WHERE sku = 'BAR-SCALE'`).Scan(&seeded)

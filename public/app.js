@@ -407,7 +407,7 @@ const loadedViewModules = new Map();
 const viewModuleLoadAttempts = new Map();
 // 53.17: VIEW_MODULE_VERSION busts lazy view modules' cache after a deploy (the release bumps it
 // with index.html's app.js?v=); viewModuleCacheBust is set by Reset so it re-fetches them too.
-const VIEW_MODULE_VERSION = '151';
+const VIEW_MODULE_VERSION = '152';
 let viewModuleCacheBust = '';
 function loadViewModule(src) {
   // 573.8: a screen that loads another passes its own query on (import.meta.url);
@@ -1339,7 +1339,7 @@ function noteAccessStamp(stamp) {
 }
 const accessKey = () => {
   const p = state.permissions;
-  return JSON.stringify([p.isAdmin, p.screens, ...[p, p.own || p].flatMap(x => ['doctypes', 'create', 'update', 'delete', 'capabilities'].map(k => [...(x[k] || [])].sort()))]);
+  return JSON.stringify([p.isAdmin, p.screens, ...[p, p.own || p].flatMap(x => ['doctypes', 'create', 'update', 'delete', 'capabilities', 'refused'].map(k => [...(x[k] || [])].sort()))]);
 };
 async function refreshAccess() {
   if (accessBusy) { accessAgain = true; return; }
@@ -2144,7 +2144,7 @@ function attachTypeahead(inputEl, doctype, opts = {}) {
   inputEl._typeaheadListeners?.abort();
   const listeners = new AbortController();
   inputEl._typeaheadListeners = listeners;
-  listeners.signal.addEventListener('abort', () => { clearTimeout(debounceTimer); closeMenu(); });
+  listeners.signal.addEventListener('abort', () => { clearTimeout(debounceTimer); requestSeq++; closeMenu(); }); // 672.5: nor may a search already sent open the old type's list
   inputEl.addEventListener('input', () => {
     clearTimeout(debounceTimer);
     // What the user typed - on a name-display field .value is the committed
@@ -2421,6 +2421,7 @@ function lookupLinkDoc(doctype, ref) {
   if (!doctype || !ref) return Promise.resolve(null);
   const key = `${doctype}|${ref}`;
   if (linkDocCache.has(key)) return keepLinkDoc(key, linkDocCache.get(key));
+  if (!canReadDoctype(doctype)) return Promise.resolve(null); // 675.5: the role may not read it, so nothing to ask
   const pending = (async () => {
     const byId = await apiFetch(`/api/v1/doc/${encodeURIComponent(doctype)}/${encodeURIComponent(ref)}`);
     if (byId && byId.ok) return byId.json();
@@ -2479,7 +2480,9 @@ function typedTextOf(inputEl) {
 }
 
 function installNameDisplay(inputEl, doctype) {
-  if (!inputEl || inputEl._nameDisplay || !(inputEl instanceof HTMLInputElement) || !NATIVE_INPUT_VALUE) return;
+  // 672.5: a box handed to another record type (a receipt's item box) looks its names up there.
+  if (inputEl?._nameDisplay) { inputEl._nameDisplay.setDoctype(doctype); return; }
+  if (!inputEl || !(inputEl instanceof HTMLInputElement) || !NATIVE_INPUT_VALUE) return;
   const nativeGet = () => NATIVE_INPUT_VALUE.get.call(inputEl);
   const nativeSet = v => NATIVE_INPUT_VALUE.set.call(inputEl, v);
   let committed = null; // the code callers read; null = the box holds free text
@@ -2554,6 +2557,7 @@ function installNameDisplay(inputEl, doctype) {
 
   inputEl._nameDisplay = {
     commit(doc, code) { ++seq; rememberLinkDoc(doctype, doc); show(code || linkCodeOf(doc), doc); },
+    setDoctype(type) { doctype = type; },
     typedText: nativeGet,
     picked: () => committed !== null
   };
@@ -3144,7 +3148,8 @@ function renderJSONLineEditor(fg, f, existingVal) {
       td.appendChild(input);
       // A link column is a live typeahead against the target doctype, which
       // is also what gives it 30.5.1's "none exist yet" affordance for free.
-      if (c.type === 'link' && c.link) attachLinkTypeahead(input, c.link);
+      const link = fg._lineLink?.(c.key) || (c.type === 'link' && c.link); // 672.2: a form may name the list a column picks from
+      if (link) attachLinkTypeahead(input, link);
       tr.appendChild(td);
     });
     const actions = document.createElement('td');
@@ -3163,6 +3168,7 @@ function renderJSONLineEditor(fg, f, existingVal) {
     return tr;
   };
 
+  fg._redrawLines = () => { rows = collect(); draw(); serialise(); }; // 672.2
   draw();
   serialise();
 }
@@ -3943,6 +3949,8 @@ function setupHintHTML(doctype, mode) {
 // stacking a second one.
 function attachSetupHint(inputEl, doctype, onCreate) {
   if (!inputEl || !doctype || !inputEl.parentElement) return;
+  // 672.5: a box handed to another record type keeps its one hint, for that type.
+  if (inputEl._setupHint?.(doctype, onCreate)) return;
 
   let hint = inputEl.parentElement.querySelector(`[data-setup-hint="${doctype}"]`);
   if (!hint) {
@@ -3998,6 +4006,13 @@ function attachSetupHint(inputEl, doctype, onCreate) {
   // A click inside the hint (the link) must not tear it down before the click
   // lands, so the blur repaint is deferred a tick.
   inputEl.addEventListener('blur', () => { typing = false; setTimeout(repaint, 150); });
+  inputEl._setupHint = (type, create) => {
+    if (hint.parentElement !== inputEl.parentElement) return false;
+    doctype = type; onCreate = create;
+    hint.setAttribute('data-setup-hint', type);
+    repaint();
+    return true;
+  };
 }
 
 // --- module-level banner --------------------------------------------------
@@ -4012,7 +4027,7 @@ function attachSetupHint(inputEl, doctype, onCreate) {
 const VIEW_SETUP_PREREQS = {
   'pos': ['Location', 'Item'],
   'purchase-orders': ['Vendor', 'Item'],
-  'company-purchase-orders': ['Vendor', 'Item'], // 618.1
+  'company-purchase-orders': ['Vendor', 'CompanyItem'], // 618.1, 672.2
   reorder: ['Vendor', 'Item'], // 619.1
   'purchase-requisitions': ['Item'],
   'grn': ['Vendor', 'Location'],
@@ -5746,6 +5761,13 @@ const canDo = (verb, doctype) => state.permissions.isAdmin || state.permissions[
 function canCreateDoctype(doctype) { return !state.permissions.ownScreen?.has(doctype) && canDo('create', doctype); } // 132.10: made on their own screen
 function canUpdateDoctype(doctype) { return canDo('update', doctype); }
 function canDeleteDoctype(doctype) { return canDo('delete', doctype); }
+// 675.1: a step the server refuses this role ("orders/{id}/cancel") has no
+// button. Markup names it in data-does; a menu's items and code ask mayStep().
+// 675.6: a button that saves a record says "create Customer", update or delete.
+function mayStep(step) {
+  const [verb, doctype] = step.split(' ');
+  return doctype ? canDo(verb, doctype) : !state.permissions.refused?.has(step);
+}
 
 // screenOpen is the one answer to "may this role open this screen" for every
 // surface: the menu, Home, a pasted link, the Knowledge Center, Guide, codes and
@@ -5974,8 +5996,12 @@ async function fetchAndApplyPermissions() {
         delete: new Set(data.delete || []),
         // Stage 47.2.3: capability-gated actions show from this, not a role name.
         capabilities: new Set(data.capabilities || []),
+        refused: new Set(data.refused || []),
         loaded: true
       };
+      const hide = (data.refused || []).map(s => `[data-does="${s}"]`);
+      if (!data.is_admin) ['create', 'update', 'delete'].forEach(v => hide.push(`[data-does^="${v} "]:not(${['', ...(data[v] || [])].map(d => `[data-does="${v} ${d}"]`)})`));
+      adoptCss('refused-steps', hide.length ? hide + '{display:none!important}' : null);
       const access = data.access; // 617.3: the role's own ticks, and what they only lend it
       if (access) {
         const p = state.permissions, less = (all, lent) => new Set([...all].filter(x => !(lent || []).includes(x)));

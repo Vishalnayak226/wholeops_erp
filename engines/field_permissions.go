@@ -89,25 +89,59 @@ func HiddenFieldsForRole(tenantID, role, doctype string) ([]string, error) {
 	return hidden, nil
 }
 
-func FilterFieldsForRole(tenantID, role, doctype string, data map[string]interface{}) (map[string]interface{}, error) {
+// FieldFilter takes out of a record what one session may not read. It holds the
+// role's field permissions, so a list reads them once and not once a row: 100
+// rows were 100 more trips to the database, most of the till's item search
+// (item 678.3).
+type FieldFilter struct {
+	tenantID, role, doctype string
+	permissions             map[string]FieldPermission
+	own                     []ScopeConstraint
+}
+
+// NewFieldFilter reads the role's permissions on a doctype. own (OwnRecordScope)
+// keeps a record's ownRecordReadable fields for its own subject; nil for none.
+func NewFieldFilter(tenantID, role, doctype string, own []ScopeConstraint) (*FieldFilter, error) {
 	permissions, err := fieldPermissions(tenantID, role, doctype)
 	if err != nil {
 		return nil, err
 	}
-	for field, permission := range permissions {
+	return &FieldFilter{tenantID: tenantID, role: role, doctype: doctype, permissions: permissions, own: own}, nil
+}
+
+// Apply takes the hidden fields out of data, in place, and returns it.
+func (f *FieldFilter) Apply(data map[string]interface{}) map[string]interface{} {
+	keep := map[string]interface{}{}
+	if len(f.own) > 0 && DocumentMatchesScope(f.own, data) == "" {
+		for _, name := range ownRecordReadable[f.doctype] {
+			if v, ok := data[name]; ok {
+				keep[name] = v
+			}
+		}
+	}
+	for field, permission := range f.permissions {
 		if !permission.AllowRead {
 			delete(data, field)
 		}
 	}
 	// Stage 101.1.4: a role without contact access sees a customer's phone
 	// and email masked - here, so every Customer read agrees.
-	if doctype == "Customer" {
-		MaskCustomerContacts(tenantID, role, data)
+	if f.doctype == "Customer" {
+		MaskCustomerContacts(f.tenantID, f.role, data)
 	}
-	if doctype == "Voucher" { // 403.6
-		MaskVoucherCodes(tenantID, role, data)
+	if f.doctype == "Voucher" { // 403.6
+		MaskVoucherCodes(f.tenantID, f.role, data)
 	}
-	return data, nil
+	for name, v := range keep {
+		data[name] = v
+	}
+	return data
+}
+
+// FilterFieldsForRole is a FieldFilter for one record. A list makes one
+// FieldFilter for all its rows instead.
+func FilterFieldsForRole(tenantID, role, doctype string, data map[string]interface{}) (map[string]interface{}, error) {
+	return FilterFieldsForSession(tenantID, role, doctype, data, nil)
 }
 
 // ownRecordReadable (73.D.2, user decision 2026-10-22) lists the sensitive
@@ -143,22 +177,11 @@ func OwnRecordScope(tenantID, doctype string, s SessionScope) []ScopeConstraint 
 // FilterFieldsForSession is FilterFieldsForRole, except that a record own
 // matches (OwnRecordScope) keeps its ownRecordReadable fields.
 func FilterFieldsForSession(tenantID, role, doctype string, data map[string]interface{}, own []ScopeConstraint) (map[string]interface{}, error) {
-	keep := map[string]interface{}{}
-	if len(own) > 0 && DocumentMatchesScope(own, data) == "" {
-		for _, f := range ownRecordReadable[doctype] {
-			if v, ok := data[f]; ok {
-				keep[f] = v
-			}
-		}
-	}
-	out, err := FilterFieldsForRole(tenantID, role, doctype, data)
+	filter, err := NewFieldFilter(tenantID, role, doctype, own)
 	if err != nil {
 		return nil, err
 	}
-	for f, v := range keep {
-		out[f] = v
-	}
-	return out, nil
+	return filter.Apply(data), nil
 }
 
 func RejectRestrictedFieldWrites(tenantID, role, doctype string, data map[string]interface{}) error {

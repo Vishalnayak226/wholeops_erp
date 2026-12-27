@@ -44,7 +44,7 @@ func loadStockItems(tenantID, schema string, skus []string) (map[string]*StockIt
 	// The stock row's SKU is the Item's id; an older item's may be its code.
 	itemByID, itemByCode := map[string]map[string]interface{}{}, map[string]map[string]interface{}{}
 	if err := eachDocData(fmt.Sprintf(`SELECT id, data::text FROM %s.documents
-		WHERE doctype = 'Item' AND deleted_at IS NULL AND (id = ANY($1) OR data->>'code' = ANY($1))`, schema), skus,
+		WHERE doctype IN %s AND deleted_at IS NULL AND (id = ANY($1) OR data->>'code' = ANY($1))`, schema, itemMasters), skus,
 		func(id string, d map[string]interface{}) {
 			itemByID[id] = d
 			if c := strField(d, "code"); c != "" {

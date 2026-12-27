@@ -73,9 +73,7 @@ func RememberMFADevice(tenantID, userID, label string) (string, int, error) {
 		return "", 0, err
 	}
 	token := base64.RawURLEncoding.EncodeToString(raw)
-	if len(label) > 160 {
-		label = label[:160]
-	}
+	label = CutText(label, 160)
 	if _, err := db.DB.Exec(fmt.Sprintf(`
 		INSERT INTO %[1]s.mfa_trusted_devices (user_id, token_hash, credential_version, label, expires_at)
 		SELECT id, $2, credential_version, $3, NOW() + make_interval(days => $4)

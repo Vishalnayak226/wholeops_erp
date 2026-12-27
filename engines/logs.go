@@ -12,7 +12,6 @@ import (
 	"strings"
 	"sync"
 	"time"
-	"unicode/utf8"
 	"wholeops_erp/db"
 )
 
@@ -26,24 +25,24 @@ const (
 	maxSystemErrorStackBytes   = 32 * 1024
 )
 
+// redactAndBoundLogField readies one log or audit field for storage. Item 678.1:
+// a value its caller had cut in the middle of a character went through here
+// untouched, PostgreSQL refused the row, and the audit entry was lost; so what
+// the database refuses is dropped first, whatever the length.
 func redactAndBoundLogField(value string, maxBytes int) string {
+	value = storableText(value)
 	value = bearerSecretPattern.ReplaceAllString(value, "${1}[REDACTED]")
 	value = secretAssignmentPattern.ReplaceAllString(value, "$1$2[REDACTED]")
 	if len(value) <= maxBytes {
 		return value
 	}
-	// Keep the stored string valid UTF-8 when a multibyte character falls on
-	// the byte boundary. Log fields are diagnostic excerpts, not payloads.
+	// Log fields are diagnostic excerpts, not payloads.
 	const marker = "…[truncated]"
 	limit := maxBytes - len(marker)
 	if limit < 0 {
 		limit = 0
 	}
-	value = value[:limit]
-	for len(value) > 0 && !utf8.ValidString(value) {
-		value = value[:len(value)-1]
-	}
-	return value + marker
+	return CutText(value, limit) + marker
 }
 
 // auditChecksum (24.24) hashes one row's content together with the

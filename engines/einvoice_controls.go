@@ -432,6 +432,7 @@ func ListEInvoiceRecords(tenantID string, f EInvoiceFilter) ([]IRPRecord, int, e
 	if f.Limit <= 0 || f.Limit > 200 {
 		f.Limit = 50
 	}
+	f.Offset = max(f.Offset, 0)
 	cond := strings.Join(where, " AND ")
 	var total int
 	if err := db.DB.QueryRow(fmt.Sprintf(`SELECT COUNT(*) FROM %s.irp_documents WHERE %s`, schema, cond), args...).Scan(&total); err != nil {

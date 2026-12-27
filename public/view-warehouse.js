@@ -116,7 +116,7 @@ async function renderPutawayView(container) {
         <input type="text" id="putaway-location" class="form-input s-21b277" autocomplete="off">
       </div>
       <button class="btn btn-outline" id="putaway-suggest-btn" type="button">Suggest Bin</button>
-      <button class="btn btn-primary" id="putaway-submit-btn" type="button">Put Away</button>
+      <button class="btn btn-primary" data-does="wms/putaway" id="putaway-submit-btn" type="button">Put Away</button>
     </div>
     <div id="putaway-suggest-result" class="s-e7706a"></div>
     <div id="putaway-form-error" class="login-error hidden s-4c0544"></div>
@@ -177,7 +177,7 @@ async function renderPutawayView(container) {
         <input type="number" id="xdock-qty" class="form-input s-34deaa" min="1" value="1">
       </div>
       <button class="btn btn-outline" id="xdock-check-btn" type="button">Check Opportunity</button>
-      <button class="btn btn-primary" id="xdock-stage-btn" type="button">Stage for Cross-Dock</button>
+      <button class="btn btn-primary" data-does="wms/cross-dock/putaway" id="xdock-stage-btn" type="button">Stage for Cross-Dock</button>
     </div>
     <div id="xdock-result" class="s-e7706a"></div>
     <div id="xdock-form-error" class="login-error hidden s-4bb900"></div>
@@ -208,7 +208,7 @@ async function renderPutawayView(container) {
         <label class="form-label" for="xplan-qty">Qty on hand to stage</label>
         <input type="number" id="xplan-qty" class="form-input s-34deaa" min="1" value="1">
       </div>
-      <button class="btn btn-primary" id="xplan-stage-btn" type="button">Stage Against Plan</button>
+      <button class="btn btn-primary" data-does="wms/cross-dock/planned-putaway" id="xplan-stage-btn" type="button">Stage Against Plan</button>
     </div>
     <div id="xplan-result" class="s-e7706a"></div>
     <div id="xplan-form-error" class="login-error hidden s-4bb900"></div>
@@ -384,7 +384,7 @@ async function loadPutawayWaiting() {
     <thead><tr><th>Item</th><th>Location</th><th class="num">On hand</th><th class="num">In bins</th><th class="num">Waiting</th><th>Bin</th><th></th></tr></thead>
     <tbody>${rows.map(p => `<tr><td>${escapeHTMLText(p.name || p.sku)}<div class="s-428d6b">${escapeHTMLText(p.sku)}</div></td>
       <td>${escapeHTMLText(p.location)}</td><td class="num">${p.on_hand}</td><td class="num">${p.binned}</td><td class="num"><b>${p.waiting}</b></td><td>${all.putawayBins(p)}</td>
-      <td><button type="button" class="btn btn-outline btn-sm" data-putaway-sku="${escapeHTMLText(p.sku)}" data-putaway-loc="${escapeHTMLText(p.location)}" data-putaway-qty="${p.waiting}" data-putaway-grn="${escapeHTMLText(p.grn || '')}">Put away</button></td></tr>`).join('')}</tbody></table></div>`);
+      <td><button type="button" class="btn btn-outline btn-sm" data-does="wms/putaway" data-putaway-sku="${escapeHTMLText(p.sku)}" data-putaway-loc="${escapeHTMLText(p.location)}" data-putaway-qty="${p.waiting}" data-putaway-grn="${escapeHTMLText(p.grn || '')}">Put away</button></td></tr>`).join('')}</tbody></table></div>`);
   all.addPutAllAway(el, rows, loadPutawayWaiting);
   el.querySelectorAll('[data-putaway-sku]').forEach(btn => btn.addEventListener('click', async () => {
     putawayRowGRN = btn.dataset.putawayGrn || '';
@@ -443,7 +443,7 @@ async function renderPlaceHoldView(container) {
         <label class="form-label" for="hold-reason">Reason (optional)</label>
         <input type="text" id="hold-reason" class="form-input s-30080b" autocomplete="off">
       </div>
-      <button class="btn btn-primary" id="hold-submit-btn" type="button">Place Hold</button>
+      <button class="btn btn-primary" data-does="wms/hold/place" id="hold-submit-btn" type="button">Place Hold</button>
     </div>
     <div id="hold-impact" aria-live="polite" class="s-e7706a"></div>
     <div id="hold-form-error" class="login-error hidden s-4c0544"></div>
@@ -572,7 +572,7 @@ async function renderYardBoardView(container) {
         <label class="form-label" for="yard-slot">Yard Slot (optional)</label>
         <input type="text" id="yard-slot" class="form-input s-148b84" autocomplete="off">
       </div>
-      <button class="btn btn-primary" id="yard-checkin-btn" type="button">Check In</button>
+      <button class="btn btn-primary" id="yard-checkin-btn" data-does="create YardCheckIn" type="button">Check In</button>
     </div>
     <div id="yard-form-error" class="login-error hidden s-4c0544"></div>
   `;
@@ -580,7 +580,7 @@ async function renderYardBoardView(container) {
   body.id = 'yard-board-body';
   // The board is the page; + Check In Trailer opens the check-in as its own.
   container.appendChild(txnPagedSection({ id: 'yard-screen', title: 'Yard Board', page: 'Check in a trailer',
-    newLabel: 'Check In Trailer', form: panel, list: body }));
+    newLabel: 'Check In Trailer', does: 'create YardCheckIn', form: panel, list: body }));
   txnRestorePane('yard-screen');
   document.getElementById('yard-checkin-btn').addEventListener('click', submitYardCheckIn);
   attachLinkTypeahead(document.getElementById('yard-trailer'), 'Trailer', { valueFields: ['code'] });
@@ -647,7 +647,7 @@ async function fillYardBoard(body) {
       <td>
         ${receiveBtn(r)}
         ${r.status === 'InYard' ? `<button class="btn btn-outline btn-sm" ${actionAttrs('assignYardDoor', [r.id])}>Assign to Door</button>` : ''}
-        <button class="btn btn-outline btn-sm" ${actionAttrs('checkOutYardTrailer', [r.id])}>Check Out</button>
+        <button class="btn btn-outline btn-sm" data-does="update YardCheckIn" ${actionAttrs('checkOutYardTrailer', [r.id])}>Check Out</button>
       </td>
     </tr>`).join('');
 
@@ -810,7 +810,7 @@ async function renderAppointmentCalendarView(container) {
       <button class="btn btn-outline" id="cal-next-btn" type="button">&rarr;</button>
       <button class="btn btn-outline" id="cal-view-toggle" type="button">${calendarWeekView ? 'Switch to Day' : 'Switch to Week'}</button>
       <div class="s-97445a"></div>
-      <button class="btn btn-primary" id="cal-new-btn" type="button">+ New Appointment</button>
+      <button class="btn btn-primary" id="cal-new-btn" data-does="create Appointment" type="button">+ New Appointment</button>
     </div>
     <div id="cal-new-form" class="hidden s-7e52c7">
       <div class="form-group s-50435f"><label class="form-label" for="cal-door">Dock Door</label><input type="text" id="cal-door" class="form-input s-465bfe" autocomplete="off"></div>
@@ -823,7 +823,7 @@ async function renderAppointmentCalendarView(container) {
       <div class="form-group s-50435f"><label class="form-label" for="cal-appt-date">Date</label><input type="date" id="cal-appt-date" class="form-input s-7c07cd" value="${calendarDate}"></div>
       <div class="form-group s-50435f"><label class="form-label" for="cal-start">Start</label><input type="time" id="cal-start" class="form-input s-465bfe" value="09:00"></div>
       <div class="form-group s-50435f"><label class="form-label" for="cal-end">End</label><input type="time" id="cal-end" class="form-input s-465bfe" value="10:00"></div>
-      <button class="btn btn-primary" id="cal-save-btn" type="button">Save</button>
+      <button class="btn btn-primary" id="cal-save-btn" data-does="create Appointment" type="button">Save</button>
     </div>
     <div id="cal-form-error" class="login-error hidden s-4bb900"></div>
   `;
@@ -1066,6 +1066,7 @@ async function renderRFReceivingView(container) {
 async function loadRFExpected() {
   const el = document.getElementById('rf-expected');
   if (!el) return;
+  if (!canReadDoctype('ASN')) { el.innerHTML = ''; return; } // 675.5
   const loc = (document.getElementById('rf-location-input')?.value || '').trim();
   const res = await apiFetch(`/api/v1/wms/inbound-work?location=${encodeURIComponent(loc)}`);
   if (!res || !res.ok) { el.innerHTML = ''; return; }
@@ -1164,7 +1165,7 @@ function renderRFReceivingBody(status) {
       </div>
       <div id="rf-scan-error" class="login-error ${status && status.error ? '' : 'hidden'} s-d2c171">${status && status.error ? escapeHTMLText(status.error) : ''}</div>
       <div id="rf-scan-confirm" class="s-f952d3">${status && status.ok ? `<span class="badge badge-success">${escapeHTMLText(status.ok)}</span>` : ''}</div>
-      <button class="btn btn-outline btn-sm ${status && status.assist ? '' : 'hidden'} s-6159f9" id="rf-assist-btn" type="button">Get a supervisor</button>
+      <button class="btn btn-outline btn-sm ${status && status.assist ? '' : 'hidden'} s-6159f9" id="rf-assist-btn" data-does="create FloorAssistRequest" type="button">Get a supervisor</button>
     </div>
     <div class="table-panel s-3a5033">
       <div class="table-wrapper"><table>
@@ -1172,7 +1173,7 @@ function renderRFReceivingBody(status) {
         <tbody>${rows}</tbody>
       </table></div>
     </div>
-    <button class="btn btn-primary s-c8a59a" id="rf-post-btn" type="button" ${rfReceivingLines.length === 0 || pending ? 'disabled' : ''}>Post Receipt (${rfReceivingLines.length} line(s))</button>
+    <button class="btn btn-primary s-c8a59a" id="rf-post-btn" data-does="create GRN" type="button" ${rfReceivingLines.length === 0 || pending ? 'disabled' : ''}>Post Receipt (${rfReceivingLines.length} line(s))</button>
     ${rfReceivingLines.length ? `<div class="btn-effect">Adds ${rfReceivingLines.reduce((s, l) => s + l.qty, 0)} units to stock</div>` : ''}
   `;
   const scanInput = document.getElementById('rf-scan-input');
@@ -1334,14 +1335,14 @@ async function renderSortationView(container) {
         <label class="form-label" for="sort-num-slots">Slots</label>
         <input type="number" id="sort-num-slots" class="form-input s-581be4" min="1" max="500" placeholder="24">
       </div>
-      <button class="btn btn-outline" id="sort-provision-btn" type="button" title="Create this station's slots (an existing slot is kept)">Set up slots</button>
+      <button class="btn btn-outline" data-does="wms/sortation/provision-slots" id="sort-provision-btn" type="button" title="Create this station's slots (an existing slot is kept)">Set up slots</button>
     </div>
     <div class="s-a55fec">
       <div class="form-group s-ef0b7a">
         <label class="form-label" for="sort-wave-id">Wave</label>
         <input type="text" id="sort-wave-id" class="form-input s-54f91a" autocomplete="off" placeholder="Wave to sort">
       </div>
-      <button class="btn btn-secondary" id="sort-wave-btn" type="button">Assign the whole wave</button>
+      <button class="btn btn-secondary" data-does="wms/sortation/assign-wave" id="sort-wave-btn" type="button">Assign the whole wave</button>
     </div>
     <div id="sort-setup-error" class="login-error hidden s-56f435"></div>
   `;
@@ -1365,7 +1366,7 @@ async function renderSortationView(container) {
         <label class="form-label" for="sort-qty-expected">Qty Expected (optional)</label>
         <input type="number" id="sort-qty-expected" class="form-input s-db4cf1" min="0">
       </div>
-      <button class="btn btn-secondary" id="sort-assign-btn" type="button">Assign to Slot</button>
+      <button class="btn btn-secondary" data-does="wms/sortation/assign" id="sort-assign-btn" type="button">Assign to Slot</button>
     </div>
   `;
   container.appendChild(assignPanel);
@@ -1425,8 +1426,8 @@ async function loadSortationSlots() {
             <td>
               ${(s.status === 'Assigned' || s.status === 'Filled') ? `
                 <input type="number" min="1" value="1" class="form-input sort-confirm-qty s-0a0665" data-slot="${s.doc_id}">
-                <button class="btn btn-sm btn-secondary sort-confirm-btn" data-slot="${s.doc_id}" type="button">Confirm</button>` : ''}
-              ${s.status === 'Filled' ? `<button class="btn btn-sm btn-secondary sort-clear-btn" data-slot="${s.doc_id}" type="button">Clear</button>` : ''}
+                <button class="btn btn-sm btn-secondary sort-confirm-btn" data-does="wms/sortation/confirm" data-slot="${s.doc_id}" type="button">Confirm</button>` : ''}
+              ${s.status === 'Filled' ? `<button class="btn btn-sm btn-secondary sort-clear-btn" data-does="wms/sortation/clear" data-slot="${s.doc_id}" type="button">Clear</button>` : ''}
               ${s.status === 'Filled' && s.fulfillment_task_id ? `<a class="btn btn-sm btn-outline" href="#/view/oms:pack" title="All of this order is in its slot">Pack</a>` : ''}
             </td>
           </tr>`).join('')}</tbody>
@@ -1514,7 +1515,7 @@ async function renderLoadingDockView(container) {
         <label class="form-label" for="load-expected-count">Expected Cartons (optional)</label>
         <input type="number" id="load-expected-count" class="form-input s-465bfe" min="0">
       </div>
-      <button class="btn btn-primary" id="load-create-btn" type="button">Open New Load</button>
+      <button class="btn btn-primary" data-does="wms/loading/create" id="load-create-btn" type="button">Open New Load</button>
     </div>
     <div id="load-setup-error" class="login-error hidden s-56f435"></div>
   `;
@@ -1599,12 +1600,12 @@ async function loadLoadingDock() {
         <span class="badge">${escapeHTMLText(task.status)}</span> &mdash; ${task.scanned_carton_count} scanned${task.expected_carton_count ? ' / ' + task.expected_carton_count + ' expected' : ''}
       </div>
       ${(task.status === 'Planned' || task.status === 'Loading') ? `
-        <div class="form-group s-ef0b7a">
+        <div class="form-group s-ef0b7a" data-does="wms/loading/scan">
           <label class="form-label" for="load-scan-input">Scan Package / Carton</label>
           <input type="text" id="load-scan-input" class="form-input s-d1fe2d" placeholder="Scan or type package code, then Enter" autocomplete="off">
         </div>
         <div id="load-scan-error" class="login-error hidden s-d2c171"></div>
-        <button class="btn btn-primary s-56f435" id="load-complete-btn" type="button" ${task.scanned_carton_count === 0 ? 'disabled' : ''}>Complete Load</button>
+        <button class="btn btn-primary s-56f435" data-does="wms/loading/complete" id="load-complete-btn" type="button" ${task.scanned_carton_count === 0 ? 'disabled' : ''}>Complete Load</button>
       ` : ''}
       ${task.status === 'Loaded' ? `
         <div class="s-acae54">
@@ -1616,7 +1617,7 @@ async function loadLoadingDock() {
             <label class="form-label" for="load-pallets-in">Pallets In</label>
             <input type="number" id="load-pallets-in" class="form-input s-db4cf1" min="0" value="${task.pallet_exchange_in || 0}">
           </div>
-          <button class="btn btn-secondary" id="load-depart-btn" type="button">Record Exchange &amp; Depart</button>
+          <button class="btn btn-secondary" data-does="wms/loading/depart" id="load-depart-btn" type="button">Record Exchange &amp; Depart</button>
           <button class="btn btn-secondary" id="load-print-bol-btn" type="button">Print Bill of Lading</button>
         </div>
       ` : ''}
@@ -1811,7 +1812,7 @@ async function fillWarehouseCockpit(body, location) {
       <thead><tr><th>Wave</th><th>Status</th><th>Via</th><th>Tasks</th><th>Open</th><th>Age (mins)</th><th></th></tr></thead>
       <tbody>${c.wave_monitor.map(w => `<tr>
           <td>${escapeHTMLText(w.wave_id)}</td><td>${escapeHTMLText(w.status)}</td><td>${escapeHTMLText(w.created_via)}</td><td>${w.task_count}</td><td>${w.open_tasks}</td><td>${w.age_mins}</td>
-          <td>${waveNextStatus[w.status] ? `<button class="btn btn-sm btn-secondary wave-advance-btn" data-wave="${escapeHTMLText(w.wave_id)}" data-next="${waveNextStatus[w.status]}" type="button">${waveNextStatus[w.status]}</button>` : ''}</td>
+          <td>${waveNextStatus[w.status] ? `<button class="btn btn-sm btn-secondary wave-advance-btn" data-does="wms/wave/transition" data-wave="${escapeHTMLText(w.wave_id)}" data-next="${waveNextStatus[w.status]}" type="button">${waveNextStatus[w.status]}</button>` : ''}</td>
         </tr>`).join('')}</tbody>
     </table>
     <div class="s-e915a3">
@@ -1819,7 +1820,7 @@ async function fillWarehouseCockpit(body, location) {
         <label class="form-label" for="cockpit-wave-template">Wave Template ID</label>
         <input type="text" id="cockpit-wave-template" class="form-input s-0fac91" autocomplete="off">
       </div>
-      <button class="btn btn-primary" id="cockpit-run-template-btn" type="button">Run Template Now</button>
+      <button class="btn btn-primary" data-does="wms/wave/template/run" id="cockpit-run-template-btn" type="button">Run Template Now</button>
     </div>`;
 
   const inboundHtml = (c.inbound_due_today || []).length === 0 ? empty : `
@@ -1923,7 +1924,7 @@ async function renderBinConditionsView(container) {
         <label class="form-label" for="bincond-to">To Condition</label>
         <select id="bincond-to" class="form-input s-27652d">${options}</select>
       </div>
-      <button class="btn btn-primary" id="bincond-submit-btn" type="button">Move</button>
+      <button class="btn btn-primary" data-does="wms/condition-transition" id="bincond-submit-btn" type="button">Move</button>
     </div>
     <div id="bincond-form-error" class="login-error hidden s-4c0544"></div>
     <p class="s-bdc0e8">Moves the stock to that condition's location at once.</p>
@@ -2010,7 +2011,7 @@ async function renderLPNView(container) {
         <label class="form-label" for="lpn-qty">Qty</label>
         <input type="number" id="lpn-qty" class="form-input s-34deaa" min="1" value="1">
       </div>
-      <button class="btn btn-primary" id="lpn-assign-btn" type="button">Assign</button>
+      <button class="btn btn-primary" data-does="wms/lpn/assign" id="lpn-assign-btn" type="button">Assign</button>
     </div>
     <div id="lpn-assign-error" class="login-error hidden s-4bb900"></div>
   `;
@@ -2136,7 +2137,7 @@ async function fetchBinReplenishmentSuggestions() {
             <td><span class="badge badge-warning">${s.shortage}</span></td>
             <td>${s.from_bin_code ? escapeHTMLText(s.from_bin_code) : '&mdash;'}</td>
             <td>${s.move_qty || 0}</td>
-            <td>${s.from_bin_code ? `<button class="action-btn" ${actionAttrs('executeBinReplenishmentRow', [idx])}>Replenish</button>` : ''}</td>
+            <td>${s.from_bin_code ? `<button class="action-btn" data-does="wms/bin-replenishment/execute" ${actionAttrs('executeBinReplenishmentRow', [idx])}>Replenish</button>` : ''}</td>
           </tr>
         `).join('')}
       </tbody>
@@ -2195,7 +2196,7 @@ async function renderLocationMovementView(container) {
     <div id="locmove-result"><p class="s-d59bb5">Choose a location to see what each bin holds.</p></div>
   `;
   container.appendChild(txnPagedSection({ id: 'locmove-screen', title: 'Location Movement', page: 'New movement',
-    count: '', newLabel: 'New Movement', form: panel, list: history }));
+    count: '', newLabel: 'New Movement', does: 'wms/bin-move', form: panel, list: history }));
   txnRestorePane('locmove-screen');
   attachLinkTypeahead(document.getElementById('locmove-location'), 'Location');
   document.getElementById('locmove-load-btn').addEventListener('click', loadLocationMovementStock);
@@ -2264,7 +2265,7 @@ async function loadLocationMovementStock() {
             <td>${escapeHTMLText(r.item_name || r.sku)}<div class="s-fbbffe">${escapeHTMLText(r.sku)}</div></td>
             <td class="num">${r.qty}</td>
             <td>${(r.batches || []).map(escapeHTMLText).join(', ') || '&mdash;'}</td>
-            <td><button class="action-btn" data-locmove-idx="${idx}">Move</button></td>
+            <td><button class="action-btn" data-does="wms/bin-move" data-locmove-idx="${idx}">Move</button></td>
           </tr>`).join('')}
       </tbody>
     </table>
@@ -2306,7 +2307,7 @@ function openLocationMoveForm(idx) {
         <label class="form-label" for="locmove-owner">Owner (3PL client, optional)</label>
         <input type="text" id="locmove-owner" class="form-input s-56cae7" autocomplete="off" placeholder="Whose stock">
       </div>
-      <button class="btn btn-primary" id="locmove-submit-btn" type="button">Move Stock</button>
+      <button class="btn btn-primary" data-does="wms/bin-move" id="locmove-submit-btn" type="button">Move Stock</button>
       <button class="btn btn-outline" id="locmove-cancel-btn" type="button">Cancel</button>
     </div>
   `;
@@ -2403,11 +2404,11 @@ async function loadWaveWork() {
   const openWaves = waves.filter(w => !w.status || ['Planned', 'Released', 'In Progress'].includes(w.status));
   const st = (w, s) => (w.by_status || {})[s] || 0;
   const nextStep = w => {
-    if (w.status === 'Planned') return `<button class="action-btn" data-wave-act="release" data-wave="${escapeHTMLText(w.wave_id)}">Release</button>`;
+    if (w.status === 'Planned') return `<button class="action-btn" data-does="wms/wave/transition" data-wave-act="release" data-wave="${escapeHTMLText(w.wave_id)}">Release</button>`;
     const out = [];
     if (w.remaining > 0 && w.status !== 'Planned') out.push(`<button class="action-btn" data-wave-act="picklist" data-wave="${escapeHTMLText(w.wave_id)}">Pick list</button>`,
-      `<button class="action-btn" data-wave-act="mobile" data-wave="${escapeHTMLText(w.wave_id)}">Pick on a phone</button>`);
-    if (w.remaining === 0 && w.status && w.status !== 'Complete') out.push(`<button class="action-btn" data-wave-act="complete" data-wave="${escapeHTMLText(w.wave_id)}">Complete</button>`);
+      `<button class="action-btn" data-does="wms/wave/pick-confirm" data-wave-act="mobile" data-wave="${escapeHTMLText(w.wave_id)}">Pick on a phone</button>`);
+    if (w.remaining === 0 && w.status && w.status !== 'Complete') out.push(`<button class="action-btn" data-does="wms/wave/transition" data-wave-act="complete" data-wave="${escapeHTMLText(w.wave_id)}">Complete</button>`);
     if (st(w, 'Packed') > 0) out.push('<a href="#/view/loading-dock">Load</a>');
     return out.join(' ');
   };
@@ -2424,7 +2425,7 @@ async function loadWaveWork() {
         <div class="form-group s-50435f"><label class="form-label" for="wave-target">Into</label>
           <select id="wave-target" class="form-select"><option value="">A new wave</option>${openWaves.filter(w => w.status).map(w => `<option value="${escapeHTMLText(w.wave_id)}">${escapeHTMLText(w.wave_id)} (${escapeHTMLText(w.status)}, ${w.tasks} task(s))</option>`).join('')}</select></div>
         <button class="btn btn-outline" id="wave-assign-btn" type="button" disabled>Put 0 selected into the wave</button>
-        <button class="btn btn-primary" id="wave-go-btn" type="button" disabled>Release and pick</button>
+        <button class="btn btn-primary" data-does="wms/wave/transition" id="wave-go-btn" type="button" disabled>Release and pick</button>
       </div>`}
       <div id="wave-assign-result" class="s-fe3d9d"></div>
     </div>
@@ -2681,7 +2682,7 @@ function renderMobilePickCard() {
       ${mobilePickConfirmed.has(mobilePickIndex) ? '<div class="s-5beb8f"><span class="badge badge-success">Confirmed</span></div>' : ''}
       <div class="s-e5b6bb">
         <button class="btn btn-outline s-99fb93" id="mobile-pick-prev" type="button" ${mobilePickIndex === 0 ? 'disabled' : ''}>Previous</button>
-        <button class="btn btn-primary s-99fb93" id="mobile-pick-next" type="button">Confirm &amp; Next</button>
+        <button class="btn btn-primary s-99fb93" data-does="wms/wave/pick-confirm" id="mobile-pick-next" type="button">Confirm &amp; Next</button>
       </div>
       ${speechSupported || listenSupported ? `
       <div class="s-b1f36b">
@@ -2718,7 +2719,7 @@ function renderMobilePickSummary() {
       <div class="s-c8a282">${mobilePickLines.length ? `Wave ${escapeHTMLText(mobilePickWave)}: all ${mobilePickLines.length} line(s) picked` : `Nothing to pick in wave ${escapeHTMLText(mobilePickWave)} - the bin stock these orders need is missing or already held for other orders`}</div>
       <p class="s-49f975">${full.length} order(s) complete${short.length ? `, ${short.length} short` : ''}.</p>
       ${short.length ? `<ul class="s-928f72">${short.map(id => `<li>${escapeHTMLText(id)}: ${escapeHTMLText(byTask[id].short.join(', '))} - not packed: finish it on Fulfillment when the stock is there, or reject it there to send it to another location</li>`).join('')}</ul>` : ''}
-      <button class="btn btn-primary s-dfe536" id="mobile-pick-pack" type="button" ${full.length ? '' : 'disabled'}>Mark ${full.length} order(s) packed</button>
+      <button class="btn btn-primary s-dfe536" data-does="fulfillment/task/transition" id="mobile-pick-pack" type="button" ${full.length ? '' : 'disabled'}>Mark ${full.length} order(s) packed</button>
       <div id="mobile-pick-pack-result" class="s-fe3d9d"></div>
     </div>`;
   const btn = document.getElementById('mobile-pick-pack');
@@ -2829,7 +2830,7 @@ async function renderCycleCountView(container) {
         <input type="text" id="cyclecount-session" class="form-input s-30080b">
       </div>
       <button class="btn btn-outline" id="cyclecount-lines-btn" type="button">Show lines</button>
-      <button class="btn btn-primary" id="cyclecount-reconcile-btn" type="button">Reconcile Session</button>
+      <button class="btn btn-primary" data-does="wms/cycle-count/reconcile" id="cyclecount-reconcile-btn" type="button">Reconcile Session</button>
     </div>
     <div id="cyclecount-form-error" class="login-error hidden s-4c0544"></div>
     <div id="cyclecount-result" class="s-4c0544"></div>
@@ -2964,14 +2965,14 @@ async function loadCycleCountLines() {
   const reasonCell = l => {
     if (l.status === 'Posted' || l.status === 'Recount Requested' || l.variance === undefined || Number(l.variance) === 0) return escapeHTMLText(l.variance_reason_code || '');
     if (!cycleCountReasons.length) return `No reasons yet <button class="action-btn" ${actionAttrs('openSetupDoctype', ['ReasonCode'])}>Add one</button> <small>(category Cycle Count Variance)</small>`;
-    return `<select class="form-select cc-reason" data-line="${escapeHTMLText(l.id)}" aria-label="Reason for ${escapeHTMLText(l.sku)}"><option value="">Choose...</option>${cycleCountReasons.map(r => `<option value="${escapeHTMLText(r.id)}"${r.id === l.variance_reason_code ? ' selected' : ''}>${escapeHTMLText(r.code || r.id)}${r.description ? ` - ${escapeHTMLText(r.description)}` : ''}</option>`).join('')}</select>`;
+    return `<select class="form-select cc-reason" data-does="wms/cycle-count/variance-reason" data-line="${escapeHTMLText(l.id)}" aria-label="Reason for ${escapeHTMLText(l.sku)}"><option value="">Choose...</option>${cycleCountReasons.map(r => `<option value="${escapeHTMLText(r.id)}"${r.id === l.variance_reason_code ? ' selected' : ''}>${escapeHTMLText(r.code || r.id)}${r.description ? ` - ${escapeHTMLText(r.description)}` : ''}</option>`).join('')}</select>`;
   };
   const actions = l => {
     const out = [];
-    if (l.recount_of && l.counted_qty === undefined && l.status === 'Draft') out.push(`<input type="number" class="form-input cc-recount-qty s-34deaa" data-line="${escapeHTMLText(l.id)}" aria-label="Recount quantity"> <button class="action-btn" data-cc-act="recount-submit" data-line="${escapeHTMLText(l.id)}">Save recount</button>`);
-    if (!l.recount_of && (l.status === 'Pending Approval' || l.status === 'Draft') && l.variance !== undefined && Number(l.variance) !== 0) out.push(`<button class="action-btn" data-cc-act="recount" data-line="${escapeHTMLText(l.id)}">Recount</button>`);
+    if (l.recount_of && l.counted_qty === undefined && l.status === 'Draft') out.push(`<input type="number" class="form-input cc-recount-qty s-34deaa" data-line="${escapeHTMLText(l.id)}" aria-label="Recount quantity"> <button class="action-btn" data-does="wms/cycle-count/recount/submit" data-cc-act="recount-submit" data-line="${escapeHTMLText(l.id)}">Save recount</button>`);
+    if (!l.recount_of && (l.status === 'Pending Approval' || l.status === 'Draft') && l.variance !== undefined && Number(l.variance) !== 0) out.push(`<button class="action-btn" data-does="wms/cycle-count/recount/request" data-cc-act="recount" data-line="${escapeHTMLText(l.id)}">Recount</button>`);
     if (l.status === 'Pending Approval') out.push('<a href="#/view/approvals">Approvals</a>');
-    if (l.status === 'Approved') out.push(`<button class="action-btn" data-cc-act="post" data-line="${escapeHTMLText(l.id)}">Post</button>`);
+    if (l.status === 'Approved') out.push(`<button class="action-btn" data-does="wms/cycle-count/post-adjustment" data-cc-act="post" data-line="${escapeHTMLText(l.id)}">Post</button>`);
     if (l.recount_line_id) out.push(`<small>recount: ${escapeHTMLText(l.recount_line_id)}</small>`);
     return out.join(' ');
   };

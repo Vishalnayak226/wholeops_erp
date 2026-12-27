@@ -60,7 +60,7 @@ func PostGRNChildStep(tenantID, userID, storeCode, grnID, childKey string, in GR
 		if strField(l, "excess_status") == "Pending" {
 			pending = append(pending, fmt.Sprintf("line %d (%s)", no, sku))
 		}
-		item, _, _ := fetchDocData(tenantID, "Item", sku)
+		item, _, _ := fetchItemData(tenantID, sku)
 		current := numFromInterface(item["mrp"])
 		mrp, given := in.MRP[strconv.Itoa(no)]
 		if !given {

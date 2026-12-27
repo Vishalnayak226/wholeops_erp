@@ -19,10 +19,11 @@
 // attributes>'}, with optional danger, title and effect. effect is the
 // few words that say what a click that changes records does (370.8: Post,
 // Cancel, Refund, Delete): a second line in the menu, the tooltip on a plain
-// button. cls is a plain button's class when it is not action-btn. A falsy
-// item is skipped; a menu of one item is drawn as a plain button, unless the
-// item says more: true (a rare or long action on a list with many columns,
-// which stays behind "⋯"). Styles:
+// button. cls is a plain button's class when it is not action-btn. does is
+// the server step it runs ('orders/{id}/cancel'): an item whose step this
+// role is refused is left out (675.1). A falsy item is skipped; a menu of one
+// item is drawn as a plain button, unless the item says more: true (a rare or
+// long action on a list with many columns, which stays behind "⋯"). Styles:
 // shell-steady.css (.row-menu) and styles.css (.account-popover-item, the user menu's rows).
 
 const esc = s => window.escapeHTMLText(String(s ?? ''));
@@ -41,8 +42,10 @@ function plainButton(item) {
   return `<button type="button" class="${item.cls || 'action-btn'}${item.danger ? ' action-btn-danger' : ''}"${item.title || item.effect ? ` title="${esc(item.title || item.effect)}"` : ''} ${itemAttrs(item)}>${esc(item.label)}</button>`;
 }
 
+const kept = items => (items || []).filter(i => i && (!i.does || window.mayStep(i.does)));
+
 export function rowMenu(items) {
-  const list = (items || []).filter(Boolean);
+  const list = kept(items);
   if (!list.length) return '';
   if ((list.length === 1 && !list[0].more) || !POPOVER) return list.map(plainButton).join('');
   const id = `${prefix}-${++seq}`;
@@ -54,7 +57,7 @@ export function rowMenu(items) {
 // 659.1: a row's whole set of actions - the next step (the first `shown`)
 // as buttons, the rest behind "⋯". Put it in a td.po-row-actions.row-actions-cell.
 export function rowActions(items, shown = 1) {
-  const list = (items || []).filter(Boolean);
+  const list = kept(items);
   return [...list.slice(0, shown).map(plainButton), rowMenu(list.slice(shown))].filter(Boolean).join(' ');
 }
 

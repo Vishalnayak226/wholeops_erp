@@ -114,6 +114,7 @@ function reportResult(def, rows) {
 async function runReportWidget(w) {
   await loadCatalog();
   const def = catalog.find(d => d.id === w.report_id);
+  if (!def && catalog.length) return { error: 'Not in your reports.' }; // 675.5: the role may not run it
   const qs = new URLSearchParams(w.report_params || {}).toString();
   const res = await apiFetch(`/api/v1/reports/run/${encodeURIComponent(w.report_id)}${qs ? '?' + qs : ''}`);
   if (!res || !res.ok) return { error: res ? await getErrorMessage(res, 'The report did not run.') : 'The report did not run.' };
