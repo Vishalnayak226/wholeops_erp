@@ -41,6 +41,7 @@ substitute for checking the current source and worktree.
   long-form handoff; follow the live sources above where it is stale.
 
 ## 6. Version Control
+- **2026-12-28 ask 692 (bug sweep of 0.70.0): Done** (ledger sec 800). Reviewed the newest-code surface: offer pause/resume, the form try-it, the self-scope write rule, the staff leave/claims heal, bulk coupons and referral codes, with their tests - no defects, no code changed. 0.70.0 stays live on app and minn; tree clean at origin/main.
 - **2026-12-27 ask 691 (push all pending work): Done** (ledger, Release 0.70.0). f62c9971 live on app and minn; GitHub 52143388086 green. All 35 files included (686, 690 and records). No migrations or client Heals run. Staff roles catch up via Settings > Data Healer. Tutorial requests 688 and 689 remain open.
 - **2026-12-27 ask 690 (offer preview and pause): Done, not committed** (ledger, Pause and resume offers). Ready check 691 covered the pending offer files. No migration or new route. Ask 691 is releasing these with 686 and the pending records.
 - **2026-12-27 ask 686 (leave and claims for staff roles): Done, not committed** (ledger, "Leave and claims for staff"). Eight standard roles get Create on Leave and Expense Claim; staff cannot decide their own request; reports and dashboards need sight of everyone's records. No migration, no new route. Heal `staff-ask-leave-and-claims` waits for each client (app and minn list only Accountant). In the shared tree for the next release.

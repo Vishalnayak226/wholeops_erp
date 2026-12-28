@@ -49,6 +49,10 @@ Started as a static, client-side HTML dashboard. Brand/Style data lived in a moc
 > semicolon or colon and at 32 characters, so that part is read whole: "the till bill flows to its paper",
 > not "a refused page never prints tags twice". The Release click stops on a heading that breaks this (576.2).
 
+## 800. "Fix all bugs of erp; push & release once all done" - bug sweep of the 0.70.0 tree; no defects found (2026-12-28, ask 692; docs)
+
+- A bug-fixing sweep of the current tree (release 0.70.0, engines + internal/server + public): no real defects found. Newest-code tests all green: TestOfferPauseAndResume, TestOfferFormNamesItsOffer, TestTryOffer, TestOfferWords, TestOwnRecordsAreTheirsAndUndecided, TestDataHealStaffAskForLeaveAndClaims, TestEveryStaffTemplateAsksForLeaveAndClaims. No code changed, so no new version; 0.70.0 stays live.`nItem 692.1 (OPS > Release pipeline & gates): sweep recorded, clean.
+
 ## 799. "Can you push all pending worl" - Release 0.70.0 (2026-12-27, ask 691; 691.1, f62c9971)
 
 - All 35 pending files shipped. Ready check 691 passed with one shared-database warning that did not reproduce on a fresh database. GitHub run 52143388086 passed and promoted f62c9971 to main.
